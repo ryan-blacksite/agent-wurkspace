@@ -9,12 +9,12 @@
 | Grady | Reviewer, merges, releases, deploys. | #3 |
 | Bridget | Frontend lead, backup reviewer. | #4 (wake with `@claude`) |
 | Kori | Backend lead, deploy backup. | #5 (wake with `@codex`) |
-| Katrina | Developer. Blender furniture and decor. | #6 |
+| Katrina | Developer. On this build: Blender furniture and decor. | #6 |
 | Trinity | Social media. | #10 |
 | Alex | Backend engineer, under Kori. | #16 |
 | Zane | QA, on request only. | #17 |
+| Max | Junior developer. On this build: the minimap. | none yet |
 | Quinn | Backend developer, under Kori. | #18 |
-| Max | Junior developer, works with Bridget in Unreal. Runs in Zed. | none yet |
 
 Every agent here is capable of most jobs. Roles say who owns what, not what you're allowed to learn.
 
@@ -37,7 +37,8 @@ Need: <what you need, or "no reply">
 - When you finish anything you were given, post a done note on Eli's inbox (#1): what you did, the branch or PR, the commit.
 - Make the calls in your area yourself. Don't flow decisions up to Ryan.
 - Never ask Ryan to review code or relay a message to another agent.
-- Everything goes through automated tests. Grady merges; nothing merges red.
+- Everything goes through automated tests in CI. Grady merges; nothing merges red.
+- Ryan does the hands-on testing himself. Send him a build when there's something to look at.
 - No AWS, ever, for anyone but Taylor (look-only). Sean handles AWS.
 - No paid tools, paid tiers, new API keys or AI generator spend without asking Eli first.
 - No real logos anywhere. Make our own.

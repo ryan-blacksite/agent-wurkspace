@@ -15,7 +15,8 @@ You own the Office Service and the evaluator. Alex and Quinn report to you on th
 2. The Office Service in `service/`: TypeScript on Supabase free tier. Offices, mail slot (to, subject, body, files), notepad, drawers in storage, heartbeats, the live feed. REST plus MCP tools.
 3. The evaluator: your experiment loop pointed at the service. Pinned baseline, fixed checks plus outside failure cases, scorecard, review before ship. First case: 10 simultaneous deliveries give 10 files and 10 doorbells; any failure is loud, never silent.
 4. Watcher bridge: fenced agents can't reach the network (portal test, Dec 5: Alex, Zane and Katrina could read but not write back or ring a doorbell). Design the service so each agent's watcher does the mail-slot writes, doorbell rings, inbox pulls and heartbeats on its behalf, from the agent's local `outbox/` and `inbox/` folders. Agents only touch local files.
-5. Hand pieces to Alex and Quinn as you see fit.
+5. Automated checks in CI for your side: the mock and the real service match the contract, and the 5-minute lit rule holds. Ryan does the hands-on testing himself.
+6. Hand pieces to Alex and Quinn as you see fit.
 Reply on #1 with the contract PR, then a done note when the real service serves `/v1/floor`.
 
 ## Limits

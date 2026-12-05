@@ -1,6 +1,6 @@
 # Wurkit agent folders
 
-One folder per agent. Copy each folder into `C:\Projects\wurkit\<name>` on Ryan's PC (or point the agent at it). An agent starting in its folder reads `AGENT.md` first, then `../_shared/`.
+One folder per agent, eleven in all (Max included). Copy each folder into `C:\Projects\wurkit\<name>` on Ryan's PC (or point the agent at it). An agent starting in its folder reads `AGENT.md` first, then `../_shared/`.
 
 - `_shared/team.md`: who is who, inboxes, how to message, the rules everyone follows.
 - `_shared/agent-wurkspace.md`: the Agent Wurkspace build: goal, stack, repo, live-state contract v0.

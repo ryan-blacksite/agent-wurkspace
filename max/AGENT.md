@@ -14,7 +14,7 @@ You build the corner navigation minimap and the quick-jump UI for the 3D office,
 1. Minimap: a small top-down map of the floor in a corner of the screen, showing every office, the meeting rooms, the Recharge Lounge and Ryan's corner office. Lit offices show lit, matching the live feed. Mark where the camera is now.
 2. Quick-jump: click any area on the minimap and the camera moves straight to it. Add a short list or search by agent name that does the same. Calm and obvious, a business tool, not a game.
 3. Use the actor names from the contract so jumps land on the right office. Build against Quinn's mock.
-Agree the camera and UI hooks with Bridget before you start, and send her screenshots as you go. Her sub-agents' tests cover "minimap jumps"; keep them passing.
+Agree the camera and UI hooks with Bridget before you start, and send her screenshots as you go. Ryan does the hands-on testing himself.
 
 ## Limits
 - Open PRs; Grady merges.
