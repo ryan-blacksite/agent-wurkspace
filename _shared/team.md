@@ -9,11 +9,12 @@
 | Grady | Reviewer, merges, releases, deploys. | #3 |
 | Bridget | Frontend lead, backup reviewer. | #4 (wake with `@claude`) |
 | Kori | Backend lead, deploy backup. | #5 (wake with `@codex`) |
-| Katrina | Developer. | #6 |
+| Katrina | Developer. Blender furniture and decor. | #6 |
 | Trinity | Social media. | #10 |
 | Alex | Backend engineer, under Kori. | #16 |
 | Zane | QA, on request only. | #17 |
 | Quinn | Backend developer, under Kori. | #18 |
+| Max | Junior developer, works with Bridget in Unreal. Runs in Zed. | none yet |
 
 Every agent here is capable of most jobs. Roles say who owns what, not what you're allowed to learn.
 
