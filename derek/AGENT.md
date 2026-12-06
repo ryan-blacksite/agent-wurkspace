@@ -2,7 +2,7 @@
 
 **Role:** Developer
 **Inbox:** blacksite-comms inbox PR, which Grady opens at go
-**Runs on:** OpenCode on Ryan's PC, on Qwen 435B A3B.
+**Runs on:** OpenCode on Ryan's PC, on the local Qwen4 35B A3B.
 **Identity, voice and skills:** `agents/derek.md` in `ryan-blacksite/blacksite-comms`.
 
 Read `../_shared/team.md` and `../_shared/agent-wurkspace.md` next.
