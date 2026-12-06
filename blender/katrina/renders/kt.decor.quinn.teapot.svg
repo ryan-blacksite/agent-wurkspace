@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="880" viewBox="0 0 838 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Slow-brewing Teapot</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.quinn.teapot - isometric blockout preview - metres</text>
+<polygon points="209.6,480.3 249.5,457.3 289.4,480.3 289.4,664.5 249.5,687.6 209.6,664.5" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,267.3 419.0,60.0 778.0,267.3 778.0,313.3 419.0,520.6 60.0,313.3" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="119.8,301.8 419.0,129.1 718.2,301.8 718.2,647.3 419.0,820.0 119.8,647.3" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="219.6,612.7 419.0,497.6 618.5,612.7 618.5,658.8 419.0,773.9 219.6,658.8" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="359.2,635.8 419.0,601.2 478.8,635.8 478.8,704.8 419.0,739.4 359.2,704.8" fill="#dac286" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="469.2,443.6 496.6,382.5 660.0,420.3 707.9,447.9 680.4,509.0 517.1,471.3" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,22 @@
+# kt.decor.katrina.bugplush materials
+newmtl bug_purple
+Kd 0.4200 0.2200 0.5500
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 60.0
+d 1.0
+illum 2
+newmtl paper_white
+Kd 0.9200 0.9100 0.8700
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 60.0
+d 1.0
+illum 2
+newmtl rubber_black
+Kd 0.0300 0.0300 0.0300
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 20.0
+d 1.0
+illum 2

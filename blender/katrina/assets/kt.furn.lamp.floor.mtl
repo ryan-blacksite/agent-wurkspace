@@ -1,0 +1,16 @@
+# kt.furn.lamp.floor materials
+newmtl black_steel
+Kd 0.0600 0.0600 0.0700
+Ka 0.0000 0.0000 0.0000
+Ks 0.450 0.450 0.450
+Ns 130.0
+d 1.0
+illum 2
+newmtl lamp_glow
+Kd 0.9800 0.9200 0.7800
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 100.0
+d 1.0
+illum 2
+Ke 1.0000 0.8800 0.6200
