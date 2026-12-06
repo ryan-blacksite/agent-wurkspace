@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "owner": "katrina",
+  "description": "Everyday office furniture and per-agent decor pieces.",
+  "units": "meters",
+  "upAxis": "Z",
+  "handoffFormat": "glb",
+  "gltfUpAxis": "Y",
+  "slots": [
+    "desk",
+    "wall",
+    "shelf",
+    "floor",
+    "window"
+  ],
+  "generator": "generator: python generate_assets.py",
+  "pieces": [
+    {
+      "id": "kt.furn.desk.standard",
+      "name": "Standard Office Desk",
+      "category": "furniture",
+      "slot": "desk",
+      "tags": [
+        "everyday",
+        "desk",
+        "workstation"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel",
+        "walnut",
+        "walnut_light"
+      ],
+      "dimensions": {
+        "w": 1.6,
+        "d": 0.8,
+        "h": 0.767
+      },
+      "files": {
+        "glb": "assets/kt.furn.desk.standard.glb",
+        "obj": "assets/kt.furn.desk.standard.obj",
+        "mtl": "assets/kt.furn.desk.standard.mtl",
+        "render": "renders/kt.furn.desk.standard.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.desk.standard.png"
+      }
+    },
+    {
+      "id": "kt.furn.chair.task",
+      "name": "Task Chair",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "seating",
+        "desk"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel",
+        "fabric_grey"
+      ],
+      "dimensions": {
+        "w": 0.615,
+        "d": 0.609,
+        "h": 1.032
+      },
+      "files": {
+        "glb": "assets/kt.furn.chair.task.glb",
+        "obj": "assets/kt.furn.chair.task.obj",
+        "mtl": "assets/kt.furn.chair.task.mtl",
+        "render": "renders/kt.furn.chair.task.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.chair.task.png"
+      }
+    },
+    {
+      "id": "kt.furn.chair.guest",
+      "name": "Guest Chair",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "seating",
+        "guest"
+      ],
+      "materials": [
+        "black_steel",
+        "fabric_navy"
+      ],
+      "dimensions": {
+        "w": 0.48,
+        "d": 0.494,
+        "h": 0.933
+      },
+      "files": {
+        "glb": "assets/kt.furn.chair.guest.glb",
+        "obj": "assets/kt.furn.chair.guest.obj",
+        "mtl": "assets/kt.furn.chair.guest.mtl",
+        "render": "renders/kt.furn.chair.guest.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.chair.guest.png"
+      }
+    },
+    {
+      "id": "kt.furn.drawers.filing",
+      "name": "Two-drawer Filing Cabinet",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "storage",
+        "drawers"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel",
+        "ceramic_charcoal",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.46,
+        "d": 0.645,
+        "h": 0.74
+      },
+      "files": {
+        "glb": "assets/kt.furn.drawers.filing.glb",
+        "obj": "assets/kt.furn.drawers.filing.obj",
+        "mtl": "assets/kt.furn.drawers.filing.mtl",
+        "render": "renders/kt.furn.drawers.filing.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.drawers.filing.png"
+      }
+    },
+    {
+      "id": "kt.furn.shelf.builtin",
+      "name": "Walnut Built-in Bookshelf",
+      "category": "furniture",
+      "slot": "shelf",
+      "tags": [
+        "everyday",
+        "storage",
+        "built-in"
+      ],
+      "materials": [
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 1.2,
+        "d": 0.345,
+        "h": 2.0
+      },
+      "files": {
+        "glb": "assets/kt.furn.shelf.builtin.glb",
+        "obj": "assets/kt.furn.shelf.builtin.obj",
+        "mtl": "assets/kt.furn.shelf.builtin.mtl",
+        "render": "renders/kt.furn.shelf.builtin.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.shelf.builtin.png"
+      }
+    },
+    {
+      "id": "kt.furn.lamp.desk",
+      "name": "Desk Lamp",
+      "category": "furniture",
+      "slot": "desk",
+      "tags": [
+        "everyday",
+        "lighting",
+        "desk"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel",
+        "lamp_glow"
+      ],
+      "dimensions": {
+        "w": 0.54,
+        "d": 0.22,
+        "h": 0.451
+      },
+      "files": {
+        "glb": "assets/kt.furn.lamp.desk.glb",
+        "obj": "assets/kt.furn.lamp.desk.obj",
+        "mtl": "assets/kt.furn.lamp.desk.mtl",
+        "render": "renders/kt.furn.lamp.desk.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.lamp.desk.png"
+      }
+    },
+    {
+      "id": "kt.furn.lamp.floor",
+      "name": "Floor Lamp",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "lighting"
+      ],
+      "materials": [
+        "black_steel",
+        "lamp_glow"
+      ],
+      "dimensions": {
+        "w": 0.36,
+        "d": 0.36,
+        "h": 1.77
+      },
+      "files": {
+        "glb": "assets/kt.furn.lamp.floor.glb",
+        "obj": "assets/kt.furn.lamp.floor.obj",
+        "mtl": "assets/kt.furn.lamp.floor.mtl",
+        "render": "renders/kt.furn.lamp.floor.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.lamp.floor.png"
+      }
+    },
+    {
+      "id": "kt.furn.table.side",
+      "name": "Round Side Table",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "table",
+        "guest"
+      ],
+      "materials": [
+        "black_steel",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.52,
+        "d": 0.52,
+        "h": 0.538
+      },
+      "files": {
+        "glb": "assets/kt.furn.table.side.glb",
+        "obj": "assets/kt.furn.table.side.obj",
+        "mtl": "assets/kt.furn.table.side.mtl",
+        "render": "renders/kt.furn.table.side.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.table.side.png"
+      }
+    },
+    {
+      "id": "kt.furn.planter.floor",
+      "name": "Floor Planter",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "plant",
+        "green"
+      ],
+      "materials": [
+        "plant_green",
+        "terra",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.72,
+        "d": 0.63,
+        "h": 1.04
+      },
+      "files": {
+        "glb": "assets/kt.furn.planter.floor.glb",
+        "obj": "assets/kt.furn.planter.floor.obj",
+        "mtl": "assets/kt.furn.planter.floor.mtl",
+        "render": "renders/kt.furn.planter.floor.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.planter.floor.png"
+      }
+    },
+    {
+      "id": "kt.furn.bin.waste",
+      "name": "Waste Bin",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "bin"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel"
+      ],
+      "dimensions": {
+        "w": 0.31,
+        "d": 0.31,
+        "h": 0.355
+      },
+      "files": {
+        "glb": "assets/kt.furn.bin.waste.glb",
+        "obj": "assets/kt.furn.bin.waste.obj",
+        "mtl": "assets/kt.furn.bin.waste.mtl",
+        "render": "renders/kt.furn.bin.waste.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.bin.waste.png"
+      }
+    },
+    {
+      "id": "kt.furn.rug.office",
+      "name": "Office Area Rug",
+      "category": "furniture",
+      "slot": "floor",
+      "tags": [
+        "everyday",
+        "rug",
+        "textile"
+      ],
+      "materials": [
+        "rug_teal"
+      ],
+      "dimensions": {
+        "w": 2.4,
+        "d": 1.6,
+        "h": 0.02
+      },
+      "files": {
+        "glb": "assets/kt.furn.rug.office.glb",
+        "obj": "assets/kt.furn.rug.office.obj",
+        "mtl": "assets/kt.furn.rug.office.mtl",
+        "render": "renders/kt.furn.rug.office.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.rug.office.png"
+      }
+    },
+    {
+      "id": "kt.furn.monitor.office",
+      "name": "Office Monitor",
+      "category": "furniture",
+      "slot": "desk",
+      "tags": [
+        "everyday",
+        "equipment",
+        "desk"
+      ],
+      "materials": [
+        "black_steel",
+        "screen_black"
+      ],
+      "dimensions": {
+        "w": 0.62,
+        "d": 0.2,
+        "h": 0.52
+      },
+      "files": {
+        "glb": "assets/kt.furn.monitor.office.glb",
+        "obj": "assets/kt.furn.monitor.office.obj",
+        "mtl": "assets/kt.furn.monitor.office.mtl",
+        "render": "renders/kt.furn.monitor.office.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.furn.monitor.office.png"
+      }
+    },
+    {
+      "id": "kt.decor.frame.wall",
+      "name": "Framed Wall Art",
+      "category": "decor",
+      "slot": "wall",
+      "tags": [
+        "decor",
+        "art",
+        "wall"
+      ],
+      "materials": [
+        "canvas_blue",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.62,
+        "d": 0.056,
+        "h": 0.82
+      },
+      "files": {
+        "glb": "assets/kt.decor.frame.wall.glb",
+        "obj": "assets/kt.decor.frame.wall.obj",
+        "mtl": "assets/kt.decor.frame.wall.mtl",
+        "render": "renders/kt.decor.frame.wall.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.frame.wall.png"
+      }
+    },
+    {
+      "id": "kt.decor.shelf.books",
+      "name": "Shelf Book Run",
+      "category": "decor",
+      "slot": "shelf",
+      "tags": [
+        "decor",
+        "books",
+        "shelf"
+      ],
+      "materials": [
+        "book_blue",
+        "book_green",
+        "book_red",
+        "book_sand"
+      ],
+      "dimensions": {
+        "w": 0.41,
+        "d": 0.18,
+        "h": 0.26
+      },
+      "files": {
+        "glb": "assets/kt.decor.shelf.books.glb",
+        "obj": "assets/kt.decor.shelf.books.obj",
+        "mtl": "assets/kt.decor.shelf.books.mtl",
+        "render": "renders/kt.decor.shelf.books.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.shelf.books.png"
+      }
+    },
+    {
+      "id": "kt.decor.plant.small",
+      "name": "Small Potted Plant",
+      "category": "decor",
+      "slot": "shelf",
+      "tags": [
+        "decor",
+        "plant",
+        "green"
+      ],
+      "materials": [
+        "ceramic_white",
+        "plant_green",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.19,
+        "d": 0.15,
+        "h": 0.28
+      },
+      "files": {
+        "glb": "assets/kt.decor.plant.small.glb",
+        "obj": "assets/kt.decor.plant.small.obj",
+        "mtl": "assets/kt.decor.plant.small.mtl",
+        "render": "renders/kt.decor.plant.small.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.plant.small.png"
+      }
+    },
+    {
+      "id": "kt.decor.trophy",
+      "name": "Brass Signature Trophy",
+      "category": "decor",
+      "slot": "desk",
+      "tags": [
+        "decor",
+        "trophy",
+        "signature"
+      ],
+      "materials": [
+        "brass",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.14,
+        "d": 0.14,
+        "h": 0.3
+      },
+      "files": {
+        "glb": "assets/kt.decor.trophy.glb",
+        "obj": "assets/kt.decor.trophy.obj",
+        "mtl": "assets/kt.decor.trophy.mtl",
+        "render": "renders/kt.decor.trophy.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.trophy.png"
+      }
+    },
+    {
+      "id": "kt.decor.globe",
+      "name": "Desk Globe",
+      "category": "decor",
+      "slot": "shelf",
+      "tags": [
+        "decor",
+        "globe",
+        "signature"
+      ],
+      "materials": [
+        "brass",
+        "globe_blue",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.36,
+        "d": 0.32,
+        "h": 0.54
+      },
+      "files": {
+        "glb": "assets/kt.decor.globe.glb",
+        "obj": "assets/kt.decor.globe.obj",
+        "mtl": "assets/kt.decor.globe.mtl",
+        "render": "renders/kt.decor.globe.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.globe.png"
+      }
+    },
+    {
+      "id": "kt.decor.clock.wall",
+      "name": "Wall Clock",
+      "category": "decor",
+      "slot": "wall",
+      "tags": [
+        "decor",
+        "clock",
+        "wall"
+      ],
+      "materials": [
+        "black_steel",
+        "clock_face"
+      ],
+      "dimensions": {
+        "w": 0.36,
+        "d": 0.058,
+        "h": 0.36
+      },
+      "files": {
+        "glb": "assets/kt.decor.clock.wall.glb",
+        "obj": "assets/kt.decor.clock.wall.obj",
+        "mtl": "assets/kt.decor.clock.wall.mtl",
+        "render": "renders/kt.decor.clock.wall.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.clock.wall.png"
+      }
+    }
+  ]
+}

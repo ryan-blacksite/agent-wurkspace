@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="598" height="880" viewBox="0 0 598 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Wall Clock</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.clock.wall - isometric blockout preview - metres</text>
+<polygon points="89.1,318.9 450.2,110.4 510.8,145.4 510.8,562.4 149.7,770.9 89.1,735.9" fill="#f3f3f1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="323.9,435.6 337.8,427.6 343.7,430.9 343.7,565.4 329.7,573.5 323.9,570.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,302.1 479.4,60.0 537.6,93.6 537.6,577.9 118.2,820.0 60.0,786.4" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="319.2,457.2 412.4,403.3 418.2,406.7 418.2,422.8 325.0,476.7 319.2,473.3" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

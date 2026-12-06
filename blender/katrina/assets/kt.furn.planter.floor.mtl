@@ -1,0 +1,22 @@
+# kt.furn.planter.floor materials
+newmtl terra
+Kd 0.4500 0.2500 0.1700
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2
+newmtl walnut
+Kd 0.2400 0.1300 0.0700
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 100.0
+d 1.0
+illum 2
+newmtl plant_green
+Kd 0.1600 0.3400 0.1500
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2

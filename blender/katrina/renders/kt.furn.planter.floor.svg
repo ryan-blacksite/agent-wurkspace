@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="880" viewBox="0 0 636 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Floor Planter</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.furn.planter.floor - isometric blockout preview - metres</text>
+<polygon points="96.6,176.1 297.7,60.0 498.8,176.1 498.8,397.8 297.7,513.9 96.6,397.8" fill="#b38973" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="82.9,381.9 297.7,257.9 512.5,381.9 512.5,403.1 297.7,527.1 82.9,403.1" fill="#b38973" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="114.8,392.5 297.7,286.9 480.5,392.5 480.5,408.3 297.7,513.9 114.8,408.3" fill="#86654b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,440.0 279.4,313.3 498.8,440.0 498.8,693.3 279.4,820.0 60.0,693.3" fill="#6f9e6c" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="64.6,368.8 320.5,221.0 576.5,368.8 576.5,664.3 320.5,812.1 64.6,664.3" fill="#6f9e6c" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="69.1,476.9 252.0,371.4 434.8,476.9 434.8,688.1 252.0,793.6 69.1,688.1" fill="#6f9e6c" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

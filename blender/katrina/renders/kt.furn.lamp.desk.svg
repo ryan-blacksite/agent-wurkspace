@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="791" viewBox="0 0 880 791">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Desk Lamp</text>
+<text x="60" y="773" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.furn.lamp.desk - isometric blockout preview - metres</text>
+<polygon points="60.0,190.4 285.9,60.0 511.9,190.4 511.9,220.1 285.9,350.5 60.0,220.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="261.3,214.8 285.9,200.5 310.6,214.8 310.6,712.8 285.9,727.1 261.3,712.8" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="275.7,695.1 624.9,493.4 645.4,505.3 645.4,529.0 296.2,730.6 275.7,718.8" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="450.3,404.5 635.1,297.8 820.0,404.5 820.0,523.1 635.1,629.8 450.3,523.1" fill="#fdf6e5" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

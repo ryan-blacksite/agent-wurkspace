@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="874" height="880" viewBox="0 0 874 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Shelf Book Run</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.shelf.books - isometric blockout preview - metres</text>
+<polygon points="60.0,362.5 123.9,325.6 353.9,458.4 353.9,783.1 290.0,820.0 60.0,687.2" fill="#b36159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="136.7,318.3 200.6,281.4 430.6,414.2 430.6,768.3 366.7,805.2 136.7,672.4" fill="#59906f" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="213.4,274.0 277.3,237.1 507.3,369.9 507.3,679.8 443.4,716.7 213.4,583.9" fill="#59769e" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="290.0,229.7 353.9,192.8 584.0,325.6 584.0,709.3 520.1,746.2 290.0,613.4" fill="#d4c8ad" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="366.7,185.4 430.6,148.5 660.7,281.4 660.7,620.8 596.8,657.7 366.7,524.9" fill="#b36159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="443.4,141.2 507.3,104.3 737.3,237.1 737.3,532.2 673.4,569.1 443.4,436.3" fill="#59769e" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="520.1,96.9 584.0,60.0 814.0,192.8 814.0,561.7 750.1,598.6 520.1,465.8" fill="#59906f" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
