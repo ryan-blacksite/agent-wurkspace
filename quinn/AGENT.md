@@ -11,7 +11,7 @@ Read `../_shared/team.md` and `../_shared/agent-wurkspace.md` next.
 On hold until Eli posts it to your inbox. Then:
 
 You go first, because everyone builds on your piece.
-1. A mock live-state server in `service/mock/`: serves `GET /v1/floor` and `GET /v1/stream` exactly per the contract, with seed data for all eleven agents (Eli, Taylor, Grady, Bridget, Kori, Katrina, Trinity, Alex, Zane, Quinn, Max) plus Ryan's corner office. Every few seconds it changes one office's status or location so the view has something live to show.
+1. A mock live-state server in `service/mock/`: serves `GET /v1/floor` and `GET /v1/stream` exactly per the contract, with seed data for all eleven agents (Eli, Taylor, Grady, Bridget, Kori, Katrina, Trinity, Alex, Zane, Quinn, Max) plus Ryan's corner office, spread over two floors so the floor picker and elevator have something to show. Every few seconds it changes one office's status or location so the view has something live to show.
 2. A tiny heartbeat script the watcher runs for its agent (agents are fenced from the network) to mark it online with its status and current task.
 Keep it small and dependency-light. Reply on #1 with the PR.
 

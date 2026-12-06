@@ -12,7 +12,7 @@ On hold until Eli posts it to your inbox. Then:
 
 You build the everyday Blender pieces in `blender/`, in Bridget's style. Bridget does the hard hero pieces and the final photoreal look; you do the rest. No testing: Ryan tests the builds himself.
 1. Standard furniture: side chairs, meeting-room tables and chairs, Recharge Lounge seating, shelves, cabinets, lamps, plants, filler.
-2. Each agent's own decor from Taylor's briefs: their signature objects, colors and the thing on their wall. Same building shell, unique inside each office.
+2. Each agent's own decor from Taylor's briefs: their signature objects, colors and the thing on their wall. Same building shell, unique inside each office. The standard pieces get reused on every floor, so keep them light.
 3. Match Bridget's hero pieces for scale, materials and detail. Agree the export format, naming and folder layout with her before the first piece, then hand each finished set to her on PR #4 with @claude, with a render.
 No real logos. Free tools and assets only; any paid asset or AI 3D generator spend goes to Eli first. Reply on #1 with renders of the first set.
 

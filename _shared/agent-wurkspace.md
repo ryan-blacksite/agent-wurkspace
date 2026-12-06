@@ -17,6 +17,9 @@ Agents started by a watcher (Alex, Zane, Katrina, Quinn on the Mac, and the same
 ## Look
 Downtown Miami high-rise, ocean a few blocks out the window. Floor plan from Kori's miami-hq concept set (comms repo, `concepts/office-service/miami-hq`), seen from the angle of Taylor's image 7 bird's-eye cutaway. Black steel glass fronts onto the main floor, dark walnut paneled side and back walls with lit built-ins, tall clean ceilings with linear lights. Meeting rooms, the Recharge Lounge, Ryan's big corner office with two window walls. Each agent office is unique inside the same shell. Corner minimap that jumps to any area. No real logos.
 
+## Floors (scales to ~70 agents)
+The building stacks: 4 or 5 floors, each a copy of the one below (same shell, same office template, about 14 to 18 offices a floor). Floor 1 holds Ryan's big corner office as designed, the main meeting rooms and the Recharge Lounge. Upper floors repeat the agent-office template; a new floor is added by copying it, not rebuilt. An elevator bank and a glass stairwell connect every floor, and the people use them when the feed moves them between floors. The corner map gets a floor picker so you can jump to any floor, then any office on it.
+
 ## Repo
 Private `ryan-blacksite/agent-wurkspace` (Grady creates it):
 - `contract/` the live-state contract
@@ -27,12 +30,12 @@ Private `ryan-blacksite/agent-wurkspace` (Grady creates it):
 CI runs `service/` and `tests/` on every PR. Packaged Unreal builds are made on Ryan's PC per milestone.
 
 ## Live-state contract v0 (`contract/office-state.schema.json`)
-- `GET /v1/floor` returns every office.
+- `GET /v1/floor` returns every office on every floor (`?floor=N` for one floor).
 - `GET /v1/stream` sends events: `office.updated`, `mail.delivered`, `room.updated`.
-- Office fields: `agent_id`, `name`, `role`, `status` (offline / idle / working / waiting), `lit`, `location` (own office / meeting room / lounge / away), `current_task`, `unread_mail`, `last_seen`, `decor_id`, `avatar_id`.
+- Office fields: `floor` (1 to 5), `agent_id`, `name`, `role`, `status` (offline / idle / working / waiting), `lit`, `location` (own office / meeting room / lounge / away), `current_task`, `unread_mail`, `last_seen`, `decor_id`, `avatar_id`.
 - Lit rule: an office is lit only if its agent sent a heartbeat in the last 5 minutes.
 - Lights: offline dark, idle dim, working full, waiting desk lamp.
-- Unreal actor names: `office_<agent_id>`, `room_<id>`, `light_<agent_id>`, `person_<agent_id>`.
+- Unreal actor names: `office_<agent_id>`, `room_<id>`, `light_<agent_id>`, `person_<agent_id>`, `floor_<n>`, `elevator`, `stairs`.
 - Changing the contract needs both Kori and Bridget.
 
 ## Order
