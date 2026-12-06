@@ -47,8 +47,12 @@ def world_and_render(scene):
 
     engines = {item.identifier for item in
                bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
-    scene.render.engine = ("BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines
-                           else "BLENDER_EEVEE")
+    if "BLENDER_EEVEE_NEXT" in engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        scene.render.engine = "CYCLES"
     scene.render.resolution_x = 900
     scene.render.resolution_y = 900
     scene.render.resolution_percentage = 100
@@ -133,7 +137,8 @@ def main():
                          (row - (columns - 1) / 2.0) * GRID, 0))
         objects = import_glb(path)
         for obj in objects:
-            obj.location += offset
+            if obj.parent is None:
+                obj.location += offset
         placed.append((piece_id, objects))
 
     for piece_id, objects in placed:
