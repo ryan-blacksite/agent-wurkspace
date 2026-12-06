@@ -1,0 +1,230 @@
+[
+  {
+    "decor_id": "decor_eli",
+    "agent_id": "eli",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.eli.baton"
+      },
+      "wall": {
+        "piece_id": "kt.decor.eli.orgchart"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_taylor",
+    "agent_id": "taylor",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.taylor.bell"
+      },
+      "wall": {
+        "piece_id": "kt.decor.taylor.mirror"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_grady",
+    "agent_id": "grady",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.grady.launchbutton"
+      },
+      "wall": {
+        "piece_id": "kt.decor.grady.deployphoto"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_bridget",
+    "agent_id": "bridget",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.bridget.brushjar"
+      },
+      "wall": {
+        "piece_id": "kt.decor.bridget.colorwheel"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_kori",
+    "agent_id": "kori",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.kori.lunaglobe"
+      },
+      "wall": {
+        "piece_id": "kt.decor.kori.blueprint"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_katrina",
+    "agent_id": "katrina",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.katrina.stamp"
+      },
+      "wall": {
+        "piece_id": "kt.decor.katrina.checklist"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.katrina.bugplush"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_trinity",
+    "agent_id": "trinity",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.trinity.clapperboard"
+      },
+      "wall": {
+        "piece_id": "kt.decor.trinity.thumbgrid"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_alex",
+    "agent_id": "alex",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.alex.starlamp"
+      },
+      "wall": {
+        "piece_id": "kt.decor.alex.print"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_zane",
+    "agent_id": "zane",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.furn.desk.standard"
+      },
+      "wall": {
+        "piece_id": "kt.decor.zane.rinkphoto"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.decor.zane.hockeystick"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_quinn",
+    "agent_id": "quinn",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.quinn.teapot"
+      },
+      "wall": {
+        "piece_id": "kt.decor.quinn.watercolor"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_max",
+    "agent_id": "max",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.max.letteropener"
+      },
+      "wall": {
+        "piece_id": "kt.decor.max.emblem"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  },
+  {
+    "decor_id": "decor_ryan",
+    "agent_id": "ryan",
+    "slots": {
+      "desk": {
+        "piece_id": "kt.decor.ryan.pindisplay"
+      },
+      "wall": {
+        "piece_id": "kt.decor.ryan.shieldprint"
+      },
+      "shelf": {
+        "piece_id": "kt.decor.shelf.books"
+      },
+      "floor": {
+        "piece_id": "kt.furn.chair.task"
+      },
+      "window": null
+    }
+  }
+]
