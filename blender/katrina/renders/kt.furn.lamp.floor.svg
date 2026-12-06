@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="345" height="880" viewBox="0 0 345 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Floor Lamp</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.furn.lamp.floor - isometric blockout preview - metres</text>
+<polygon points="72.5,117.6 172.3,60.0 272.1,117.6 272.1,128.4 172.3,186.1 72.5,128.4" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="162.9,126.6 172.3,121.2 181.7,126.6 181.7,684.9 172.3,690.3 162.9,684.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,647.1 172.3,582.3 284.6,647.1 284.6,755.2 172.3,820.0 60.0,755.2" fill="#fdf6e5" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

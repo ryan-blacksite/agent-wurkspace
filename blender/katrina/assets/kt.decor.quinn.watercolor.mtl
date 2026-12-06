@@ -1,0 +1,36 @@
+# kt.decor.quinn.watercolor materials
+newmtl wood_oak
+Kd 0.6200 0.4500 0.2600
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 90.0
+d 1.0
+illum 2
+newmtl paper_cream
+Kd 0.9300 0.9000 0.8000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2
+newmtl watercolor_blue
+Kd 0.3600 0.5600 0.6600
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 30.0
+d 1.0
+illum 2
+newmtl earth_green
+Kd 0.1800 0.4000 0.2400
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2
+newmtl highlight_yellow
+Kd 0.9500 0.8000 0.2000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 60.0
+d 1.0
+illum 2

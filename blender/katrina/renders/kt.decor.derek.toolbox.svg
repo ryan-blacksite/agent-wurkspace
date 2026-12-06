@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="829" viewBox="0 0 880 829">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Tiny Toolbox</text>
+<text x="60" y="811" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.derek.toolbox - isometric blockout preview - metres</text>
+<polygon points="466.5,524.3 643.3,422.3 678.6,442.7 678.6,524.3 501.9,626.3 466.5,605.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="86.5,325.3 546.0,60.0 793.5,202.9 793.5,447.8 334.0,713.1 86.5,570.2" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="298.6,580.4 334.0,560.0 369.3,580.4 369.3,662.1 334.0,682.5 298.6,662.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,575.3 554.9,289.6 820.0,442.7 820.0,483.5 325.1,769.2 60.0,616.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="298.6,631.4 546.0,488.6 581.4,509.0 581.4,549.8 334.0,692.7 298.6,672.3" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="510.7,458.0 546.0,437.6 581.4,458.0 581.4,539.6 546.0,560.0 510.7,539.6" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,15 @@
+# kt.decor.frame.wall materials
+newmtl walnut
+Kd 0.2400 0.1300 0.0700
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 100.0
+d 1.0
+illum 2
+newmtl canvas_blue
+Kd 0.1600 0.3000 0.4000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2

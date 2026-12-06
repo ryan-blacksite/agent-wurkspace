@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="567" height="880" viewBox="0 0 567 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Painted Color Wheel</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.bridget.colorwheel - isometric blockout preview - metres</text>
+<polygon points="159.0,322.1 286.8,248.4 290.7,250.6 290.7,398.1 162.9,471.9 159.0,469.7" fill="#3f86cb" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="104.7,462.1 232.5,388.3 236.4,390.6 236.4,538.1 108.6,611.9 104.7,609.7" fill="#76aa86" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="267.7,259.4 395.5,185.6 399.3,187.9 399.3,335.4 271.5,409.2 267.7,407.0" fill="#9b6fbc" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="267.7,430.8 338.0,390.2 343.1,393.1 343.1,474.3 272.8,514.9 267.7,511.9" fill="#f9faf9" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,310.9 494.5,60.0 507.3,67.4 507.3,569.1 72.8,820.0 60.0,812.6" fill="#f9faf9" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="159.0,539.4 286.8,465.6 290.7,467.8 290.7,615.4 162.9,689.2 159.0,687.0" fill="#f9e77c" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="322.0,336.7 449.8,262.9 453.6,265.1 453.6,412.7 325.8,486.5 322.0,484.3" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="267.7,476.7 395.5,402.9 399.3,405.1 399.3,552.7 271.5,626.5 267.7,624.3" fill="#efaa59" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
