@@ -23,10 +23,12 @@ const candidates = [
   join(here, "contract", "office-state.schema.json"),
 ];
 
-function loadSchema(): any {
+type SchemaDoc = { [key: string]: SchemaDoc };
+
+function loadSchema(): { schema: SchemaDoc; path: string } {
   for (const path of candidates) {
     if (existsSync(path)) {
-      return { schema: JSON.parse(readFileSync(path, "utf8")), path };
+      return { schema: JSON.parse(readFileSync(path, "utf8")) as SchemaDoc, path };
     }
   }
   throw new Error(
@@ -63,18 +65,18 @@ describe("stream contract", () => {
     assert.ok(path.length > 0);
     const eventDef = schema?.$defs?.streamEvent;
     assert.ok(eventDef, "schema needs $defs.streamEvent");
-    assert.deepEqual([...(eventDef.properties.type.enum as string[])].sort(), [...STREAM_EVENT_TYPES].sort());
+    assert.deepEqual([...(eventDef.properties.type.enum as unknown as string[])].sort(), [...STREAM_EVENT_TYPES].sort());
     const http = schema?.["x-http-contract"]?.["GET /v1/stream"];
     assert.ok(http, "schema needs x-http-contract for GET /v1/stream");
-    assert.deepEqual([...(http.eventTypes as string[])].sort(), [...STREAM_EVENT_TYPES].sort());
-    assert.match(http.response as string, /event name is type/i);
-    assert.match(http.response as string, /JSON-encoded streamEvent/);
+    assert.deepEqual([...(http.eventTypes as unknown as string[])].sort(), [...STREAM_EVENT_TYPES].sort());
+    assert.match(http.response as unknown as string, /event name is type/i);
+    assert.match(http.response as unknown as string, /JSON-encoded streamEvent/);
     assert.equal(schema?.["x-lit-rule"]?.heartbeatMaximumAgeSeconds, 300);
   });
 
   it("validates every event shape against the schema", () => {
     const { schema } = loadSchema();
-    const required = schema.$defs.streamEvent.required as string[];
+    const required = schema.$defs.streamEvent.required as unknown as string[];
     assert.ok(required.includes("type") && required.includes("occurred_at") && required.includes("data"));
 
     const now = new Date().toISOString();

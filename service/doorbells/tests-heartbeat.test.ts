@@ -19,9 +19,11 @@ const candidates = [
   join(here, "..", "..", "..", "contract", "office-state.schema.json"),
 ];
 
-function loadSchema(): any | null {
+type SchemaDoc = { [key: string]: SchemaDoc };
+
+function loadSchema(): SchemaDoc | null {
   for (const path of candidates) {
-    if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8"));
+    if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8")) as SchemaDoc;
   }
   return null;
 }
@@ -50,7 +52,7 @@ describe("heartbeat lit rule", () => {
     const schema = loadSchema();
     if (schema) {
       assert.equal(schema?.["x-lit-rule"]?.heartbeatMaximumAgeSeconds, 300);
-      assert.match(schema?.$defs?.office?.properties?.lit?.description ?? "", /300 seconds/);
+      assert.match(String(schema?.$defs?.office?.properties?.lit?.description ?? ""), /300 seconds/);
     }
   });
 
