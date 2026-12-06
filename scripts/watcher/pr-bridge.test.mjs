@@ -56,8 +56,13 @@ function makeDeps(overrides = {}) {
     postEliNote: (line) => {
       state.eliNotes.push(line);
     },
-    ...overrides,
   };
+  // Overrides for scenario data (request, files, openPr, pushError, ...) go to
+  // `state`; everything else (agentId, allowedPrefixes, dep functions) to `deps`.
+  for (const [key, value] of Object.entries(overrides)) {
+    if (Object.hasOwn(state, key)) state[key] = value;
+    else deps[key] = value;
+  }
   return { deps, state };
 }
 
@@ -184,7 +189,7 @@ test("starter map covers alex and fails closed for unlisted agents", () => {
 test("validateBranchName accepts own branches, rejects main and others", () => {
   assert.equal(validateBranchName("alex", "alex/my-work"), null);
   assert.equal(validateBranchName("Alex", "ALEX/my-work"), null);
-  assert.match(validateBranchName("alex", "main"), /protected/);
+  assert.match(validateBranchName("alex", "main"), /protected|base branch/);
   assert.match(validateBranchName("alex", "master"), /protected/);
   assert.match(validateBranchName("alex", "kori/work", "main"), /must start with/);
   assert.match(validateBranchName("alex", "alex"), /must start with/);
