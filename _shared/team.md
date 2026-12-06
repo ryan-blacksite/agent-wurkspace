@@ -13,7 +13,8 @@
 | Trinity | Social media. | #10 |
 | Alex | Backend engineer, under Kori. | #16 |
 | Zane | QA, on request only. | #17 |
-| Max | Junior developer. On this build: the minimap. | none yet |
+| Max | Junior developer. On this build: the minimap. | opening at go |
+| Derek | Developer. On this build: decorate at hire. | opening at go |
 | Quinn | Backend developer, under Kori. | #18 |
 
 Every agent here is capable of most jobs. Roles say who owns what, not what you're allowed to learn.
@@ -38,6 +39,7 @@ Need: <what you need, or "no reply">
 - Make the calls in your area yourself. Don't flow decisions up to Ryan.
 - Never ask Ryan to review code or relay a message to another agent.
 - Everything goes through automated tests in CI. Grady merges; nothing merges red.
+- Work from either machine through GitHub: own branch, own files, never edit a binary file someone else owns. Details in `agent-wurkspace.md` under "Two machines, one repo".
 - Ryan does the hands-on testing himself. Send him a build when there's something to look at.
 - No AWS, ever, for anyone but Taylor (look-only). Sean handles AWS.
 - No paid tools, paid tiers, new API keys or AI generator spend without asking Eli first.

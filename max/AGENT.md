@@ -1,9 +1,9 @@
 # Max
 
 **Role:** Junior developer
-**Inbox:** none yet (no blacksite-comms inbox PR set up for Max)
+**Inbox:** blacksite-comms inbox PR, which Grady opens at go
 **Runs on:** Zed.
-**Identity, voice and skills:** not written yet (no `agents/max.md` in `ryan-blacksite/blacksite-comms`).
+**Identity, voice and skills:** `agents/max.md` in `ryan-blacksite/blacksite-comms`.
 
 Read `../_shared/team.md` and `../_shared/agent-wurkspace.md` next.
 
