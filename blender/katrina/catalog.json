@@ -6,6 +6,7 @@
   "upAxis": "Z",
   "handoffFormat": "glb",
   "gltfUpAxis": "Y",
+  "frontAxis": "-Y",
   "slots": [
     "desk",
     "wall",
@@ -13,13 +14,22 @@
     "floor",
     "window"
   ],
+  "pivotConventions": {
+    "wall": "wall-back-centre-bottom",
+    "floor": "footprint-centre-floor",
+    "desk": "surface-base-centre",
+    "shelf": "surface-base-centre",
+    "window": "window-centre-sill"
+  },
   "generator": "generator: python generate_assets.py",
   "pieces": [
     {
       "id": "kt.furn.desk.standard",
       "name": "Standard Office Desk",
       "category": "furniture",
+      "agent": "",
       "slot": "desk",
+      "pivot": "surface-base-centre",
       "tags": [
         "everyday",
         "desk",
@@ -49,7 +59,9 @@
       "id": "kt.furn.chair.task",
       "name": "Task Chair",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "seating",
@@ -63,7 +75,7 @@
       "dimensions": {
         "w": 0.615,
         "d": 0.609,
-        "h": 1.032
+        "h": 1.062
       },
       "files": {
         "glb": "assets/kt.furn.chair.task.glb",
@@ -78,7 +90,9 @@
       "id": "kt.furn.chair.guest",
       "name": "Guest Chair",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "seating",
@@ -106,7 +120,9 @@
       "id": "kt.furn.drawers.filing",
       "name": "Two-drawer Filing Cabinet",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "storage",
@@ -136,7 +152,9 @@
       "id": "kt.furn.shelf.builtin",
       "name": "Walnut Built-in Bookshelf",
       "category": "furniture",
+      "agent": "",
       "slot": "shelf",
+      "pivot": "surface-base-centre",
       "tags": [
         "everyday",
         "storage",
@@ -163,7 +181,9 @@
       "id": "kt.furn.lamp.desk",
       "name": "Desk Lamp",
       "category": "furniture",
+      "agent": "",
       "slot": "desk",
+      "pivot": "surface-base-centre",
       "tags": [
         "everyday",
         "lighting",
@@ -177,7 +197,7 @@
       "dimensions": {
         "w": 0.54,
         "d": 0.22,
-        "h": 0.451
+        "h": 0.45
       },
       "files": {
         "glb": "assets/kt.furn.lamp.desk.glb",
@@ -192,7 +212,9 @@
       "id": "kt.furn.lamp.floor",
       "name": "Floor Lamp",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "lighting"
@@ -219,7 +241,9 @@
       "id": "kt.furn.table.side",
       "name": "Round Side Table",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "table",
@@ -232,7 +256,7 @@
       "dimensions": {
         "w": 0.52,
         "d": 0.52,
-        "h": 0.538
+        "h": 0.537
       },
       "files": {
         "glb": "assets/kt.furn.table.side.glb",
@@ -247,7 +271,9 @@
       "id": "kt.furn.planter.floor",
       "name": "Floor Planter",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "plant",
@@ -276,7 +302,9 @@
       "id": "kt.furn.bin.waste",
       "name": "Waste Bin",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "bin"
@@ -303,7 +331,9 @@
       "id": "kt.furn.rug.office",
       "name": "Office Area Rug",
       "category": "furniture",
+      "agent": "",
       "slot": "floor",
+      "pivot": "footprint-centre-floor",
       "tags": [
         "everyday",
         "rug",
@@ -330,7 +360,9 @@
       "id": "kt.furn.monitor.office",
       "name": "Office Monitor",
       "category": "furniture",
+      "agent": "",
       "slot": "desk",
+      "pivot": "surface-base-centre",
       "tags": [
         "everyday",
         "equipment",
@@ -358,7 +390,9 @@
       "id": "kt.decor.frame.wall",
       "name": "Framed Wall Art",
       "category": "decor",
+      "agent": "",
       "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
       "tags": [
         "decor",
         "art",
@@ -370,7 +404,7 @@
       ],
       "dimensions": {
         "w": 0.62,
-        "d": 0.056,
+        "d": 0.049,
         "h": 0.82
       },
       "files": {
@@ -386,7 +420,9 @@
       "id": "kt.decor.shelf.books",
       "name": "Shelf Book Run",
       "category": "decor",
+      "agent": "",
       "slot": "shelf",
+      "pivot": "surface-base-centre",
       "tags": [
         "decor",
         "books",
@@ -416,7 +452,9 @@
       "id": "kt.decor.plant.small",
       "name": "Small Potted Plant",
       "category": "decor",
+      "agent": "",
       "slot": "shelf",
+      "pivot": "surface-base-centre",
       "tags": [
         "decor",
         "plant",
@@ -445,7 +483,9 @@
       "id": "kt.decor.trophy",
       "name": "Brass Signature Trophy",
       "category": "decor",
+      "agent": "",
       "slot": "desk",
+      "pivot": "surface-base-centre",
       "tags": [
         "decor",
         "trophy",
@@ -473,7 +513,9 @@
       "id": "kt.decor.globe",
       "name": "Desk Globe",
       "category": "decor",
+      "agent": "",
       "slot": "shelf",
+      "pivot": "surface-base-centre",
       "tags": [
         "decor",
         "globe",
@@ -502,7 +544,9 @@
       "id": "kt.decor.clock.wall",
       "name": "Wall Clock",
       "category": "decor",
+      "agent": "",
       "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
       "tags": [
         "decor",
         "clock",
@@ -514,7 +558,7 @@
       ],
       "dimensions": {
         "w": 0.36,
-        "d": 0.058,
+        "d": 0.061,
         "h": 0.36
       },
       "files": {
@@ -524,6 +568,957 @@
         "render": "renders/kt.decor.clock.wall.svg",
         "blend": "assets/blend/katrina_set.blend",
         "renderBlender": "renders/blender/kt.decor.clock.wall.png"
+      }
+    },
+    {
+      "id": "kt.decor.eli.orgchart",
+      "name": "Hand-drawn Org Chart",
+      "category": "decor",
+      "agent": "eli",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "eli",
+        "org-chart"
+      ],
+      "materials": [
+        "paper_cream",
+        "stone_grey",
+        "teal",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 1.1,
+        "d": 0.046,
+        "h": 0.8
+      },
+      "files": {
+        "glb": "assets/kt.decor.eli.orgchart.glb",
+        "obj": "assets/kt.decor.eli.orgchart.obj",
+        "mtl": "assets/kt.decor.eli.orgchart.mtl",
+        "render": "renders/kt.decor.eli.orgchart.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.eli.orgchart.png"
+      }
+    },
+    {
+      "id": "kt.decor.eli.worldclock",
+      "name": "Team World Clock Board",
+      "category": "decor",
+      "agent": "eli",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "eli",
+        "clock"
+      ],
+      "materials": [
+        "black_steel",
+        "clock_face",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.95,
+        "d": 0.045,
+        "h": 0.4
+      },
+      "files": {
+        "glb": "assets/kt.decor.eli.worldclock.glb",
+        "obj": "assets/kt.decor.eli.worldclock.obj",
+        "mtl": "assets/kt.decor.eli.worldclock.mtl",
+        "render": "renders/kt.decor.eli.worldclock.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.eli.worldclock.png"
+      }
+    },
+    {
+      "id": "kt.decor.eli.baton",
+      "name": "Conductor's Baton",
+      "category": "decor",
+      "agent": "eli",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "eli",
+        "baton"
+      ],
+      "materials": [
+        "paper_white",
+        "walnut",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.12,
+        "d": 0.12,
+        "h": 0.372
+      },
+      "files": {
+        "glb": "assets/kt.decor.eli.baton.glb",
+        "obj": "assets/kt.decor.eli.baton.obj",
+        "mtl": "assets/kt.decor.eli.baton.mtl",
+        "render": "renders/kt.decor.eli.baton.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.eli.baton.png"
+      }
+    },
+    {
+      "id": "kt.decor.taylor.mirror",
+      "name": "Small Gilt Mirror",
+      "category": "decor",
+      "agent": "taylor",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "taylor",
+        "mirror"
+      ],
+      "materials": [
+        "gold",
+        "mirror_glass"
+      ],
+      "dimensions": {
+        "w": 0.6,
+        "d": 0.038,
+        "h": 0.64
+      },
+      "files": {
+        "glb": "assets/kt.decor.taylor.mirror.glb",
+        "obj": "assets/kt.decor.taylor.mirror.obj",
+        "mtl": "assets/kt.decor.taylor.mirror.mtl",
+        "render": "renders/kt.decor.taylor.mirror.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.taylor.mirror.png"
+      }
+    },
+    {
+      "id": "kt.decor.taylor.bell",
+      "name": "Brass Desk Bell",
+      "category": "decor",
+      "agent": "taylor",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "taylor",
+        "bell"
+      ],
+      "materials": [
+        "brass",
+        "gold",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.12,
+        "d": 0.12,
+        "h": 0.092
+      },
+      "files": {
+        "glb": "assets/kt.decor.taylor.bell.glb",
+        "obj": "assets/kt.decor.taylor.bell.obj",
+        "mtl": "assets/kt.decor.taylor.bell.mtl",
+        "render": "renders/kt.decor.taylor.bell.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.taylor.bell.png"
+      }
+    },
+    {
+      "id": "kt.decor.grady.deployphoto",
+      "name": "First Clean Deploy Photo",
+      "category": "decor",
+      "agent": "grady",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "grady",
+        "deploy"
+      ],
+      "materials": [
+        "black_steel",
+        "canvas_blue",
+        "fly_gold",
+        "led_green"
+      ],
+      "dimensions": {
+        "w": 0.7,
+        "d": 0.046,
+        "h": 0.5
+      },
+      "files": {
+        "glb": "assets/kt.decor.grady.deployphoto.glb",
+        "obj": "assets/kt.decor.grady.deployphoto.obj",
+        "mtl": "assets/kt.decor.grady.deployphoto.mtl",
+        "render": "renders/kt.decor.grady.deployphoto.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.grady.deployphoto.png"
+      }
+    },
+    {
+      "id": "kt.decor.grady.launchbutton",
+      "name": "Big Green Launch Button",
+      "category": "decor",
+      "agent": "grady",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "grady",
+        "launch"
+      ],
+      "materials": [
+        "black_steel",
+        "chrome",
+        "led_green",
+        "led_red"
+      ],
+      "dimensions": {
+        "w": 0.22,
+        "d": 0.17,
+        "h": 0.14
+      },
+      "files": {
+        "glb": "assets/kt.decor.grady.launchbutton.glb",
+        "obj": "assets/kt.decor.grady.launchbutton.obj",
+        "mtl": "assets/kt.decor.grady.launchbutton.mtl",
+        "render": "renders/kt.decor.grady.launchbutton.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.grady.launchbutton.png"
+      }
+    },
+    {
+      "id": "kt.decor.grady.rocket",
+      "name": "Model Rocket",
+      "category": "decor",
+      "agent": "grady",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "grady",
+        "rocket"
+      ],
+      "materials": [
+        "hockey_white",
+        "led_red",
+        "paper_white",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.13,
+        "d": 0.12,
+        "h": 0.44
+      },
+      "files": {
+        "glb": "assets/kt.decor.grady.rocket.glb",
+        "obj": "assets/kt.decor.grady.rocket.obj",
+        "mtl": "assets/kt.decor.grady.rocket.mtl",
+        "render": "renders/kt.decor.grady.rocket.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.grady.rocket.png"
+      }
+    },
+    {
+      "id": "kt.decor.bridget.colorwheel",
+      "name": "Painted Color Wheel",
+      "category": "decor",
+      "agent": "bridget",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "bridget",
+        "color"
+      ],
+      "materials": [
+        "earth_green",
+        "fly_blue",
+        "highlight_yellow",
+        "led_red",
+        "orange",
+        "purple",
+        "whiteboard"
+      ],
+      "dimensions": {
+        "w": 0.68,
+        "d": 0.048,
+        "h": 0.68
+      },
+      "files": {
+        "glb": "assets/kt.decor.bridget.colorwheel.glb",
+        "obj": "assets/kt.decor.bridget.colorwheel.obj",
+        "mtl": "assets/kt.decor.bridget.colorwheel.mtl",
+        "render": "renders/kt.decor.bridget.colorwheel.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.bridget.colorwheel.png"
+      }
+    },
+    {
+      "id": "kt.decor.bridget.brushjar",
+      "name": "Jar of Brushes",
+      "category": "decor",
+      "agent": "bridget",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "bridget",
+        "brushes"
+      ],
+      "materials": [
+        "aluminum",
+        "ceramic_white",
+        "earth_green",
+        "fly_blue",
+        "led_red",
+        "orange",
+        "purple",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.1,
+        "d": 0.1,
+        "h": 0.288
+      },
+      "files": {
+        "glb": "assets/kt.decor.bridget.brushjar.glb",
+        "obj": "assets/kt.decor.bridget.brushjar.obj",
+        "mtl": "assets/kt.decor.bridget.brushjar.mtl",
+        "render": "renders/kt.decor.bridget.brushjar.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.bridget.brushjar.png"
+      }
+    },
+    {
+      "id": "kt.decor.kori.blueprint",
+      "name": "Backend Blueprint",
+      "category": "decor",
+      "agent": "kori",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "kori",
+        "blueprint"
+      ],
+      "materials": [
+        "aluminum",
+        "fly_blue",
+        "hockey_white"
+      ],
+      "dimensions": {
+        "w": 0.9,
+        "d": 0.046,
+        "h": 0.6
+      },
+      "files": {
+        "glb": "assets/kt.decor.kori.blueprint.glb",
+        "obj": "assets/kt.decor.kori.blueprint.obj",
+        "mtl": "assets/kt.decor.kori.blueprint.mtl",
+        "render": "renders/kt.decor.kori.blueprint.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.kori.blueprint.png"
+      }
+    },
+    {
+      "id": "kt.decor.kori.lunaglobe",
+      "name": "Luna Moon Globe",
+      "category": "decor",
+      "agent": "kori",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "kori",
+        "moon"
+      ],
+      "materials": [
+        "black_steel",
+        "brass",
+        "moon_grey"
+      ],
+      "dimensions": {
+        "w": 0.22,
+        "d": 0.18,
+        "h": 0.31
+      },
+      "files": {
+        "glb": "assets/kt.decor.kori.lunaglobe.glb",
+        "obj": "assets/kt.decor.kori.lunaglobe.obj",
+        "mtl": "assets/kt.decor.kori.lunaglobe.mtl",
+        "render": "renders/kt.decor.kori.lunaglobe.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.kori.lunaglobe.png"
+      }
+    },
+    {
+      "id": "kt.decor.katrina.checklist",
+      "name": "All-green Checklist",
+      "category": "decor",
+      "agent": "katrina",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "katrina",
+        "checklist"
+      ],
+      "materials": [
+        "led_green",
+        "paper_cream",
+        "stone_grey",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.7,
+        "d": 0.046,
+        "h": 0.9
+      },
+      "files": {
+        "glb": "assets/kt.decor.katrina.checklist.glb",
+        "obj": "assets/kt.decor.katrina.checklist.obj",
+        "mtl": "assets/kt.decor.katrina.checklist.mtl",
+        "render": "renders/kt.decor.katrina.checklist.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.katrina.checklist.png"
+      }
+    },
+    {
+      "id": "kt.decor.katrina.stamp",
+      "name": "Break-it QA Stamp",
+      "category": "decor",
+      "agent": "katrina",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "katrina",
+        "stamp"
+      ],
+      "materials": [
+        "ink_red",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.12,
+        "d": 0.09,
+        "h": 0.14
+      },
+      "files": {
+        "glb": "assets/kt.decor.katrina.stamp.glb",
+        "obj": "assets/kt.decor.katrina.stamp.obj",
+        "mtl": "assets/kt.decor.katrina.stamp.mtl",
+        "render": "renders/kt.decor.katrina.stamp.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.katrina.stamp.png"
+      }
+    },
+    {
+      "id": "kt.decor.katrina.bugplush",
+      "name": "Bug Plush",
+      "category": "decor",
+      "agent": "katrina",
+      "slot": "shelf",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "katrina",
+        "bug"
+      ],
+      "materials": [
+        "bug_purple",
+        "paper_white",
+        "rubber_black"
+      ],
+      "dimensions": {
+        "w": 0.22,
+        "d": 0.237,
+        "h": 0.16
+      },
+      "files": {
+        "glb": "assets/kt.decor.katrina.bugplush.glb",
+        "obj": "assets/kt.decor.katrina.bugplush.obj",
+        "mtl": "assets/kt.decor.katrina.bugplush.mtl",
+        "render": "renders/kt.decor.katrina.bugplush.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.katrina.bugplush.png"
+      }
+    },
+    {
+      "id": "kt.decor.trinity.thumbgrid",
+      "name": "Best-post Thumbnail Grid",
+      "category": "decor",
+      "agent": "trinity",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "trinity",
+        "thumbnails"
+      ],
+      "materials": [
+        "black_steel",
+        "earth_green",
+        "fly_blue",
+        "fly_gold",
+        "highlight_yellow",
+        "led_green",
+        "led_red",
+        "orange",
+        "purple",
+        "teal",
+        "whiteboard"
+      ],
+      "dimensions": {
+        "w": 0.76,
+        "d": 0.046,
+        "h": 0.76
+      },
+      "files": {
+        "glb": "assets/kt.decor.trinity.thumbgrid.glb",
+        "obj": "assets/kt.decor.trinity.thumbgrid.obj",
+        "mtl": "assets/kt.decor.trinity.thumbgrid.mtl",
+        "render": "renders/kt.decor.trinity.thumbgrid.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.trinity.thumbgrid.png"
+      }
+    },
+    {
+      "id": "kt.decor.trinity.clapperboard",
+      "name": "Clapperboard",
+      "category": "decor",
+      "agent": "trinity",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "trinity",
+        "clapperboard"
+      ],
+      "materials": [
+        "black_steel",
+        "hockey_white"
+      ],
+      "dimensions": {
+        "w": 0.3,
+        "d": 0.236,
+        "h": 0.043
+      },
+      "files": {
+        "glb": "assets/kt.decor.trinity.clapperboard.glb",
+        "obj": "assets/kt.decor.trinity.clapperboard.obj",
+        "mtl": "assets/kt.decor.trinity.clapperboard.mtl",
+        "render": "renders/kt.decor.trinity.clapperboard.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.trinity.clapperboard.png"
+      }
+    },
+    {
+      "id": "kt.decor.alex.starlamp",
+      "name": "Small Star Lamp",
+      "category": "decor",
+      "agent": "alex",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "alex",
+        "star"
+      ],
+      "materials": [
+        "aluminum",
+        "black_steel",
+        "lamp_glow"
+      ],
+      "dimensions": {
+        "w": 0.16,
+        "d": 0.1,
+        "h": 0.31
+      },
+      "files": {
+        "glb": "assets/kt.decor.alex.starlamp.glb",
+        "obj": "assets/kt.decor.alex.starlamp.obj",
+        "mtl": "assets/kt.decor.alex.starlamp.mtl",
+        "render": "renders/kt.decor.alex.starlamp.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.alex.starlamp.png"
+      }
+    },
+    {
+      "id": "kt.decor.alex.print",
+      "name": "One-thing Print",
+      "category": "decor",
+      "agent": "alex",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "alex",
+        "print"
+      ],
+      "materials": [
+        "black_steel",
+        "fly_blue",
+        "paper_cream",
+        "stone_grey"
+      ],
+      "dimensions": {
+        "w": 0.5,
+        "d": 0.045,
+        "h": 0.7
+      },
+      "files": {
+        "glb": "assets/kt.decor.alex.print.glb",
+        "obj": "assets/kt.decor.alex.print.obj",
+        "mtl": "assets/kt.decor.alex.print.mtl",
+        "render": "renders/kt.decor.alex.print.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.alex.print.png"
+      }
+    },
+    {
+      "id": "kt.decor.zane.rinkphoto",
+      "name": "Rink at Golden Hour",
+      "category": "decor",
+      "agent": "zane",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "zane",
+        "rink"
+      ],
+      "materials": [
+        "black_steel",
+        "fly_blue",
+        "hockey_white",
+        "led_red",
+        "orange"
+      ],
+      "dimensions": {
+        "w": 0.8,
+        "d": 0.05,
+        "h": 0.5
+      },
+      "files": {
+        "glb": "assets/kt.decor.zane.rinkphoto.glb",
+        "obj": "assets/kt.decor.zane.rinkphoto.obj",
+        "mtl": "assets/kt.decor.zane.rinkphoto.mtl",
+        "render": "renders/kt.decor.zane.rinkphoto.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.zane.rinkphoto.png"
+      }
+    },
+    {
+      "id": "kt.decor.zane.hockeystick",
+      "name": "Leaning Hockey Stick",
+      "category": "decor",
+      "agent": "zane",
+      "slot": "floor",
+      "pivot": "footprint-centre-floor",
+      "tags": [
+        "decor",
+        "agent",
+        "zane",
+        "hockey"
+      ],
+      "materials": [
+        "rubber_black",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.225,
+        "d": 0.18,
+        "h": 0.938
+      },
+      "files": {
+        "glb": "assets/kt.decor.zane.hockeystick.glb",
+        "obj": "assets/kt.decor.zane.hockeystick.obj",
+        "mtl": "assets/kt.decor.zane.hockeystick.mtl",
+        "render": "renders/kt.decor.zane.hockeystick.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.zane.hockeystick.png"
+      }
+    },
+    {
+      "id": "kt.decor.quinn.watercolor",
+      "name": "Still-lake Watercolor",
+      "category": "decor",
+      "agent": "quinn",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "quinn",
+        "watercolor"
+      ],
+      "materials": [
+        "earth_green",
+        "highlight_yellow",
+        "paper_cream",
+        "watercolor_blue",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.55,
+        "d": 0.046,
+        "h": 0.45
+      },
+      "files": {
+        "glb": "assets/kt.decor.quinn.watercolor.glb",
+        "obj": "assets/kt.decor.quinn.watercolor.obj",
+        "mtl": "assets/kt.decor.quinn.watercolor.mtl",
+        "render": "renders/kt.decor.quinn.watercolor.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.quinn.watercolor.png"
+      }
+    },
+    {
+      "id": "kt.decor.quinn.teapot",
+      "name": "Slow-brewing Teapot",
+      "category": "decor",
+      "agent": "quinn",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "quinn",
+        "teapot"
+      ],
+      "materials": [
+        "brass",
+        "ceramic_white"
+      ],
+      "dimensions": {
+        "w": 0.228,
+        "d": 0.18,
+        "h": 0.19
+      },
+      "files": {
+        "glb": "assets/kt.decor.quinn.teapot.glb",
+        "obj": "assets/kt.decor.quinn.teapot.obj",
+        "mtl": "assets/kt.decor.quinn.teapot.mtl",
+        "render": "renders/kt.decor.quinn.teapot.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.quinn.teapot.png"
+      }
+    },
+    {
+      "id": "kt.decor.max.emblem",
+      "name": "Magnifier Emblem",
+      "category": "decor",
+      "agent": "max",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "max",
+        "emblem"
+      ],
+      "materials": [
+        "brass",
+        "mirror_glass",
+        "paper_cream",
+        "walnut",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.5,
+        "d": 0.06,
+        "h": 0.6
+      },
+      "files": {
+        "glb": "assets/kt.decor.max.emblem.glb",
+        "obj": "assets/kt.decor.max.emblem.obj",
+        "mtl": "assets/kt.decor.max.emblem.mtl",
+        "render": "renders/kt.decor.max.emblem.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.max.emblem.png"
+      }
+    },
+    {
+      "id": "kt.decor.max.letteropener",
+      "name": "Brass Letter Opener",
+      "category": "decor",
+      "agent": "max",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "max",
+        "letter-opener"
+      ],
+      "materials": [
+        "brass",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.326,
+        "d": 0.067,
+        "h": 0.04
+      },
+      "files": {
+        "glb": "assets/kt.decor.max.letteropener.glb",
+        "obj": "assets/kt.decor.max.letteropener.obj",
+        "mtl": "assets/kt.decor.max.letteropener.mtl",
+        "render": "renders/kt.decor.max.letteropener.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.max.letteropener.png"
+      }
+    },
+    {
+      "id": "kt.decor.derek.teamphoto",
+      "name": "First-day Team Photo",
+      "category": "decor",
+      "agent": "derek",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "derek",
+        "team-photo"
+      ],
+      "materials": [
+        "ceramic_white",
+        "fly_blue",
+        "paper_cream",
+        "wood_oak"
+      ],
+      "dimensions": {
+        "w": 0.6,
+        "d": 0.046,
+        "h": 0.45
+      },
+      "files": {
+        "glb": "assets/kt.decor.derek.teamphoto.glb",
+        "obj": "assets/kt.decor.derek.teamphoto.obj",
+        "mtl": "assets/kt.decor.derek.teamphoto.mtl",
+        "render": "renders/kt.decor.derek.teamphoto.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.derek.teamphoto.png"
+      }
+    },
+    {
+      "id": "kt.decor.derek.toolbox",
+      "name": "Tiny Toolbox",
+      "category": "decor",
+      "agent": "derek",
+      "slot": "shelf",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "derek",
+        "toolbox"
+      ],
+      "materials": [
+        "black_steel",
+        "led_red"
+      ],
+      "dimensions": {
+        "w": 0.28,
+        "d": 0.16,
+        "h": 0.17
+      },
+      "files": {
+        "glb": "assets/kt.decor.derek.toolbox.glb",
+        "obj": "assets/kt.decor.derek.toolbox.obj",
+        "mtl": "assets/kt.decor.derek.toolbox.mtl",
+        "render": "renders/kt.decor.derek.toolbox.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.derek.toolbox.png"
+      }
+    },
+    {
+      "id": "kt.decor.ryan.shieldprint",
+      "name": "Winged FLY Shield Print",
+      "category": "decor",
+      "agent": "ryan",
+      "slot": "wall",
+      "pivot": "wall-back-centre-bottom",
+      "tags": [
+        "decor",
+        "agent",
+        "ryan",
+        "shield"
+      ],
+      "materials": [
+        "fly_blue",
+        "fly_gold"
+      ],
+      "dimensions": {
+        "w": 0.9,
+        "d": 0.05,
+        "h": 0.8
+      },
+      "files": {
+        "glb": "assets/kt.decor.ryan.shieldprint.glb",
+        "obj": "assets/kt.decor.ryan.shieldprint.obj",
+        "mtl": "assets/kt.decor.ryan.shieldprint.mtl",
+        "render": "renders/kt.decor.ryan.shieldprint.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.ryan.shieldprint.png"
+      }
+    },
+    {
+      "id": "kt.decor.ryan.pindisplay",
+      "name": "Lions Pin Display",
+      "category": "decor",
+      "agent": "ryan",
+      "slot": "desk",
+      "pivot": "surface-base-centre",
+      "tags": [
+        "decor",
+        "agent",
+        "ryan",
+        "pins"
+      ],
+      "materials": [
+        "fly_gold",
+        "led_red",
+        "navy",
+        "walnut"
+      ],
+      "dimensions": {
+        "w": 0.32,
+        "d": 0.05,
+        "h": 0.23
+      },
+      "files": {
+        "glb": "assets/kt.decor.ryan.pindisplay.glb",
+        "obj": "assets/kt.decor.ryan.pindisplay.obj",
+        "mtl": "assets/kt.decor.ryan.pindisplay.mtl",
+        "render": "renders/kt.decor.ryan.pindisplay.svg",
+        "blend": "assets/blend/katrina_set.blend",
+        "renderBlender": "renders/blender/kt.decor.ryan.pindisplay.png"
       }
     }
   ]

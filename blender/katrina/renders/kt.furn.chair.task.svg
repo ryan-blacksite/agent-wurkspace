@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="736" height="880" viewBox="0 0 736 880">
+<svg xmlns="http://www.w3.org/2000/svg" width="723" height="880" viewBox="0 0 723 880">
 <rect width="100%" height="100%" fill="#f4f1ea"/>
 <text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Task Chair</text>
 <text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.furn.chair.task - isometric blockout preview - metres</text>
-<polygon points="60.0,238.0 368.2,60.0 676.5,238.0 676.5,260.2 368.2,438.2 60.0,260.2" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="334.5,260.2 368.2,240.7 402.0,260.2 402.0,382.6 368.2,402.0 334.5,382.6" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="190.0,518.8 209.3,507.7 228.6,518.8 228.6,630.0 209.3,641.2 190.0,630.0" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="144.3,595.3 168.4,581.4 312.9,664.8 312.9,687.0 288.8,700.9 144.3,617.5" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="132.2,449.3 373.1,310.3 604.2,443.7 604.2,493.8 363.4,632.8 132.2,499.3" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="450.1,368.7 469.4,357.5 488.6,368.7 488.6,479.9 469.4,491.0 450.1,479.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="404.4,445.1 428.4,431.2 572.9,514.6 572.9,536.9 548.9,550.8 404.4,467.4" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="127.0,795.3 161.9,529.1 383.4,401.1 416.8,425.8 382.0,692.1 160.4,820.0" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,234.1 361.6,60.0 663.2,234.1 663.2,255.9 361.6,430.0 60.0,255.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="328.6,245.0 361.6,226.0 394.6,245.0 394.6,386.5 361.6,405.6 328.6,386.5" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="187.2,525.3 206.1,514.4 224.9,525.3 224.9,634.1 206.1,645.0 187.2,634.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="142.5,600.1 166.0,586.5 307.4,668.1 307.4,689.9 283.9,703.5 142.5,621.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="130.7,457.3 366.3,321.2 592.5,451.8 592.5,500.8 356.9,636.8 130.7,506.2" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="441.7,378.3 460.6,367.5 479.4,378.3 479.4,487.2 460.6,498.1 441.7,487.2" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="397.0,453.2 420.5,439.6 561.9,521.2 561.9,543.0 538.3,556.6 397.0,474.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="125.6,795.8 159.7,535.3 376.5,410.1 409.1,434.3 375.0,694.8 158.2,820.0" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>

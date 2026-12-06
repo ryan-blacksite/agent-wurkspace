@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="664" height="880" viewBox="0 0 664 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Hand-drawn Org Chart</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.eli.orgchart - isometric blockout preview - metres</text>
+<polygon points="166.2,402.7 253.0,352.5 255.9,354.2 255.9,404.3 169.1,454.5 166.2,452.8" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="208.1,425.8 211.0,424.1 213.0,425.2 213.0,514.4 210.1,516.1 208.1,514.9" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="166.2,536.4 253.0,486.2 255.9,487.9 255.9,538.1 169.1,588.2 166.2,586.5" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="301.3,324.7 388.1,274.5 391.0,276.2 391.0,326.3 304.2,376.5 301.3,374.8" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="343.2,347.8 346.1,346.1 348.1,347.2 348.1,436.4 345.2,438.0 343.2,436.9" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="88.0,382.6 589.8,92.9 595.6,96.2 595.6,508.5 93.8,798.3 88.0,794.9" fill="#f7f3e7" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="301.3,458.4 388.1,408.2 391.0,409.9 391.0,460.1 304.2,510.2 301.3,508.5" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,366.5 590.8,60.0 604.3,67.8 604.3,513.5 73.5,820.0 60.0,812.2" fill="#86654b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="436.4,246.7 523.2,196.5 526.1,198.2 526.1,248.3 439.3,298.5 436.4,296.8" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="199.9,562.6 489.5,395.4 491.4,396.5 491.4,399.9 201.9,567.0 199.9,565.9" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="343.2,475.9 346.1,474.3 348.1,475.4 348.1,564.5 345.2,566.2 343.2,565.1" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="478.4,269.8 481.3,268.1 483.2,269.2 483.2,358.4 480.3,360.0 478.4,358.9" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="301.3,581.0 388.1,530.8 391.0,532.5 391.0,582.6 304.2,632.8 301.3,631.1" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="436.4,380.4 523.2,330.2 526.1,331.9 526.1,382.1 439.3,432.2 436.4,430.5" fill="#3fb1b1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

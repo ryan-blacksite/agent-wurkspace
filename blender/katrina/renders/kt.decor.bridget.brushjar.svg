@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="487" height="880" viewBox="0 0 487 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Jar of Brushes</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.bridget.brushjar - isometric blockout preview - metres</text>
+<polygon points="60.0,166.0 243.6,60.0 427.2,166.0 427.2,399.2 243.6,505.2 60.0,399.2" fill="#ededea" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="78.4,399.2 243.6,303.8 408.8,399.2 408.8,420.4 243.6,515.8 78.4,420.4" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="115.8,749.7 206.9,435.5 225.2,424.9 242.9,440.9 151.8,755.1 133.4,765.7" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="165.6,753.6 211.6,402.3 230.0,391.7 248.1,405.1 202.1,756.5 183.8,767.1" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="216.1,372.7 234.4,362.1 252.8,372.7 252.8,754.3 234.4,764.9 216.1,754.3" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.7,346.9 239.0,336.3 257.2,343.8 303.2,748.3 284.9,758.9 266.7,751.3" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="225.9,325.1 244.3,314.5 261.9,318.9 353.0,738.3 334.7,748.9 317.0,744.5" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="150.0,769.1 179.3,752.2 208.7,769.1 208.7,803.0 179.3,820.0 150.0,803.0" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="177.5,753.2 206.9,736.3 236.2,753.2 236.2,787.1 206.9,804.1 177.5,787.1" fill="#efaa59" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="205.0,737.3 234.4,720.4 263.8,737.3 263.8,771.2 234.4,788.2 205.0,771.2" fill="#3f86cb" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="232.6,721.4 262.0,704.5 291.3,721.4 291.3,755.3 262.0,772.3 232.6,755.3" fill="#76aa86" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="260.1,705.5 289.5,688.6 318.9,705.5 318.9,739.4 289.5,756.4 260.1,739.4" fill="#9b6fbc" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

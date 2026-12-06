@@ -1,0 +1,15 @@
+# kt.decor.taylor.mirror materials
+newmtl gold
+Kd 0.8400 0.6600 0.2600
+Ka 0.0000 0.0000 0.0000
+Ks 0.500 0.500 0.500
+Ns 152.0
+d 1.0
+illum 2
+newmtl mirror_glass
+Kd 0.7400 0.8000 0.8200
+Ka 0.0000 0.0000 0.0000
+Ks 0.500 0.500 0.500
+Ns 188.0
+d 1.0
+illum 2

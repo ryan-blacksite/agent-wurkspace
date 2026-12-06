@@ -29,6 +29,14 @@ RENDERS = os.path.join(HERE, "renders")
 COS30 = math.cos(math.radians(30.0))
 SIN30 = math.sin(math.radians(30.0))
 
+PIVOT_BY_SLOT = {
+    "wall": "wall-back-centre-bottom",
+    "floor": "footprint-centre-floor",
+    "desk": "surface-base-centre",
+    "shelf": "surface-base-centre",
+    "window": "window-centre-sill",
+}
+
 
 # --------------------------------------------------------------------- math
 def rotation(rx, ry, rz):
@@ -484,7 +492,9 @@ def main():
         "upAxis": "Z",
         "handoffFormat": "glb",
         "gltfUpAxis": "Y",
+        "frontAxis": "-Y",
         "slots": piece_specs.SLOTS,
+        "pivotConventions": PIVOT_BY_SLOT,
         "generator": "generator: python generate_assets.py",
         "pieces": [],
     }
@@ -510,7 +520,9 @@ def main():
             "id": pid,
             "name": piece["name"],
             "category": piece["category"],
+            "agent": piece.get("agent", ""),
             "slot": piece["slot"],
+            "pivot": PIVOT_BY_SLOT.get(piece["slot"], "surface-base-centre"),
             "tags": list(piece.get("tags", [])),
             "materials": sorted(groups),
             "dimensions": {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="801" viewBox="0 0 880 801">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Big Green Launch Button</text>
+<text x="60" y="783" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.grady.launchbutton - isometric blockout preview - metres</text>
+<polygon points="60.0,314.0 500.0,60.0 820.0,244.8 820.0,360.2 380.0,614.3 60.0,429.5" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="100.0,390.2 440.0,193.9 780.0,390.2 780.0,408.7 440.0,605.0 100.0,408.7" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="140.0,394.9 440.0,221.7 740.0,394.9 740.0,464.1 440.0,637.4 140.0,464.1" fill="#e2e5e8" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="200.0,325.6 440.0,187.0 680.0,325.6 680.0,602.7 440.0,741.3 200.0,602.7" fill="#69ed95" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

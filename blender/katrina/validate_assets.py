@@ -6,6 +6,9 @@ import os
 import struct
 import sys
 
+import piece_specs
+from generate_assets import piece_bounds
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 COMPONENT = {5121: 1, 5123: 2, 5125: 4, 5126: 4}
@@ -60,6 +63,13 @@ def check_glb(path):
     declared = buffer.get("byteLength", 0)
     if binary is None:
         return "no BIN chunk"
+    if any("uri" in item for item in gltf.get("buffers", [])):
+        return "buffer uses an external URI"
+    if any("uri" in item for item in gltf.get("images", [])):
+        return "image uses an external URI (textures must be embedded)"
+    for image in gltf.get("images", []):
+        if "bufferView" not in image:
+            return "image is not embedded in the GLB"
     if not (declared <= len(binary) < declared + 4):
         return f"buffer byteLength {declared} vs BIN chunk {len(binary)}"
     views = gltf.get("bufferViews", [])
@@ -105,10 +115,42 @@ def check_obj(path, mtl_path):
     return None
 
 
+def check_pivot(piece, lo, hi):
+    """Check the piece against Bridget's pivot convention for its slot."""
+    slot = piece["slot"]
+    if slot == "wall":
+        if abs(hi[1]) > 0.006:
+            return f"wall back face not at Y=0 (max Y {hi[1]:+.3f})"
+        if abs(lo[2]) > 0.006:
+            return f"wall bottom not at Z=0 (min Z {lo[2]:+.3f})"
+        if abs(lo[0] + hi[0]) > 0.02:
+            return f"wall piece off-centre in X ({lo[0]:+.3f}..{hi[0]:+.3f})"
+        if lo[1] > -0.005:
+            return "wall piece has no depth in front (-Y)"
+    elif slot == "floor":
+        if abs(lo[2]) > 0.01:
+            return f"floor piece not on Z=0 (min Z {lo[2]:+.3f})"
+        if abs(lo[0] + hi[0]) > 0.16 or abs(lo[1] + hi[1]) > 0.16:
+            return f"floor footprint far off centre ({lo[0]:+.3f}..{hi[0]:+.3f})"
+    elif slot in ("desk", "shelf"):
+        if abs(lo[2]) > 0.01:
+            return f"surface piece not on its own base (min Z {lo[2]:+.3f})"
+    return None
+
+
 def main():
     problems = 0
     with open(os.path.join(HERE, "catalog.json"), encoding="utf-8") as fh:
         catalog = json.load(fh)
+
+    specs = {piece["id"]: piece for piece in piece_specs.PIECES}
+    expected_pivot = {
+        "wall": "wall-back-centre-bottom",
+        "floor": "footprint-centre-floor",
+        "desk": "surface-base-centre",
+        "shelf": "surface-base-centre",
+        "window": "window-centre-sill",
+    }
 
     seen = set()
     valid_slots = set(catalog.get("slots", []))
@@ -119,6 +161,19 @@ def main():
         seen.add(pid)
         if piece["slot"] not in valid_slots:
             problems += fail(f"{pid}: slot {piece['slot']!r} not in {sorted(valid_slots)}")
+        expected = expected_pivot.get(piece["slot"])
+        if expected and piece.get("pivot") != expected:
+            problems += fail(f"{pid}: pivot {piece.get('pivot')!r} != {expected!r}")
+        spec = specs.get(pid)
+        if spec is None:
+            problems += fail(f"{pid}: not in piece_specs.py")
+        else:
+            if piece.get("agent", "") != spec.get("agent", ""):
+                problems += fail(f"{pid}: catalog agent {piece.get('agent')!r} "
+                                 f"!= spec {spec.get('agent')!r}")
+            error = check_pivot(spec, *piece_bounds(spec))
+            if error:
+                problems += fail(f"{pid}: {error}")
         dims = piece["dimensions"]
         if min(dims["w"], dims["d"], dims["h"]) <= 0:
             problems += fail(f"{pid}: non-positive dimensions {dims}")
