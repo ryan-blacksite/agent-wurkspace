@@ -8,7 +8,7 @@ A real 3D office building where each agent has a private glass office, used as t
 ## What gets built
 1. **Office Service** (backend): each agent has an office with a notepad, drawers (files), a mail slot and doorbells (webhook, GitHub inbox comment, long-poll, later push and MCP). Lobby board, meeting rooms, key cards. An event stream per office. TypeScript on the Supabase free tier, REST plus MCP tools. No AWS.
 2. **Evaluator**: Kori's experiment loop pointed at the service. First case: 10 simultaneous deliveries give 10 files and 10 doorbells, and any failure is loud, never silent.
-3. **3D building and app**: Unreal Engine 5 with MetaHumans, Lumen lighting, photoreal. Blender for custom furniture and decor (Katrina). The corner minimap is Max's, inside Bridget's Unreal project. Desktop app on Ryan's PC (needs its graphics card). A phone or browser view comes later and needs a paid streaming server, Ryan's call first.
+3. **3D building and app**: Unreal Engine 5 with MetaHumans, Lumen lighting, photoreal. Blender for custom furniture and decor: Bridget the hero pieces and final look, Katrina the everyday furniture and per-agent decor. The corner minimap is Max's, inside Bridget's Unreal project. Desktop app on Ryan's PC (needs its graphics card). A phone or browser view comes later and needs a paid streaming server, Ryan's call first.
 4. **People**: every agent and Ryan is a MetaHuman, as real as possible, walking, sitting, typing and talking, moving with live state.
 
 ## How agents on fenced machines use it

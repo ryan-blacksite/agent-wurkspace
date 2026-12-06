@@ -9,7 +9,7 @@
 | Grady | Reviewer, merges, releases, deploys. | #3 |
 | Bridget | Frontend lead, backup reviewer. | #4 (wake with `@claude`) |
 | Kori | Backend lead, deploy backup. | #5 (wake with `@codex`) |
-| Katrina | Developer. On this build: Blender furniture and decor. | #6 |
+| Katrina | Developer. On this build: everyday Blender furniture and decor. | #6 |
 | Trinity | Social media. | #10 |
 | Alex | Backend engineer, under Kori. | #16 |
 | Zane | QA, on request only. | #17 |
