@@ -28,12 +28,17 @@ jobs:
           BLENDER_VERSION: "4.2.11"
         run: |
           set -euo pipefail
-          curl -fsSL \
-            "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
-            -o /tmp/blender.tar.xz
-          tar -xJf /tmp/blender.tar.xz -C /tmp
-          echo "/tmp/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
-          /tmp/blender-${BLENDER_VERSION}-linux-x64/blender --version
+          TARBALL="https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          if curl -fsSL "$TARBALL" -o /tmp/blender.tar.xz; then
+            tar -xJf /tmp/blender.tar.xz -C /tmp
+            echo "/tmp/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+            "/tmp/blender-${BLENDER_VERSION}-linux-x64/blender" --version
+          else
+            echo "Official tarball unavailable; installing ubuntu-latest blender package." >&2
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender
+            blender --version
+          fi
 
       - name: Validate changed scripts
         env:
