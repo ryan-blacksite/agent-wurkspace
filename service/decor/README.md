@@ -42,10 +42,9 @@ hand-edit them.
 
 ## Open items (PR #3, awaiting Kori and Bridget)
 
-- The color model: single per-piece `#RRGGBB` override for now, or per-material
-  colors.
-- One piece per slot. Zane's signature `kt.decor.zane.hockeystick` takes his
-  floor slot from the task chair. If the scene wants chair plus signature
-  piece, slots become arrays in the contract — Bridget's and Kori's call.
+- One decor piece per slot for v0 (desk, wall, shelf, floor, window).
+- One optional #RRGGBB color per placement.
+- The task chair comes from the base office scene, not a decor slot.
+- Arrays can come later as a versioned contract change with Kori.
 - Placement transforms (position, rotation, scale) stay out of the spec; the
   scene owns them, per `blender/katrina/README.md` pivot conventions.
