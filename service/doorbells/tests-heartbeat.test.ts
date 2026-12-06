@@ -11,7 +11,7 @@ import {
   refreshLit,
   type HeartbeatOffice,
   type HeartbeatStore,
-} from "./heartbeat.js";
+} from "./heartbeat.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const candidates = [

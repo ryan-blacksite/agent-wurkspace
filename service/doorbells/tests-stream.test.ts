@@ -14,7 +14,7 @@ import {
   type Office,
   type Room,
   type StreamEvent,
-} from "./stream.js";
+} from "./stream.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const candidates = [
