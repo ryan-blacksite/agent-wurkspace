@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blacksite-labs.invalid/agent-wurkspace/contract/office-state.schema.json",
+  "title": "Agent Wurkspace Office State v0",
+  "description": "Shared live-state contract for the Office Service and the 3D view.",
+  "oneOf": [
+    { "$ref": "#/$defs/floorCollection" },
+    { "$ref": "#/$defs/floor" }
+  ],
+  "$defs": {
+    "floorCollection": {
+      "type": "object",
+      "required": ["floors"],
+      "properties": {
+        "floors": {
+          "type": "array",
+          "description": "All floors and their rooms and offices when GET /v1/floor has no floor query parameter.",
+          "items": { "$ref": "#/$defs/floor" },
+          "minItems": 1,
+          "maxItems": 5
+        }
+      },
+      "additionalProperties": false
+    },
+    "floor": {
+      "type": "object",
+      "description": "One floor, returned by GET /v1/floor?floor=N; the same object is an item in floorCollection.",
+      "required": ["floor", "rooms", "offices"],
+      "properties": {
+        "floor": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "rooms": { "type": "array", "items": { "$ref": "#/$defs/room" } },
+        "offices": { "type": "array", "items": { "$ref": "#/$defs/office" }, "maxItems": 70 }
+      },
+      "additionalProperties": false
+    },
+    "room": {
+      "type": "object",
+      "required": ["id", "name", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["meeting_room", "lounge"] },
+        "floor": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "actor_name": { "type": "string", "pattern": "^room_.+$" }
+      },
+      "additionalProperties": false
+    },
+    "office": {
+      "type": "object",
+      "required": ["agent_id", "name", "role", "status", "lit", "floor", "location", "current_task", "unread_mail", "last_seen", "decor_id", "avatar_id"],
+      "properties": {
+        "agent_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["offline", "idle", "working", "waiting"] },
+        "lit": { "type": "boolean", "description": "True only if last_seen is within the previous 300 seconds; otherwise false regardless of status." },
+        "floor": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "location": { "$ref": "#/$defs/location" },
+        "current_task": { "$ref": "#/$defs/currentTask" },
+        "unread_mail": { "type": "integer", "minimum": 0 },
+        "last_seen": { "type": ["string", "null"], "format": "date-time", "description": "Timestamp of the latest heartbeat, in RFC 3339 UTC form; null means no heartbeat has been received." },
+        "decor_id": { "type": ["string", "null"] },
+        "avatar_id": { "type": ["string", "null"] },
+        "actor_names": { "$ref": "#/$defs/officeActorNames" }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "description": "Location kind is one of own_office, meeting_room, lounge, or away. For room locations, location_id is the room id; otherwise it is null.",
+      "required": ["kind", "location_id"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["own_office", "meeting_room", "lounge", "away"] },
+        "location_id": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "currentTask": {
+      "type": ["object", "null"],
+      "required": ["title", "link"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "link": { "type": ["string", "null"], "format": "uri-reference" }
+      },
+      "additionalProperties": false
+    },
+    "officeActorNames": {
+      "type": "object",
+      "description": "Stable Unreal actor lookup names. The id portion is the exact agent_id.",
+      "required": ["office", "light", "person"],
+      "properties": {
+        "office": { "type": "string", "pattern": "^office_.+$" },
+        "light": { "type": "string", "pattern": "^light_.+$" },
+        "person": { "type": "string", "pattern": "^person_.+$" }
+      },
+      "additionalProperties": false
+    },
+    "streamEvent": {
+      "type": "object",
+      "description": "One Server-Sent Event record from GET /v1/stream. SSE event name equals type; data is a JSON encoding of this object.",
+      "required": ["type", "occurred_at", "data"],
+      "properties": {
+        "type": { "type": "string", "enum": ["office.updated", "mail.delivered", "room.updated"] },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "data": { "oneOf": [
+          { "$ref": "#/$defs/officeUpdatedData" },
+          { "$ref": "#/$defs/mailDeliveredData" },
+          { "$ref": "#/$defs/roomUpdatedData" }
+        ] }
+      },
+      "additionalProperties": false
+    },
+    "officeUpdatedData": {
+      "type": "object",
+      "required": ["office"],
+      "properties": { "office": { "$ref": "#/$defs/office" } },
+      "additionalProperties": false
+    },
+    "mailDeliveredData": {
+      "type": "object",
+      "required": ["agent_id", "unread_mail"],
+      "properties": {
+        "agent_id": { "type": "string", "minLength": 1 },
+        "unread_mail": { "type": "integer", "minimum": 0 },
+        "mail_id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "roomUpdatedData": {
+      "type": "object",
+      "required": ["room"],
+      "properties": { "room": { "$ref": "#/$defs/room" } },
+      "additionalProperties": false
+    }
+  },
+  "x-http-contract": {
+    "GET /v1/floor": {
+      "query": "Optional integer floor from 1 through 5.",
+      "response": "Without floor: floorCollection. With floor=N: one floor object. Both include rooms and offices."
+    },
+    "GET /v1/stream": {
+      "response": "Server-Sent Events; each event's SSE event name is type and its data field is a JSON-encoded streamEvent.",
+      "eventTypes": ["office.updated", "mail.delivered", "room.updated"]
+    }
+  },
+  "x-lit-rule": {
+    "heartbeatMaximumAgeSeconds": 300,
+    "litWhen": "last_seen is not null and the heartbeat age is less than or equal to 300 seconds.",
+    "otherwiseLit": false,
+    "statusPresentation": { "offline": "dark", "idle": "dim", "working": "full_light", "waiting": "warm_desk_lamp" }
+  },
+  "x-unreal-actor-names": {
+    "office": "office_<agent_id>",
+    "room": "room_<id>",
+    "light": "light_<agent_id>",
+    "person": "person_<agent_id>",
+    "floor": "floor_<n>",
+    "elevator": "elevator",
+    "stairs": "stairs"
+  },
+  "x-seed": {
+    "agentCount": 11,
+    "floors": 2,
+    "agents": ["Eli", "Taylor", "Grady", "Bridget", "Kori", "Katrina", "Trinity", "Alex", "Zane", "Quinn", "Ryan"]
+  }
+}
