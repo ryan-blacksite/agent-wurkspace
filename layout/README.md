@@ -1,6 +1,6 @@
 # layout/
 
-Floor 1 of Agent Wurkspace, laid out from Kori's miami-hq set (comms repo `concepts/office-service/miami-hq`, image 07, the full-floor cutaway) and refined.
+Floor 1 of Agent Wurkspace, laid out from Ryan's own floor sketch (Dec 6). Grady sits in the bigger east office next to Trinity; the smaller east office is open for the next hire.
 
 ![Floor 1](floor1.jpg)
 
@@ -9,16 +9,19 @@ Floor 1 of Agent Wurkspace, laid out from Kori's miami-hq set (comms repo `conce
 | `floor1.json` | The floor: rooms (with Unreal actor names), walls (solid, glass, window, core) and every placed piece. Bridget builds the Unreal level from this. |
 | `make_layout.py` | Writes `floor1.json`. Change the layout here, not by hand. `python make_layout.py floor1.json` |
 | `build_floor.py` | Builds and renders the floor in Blender from `floor1.json` with Katrina's photoreal pieces. `python build_floor.py OUT.png 1600 64 ../blender/katrina floor1.json ../blender/katrina/hq` (run with Blender's Python or the `bpy` module). |
-| `make_minimap.py` / `minimap.svg` | A flat corner map drawn from the same file, as a reference for Max's minimap. Each room is a `<g id="map_<room id>">` with its actor name in `data-actor`. |
+| `make_minimap.py` / `minimap.svg` | A flat corner map drawn from the same file, as a reference for Max's minimap. Entrance at the top, ocean at the bottom, like Ryan's sketch. Each room is a `<g id="map_<room id>">` with its actor name in `data-actor`. |
 
 ## The floor
 
-Units are metres, Z up. The front (elevators, entrance) is -Y; the ocean side is +Y. The floor runs x -10..10, y -24..22.
+Units are metres, Z up. The street side (entrance) is -Y; the ocean side is +Y. The floor runs x -13.5..13.5, y -15..15.
 
-- **Main floor:** a wide walnut-floored corridor down the middle (x -3.5..3.5), from reception at the front to the ocean window at the back.
-- **Agent offices:** 4 m wide, 6.25 m deep, each with a glass front and door onto the main floor and solid walnut side and back walls. Left wing, front to back: Katrina, Trinity, Alex, Zane, Quinn, Max, Derek. Right wing: Eli, Taylor, Grady, Bridget, Kori.
-- **Ryan's corner office:** front right, two window walls, built-in shelves, sofa corner by the glass.
-- **Board room** and **huddle room:** back left. **Recharge Lounge:** back right.
-- **Elevators** (front centre), **glass stairwell** (front left) and **reception** (two sofas facing each other).
+- **Street side, left to right:** board room, reception (entrance from the street, reception counter), kitchen (counter and island), lounge.
+- **Lift:** one lift on the left, opening onto the front hall.
+- **Main floor:** a corridor down the middle (x -6.85..-1.9) from the front hall to an ocean-view seating nook at the back.
+- **Agent offices:** about 6.6 m deep and 4.4 m wide, glass front and door onto the corridor, solid walnut side and back walls.
+  - Left column, street to ocean: Kori, Alex, Quinn, Katrina.
+  - Middle column: Bridget, Max, Zane, Derek.
+  - East side: an open office (smaller, by the lounge), then Trinity and Grady side by side off the east hall.
+- **Ocean side:** Eli's executive office (bottom left, two window walls, angled glass front), Taylor's exec assistant office (bottom middle), and Ryan's CEO corner office (bottom right, east and ocean window walls). Ryan's office is reached through Taylor's.
 
-Actor names follow `_shared/agent-wurkspace.md`: `office_<agent_id>`, `room_<id>`, `elevator`, `stairs`. Pieces use Katrina's catalog ids (`kt.furn.*`, `kt.decor.*`); `@conf_table` is a table sized per room.
+Rooms that aren't rectangles (Eli, Taylor, Ryan) carry a `poly` outline; `rect` is their bounding box. Actor names follow `_shared/agent-wurkspace.md`: `office_<agent_id>`, `office_open`, `room_<id>`, `elevator`. Pieces use Katrina's catalog ids (`kt.furn.*`, `kt.decor.*`); `@conf_table` and `@counter` are sized per room.

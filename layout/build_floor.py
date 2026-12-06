@@ -48,6 +48,14 @@ def conf_table(w, l):
     H.box("spine", (0.05, l - 0.9, 0.06), (0, 0, 0.55), D, bevel=0.004)
 
 
+def counter(w, l, h):
+    W = H.wood("walnut", "X")
+    top = A._noise_color("quartz", (0.86, 0.85, 0.81), var=0.08, scale=2, rough=0.25, bump=0.02, coat=0.3)
+    H.box("base", (w - 0.04, l - 0.06, h - 0.14), (0, 0, (h - 0.14) / 2 + 0.1), W, bevel=0.004)
+    H.box("kick", (w - 0.12, l - 0.14, 0.1), (0, 0, 0.05), CAP, bevel=0)
+    H.box("top", (w, l, 0.04), (0, 0, h - 0.02), top, bevel=0.004)
+
+
 def source(key, make):
     if key in SRC: return SRC[key]
     before = set(bpy.data.objects)
@@ -75,6 +83,9 @@ def place(it):
     if pid == "@conf_table":
         w, l = it["size"]; key = f"conf_{w}_{l}"
         col = source(key, lambda: conf_table(w, l))
+    elif pid == "@counter":
+        w, l, h = it["size"]; key = f"counter_{w}_{l}_{h}"
+        col = source(key, lambda: counter(w, l, h))
     else:
         col = source(pid, make_piece(pid))
     e = bpy.data.objects.new(pid, None)
@@ -114,7 +125,7 @@ def build_wall(i, w):
     elif kind == "core":
         seg_box(nm, a, b, t, 0, h, CORE)
         u = (Vector(b) - Vector(a)).normalized()
-        for off in (ln / 2 - 1.45, ln / 2 + 1.45):
+        for off in ((ln / 2,) if ln < 4.5 else (ln / 2 - 1.45, ln / 2 + 1.45)):
             seg_box(nm + f"_frame{off:.1f}", a, b, t + 0.06, 0, 2.5, STEEL, off - 0.65, off + 0.65)
             seg_box(nm + f"_door{off:.1f}", a, b, t + 0.08, 0, 2.38, DOOR, off - 0.55, off + 0.55, bevel=0.003)
             seg_box(nm + f"_seam{off:.1f}", a, b, t + 0.085, 0, 2.38, STEEL, off - 0.004, off + 0.004, bevel=0)
@@ -210,18 +221,18 @@ def camera():
     cam = bpy.data.cameras.new("cam")
     co = H.link(bpy.data.objects.new("cam", cam)); sc.camera = co
     if CAM == "top":
-        cam.type = "ORTHO"; cam.ortho_scale = 48
-        co.location = (0, -1, 80); co.rotation_euler = (0, 0, 0)
+        cam.type = "ORTHO"; cam.ortho_scale = 34
+        co.location = (0, 0, 80); co.rotation_euler = (0, 0, 0)
         return
     cam.lens = 30
-    target = Vector((0.0, -0.5, 0.0))
-    co.location = Vector((24, -38, 40))
+    target = Vector((0.0, 0.8, 0.0))
+    co.location = Vector((19.5, -26, 33))
     co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
 
 
 for i, wl in enumerate(L["walls"]):
     build_wall(i, wl)
-stairs()
+if any(r['id'] == 'stairs' for r in L['rooms']): stairs()
 for it in L["items"]:
     place(it)
 context(); lights(); camera()
