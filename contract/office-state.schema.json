@@ -8,6 +8,14 @@
     { "$ref": "#/$defs/floor" }
   ],
   "$defs": {
+    "heartbeatRequest": {
+      "type": "object",
+      "required": ["agent_id"],
+      "properties": {
+        "agent_id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "floorCollection": {
       "type": "object",
       "required": ["floors"],
@@ -141,6 +149,13 @@
     "GET /v1/stream": {
       "response": "Server-Sent Events; each event's SSE event name is type and its data field is a JSON-encoded streamEvent.",
       "eventTypes": ["office.updated", "mail.delivered", "room.updated"]
+    },
+    "POST /v1/heartbeat": {
+      "requestBody": {
+        "contentType": "application/json",
+        "schema": { "$ref": "#/$defs/heartbeatRequest" }
+      },
+      "response": "HTTP 200; updates last_seen and lit, then emits office.updated."
     }
   },
   "x-lit-rule": {
