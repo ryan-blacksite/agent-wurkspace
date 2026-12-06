@@ -4,6 +4,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isLit } from "../doorbells/heartbeat.ts";
+import { createOfficeStreamHub, mailDeliveredEvent, officeUpdatedEvent, type OfficeStreamHub } from "../doorbells/stream.ts";
 
 export type OfficeStatus = "offline" | "idle" | "working" | "waiting";
 export type Office = {
@@ -32,6 +34,7 @@ export interface OfficeStorage {
   listOffices(): Office[];
   listRooms(): Room[];
   deliverMail(to: string, subject: string, body: string, files: string[]): { mail_id: string; unread_mail: number };
+  heartbeat(agentId: string): Office | undefined;
   close(): void;
 }
 
@@ -63,7 +66,7 @@ export class SqliteOfficeStorage implements OfficeStorage {
     const locationKind = String(row.location_kind) as Office["location"]["kind"];
     return {
       agent_id: String(row.agent_id), name: String(row.name), role: String(row.role),
-      status: String(row.status) as OfficeStatus, lit: lastSeen !== null && at - Date.parse(lastSeen) <= 300_000,
+      status: String(row.status) as OfficeStatus, lit: isLit(lastSeen, at),
       floor: Number(row.floor), location: { kind: locationKind, location_id: row.location_id === null ? null : String(row.location_id) },
       current_task: row.current_task === null ? null : JSON.parse(String(row.current_task)) as Office["current_task"],
       unread_mail: Number(row.unread_mail), last_seen: lastSeen,
@@ -88,6 +91,12 @@ export class SqliteOfficeStorage implements OfficeStorage {
       return { mail_id: mailId, unread_mail: unread };
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
+  /** Record a heartbeat: set last_seen to now (lit follows the 300-second rule on read). Undefined for an unknown agent. */
+  heartbeat(agentId: string): Office | undefined {
+    const result = this.db.prepare("UPDATE offices SET last_seen=? WHERE agent_id=?").run(timestamp(), agentId);
+    if (Number(result.changes) === 0) return undefined;
+    return this.office(this.db.prepare("SELECT * FROM offices WHERE agent_id=?").get(agentId) as Record<string, unknown>);
+  }
   close(): void { this.db.close(); }
 }
 
@@ -102,7 +111,7 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw new TypeError("body_must_be_object");
   return value as Record<string, unknown>;
 }
-export function createOfficeServer(storage: OfficeStorage = new SqliteOfficeStorage(process.env.OFFICE_DB_PATH ?? "./data/office.sqlite")) {
+export function createOfficeServer(storage: OfficeStorage = new SqliteOfficeStorage(process.env.OFFICE_DB_PATH ?? "./data/office.sqlite"), hub: OfficeStreamHub = createOfficeStreamHub()) {
   const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (req.method === "GET" && url.pathname === "/v1/floor") {
@@ -113,6 +122,18 @@ export function createOfficeServer(storage: OfficeStorage = new SqliteOfficeStor
       const floors = Array.from({ length: 5 }, (_, i) => i + 1).map((n) => ({ floor: n, rooms: storage.listRooms().filter((r) => r.floor === n), offices: offices.filter((o) => o.floor === n) }));
       send(res, 200, raw === null ? { floors } : floors[floor! - 1]); return;
     }
+    if (req.method === "GET" && url.pathname === "/v1/stream") { hub.handleConnection(req, res); return; }
+    if (req.method === "POST" && url.pathname === "/v1/heartbeat") {
+      try {
+        const value = await body(req);
+        if (typeof value.agent_id !== "string" || value.agent_id.length === 0) { send(res, 400, { error: "invalid_heartbeat" }); return; }
+        const office = storage.heartbeat(value.agent_id);
+        if (!office) { send(res, 404, { error: "unknown_office" }); return; }
+        hub.publish(officeUpdatedEvent(office));
+        send(res, 200, office);
+      } catch { send(res, 400, { error: "heartbeat_failed" }); }
+      return;
+    }
     if (req.method === "POST" && url.pathname === "/v1/mail") {
       try {
         const value = await body(req);
@@ -121,6 +142,7 @@ export function createOfficeServer(storage: OfficeStorage = new SqliteOfficeStor
           send(res, 400, { error: "invalid_mail" }); return;
         }
         const result = storage.deliverMail(value.to, value.subject, value.body, (value.files ?? []) as string[]);
+        hub.publish(mailDeliveredEvent(value.to, result.unread_mail, undefined, result.mail_id));
         send(res, 201, result);
       } catch (error) { send(res, error instanceof Error && error.message.includes("FOREIGN KEY") ? 404 : 400, { error: "mail_delivery_failed" }); }
       return;
