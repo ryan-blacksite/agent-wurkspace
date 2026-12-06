@@ -1,0 +1,53 @@
+name: Blender Katrina scripts
+
+on:
+  pull_request:
+    paths:
+      - "blender/katrina/**"
+      - ".github/workflows/blender-katrina.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-katrina-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-blender-scripts:
+    name: validate blender/katrina scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Blender
+        env:
+          BLENDER_VERSION: "4.2.11"
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+            -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-${BLENDER_VERSION}-linux-x64" >> "$GITHUB_PATH"
+          /tmp/blender-${BLENDER_VERSION}-linux-x64/blender --version
+
+      - name: Validate changed scripts
+        env:
+          BLENDER_BIN: blender
+        run: |
+          chmod +x blender/katrina/ci/run_pr_scripts.sh
+          blender/katrina/ci/run_pr_scripts.sh \
+            "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}"
+
+      - name: Upload exports and previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-katrina-pr-outputs
+          path: ci-artifacts/blender-katrina/
+          if-no-files-found: ignore

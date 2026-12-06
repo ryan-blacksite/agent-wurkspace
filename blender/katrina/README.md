@@ -16,6 +16,15 @@ every office.
 | `catalog.json` | Generated catalog: id, name, category, agent, slot, pivot, tags, materials, dimensions, file paths, render. Derek reads this. |
 | `assets/` | Generated `.glb` (handoff), `.obj`/`.mtl` (text fallback), and the Blender set under `assets/blend/`. |
 | `renders/` | Generated isometric SVG per piece; `renders/blender/` holds the PNGs from Blender. |
+| `ci/` | Pull-request Blender validation helpers and the [`ci/README.md`](ci/README.md) script contract (`OUTPUT_DIR`, optional `PREVIEW_PATH`). |
+
+## Pull-request Blender validation
+
+New bpy entry-point scripts (authored without a local Blender install) should
+follow the contract in [`ci/README.md`](ci/README.md): write at least one model
+file into `OUTPUT_DIR` when CI runs `blender -b -P your_script.py`. Legacy
+generators (`generate_assets.py`, `build_in_blender.py`, …) stay on the CI skip
+list in `ci/skip_scripts.txt`.
 
 ## The set (47 pieces)
 

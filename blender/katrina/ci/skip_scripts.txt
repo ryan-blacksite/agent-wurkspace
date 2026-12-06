@@ -1,0 +1,10 @@
+# Scripts under blender/katrina/ that are not validated by the PR Blender CI job.
+# One repo-relative path per line (# comments and blank lines ignored).
+piece_specs.py
+generate_assets.py
+validate_assets.py
+build_in_blender.py
+render_previews.py
+hq/hq_all.py
+hq/hq_pieces.py
+ci/render_preview.py
