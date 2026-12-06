@@ -1,0 +1,217 @@
+{
+  "floors": [
+    {
+      "floor": 1,
+      "rooms": [
+        { "id": "harbor", "name": "Harbor Room", "kind": "meeting_room", "floor": 1, "actor_name": "room_harbor" },
+        { "id": "biscayne", "name": "Biscayne Room", "kind": "meeting_room", "floor": 1, "actor_name": "room_biscayne" },
+        { "id": "recharge", "name": "Recharge Lounge", "kind": "lounge", "floor": 1, "actor_name": "room_recharge" }
+      ],
+      "offices": [
+        {
+          "agent_id": "ryan",
+          "name": "Ryan",
+          "role": "CEO",
+          "status": "working",
+          "lit": true,
+          "floor": 1,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Reviewing the floor-one build", "link": null },
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:58:10Z",
+          "decor_id": "decor_ryan",
+          "avatar_id": "meta_ryan",
+          "actor_names": { "office": "office_ryan", "light": "light_ryan", "person": "person_ryan" }
+        },
+        {
+          "agent_id": "eli",
+          "name": "Eli",
+          "role": "CTO",
+          "status": "working",
+          "lit": true,
+          "floor": 1,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Sequencing the Wurkspace build", "link": "https://example.invalid/tasks/1" },
+          "unread_mail": 2,
+          "last_seen": "2026-12-05T15:59:31Z",
+          "decor_id": "decor_eli",
+          "avatar_id": "meta_eli",
+          "actor_names": { "office": "office_eli", "light": "light_eli", "person": "person_eli" }
+        },
+        {
+          "agent_id": "taylor",
+          "name": "Taylor",
+          "role": "Executive assistant",
+          "status": "working",
+          "lit": true,
+          "floor": 1,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Writing agent briefs", "link": null },
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:59:02Z",
+          "decor_id": "decor_taylor",
+          "avatar_id": "meta_taylor",
+          "actor_names": { "office": "office_taylor", "light": "light_taylor", "person": "person_taylor" }
+        },
+        {
+          "agent_id": "bridget",
+          "name": "Bridget",
+          "role": "Frontend lead",
+          "status": "waiting",
+          "lit": true,
+          "floor": 1,
+          "location": { "kind": "meeting_room", "location_id": "harbor" },
+          "current_task": { "title": "Floor-one graybox review", "link": null },
+          "unread_mail": 1,
+          "last_seen": "2026-12-05T15:58:44Z",
+          "decor_id": "decor_bridget",
+          "avatar_id": "meta_bridget",
+          "actor_names": { "office": "office_bridget", "light": "light_bridget", "person": "person_bridget" }
+        },
+        {
+          "agent_id": "grady",
+          "name": "Grady",
+          "role": "Reviewer",
+          "status": "idle",
+          "lit": true,
+          "floor": 1,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": null,
+          "unread_mail": 4,
+          "last_seen": "2026-12-05T15:57:20Z",
+          "decor_id": "decor_grady",
+          "avatar_id": "meta_grady",
+          "actor_names": { "office": "office_grady", "light": "light_grady", "person": "person_grady" }
+        },
+        {
+          "agent_id": "zane",
+          "name": "Zane",
+          "role": "QA",
+          "status": "offline",
+          "lit": false,
+          "floor": 1,
+          "location": { "kind": "away", "location_id": null },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": null,
+          "avatar_id": "meta_zane",
+          "actor_names": { "office": "office_zane", "light": "light_zane", "person": "person_zane" }
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "rooms": [
+        { "id": "ocean", "name": "Ocean Room", "kind": "meeting_room", "floor": 2, "actor_name": "room_ocean" }
+      ],
+      "offices": [
+        {
+          "agent_id": "kori",
+          "name": "Kori",
+          "role": "Backend lead",
+          "status": "working",
+          "lit": true,
+          "floor": 2,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Office Service contract review", "link": null },
+          "unread_mail": 3,
+          "last_seen": "2026-12-05T15:59:50Z",
+          "decor_id": "decor_kori",
+          "avatar_id": "meta_kori",
+          "actor_names": { "office": "office_kori", "light": "light_kori", "person": "person_kori" }
+        },
+        {
+          "agent_id": "alex",
+          "name": "Alex",
+          "role": "Backend engineer",
+          "status": "working",
+          "lit": true,
+          "floor": 2,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Watcher outbox bridge", "link": null },
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:59:12Z",
+          "decor_id": "decor_alex",
+          "avatar_id": "meta_alex",
+          "actor_names": { "office": "office_alex", "light": "light_alex", "person": "person_alex" }
+        },
+        {
+          "agent_id": "quinn",
+          "name": "Quinn",
+          "role": "Backend developer",
+          "status": "working",
+          "lit": true,
+          "floor": 2,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Mock live-state server", "link": null },
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:59:37Z",
+          "decor_id": "decor_quinn",
+          "avatar_id": "meta_quinn",
+          "actor_names": { "office": "office_quinn", "light": "light_quinn", "person": "person_quinn" }
+        },
+        {
+          "agent_id": "katrina",
+          "name": "Katrina",
+          "role": "Developer",
+          "status": "idle",
+          "lit": true,
+          "floor": 2,
+          "location": { "kind": "lounge", "location_id": "recharge" },
+          "current_task": null,
+          "unread_mail": 1,
+          "last_seen": "2026-12-05T15:56:05Z",
+          "decor_id": "decor_katrina",
+          "avatar_id": "meta_katrina",
+          "actor_names": { "office": "office_katrina", "light": "light_katrina", "person": "person_katrina" }
+        },
+        {
+          "agent_id": "trinity",
+          "name": "Trinity",
+          "role": "Social media",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:10:00Z",
+          "decor_id": "decor_trinity",
+          "avatar_id": "meta_trinity",
+          "actor_names": { "office": "office_trinity", "light": "light_trinity", "person": "person_trinity" }
+        },
+        {
+          "agent_id": "max",
+          "name": "Max",
+          "role": "Junior developer",
+          "status": "working",
+          "lit": true,
+          "floor": 2,
+          "location": { "kind": "own_office", "location_id": null },
+          "current_task": { "title": "Corner minimap and quick-jump", "link": null },
+          "unread_mail": 0,
+          "last_seen": "2026-12-05T15:59:58Z",
+          "decor_id": "decor_max",
+          "avatar_id": "meta_max",
+          "actor_names": { "office": "office_max", "light": "light_max", "person": "person_max" }
+        },
+        {
+          "agent_id": "derek",
+          "name": "Derek",
+          "role": "Developer",
+          "status": "offline",
+          "lit": false,
+          "floor": 2,
+          "location": { "kind": "away", "location_id": null },
+          "current_task": null,
+          "unread_mail": 2,
+          "last_seen": null,
+          "decor_id": null,
+          "avatar_id": "meta_derek",
+          "actor_names": { "office": "office_derek", "light": "light_derek", "person": "person_derek" }
+        }
+      ]
+    }
+  ]
+}
