@@ -18,6 +18,7 @@ Agree the camera and UI hooks with Bridget before you start, and send her screen
 
 ## Limits
 - Open PRs; Grady merges.
+- Commit with the git identity the machine already has. Never set `user.name` or `user.email`, and never pass `--author`.
 - Check with Bridget before changing anything outside the minimap and quick-jump UI.
 - No installs, paid assets, credentials or live deploys without asking.
 - Everything in `../_shared/team.md` under "Rules everyone follows".

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 490" width="216" height="490" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="216" height="490" rx="10" fill="#101418"/>
+<rect x="8" y="2" width="200" height="12" rx="3" fill="#1f5f86"/>
+<text x="108" y="11" font-size="8" fill="#cfe8f5" text-anchor="middle">Ocean</text>
+<rect x="8.0" y="22.0" width="200.0" height="460.0" fill="#d8ccb2" stroke="#0b0d10" stroke-width="2"/>
+<g id="map_main" data-actor="room_main" class="room floor">
+<rect x="73.0" y="24.5" width="70.0" height="337.5" fill="#c9b99a" stroke="#0b0d10" stroke-width="1"/>
+</g>
+<g id="map_office_katrina" data-actor="office_katrina" class="room office">
+<rect x="10.5" y="402.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="425.0" font-size="9" fill="#f2e9da" text-anchor="middle">Katrina</text>
+</g>
+<g id="map_office_trinity" data-actor="office_trinity" class="room office">
+<rect x="10.5" y="362.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="385.0" font-size="9" fill="#f2e9da" text-anchor="middle">Trinity</text>
+</g>
+<g id="map_office_alex" data-actor="office_alex" class="room office">
+<rect x="10.5" y="322.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="345.0" font-size="9" fill="#f2e9da" text-anchor="middle">Alex</text>
+</g>
+<g id="map_office_zane" data-actor="office_zane" class="room office">
+<rect x="10.5" y="282.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="305.0" font-size="9" fill="#f2e9da" text-anchor="middle">Zane</text>
+</g>
+<g id="map_office_quinn" data-actor="office_quinn" class="room office">
+<rect x="10.5" y="242.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="265.0" font-size="9" fill="#f2e9da" text-anchor="middle">Quinn</text>
+</g>
+<g id="map_office_max" data-actor="office_max" class="room office">
+<rect x="10.5" y="202.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="225.0" font-size="9" fill="#f2e9da" text-anchor="middle">Max</text>
+</g>
+<g id="map_office_derek" data-actor="office_derek" class="room office">
+<rect x="10.5" y="162.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="185.0" font-size="9" fill="#f2e9da" text-anchor="middle">Derek</text>
+</g>
+<g id="map_office_eli" data-actor="office_eli" class="room office">
+<rect x="143.0" y="282.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="305.0" font-size="9" fill="#f2e9da" text-anchor="middle">Eli</text>
+</g>
+<g id="map_office_taylor" data-actor="office_taylor" class="room office">
+<rect x="143.0" y="242.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="265.0" font-size="9" fill="#f2e9da" text-anchor="middle">Taylor</text>
+</g>
+<g id="map_office_grady" data-actor="office_grady" class="room office">
+<rect x="143.0" y="202.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="225.0" font-size="9" fill="#f2e9da" text-anchor="middle">Grady</text>
+</g>
+<g id="map_office_bridget" data-actor="office_bridget" class="room office">
+<rect x="143.0" y="162.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="185.0" font-size="9" fill="#f2e9da" text-anchor="middle">Bridget</text>
+</g>
+<g id="map_office_kori" data-actor="office_kori" class="room office">
+<rect x="143.0" y="122.0" width="62.5" height="40.0" fill="#3a2a1e" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="145.0" font-size="9" fill="#f2e9da" text-anchor="middle">Kori</text>
+</g>
+<g id="map_office_ryan" data-actor="office_ryan" class="room owner_office">
+<rect x="138.0" y="322.0" width="67.5" height="157.5" fill="#5a3d22" stroke="#0b0d10" stroke-width="1"/>
+<text x="171.8" y="403.8" font-size="11" fill="#f2e9da" text-anchor="middle">Ryan</text>
+</g>
+<g id="map_elevators" data-actor="elevator" class="room core">
+<rect x="73.0" y="442.0" width="70.0" height="37.5" fill="#2a2a2e" stroke="#0b0d10" stroke-width="1"/>
+<text x="108.0" y="463.8" font-size="9" fill="#f2e9da" text-anchor="middle">Lifts</text>
+</g>
+<g id="map_stairs" data-actor="stairs" class="room core">
+<rect x="10.5" y="442.0" width="62.5" height="37.5" fill="#2a2a2e" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="463.8" font-size="9" fill="#f2e9da" text-anchor="middle">Stairs</text>
+</g>
+<g id="map_reception" data-actor="room_reception" class="room lounge">
+<rect x="73.0" y="362.0" width="70.0" height="80.0" fill="#2d3a2c" stroke="#0b0d10" stroke-width="1"/>
+<text x="108.0" y="405.0" font-size="9" fill="#f2e9da" text-anchor="middle">Reception</text>
+</g>
+<g id="map_boardroom" data-actor="room_boardroom" class="room meeting_room">
+<rect x="10.5" y="82.0" width="62.5" height="80.0" fill="#24323d" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="125.0" font-size="9" fill="#f2e9da" text-anchor="middle">Board</text>
+</g>
+<g id="map_huddle" data-actor="room_huddle" class="room meeting_room">
+<rect x="10.5" y="24.5" width="62.5" height="57.5" fill="#24323d" stroke="#0b0d10" stroke-width="1"/>
+<text x="41.8" y="56.2" font-size="9" fill="#f2e9da" text-anchor="middle">Huddle</text>
+</g>
+<g id="map_lounge" data-actor="room_lounge" class="room lounge">
+<rect x="143.0" y="24.5" width="62.5" height="97.5" fill="#2d3a2c" stroke="#0b0d10" stroke-width="1"/>
+<text x="174.2" y="76.2" font-size="9" fill="#f2e9da" text-anchor="middle">Lounge</text>
+</g>
+<line x1="73.0" y1="442.0" x2="73.0" y2="402.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="402.0" x2="73.0" y2="362.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="362.0" x2="73.0" y2="322.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="322.0" x2="73.0" y2="282.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="282.0" x2="73.0" y2="242.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="242.0" x2="73.0" y2="202.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="202.0" x2="73.0" y2="162.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="322.0" x2="143.0" y2="282.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="282.0" x2="143.0" y2="242.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="242.0" x2="143.0" y2="202.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="202.0" x2="143.0" y2="162.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="162.0" x2="143.0" y2="122.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="9.2" y1="162.0" x2="9.2" y2="23.2" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="9.2" y1="480.8" x2="9.2" y2="442.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="206.8" y1="480.8" x2="206.8" y2="322.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="206.8" y1="122.0" x2="206.8" y2="23.2" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="9.2" y1="23.2" x2="206.8" y2="23.2" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="9.2" y1="480.8" x2="73.0" y2="480.8" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="480.8" x2="206.8" y2="480.8" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="442.0" x2="143.0" y2="322.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="442.0" x2="143.0" y2="442.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="10.5" y1="442.0" x2="73.0" y2="442.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="162.0" x2="73.0" y2="82.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="73.0" y1="82.0" x2="73.0" y2="24.5" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="143.0" y1="122.0" x2="143.0" y2="24.5" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<text x="108" y="487" font-size="7" fill="#8a8f96" text-anchor="middle">Entrance</text>
+</svg>
