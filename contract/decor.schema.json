@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blacksite-labs.invalid/agent-wurkspace/contract/decor.schema.json",
+  "title": "Agent Wurkspace Decor Spec v0",
+  "description": "What sits in each named slot of one agent office, and its colors. An office's decor_id (see office-state.schema.json) points to a decor spec of this shape. piece_id values reference the decor catalog in service/decor/. DRAFT: slot names and the color fields need Bridget's (scene) and Kori's (backend) OK before this is final.",
+  "type": "object",
+  "required": ["decor_id", "agent_id", "slots"],
+  "additionalProperties": false,
+  "properties": {
+    "decor_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique id for this office's decor spec. The office's decor_id in the live-state contract points here."
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The agent whose office this decor belongs to. Matches office.agent_id in the live-state contract."
+    },
+    "slots": {
+      "type": "object",
+      "description": "The five named decor slots of the office shell. A null slot means nothing is placed there and the building shell's default shows through.",
+      "required": ["desk", "back_wall", "shelf", "floor", "window"],
+      "additionalProperties": false,
+      "properties": {
+        "desk": { "$ref": "#/$defs/placement" },
+        "back_wall": { "$ref": "#/$defs/placement" },
+        "shelf": { "$ref": "#/$defs/placement" },
+        "floor": { "$ref": "#/$defs/placement" },
+        "window": { "$ref": "#/$defs/placement" }
+      }
+    }
+  },
+  "$defs": {
+    "placement": {
+      "description": "One catalog piece placed in one slot, with an optional color. null means the slot is left empty.",
+      "type": ["object", "null"],
+      "required": ["piece_id"],
+      "additionalProperties": false,
+      "properties": {
+        "piece_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id of a piece in the decor catalog (service/decor/). The catalog owns each piece's id, name, the slot it fits, its file path and its render. Swapping a piece later means changing only this id."
+        },
+        "color": {
+          "type": ["string", "null"],
+          "description": "Optional per-office color override for this piece, as #RRGGBB. Absent or null means use the piece's default color from the catalog.",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    }
+  },
+  "x-slot-semantics": {
+    "desk": "The work surface and what sits on it.",
+    "back_wall": "The panel behind the desk: art, boards, anything mounted there.",
+    "shelf": "Shelving, free-standing or built, with objects on it.",
+    "floor": "A floor-level piece: rug, plant, stand.",
+    "window": "Anything on or by the window: curtain, blind, view dressing.",
+    "open_questions": "Two things to agree with Bridget and Kori: (1) slot naming, back_wall here vs wall in the earlier plan note; (2) whether color stays a single per-piece override or needs per-material colors. Placement transform (position, rotation, scale) is deliberately not in the spec; the scene owns that. If the scene needs it in the spec, that is a contract change."
+  }
+}
