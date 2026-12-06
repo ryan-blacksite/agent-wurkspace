@@ -1,0 +1,20 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# Unreal generated and packaged output (never commit)
+unreal/**/Binaries/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/DerivedDataCache/
+unreal/**/Build/
+unreal/**/Packaged/
+unreal/**/.vs/
+unreal/**/*.sln
+# Blender backups
+blender/**/*.blend1
+blender/**/*.blend@
+# Local build staging
+dist-builds/
