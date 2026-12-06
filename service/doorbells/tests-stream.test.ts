@@ -133,14 +133,20 @@ describe("SSE framing", () => {
       assert.equal(parsed.type, event.type);
     }
   });
+
+  it("includes id lines when an event id is provided", () => {
+    const event = mailDeliveredEvent("alex", 1, new Date().toISOString(), "mail-9");
+    const frame = formatSseEvent(event, 42);
+    assert.match(frame, /^id: 42\nevent: mail\.delivered\n/);
+  });
 });
 
 describe("OfficeStreamHub", () => {
   it("publishes to subscribers and unsubscribes", () => {
     const hub = createOfficeStreamHub();
     const seen: StreamEvent[] = [];
-    const off = hub.subscribe((event) => {
-      seen.push(event);
+    const off = hub.subscribe((stored) => {
+      seen.push(stored.event);
     });
     assert.equal(hub.subscriberCount(), 1);
     const event = mailDeliveredEvent("alex", 1);
@@ -186,6 +192,57 @@ describe("OfficeStreamHub", () => {
     assert.ok(writes.some((chunk) => chunk.includes("event: room.updated")));
     cleanup();
     assert.equal(hub.subscriberCount(), 0);
+  });
+
+  it("persists events and replays after Last-Event-ID on connect", () => {
+    const hub = createOfficeStreamHub();
+    hub.publish(officeUpdatedEvent(sampleOffice({ agent_id: "kori" })));
+    hub.publish(mailDeliveredEvent("kori", 1, new Date().toISOString(), "mail-a"));
+    assert.equal(hub.persistedEventCount(), 2);
+
+    const writes: string[] = [];
+    const req = {
+      headers: { "last-event-id": "0" },
+      on: (): void => {},
+    };
+    const res = {
+      writeHead: (): void => {},
+      write: (chunk: string): void => {
+        writes.push(chunk);
+      },
+      on: (): void => {},
+    };
+    hub.handleConnection(req, res);
+    const body = writes.join("");
+    const ids = body.split("\n").filter((line) => line.startsWith("id: ")).map((line) => Number(line.slice(4)));
+    assert.deepEqual(ids, [1, 2]);
+    assert.ok(body.includes("office.updated"));
+    assert.ok(body.includes("mail.delivered"));
+    assert.ok(body.includes('"mail_id":"mail-a"'));
+  });
+
+  it("replays only events newer than Last-Event-ID", () => {
+    const hub = createOfficeStreamHub();
+    hub.publish(mailDeliveredEvent("kori", 1, new Date().toISOString(), "first"));
+    hub.publish(mailDeliveredEvent("kori", 2, new Date().toISOString(), "second"));
+
+    const writes: string[] = [];
+    const req = {
+      headers: { "last-event-id": "1" },
+      on: (): void => {},
+    };
+    const res = {
+      writeHead: (): void => {},
+      write: (chunk: string): void => {
+        writes.push(chunk);
+      },
+      on: (): void => {},
+    };
+    hub.handleConnection(req, res);
+    const body = writes.join("");
+    assert.ok(!body.includes('"mail_id":"first"'));
+    assert.ok(body.includes('"mail_id":"second"'));
+    assert.equal(body.match(/^id: /gm)?.length, 1);
   });
 });
 
