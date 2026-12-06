@@ -21,18 +21,10 @@ print(f"exported {glb_path}")
 preview_path = os.environ.get("PREVIEW_PATH")
 if preview_path:
     scene = bpy.context.scene
-    engines = {
-        item.identifier
-        for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
-    }
-    if "BLENDER_EEVEE_NEXT" in engines:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"
-    elif "BLENDER_EEVEE" in engines:
-        scene.render.engine = "BLENDER_EEVEE"
-    else:
-        scene.render.engine = "CYCLES"
-        scene.cycles.device = "CPU"
-        scene.cycles.samples = 16
+    # Cycles CPU is reliable on headless CI runners (no EGL / GPU display).
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
     scene.render.resolution_x = 256
     scene.render.resolution_y = 256
     scene.render.image_settings.file_format = "PNG"

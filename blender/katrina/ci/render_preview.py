@@ -89,18 +89,9 @@ def bounds_meshes(meshes):
 def setup_scene(scene, preview_path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    engines = {
-        item.identifier
-        for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
-    }
-    if "BLENDER_EEVEE_NEXT" in engines:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"
-    elif "BLENDER_EEVEE" in engines:
-        scene.render.engine = "BLENDER_EEVEE"
-    else:
-        scene.render.engine = "CYCLES"
-        scene.cycles.device = "CPU"
-        scene.cycles.samples = 32
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 32
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.render.image_settings.file_format = "PNG"

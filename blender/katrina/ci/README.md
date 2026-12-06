@@ -27,6 +27,10 @@ Each validated script is run with these environment variables set:
 2. At least one model file under `OUTPUT_DIR` with extension:
    `.glb`, `.gltf`, `.obj`, `.fbx`, `.stl`, `.blend`, `.usd`, or `.usdz`.
 
+For optional preview renders on CI runners, prefer **Cycles on CPU**
+(`scene.render.engine = "CYCLES"`, `scene.cycles.device = "CPU"`). Eevee needs
+EGL and is easy to break headless.
+
 **Pivot and units** still follow the parent [`../README.md`](../README.md)
 (metres, Z-up in Blender, front faces **-Y**).
 
