@@ -1,0 +1,3417 @@
+{
+ "floor": 1,
+ "name": "Blacksite Labs HQ, floor 1",
+ "source": "Kori's miami-hq floor plan (comms repo concepts/office-service/miami-hq), refined",
+ "units": "metres, Z up, -Y is the front (elevators), +Y the ocean side",
+ "bounds": {
+  "x0": -10.0,
+  "x1": 10.0,
+  "y0": -24.0,
+  "y1": 22.0
+ },
+ "wall_height": 3.2,
+ "rooms": [
+  {
+   "id": "office_katrina",
+   "kind": "office",
+   "name": "Katrina's office",
+   "rect": [
+    -9.75,
+    -20,
+    -3.5,
+    -16
+   ],
+   "actor_name": "office_katrina",
+   "agent_id": "katrina"
+  },
+  {
+   "id": "office_trinity",
+   "kind": "office",
+   "name": "Trinity's office",
+   "rect": [
+    -9.75,
+    -16,
+    -3.5,
+    -12
+   ],
+   "actor_name": "office_trinity",
+   "agent_id": "trinity"
+  },
+  {
+   "id": "office_alex",
+   "kind": "office",
+   "name": "Alex's office",
+   "rect": [
+    -9.75,
+    -12,
+    -3.5,
+    -8
+   ],
+   "actor_name": "office_alex",
+   "agent_id": "alex"
+  },
+  {
+   "id": "office_zane",
+   "kind": "office",
+   "name": "Zane's office",
+   "rect": [
+    -9.75,
+    -8,
+    -3.5,
+    -4
+   ],
+   "actor_name": "office_zane",
+   "agent_id": "zane"
+  },
+  {
+   "id": "office_quinn",
+   "kind": "office",
+   "name": "Quinn's office",
+   "rect": [
+    -9.75,
+    -4,
+    -3.5,
+    0
+   ],
+   "actor_name": "office_quinn",
+   "agent_id": "quinn"
+  },
+  {
+   "id": "office_max",
+   "kind": "office",
+   "name": "Max's office",
+   "rect": [
+    -9.75,
+    0,
+    -3.5,
+    4
+   ],
+   "actor_name": "office_max",
+   "agent_id": "max"
+  },
+  {
+   "id": "office_derek",
+   "kind": "office",
+   "name": "Derek's office",
+   "rect": [
+    -9.75,
+    4,
+    -3.5,
+    8
+   ],
+   "actor_name": "office_derek",
+   "agent_id": "derek"
+  },
+  {
+   "id": "office_eli",
+   "kind": "office",
+   "name": "Eli's office",
+   "rect": [
+    3.5,
+    -8,
+    9.75,
+    -4
+   ],
+   "actor_name": "office_eli",
+   "agent_id": "eli"
+  },
+  {
+   "id": "office_taylor",
+   "kind": "office",
+   "name": "Taylor's office",
+   "rect": [
+    3.5,
+    -4,
+    9.75,
+    0
+   ],
+   "actor_name": "office_taylor",
+   "agent_id": "taylor"
+  },
+  {
+   "id": "office_grady",
+   "kind": "office",
+   "name": "Grady's office",
+   "rect": [
+    3.5,
+    0,
+    9.75,
+    4
+   ],
+   "actor_name": "office_grady",
+   "agent_id": "grady"
+  },
+  {
+   "id": "office_bridget",
+   "kind": "office",
+   "name": "Bridget's office",
+   "rect": [
+    3.5,
+    4,
+    9.75,
+    8
+   ],
+   "actor_name": "office_bridget",
+   "agent_id": "bridget"
+  },
+  {
+   "id": "office_kori",
+   "kind": "office",
+   "name": "Kori's office",
+   "rect": [
+    3.5,
+    8,
+    9.75,
+    12
+   ],
+   "actor_name": "office_kori",
+   "agent_id": "kori"
+  },
+  {
+   "id": "office_ryan",
+   "kind": "office",
+   "name": "Ryan's office",
+   "rect": [
+    3.0,
+    -23.75,
+    9.75,
+    -8.0
+   ],
+   "actor_name": "office_ryan",
+   "agent_id": "ryan"
+  },
+  {
+   "id": "elevators",
+   "kind": "core",
+   "name": "Elevators",
+   "rect": [
+    -3.5,
+    -23.75,
+    3.5,
+    -20
+   ],
+   "actor_name": "elevator"
+  },
+  {
+   "id": "stairs",
+   "kind": "core",
+   "name": "Glass stairwell",
+   "rect": [
+    -9.75,
+    -23.75,
+    -3.5,
+    -20
+   ],
+   "actor_name": "stairs"
+  },
+  {
+   "id": "reception",
+   "kind": "lounge",
+   "name": "Reception",
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    -12
+   ],
+   "actor_name": "room_reception"
+  },
+  {
+   "id": "main",
+   "kind": "floor",
+   "name": "Main floor",
+   "rect": [
+    -3.5,
+    -12,
+    3.5,
+    21.75
+   ],
+   "actor_name": "room_main"
+  },
+  {
+   "id": "boardroom",
+   "kind": "meeting_room",
+   "name": "Board room",
+   "rect": [
+    -9.75,
+    8,
+    -3.5,
+    16
+   ],
+   "actor_name": "room_boardroom"
+  },
+  {
+   "id": "huddle",
+   "kind": "meeting_room",
+   "name": "Huddle room",
+   "rect": [
+    -9.75,
+    16,
+    -3.5,
+    21.75
+   ],
+   "actor_name": "room_huddle"
+  },
+  {
+   "id": "lounge",
+   "kind": "lounge",
+   "name": "Recharge Lounge",
+   "rect": [
+    3.5,
+    12,
+    9.75,
+    21.75
+   ],
+   "actor_name": "room_lounge"
+  }
+ ],
+ "walls": [
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -20
+   ],
+   "b": [
+    -3.5,
+    -16
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -16
+   ],
+   "b": [
+    -3.5,
+    -12
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -12
+   ],
+   "b": [
+    -3.5,
+    -8
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -8
+   ],
+   "b": [
+    -3.5,
+    -4
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -4
+   ],
+   "b": [
+    -3.5,
+    0
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    0
+   ],
+   "b": [
+    -3.5,
+    4
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    4
+   ],
+   "b": [
+    -3.5,
+    8
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    -20
+   ],
+   "b": [
+    -3.5,
+    -20
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    -16
+   ],
+   "b": [
+    -3.5,
+    -16
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    -12
+   ],
+   "b": [
+    -3.5,
+    -12
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    -8
+   ],
+   "b": [
+    -3.5,
+    -8
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    -4
+   ],
+   "b": [
+    -3.5,
+    -4
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    0
+   ],
+   "b": [
+    -3.5,
+    0
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    4
+   ],
+   "b": [
+    -3.5,
+    4
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    8
+   ],
+   "b": [
+    -3.5,
+    8
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    -8
+   ],
+   "b": [
+    3.5,
+    -4
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    -4
+   ],
+   "b": [
+    3.5,
+    0
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    0
+   ],
+   "b": [
+    3.5,
+    4
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    4
+   ],
+   "b": [
+    3.5,
+    8
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    8
+   ],
+   "b": [
+    3.5,
+    12
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.0
+   ]
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    -8
+   ],
+   "b": [
+    3.5,
+    -8
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    -4
+   ],
+   "b": [
+    3.5,
+    -4
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    0
+   ],
+   "b": [
+    3.5,
+    0
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    4
+   ],
+   "b": [
+    3.5,
+    4
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    8
+   ],
+   "b": [
+    3.5,
+    8
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.75,
+    12
+   ],
+   "b": [
+    3.5,
+    12
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.875,
+    -20
+   ],
+   "b": [
+    -9.875,
+    8
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    -9.875,
+    8
+   ],
+   "b": [
+    -9.875,
+    21.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    -9.875,
+    -23.875
+   ],
+   "b": [
+    -9.875,
+    -20
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    9.875,
+    -8
+   ],
+   "b": [
+    9.875,
+    12
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    9.875,
+    -23.875
+   ],
+   "b": [
+    9.875,
+    -8
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    9.875,
+    12
+   ],
+   "b": [
+    9.875,
+    21.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    -9.875,
+    21.875
+   ],
+   "b": [
+    9.875,
+    21.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    -9.875,
+    -23.875
+   ],
+   "b": [
+    -3.5,
+    -23.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "window",
+   "a": [
+    3.5,
+    -23.875
+   ],
+   "b": [
+    9.875,
+    -23.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "core",
+   "a": [
+    -3.5,
+    -23.875
+   ],
+   "b": [
+    3.5,
+    -23.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    -20
+   ],
+   "b": [
+    3.5,
+    -8
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    9.4,
+    1.2
+   ]
+  },
+  {
+   "kind": "solid",
+   "a": [
+    3.5,
+    -23.75
+   ],
+   "b": [
+    3.5,
+    -20
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    -20
+   ],
+   "b": [
+    3.5,
+    -20
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    2.2,
+    1.6
+   ]
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -3.5,
+    -23.75
+   ],
+   "b": [
+    -3.5,
+    -20
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -9.75,
+    -20
+   ],
+   "b": [
+    -3.5,
+    -20
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    5.2,
+    1.2
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    8
+   ],
+   "b": [
+    -3.5,
+    16
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.2
+   ]
+  },
+  {
+   "kind": "solid",
+   "a": [
+    -9.75,
+    16
+   ],
+   "b": [
+    -3.5,
+    16
+   ],
+   "thick": 0.15,
+   "height": 3.2
+  },
+  {
+   "kind": "glass",
+   "a": [
+    -3.5,
+    16
+   ],
+   "b": [
+    -3.5,
+    21.75
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.5,
+    1.2
+   ]
+  },
+  {
+   "kind": "glass",
+   "a": [
+    3.5,
+    12
+   ],
+   "b": [
+    3.5,
+    21.75
+   ],
+   "thick": 0.06,
+   "height": 3.2,
+   "door": [
+    0.6,
+    1.4
+   ]
+  }
+ ],
+ "items": [
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    -18.95,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    -17.1,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    -18.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    -18.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    -17.85,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    -18.6,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -18.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -17.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    -18.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    -16.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    -19.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    -19.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    -16.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.katrina.checklist",
+   "pos": [
+    -5.85,
+    -16.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.katrina.stamp",
+   "pos": [
+    -7.9,
+    -17.45,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.katrina.bugplush",
+   "pos": [
+    -9.2,
+    -19.65,
+    0.537
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    -14.95,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    -13.1,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    -14.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    -14.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    -13.85,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    -14.6,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -14.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -13.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    -14.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    -12.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    -15.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    -15.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    -12.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.decor.trinity.thumbgrid",
+   "pos": [
+    -5.85,
+    -12.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.decor.trinity.clapperboard",
+   "pos": [
+    -7.9,
+    -13.45,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    -10.95,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    -9.1,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    -10.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    -10.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    -9.85,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    -10.6,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -10.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -9.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    -10.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    -8.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    -11.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    -11.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    -8.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.decor.alex.print",
+   "pos": [
+    -5.85,
+    -8.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.decor.alex.starlamp",
+   "pos": [
+    -7.9,
+    -9.45,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    -6.95,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    -5.1,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    -6.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    -6.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    -5.85,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    -6.6,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -6.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -5.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    -6.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    -4.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    -7.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    -7.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    -4.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.decor.zane.rinkphoto",
+   "pos": [
+    -5.85,
+    -4.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.decor.zane.hockeystick",
+   "pos": [
+    -4.75,
+    -4.3,
+    0
+   ],
+   "rot": 0.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    -2.95,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    -1.1,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    -2.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    -2.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    -1.85,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    -2.6,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -2.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    -1.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    -2.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    -0.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    -3.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    -3.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    -0.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.decor.quinn.watercolor",
+   "pos": [
+    -5.85,
+    -0.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.decor.quinn.teapot",
+   "pos": [
+    -9.2,
+    -3.65,
+    0.537
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    1.05,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    2.9,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    2.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    2.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    2.15,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    1.4,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    1.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    2.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    2.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    3.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    0.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    0.35,
+    0
+   ],
+   "rot": 0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    3.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.decor.max.emblem",
+   "pos": [
+    -5.85,
+    3.925,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.decor.max.letteropener",
+   "pos": [
+    -7.9,
+    2.55,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    -9.57,
+    5.05,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -9.75,
+    6.9,
+    1.25
+   ],
+   "rot": 90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    -7.75,
+    6.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -8.4,
+    6.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    -7.55,
+    6.15,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    -7.6,
+    5.4,
+    0.767
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    5.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.7,
+    6.5,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    -7.35,
+    6.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    -9.25,
+    7.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    -8.45,
+    4.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    -9.2,
+    4.35,
+    0
+   ],
+   "rot": 0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -4.35,
+    7.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.decor.derek.teamphoto",
+   "pos": [
+    -5.85,
+    7.925,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.decor.derek.toolbox",
+   "pos": [
+    -9.2,
+    4.35,
+    0.537
+   ],
+   "rot": 90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    9.57,
+    -6.95,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    9.75,
+    -5.1,
+    1.25
+   ],
+   "rot": -90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    7.75,
+    -6.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    8.4,
+    -6.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    7.55,
+    -5.85,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    7.6,
+    -6.6,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    -6.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    -5.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    7.35,
+    -6.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    9.25,
+    -4.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    8.45,
+    -7.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.2,
+    -7.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.35,
+    -4.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.decor.eli.orgchart",
+   "pos": [
+    5.85,
+    -4.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.decor.eli.worldclock",
+   "pos": [
+    5.85,
+    -7.925,
+    1.3
+   ],
+   "rot": 180.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.decor.eli.baton",
+   "pos": [
+    7.9,
+    -5.45,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    9.57,
+    -2.95,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    9.75,
+    -1.1,
+    1.25
+   ],
+   "rot": -90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    7.75,
+    -2.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    8.4,
+    -2.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    7.55,
+    -1.85,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    7.6,
+    -2.6,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    -2.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    -1.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    7.35,
+    -2.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    9.25,
+    -0.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    8.45,
+    -3.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.2,
+    -3.65,
+    0
+   ],
+   "rot": 0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.35,
+    -0.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.decor.taylor.mirror",
+   "pos": [
+    5.85,
+    -0.075,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.decor.taylor.bell",
+   "pos": [
+    7.9,
+    -1.45,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    9.57,
+    1.05,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    9.75,
+    2.9,
+    1.25
+   ],
+   "rot": -90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    7.75,
+    2.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    8.4,
+    2.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    7.55,
+    2.15,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    7.6,
+    1.4,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    1.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    2.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    7.35,
+    2.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    9.25,
+    3.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    8.45,
+    0.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.2,
+    0.35,
+    0
+   ],
+   "rot": 0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.35,
+    3.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.grady.deployphoto",
+   "pos": [
+    5.85,
+    3.925,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.grady.launchbutton",
+   "pos": [
+    7.9,
+    2.55,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.grady.rocket",
+   "pos": [
+    9.2,
+    0.35,
+    0.537
+   ],
+   "rot": -90.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    9.57,
+    5.05,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    9.75,
+    6.9,
+    1.25
+   ],
+   "rot": -90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    7.75,
+    6.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    8.4,
+    6.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    7.55,
+    6.15,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    7.6,
+    5.4,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    5.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    6.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    7.35,
+    6.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    9.25,
+    7.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    8.45,
+    4.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.2,
+    4.35,
+    0
+   ],
+   "rot": 0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.35,
+    7.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.decor.bridget.colorwheel",
+   "pos": [
+    5.85,
+    7.925,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.decor.bridget.brushjar",
+   "pos": [
+    7.9,
+    6.55,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    9.57,
+    9.05,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    9.75,
+    10.9,
+    1.25
+   ],
+   "rot": -90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    7.75,
+    10.0,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    8.4,
+    10.0,
+    0
+   ],
+   "rot": -90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    7.55,
+    10.15,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    7.6,
+    9.4,
+    0.767
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    9.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.7,
+    10.5,
+    0
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    7.35,
+    10.0,
+    0
+   ],
+   "rot": 90,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    9.25,
+    11.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.bin.waste",
+   "pos": [
+    8.45,
+    8.5,
+    0
+   ],
+   "rot": 0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.2,
+    8.35,
+    0
+   ],
+   "rot": 0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.35,
+    11.45,
+    0
+   ],
+   "rot": 0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.decor.kori.blueprint",
+   "pos": [
+    5.85,
+    11.925,
+    1.3
+   ],
+   "rot": 0.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.decor.kori.lunaglobe",
+   "pos": [
+    9.2,
+    8.35,
+    0.537
+   ],
+   "rot": -90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    5.15,
+    -8.255,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    8.35,
+    -8.255,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.ryan.shieldprint",
+   "pos": [
+    6.75,
+    -8.075,
+    1.25
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.desk.standard",
+   "pos": [
+    6.75,
+    -10.3,
+    0
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    6.75,
+    -9.6,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.monitor.office",
+   "pos": [
+    6.95,
+    -10.5,
+    0.767
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.ryan.pindisplay",
+   "pos": [
+    6.2,
+    -10.55,
+    0.767
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.trophy",
+   "pos": [
+    7.35,
+    -10.1,
+    0.767
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.lamp.desk",
+   "pos": [
+    6.05,
+    -10.05,
+    0.767
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    6.25,
+    -11.55,
+    0
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    7.25,
+    -11.55,
+    0
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    6.75,
+    -10.9,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    9.15,
+    -10.4,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.globe",
+   "pos": [
+    9.15,
+    -10.4,
+    0.537
+   ],
+   "rot": 200,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    6.6,
+    -20.9,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.sofa.lounge",
+   "pos": [
+    6.6,
+    -22.65,
+    0
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    6.6,
+    -21.0,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    5.8,
+    -19.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    7.4,
+    -19.55,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    8.75,
+    -23.05,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    9.2,
+    -23.2,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.1,
+    -23.2,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    9.2,
+    -15.0,
+    0
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.plant.small",
+   "pos": [
+    6.6,
+    -21.0,
+    0.537
+   ],
+   "rot": 0,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    0,
+    -16,
+    0
+   ],
+   "rot": 90,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.sofa.lounge",
+   "pos": [
+    -2.6,
+    -16,
+    0
+   ],
+   "rot": 90,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.sofa.lounge",
+   "pos": [
+    2.6,
+    -16,
+    0
+   ],
+   "rot": -90,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    0,
+    -16,
+    0
+   ],
+   "rot": 0,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.decor.plant.small",
+   "pos": [
+    0,
+    -16,
+    0.537
+   ],
+   "rot": 0,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    0,
+    -14.35,
+    0
+   ],
+   "rot": 0,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    0,
+    -17.65,
+    0
+   ],
+   "rot": 180,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -3.0,
+    -19.5,
+    0
+   ],
+   "rot": 0,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    3.0,
+    -19.5,
+    0
+   ],
+   "rot": 0,
+   "room": "reception"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -2.9,
+    21.3,
+    0
+   ],
+   "rot": 0,
+   "room": "main"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    2.9,
+    21.3,
+    0
+   ],
+   "rot": 0,
+   "room": "main"
+  },
+  {
+   "piece": "@conf_table",
+   "pos": [
+    -6.6,
+    12.0,
+    0
+   ],
+   "rot": 0,
+   "room": "boardroom",
+   "size": [
+    1.3,
+    4.6
+   ]
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -7.65,
+    10.25,
+    0
+   ],
+   "rot": 90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -5.55,
+    10.25,
+    0
+   ],
+   "rot": -90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -7.65,
+    11.42,
+    0
+   ],
+   "rot": 90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -5.55,
+    11.42,
+    0
+   ],
+   "rot": -90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -7.65,
+    12.59,
+    0
+   ],
+   "rot": 90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -5.55,
+    12.59,
+    0
+   ],
+   "rot": -90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -7.65,
+    13.76,
+    0
+   ],
+   "rot": 90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -5.55,
+    13.76,
+    0
+   ],
+   "rot": -90,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -6.6,
+    14.85,
+    0
+   ],
+   "rot": 0,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.chair.task",
+   "pos": [
+    -6.6,
+    9.15,
+    0
+   ],
+   "rot": 180,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.decor.frame.wall",
+   "pos": [
+    -6.6,
+    8.075,
+    1.25
+   ],
+   "rot": 180,
+   "room": "boardroom"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -9.2,
+    15.4,
+    0
+   ],
+   "rot": 0,
+   "room": "boardroom"
+  },
+  {
+   "piece": "@conf_table",
+   "pos": [
+    -6.6,
+    19.0,
+    0
+   ],
+   "rot": 0,
+   "room": "huddle",
+   "size": [
+    1.2,
+    2.2
+   ]
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -7.55,
+    18.4,
+    0
+   ],
+   "rot": 90,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -5.65,
+    18.4,
+    0
+   ],
+   "rot": -90,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -7.55,
+    19.6,
+    0
+   ],
+   "rot": 90,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -5.65,
+    19.6,
+    0
+   ],
+   "rot": -90,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    -6.6,
+    20.55,
+    0
+   ],
+   "rot": 0,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    -9.2,
+    21.2,
+    0
+   ],
+   "rot": 0,
+   "room": "huddle"
+  },
+  {
+   "piece": "kt.furn.rug.office",
+   "pos": [
+    6.5,
+    17.6,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.sofa.lounge",
+   "pos": [
+    6.5,
+    15.6,
+    0
+   ],
+   "rot": 180,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.table.side",
+   "pos": [
+    6.5,
+    17.4,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.decor.plant.small",
+   "pos": [
+    6.5,
+    17.4,
+    0.537
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    5.6,
+    19.0,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.chair.guest",
+   "pos": [
+    7.4,
+    19.0,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.lamp.floor",
+   "pos": [
+    8.9,
+    15.2,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    9.2,
+    21.2,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.planter.floor",
+   "pos": [
+    4.1,
+    21.2,
+    0
+   ],
+   "rot": 0,
+   "room": "lounge"
+  },
+  {
+   "piece": "kt.furn.shelf.builtin",
+   "pos": [
+    6.5,
+    12.255,
+    0
+   ],
+   "rot": 180,
+   "room": "lounge"
+  }
+ ]
+}
