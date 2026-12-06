@@ -4,7 +4,7 @@
 // Run: npm run decor:seeds   (after editing service/decor/overrides.json to swap pieces)
 // The seed tests re-run this in memory and fail on drift, so committed files
 // always match what the hire step produces.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadCatalog } from "./catalog.ts";
@@ -60,6 +60,7 @@ export function buildFloorFixture(seeds: DecorSpec[]): unknown {
 }
 
 function writeJson(file: string, value: unknown): void {
+  mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 

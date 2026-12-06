@@ -1,0 +1,220 @@
+{
+  "floors": [
+    {
+      "floor": 1,
+      "rooms": [],
+      "offices": [
+        {
+          "agent_id": "ryan",
+          "name": "Ryan Glomboske",
+          "role": "CEO",
+          "status": "idle",
+          "lit": false,
+          "floor": 1,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_ryan",
+          "avatar_id": null
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "rooms": [],
+      "offices": [
+        {
+          "agent_id": "eli",
+          "name": "Eli",
+          "role": "CTO",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_eli",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "taylor",
+          "name": "Taylor",
+          "role": "Admin Assistant",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_taylor",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "grady",
+          "name": "Grady",
+          "role": "Reviewer",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_grady",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "bridget",
+          "name": "Bridget",
+          "role": "Frontend Lead",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_bridget",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "kori",
+          "name": "Kori",
+          "role": "Backend Lead",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_kori",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "katrina",
+          "name": "Katrina",
+          "role": "Developer",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_katrina",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "trinity",
+          "name": "Trinity",
+          "role": "Social Media",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_trinity",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "alex",
+          "name": "Alex",
+          "role": "Backend Engineer",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_alex",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "zane",
+          "name": "Zane",
+          "role": "QA",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_zane",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "quinn",
+          "name": "Quinn",
+          "role": "Backend Developer",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_quinn",
+          "avatar_id": null
+        },
+        {
+          "agent_id": "max",
+          "name": "Max",
+          "role": "Junior Developer",
+          "status": "idle",
+          "lit": false,
+          "floor": 2,
+          "location": {
+            "kind": "own_office",
+            "location_id": null
+          },
+          "current_task": null,
+          "unread_mail": 0,
+          "last_seen": null,
+          "decor_id": "decor_max",
+          "avatar_id": null
+        }
+      ]
+    }
+  ]
+}
