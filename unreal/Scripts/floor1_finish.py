@@ -20,7 +20,7 @@ doors sit closed in their frames. This script:
   6. adds ceiling lights to every room without one (boardroom, reception, kitchen, lounge,
      stairs, lift lobby, the open office and the corridors), copying light_kori's brightness,
   7. saves the level.
-Safe to run again: materials are reused, walls already glazed stay glazed, doors already
+Safe to run again: materials are rebuilt with the colours below, walls already glazed stay glazed, doors already
 open stay open, and the room lights it made before are replaced.
 
 Layout metres to Unreal: UE X = layout y * 100, UE Y = layout x * 100, UE Z = z * 100.
@@ -88,9 +88,12 @@ def constant(mat, value, prop, y):
 def make_material(name, colour, translucent, opacity=1.0, metallic=0.0, roughness=0.5):
     path = f"{MAT_DIR}/{name}"
     if assets.does_asset_exist(path):
-        return assets.load_asset(path)
-    tools = unreal.AssetToolsHelpers.get_asset_tools()
-    mat = tools.create_asset(name, MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+        # rebuild it, so a colour changed here reaches materials made by an earlier run
+        mat = assets.load_asset(path)
+        mel.delete_all_material_expressions(mat)
+    else:
+        tools = unreal.AssetToolsHelpers.get_asset_tools()
+        mat = tools.create_asset(name, MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
     if translucent:
         mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
         mat.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE)
@@ -300,9 +303,9 @@ def main():
     glass = make_material("M_Glass", (0.80, 0.88, 0.92), True, opacity=0.18, roughness=0.05)
     frame = make_material("M_Frame", (0.06, 0.06, 0.07), False, metallic=0.8, roughness=0.35)
     mats = {
-        "stone": make_material("M_Floor_Stone", (0.70, 0.68, 0.64), False, roughness=0.22),
+        "stone": make_material("M_Floor_Stone", (0.30, 0.28, 0.25), False, roughness=0.25),
         "wood": make_material("M_Floor_Wood", (0.30, 0.18, 0.10), False, roughness=0.4),
-        "paint": make_material("M_Wall_Paint", (0.80, 0.78, 0.74), False, roughness=0.85),
+        "paint": make_material("M_Wall_Paint", (0.42, 0.39, 0.34), False, roughness=0.85),
         "core": make_material("M_Core_Stone", (0.08, 0.075, 0.07), False, roughness=0.4),
         "steel": make_material("M_Steel", (0.60, 0.59, 0.56), False, metallic=1.0, roughness=0.3),
         "frame": frame,
