@@ -1,0 +1,8 @@
+{
+  "baselineCommit": "5eadcfa8d1e2a54b0fb871122c17aca935e9de5a",
+  "expectedAgentIds": ["eli", "taylor", "grady", "bridget", "kori", "katrina", "trinity", "alex", "zane", "quinn", "ryan"],
+  "concurrentWriterCount": 10,
+  "concurrentMailCount": 10,
+  "fixedChecks": ["contract_floor_all", "contract_floor_selected", "floor_query_rejects_invalid", "seed_office_map"],
+  "reviewerOwnedCases": ["10_writers", "shuffled_office_map", "concurrent_sends", "event_replay", "transient_doorbell_failure"]
+}

@@ -19,6 +19,12 @@ spec of the shape in `contract/decor.schema.json` (PR #3, draft).
 | `validate-spec.ts` | `validateDecorSpec(spec, catalog)`: schema check first, then every `piece_id` must exist in the catalog and fit its slot. The schema cannot do the piece part alone because it cannot see the catalog. |
 | `overrides.json` | Optional. `agentId -> slot -> piece_id` swaps that survive regeneration. Not committed until someone needs one. |
 
+Blender-side drift checks live in `blender/katrina/check-decor.mjs` (catalog
+file paths, colors, and spec/c catalog agreement). `validateDecorSpec` is the
+in-service check at hire/load time with JSON Schema plus slot fit; the two
+overlap on piece ids and colors but serve different layers (CI fence vs TypeScript
+hire path).
+
 ## How a piece gets picked
 
 1. The agent's own catalog pieces come first. Persona lives in the catalog's
@@ -43,9 +49,12 @@ hand-edit them.
 
 ## Open items (PR #3, awaiting Kori and Bridget)
 
-- One piece per slot. Zane's signature `kt.decor.zane.hockeystick` takes his
-  floor slot from the task chair. If the scene wants chair plus signature
-  piece, slots become arrays in the contract — Bridget's and Kori's call.
+- One decor piece per slot for v0 (desk, wall, shelf, floor, window).
+- One optional `#RRGGBB` color per placement.
+- The task chair comes from the base office scene, not a decor slot (signature
+  floor pieces such as Zane's hockeystick use the floor slot without competing
+  with the chair).
+- Arrays can come later as a versioned contract change with Kori.
 - Placement transforms (position, rotation, scale) stay out of the spec; the
   scene owns them, per `blender/katrina/README.md` pivot conventions.
 
