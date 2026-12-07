@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deliver, forThisMachine, formatLetter, handleLetter, loadConfig, parseLetter, wantsReply } from "./office-watcher.mjs";
+import { deliver, forThisMachine, formatLetter, handleLetter, loadConfig, makeBeat, parseLetter, wantsReply } from "./office-watcher.mjs";
 
 const letter = { mail_id: "0f3c2a10-1111-4222-8333-444455556666", sender: "kori", recipient: "katrina", subject: "Sofa model", need: "reply with the PR link", machine: "mac", body: "Can you finish the lounge sofa?\n\n— Kori", delivered_at: "2026-12-07T05:00:00.000Z" };
 
@@ -104,4 +104,19 @@ test("a reply that can't be sent stays in outbox/ for the next try, and the lett
   const waiting = readdirSync(join(dir, "outbox")).filter((f) => f.endsWith(".md"));
   assert.equal(waiting.length, 1);
   assert.match(readFileSync(join(dir, "outbox", waiting[0]), "utf8"), /^From: Katrina → To: Kori\nRe: Re: Sofa model\nNeed: no reply\n\nOn it\.\n$/);
+});
+
+test("a busy minute keeps the agent on the office without taking mail; an idle one only heartbeats", async () => {
+  const calls = [];
+  const client = {
+    heartbeat: async (agent, status) => { calls.push(["heartbeat", agent, status]); },
+    mail: async (agent, wait, machine) => { calls.push(["mail", agent, wait, machine]); return { mail: [{ mail_id: "x" }] }; },
+    ack: async () => { calls.push(["ack"]); },
+  };
+  let busy = true;
+  const beat = makeBeat({ client, agentId: "kori", machine: "pc", isBusy: () => busy });
+  await beat();
+  busy = false;
+  await beat();
+  assert.deepEqual(calls, [["heartbeat", "kori", "working"], ["mail", "kori", 0, "pc"], ["heartbeat", "kori", "idle"]]);
 });
