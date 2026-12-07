@@ -17,6 +17,8 @@ Lights each office from the Office Service. Bridget's plugin; Max's minimap gets
 ## Setup on the PC (once)
 1. Open WurkitOffice. This is the first C++ in the project, so Unreal asks to build the plugin modules; it needs Visual Studio with the C++ game workload.
 2. Run `py "Scripts/tag_contract_actors.py"` so the lights can be found by tag and are Movable.
-3. Start the service (`node service/src/server.ts`), press Play, and send a heartbeat:
-   `curl -X POST localhost:3000/v1/heartbeat -H "content-type: application/json" -d "{\"agent_id\":\"kori\"}"`.
+3. Start the service (`node service/src/server.ts`), press Play, and send a heartbeat with a status
+   (offices start `offline`, which stays dark):
+   `curl -X POST localhost:3000/v1/heartbeat -H "content-type: application/json" -d "{\"agent_id\":\"kori\",\"status\":\"working\"}"`.
    Kori's office should light within 2 seconds, and go dark 5 minutes after the last heartbeat.
+   Watchers should send `status` (`working`, `idle`, `waiting` or `offline`) with every heartbeat; one without it keeps the last status.

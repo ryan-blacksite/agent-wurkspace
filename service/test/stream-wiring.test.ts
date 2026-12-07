@@ -69,6 +69,7 @@ test("a heartbeat lights an office and the stream sends office.updated", async (
 test("heartbeat rejects bad input and unknown offices", async () => withServer(async (base) => {
   assert.equal((await post(base, "/v1/heartbeat", {})).status, 400);
   assert.equal((await post(base, "/v1/heartbeat", { agent_id: "nobody" })).status, 404);
+  assert.equal((await post(base, "/v1/heartbeat", { agent_id: "kori", status: "asleep" })).status, 400);
 }));
 
 test("mail delivery sends mail.delivered on the stream", async () => withServer(async (base) => {
@@ -79,4 +80,12 @@ test("mail delivery sends mail.delivered on the stream", async () => withServer(
   assert.equal(events[0].event, "mail.delivered");
   assert.equal(events[0].data.data.agent_id, "kori");
   assert.equal(events[0].data.data.unread_mail, 1);
+}));
+
+test("a heartbeat can set the office status, and one without a status keeps it", async () => withServer(async (base) => {
+  const first = await (await post(base, "/v1/heartbeat", { agent_id: "kori", status: "working" })).json() as { status: string; lit: boolean };
+  assert.equal(first.status, "working");
+  assert.equal(first.lit, true);
+  const second = await (await post(base, "/v1/heartbeat", { agent_id: "kori" })).json() as { status: string };
+  assert.equal(second.status, "working");
 }));

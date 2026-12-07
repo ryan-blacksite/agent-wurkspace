@@ -12,7 +12,8 @@
       "type": "object",
       "required": ["agent_id"],
       "properties": {
-        "agent_id": { "type": "string", "minLength": 1 }
+        "agent_id": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["offline", "idle", "working", "waiting"], "description": "Optional. Sets the office status; a heartbeat without it keeps the last one." }
       },
       "additionalProperties": false
     },
