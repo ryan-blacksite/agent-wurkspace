@@ -189,16 +189,29 @@ export async function handleLetter({ client, config, agentId, agent, letter, run
   return { mailFile, code: result.code };
 }
 
+// One minute's heartbeat. While a run is under way it also does a zero-wait mail check: a run can outlast the
+// 5-minute routing window while the loop waits on it, and that check refreshes last_polled so the agent stays on the
+// office. It takes no letter; whatever it returns stays unread for the loop. A standalone `check` never calls this.
+export function makeBeat({ client, agentId, machine, isBusy, onError = (e) => log(`${agentId}: heartbeat failed: ${e.message}`) }) {
+  return async () => {
+    const busy = isBusy();
+    await client.heartbeat(agentId, busy ? "working" : "idle").catch(onError);
+    if (busy) await client.mail(agentId, 0, machine).catch(() => undefined);
+  };
+}
+
 async function agentLoop({ client, config, agentId, agent }) {
   const skipped = new Set();
   let busy = false;
   // Every minute, busy or not: a long run must keep its office lit (lit means a heartbeat in the last 5 minutes).
-  const beat = () => client.heartbeat(agentId, busy ? "working" : "idle").catch((e) => log(`${agentId}: heartbeat failed: ${e.message}`));
+  const machine = config.machine === "pc" || config.machine === "mac" ? config.machine : null;
+  const beat = makeBeat({ client, agentId, machine, isBusy: () => busy });
+
   await beat();
   setInterval(beat, HEARTBEAT_MS);
   for (;;) {
     try {
-      const { mail } = await client.mail(agentId, WAIT_SECONDS, config.machine === "pc" || config.machine === "mac" ? config.machine : null);
+      const { mail } = await client.mail(agentId, WAIT_SECONDS, machine);
       const mine = mail.filter((l) => !skipped.has(l.mail_id) && forThisMachine(l, config.machine));
       mail.filter((l) => !forThisMachine(l, config.machine)).forEach((l) => skipped.add(l.mail_id));
       for (const letter of mine) {
