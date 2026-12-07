@@ -18,6 +18,7 @@ export type Office = {
 };
 export type Room = { id: string; name: string; kind: "meeting_room" | "lounge"; floor: number; actor_name: string };
 export type Floor = { floor: number; rooms: Room[]; offices: Office[] };
+export type OfficeSeed = { agents: readonly (readonly [string, string, string])[]; rooms: readonly Room[] };
 
 const agents = [
   ["eli", "Eli", "CTO"], ["taylor", "Taylor", "Chief of Staff"], ["grady", "Grady", "Release Lead"],
@@ -41,7 +42,7 @@ export interface OfficeStorage {
 
 export class SqliteOfficeStorage implements OfficeStorage {
   private readonly db: DatabaseSync;
-  constructor(path: string) {
+  constructor(path: string, seed?: OfficeSeed) {
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path, { timeout: 5000 });
     this.db.exec(`PRAGMA journal_mode = WAL;
@@ -56,11 +57,14 @@ export class SqliteOfficeStorage implements OfficeStorage {
         body TEXT NOT NULL, files TEXT NOT NULL, delivered_at TEXT NOT NULL, read_at TEXT
       );
       CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, floor INTEGER NOT NULL);`);
-    const insert = this.db.prepare(`INSERT OR IGNORE INTO offices(agent_id,name,role,status,floor,location_kind)
-      VALUES(?,?,?,'offline',?, 'own_office')`);
-    agents.forEach(([id, name, role], index) => insert.run(id, name, role, index < 11 ? 1 : 2));
-    const insertRoom = this.db.prepare("INSERT OR IGNORE INTO rooms(id,name,kind,floor) VALUES(?,?,?,?)");
-    rooms.forEach((room) => insertRoom.run(room.id, room.name, room.kind, room.floor));
+    const officeCount = Number((this.db.prepare("SELECT COUNT(*) AS count FROM offices").get() as { count: number }).count);
+    if (seed ? officeCount === 0 : true) {
+      const insert = this.db.prepare(`INSERT OR IGNORE INTO offices(agent_id,name,role,status,floor,location_kind)
+        VALUES(?,?,?,'offline',?, 'own_office')`);
+      (seed?.agents ?? agents).forEach(([id, name, role], index) => insert.run(id, name, role, seed ? 1 : index < 11 ? 1 : 2));
+      const insertRoom = this.db.prepare("INSERT OR IGNORE INTO rooms(id,name,kind,floor) VALUES(?,?,?,?)");
+      (seed?.rooms ?? rooms).forEach((room) => insertRoom.run(room.id, room.name, room.kind, room.floor));
+    }
   }
   private office(row: Record<string, unknown>, at = Date.now()): Office {
     const lastSeen = row.last_seen === null ? null : String(row.last_seen);

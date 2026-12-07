@@ -2,6 +2,10 @@
 
 Office Service (Kori), `service/mock/` (Quinn), `service/doorbells/`, `service/decor/` (Derek). TypeScript, runs on Node 24 with built-in type stripping (use erasable syntax only: no `enum`, no `namespace`, no parameter properties).
 
+Start the service with `node service/start.ts`.
+Set `PORT` to change the listening port (default `3000`).
+Set `OFFICE_DB` to change the SQLite file; defaults to `%LOCALAPPDATA%\AgentWurkspace\office.db` on Windows and `./office.db` elsewhere.
+
 Tests live next to the code in `service/**/*.test.ts` (or `service/test/`). CI runs them on every PR with `npm test`.
 
 ## Office Service v0
