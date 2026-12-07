@@ -25,6 +25,28 @@ namespace
 	constexpr float CornerWidgetWidth = 360.0f;
 	constexpr float CornerWidgetHeight = 310.0f;
 	constexpr float CornerWidgetMargin = 16.0f;
+
+	/** The contract name an actor answers to. Floor 1 names its actors by editor label, and
+	 *  Scripts/tag_contract_actors.py copies that label into a tag so packaged builds can find
+	 *  them too. The object name (Cube_12 and so on) is the last resort. */
+	FName ContractNameOf(const AActor* Actor, const TSet<FName>& Wanted)
+	{
+		for (const FName& Tag : Actor->Tags)
+		{
+			if (Wanted.Contains(Tag))
+			{
+				return Tag;
+			}
+		}
+#if WITH_EDITOR
+		const FName Label(*Actor->GetActorLabel());
+		if (Wanted.Contains(Label))
+		{
+			return Label;
+		}
+#endif
+		return Wanted.Contains(Actor->GetFName()) ? Actor->GetFName() : NAME_None;
+	}
 } // namespace
 
 // _______________________________________________
@@ -80,8 +102,8 @@ void UWurkitMinimapSubsystem::RefreshWorldGeometry()
 	{
 		for (TActorIterator<AActor> It(World); It; ++It)
 		{
-			const FName ActorName = It->GetFName();
-			if (!WantedActors.Contains(ActorName))
+			const FName ActorName = ContractNameOf(*It, WantedActors);
+			if (ActorName.IsNone())
 			{
 				continue;
 			}
