@@ -6,7 +6,7 @@
 //   GET  /v1/health                       -> { ok: true }
 //   GET  /v1/floor[?floor=n]              -> contract floors (same shape as the local service)
 //   GET  /v1/stream                       -> server-sent events, replay from Last-Event-ID or ?after=
-//   POST /v1/heartbeat {agent_id,status}  -> office (lights it; marks the agent as on the office)
+//   POST /v1/heartbeat {agent_id,status}  -> office (lights it for 5 minutes; reading mail is what moves an agent over)
 //   POST /v1/mail {from,to,subject,body,need?,files?,machine?}
 //                                         -> { mail_id, unread_mail, github_inbox, github_mention, webhooks }
 //   GET  /v1/mail?agent=a&wait=25[&machine=pc|mac]

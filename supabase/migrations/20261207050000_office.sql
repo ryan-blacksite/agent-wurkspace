@@ -1,5 +1,5 @@
 -- Hosted Office Service (AWK-5): the team's mail, offices and live events in Postgres, schema "office".
--- Lives in the blacksite-agent-hub Supabase project. Nothing here touches the public schema.
+-- Lives in its own Supabase project, office-service (us-east-2). Nothing here touches the public schema.
 -- Reached three ways:
 --   * PC and Mac watchers: the "office" Edge Function over HTTPS (supabase/functions/office), with a machine key.
 --   * Cloud Claude sessions: these SQL functions through the Supabase connector (select office.deliver(...)).
