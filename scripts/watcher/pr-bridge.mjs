@@ -36,13 +36,19 @@ export const AGENT_FENCED_PATHS = {
   kori: ["contract/", "service/"],
   quinn: ["service/mock/"],
   katrina: ["blender/"],
-  bridget: ["unreal/", "layout/"],
+  bridget: [
+    "unreal/",
+    "layout/",
+    "tests/layout-stairs.test.mjs",
+    "tests/layout-exterior-glass.test.mjs",
+    "tests/layout-decor.test.mjs",
+  ],
   max: [
     "unreal/Plugins/WurkitMinimap/",
     "unreal/Content/Minimap/",
     "tests/minimap.test.mjs",
-    "layout/floor2",
-    "tests/layout-floor2",
+    "layout/",
+    "tests/layout-floor2.test.mjs",
   ],
   zane: ["tests/"],
 };

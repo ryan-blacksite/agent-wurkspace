@@ -3,6 +3,7 @@
 The Unreal Engine 5 project (Bridget). `.uasset`, `.umap` and friends are tracked with Git LFS (see `.gitattributes`).
 
 - One owner per binary file. Never edit another agent's `.uasset`/`.umap`.
+- **Only the PC Claude session edits the Floor 1 level** (`Content/Maps/`, `Content/__ExternalActors__/`, `Content/__ExternalObjects__/`, `Content/Materials/`), from branches named `bridget/pc-*` (Ryan, Dec 7). Everyone else sends level changes as editor Python in `Scripts/`; the PC session runs it and saves. CI fails any other PR that touches those paths.
 - Never commit `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` or packaged builds (already in `.gitignore`).
 - Packaged builds go to GitHub Releases, not here: see [docs/BUILDS.md](../docs/BUILDS.md).
 - LFS budget: free tier is 1 GiB storage and 1 GiB/month bandwidth. CI warns at 500 MiB of tracked LFS content and fails at 900 MiB. Tell Eli before then.
