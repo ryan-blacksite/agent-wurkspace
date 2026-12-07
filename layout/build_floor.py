@@ -119,9 +119,14 @@ def build_wall(i, w):
     ln = (Vector(b) - Vector(a)).length
     nm = f"wall{i}"
     if kind == "solid":
-        seg_box(nm, a, b, t, 0, h, PANEL, bevel=0.003)
+        door = w.get("door")
+        spans = [(0, door[0]), (door[0] + door[1], ln)] if door else [(0, ln)]
+        for k, (s0, s1) in enumerate(spans):
+            seg_box(f"{nm}_{k}", a, b, t, 0, h, PANEL, s0, s1, bevel=0.003)
+            seg_box(f"{nm}_{k}_base", a, b, t + 0.012, 0, 0.08, CAP, s0, s1)
+        if door:   # doorway: header above a 2.2 m opening
+            seg_box(nm + "_header", a, b, t, 2.2, h, PANEL, door[0], door[0] + door[1], bevel=0.003)
         seg_box(nm + "_cap", a, b, t + 0.004, h - 0.01, h + 0.01, CAP)
-        seg_box(nm + "_base", a, b, t + 0.012, 0, 0.08, CAP)
     elif kind == "core":
         seg_box(nm, a, b, t, 0, h, CORE)
         u = (Vector(b) - Vector(a)).normalized()
@@ -154,16 +159,12 @@ def build_wall(i, w):
 
 
 def stairs():
+    """The enclosed stairwell's switchback, from the boxes make_layout.py puts on the stairs room."""
     W = H.wood("walnut", "X")
-    x0, y = -9.2, -22.6
-    for k in range(16):
-        H.box(f"tread{k}", (0.32, 1.3, 0.05), (x0 + k * 0.29, y, 0.2 * (k + 1) - 0.025), W, bevel=0.004)
-    for s in (-1, 1):
-        H.box(f"stringer{s}", (math.hypot(16 * 0.29, 3.2) + 0.2, 0.04, 0.22), (x0 + 7.5 * 0.29, y + s * 0.67, 1.6), STEEL,
-              rot=(0, -math.degrees(math.atan2(3.2, 16 * 0.29)), 0))
-        H.box(f"rail_glass{s}", (math.hypot(16 * 0.29, 3.2), 0.012, 0.9), (x0 + 7.5 * 0.29, y + s * 0.67, 2.1), GLASS,
-              rot=(0, -math.degrees(math.atan2(3.2, 16 * 0.29)), 0), bevel=0)
-    H.box("landing", (1.4, 2.6, 0.08), (-4.0, -21.9, 3.16), W, bevel=0.004)
+    for r in L["rooms"]:
+        for bx in r.get("boxes", []):
+            H.box(bx["name"], tuple(bx["size"]), tuple(bx["center"]), GLASS if bx["kind"] == "glass" else W,
+                  bevel=0 if bx["kind"] == "glass" else 0.004)
 
 
 def context():

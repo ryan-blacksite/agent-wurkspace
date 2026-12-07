@@ -254,17 +254,47 @@ item("kt.furn.planter.floor", -4.75, -14.35, 0, 0, L_)
 item("kt.furn.planter.floor", 0.85, -14.35, 0, 0, L_)
 item("kt.furn.planter.floor", 0.85, -11.2, 0, 0, L_)
 
-room("kitchen", "kitchen", "Kitchen", 1.35, XG, YI0, YF)
+# The stairwell is enclosed in the break room's left corner (Dec 6), so the space in front of
+# the lift stays open. Switchback stairs, entered from the break room by a door at the hall end.
+XS = 3.3              # stairwell partition, between the stairwell and the kitchen
+ST = room("stairs", "core", "Stairs", 1.35, XS, YI0, YF, actor="stairs")
+
+
+def stair_boxes(x0, x1, y_top, y_back, rise=H, risers=16, tread=0.26, rail=0.05):
+    """Switchback: flight A climbs from the hall end (y_top) toward the street, a landing at
+    half height, flight B climbs back to the floor above. Boxes are solid blocks (graybox), so
+    Blender and Unreal place exactly the same thing. Each box: name, kind, centre, size (m)."""
+    half = risers // 2
+    r = rise / risers
+    w = (x1 - x0 - rail) / 2
+    xa, xb = x0 + w / 2, x1 - w / 2            # flight A on the outer wall, flight B by the door
+    land = y_top - half * tread                 # where flight A meets the landing
+    out = []
+    for k in range(1, half + 1):
+        out.append({"name": f"stairs_step_{k}", "kind": "tread", "center": [xa, y_top - (k - 0.5) * tread, k * r / 2],
+                    "size": [w, tread, k * r]})
+    out.append({"name": "stairs_landing", "kind": "tread", "center": [(x0 + x1) / 2, (land + y_back) / 2, half * r / 2],
+                "size": [x1 - x0, land - y_back, half * r]})
+    for k in range(half + 1, risers + 1):
+        out.append({"name": f"stairs_step_{k}", "kind": "tread", "center": [xb, land + (k - half - 0.5) * tread, k * r / 2],
+                    "size": [w, tread, k * r]})
+    out.append({"name": "stairs_rail", "kind": "glass", "center": [(x0 + x1) / 2, (y_top + land) / 2, (rise + 0.9) / 2],
+                "size": [0.012, y_top - land, rise + 0.9]})
+    return [{**b, "center": [round(v, 4) for v in b["center"]], "size": [round(v, 4) for v in b["size"]]} for b in out]
+
+
+ST["boxes"] = stair_boxes(1.35 + INT / 2, XS - INT / 2, YF - 1.1, YI0)   # 1.1 m clear at the bottom, by the door
+room("kitchen", "kitchen", "Kitchen", XS, XG, YI0, YF)
 wall("solid", (1.35, FLOOR["y0"]), (1.35, YF))
 wall("glass", (1.35, YF), (XG, YF), thick=GL, door=(2.0, 1.4))
 wall("solid", (XG, FLOOR["y0"]), (XG, YF))
 K = "kitchen"
-item("@counter", 4.6, YI0 + 0.33, 0, 0, K, size=[5.9, 0.65, 0.92])
-item("@counter", 4.6, -12.75, 0, 0, K, size=[2.8, 1.0, 0.92])
-for x in (3.7, 4.6, 5.5):
+item("@counter", 5.6, YI0 + 0.33, 0, 0, K, size=[4.0, 0.65, 0.92])
+item("@counter", 5.75, -12.75, 0, 0, K, size=[2.4, 1.0, 0.92])
+for x in (5.0, 5.75, 6.5):
     item("kt.furn.chair.guest", x, -11.8, 0, 0, K)
-item("kt.decor.plant.small", 2.3, YI0 + 0.33, 0.92, 0, K)
-item("kt.decor.plant.small", 4.6, -12.75, 0.92, 0, K)
+item("kt.decor.plant.small", 3.9, YI0 + 0.33, 0.92, 0, K)
+item("kt.decor.plant.small", 5.75, -12.75, 0.92, 0, K)
 item("kt.furn.planter.floor", 7.4, -11.1, 0, 0, K)
 
 room("lounge", "lounge", "Lounge", XG, XI1, YI0, ROWS[0])
@@ -313,6 +343,9 @@ wall("window", (X1, ROWS[1]), (X1, YTF), thick=EXT)                    # east ha
 wall("solid", (X1, YTF), (X1, YTB), thick=EXT)                         # Grady
 wall("window", (X1, YTB), (X1, Y1), thick=EXT)                         # Ryan
 wall("window", (X0, Y1), (X1, Y1), thick=EXT)                          # ocean side
+
+# stairwell partition, appended last so the earlier wall indices stay put; door at the hall end
+wall("solid", (XS, FLOOR["y0"]), (XS, YF), door=(3.35, 1.0))
 
 out = {
     "floor": 1, "name": "Blacksite Labs HQ, floor 1",
