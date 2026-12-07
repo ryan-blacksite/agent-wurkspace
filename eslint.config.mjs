@@ -9,7 +9,7 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         process: "readonly", console: "readonly", fetch: "readonly", AbortSignal: "readonly",
-        setTimeout: "readonly", clearTimeout: "readonly", setInterval: "readonly", Request: "readonly",
+        setTimeout: "readonly", clearTimeout: "readonly", setInterval: "readonly", Request: "readonly", URL: "readonly",
       },
     },
   },
