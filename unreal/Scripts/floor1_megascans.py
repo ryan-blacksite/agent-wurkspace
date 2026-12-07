@@ -3,9 +3,10 @@
 floor1_look.py and floor1_ground.py build the Floor 1 materials from noise in the material itself. This
 script rebuilds them from photoscanned textures installed from Fab (free Quixel Megascans, glTF, 2K):
 
-- M_Floor_Wood   <- Wooden Floor        (office floors)
-- M_Floor_Stone  <- Polished Terrazzo   (halls, rooms, stairs)
-- M_Wall_Paint   <- Painted Plaster     (interior walls; keeps the dark skirting board)
+- M_Floor_Wood   <- Polished Terrazzo, charcoal (office floors; the name stays because other scripts use it, but
+                    Ryan's modern direction has no wood floors, so it is dark polished stone now)
+- M_Floor_Stone  <- Polished Terrazzo, light grey (halls, rooms, stairs)
+- M_Wall_Paint   <- Painted Plaster, washed near-white (interior walls; keeps the dark skirting board)
 - M_Steel        <- Brushed Aluminum    (lift doors); M_Frame uses it too, darkened (anodized frames)
 - M_Ground       <- Concrete Tiles for the plaza, Grass Cut for the lawn and meadow; the zones, the kerb and
                     the drier meadow tone stay as floor1_ground.py laid them out
@@ -36,7 +37,6 @@ mel = unreal.MaterialEditingLibrary
 MP = unreal.MaterialProperty
 SURF = "/Game/Fab/Megascans/Surfaces/"
 
-WOOD = SURF + "Wooden_Floor_wdipfjw"
 TERRAZZO = SURF + "Polished_Terrazzo_sbok3hp0"
 PLASTER = SURF + "Painted_Plaster_pjBoU0"
 ALUMINIUM = SURF + "Brushed_Aluminum_sdixdedc"
@@ -46,12 +46,15 @@ GRASS = SURF + "Grass_Cut_pjxmz0"
 # material, texture folder, tile size (cm), metallic, specular, base tint, roughness scale, base if no _B map,
 # and a wash: (paint colour, amount) blended over the scan to calm stains that read as dirt indoors
 SURFACES = [
-    ("/Game/Materials/M_Floor_Wood", WOOD, 200.0, 0.0, 0.5, (1.0, 1.0, 1.0), 1.0, None, None),
-    ("/Game/Materials/M_Floor_Stone", TERRAZZO, 200.0, 0.0, 0.55, (1.0, 1.0, 1.0), 1.0, None, None),
-    ("/Game/Materials/M_Wall_Paint", PLASTER, 200.0, 0.0, 0.4, (1.0, 1.0, 1.0), 1.0, None, ((0.50, 0.47, 0.42), 0.65)),
+    ("/Game/Materials/M_Floor_Wood", TERRAZZO, 160.0, 0.0, 0.55, (0.30, 0.30, 0.31), 0.8, None, ((0.07, 0.07, 0.075), 0.3)),
+    ("/Game/Materials/M_Floor_Stone", TERRAZZO, 200.0, 0.0, 0.55, (1.0, 1.0, 1.0), 0.9, None, ((0.80, 0.80, 0.80), 0.25)),
+    ("/Game/Materials/M_Wall_Paint", PLASTER, 200.0, 0.0, 0.4, (1.0, 1.0, 1.0), 1.0, None, ((0.80, 0.80, 0.79), 0.8)),
     ("/Game/Materials/M_Steel", ALUMINIUM, 100.0, 1.0, 0.5, (1.0, 1.0, 1.0), 1.0, (0.91, 0.92, 0.92), None),
     ("/Game/Materials/M_Frame", ALUMINIUM, 100.0, 1.0, 0.5, (0.04, 0.04, 0.043), 1.3, (0.91, 0.92, 0.92), None),
 ]
+# How much of each scan's own colour to drain before tinting (0 keeps it, 1 is pure grey). The terrazzo and
+# plaster scans have warm brown chips and stains; Ryan's modern direction has no browns.
+DESATURATE = {"M_Floor_Wood": 1.0, "M_Floor_Stone": 0.9, "M_Wall_Paint": 0.9}
 
 # Planar UVs from world position, using the plane the surface faces.
 PLANAR = """
@@ -192,8 +195,15 @@ def build(path, tex, tile, metallic, specular, tint, rough_scale, fallback_base,
     uv = planar_uv(mat, tile, -1100, 0)
 
     base = sample(mat, tex["base"], uv, -800, -200) if "base" in tex else vec(mat, fallback_base, -800, -200)
+    base_pin = "RGB" if "base" in tex else ""
+    grey = DESATURATE.get(path.rsplit("/", 1)[-1])
+    if grey:
+        d = node(mat, unreal.MaterialExpressionDesaturation, -650, -150)
+        mel.connect_material_expressions(base, base_pin, d, "")
+        mel.connect_material_expressions(const(mat, grey, -800, -60), "", d, "Fraction")
+        base, base_pin = d, ""
     tinted = node(mat, unreal.MaterialExpressionMultiply, -500, -200)
-    mel.connect_material_expressions(base, "RGB" if "base" in tex else "", tinted, "A")
+    mel.connect_material_expressions(base, base_pin, tinted, "A")
     mel.connect_material_expressions(vec(mat, tint, -800, -350), "", tinted, "B")
     if wash:
         washed = node(mat, unreal.MaterialExpressionLinearInterpolate, -400, -300)
