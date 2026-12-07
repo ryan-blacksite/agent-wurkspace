@@ -1,3 +1,8 @@
+> **Retired (Ryan, Dec 7):** the personal props from these briefs are no longer placed. Ryan wants generic,
+> real-looking decor in a modern monochrome office, not made-up custom pieces. `layout/make_layout.py` and the
+> hire step in `service/decor/hire.ts` skip every `kt.decor.<agent>.<thing>` piece plus `kt.decor.frame.wall`,
+> `kt.decor.trophy` and `kt.decor.globe`. The pieces stay in the catalog. New decor must look like a real product.
+
 # Decor briefs — one Blender script per agent office
 
 The thirteen briefs are the thirteen agent offices. Each brief is one script in

@@ -25,18 +25,28 @@ export interface DecorSpec {
 // the seed generator applies these on top of the automatic picks.
 export type DecorOverrides = Record<string, Partial<Record<CatalogSlot, string>>>;
 
+// Ryan (Dec 7): generic, real-looking decor only. The made-up personal props
+// (every catalog piece with an `agent`) and the blank wall frame are retired:
+// the hire step never picks them, though they stay in Katrina's catalog.
+// An override can still name one on purpose.
+export const RETIRED_PIECES: ReadonlySet<string> = new Set(["kt.decor.frame.wall", "kt.decor.trophy", "kt.decor.globe"]);
+
+export function isRetired(piece: Piece): boolean {
+  return RETIRED_PIECES.has(piece.id) || piece.agent.length > 0;
+}
+
 // When an agent has no piece of their own for a slot, the shared everyday set
 // fills it. null means the slot stays empty and the building shell shows through.
 const FALLBACKS: Record<CatalogSlot, string | null> = {
   desk: "kt.furn.desk.standard",
-  wall: "kt.decor.frame.wall",
+  wall: null,
   shelf: "kt.decor.shelf.books",
   floor: "kt.furn.chair.task",
   window: null,
 };
 
 function agentPiece(catalog: Catalog, agentId: string, slot: CatalogSlot): Piece | undefined {
-  return (catalog.byAgent.get(agentId) ?? []).find((p) => p.slot === slot);
+  return (catalog.byAgent.get(agentId) ?? []).find((p) => p.slot === slot && !isRetired(p));
 }
 
 export function decorateForAgent(input: HireInput, catalog: Catalog, overrides: DecorOverrides = {}): DecorSpec {

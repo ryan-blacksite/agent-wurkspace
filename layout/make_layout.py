@@ -34,20 +34,10 @@ MIDDLE = ["bridget", "max", "zane", "derek"]
 NAMES = {"eli": "Eli", "taylor": "Taylor", "grady": "Grady", "bridget": "Bridget", "kori": "Kori",
          "katrina": "Katrina", "trinity": "Trinity", "alex": "Alex", "zane": "Zane", "quinn": "Quinn",
          "max": "Max", "derek": "Derek", "ryan": "Ryan"}
-DECOR = {
-    "eli": [("kt.decor.eli.orgchart", "wall"), ("kt.decor.eli.worldclock", "wall2"), ("kt.decor.eli.baton", "desk")],
-    "taylor": [("kt.decor.taylor.mirror", "wall"), ("kt.decor.taylor.bell", "desk")],
-    "grady": [("kt.decor.grady.deployphoto", "wall"), ("kt.decor.grady.launchbutton", "desk"), ("kt.decor.grady.rocket", "shelf")],
-    "bridget": [("kt.decor.bridget.colorwheel", "wall"), ("kt.decor.bridget.brushjar", "desk")],
-    "kori": [("kt.decor.kori.blueprint", "wall"), ("kt.decor.kori.lunaglobe", "shelf")],
-    "katrina": [("kt.decor.katrina.checklist", "wall"), ("kt.decor.katrina.stamp", "desk"), ("kt.decor.katrina.bugplush", "shelf")],
-    "trinity": [("kt.decor.trinity.thumbgrid", "wall"), ("kt.decor.trinity.clapperboard", "desk")],
-    "alex": [("kt.decor.alex.print", "wall"), ("kt.decor.alex.starlamp", "desk")],
-    "zane": [("kt.decor.zane.rinkphoto", "wall"), ("kt.decor.zane.hockeystick", "floor")],
-    "quinn": [("kt.decor.quinn.watercolor", "wall"), ("kt.decor.quinn.teapot", "shelf")],
-    "max": [("kt.decor.max.emblem", "wall"), ("kt.decor.max.letteropener", "desk")],
-    "derek": [("kt.decor.derek.teamphoto", "wall"), ("kt.decor.derek.toolbox", "shelf")],
-}
+# Ryan (Dec 7): generic, real-looking decor only. The made-up personal props from the decor briefs
+# (kt.decor.<agent>.<thing>), the blank wall frames, the trophy and the globe are retired, so nothing
+# here places them. Real-looking prints for the empty wall spots come later.
+DECOR = {agent: [] for agent in NAMES}
 
 rooms, walls, items = [], [], []
 
@@ -103,12 +93,11 @@ def agent_office(rid, name, agent, back, front, vlo, vhi, d, solid_sides=(True, 
         x, y = P(u, vc + v)
         item(pid, x, y, z, rot, rid)
 
-    # built-in shelf on the back wall, art beside it
+    # built-in shelf on the back wall
     put("kt.furn.shelf.builtin", 0.18, -0.95, 0, to_front)
     # books on two of its boards (board tops at 0.835 and 1.235 m), the decor spec's shelf piece
     put("kt.decor.shelf.books", 0.18, -1.25, 0.835, to_front)
     put("kt.decor.shelf.books", 0.18, -0.70, 1.235, to_front)
-    put("kt.decor.frame.wall", 0.0, 0.9, 1.25, to_front)
     # desk, sitter between desk and back wall, guests on the glass side
     put("kt.furn.desk.standard", 2.0, 0, 0, to_back)
     put("kt.furn.chair.task", 1.35, 0, 0, to_front)
@@ -205,18 +194,14 @@ R = "office_ryan"
 for x in (6.0, 8.6):
     item("kt.furn.shelf.builtin", x, YTB + INT / 2 + 0.18, 0, 180, R)
     item("kt.decor.shelf.books", x - 0.3, YTB + INT / 2 + 0.18, 0.835, 180, R)
-item("kt.decor.ryan.shieldprint", 11.3, YTB + INT / 2, 1.25, 180, R)
 item("kt.furn.rug.office", 10.7, 11.5, 0, 0, R)
 item("kt.furn.desk.standard", 10.7, 12.2, 0, 180, R)
 item("kt.furn.chair.task", 10.7, 12.9, 0, 0, R)
 item("kt.furn.monitor.office", 10.9, 12.0, DESK_TOP, 180, R)
-item("kt.decor.ryan.pindisplay", 10.15, 11.95, DESK_TOP, 180, R)
-item("kt.decor.trophy", 11.3, 12.4, DESK_TOP, 180, R)
 item("kt.furn.lamp.desk", 10.0, 12.45, DESK_TOP, 180, R)
 item("kt.furn.chair.guest", 10.2, 10.95, 0, 180, R)
 item("kt.furn.chair.guest", 11.2, 10.95, 0, 180, R)
 item("kt.furn.table.side", 12.95, 12.6, 0, 0, R)
-item("kt.decor.globe", 12.95, 12.6, SIDE_TOP, 200, R)
 # seating by the east windows
 item("kt.furn.rug.office", 11.6, 8.4, 0, 90, R)
 item("kt.furn.sofa.lounge", 12.75, 8.4, 0, -90, R)
@@ -242,7 +227,6 @@ for k in range(4):
     item("kt.furn.chair.task", x, -11.65, 0, 0, B)
 item("kt.furn.chair.task", -12.1, -12.7, 0, 90, B)
 item("kt.furn.chair.task", -6.4, -12.7, 0, -90, B)
-item("kt.decor.frame.wall", -5.25 - INT / 2, -12.7, 1.25, -90, B)
 item("kt.furn.planter.floor", -12.9, -14.35, 0, 0, B)
 item("kt.furn.planter.floor", -5.8, -14.35, 0, 0, B)
 

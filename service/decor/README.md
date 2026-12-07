@@ -27,13 +27,17 @@ hire path).
 
 ## How a piece gets picked
 
-1. The agent's own catalog pieces come first. Persona lives in the catalog's
-   `agent` field (Katrina's per-agent pieces come from Taylor's briefs). If an
-   agent has several pieces for one slot, the first in catalog order wins.
+Ryan (Dec 7): the office should look high-end and real, so decor is generic,
+real-looking pieces only. The made-up personal props (every catalog piece with an
+`agent`) and the blank wall frame, trophy and globe are retired: they stay in
+Katrina's catalog, but `isRetired` in `hire.ts` keeps the hire step from picking them.
+
+1. The agent's own catalog pieces come first, unless retired (today that is all of
+   them). If an agent has several pieces for one slot, the first in catalog order wins.
 2. Otherwise the shared everyday set fills the slot: `kt.furn.desk.standard`
-   (desk), `kt.decor.frame.wall` (wall), `kt.decor.shelf.books` (shelf),
-   `kt.furn.chair.task` (floor). The `window` slot stays empty until window
-   pieces exist; the building shell shows through.
+   (desk), `kt.decor.shelf.books` (shelf), `kt.furn.chair.task` (floor). The `wall`
+   slot stays empty until real-looking prints exist, and the `window` slot stays
+   empty until window pieces exist.
 3. `overrides.json` (if present) replaces any pick. A swap that names an
    unknown or wrong-slot piece fails loudly instead of being ignored.
 
