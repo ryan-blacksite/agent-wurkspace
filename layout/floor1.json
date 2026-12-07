@@ -1441,6 +1441,26 @@
    "room": "office_kori"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    -6.3,
+    0.835
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    -5.75,
+    1.235
+   ],
+   "rot": 90.0,
+   "room": "office_kori"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     -13.25,
@@ -1586,6 +1606,26 @@
     -13.07,
     -1.575,
     0
+   ],
+   "rot": 90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    -1.875,
+    0.835
+   ],
+   "rot": 90.0,
+   "room": "office_alex"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    -1.325,
+    1.235
    ],
    "rot": 90.0,
    "room": "office_alex"
@@ -1741,6 +1781,26 @@
    "room": "office_quinn"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    2.55,
+    0.835
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    3.1,
+    1.235
+   ],
+   "rot": 90.0,
+   "room": "office_quinn"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     -13.25,
@@ -1886,6 +1946,26 @@
     -13.07,
     7.3,
     0
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    7.0,
+    0.835
+   ],
+   "rot": 90.0,
+   "room": "office_katrina"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    7.55,
+    1.235
    ],
    "rot": 90.0,
    "room": "office_katrina"
@@ -2051,6 +2131,26 @@
    "room": "office_bridget"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    -6.3,
+    0.835
+   ],
+   "rot": -90.0,
+   "room": "office_bridget"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    -5.75,
+    1.235
+   ],
+   "rot": -90.0,
+   "room": "office_bridget"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     4.575,
@@ -2196,6 +2296,26 @@
     4.395,
     -1.575,
     0
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    -1.875,
+    0.835
+   ],
+   "rot": -90.0,
+   "room": "office_max"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    -1.325,
+    1.235
    ],
    "rot": -90.0,
    "room": "office_max"
@@ -2351,6 +2471,26 @@
    "room": "office_zane"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    2.55,
+    0.835
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    3.1,
+    1.235
+   ],
+   "rot": -90.0,
+   "room": "office_zane"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     4.575,
@@ -2496,6 +2636,26 @@
     4.395,
     7.3,
     0
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    7.0,
+    0.835
+   ],
+   "rot": -90.0,
+   "room": "office_derek"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    4.395,
+    7.55,
+    1.235
    ],
    "rot": -90.0,
    "room": "office_derek"
@@ -2651,6 +2811,26 @@
    "room": "office_open"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    13.07,
+    -6.3,
+    0.835
+   ],
+   "rot": -90.0,
+   "room": "office_open"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    13.07,
+    -5.75,
+    1.235
+   ],
+   "rot": -90.0,
+   "room": "office_open"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     13.25,
@@ -2776,6 +2956,26 @@
     5.875,
     5.745,
     0
+   ],
+   "rot": 0.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    5.575,
+    5.745,
+    0.835
+   ],
+   "rot": 0.0,
+   "room": "office_trinity"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    6.125,
+    5.745,
+    1.235
    ],
    "rot": 0.0,
    "room": "office_trinity"
@@ -2926,6 +3126,26 @@
     10.3,
     5.745,
     0
+   ],
+   "rot": 0.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    10.0,
+    5.745,
+    0.835
+   ],
+   "rot": 0.0,
+   "room": "office_grady"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    10.55,
+    5.745,
+    1.235
    ],
    "rot": 0.0,
    "room": "office_grady"
@@ -3091,6 +3311,26 @@
    "room": "office_eli"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    11.5,
+    0.835
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    -13.07,
+    12.05,
+    1.235
+   ],
+   "rot": 90.0,
+   "room": "office_eli"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     -13.25,
@@ -3251,6 +3491,26 @@
    "room": "office_taylor"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    1.35,
+    10.755,
+    0.835
+   ],
+   "rot": 180.0,
+   "room": "office_taylor"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    1.9,
+    10.755,
+    1.235
+   ],
+   "rot": 180.0,
+   "room": "office_taylor"
+  },
+  {
    "piece": "kt.decor.frame.wall",
    "pos": [
     3.5,
@@ -3401,11 +3661,31 @@
    "room": "office_ryan"
   },
   {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    5.7,
+    6.255,
+    0.835
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
    "piece": "kt.furn.shelf.builtin",
    "pos": [
     8.6,
     6.255,
     0
+   ],
+   "rot": 180,
+   "room": "office_ryan"
+  },
+  {
+   "piece": "kt.decor.shelf.books",
+   "pos": [
+    8.3,
+    6.255,
+    0.835
    ],
    "rot": 180,
    "room": "office_ryan"
