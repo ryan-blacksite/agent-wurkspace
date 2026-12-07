@@ -1,4 +1,4 @@
-﻿"""Floor 1, modern minimalist pass: no browns, and no made-up toy decor.
+"""Floor 1, modern minimalist pass: no browns, and no made-up toy decor.
 
 Ryan's direction: high-end modern minimalist, whites and light greys with charcoal, matte black, dark stone,
 glass and brushed metal. No browns or warm wood. Decor should be generic real-looking things, not custom-built
