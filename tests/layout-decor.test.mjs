@@ -22,15 +22,14 @@ test("every decor seed's pieces are placed in that agent's office", () => {
 });
 
 test("every layout item is a box or a catalog piece the Unreal dressing script can import", () => {
-  // the lounge sofa is being built (AWK-11); drop it from this list when its GLB lands
-  const pending = new Set(["kt.furn.sofa.lounge"]);
+  const hq = (id) => existsSync(`blender/katrina/assets_hq/${id}.glb`);
   for (const it of floor.items) {
     if (it.piece.startsWith("@")) {
       assert.ok(Array.isArray(it.size) && it.size.length >= 2, `${it.piece} needs a size`);
       continue;
     }
-    if (pending.has(it.piece)) continue;
-    assert.ok(known.has(it.piece), `${it.piece} is not in the catalog`);
-    assert.ok(existsSync(`blender/katrina/assets/${it.piece}.glb`), `${it.piece} has no GLB`);
+    // the lounge sofa is only in the photoreal set, so it isn't in Katrina's catalog
+    assert.ok(known.has(it.piece) || hq(it.piece), `${it.piece} is not in the catalog`);
+    assert.ok(hq(it.piece) || existsSync(`blender/katrina/assets/${it.piece}.glb`), `${it.piece} has no GLB`);
   }
 });
