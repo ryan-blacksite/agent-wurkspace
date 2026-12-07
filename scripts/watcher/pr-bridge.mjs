@@ -36,7 +36,7 @@ export const AGENT_FENCED_PATHS = {
   kori: ["contract/", "service/"],
   quinn: ["service/mock/"],
   katrina: ["blender/"],
-  bridget: ["unreal/"],
+  bridget: ["unreal/", "layout/"],
   zane: ["tests/"],
 };
 
