@@ -10,3 +10,4 @@ The Unreal Engine 5 project (Bridget). `.uasset`, `.umap` and friends are tracke
 ## Scripts
 Editor Python, run inside the Unreal editor on the PC (Output Log, Python, or the MCP plugin's run-Python tool):
 - `py "Scripts/floor1_stairs.py"` moves Floor1's stairs into the break room's left corner from `layout/floor1.json` and saves the level. Safe to run again.
+- `py "Scripts/floor1_finish.py"`, after the stairs: glass walls, windows and doors get a clear glass material (frames go dark metal), every glass door slides open so each office has a doorway, and every room without a light gets ceiling lights. Saves the level. Safe to run again.
