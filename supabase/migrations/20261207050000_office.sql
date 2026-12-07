@@ -105,8 +105,7 @@ language sql stable set search_path = '' as $$
     'current_task', o.current_task, 'unread_mail', o.unread_mail,
     'last_seen', to_char(o.last_seen at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'decor_id', o.decor_id, 'avatar_id', o.avatar_id,
-    'actor_names', jsonb_build_object('office', 'office_' || o.agent_id, 'light', 'light_' || o.agent_id, 'person', 'person_' || o.agent_id),
-    'on_office', o.on_office)
+    'actor_names', jsonb_build_object('office', 'office_' || o.agent_id, 'light', 'light_' || o.agent_id, 'person', 'person_' || o.agent_id))
 $$;
 
 create or replace function office.floor() returns jsonb
