@@ -303,9 +303,10 @@ def main():
     glass = make_material("M_Glass", (0.80, 0.88, 0.92), True, opacity=0.18, roughness=0.05)
     frame = make_material("M_Frame", (0.06, 0.06, 0.07), False, metallic=0.8, roughness=0.35)
     mats = {
-        "stone": make_material("M_Floor_Stone", (0.30, 0.28, 0.25), False, roughness=0.25),
+        # Dark slate and charcoal: under the room lights anything above ~0.15 reads white (AWK-12).
+        "stone": make_material("M_Floor_Stone", (0.07, 0.065, 0.06), False, roughness=0.3),
         "wood": make_material("M_Floor_Wood", (0.30, 0.18, 0.10), False, roughness=0.4),
-        "paint": make_material("M_Wall_Paint", (0.42, 0.39, 0.34), False, roughness=0.85),
+        "paint": make_material("M_Wall_Paint", (0.11, 0.10, 0.095), False, roughness=0.85),
         "core": make_material("M_Core_Stone", (0.08, 0.075, 0.07), False, roughness=0.4),
         "steel": make_material("M_Steel", (0.60, 0.59, 0.56), False, metallic=1.0, roughness=0.3),
         "frame": frame,
