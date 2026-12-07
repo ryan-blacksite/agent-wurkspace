@@ -1,10 +1,12 @@
-"""Dress Floor1 from layout/floor1.json: import Katrina's furniture GLBs and place every item.
+"""Dress Floor1 from layout/floor1.json: import the furniture GLBs and place every item.
 
 Run in the Unreal editor on the PC, after floor1_stairs.py and floor1_finish.py:
     py "Scripts/dress_offices.py"
 
 What it does, and it is safe to run again:
-- Imports each GLB the layout uses from blender/katrina/assets/ into /Game/Furniture/<piece>/ (skips ones already there).
+- Imports each GLB the layout uses into /Game/FurnitureHQ/<piece>/ (skips ones already there; set REIMPORT = True
+  to bring in fresh copies after the GLBs change). It takes the photoreal set from blender/katrina/assets_hq/ and
+  falls back to Katrina's first pass in blender/katrina/assets/ (into /Game/Furniture/) for any piece not there.
 - Deletes what it placed last time (outliner folder Floor1/Furniture), then places all layout items fresh.
 - Layout-only pieces ("@conf_table", "@counter") become dark wood boxes of the layout's size.
 - Old graybox furniture (labels like chair, desk, table, sofa outside Floor1/Furniture) is hidden, not deleted,
@@ -21,7 +23,9 @@ import re
 import unreal
 
 LEVEL = "/Game/Maps/Floor1"
-DEST = "/Game/Furniture"
+DEST = "/Game/Furniture"          # Katrina's first pass
+DEST_HQ = "/Game/FurnitureHQ"     # the photoreal set
+REIMPORT = False                  # True: delete and reimport each piece's meshes, e.g. after new GLBs land
 FOLDER = "Floor1/Furniture"
 LABEL = "furn_"
 YAW_OFFSET = 0.0
@@ -49,8 +53,8 @@ def yaw(rot):
     return 90.0 - rot + YAW_OFFSET
 
 
-def folder_for(piece):
-    return f"{DEST}/{re.sub(r'[^A-Za-z0-9_]', '_', piece)}"
+def folder_for(piece, hq):
+    return f"{DEST_HQ if hq else DEST}/{re.sub(r'[^A-Za-z0-9_]', '_', piece)}"
 
 
 def find_mesh(folder):
@@ -60,8 +64,10 @@ def find_mesh(folder):
     return None
 
 
-def import_piece(piece, glb):
-    folder = folder_for(piece)
+def import_piece(piece, glb, hq):
+    folder = folder_for(piece, hq)
+    if REIMPORT and assets.does_directory_exist(folder):
+        assets.delete_directory(folder)
     mesh = find_mesh(folder)
     if mesh:
         return mesh, False
@@ -111,16 +117,20 @@ def place_box(item, cube, wood):
 def main():
     levels.load_level(LEVEL)
     L = json.load(open(os.path.join(repo_dir(), "layout", "floor1.json")))
-    asset_dir = os.path.join(repo_dir(), "blender", "katrina", "assets")
+    katrina = os.path.join(repo_dir(), "blender", "katrina")
     removed, hidden = clear_previous()
 
-    meshes, imported, missing = {}, 0, set()
+    meshes, imported, missing, first_pass = {}, 0, set(), []
     for piece in sorted({it["piece"] for it in L["items"] if not it["piece"].startswith("@")}):
-        glb = os.path.join(asset_dir, f"{piece}.glb")
+        glb = os.path.join(katrina, "assets_hq", f"{piece}.glb")
+        hq = os.path.exists(glb)
+        if not hq:
+            glb = os.path.join(katrina, "assets", f"{piece}.glb")
+            first_pass.append(piece)
         if not os.path.exists(glb):
             missing.add(piece)
             continue
-        mesh, new = import_piece(piece, glb)
+        mesh, new = import_piece(piece, glb, hq)
         if mesh is None:
             unreal.log_error(f"dress_offices: importing {glb} gave no static mesh")
             missing.add(piece)
@@ -148,7 +158,8 @@ def main():
 
     levels.save_current_level()
     unreal.log(f"dress_offices: {placed}/{len(L['items'])} items placed, {imported} pieces imported, "
-               f"{removed} old furniture removed, {hidden} placeholders hidden, missing GLBs: {sorted(missing) or 'none'}")
+               f"{removed} old furniture removed, {hidden} placeholders hidden, missing GLBs: {sorted(missing) or 'none'}, "
+             f"first-pass (not photoreal) pieces: {sorted(set(first_pass) - missing) or 'none'}")
 
 
 main()
