@@ -13,7 +13,7 @@
 //
 // An empty catalog passes: it is a valid starting point, not drift.
 //
-// Usage: node blender/katrina/check-decor.mjs [--catalog <path>] [--spec <path>]...
+// Usage: node blender/katrina/tools/check-decor.mjs [--catalog <path>] [--spec <path>]...
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,9 +24,9 @@ const COLOR = /^#[0-9a-fA-F]{6}$/;
 const DEFAULT_COLOR_KEYS = ["color", "defaultColor", "default_color"];
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(HERE, "..", "..");
+const REPO_ROOT = path.resolve(HERE, "..", "..", "..");
 
-export const DEFAULT_CATALOG = path.join(HERE, "catalog.json");
+export const DEFAULT_CATALOG = path.join(HERE, "..", "catalog.json");
 const SEEDS_PATH = path.join(REPO_ROOT, "service", "decor", "seeds.json");
 const OVERRIDES_PATH = path.join(REPO_ROOT, "service", "decor", "overrides.json");
 
@@ -218,7 +218,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  return "Usage: node blender/katrina/check-decor.mjs [--catalog <path>] [--spec <path>]...";
+  return "Usage: node blender/katrina/tools/check-decor.mjs [--catalog <path>] [--spec <path>]...";
 }
 
 function readJson(file, label, errors, { optional = false } = {}) {

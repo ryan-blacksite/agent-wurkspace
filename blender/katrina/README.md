@@ -95,7 +95,7 @@ already generated and validated.
 
 ## Catalog check (AWK-9)
 
-`check-decor.mjs` keeps `catalog.json` and Derek's decor specs in
+`tools/check-decor.mjs` keeps `catalog.json` and Derek's decor specs in
 `service/decor/` from drifting apart. It fails on a bad or duplicate piece id,
 a slot outside `desk`/`wall`/`shelf`/`floor`/`window` (`back_wall` is accepted
 as a `wall` alias), a piece missing its model, render or `.blend`, a color that
@@ -103,13 +103,14 @@ is not `#RRGGBB`, and a spec `piece_id` that is not in the catalog. An empty
 catalog passes.
 
 ```
-node blender/katrina/check-decor.mjs                                  # exits 1 with the piece and reason on drift
-node --test blender/katrina/check-decor.test.mjs                      # the check's own tests
+node blender/katrina/tools/check-decor.mjs                            # exits 1 with the piece and reason on drift
+node --test blender/katrina/tools/check-decor.test.mjs                # the check's own tests
 ```
 
-CI wiring (root files, not in `blender/`): add
-`"blender/katrina/**/*.test.mjs"` to the `test` glob in `package.json` and run
-`node blender/katrina/check-decor.mjs` as a step in `.github/workflows/ci.yml`.
+CI wiring is a root-file change outside `blender/`, so Grady adds it: run
+`node blender/katrina/tools/check-decor.mjs` as a step in
+`.github/workflows/ci.yml` (and add `"blender/katrina/tools/**/*.test.mjs"` to
+the `test` glob in `package.json`).
 
 ## Handoff to Bridget
 
