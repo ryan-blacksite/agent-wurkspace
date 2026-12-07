@@ -44,6 +44,7 @@ void UWurkitMinimapSubsystem::EnsureGeometryReady()
 void UWurkitMinimapSubsystem::MarkGeometryDirty()
 {
 	bGeometryDirty = true;
+	OnStateChanged.Broadcast();
 }
 
 void UWurkitMinimapSubsystem::RefreshWorldGeometry()
@@ -220,6 +221,22 @@ bool UWurkitMinimapSubsystem::GetCameraWorldLocation(FVector2D& OutWorldLocation
 // Jumps are requests. The camera glide belongs to Bridget's controller, which listens to
 // OnJumpRequested; a cross-floor jump carries bUseElevator so she can ride the lift.
 
+void UWurkitMinimapSubsystem::NotifyCameraFloor(int32 Floor)
+{
+	const TArray<int32> Floors = GetFloorNumbers();
+	if (!Floors.Contains(Floor))
+	{
+		ReportProblem(FString::Printf(TEXT("Floor %d is not in the feed, so the camera floor cannot be recorded."), Floor));
+		return;
+	}
+	if (CameraFloor == Floor)
+	{
+		return;
+	}
+	CameraFloor = Floor;
+	OnStateChanged.Broadcast();
+}
+
 void UWurkitMinimapSubsystem::RequestFloor(int32 Floor)
 {
 	const TArray<int32> Floors = GetFloorNumbers();
@@ -310,11 +327,11 @@ void UWurkitMinimapSubsystem::RequestJumpToOffice(const FString& AgentId)
 	FWurkitMinimapJumpRequest Request;
 	Request.TargetActorName = Office.OfficeActorName;
 	Request.AgentId = Office.AgentId;
-	Request.FromFloor = CurrentFloor;
+	Request.FromFloor = CameraFloor;
 	Request.ToFloor = Office.Floor;
-	Request.bUseElevator = Office.Floor != CurrentFloor;
+	Request.bUseElevator = Office.Floor != CameraFloor;
 	Request.TravelSeconds = Request.bUseElevator
-		? FMath::Abs(Office.Floor - CurrentFloor) * ElevatorSecondsPerFloor
+		? FMath::Abs(Office.Floor - CameraFloor) * ElevatorSecondsPerFloor
 		: SameFloorTravelSeconds;
 
 	RequestFloor(Office.Floor);
@@ -333,11 +350,11 @@ void UWurkitMinimapSubsystem::RequestJumpToRoom(const FString& RoomId)
 	FWurkitMinimapJumpRequest Request;
 	Request.TargetActorName = Room.ActorName;
 	Request.RoomId = Room.RoomId;
-	Request.FromFloor = CurrentFloor;
+	Request.FromFloor = CameraFloor;
 	Request.ToFloor = Room.Floor;
-	Request.bUseElevator = Room.Floor != CurrentFloor;
+	Request.bUseElevator = Room.Floor != CameraFloor;
 	Request.TravelSeconds = Request.bUseElevator
-		? FMath::Abs(Room.Floor - CurrentFloor) * ElevatorSecondsPerFloor
+		? FMath::Abs(Room.Floor - CameraFloor) * ElevatorSecondsPerFloor
 		: SameFloorTravelSeconds;
 
 	RequestFloor(Room.Floor);

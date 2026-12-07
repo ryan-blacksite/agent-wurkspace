@@ -64,11 +64,50 @@ FLinearColor UWurkitMinimapWidget::ColourForOffice(const FWurkitMinimapOffice& O
 // _______________________________________________
 // Chips across the top, the floor plan under them, the search line at the bottom.
 
+void UWurkitMinimapWidget::UpdateCameraMarker()
+{
+	if (!bHasLayoutCache)
+	{
+		return;
+	}
+	UWurkitMinimapSubsystem* InMinimap = GetMinimap();
+	if (InMinimap == nullptr)
+	{
+		return;
+	}
+	FVector2D CameraWorld;
+	if (!InMinimap->GetCameraWorldLocation(CameraWorld))
+	{
+		return;
+	}
+	if (CameraWorld.Equals(LastCameraWorld, 0.5f))
+	{
+		return;
+	}
+	LastCameraWorld = CameraWorld;
+
+	FWurkitMinimapProjection Projection;
+	Projection.SetWorldBounds(CachedFootprintMin, CachedFootprintMax);
+	Projection.SetMapSize(CachedMapRect.GetSize());
+	FVector2D CameraPoint;
+	if (Projection.TryWorldToMap(CameraWorld, CameraPoint))
+	{
+		View.CameraPoint = CameraPoint + CachedMapRect.Min;
+		View.bHasCamera = true;
+	}
+	else
+	{
+		View.bHasCamera = false;
+	}
+	Invalidate(EInvalidateWidgetReason::Paint);
+}
+
 void UWurkitMinimapWidget::BuildView(const FVector2D& WidgetSize)
 {
 	View = FWurkitMinimapView();
 	LastWidgetSize = WidgetSize;
 	bViewDirty = false;
+	bHasLayoutCache = false;
 	View.SearchText = SearchQuery;
 
 	if (WidgetSize.X < 140.0f || WidgetSize.Y < 120.0f)
@@ -201,7 +240,16 @@ void UWurkitMinimapWidget::BuildView(const FVector2D& WidgetSize)
 	{
 		View.CameraPoint = CameraPoint + MapOrigin;
 		View.bHasCamera = true;
+		LastCameraWorld = CameraWorld;
 	}
+	else
+	{
+		LastCameraWorld = FVector2D(FLT_MAX, FLT_MAX);
+	}
+	CachedFootprintMin = FootprintMin;
+	CachedFootprintMax = FootprintMax;
+	CachedMapRect = View.Map;
+	bHasLayoutCache = true;
 
 	// Search rows sit over the bottom of the map, newest match first.
 	const int32 RowCount = FMath::Min(Matches.Num(), MaxSearchRows);

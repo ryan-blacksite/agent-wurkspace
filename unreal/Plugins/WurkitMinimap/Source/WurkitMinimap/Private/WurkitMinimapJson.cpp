@@ -208,6 +208,14 @@ namespace
 			ActorName = FString::Printf(TEXT("room_%s"), *OutRoom.RoomId);
 		}
 		OutRoom.ActorName = FName(*ActorName);
+
+		// Standalone room.updated payloads carry floor here; nested rooms inherit in ParseFloor when omitted.
+		if (RoomObject->HasField(TEXT("floor")))
+		{
+			bOk &= ReadInt(RoomObject, TEXT("floor"), Path, OutRoom.Floor, Errors);
+			bOk &= CheckFloorNumber(OutRoom.Floor, ChildPath(Path, TEXT("floor")), Errors);
+		}
+
 		return bOk;
 	}
 

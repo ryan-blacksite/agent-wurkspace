@@ -38,16 +38,17 @@ TSharedRef<SWidget> UWurkitMinimapWidget::RebuildWidget()
 
 void UWurkitMinimapWidget::SetSubsystem(UWurkitMinimapSubsystem* InSubsystem)
 {
-	if (Minimap == InSubsystem)
+	if (Minimap != InSubsystem)
 	{
-		return;
+		if (Minimap != nullptr)
+		{
+			Minimap->OnStateChanged.RemoveDynamic(this, &UWurkitMinimapWidget::HandleStateChanged);
+			Minimap->OnFloorChanged.RemoveDynamic(this, &UWurkitMinimapWidget::HandleFloorChanged);
+		}
+		Minimap = InSubsystem;
+		bHasLayoutCache = false;
 	}
-	if (Minimap != nullptr)
-	{
-		Minimap->OnStateChanged.RemoveDynamic(this, &UWurkitMinimapWidget::HandleStateChanged);
-		Minimap->OnFloorChanged.RemoveDynamic(this, &UWurkitMinimapWidget::HandleFloorChanged);
-	}
-	Minimap = InSubsystem;
+	// Reopened widgets keep the same subsystem pointer but lost delegates in NativeDestruct.
 	Subscribe(Minimap);
 	bViewDirty = true;
 }
@@ -273,6 +274,10 @@ void UWurkitMinimapWidget::NativeTick(const FGeometry& AllottedGeometry, float I
 	if (bViewDirty || !Size.Equals(LastWidgetSize, 0.5f))
 	{
 		BuildView(Size);
+	}
+	else
+	{
+		UpdateCameraMarker();
 	}
 }
 

@@ -130,6 +130,32 @@ test("fixture covers the seed team, lit rule and one stale heartbeat", () => {
   }
 });
 
+test("Codex P2 fixes: jumps use camera floor, geometry dirty refreshes, room floor parse", () => {
+  const navigationPath = join(
+    pluginRoot,
+    "Source",
+    "WurkitMinimap",
+    "Private",
+    "WurkitMinimapSubsystemNavigation.cpp"
+  );
+  const jsonPath = join(pluginRoot, "Source", "WurkitMinimap", "Private", "WurkitMinimapJson.cpp");
+  const widgetPath = join(pluginRoot, "Source", "WurkitMinimap", "Private", "WurkitMinimapWidget.cpp");
+  const navigation = readFileSync(navigationPath, "utf8");
+  const jsonSource = readFileSync(jsonPath, "utf8");
+  const widgetSource = readFileSync(widgetPath, "utf8");
+
+  assert.match(
+    navigation,
+    /MarkGeometryDirty\(\)[\s\S]*OnStateChanged\.Broadcast\(\)/,
+    "geometry dirty must invalidate the widget view"
+  );
+  assert.match(navigation, /Request\.FromFloor = CameraFloor;/, "jumps must start from the camera floor");
+  assert.doesNotMatch(navigation, /Request\.FromFloor = CurrentFloor;/, "preview floor must not replace camera floor");
+  assert.match(jsonSource, /HasField\(TEXT\("floor"\)\)[\s\S]*ReadInt\(RoomObject, TEXT\("floor"\)/, "standalone rooms must read optional floor");
+  assert.match(widgetSource, /Subscribe\(Minimap\);[\s\S]*bViewDirty = true;/, "reopen must resubscribe and invalidate");
+  assert.match(widgetSource, /UpdateCameraMarker\(\)/, "camera marker must update outside full layout rebuilds");
+});
+
 test("plugin manifest and module agree, and every source file has a header comment", () => {
   const upluginPath = join(pluginRoot, "WurkitMinimap.uplugin");
   const buildPath = join(pluginRoot, "Source", "WurkitMinimap", "WurkitMinimap.Build.cs");

@@ -1,4 +1,4 @@
-// Push/PR bridge for fenced PC agents (Kori, Katrina, Derek, Quinn, Zane, Bridget, Alex).
+// Push/PR bridge for fenced PC agents (Kori, Katrina, Derek, Quinn, Zane, Bridget, Max, Alex).
 //
 // Fenced agents can commit on their own branch but have no GitHub credentials and no
 // network, so they cannot push or open a PR. The flow:
@@ -37,6 +37,11 @@ export const AGENT_FENCED_PATHS = {
   quinn: ["service/mock/"],
   katrina: ["blender/"],
   bridget: ["unreal/"],
+  max: [
+    "unreal/Plugins/WurkitMinimap/",
+    "unreal/Content/Minimap/",
+    "tests/minimap.test.mjs",
+  ],
   zane: ["tests/"],
 };
 

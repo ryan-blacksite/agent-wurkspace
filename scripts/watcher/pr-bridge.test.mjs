@@ -186,6 +186,16 @@ test("starter map covers alex and fails closed for unlisted agents", () => {
   assert.equal(AGENT_FENCED_PATHS.derek, undefined);
 });
 
+test("max fence is narrower than bridget and covers the minimap plugin paths", () => {
+  const maxPaths = AGENT_FENCED_PATHS.max;
+  assert.ok(isPathAllowed("unreal/Plugins/WurkitMinimap/Source/WurkitMinimap/Private/Foo.cpp", maxPaths));
+  assert.ok(isPathAllowed("unreal/Content/Minimap/fixtures/floor_collection.json", maxPaths));
+  assert.ok(isPathAllowed("tests/minimap.test.mjs", maxPaths));
+  assert.equal(isPathAllowed("unreal/map.umap", maxPaths), false);
+  assert.equal(isPathAllowed("unreal/OtherPlugin/x.uplugin", maxPaths), false);
+  assert.ok(isPathAllowed("unreal/Plugins/WurkitMinimap/x", AGENT_FENCED_PATHS.bridget));
+});
+
 test("validateBranchName accepts own branches, rejects main and others", () => {
   assert.equal(validateBranchName("alex", "alex/my-work"), null);
   assert.equal(validateBranchName("Alex", "ALEX/my-work"), null);

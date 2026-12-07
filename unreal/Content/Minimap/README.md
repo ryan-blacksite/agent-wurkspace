@@ -28,7 +28,8 @@ Nothing here reads the network and nothing moves the camera. The map is fed stat
 | --- | --- |
 | Feed it state | `UWurkitMinimapSubsystem::ApplyFloorCollectionJson(Json)` for `GET /v1/floor`, or `ApplySnapshot()` if you already parsed it. `ApplyOfficeUpdate()` / `ApplyRoomUpdate()` for stream events. `UWurkitMinimapJson` parses contract JSON and returns typed errors. |
 | Show / hide it | `OpenMinimap()` / `CloseMinimap()`; `OnVisibilityChanged` tells your HUD. `OpenMinimap` creates `UWurkitMinimapWidget` (or your `WidgetClass` subclass) and anchors it bottom-right at 360x310. |
-| Glide the camera | Bind `OnJumpRequested`. The request carries `TargetActorName` (a contract name such as `office_kori`), `FromFloor`, `ToFloor`, `bUseElevator` and `TravelSeconds`; you own the glide and the elevator view. |
+| Glide the camera | Bind `OnJumpRequested`. The request carries `TargetActorName` (a contract name such as `office_kori`), `FromFloor`, `ToFloor`, `bUseElevator` and `TravelSeconds`; you own the glide and the elevator view. `FromFloor` follows `NotifyCameraFloor()` (where the camera actually is), not the floor chip the user may be previewing. |
+| Camera floor | `NotifyCameraFloor(N)` whenever the camera finishes on a level so cross-floor jumps stay correct while someone previews another chip. |
 | Problems | Bind `OnProblem`. Bad payloads, unknown fields and missing actors are reported here and logged as errors; nothing is swallowed. |
 
 Positions are read from your actors, not from a second layout: `office_<agent_id>` for each office,

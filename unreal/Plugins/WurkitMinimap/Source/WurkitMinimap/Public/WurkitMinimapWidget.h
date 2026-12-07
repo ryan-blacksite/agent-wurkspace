@@ -64,6 +64,7 @@ private:
 	TArray<FWurkitMinimapMatchRow> FindMatches();
 	bool HandleClickAt(const FVector2D& LocalPosition);
 	bool UpdateHover(const FVector2D& LocalPosition);
+	void UpdateCameraMarker();
 	UWurkitMinimapSubsystem* GetMinimap();
 	void Subscribe(UWurkitMinimapSubsystem* Minimap);
 
@@ -76,4 +77,10 @@ private:
 	FString HoveredRoomId;
 	FVector2D LastWidgetSize = FVector2D::ZeroVector;
 	bool bViewDirty = true;
+
+	bool bHasLayoutCache = false;
+	FVector2D CachedFootprintMin = FVector2D::ZeroVector;
+	FVector2D CachedFootprintMax = FVector2D::ZeroVector;
+	FBox2D CachedMapRect;
+	FVector2D LastCameraWorld = FVector2D(FLT_MAX, FLT_MAX);
 };

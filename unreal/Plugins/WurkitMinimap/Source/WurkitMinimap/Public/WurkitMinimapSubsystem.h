@@ -91,6 +91,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Wurkit Minimap")
 	int32 GetCurrentFloor() const { return CurrentFloor; }
 
+	/** Floor the camera is on; can differ from GetCurrentFloor while the user previews another level. */
+	UFUNCTION(BlueprintPure, Category = "Wurkit Minimap")
+	int32 GetCameraFloor() const { return CameraFloor; }
+
+	/** Call when the camera finishes a floor change so jumps use the real source floor. */
+	UFUNCTION(BlueprintCallable, Category = "Wurkit Minimap")
+	void NotifyCameraFloor(int32 Floor);
+
 	// _______________________________________________
 	//              GEOMETRY FROM THE LEVEL
 	// _______________________________________________
@@ -172,6 +180,7 @@ private:
 
 	FWurkitMinimapSnapshot Snapshot;
 	int32 CurrentFloor = 1;
+	int32 CameraFloor = 1;
 
 	/** Contract actor name to world footprint, for offices, rooms and floor_<n>. */
 	TMap<FName, FBox2D> ActorRects;

@@ -73,6 +73,13 @@ void UWurkitMinimapSubsystem::ApplySnapshot(const FWurkitMinimapSnapshot& InSnap
 	const bool bFloorChanged = NextFloor != CurrentFloor;
 	CurrentFloor = NextFloor;
 
+	int32 NextCameraFloor = CameraFloor;
+	if (!Floors.Contains(NextCameraFloor))
+	{
+		NextCameraFloor = Floors.Num() > 0 ? Floors[0] : 1;
+	}
+	CameraFloor = NextCameraFloor;
+
 	EnsureGeometryReady();
 
 	OnStateChanged.Broadcast();
