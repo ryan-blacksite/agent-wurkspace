@@ -16,7 +16,8 @@ Floor 1 of Agent Wurkspace, laid out from Ryan's own floor sketch (Dec 6). Grady
 Units are metres, Z up. The street side (entrance) is -Y; the ocean side is +Y. The floor runs x -13.5..13.5, y -15..15.
 
 - **Street side, left to right:** board room, reception (entrance from the street, reception counter), kitchen (counter and island), lounge.
-- **Lift:** one lift on the left, opening onto the front hall.
+- **Lift:** one lift on the left, opening onto the front hall. The hall in front of it stays open.
+- **Stairs:** an enclosed switchback stairwell in the break room's left corner (the kitchen's reception side), entered from the kitchen by a doorway at the hall end. The stairs room carries its treads as `boxes`, so Blender and Unreal build the same thing.
 - **Main floor:** a corridor down the middle (x -6.85..-1.9) from the front hall to an ocean-view seating nook at the back.
 - **Agent offices:** about 6.6 m deep and 4.4 m wide, glass front and door onto the corridor, solid walnut side and back walls.
   - Left column, street to ocean: Kori, Alex, Quinn, Katrina.

@@ -291,11 +291,277 @@
    "actor_name": "room_reception"
   },
   {
+   "id": "stairs",
+   "kind": "core",
+   "name": "Stairs",
+   "rect": [
+    1.35,
+    -14.75,
+    3.3,
+    -10.6
+   ],
+   "actor_name": "stairs",
+   "boxes": [
+    {
+     "name": "stairs_step_1",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -11.83,
+      0.1
+     ],
+     "size": [
+      0.875,
+      0.26,
+      0.2
+     ]
+    },
+    {
+     "name": "stairs_step_2",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -12.09,
+      0.2
+     ],
+     "size": [
+      0.875,
+      0.26,
+      0.4
+     ]
+    },
+    {
+     "name": "stairs_step_3",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -12.35,
+      0.3
+     ],
+     "size": [
+      0.875,
+      0.26,
+      0.6
+     ]
+    },
+    {
+     "name": "stairs_step_4",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -12.61,
+      0.4
+     ],
+     "size": [
+      0.875,
+      0.26,
+      0.8
+     ]
+    },
+    {
+     "name": "stairs_step_5",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -12.87,
+      0.5
+     ],
+     "size": [
+      0.875,
+      0.26,
+      1.0
+     ]
+    },
+    {
+     "name": "stairs_step_6",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -13.13,
+      0.6
+     ],
+     "size": [
+      0.875,
+      0.26,
+      1.2
+     ]
+    },
+    {
+     "name": "stairs_step_7",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -13.39,
+      0.7
+     ],
+     "size": [
+      0.875,
+      0.26,
+      1.4
+     ]
+    },
+    {
+     "name": "stairs_step_8",
+     "kind": "tread",
+     "center": [
+      1.8625,
+      -13.65,
+      0.8
+     ],
+     "size": [
+      0.875,
+      0.26,
+      1.6
+     ]
+    },
+    {
+     "name": "stairs_landing",
+     "kind": "tread",
+     "center": [
+      2.325,
+      -14.265,
+      0.8
+     ],
+     "size": [
+      1.8,
+      0.97,
+      1.6
+     ]
+    },
+    {
+     "name": "stairs_step_9",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -13.65,
+      0.9
+     ],
+     "size": [
+      0.875,
+      0.26,
+      1.8
+     ]
+    },
+    {
+     "name": "stairs_step_10",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -13.39,
+      1.0
+     ],
+     "size": [
+      0.875,
+      0.26,
+      2.0
+     ]
+    },
+    {
+     "name": "stairs_step_11",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -13.13,
+      1.1
+     ],
+     "size": [
+      0.875,
+      0.26,
+      2.2
+     ]
+    },
+    {
+     "name": "stairs_step_12",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -12.87,
+      1.2
+     ],
+     "size": [
+      0.875,
+      0.26,
+      2.4
+     ]
+    },
+    {
+     "name": "stairs_step_13",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -12.61,
+      1.3
+     ],
+     "size": [
+      0.875,
+      0.26,
+      2.6
+     ]
+    },
+    {
+     "name": "stairs_step_14",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -12.35,
+      1.4
+     ],
+     "size": [
+      0.875,
+      0.26,
+      2.8
+     ]
+    },
+    {
+     "name": "stairs_step_15",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -12.09,
+      1.5
+     ],
+     "size": [
+      0.875,
+      0.26,
+      3.0
+     ]
+    },
+    {
+     "name": "stairs_step_16",
+     "kind": "tread",
+     "center": [
+      2.7875,
+      -11.83,
+      1.6
+     ],
+     "size": [
+      0.875,
+      0.26,
+      3.2
+     ]
+    },
+    {
+     "name": "stairs_rail",
+     "kind": "glass",
+     "center": [
+      2.325,
+      -12.74,
+      2.05
+     ],
+     "size": [
+      0.012,
+      2.08,
+      4.1
+     ]
+    }
+   ]
+  },
+  {
    "id": "kitchen",
    "kind": "kitchen",
    "name": "Kitchen",
    "rect": [
-    1.35,
+    3.3,
     -14.75,
     7.9,
     -10.6
@@ -1036,7 +1302,7 @@
    ],
    "b": [
     -13.375,
-    10.5
+    -7.25
    ],
    "thick": 0.25,
    "height": 3.2
@@ -1068,7 +1334,7 @@
    "height": 3.2
   },
   {
-   "kind": "solid",
+   "kind": "window",
    "a": [
     13.375,
     -7.25
@@ -1094,7 +1360,7 @@
    "height": 3.2
   },
   {
-   "kind": "solid",
+   "kind": "window",
    "a": [
     13.375,
     -0.55
@@ -1128,6 +1394,36 @@
    "b": [
     13.375,
     14.875
+   ],
+   "thick": 0.25,
+   "height": 3.2
+  },
+  {
+   "kind": "solid",
+   "a": [
+    3.3,
+    -15.0
+   ],
+   "b": [
+    3.3,
+    -10.6
+   ],
+   "thick": 0.15,
+   "height": 3.2,
+   "door": [
+    3.35,
+    1.0
+   ]
+  },
+  {
+   "kind": "window",
+   "a": [
+    -13.375,
+    -7.25
+   ],
+   "b": [
+    -13.375,
+    10.5
    ],
    "thick": 0.25,
    "height": 3.2
@@ -3586,14 +3882,14 @@
   {
    "piece": "@counter",
    "pos": [
-    4.6,
+    5.6,
     -14.42,
     0
    ],
    "rot": 0,
    "room": "kitchen",
    "size": [
-    5.9,
+    4.0,
     0.65,
     0.92
    ]
@@ -3601,14 +3897,14 @@
   {
    "piece": "@counter",
    "pos": [
-    4.6,
+    5.75,
     -12.75,
     0
    ],
    "rot": 0,
    "room": "kitchen",
    "size": [
-    2.8,
+    2.4,
     1.0,
     0.92
    ]
@@ -3616,7 +3912,7 @@
   {
    "piece": "kt.furn.chair.guest",
    "pos": [
-    3.7,
+    5.0,
     -11.8,
     0
    ],
@@ -3626,7 +3922,7 @@
   {
    "piece": "kt.furn.chair.guest",
    "pos": [
-    4.6,
+    5.75,
     -11.8,
     0
    ],
@@ -3636,7 +3932,7 @@
   {
    "piece": "kt.furn.chair.guest",
    "pos": [
-    5.5,
+    6.5,
     -11.8,
     0
    ],
@@ -3646,7 +3942,7 @@
   {
    "piece": "kt.decor.plant.small",
    "pos": [
-    2.3,
+    3.9,
     -14.42,
     0.92
    ],
@@ -3656,7 +3952,7 @@
   {
    "piece": "kt.decor.plant.small",
    "pos": [
-    4.6,
+    5.75,
     -12.75,
     0.92
    ],
