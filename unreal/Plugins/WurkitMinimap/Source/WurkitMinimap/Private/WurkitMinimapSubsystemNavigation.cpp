@@ -118,11 +118,14 @@ void UWurkitMinimapSubsystem::RefreshWorldGeometry()
 
 	for (const FWurkitMinimapFloor& Floor : Snapshot.Floors)
 	{
-		FBox2D Footprint;
+		// TBox2 has no IsValid member in UE 5.8, so track whether anything was added ourselves.
+		FBox2D Footprint(ForceInit);
+		bool bHasFootprint = false;
 		const FName FloorActorName(*FString::Printf(TEXT("floor_%d"), Floor.Floor));
 		if (const FBox2D* FloorRect = ActorRects.Find(FloorActorName))
 		{
 			Footprint = *FloorRect;
+			bHasFootprint = true;
 		}
 		else
 		{
@@ -132,6 +135,7 @@ void UWurkitMinimapSubsystem::RefreshWorldGeometry()
 				if (const FBox2D* Rect = ActorRects.Find(Office.OfficeActorName))
 				{
 					Footprint += *Rect;
+					bHasFootprint = true;
 				}
 			}
 			for (const FWurkitMinimapRoom& Room : Floor.Rooms)
@@ -139,11 +143,12 @@ void UWurkitMinimapSubsystem::RefreshWorldGeometry()
 				if (const FBox2D* Rect = ActorRects.Find(Room.ActorName))
 				{
 					Footprint += *Rect;
+					bHasFootprint = true;
 				}
 			}
 		}
 
-		if (Footprint.IsValid && Footprint.GetSize().X > 1.0f && Footprint.GetSize().Y > 1.0f)
+		if (bHasFootprint && Footprint.GetSize().X > 1.0f && Footprint.GetSize().Y > 1.0f)
 		{
 			FloorFootprints.Add(Floor.Floor, Footprint);
 		}
@@ -313,11 +318,10 @@ UWurkitMinimapWidget* UWurkitMinimapSubsystem::OpenMinimap()
 
 	// Sit in the bottom-right corner and occupy only that box, so the building stays clickable.
 	MinimapWidget->SetAnchorsInViewport(FAnchors(1.0f, 1.0f));
-	MinimapWidget->SetOffsets(FMargin(
-		-CornerWidgetWidth - CornerWidgetMargin,
-		-CornerWidgetHeight - CornerWidgetMargin,
-		CornerWidgetWidth,
-		CornerWidgetHeight));
+	// UUserWidget has no SetOffsets; size it and pin its bottom-right corner to the anchor instead.
+	MinimapWidget->SetAlignmentInViewport(FVector2D(1.0f, 1.0f));
+	MinimapWidget->SetDesiredSizeInViewport(FVector2D(CornerWidgetWidth, CornerWidgetHeight));
+	MinimapWidget->SetPositionInViewport(FVector2D(-CornerWidgetMargin, -CornerWidgetMargin), false);
 
 	bMinimapOpen = true;
 	OnVisibilityChanged.Broadcast(true);
