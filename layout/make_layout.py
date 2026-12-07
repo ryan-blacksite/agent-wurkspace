@@ -105,6 +105,9 @@ def agent_office(rid, name, agent, back, front, vlo, vhi, d, solid_sides=(True, 
 
     # built-in shelf on the back wall, art beside it
     put("kt.furn.shelf.builtin", 0.18, -0.95, 0, to_front)
+    # books on two of its boards (board tops at 0.835 and 1.235 m), the decor spec's shelf piece
+    put("kt.decor.shelf.books", 0.18, -1.25, 0.835, to_front)
+    put("kt.decor.shelf.books", 0.18, -0.70, 1.235, to_front)
     put("kt.decor.frame.wall", 0.0, 0.9, 1.25, to_front)
     # desk, sitter between desk and back wall, guests on the glass side
     put("kt.furn.desk.standard", 2.0, 0, 0, to_back)
@@ -200,6 +203,7 @@ wall("glass", (XG, 12.7), (XG, FLOOR["y1"]), thick=GL)
 R = "office_ryan"
 for x in (6.0, 8.6):
     item("kt.furn.shelf.builtin", x, YTB + INT / 2 + 0.18, 0, 180, R)
+    item("kt.decor.shelf.books", x - 0.3, YTB + INT / 2 + 0.18, 0.835, 180, R)
 item("kt.decor.ryan.shieldprint", 11.3, YTB + INT / 2, 1.25, 180, R)
 item("kt.furn.rug.office", 10.7, 11.5, 0, 0, R)
 item("kt.furn.desk.standard", 10.7, 12.2, 0, 180, R)
