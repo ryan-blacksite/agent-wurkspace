@@ -123,7 +123,10 @@
 <line x1="9.2" y1="19.2" x2="9.2" y2="62.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 <line x1="9.2" y1="273.0" x2="9.2" y2="316.8" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 <line x1="276.8" y1="19.2" x2="276.8" y2="95.5" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="276.8" y1="95.5" x2="276.8" y2="139.5" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 <line x1="276.8" y1="139.5" x2="276.8" y2="162.5" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="276.8" y1="162.5" x2="276.8" y2="228.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 <line x1="276.8" y1="228.0" x2="276.8" y2="316.8" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 <line x1="9.2" y1="316.8" x2="276.8" y2="316.8" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
+<line x1="9.2" y1="95.5" x2="9.2" y2="273.0" stroke="#8fd3ff" stroke-width="1.6" opacity="0.85"/>
 </svg>

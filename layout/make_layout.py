@@ -335,17 +335,19 @@ wall("window", (X0, Y0), (-5.25, Y0), thick=EXT)                       # board r
 wall("window", (-5.25, Y0), (1.35, Y0), thick=EXT, door=(2.1, 2.4))    # entrance
 wall("window", (1.35, Y0), (X1, Y0), thick=EXT)                        # kitchen, lounge
 wall("window", (X0, Y0), (X0, YF), thick=EXT)                          # board room
-wall("solid", (X0, YF), (X0, ROWS[-1]), thick=EXT)                     # lift and left offices
+wall("solid", (X0, YF), (X0, ROWS[0]), thick=EXT)                      # lift (the left offices' glass is appended last)
 wall("window", (X0, ROWS[-1]), (X0, Y1), thick=EXT)                    # Eli
 wall("window", (X1, Y0), (X1, ROWS[0]), thick=EXT)                     # lounge
-wall("solid", (X1, ROWS[0]), (X1, ROWS[1]), thick=EXT)                 # open office
+wall("window", (X1, ROWS[0]), (X1, ROWS[1]), thick=EXT)                # open office
 wall("window", (X1, ROWS[1]), (X1, YTF), thick=EXT)                    # east hall
-wall("solid", (X1, YTF), (X1, YTB), thick=EXT)                         # Grady
+wall("window", (X1, YTF), (X1, YTB), thick=EXT)                        # Grady
 wall("window", (X1, YTB), (X1, Y1), thick=EXT)                         # Ryan
 wall("window", (X0, Y1), (X1, Y1), thick=EXT)                          # ocean side
 
 # stairwell partition, appended last so the earlier wall indices stay put; door at the hall end
 wall("solid", (XS, FLOOR["y0"]), (XS, YF), door=(3.35, 1.0))
+# window wall for Kori, Alex, Quinn and Katrina (Ryan, Dec 7: every office on an outside wall gets glass)
+wall("window", (X0, ROWS[0]), (X0, ROWS[-1]), thick=EXT)
 
 out = {
     "floor": 1, "name": "Blacksite Labs HQ, floor 1",
