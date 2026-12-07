@@ -88,7 +88,8 @@ export function createClient({ officeUrl, key, fetchImpl = fetch }) {
   return {
     health: () => call("GET", "/v1/health"),
     heartbeat: (agent, status) => call("POST", "/v1/heartbeat", { agent_id: agent, status }),
-    mail: (agent, wait = WAIT_SECONDS) => call("GET", `/v1/mail?agent=${encodeURIComponent(agent)}&wait=${wait}`, null, (wait + 15) * 1000),
+    mail: (agent, wait = WAIT_SECONDS, machine = null) =>
+      call("GET", `/v1/mail?agent=${encodeURIComponent(agent)}&wait=${wait}${machine ? `&machine=${machine}` : ""}`, null, (wait + 15) * 1000),
     ack: (agent, ids) => call("POST", "/v1/mail/ack", { agent, mail_ids: ids }),
     send: (letter) => call("POST", "/v1/mail", letter),
   };
@@ -164,33 +165,53 @@ export async function handleLetter({ client, config, agentId, agent, letter, run
     timeoutMs: (agent.timeout_minutes ?? 30) * 60_000,
     env: { OFFICE_MAIL_FILE: mailFile, OFFICE_AGENT: agentId, OFFICE_FROM: letter.sender, OFFICE_NEED: letter.need ?? "no reply" },
   });
+  // Any reply goes to outbox/ before the ack, so a failed send is retried from there and never lost.
+  const reply = result.stdout.trim();
+  const outLetter = parseLetter(reply);
+  let answer = null;
+  if (agent.reply_from_stdout && result.code === 0 && reply && wantsReply(letter.need) && !outLetter) {
+    const subject = /^(re|fyi):/i.test(letter.subject) ? letter.subject : `Re: ${letter.subject}`;
+    answer = { sender: agentId, recipient: letter.sender, subject, need: "no reply", machine: null, body: reply.slice(0, 50_000) };
+  } else if (outLetter?.from === agentId) {
+    answer = { sender: agentId, recipient: outLetter.to, subject: outLetter.subject, need: outLetter.need, machine: outLetter.machine, body: outLetter.body };
+  }
+  if (answer) {
+    mkdirSync(join(dir, "outbox"), { recursive: true });
+    writeFileSync(join(dir, "outbox", `${stamp()}-reply-${letter.mail_id.slice(0, 8)}.md`), formatLetter(answer));
+  }
   await client.ack(agentId, [letter.mail_id]);
   if (result.code !== 0) {
     writeFileSync(join(inbox, `office-run-failed-${letter.mail_id.slice(0, 8)}.md`), `Exit ${result.code}\n\n${result.stderr.slice(-4000)}\n`);
     log(`${agentId}: run exited ${result.code} for ${letter.mail_id}`);
-  }
-  const reply = result.stdout.trim();
-  if (agent.reply_from_stdout && result.code === 0 && reply && wantsReply(letter.need) && !parseLetter(reply)) {
-    const subject = /^(re|fyi):/i.test(letter.subject) ? letter.subject : `Re: ${letter.subject}`;
-    await deliver({ client, config, run, letter: { from: agentId, to: letter.sender, subject, need: "no reply", machine: null, body: reply.slice(0, 50_000) } });
-  } else if (reply && parseLetter(reply)?.from === agentId) {
-    const out = parseLetter(reply);
-    await deliver({ client, config, run, letter: { from: agentId, to: out.to, subject: out.subject, need: out.need, machine: out.machine, body: out.body } });
   }
   await sendOutbox({ client, config, agentId, dir, run });
   await client.heartbeat(agentId, "idle").catch(() => undefined);
   return { mailFile, code: result.code };
 }
 
+// One minute's heartbeat. While a run is under way it also does a zero-wait mail check: a run can outlast the
+// 5-minute routing window while the loop waits on it, and that check refreshes last_polled so the agent stays on the
+// office. It takes no letter; whatever it returns stays unread for the loop. A standalone `check` never calls this.
+export function makeBeat({ client, agentId, machine, isBusy, onError = (e) => log(`${agentId}: heartbeat failed: ${e.message}`) }) {
+  return async () => {
+    const busy = isBusy();
+    await client.heartbeat(agentId, busy ? "working" : "idle").catch(onError);
+    if (busy) await client.mail(agentId, 0, machine).catch(() => undefined);
+  };
+}
+
 async function agentLoop({ client, config, agentId, agent }) {
   const skipped = new Set();
-  const beat = () => client.heartbeat(agentId, "idle").catch((e) => log(`${agentId}: heartbeat failed: ${e.message}`));
-  await beat();
   let busy = false;
-  setInterval(() => { if (!busy) beat(); }, HEARTBEAT_MS);
+  // Every minute, busy or not: a long run must keep its office lit (lit means a heartbeat in the last 5 minutes).
+  const machine = config.machine === "pc" || config.machine === "mac" ? config.machine : null;
+  const beat = makeBeat({ client, agentId, machine, isBusy: () => busy });
+
+  await beat();
+  setInterval(beat, HEARTBEAT_MS);
   for (;;) {
     try {
-      const { mail } = await client.mail(agentId);
+      const { mail } = await client.mail(agentId, WAIT_SECONDS, machine);
       const mine = mail.filter((l) => !skipped.has(l.mail_id) && forThisMachine(l, config.machine));
       mail.filter((l) => !forThisMachine(l, config.machine)).forEach((l) => skipped.add(l.mail_id));
       for (const letter of mine) {

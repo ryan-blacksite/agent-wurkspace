@@ -20,7 +20,7 @@ function fakeStore() {
     async floor() { return { floors: [1, 2, 3, 4, 5].map((floor) => ({ floor, rooms: [], offices: floor === 1 ? [...offices.values()] : [] })) }; },
     async heartbeat(agent, status) {
       const o = offices.get(agent); if (!o) return null;
-      Object.assign(o, { status: status ?? o.status, last_seen: new Date().toISOString(), on_office: true });
+      Object.assign(o, { status: status ?? o.status, last_seen: new Date().toISOString() });
       events.push({ id: events.length + 1, type: "office.updated", occurred_at: new Date().toISOString(), data: { office: o } });
       return o;
     },
@@ -31,7 +31,10 @@ function fakeStore() {
       events.push({ id: events.length + 1, type: "mail.delivered", occurred_at: letter.delivered_at, data: { agent_id: input.to, unread_mail: o.unread_mail, mail_id: letter.mail_id } });
       return { mail_id: letter.mail_id, unread_mail: o.unread_mail, on_office: o.on_office, github_inbox: o.on_office ? null : 3, github_mention: null, webhooks: doorbells.filter((d) => d.agent === input.to).map((d) => d.url) };
     },
-    async inbox(agent) { return mail.filter((m) => m.recipient === agent && !m.read_at); },
+    async inbox(agent, limit, machine) {
+      if (offices.has(agent)) offices.get(agent).on_office = true;
+      return mail.filter((m) => m.recipient === agent && !m.read_at && (!machine || !m.machine || m.machine === "either" || m.machine === machine)).slice(0, limit);
+    },
     async ack(agent, ids) { let n = 0; for (const m of mail) if (m.recipient === agent && ids.includes(m.mail_id) && !m.read_at) { m.read_at = 1; n++; } offices.get(agent).unread_mail -= n; return n; },
     async eventsAfter(id, limit) { return events.filter((e) => e.id > id).slice(0, limit); },
     async lastEventId() { return events.length; },
@@ -114,6 +117,17 @@ test("a recipient not on the office comes back with its GitHub inbox to ring", a
   const { call } = setup();
   const res = await (await call("POST", "/v1/mail", { body: { from: "katrina", to: "grady", subject: "s", body: "b" } })).json();
   assert.equal(res.github_inbox, 3);
+});
+
+test("the mail query can leave out letters tagged for the other machine", async () => {
+  const { call } = setup();
+  await call("POST", "/v1/mail", { body: { from: "katrina", to: "kori", subject: "For the PC", body: "b", machine: "pc" } });
+  await call("POST", "/v1/mail", { body: { from: "katrina", to: "kori", subject: "For the Mac", body: "b", machine: "mac" } });
+  await call("POST", "/v1/mail", { body: { from: "katrina", to: "kori", subject: "Anywhere", body: "b" } });
+  const subjects = async (q) => (await (await call("GET", `/v1/mail?agent=kori${q}`, { key: OTHER })).json()).mail.map((m) => m.subject);
+  assert.deepEqual(await subjects("&machine=mac"), ["For the Mac", "Anywhere"]);
+  assert.deepEqual(await subjects(""), ["For the PC", "For the Mac", "Anywhere"]);
+  assert.equal((await call("GET", "/v1/mail?agent=kori&machine=phone", { key: OTHER })).status, 400);
 });
 
 test("webhook doorbells ring on delivery, https only", async () => {

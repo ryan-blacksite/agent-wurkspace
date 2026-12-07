@@ -6,10 +6,12 @@
 //   GET  /v1/health                       -> { ok: true }
 //   GET  /v1/floor[?floor=n]              -> contract floors (same shape as the local service)
 //   GET  /v1/stream                       -> server-sent events, replay from Last-Event-ID or ?after=
-//   POST /v1/heartbeat {agent_id,status}  -> office (lights it; marks the agent as on the office)
+//   POST /v1/heartbeat {agent_id,status}  -> office (lights it for 5 minutes; reading mail is what moves an agent over)
 //   POST /v1/mail {from,to,subject,body,need?,files?,machine?}
 //                                         -> { mail_id, unread_mail, github_inbox, github_mention, webhooks }
-//   GET  /v1/mail?agent=a&wait=25         -> { mail: [...] } long-poll: answers as soon as mail is waiting
+//   GET  /v1/mail?agent=a&wait=25[&machine=pc|mac]
+//                                         -> { mail: [...] } long-poll: answers as soon as mail is waiting;
+//                                            machine leaves out letters tagged for the other machine
 //   POST /v1/mail/ack {agent, mail_ids}   -> { acked }
 //   POST /v1/doorbells {agent, url}       -> { ok } adds a webhook doorbell (https only)
 // A key may only act for the agents listed with it (office.keys.agents); "*" means any agent.
@@ -32,7 +34,7 @@ export interface OfficeStore {
   floor(): Promise<{ floors: unknown[] }>;
   heartbeat(agent: string, status: OfficeStatus | null): Promise<unknown | null>;
   deliver(input: { from: string; to: string; subject: string; body: string; need: string | null; files: string[]; machine: string | null }): Promise<Delivery>;
-  inbox(agent: string, limit: number): Promise<Letter[]>;
+  inbox(agent: string, limit: number, machine: "pc" | "mac" | null): Promise<Letter[]>;
   ack(agent: string, ids: string[]): Promise<number>;
   eventsAfter(id: number, limit: number): Promise<StreamEventRow[]>;
   lastEventId(): Promise<number>;
@@ -173,10 +175,12 @@ export function createOfficeApp(options: AppOptions) {
       const agent = url.searchParams.get("agent") ?? "";
       if (!AGENT_ID.test(agent)) return json(400, { error: "invalid_agent" });
       if (!mayActFor(agents, agent)) return json(403, { error: "not_your_office" });
+      const machine = url.searchParams.get("machine");
+      if (machine !== null && machine !== "pc" && machine !== "mac") return json(400, { error: "invalid_machine" });
       const wait = Math.max(0, Math.min(maxWait, Number(url.searchParams.get("wait") ?? 0) || 0));
       const until = now() + wait * 1000;
       for (;;) {
-        const mail = await store.inbox(agent, 20);
+        const mail = await store.inbox(agent, 20, machine);
         if (mail.length > 0 || now() >= until) return json(200, { mail });
         await sleep(pollMs);
       }

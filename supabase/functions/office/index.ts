@@ -26,9 +26,9 @@ const store: OfficeStore = {
       ${input.need}, ${sql.json(input.files)}, ${input.machine}, 'http') as delivery`;
     return row.delivery as Delivery;
   },
-  async inbox(agent, limit) {
+  async inbox(agent, limit, machine) {
     const rows = await sql`select mail_id, recipient, sender, subject, need, body, files, machine, delivered_at
-      from office.inbox(${agent}, ${limit})`;
+      from office.inbox(${agent}, ${limit}, ${machine})`;
     return rows.map((r) => ({ ...r, delivered_at: new Date(r.delivered_at as string).toISOString() })) as unknown as Letter[];
   },
   async ack(agent, ids) {
