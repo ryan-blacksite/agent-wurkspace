@@ -220,13 +220,19 @@ export function roomUpdatedEvent(room: Room, occurredAt?: string): StreamEvent {
   return event;
 }
 
-/** One SSE frame: event name equals type, data is the JSON streamEvent. */
-export function formatSseEvent(event: StreamEvent): string {
+/** One SSE frame: optional monotonic id (required on the wire for replay), event name equals type. */
+export function formatSseEvent(event: StreamEvent, id?: number): string {
   validateStreamEvent(event);
-  return `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
+  const idLine = id === undefined ? "" : `id: ${id}\n`;
+  return `${idLine}event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
 }
 
-export type StreamListener = (event: StreamEvent) => void;
+export interface StoredStreamEvent {
+  id: number;
+  event: StreamEvent;
+}
+
+export type StreamListener = (stored: StoredStreamEvent) => void;
 
 export interface SseConnection {
   writeHead(status: number, headers: Record<string, string>): void;
@@ -234,20 +240,40 @@ export interface SseConnection {
   on(event: "close", listener: () => void): void;
 }
 
+export interface StreamConnectionRequest {
+  headers?: Record<string, string | string[] | undefined>;
+  on(event: "close", listener: () => void): void;
+}
+
 export interface OfficeStreamHub {
   publish(event: StreamEvent): void;
   subscribe(listener: StreamListener): () => void;
   subscriberCount(): number;
+  /** Count of events persisted for Last-Event-ID replay. */
+  persistedEventCount(): number;
   /** Mount on GET /v1/stream. Works with Express or plain Node http. */
-  handleConnection(req: { on(event: "close", listener: () => void): void }, res: SseConnection): () => void;
+  handleConnection(req: StreamConnectionRequest, res: SseConnection): () => void;
+}
+
+function readLastEventId(headers: StreamConnectionRequest["headers"]): number {
+  if (!headers) return 0;
+  const raw = headers["last-event-id"] ?? headers["Last-Event-ID"];
+  if (raw === undefined) return 0;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
 export function createOfficeStreamHub(): OfficeStreamHub {
   const listeners = new Set<StreamListener>();
+  const history: StoredStreamEvent[] = [];
+  let nextId = 1;
   return {
     publish(event: StreamEvent): void {
       validateStreamEvent(event);
-      for (const listener of [...listeners]) listener(event);
+      const stored: StoredStreamEvent = { id: nextId++, event };
+      history.push(stored);
+      for (const listener of [...listeners]) listener(stored);
     },
     subscribe(listener: StreamListener): () => void {
       if (typeof listener !== "function") throw new Error("stream listener must be a function");
@@ -259,6 +285,9 @@ export function createOfficeStreamHub(): OfficeStreamHub {
     subscriberCount(): number {
       return listeners.size;
     },
+    persistedEventCount(): number {
+      return history.length;
+    },
     handleConnection(req, res): () => void {
       res.writeHead(200, {
         "content-type": "text/event-stream",
@@ -266,8 +295,14 @@ export function createOfficeStreamHub(): OfficeStreamHub {
         connection: "keep-alive",
       });
       res.write(": ok\n\n");
-      const listener: StreamListener = (event) => {
-        res.write(formatSseEvent(event));
+      const lastEventId = readLastEventId(req.headers);
+      for (const stored of history) {
+        if (stored.id > lastEventId) {
+          res.write(formatSseEvent(stored.event, stored.id));
+        }
+      }
+      const listener: StreamListener = (stored) => {
+        res.write(formatSseEvent(stored.event, stored.id));
       };
       listeners.add(listener);
       const cleanup = (): void => {

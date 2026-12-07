@@ -33,8 +33,10 @@ async function readEvents(base: string, abort: AbortController, count: number, t
     text += decoder.decode(value);
   }
   abort.abort();
-  return text.split("\n\n").filter((frame) => frame.startsWith("event:")).map((frame) => {
-    const [eventLine, dataLine] = frame.split("\n");
+  return text.split("\n\n").filter((frame) => frame.includes("event:")).map((frame) => {
+    const eventLine = frame.split("\n").find((line) => line.startsWith("event: "));
+    const dataLine = frame.split("\n").find((line) => line.startsWith("data: "));
+    assert.ok(eventLine && dataLine);
     return { event: eventLine.slice(7), data: JSON.parse(dataLine.slice(6)) };
   });
 }

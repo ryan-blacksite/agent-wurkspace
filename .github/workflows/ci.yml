@@ -36,7 +36,5 @@ jobs:
         run: npm test
       - name: LFS budget
         run: npm run check:lfs
-      # continue-on-error comes out in the same PR as Kori's SSE replay piece, once all 11 evaluator checks pass.
       - name: Office Service evaluator (pinned baseline)
-        continue-on-error: true
         run: npm run eval:office
