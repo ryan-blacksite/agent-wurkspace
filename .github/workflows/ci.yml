@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Level owner (only the PC session edits Floor 1)
+        run: node scripts/check-level-owner.mjs
       - name: Lint and typecheck
         run: npm run lint
       - name: Tests (tests/ and service/)
