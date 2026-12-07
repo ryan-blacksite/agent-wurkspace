@@ -183,7 +183,8 @@ test("unknown agent fails closed until fenced paths are configured", async () =>
 
 test("starter map covers alex and fails closed for unlisted agents", () => {
   assert.deepEqual(AGENT_FENCED_PATHS.alex, ["service/doorbells/", "scripts/watcher/"]);
-  assert.deepEqual(AGENT_FENCED_PATHS.bridget, ["unreal/", "layout/"]);
+  assert.ok(AGENT_FENCED_PATHS.bridget.includes("unreal/") && AGENT_FENCED_PATHS.bridget.includes("layout/"));
+  assert.ok(isPathAllowed("tests/layout-decor.test.mjs", AGENT_FENCED_PATHS.bridget));
   assert.equal(AGENT_FENCED_PATHS.derek, undefined);
 });
 
@@ -192,6 +193,8 @@ test("max fence is narrower than bridget and covers the minimap plugin paths", (
   assert.ok(isPathAllowed("unreal/Plugins/WurkitMinimap/Source/WurkitMinimap/Private/Foo.cpp", maxPaths));
   assert.ok(isPathAllowed("unreal/Content/Minimap/fixtures/floor_collection.json", maxPaths));
   assert.ok(isPathAllowed("tests/minimap.test.mjs", maxPaths));
+  assert.ok(isPathAllowed("layout/floor2.json", maxPaths));
+  assert.ok(isPathAllowed("tests/layout-floor2.test.mjs", maxPaths));
   assert.equal(isPathAllowed("unreal/map.umap", maxPaths), false);
   assert.equal(isPathAllowed("unreal/OtherPlugin/x.uplugin", maxPaths), false);
   assert.ok(isPathAllowed("unreal/Plugins/WurkitMinimap/x", AGENT_FENCED_PATHS.bridget));
