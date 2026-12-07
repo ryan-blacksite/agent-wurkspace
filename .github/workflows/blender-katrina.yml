@@ -49,6 +49,13 @@ jobs:
         working-directory: blender/katrina
         run: python3 briefs_check.py --require-all
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Katrina decor catalog/spec check
+        run: node blender/katrina/check-decor.mjs
+
       - name: Headless export — all agent scripts
         run: bash .github/scripts/run-katrina-blender-exports.sh
 
