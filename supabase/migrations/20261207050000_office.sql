@@ -22,8 +22,9 @@ create table if not exists office.offices (
   decor_id      text,
   avatar_id     text,
   unread_mail   int  not null default 0,
-  -- true once the agent's watcher reads its office; until then senders also ring its GitHub inbox.
-  on_office     boolean not null default false,
+  -- when the agent's office watcher last asked for mail. While that is within 5 minutes the agent counts as
+  -- on the office; otherwise senders also ring its GitHub inbox, so stopping the watcher rolls the agent back.
+  last_polled   timestamptz,
   github_inbox  int,
   github_mention text
 );
@@ -128,13 +129,14 @@ create or replace function office.deliver(p_from text, p_to text, p_subject text
                                           p_machine text default null, p_via text default 'api')
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
-  v_id uuid; v_unread int; v_to office.offices;
+  v_id uuid; v_unread int; v_to office.offices; v_on boolean;
 begin
   if coalesce(trim(p_subject), '') = '' or coalesce(trim(p_body), '') = '' then
     raise exception 'subject and body are required' using errcode = '22023';
   end if;
   select * into v_to from office.offices where agent_id = p_to;
   if not found then raise exception 'unknown office %', p_to using errcode = 'P0002'; end if;
+  v_on := v_to.last_polled is not null and v_to.last_polled > now() - interval '5 minutes';
   if not exists (select 1 from office.offices where agent_id = p_from) then
     raise exception 'unknown sender %', p_from using errcode = 'P0002';
   end if;
@@ -145,18 +147,24 @@ begin
   insert into office.events (type, data)
     values ('mail.delivered', jsonb_build_object('agent_id', p_to, 'unread_mail', v_unread, 'mail_id', v_id));
   return jsonb_build_object(
-    'mail_id', v_id, 'unread_mail', v_unread, 'on_office', v_to.on_office,
-    'github_inbox', case when v_to.on_office then null else v_to.github_inbox end,
-    'github_mention', case when v_to.on_office then null else v_to.github_mention end,
+    'mail_id', v_id, 'unread_mail', v_unread, 'on_office', v_on,
+    'github_inbox', case when v_on then null else v_to.github_inbox end,
+    'github_mention', case when v_on then null else v_to.github_mention end,
     'webhooks', coalesce((select jsonb_agg(d.url) from office.doorbells d where d.agent_id = p_to), '[]'::jsonb));
 end $$;
 
--- Unread mail for one office, oldest first.
-create or replace function office.inbox(p_agent text, p_limit int default 20)
-returns setof office.mail language sql stable security definer set search_path = '' as $$
-  select * from office.mail where recipient = p_agent and read_at is null
-  order by delivered_at limit greatest(1, least(p_limit, 100))
-$$;
+-- Unread mail for one office's watcher, oldest first. p_machine ('pc' or 'mac') leaves out letters tagged for
+-- the other machine before the limit, so they can't crowd out this machine's mail. Asking marks the agent as
+-- reading its office (last_polled).
+create or replace function office.inbox(p_agent text, p_limit int default 20, p_machine text default null)
+returns setof office.mail language plpgsql volatile security definer set search_path = '' as $$
+begin
+  update office.offices set last_polled = now() where agent_id = p_agent;
+  return query
+    select * from office.mail m where m.recipient = p_agent and m.read_at is null
+      and (p_machine is null or m.machine is null or m.machine in ('either', p_machine))
+    order by m.delivered_at limit greatest(1, least(p_limit, 100));
+end $$;
 
 -- Mark letters handled. Returns how many were newly marked.
 create or replace function office.ack(p_agent text, p_ids uuid[]) returns int
@@ -173,7 +181,8 @@ begin
   return v_count;
 end $$;
 
--- A watcher's heartbeat: last_seen now, status when given, and the office counts as on the office from now on.
+-- A heartbeat: last_seen now (lights the office) and the status when given. It does not move the agent onto the
+-- office; only reading mail does, so a health check or the 3D view can heartbeat safely.
 create or replace function office.heartbeat(p_agent text, p_status text default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_office office.offices;
@@ -181,7 +190,7 @@ begin
   if p_status is not null and p_status not in ('offline','idle','working','waiting') then
     raise exception 'invalid status %', p_status using errcode = '22023';
   end if;
-  update office.offices set last_seen = now(), status = coalesce(p_status, status), on_office = true
+  update office.offices set last_seen = now(), status = coalesce(p_status, status)
     where agent_id = p_agent returning * into v_office;
   if not found then return null; end if;
   insert into office.events (type, data) values ('office.updated', jsonb_build_object('office', office.office_json(v_office)));

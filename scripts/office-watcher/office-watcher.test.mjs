@@ -94,3 +94,14 @@ test("a failed run is acked once and written down, with no reply", async () => {
   assert.equal(client.calls.filter((c) => c[0] === "send").length, 0);
   assert.ok(readdirSync(join(dir, "inbox")).some((f) => f.startsWith("office-run-failed-")));
 });
+
+test("a reply that can't be sent stays in outbox/ for the next try, and the letter is still acked once", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ow-"));
+  const client = fakeClient();
+  client.send = async () => { client.calls.push(["send-failed"]); throw new Error("POST /v1/mail -> 503"); };
+  await handleLetter({ client, config: { github_repo: "r" }, agentId: "katrina", agent: { dir, run: ["x"], reply_from_stdout: true }, letter, run: async () => ({ code: 0, stdout: "On it.", stderr: "" }) });
+  assert.deepEqual(client.calls.map((c) => c[0]), ["heartbeat", "ack", "send-failed", "heartbeat"]);
+  const waiting = readdirSync(join(dir, "outbox")).filter((f) => f.endsWith(".md"));
+  assert.equal(waiting.length, 1);
+  assert.match(readFileSync(join(dir, "outbox", waiting[0]), "utf8"), /^From: Katrina → To: Kori\nRe: Re: Sofa model\nNeed: no reply\n\nOn it\.\n$/);
+});
