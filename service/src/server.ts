@@ -8,6 +8,7 @@ import { isLit } from "../doorbells/heartbeat.ts";
 import { createOfficeStreamHub, mailDeliveredEvent, officeUpdatedEvent, type OfficeStreamHub } from "../doorbells/stream.ts";
 
 export type OfficeStatus = "offline" | "idle" | "working" | "waiting";
+const OFFICE_STATUSES: readonly OfficeStatus[] = ["offline", "idle", "working", "waiting"];
 export type Office = {
   agent_id: string; name: string; role: string; status: OfficeStatus; lit: boolean; floor: number;
   location: { kind: "own_office" | "meeting_room" | "lounge" | "away"; location_id: string | null };
@@ -34,7 +35,7 @@ export interface OfficeStorage {
   listOffices(): Office[];
   listRooms(): Room[];
   deliverMail(to: string, subject: string, body: string, files: string[]): { mail_id: string; unread_mail: number };
-  heartbeat(agentId: string): Office | undefined;
+  heartbeat(agentId: string, status?: OfficeStatus): Office | undefined;
   close(): void;
 }
 
@@ -91,9 +92,13 @@ export class SqliteOfficeStorage implements OfficeStorage {
       return { mail_id: mailId, unread_mail: unread };
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
-  /** Record a heartbeat: set last_seen to now (lit follows the 300-second rule on read). Undefined for an unknown agent. */
-  heartbeat(agentId: string): Office | undefined {
-    const result = this.db.prepare("UPDATE offices SET last_seen=? WHERE agent_id=?").run(timestamp(), agentId);
+  /** Record a heartbeat: set last_seen to now (lit follows the 300-second rule on read), and the status when the
+   *  watcher sends one. Offices are seeded offline, so without a status an office stays dark however often it beats.
+   *  Undefined for an unknown agent. */
+  heartbeat(agentId: string, status?: OfficeStatus): Office | undefined {
+    const result = status === undefined
+      ? this.db.prepare("UPDATE offices SET last_seen=? WHERE agent_id=?").run(timestamp(), agentId)
+      : this.db.prepare("UPDATE offices SET last_seen=?, status=? WHERE agent_id=?").run(timestamp(), status, agentId);
     if (Number(result.changes) === 0) return undefined;
     return this.office(this.db.prepare("SELECT * FROM offices WHERE agent_id=?").get(agentId) as Record<string, unknown>);
   }
@@ -126,8 +131,11 @@ export function createOfficeServer(storage: OfficeStorage = new SqliteOfficeStor
     if (req.method === "POST" && url.pathname === "/v1/heartbeat") {
       try {
         const value = await body(req);
-        if (typeof value.agent_id !== "string" || value.agent_id.length === 0) { send(res, 400, { error: "invalid_heartbeat" }); return; }
-        const office = storage.heartbeat(value.agent_id);
+        if (typeof value.agent_id !== "string" || value.agent_id.length === 0 ||
+            (value.status !== undefined && !OFFICE_STATUSES.includes(value.status as OfficeStatus))) {
+          send(res, 400, { error: "invalid_heartbeat" }); return;
+        }
+        const office = storage.heartbeat(value.agent_id, value.status as OfficeStatus | undefined);
         if (!office) { send(res, 404, { error: "unknown_office" }); return; }
         hub.publish(officeUpdatedEvent(office));
         send(res, 200, office);
