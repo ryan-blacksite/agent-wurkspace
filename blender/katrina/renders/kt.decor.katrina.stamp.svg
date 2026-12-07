@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="755" height="880" viewBox="0 0 755 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Break-it QA Stamp</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.katrina.stamp - isometric blockout preview - metres</text>
+<polygon points="60.0,269.7 423.1,60.0 695.5,217.2 695.5,287.1 332.4,496.8 60.0,339.5" fill="#d34545" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="120.5,304.6 423.1,129.9 635.0,252.2 635.0,357.0 332.4,531.7 120.5,409.4" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="271.8,383.2 377.7,322.1 483.7,383.2 483.7,627.8 377.7,689.0 271.8,627.8" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="226.4,557.9 377.7,470.6 529.0,557.9 529.0,732.6 377.7,820.0 226.4,732.6" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

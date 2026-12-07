@@ -1,0 +1,8 @@
+# Keep Katrina's source text LF so it diffs cleanly across the PC and the Mac.
+*.py  text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md  text eol=lf
+*.obj text eol=lf
+*.mtl text eol=lf
+*.svg text eol=lf

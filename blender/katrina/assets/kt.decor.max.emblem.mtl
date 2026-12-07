@@ -1,0 +1,36 @@
+# kt.decor.max.emblem materials
+newmtl walnut
+Kd 0.2400 0.1300 0.0700
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 100.0
+d 1.0
+illum 2
+newmtl paper_cream
+Kd 0.9300 0.9000 0.8000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2
+newmtl brass
+Kd 0.7000 0.5400 0.2400
+Ka 0.0000 0.0000 0.0000
+Ks 0.500 0.500 0.500
+Ns 140.0
+d 1.0
+illum 2
+newmtl mirror_glass
+Kd 0.7400 0.8000 0.8200
+Ka 0.0000 0.0000 0.0000
+Ks 0.500 0.500 0.500
+Ns 188.0
+d 1.0
+illum 2
+newmtl wood_oak
+Kd 0.6200 0.4500 0.2600
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 90.0
+d 1.0
+illum 2

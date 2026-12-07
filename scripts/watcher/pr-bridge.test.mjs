@@ -183,6 +183,7 @@ test("unknown agent fails closed until fenced paths are configured", async () =>
 
 test("starter map covers alex and fails closed for unlisted agents", () => {
   assert.deepEqual(AGENT_FENCED_PATHS.alex, ["service/doorbells/", "scripts/watcher/"]);
+  assert.deepEqual(AGENT_FENCED_PATHS.bridget, ["unreal/", "layout/"]);
   assert.equal(AGENT_FENCED_PATHS.derek, undefined);
 });
 

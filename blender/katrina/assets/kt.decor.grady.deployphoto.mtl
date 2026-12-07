@@ -1,0 +1,30 @@
+# kt.decor.grady.deployphoto materials
+newmtl black_steel
+Kd 0.0600 0.0600 0.0700
+Ka 0.0000 0.0000 0.0000
+Ks 0.450 0.450 0.450
+Ns 130.0
+d 1.0
+illum 2
+newmtl canvas_blue
+Kd 0.1600 0.3000 0.4000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 40.0
+d 1.0
+illum 2
+newmtl fly_gold
+Kd 0.8800 0.6700 0.1600
+Ka 0.0000 0.0000 0.0000
+Ks 0.100 0.100 0.100
+Ns 120.0
+d 1.0
+illum 2
+newmtl led_green
+Kd 0.1400 0.8500 0.3000
+Ka 0.0000 0.0000 0.0000
+Ks 0.000 0.000 0.000
+Ns 130.0
+d 1.0
+illum 2
+Ke 0.1000 0.7000 0.1800

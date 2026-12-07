@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="880" viewBox="0 0 424 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Model Rocket</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.grady.rocket - isometric blockout preview - metres</text>
+<polygon points="60.0,147.7 211.9,60.0 363.8,147.7 363.8,176.9 211.9,264.6 60.0,176.9" fill="#86654b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="85.3,198.8 110.6,184.2 199.2,235.4 199.2,410.8 173.9,425.4 85.3,374.2" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="224.5,118.5 249.9,103.8 338.5,155.0 338.5,330.4 313.1,345.0 224.5,293.8" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="98.0,176.9 211.9,111.2 325.8,176.9 325.8,615.4 211.9,681.2 98.0,615.4" fill="#f7f8f9" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="161.3,615.4 211.9,586.2 262.5,615.4 262.5,761.5 211.9,790.8 161.3,761.5" fill="#f6f5f0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="161.3,732.3 211.9,703.1 262.5,732.3 262.5,790.8 211.9,820.0 161.3,790.8" fill="#ef6159" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

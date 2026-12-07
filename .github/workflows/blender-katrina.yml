@@ -1,0 +1,68 @@
+name: Blender Katrina decor
+
+on:
+  pull_request:
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-katrina.yml"
+      - ".github/scripts/run-katrina-blender-exports.sh"
+  push:
+    branches: [main]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-katrina.yml"
+      - ".github/scripts/run-katrina-blender-exports.sh"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-katrina-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  katrina-decor-exports:
+    name: katrina decor exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # lfs: false on purpose — same as main CI; exports are regenerated from piece_specs.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: System libraries for headless Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 \
+            libxrender1 libegl1 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 \
+            libvulkan1
+
+      - name: Install Blender
+        uses: bradyajohnston/setup-blender@v5
+        with:
+          version: "4.2"
+
+      - name: Briefs structural check
+        working-directory: blender/katrina
+        run: python3 briefs_check.py --require-all
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Katrina decor catalog/spec check
+        run: node blender/katrina/check-decor.mjs
+
+      - name: Headless export — all agent scripts
+        run: bash .github/scripts/run-katrina-blender-exports.sh
+
+      - name: Upload preview renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: katrina-blender-previews
+          path: blender/katrina/renders/blender/*.png
+          if-no-files-found: warn

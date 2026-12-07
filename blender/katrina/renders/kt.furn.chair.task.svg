@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="723" height="880" viewBox="0 0 723 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Task Chair</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.furn.chair.task - isometric blockout preview - metres</text>
+<polygon points="60.0,234.1 361.6,60.0 663.2,234.1 663.2,255.9 361.6,430.0 60.0,255.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="328.6,245.0 361.6,226.0 394.6,245.0 394.6,386.5 361.6,405.6 328.6,386.5" fill="#ced1d4" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="187.2,525.3 206.1,514.4 224.9,525.3 224.9,634.1 206.1,645.0 187.2,634.1" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="142.5,600.1 166.0,586.5 307.4,668.1 307.4,689.9 283.9,703.5 142.5,621.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="130.7,457.3 366.3,321.2 592.5,451.8 592.5,500.8 356.9,636.8 130.7,506.2" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="441.7,378.3 460.6,367.5 479.4,378.3 479.4,487.2 460.6,498.1 441.7,487.2" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="397.0,453.2 420.5,439.6 561.9,521.2 561.9,543.0 538.3,556.6 397.0,474.9" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="125.6,795.8 159.7,535.3 376.5,410.1 409.1,434.3 375.0,694.8 158.2,820.0" fill="#999ba0" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

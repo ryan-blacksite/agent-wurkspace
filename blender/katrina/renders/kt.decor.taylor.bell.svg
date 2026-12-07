@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="760" viewBox="0 0 880 760">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Brass Desk Bell</text>
+<text x="60" y="742" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.taylor.bell - isometric blockout preview - metres</text>
+<polygon points="60.0,279.4 440.0,60.0 820.0,279.4 820.0,334.2 440.0,553.6 60.0,334.2" fill="#86654b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="155.0,334.2 440.0,169.7 725.0,334.2 725.0,535.4 440.0,699.9 155.0,535.4" fill="#dac286" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="326.0,476.8 440.0,411.0 554.0,476.8 554.0,608.5 440.0,674.3 326.0,608.5" fill="#ecd48b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="389.3,542.7 440.0,513.4 490.7,542.7 490.7,615.8 440.0,645.0 389.3,615.8" fill="#dac286" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

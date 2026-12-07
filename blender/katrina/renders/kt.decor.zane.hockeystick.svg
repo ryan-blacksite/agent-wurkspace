@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="343" height="880" viewBox="0 0 343 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">Leaning Hockey Stick</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.zane.hockeystick - isometric blockout preview - metres</text>
+<polygon points="60.0,124.5 171.6,60.0 283.3,124.5 283.3,138.8 171.6,203.2 60.0,138.8" fill="#303030" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="190.8,119.1 227.9,73.2 251.7,79.7 251.7,101.1 214.6,147.0 190.8,140.6" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="104.7,173.4 123.0,159.1 141.6,169.9 238.6,748.6 220.2,762.9 201.6,752.2" fill="#ceb38b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="129.8,759.1 151.5,746.6 213.5,782.4 213.5,807.5 191.8,820.0 129.8,784.2" fill="#303030" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

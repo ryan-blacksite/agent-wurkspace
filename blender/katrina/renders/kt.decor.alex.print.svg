@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="880" viewBox="0 0 480 880">
+<rect width="100%" height="100%" fill="#f4f1ea"/>
+<text x="60" y="30" font-family="Segoe UI, Helvetica, sans-serif" font-size="18" fill="#1d2328">One-thing Print</text>
+<text x="60" y="862" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#5a636a">kt.decor.alex.print - isometric blockout preview - metres</text>
+<polygon points="240.9,290.6 275.1,270.9 278.5,272.9 278.5,312.3 244.3,332.0 240.9,330.0" fill="#3f86cb" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="189.7,347.8 326.3,268.9 329.0,270.5 329.0,286.3 192.5,365.1 189.7,363.5" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="141.9,454.2 374.1,320.2 376.8,321.7 376.8,337.5 144.7,471.5 141.9,470.0" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="99.6,280.0 400.0,106.5 408.2,111.2 408.2,615.8 107.8,789.3 99.6,784.5" fill="#f7f3e7" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="60.0,257.1 401.4,60.0 420.5,71.0 420.5,622.9 79.1,820.0 60.0,809.0" fill="#45454b" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="176.1,513.3 339.9,418.7 342.7,420.3 342.7,436.1 178.8,530.7 176.1,529.1" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="155.6,604.0 360.4,485.7 363.1,487.3 363.1,503.1 158.3,621.3 155.6,619.8" fill="#aaadb1" stroke="#11161a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
