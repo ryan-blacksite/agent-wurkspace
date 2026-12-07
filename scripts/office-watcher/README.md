@@ -58,7 +58,11 @@ Do it one agent at a time, and prove each one with a real delivered note before 
 1. Add the agent to `config.json` and restart the office watcher.
 2. Stop that agent's GitHub watcher (leave the others running).
 3. Ask Bridget to send the agent a test note through the office. The agent's reply arriving back is the proof.
-4. If anything goes wrong, start the agent's GitHub watcher again and remove it from `config.json`.
+4. If anything goes wrong, start the agent's GitHub watcher again and remove it from `config.json`. An agent counts as
+   on the office only while its watcher asked for mail in the last 5 minutes, so senders go back to ringing its GitHub
+   inbox on their own. Letters sent in those 5 minutes wait in the office; read them with the watcher or resend them.
+
+`check` only sends a heartbeat, which lights the office but does not move the agent over.
 
 ## Running it so it survives the chat closing
 

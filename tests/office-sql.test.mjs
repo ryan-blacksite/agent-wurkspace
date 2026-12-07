@@ -92,12 +92,30 @@ test("hosted office SQL against Postgres", { skip: pg ? false : "no Postgres her
     assert.deepEqual(floor.floors.map((f) => f.offices.length > 0), [true, true, false, false, false]);
   });
 
-  await t.test("a heartbeat lights the office and moves the agent onto the office", () => {
+  await t.test("a heartbeat lights the office but doesn't move the agent onto the office", () => {
     const office = json("select office.heartbeat('katrina', 'working')");
     validate(office, { $ref: "#/$defs/office" });
     assert.equal(office.lit, true);
     assert.equal(office.status, "working");
     assert.equal(json("select office.heartbeat('nobody', null)"), null);
+    const delivery = json("select office.deliver('eli', 'katrina', 'Before', 'Still on GitHub.', null, '[]'::jsonb, null, 'http')");
+    assert.deepEqual([delivery.on_office, delivery.github_inbox], [false, 6]);
+    sql("select count(*) from office.inbox('katrina', 20, 'mac')");   // the watcher asks for mail: now it's on the office
+    sql(`select office.ack('katrina', array['${delivery.mail_id}']::uuid[])`);
+  });
+
+  await t.test("a watcher that stops asking for mail falls back to GitHub after 5 minutes", () => {
+    sql("update office.offices set last_polled = now() - interval '6 minutes' where agent_id = 'zane'");
+    const d = json("select office.deliver('eli', 'zane', 'x', 'y', null, '[]'::jsonb, null, 'http')");
+    assert.deepEqual([d.on_office, d.github_inbox], [false, 17]);
+    sql(`select office.ack('zane', array['${d.mail_id}']::uuid[])`);
+  });
+
+  await t.test("letters for the other machine don't crowd out this machine's mail", () => {
+    for (let i = 0; i < 3; i++) sql(`select office.deliver('eli', 'alex', 'pc ${i}', 'b', null, '[]'::jsonb, 'pc', 'http')`);
+    sql("select office.deliver('eli', 'alex', 'mac one', 'b', null, '[]'::jsonb, 'mac', 'http')");
+    assert.equal(sql("select string_agg(subject, ',') from office.inbox('alex', 2, 'mac')"), "mac one");
+    assert.equal(sql("select count(*) from office.inbox('alex', 20, null)"), "4");
   });
 
   await t.test("mail: delivered, waiting in the inbox, acked once; unmoved agents keep their GitHub inbox", () => {
