@@ -262,4 +262,5 @@ def main():
     unreal.log(f"floor1_look: {m} materials rebuilt, {n} interior lights warmed, post-process volume set, saved")
 
 
-main()
+if __name__ == "__main__":   # floor1_ground.py imports the helpers above without running this
+    main()
