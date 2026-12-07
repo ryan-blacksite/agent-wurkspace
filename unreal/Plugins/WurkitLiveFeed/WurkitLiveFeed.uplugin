@@ -1,0 +1,19 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Live Feed",
+  "Description": "Reads the Office Service (GET /v1/floor) and drives each office light from the live-state contract: working full, idle dim, waiting desk lamp, offline or stale dark. Hands the same snapshot to the minimap when it is loaded.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "WurkitLiveFeed",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

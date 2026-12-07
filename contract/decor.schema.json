@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blacksite-labs.invalid/agent-wurkspace/contract/decor.schema.json",
   "title": "Agent Wurkspace Decor Spec v0",
-  "description": "What sits in each named slot of one agent office, and its colors. An office's decor_id (see office-state.schema.json) points to a decor spec of this shape. piece_id values reference Katrina's catalog (blender/katrina/catalog.json), read through the loader in service/decor/. Slot names follow the catalog's slot list: desk, wall, shelf, floor, window. DRAFT: the color fields still need Bridget's (scene) and Kori's (backend) OK before this is final.",
+  "description": "What sits in each named slot of one agent office, and its colors. An office's decor_id (see office-state.schema.json) points to a decor spec of this shape. piece_id values reference Katrina's catalog (blender/katrina/catalog.json), read through the loader in service/decor/. Slot names follow the catalog's slot list: desk, wall, shelf, floor, window. DRAFT pending Bridget's (scene) final OK: Kori (backend) signed off the color model on 2026-12-06 - one optional #RRGGBB per placement, a null placement leaves the slot empty.",
   "type": "object",
   "required": ["decor_id", "agent_id", "slots"],
   "additionalProperties": false,
@@ -41,7 +41,7 @@
         "piece_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Id of a piece in Katrina's catalog (blender/katrina/catalog.json). The catalog owns each piece's id, name, the slot it fits, its file path and its render. Swapping a piece later means changing only this id."
+          "description": "Id of a piece in Katrina's catalog (blender/katrina/catalog.json). The catalog owns each piece's id, name, the slot it fits, its file path and its render. Swapping a piece later means changing only this id. Unknown piece_ids are rejected at load time by service/decor/validate-spec.ts, which the JSON Schema cannot do on its own because it cannot see the catalog."
         },
         "color": {
           "type": ["string", "null"],
@@ -57,6 +57,6 @@
     "shelf": "Shelving, free-standing or built, with objects on it.",
     "floor": "A floor-level piece: rug, plant, stand.",
     "window": "Anything on or by the window: curtain, blind, view dressing.",
-    "open_questions": "Slot naming is settled: desk, wall, shelf, floor, window, matching the slot values in blender/katrina/catalog.json. Still to agree with Bridget and Kori: whether color stays a single per-piece override or needs per-material colors. Placement transform (position, rotation, scale) is deliberately not in the spec; the scene owns that. If the scene needs it in the spec, that is a contract change."
+    "open_questions": "Slot naming is settled: desk, wall, shelf, floor, window, matching the slot values in blender/katrina/catalog.json. Color model settled with Kori on 2026-12-06: single per-piece override (#RRGGBB or null); per-material colors stay open if the scene ever needs them. Placement transform (position, rotation, scale) is deliberately not in the spec; the scene owns that. If the scene needs it in the spec, that is a contract change."
   }
 }
