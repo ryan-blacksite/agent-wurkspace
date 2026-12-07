@@ -4,11 +4,9 @@
     "agent_id": "eli",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.eli.baton"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.eli.orgchart"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -23,11 +21,9 @@
     "agent_id": "taylor",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.taylor.bell"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.taylor.mirror"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -42,11 +38,9 @@
     "agent_id": "grady",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.grady.launchbutton"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.grady.deployphoto"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -61,11 +55,9 @@
     "agent_id": "bridget",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.bridget.brushjar"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.bridget.colorwheel"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -80,11 +72,9 @@
     "agent_id": "kori",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.kori.lunaglobe"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.kori.blueprint"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -99,13 +89,11 @@
     "agent_id": "katrina",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.katrina.stamp"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.katrina.checklist"
-      },
+      "wall": null,
       "shelf": {
-        "piece_id": "kt.decor.katrina.bugplush"
+        "piece_id": "kt.decor.shelf.books"
       },
       "floor": {
         "piece_id": "kt.furn.chair.task"
@@ -118,11 +106,9 @@
     "agent_id": "trinity",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.trinity.clapperboard"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.trinity.thumbgrid"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -137,11 +123,9 @@
     "agent_id": "alex",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.alex.starlamp"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.alex.print"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -158,14 +142,12 @@
       "desk": {
         "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.zane.rinkphoto"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
       "floor": {
-        "piece_id": "kt.decor.zane.hockeystick"
+        "piece_id": "kt.furn.chair.task"
       },
       "window": null
     }
@@ -175,11 +157,9 @@
     "agent_id": "quinn",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.quinn.teapot"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.quinn.watercolor"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -194,11 +174,9 @@
     "agent_id": "max",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.max.letteropener"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.max.emblem"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },
@@ -213,11 +191,9 @@
     "agent_id": "ryan",
     "slots": {
       "desk": {
-        "piece_id": "kt.decor.ryan.pindisplay"
+        "piece_id": "kt.furn.desk.standard"
       },
-      "wall": {
-        "piece_id": "kt.decor.ryan.shieldprint"
-      },
+      "wall": null,
       "shelf": {
         "piece_id": "kt.decor.shelf.books"
       },

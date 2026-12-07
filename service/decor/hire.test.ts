@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCatalog } from "./catalog.ts";
-import { decorateForAgent, type DecorSpec } from "./hire.ts";
+import { decorateForAgent, isRetired, type DecorSpec } from "./hire.ts";
 import { SEED_ROSTER } from "./roster.ts";
 import { buildDecorSeeds, buildFloorFixture } from "./regenerate.ts";
 
@@ -19,29 +19,28 @@ test("the hire step is deterministic", () => {
   assert.deepEqual(a, b);
 });
 
-test("an agent's own catalog pieces fill their slots first", () => {
+test("retired personal props and the blank frame are never picked (Ryan, Dec 7: real-looking decor only)", () => {
   const eli = decorateForAgent({ agentId: "eli" }, catalog);
   assert.equal(eli.decor_id, "decor_eli");
   assert.equal(eli.agent_id, "eli");
-  assert.equal(eli.slots.desk?.piece_id, "kt.decor.eli.baton");
-  assert.ok(["kt.decor.eli.orgchart", "kt.decor.eli.worldclock"].includes(eli.slots.wall?.piece_id ?? ""));
-  // no shelf piece of his own: the shared books fill the shelf
-  assert.equal(eli.slots.shelf?.piece_id, "kt.decor.shelf.books");
-  // no floor piece of his own: the task chair is the floor default
-  assert.equal(eli.slots.floor?.piece_id, "kt.furn.chair.task");
-  assert.equal(eli.slots.window, null);
-});
-
-test("a signature floor piece beats the chair default", () => {
+  assert.ok(catalog.byAgent.get("eli")?.length, "eli still has pieces in Katrina's catalog");
+  assert.equal(eli.slots.desk?.piece_id, "kt.furn.desk.standard");
+  assert.equal(eli.slots.wall, null);
   const zane = decorateForAgent({ agentId: "zane" }, catalog);
-  assert.equal(zane.slots.floor?.piece_id, "kt.decor.zane.hockeystick");
+  assert.equal(zane.slots.floor?.piece_id, "kt.furn.chair.task");
+  for (const id of ["kt.decor.frame.wall", "kt.decor.trophy", "kt.decor.globe", "kt.decor.zane.hockeystick"]) {
+    const piece = catalog.byId.get(id);
+    assert.ok(piece, id);
+    assert.ok(isRetired(piece), `${id} should be retired`);
+  }
+  assert.equal(isRetired(catalog.byId.get("kt.decor.shelf.books")!), false);
 });
 
 test("an agent with no pieces of their own gets the shared set", () => {
   const newbie = decorateForAgent({ agentId: "newbie", name: "New", role: "Developer" }, catalog);
   assert.deepEqual(slotsOf(newbie), {
     desk: "kt.furn.desk.standard",
-    wall: "kt.decor.frame.wall",
+    wall: null,
     shelf: "kt.decor.shelf.books",
     floor: "kt.furn.chair.task",
     window: null,
