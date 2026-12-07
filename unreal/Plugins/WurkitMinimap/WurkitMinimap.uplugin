@@ -1,0 +1,24 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Minimap",
+  "Description": "Corner navigation minimap and quick-jump for the Agent Wurkspace building. Reads the live-state contract, draws every office and room, and asks the app's camera controller to glide to a target.",
+  "Category": "Wurkit",
+  "CreatedBy": "Max Halloway",
+  "CreatedByURL": "",
+  "DocsURL": "",
+  "MarketplaceURL": "",
+  "SupportURL": "",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "IsExperimentalVersion": false,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "WurkitMinimap",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
