@@ -198,8 +198,9 @@ agent_office("office_taylor", "Taylor", "taylor", ROWS[-1] + INT / 2, YI1, -0.3,
 RP = [(XM1, YTB), (FLOOR["x1"], YTB), (FLOOR["x1"], FLOOR["y1"]), (XG, FLOOR["y1"]), (XG, 12.7), (5.5, ROWS[-1]), (XM1, ROWS[-1])]
 room("office_ryan", "office", "Ryan's office", 0, 0, 0, 0, agent="ryan", poly=RP)
 wall("solid", (XM1, ROWS[-1]), (5.5, ROWS[-1]))
-wall("glass", (5.5, ROWS[-1]), (XG, 12.7), thick=GL, door=(1.0, 1.2))
-wall("glass", (XG, 12.7), (XG, FLOOR["y1"]), thick=GL)
+# Ryan asked for the wall shared with Taylor's office to be solid (Dec 7); the connecting door stays.
+wall("solid", (5.5, ROWS[-1]), (XG, 12.7), door=(1.0, 1.2))
+wall("solid", (XG, 12.7), (XG, FLOOR["y1"]))
 R = "office_ryan"
 for x in (6.0, 8.6):
     item("kt.furn.shelf.builtin", x, YTB + INT / 2 + 0.18, 0, 180, R)
