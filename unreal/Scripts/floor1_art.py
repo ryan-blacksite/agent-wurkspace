@@ -18,7 +18,11 @@ What it does, and it is safe to run again (it clears its own "art_" and "cushion
   traces out from the middle to find stretches of solid wall with nothing standing in front (bookcases, logos, lamps
   and doorways all break a stretch), takes the longest, and hangs the first piece on the room's list that fits,
   centred on the stretch, 0.5 cm off the wall, at gallery height (or higher above a sofa or desk).
-- Puts linen cushions in the corners of each sofa, leaning on the back cushion, in a colour pair per sofa.
+- Puts linen cushions on each sofa, in a colour pair per sofa. The cushion shapes are cloth-simulated in Blender
+  (blender/bridget/cushion_build.py): filled with pressure, then settled onto a seat and a back cushion tilted like
+  ours, so the lean, the flattened bottom and the corner wrinkles are in the mesh. Build them before this script:
+    blender --background --factory-startup --python blender/bridget/cushion_build.py -- lean 50 unreal/Saved/ArtGen 3
+    blender --background --factory-startup --python blender/bridget/cushion_build.py -- slump 45 unreal/Saved/ArtGen 7
 """
 import math
 import os
@@ -31,6 +35,7 @@ GEN = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 REIMPORT = os.environ.get("FLOOR1_ART_REIMPORT") == "1"
 ART_FOLDER, CUSHION_FOLDER = "Floor1/Art", "Floor1/Cushions"
 ART, CUSHION = "art_", "cushion_"
+CUSHION_MESHES = ("cushion_lean_50", "cushion_slump_45")      # from blender/bridget/cushion_build.py
 
 # name: (roughness of the image surface, normal flatten 0..1)
 PIECES = {
@@ -119,7 +124,7 @@ def import_all():
                 tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
                 tex.set_editor_property("srgb", False)
             assets.save_loaded_asset(tex)
-    need_mesh = [f"{n}.obj" for n in list(PIECES) + ["cushion"]
+    need_mesh = [f"{n}.obj" for n in list(PIECES) + list(CUSHION_MESHES)
                  if REIMPORT or not assets.does_asset_exist(f"{mesh_dest}/{n}")]
     if need_mesh:
         import_files(need_mesh, mesh_dest)
@@ -280,9 +285,12 @@ def dress_meshes(surface, solid, glass, linen):
         cushions[cname] = instance(f"MI_Linen_{cname}", linen, {"Sheen": 0.10},
                                    {"Tint": srgb(c)},
                                    {"Weave": tex + "linen_bc", "WeaveNormal": tex + "linen_n"})
-    cmesh = unreal.load_asset(f"{DEST}/Meshes/cushion")
-    cmesh.set_material(0, cushions["chalk"])
-    assets.save_loaded_asset(cmesh)
+    for cname in CUSHION_MESHES:
+        cmesh = unreal.load_asset(f"{DEST}/Meshes/{cname}")
+        cmesh.set_material(0, cushions["chalk"])
+        assets.save_loaded_asset(cmesh)
+    if assets.does_asset_exist(f"{DEST}/Meshes/cushion"):        # the old hand-built box cushion
+        assets.delete_asset(f"{DEST}/Meshes/cushion")
     # the OBJ importer makes a placeholder material per slot name; nothing uses them now
     for p in assets.list_assets(DEST + "/Meshes", recursive=False):
         a = unreal.load_asset(p)
@@ -380,33 +388,24 @@ def hang(world, room, centre, picks, count, sizes):
 
 # ---------------------------------------------------------------- cushions
 
-# sofa-local spots (cm): x along the seat, the cushion leans back on the back cushion (front of the sofa is +Y)
-SEAT_Z, BACK_Y, ARM_X = 46.0, -12.0, 90.0
+# sofa-local (cm): front of the sofa is +Y. The meshes' origin is where the back cushion meets the seat, centred on
+# the cushion, and the lean is already in the shape (simulated against a back tilted 15 degrees, like this sofa's).
+SEAT_Z, BACK_AT_SEAT_Y, SINK = 46.0, -6.0, 1.5
+SPOTS = [  # (x, mesh, colour index, turn deg, forward cm)
+    (-63.0, "cushion_lean_50", 0, 5.0, 0.0),
+    (-30.0, "cushion_slump_45", 1, -9.0, 2.0),
+    (63.0, "cushion_lean_50", 0, -6.0, 0.0),
+]
 
 
 def place_cushions(world, sofa, colours, cushions, idx):
-    mesh = unreal.load_asset(f"{DEST}/Meshes/cushion")
     tf = sofa.get_actor_transform()
-    spots = [  # (x, scale, colour index, lean deg, turn deg, roll deg, forward cm)
-        (-(ARM_X - 27.0), 1.0, 0, 16.0, 6.0, -3.0, 0.0),
-        (-(ARM_X - 40.0), 0.82, 1, 10.0, -8.0, 5.0, 9.0),
-        ((ARM_X - 27.0), 1.0, 0, 18.0, -5.0, 2.0, 0.0),
-    ]
     n = 0
-    for x, s, ci, lean, turn, roll, fwd in spots:
-        half = 25.0 * s
-        lr, tr = math.radians(lean), math.radians(turn)
-        normal = unreal.Vector(math.sin(tr) * math.cos(lr), math.cos(tr) * math.cos(lr), math.sin(lr))  # face, out
-        across = unreal.Vector(math.cos(tr), -math.sin(tr), 0.0)
-        y = BACK_Y + 7.0 * s + half * math.sin(lr) + fwd
-        z = SEAT_Z + half * math.cos(lr) - 3.0 * s           # sinks a little into the seat
-        loc = ml.transform_location(tf, unreal.Vector(x, y, z))
-        rot = ml.make_rot_from_xz(ml.transform_direction(tf, across), ml.transform_direction(tf, normal))
+    for x, mname, ci, turn, fwd in SPOTS:
+        mesh = unreal.load_asset(f"{DEST}/Meshes/{mname}")
+        loc = ml.transform_location(tf, unreal.Vector(x, BACK_AT_SEAT_Y + fwd, SEAT_Z - SINK))
+        rot = ml.compose_rotators(unreal.Rotator(0.0, 0.0, turn), sofa.get_actor_rotation())
         a = actors.spawn_actor_from_object(mesh, loc, rot)
-        if roll:
-            # a slight twist about its own face normal (local Z); Rotator takes roll, pitch, yaw
-            a.add_actor_local_rotation(unreal.Rotator(0.0, 0.0, roll), False, False)
-        a.set_actor_scale3d(unreal.Vector(s, s, s))
         a.set_actor_label(f"{CUSHION}{idx:02d}_{n}")
         a.set_folder_path(CUSHION_FOLDER)
         a.static_mesh_component.set_material(0, cushions[colours[ci]])
