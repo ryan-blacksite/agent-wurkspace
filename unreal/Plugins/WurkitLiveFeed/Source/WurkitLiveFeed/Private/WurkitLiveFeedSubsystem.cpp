@@ -9,8 +9,11 @@
 #include "EngineUtils.h"
 #include "HttpModule.h"
 #include "Interfaces/IHttpResponse.h"
+#include "HAL/PlatformProcess.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
@@ -58,10 +61,28 @@ void UWurkitLiveFeedSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 	ServiceUrl.RemoveFromEnd(TEXT("/"));
 
+	// The hosted office (Supabase) needs this machine's key, the same one the office watcher uses. It is read
+	// from the machine, never shipped in the build: WURKIT_OFFICE_KEY, else -WurkitKeyFile=<path>, else
+	// ~/.office-watcher/key. The local service needs no key, so a missing file is fine there.
+	OfficeKey = FPlatformMisc::GetEnvironmentVariable(TEXT("WURKIT_OFFICE_KEY")).TrimStartAndEnd();
+	if (OfficeKey.IsEmpty())
+	{
+		FString KeyFile;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("WurkitKeyFile="), KeyFile) || KeyFile.IsEmpty())
+		{
+			KeyFile = FPaths::Combine(FPlatformProcess::UserHomeDir(), TEXT(".office-watcher"), TEXT("key"));
+		}
+		if (FFileHelper::LoadFileToString(OfficeKey, *KeyFile))
+		{
+			OfficeKey.TrimStartAndEndInline();
+		}
+	}
+
 	SinceLastPoll = PollSeconds;   // read straight away
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateUObject(this, &UWurkitLiveFeedSubsystem::Tick), 0.0f);
-	UE_LOG(LogWurkitLiveFeed, Log, TEXT("Live feed reading %s/v1/floor every %.1f s"), *ServiceUrl, PollSeconds);
+	UE_LOG(LogWurkitLiveFeed, Log, TEXT("Live feed reading %s/v1/floor every %.1f s (%s)"), *ServiceUrl, PollSeconds,
+		OfficeKey.IsEmpty() ? TEXT("no office key") : TEXT("with this machine's office key"));
 }
 
 void UWurkitLiveFeedSubsystem::Deinitialize()
@@ -89,6 +110,10 @@ void UWurkitLiveFeedSubsystem::Poll()
 	Request->SetURL(ServiceUrl + TEXT("/v1/floor"));
 	Request->SetVerb(TEXT("GET"));
 	Request->SetHeader(TEXT("Accept"), TEXT("application/json"));
+	if (!OfficeKey.IsEmpty())
+	{
+		Request->SetHeader(TEXT("x-office-key"), OfficeKey);
+	}
 	Request->SetTimeout(5.0f);
 	Request->OnProcessRequestComplete().BindUObject(this, &UWurkitLiveFeedSubsystem::OnPollDone);
 	bInFlight = Request->ProcessRequest();

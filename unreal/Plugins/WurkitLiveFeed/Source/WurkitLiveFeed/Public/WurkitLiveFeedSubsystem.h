@@ -70,6 +70,8 @@ private:
 	void ReportOnce(const FString& Key, const FString& ProblemText);
 
 	FString ServiceUrl;
+	/** The machine key for the hosted office (sent as x-office-key); empty for the local service. Never logged. */
+	FString OfficeKey;
 	FTSTicker::FDelegateHandle TickHandle;
 	float SinceLastPoll = 0.0f;
 	bool bInFlight = false;
