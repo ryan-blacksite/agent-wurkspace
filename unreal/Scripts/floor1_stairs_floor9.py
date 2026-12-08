@@ -1,15 +1,13 @@
 """Floor 1 down stairs to floor 9 (stairs option A; Ryan: "Cut the hole", then "lower the ground" / "Use the plugin").
 
-Run inside the editor with WurkitOffice open (the Landscape Patch plugin must be on in the .uproject):
+Run inside the editor with WurkitOffice open:
     py "Scripts/floor1_stairs_floor9.py"
 SLAB_FBX can point at the FBX from blender/bridget/floor1_slab_build.py; without it the slab mesh already imported is used.
 Safe to run again: it clears every stairs_down_* / stairs_f9_* actor (and the old stairs_b1_* ones) first and re-sets everything else in place.
 
 What it does, in Unreal cm (layout x 1.35..3.3, y -14.75..-10.6 is Unreal x -1475..-1060, y 135..330):
-1. Ground: a LandscapeCircleHeightPatch (actor stairs_ground_patch, on the landscape's "Patches" edit layer) flattens the
-   landscape to about -1700 under the stairwell. The landscape there sat at 0, level with the floor, and would have shown
-   through the opening. Outside the building (x < -1500) the plaza stays at 0; the slope between x -1500 and -1465 is
-   hidden inside the shaft's west wall.
+1. Ground: nothing. Floor 10 (this floor) is the top of the tower; tower_drop_ground.py put the ground 9 storeys
+   down, so the stair hole opens onto floor 9, not into the landscape.
 2. floor_1 (a contract actor) keeps its label, tag and bounds but gets SM_floor_1_slab: the same slab with an opening at
    x -1475..-1170, y 142..322. The stairs and room_kitchen floor plates are trimmed off the opening.
 3. The up flights (solid blocks from floor1_stairs.py) become 5 cm treads with risers and a 15 cm landing, so there is
@@ -17,7 +15,7 @@ What it does, in Unreal cm (layout x 1.35..3.3, y -14.75..-10.6 is Unreal x -147
 4. Two down flights sit under the up flights, mirrored: 8 x 20 cm risers to a mid landing at -160, 8 more to the lower
    landing at -320 (3.35 m clear under every up tread). The stair divider carries on down; walls, floor and ceiling close
    the shaft; the lower landing ends at a steel door marked 9 in the east wall, like the rooftop door at the top.
-Saves only the actors it touched, the patch and the landscape.
+Saves only the actors it touched.
 """
 import os
 
@@ -93,27 +91,8 @@ def light(label, x, y, z, cd=6.0, radius=450.0):
     touched.append(lamp)
 
 
-# ------------------------------------------------------------------ 1. ground
-def ground():
-    land = next(a for a in ea.get_all_level_actors() if isinstance(a, unreal.Landscape))
-    patch = actors().get("stairs_ground_patch")
-    if patch is None:
-        sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
-        patch = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(-1200, 250, -1600))
-        patch.set_actor_label("stairs_ground_patch")
-        patch.set_folder_path(FOLDER)
-        root = sds.k2_gather_subobject_data_for_instance(patch)[0]
-        sds.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.LandscapeCircleHeightPatch,
-                                                           blueprint_context=None))
-    comp = patch.get_component_by_class(unreal.LandscapeCircleHeightPatch)
-    patch.set_actor_location(unreal.Vector(-1200, 250, -1600), False, False)
-    comp.set_editor_property("radius", 255.0)
-    comp.set_editor_property("falloff", 40.0)
-    comp.set_editor_property("exclusive_radius", True)
-    if comp.get_landscape() != land:
-        comp.set_landscape(land)       # the plugin adds a "Patches" edit layer the first time
-    touched.append(patch)
-    L.append(f"ground patch on layer {comp.get_editor_property('detail_panel_layer_name')}")
+# 1. ground: no longer needed. tower_drop_ground.py dropped the world 9 storeys and removed the old
+#    stairs_ground_patch, so floor 9 is above ground.
 
 
 # ------------------------------------------------------------------ 2. slab and plates
@@ -243,11 +222,10 @@ def down_flights(floor, wall, frame):
     box(f"{P}rail", -1378, -1170, 231.9, 233.1, LOW, 0, frame)
 
     # shaft: floor, walls, a ceiling under the slab over the lower landing
-    box(f"{P}floor", -1500, EX1, SY0, SY1, LOW - 20, LOW, floor)
+    box(f"{P}floor", HX1, EX1, SY0, SY1, LOW - 20, LOW, floor)   # landing only: the tower's floor-9 slab has the stair hole
     box(f"{P}wall_s", -1500, EX1, SY0, L1[0], LOW - 20, -35, wall)
     box(f"{P}wall_n", -1500, EX1, L2[1], SY1, LOW - 20, -35, wall)
     box(f"{P}wall_w", -1500, -1475, L1[0], L2[1], -175, -35, wall)
-    box(f"{P}wall_w_low", -1500, -1465, L1[0], L2[1], LOW - 120, -175, wall)   # hides the ground's slope; under the mid landing
     box(f"{P}ceiling", HX1, EX0, L1[0], L2[1], -37, -35, wall)
 
 
@@ -304,7 +282,6 @@ def run():
     if gone:
         L.append(f"cleared {len(gone)}")
     floor, wall, frame, steel = (unreal.load_asset(p) for p in (FLOOR, WALL, FRAME, STEEL))
-    ground()
     slab_and_plates()
     up_flights(floor)
     down_flights(floor, wall, frame)
