@@ -4,9 +4,12 @@ his wall."
 Eli sits on the south side of his desk facing the glass front, so the wall behind him is the south window wall
 (wall_window_4, y -1338). The exterior glass, frame and sill stay as they are, so the facade does not change; a
 painted solid wall goes in just inside the glass. On it, from blender/bridget/eli_builtin_build.py:
-- a 3.18 m walnut and matte-black built-in (open shelves with warm LED strips over closed cabinets), x 1064-1382,
-- a tall dark marble panel (black-brown with gold veins, procedural) edged by a vertical warm LED strip, x 1384-1478,
-- decor on the shelves: his books (moved off the old bookshelf), ceramic vases, a bronze horse head, his bowl and a
+- a built-in after Ryan's photo (office-reference/eli-wall.png in blacksite-comms), x 1064-1385: open shelves with walnut
+  backs, matte black uprights and shelves and a warm LED strip under each, closed black upper cabinets, base cabinets
+  with a walnut pair in the middle, and a full-height walnut column,
+- a vertical warm LED strip, then a tall dark marble slab (charcoal, diagonal bronze streaks, fine gold veins;
+  procedural M_Eli_Marble), x 1385-1478,
+- decor on the shelves: his books (moved off the old bookshelf), ceramic vases, a black-bronze horse statue, his bowl and a
   small plant. The old bookshelf (furn_187) goes; the side table and its decanter set move 16 cm off the wall.
 
 Set ELI_FBX to the folder with eli_builtin_build's .fbx files, then:  py "Scripts/floor1_eli_builtin.py"
@@ -25,8 +28,8 @@ P = "elib_"
 WALL_Y = -1331.5                    # inner face of the new solid wall
 X0, X1 = 1058.0, 1480.0             # between the window frame posts
 BI_X = 1064.0                       # built-in back-left corner
-SHELF_Z = (95.0, 142.0, 188.0, 234.0, 280.0)   # counter top, then the four shelves
-BAYS = ((3, 105), (108, 210), (213, 315))      # bay interiors, cm along the built-in
+SHELF_Z = (95.0, 138.0, 183.0, 228.0)          # counter top, then the three shelves (upper cabinets from 270)
+BAYS = ((3, 89), (92, 178), (181, 267))        # bay interiors, cm along the built-in
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -69,47 +72,80 @@ def flat(name, rgb, rough, metal=0.0):
     return m
 
 
-def noise(m, x, y, scale, levels, lo, hi, turb):
-    return node(m, unreal.MaterialExpressionNoise, x, y, scale=scale, levels=levels, output_min=lo, output_max=hi,
-                turbulence=turb, quality=2, noise_function=unreal.NoiseFunction.NOISEFUNCTION_GRADIENT_ALU)
+def noise(m, x, y, scale, levels, lo, hi, turb, pos=None):
+    n = node(m, unreal.MaterialExpressionNoise, x, y, scale=scale, levels=levels, output_min=lo, output_max=hi,
+             turbulence=turb, quality=2, noise_function=unreal.NoiseFunction.NOISEFUNCTION_GRADIENT_ALU)
+    if pos is not None:
+        mel.connect_material_expressions(pos, "", n, "Position")
+    return n
+
+
+def ridge(m, src, k, p, x, y):
+    """1 - |n| * k, clamped, to the power p: a thin bright line where the noise crosses zero."""
+    ab = node(m, unreal.MaterialExpressionAbs, x, y)
+    mel.connect_material_expressions(src, "", ab, "")
+    mul = node(m, unreal.MaterialExpressionMultiply, x + 120, y)
+    mel.connect_material_expressions(ab, "", mul, "A")
+    mel.connect_material_expressions(const(m, k, x, y + 80), "", mul, "B")
+    inv = node(m, unreal.MaterialExpressionOneMinus, x + 240, y)
+    mel.connect_material_expressions(mul, "", inv, "")
+    sat = node(m, unreal.MaterialExpressionSaturate, x + 360, y)
+    mel.connect_material_expressions(inv, "", sat, "")
+    pw = node(m, unreal.MaterialExpressionPower, x + 480, y)
+    mel.connect_material_expressions(sat, "", pw, "Base")
+    mel.connect_material_expressions(const(m, p, x + 360, y + 80), "", pw, "Exp")
+    return pw
+
+
+def lerp(m, a, b, alpha, x, y):
+    n = node(m, unreal.MaterialExpressionLinearInterpolate, x, y)
+    for src, pin in ((a, "A"), (b, "B"), (alpha, "Alpha")):
+        mel.connect_material_expressions(src, "", n, pin)
+    return n
 
 
 def marble():
-    """Black and brown cloud, thin gold veins (1 - |noise| sharpened); the veins are metallic."""
+    """Dark charcoal slab with broad diagonal bronze-brown streaks and fine gold veins (eli-wall.png). The noise
+    is fed a sheared world position, (x + z, y, (z - x) / 4), so the veining runs on the diagonal."""
     m = material("M_Eli_Marble")
-    cloud = noise(m, -1400, -300, 0.012, 3, 0.0, 1.0, True)
-    base = node(m, unreal.MaterialExpressionLinearInterpolate, -1000, -300)
-    mel.connect_material_expressions(vec(m, (0.010, 0.009, 0.009), -1200, -420), "", base, "A")
-    mel.connect_material_expressions(vec(m, (0.035, 0.018, 0.009), -1200, -360), "", base, "B")
-    mel.connect_material_expressions(cloud, "", base, "Alpha")
-    vein = noise(m, -1400, 0, 0.045, 5, -1.0, 1.0, False)
-    ab = node(m, unreal.MaterialExpressionAbs, -1200, 0)
-    mel.connect_material_expressions(vein, "", ab, "")
-    sharp = node(m, unreal.MaterialExpressionMultiply, -1050, 0)
-    mel.connect_material_expressions(ab, "", sharp, "A")
-    mel.connect_material_expressions(const(m, 45.0, -1200, 80), "", sharp, "B")
-    inv = node(m, unreal.MaterialExpressionOneMinus, -900, 0)
-    mel.connect_material_expressions(sharp, "", inv, "")
-    sat = node(m, unreal.MaterialExpressionSaturate, -780, 0)
-    mel.connect_material_expressions(inv, "", sat, "")
-    pw = node(m, unreal.MaterialExpressionPower, -650, 0)
-    mel.connect_material_expressions(sat, "", pw, "Base")
-    mel.connect_material_expressions(const(m, 3.0, -780, 80), "", pw, "Exp")
-    col = node(m, unreal.MaterialExpressionLinearInterpolate, -450, -200)
-    mel.connect_material_expressions(base, "", col, "A")
-    mel.connect_material_expressions(vec(m, (0.75, 0.52, 0.22), -650, -120), "", col, "B")
-    mel.connect_material_expressions(pw, "", col, "Alpha")
+    wp = node(m, unreal.MaterialExpressionWorldPosition, -2400, 0)
+    mx, my, mz = (node(m, unreal.MaterialExpressionComponentMask, -2200, 120 * i, r=i == 0, g=i == 1, b=i == 2)
+                  for i in range(3))
+    for c in (mx, my, mz):
+        mel.connect_material_expressions(wp, "", c, "")
+    u = node(m, unreal.MaterialExpressionAdd, -2000, 0)
+    mel.connect_material_expressions(mx, "", u, "A")
+    mel.connect_material_expressions(mz, "", u, "B")
+    d = node(m, unreal.MaterialExpressionSubtract, -2000, 240)
+    mel.connect_material_expressions(mz, "", d, "A")
+    mel.connect_material_expressions(mx, "", d, "B")
+    v = node(m, unreal.MaterialExpressionMultiply, -1880, 240)
+    mel.connect_material_expressions(d, "", v, "A")
+    mel.connect_material_expressions(const(m, 0.15, -2000, 320), "", v, "B")
+    uv = node(m, unreal.MaterialExpressionAppendVector, -1760, 60)
+    mel.connect_material_expressions(u, "", uv, "A")
+    mel.connect_material_expressions(my, "", uv, "B")
+    pos = node(m, unreal.MaterialExpressionAppendVector, -1640, 120)
+    mel.connect_material_expressions(uv, "", pos, "A")
+    mel.connect_material_expressions(v, "", pos, "B")
+
+    cloud = noise(m, -1400, -500, 0.01, 3, 0.0, 1.0, True, pos)
+    base = lerp(m, vec(m, (0.016, 0.016, 0.018), -1200, -620), vec(m, (0.045, 0.032, 0.022), -1200, -560), cloud,
+                -1000, -500)
+    streak = ridge(m, noise(m, -1400, -200, 0.012, 3, -1.0, 1.0, False, pos), 5.0, 2.0, -1250, -200)
+    streak_a = node(m, unreal.MaterialExpressionMultiply, -650, -200)
+    mel.connect_material_expressions(streak, "", streak_a, "A")
+    mel.connect_material_expressions(const(m, 0.6, -760, -120), "", streak_a, "B")
+    body = lerp(m, base, vec(m, (0.075, 0.055, 0.038), -760, -300), streak_a, -500, -350)
+    vein = ridge(m, noise(m, -1400, 150, 0.035, 5, -1.0, 1.0, False, pos), 40.0, 3.0, -1250, 150)
+    col = lerp(m, body, vec(m, (0.50, 0.36, 0.17), -650, 60), vein, -300, -150)
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    mel.connect_material_property(pw, "", MP.MP_METALLIC)
-    rough = node(m, unreal.MaterialExpressionLinearInterpolate, -450, 150)
-    mel.connect_material_expressions(const(m, 0.08, -650, 150), "", rough, "A")
-    mel.connect_material_expressions(const(m, 0.3, -650, 220), "", rough, "B")
-    mel.connect_material_expressions(pw, "", rough, "Alpha")
+    mel.connect_material_property(vein, "", MP.MP_METALLIC)
+    rough = lerp(m, const(m, 0.1, -500, 250), const(m, 0.3, -500, 320), vein, -300, 250)
     mel.connect_material_property(rough, "", MP.MP_ROUGHNESS)
     mel.recompile_material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m)
     return m
-
 
 # ------------------------------------------------------------------ meshes
 def import_mesh(name, slots):
@@ -122,6 +158,7 @@ def import_mesh(name, slots):
     ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
     ui.static_mesh_import_data.combine_meshes = True
     ui.static_mesh_import_data.auto_generate_collision = True
+    ui.static_mesh_import_data.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS   # keep Blender's smooth normals
     t.options = ui
     tools.import_asset_tasks([t])
     mesh = unreal.load_asset(f"{DEST}/kt_furn_eli_{name}")
@@ -195,11 +232,13 @@ def run():
     paint = unreal.load_asset("/Game/Materials/M_Wall_Paint")
     black = flat("M_Eli_MatteBlack", (0.012, 0.012, 0.013), 0.65)
     stone = marble()
+    if unreal.EditorAssetLibrary.does_asset_exist(f"{MATS}/M_Eli_Bronze"):      # the first horse's material
+        unreal.EditorAssetLibrary.delete_asset(f"{MATS}/M_Eli_Bronze")
     meshes = {
         "eli_builtin": import_mesh("eli_builtin", {"walnut": walnut, "black": black, "led": led}),
-        "vase_tall": import_mesh("vase_tall", {"ceramic": flat("M_Eli_Ceramic", (0.62, 0.58, 0.52), 0.35)}),
-        "vase_round": import_mesh("vase_round", {"ceramic": flat("M_Eli_CeramicDark", (0.03, 0.03, 0.032), 0.4)}),
-        "horse": import_mesh("horse", {"black": black, "bronze": flat("M_Eli_Bronze", (0.42, 0.26, 0.11), 0.35, 1.0)}),
+        "vase_tall": import_mesh("vase_tall", {"ceramic": flat("M_Eli_Ceramic", (0.70, 0.67, 0.61), 0.14)}),   # glazed white
+        "vase_round": import_mesh("vase_round", {"ceramic": flat("M_Eli_CeramicDark", (0.018, 0.018, 0.02), 0.22)}),   # glazed black
+        "horse": import_mesh("horse", {"black": black, "horse": flat("M_Eli_HorseBronze", (0.09, 0.065, 0.04), 0.28, 1.0)}),
     }
     acts = {a.get_actor_label(): a for a in ea.get_all_level_actors()}
     for k in [k for k in acts if k.startswith(P)]:
@@ -208,9 +247,9 @@ def run():
     # the solid wall, just inside the exterior glass (the pane's inner face is y -1336)
     slab(P + "wall", X0, X1, -1335.5, WALL_Y, 0.0, 320.0, paint)
     place(meshes["eli_builtin"], P + "builtin", BI_X, WALL_Y, 0.0)
-    bi_end = BI_X + 318.0
-    slab(P + "led_strip", bi_end + 2.0, bi_end + 4.0, WALL_Y, WALL_Y + 1.5, 0.0, 318.0, led)
-    slab(P + "marble", bi_end + 6.0, 1478.0, WALL_Y, WALL_Y + 3.0, 0.0, 318.0, stone)
+    bi_end = BI_X + 321.0                    # 270 shelving + 50 walnut column, bevels
+    slab(P + "led_strip", bi_end + 1.0, bi_end + 3.0, WALL_Y, WALL_Y + 1.5, 0.0, 318.0, led)
+    slab(P + "marble", bi_end + 4.0, 1478.0, WALL_Y, WALL_Y + 3.0, 0.0, 318.0, stone)
 
     # old bookshelf out; its books, plus the bowl, onto the new shelves
     old = acts.get("furn_187_kt.furn.shelf.builtin")
@@ -257,7 +296,7 @@ def run():
         moved += 1
 
     # decor
-    on_shelf(place(meshes["horse"], P + "horse", 0, 0, 0, 25.0), 1, 1, 0.5, 18.0)
+    on_shelf(place(meshes["horse"], P + "horse", 0, 0, 0, 90.0), 1, 1, 0.5, 18.0)   # side-on
     on_shelf(place(meshes["vase_round"], P + "vase_round_0", 0, 0, 0), 2, 1, 0.35)
     on_shelf(place(meshes["vase_round"], P + "vase_round_1", 0, 0, 0, 0.0, 0.7), 0, 3, 0.7)
     on_shelf(place(meshes["vase_tall"], P + "vase_tall_0", 0, 0, 0), 0, 2, 0.5)
@@ -266,8 +305,8 @@ def run():
     if plant:
         a = place(plant, P + "plant", 0, 0, 0)
         h = a.get_actor_bounds(False)[1].z * 2
-        if h > 40.0:
-            a.set_actor_scale3d(unreal.Vector(40.0 / h, 40.0 / h, 40.0 / h))
+        if h > 34.0:
+            a.set_actor_scale3d(unreal.Vector(34.0 / h, 34.0 / h, 34.0 / h))
         on_shelf(a, 1, 3, 0.5, 18.0)
     on_shelf(place(meshes["vase_round"], P + "vase_round_2", 0, 0, 0, 0.0, 0.8), 2, 0, 0.75, 20.0)
 
@@ -277,7 +316,7 @@ def run():
             moved += move_once(acts[k], dy=16.0)
 
     spot(P + "light_marble", 1433.0, -1240.0, 305.0, (1433.0, WALL_Y, 120.0), 14.0, 28.0)
-    spot(P + "light_builtin", 1223.0, -1215.0, 305.0, (1223.0, WALL_Y, 150.0), 18.0, 50.0)
+    spot(P + "light_builtin", 1199.0, -1200.0, 305.0, (1199.0, WALL_Y, 110.0), 8.0, 45.0)
     L.append(f"wall, built-in, marble, LED, decor placed; moved {moved}; books {len(low)}+{len(high)}")
     if len(books) != 17:                      # the old bookshelf held 6 + 11
         L.append(f"WARNING expected 17 books, found {len(books)}")

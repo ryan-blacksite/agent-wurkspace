@@ -81,8 +81,26 @@ def box(name, x0, x1, y0, y1, z0, z1, material, bevel=0.0):
     return new_obj(name, bm, material)
 
 
-def lathe(name, profile, material, segs=40, at=(0, 0, 0), square=False):
+def refine(profile, sub=4):
+    """Subdivide an (r, z) outline with Catmull-Rom so curved silhouettes come out smooth, not faceted."""
+    if len(profile) < 3:
+        return profile
+    k = [profile[0]] + list(profile) + [profile[-1]]
+    out = []
+    for i in range(1, len(k) - 2):
+        a, b, c, d = k[i - 1], k[i], k[i + 1], k[i + 2]
+        for s in range(sub):
+            t = s / sub
+            out.append(tuple(max(0.0, 0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                             + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3)) if j == 0 else
+                             0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                    + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(2)))
+    out.append(profile[-1])
+    return out
+
+def lathe(name, profile, material, segs=96, at=(0, 0, 0), square=False):
     """Spin an (r, z) profile round Z; square=True makes a rounded-square section instead (decanters)."""
+    profile = refine(profile)
     bm = bmesh.new()
     rings = []
     for i in range(segs):
@@ -107,7 +125,7 @@ def lathe(name, profile, material, segs=40, at=(0, 0, 0), square=False):
     return o
 
 
-def tube(name, points, radius, material, segs=16):
+def tube(name, points, radius, material, segs=32):
     bm = bmesh.new()
     rings = []
     n = len(points)

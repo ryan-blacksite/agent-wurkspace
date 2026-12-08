@@ -1,15 +1,17 @@
 """Eli's feature wall, Floor 1 (2026-12-08). Ryan: "Make a solid wall behind Elis desk with something like this behind
-his wall." His photo (described by the relaying session): a full-height built-in of dark walnut and matte black;
-the upper half open shelving with warm LED strips under every shelf holding books, ceramic vases, a small plant, a
-bronze horse sculpture and a bowl; the lower third closed cabinets, mostly matte black doors with a couple of walnut
-ones and slim black pulls; on one side a tall dark marble panel edged by a vertical warm LED strip.
+his wall." Reference: office-reference/eli-wall.png in ryan-blacksite/blacksite-comms. From it:
+- open shelving with walnut back panels, matte black uprights and shelves, a warm LED strip under every shelf;
+- a row of closed matte black cabinets across the top;
+- deep base cabinets below: black doors with a walnut pair in the middle, slim black bar pulls;
+- a full-height walnut column beside the shelving, then a vertical warm LED strip, then a tall dark marble slab
+  (the slab is a flat panel in Unreal, M_Eli_Marble);
+- decor: books, round vases, a small plant, a bowl on a stand and a black-and-bronze horse statue.
 
-Sizes follow a standard built-in wall unit: 45 cm deep base cabinets to 95 cm with a walnut top, 32 cm deep open
-shelves above at about 45 cm spacing, 3 cm walnut shelves with a LED strip under the front edge, three bays.
-The horse is a stylised bronze horse-head bust on a black block, the usual decor-shop form (about 30 cm).
+Sizes follow a standard built-in wall unit: 45 cm deep base cabinets to 95 cm, 32 cm deep open shelves at about
+45 cm spacing, 3 cm shelves, upper cabinets from 2.70 m to the top, three bays.
 
 Pieces (front -Y, origin on the floor at the back-left corner for the built-in, base centre for decor):
-  eli_builtin  318 x 45 x 318 cm      vase_tall, vase_round, horse
+  eli_builtin  320 x 45 x 318 cm  (shelving 270, walnut column 50)      vase_tall, vase_round, horse
 Usage:  blender --background --factory-startup --python eli_builtin_build.py -- <work folder>
 """
 import bpy, bmesh, math, sys
@@ -38,7 +40,7 @@ BLACK = mat("black", (0.02, 0.02, 0.022), 0.6)
 LED = mat("led", (1.0, 0.72, 0.42), 0.5, emit=10)
 CERAMIC = mat("ceramic", (0.75, 0.72, 0.66), 0.35)
 CERAMIC2 = mat("ceramic_dark", (0.06, 0.06, 0.065), 0.4)
-BRONZE = mat("bronze", (0.45, 0.28, 0.12), 0.35, 1.0)
+HORSE = mat("horse", (0.09, 0.065, 0.04), 0.28, 1.0)
 
 
 def new_obj(name, bm, material):
@@ -60,7 +62,25 @@ def box(name, x0, x1, y0, y1, z0, z1, material, bevel=0.0):
     return new_obj(name, bm, material)
 
 
-def lathe(name, profile, material, segs=40, at=(0, 0, 0)):
+def refine(profile, sub=4):
+    """Subdivide an (r, z) outline with Catmull-Rom so curved silhouettes come out smooth, not faceted."""
+    if len(profile) < 3:
+        return profile
+    k = [profile[0]] + list(profile) + [profile[-1]]
+    out = []
+    for i in range(1, len(k) - 2):
+        a, b, c, d = k[i - 1], k[i], k[i + 1], k[i + 2]
+        for s in range(sub):
+            t = s / sub
+            out.append(tuple(max(0.0, 0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                             + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3)) if j == 0 else
+                             0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                    + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(2)))
+    out.append(profile[-1])
+    return out
+
+def lathe(name, profile, material, segs=96, at=(0, 0, 0)):
+    profile = refine(profile)
     bm = bmesh.new()
     rings = []
     for i in range(segs):
@@ -95,7 +115,7 @@ def blob(name, center, radii, rot_x, material, segs=24):
     return o
 
 
-def loft(name, keys, material, segs=28, sub=6):
+def loft(name, keys, material, segs=28, sub=6, x0=0.0):
     """Elliptical sections along a Catmull-Rom path in the YZ plane; keys = (y, z, half-width x, half-depth)."""
     def cr(a, b, c, d, t):
         return tuple(0.5 * (2 * b[i] + (-a[i] + c[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t
@@ -113,14 +133,14 @@ def loft(name, keys, material, segs=28, sub=6):
         ty, tz = b[0] - a[0], b[1] - a[1]
         L = math.hypot(ty, tz) or 1
         ny, nz = -tz / L, ty / L
-        rings.append([bm.verts.new((rx * math.cos(2 * math.pi * j / segs),
+        rings.append([bm.verts.new((x0 + rx * math.cos(2 * math.pi * j / segs),
                                     y + ry * math.sin(2 * math.pi * j / segs) * ny,
                                     z + ry * math.sin(2 * math.pi * j / segs) * nz)) for j in range(segs)])
     for i in range(len(rings) - 1):
         for j in range(segs):
             bm.faces.new((rings[i][j], rings[i][(j + 1) % segs], rings[i + 1][(j + 1) % segs], rings[i + 1][j]))
     bm.faces.new(rings[0][::-1])
-    tip = bm.verts.new((0, pts[-1][0] - 0.006, pts[-1][1] - 0.004))
+    tip = bm.verts.new((x0, pts[-1][0] - 0.006, pts[-1][1] - 0.004))
     for j in range(segs):
         bm.faces.new((rings[-1][j], rings[-1][(j + 1) % segs], tip))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -156,39 +176,50 @@ def join(name, objs):
     return o
 
 
-# ---------------------------------------------------------------- the built-in, 3.18 wide, back on the wall at y = 0
-W, H = 3.18, 3.18
+# ---------------------------------------------------------------- the built-in, back on the wall at y = 0
+SW, CW, H = 2.70, 0.50, 3.18      # shelving width, walnut column width, height
+W = SW + CW
 BASE_D, BASE_H, SHELF_D = 0.45, 0.95, 0.32
-SHELVES = (1.42, 1.88, 2.34, 2.80)
+SHELVES = (1.38, 1.83, 2.28)      # shelf tops; the upper cabinets start at UPPER
+UPPER = 2.70
 BAYS = 3
+T = 0.03                          # upright and shelf thickness
 
 
 def builtin():
-    p = [box("back", 0, W, -0.02, 0, 0, H, BLACK),
-         box("plinth", 0.01, W - 0.01, -BASE_D + 0.05, -0.02, 0, 0.08, BLACK),
-         box("carcass", 0, W, -BASE_D + 0.02, -0.02, 0.08, BASE_H - 0.03, BLACK),
-         box("top", -0.005, W + 0.005, -BASE_D - 0.005, -0.02, BASE_H - 0.03, BASE_H, WALNUT, 0.003),
-         box("crown", 0, W, -SHELF_D, -0.02, H - 0.04, H, WALNUT, 0.002)]
-    # six doors: black, walnut, black | black, walnut, black
+    p = [box("back_black", 0, SW, -0.02, 0, 0, H, BLACK),
+         box("back_walnut", T, SW - T, -0.035, -0.02, BASE_H, UPPER, WALNUT),     # lit walnut back panels
+         box("plinth", 0.01, SW - 0.01, -BASE_D + 0.05, -0.02, 0, 0.08, BLACK),
+         box("carcass", 0, SW, -BASE_D + 0.02, -0.02, 0.08, BASE_H - 0.03, BLACK),
+         box("top", -0.005, SW, -BASE_D - 0.005, -0.02, BASE_H - 0.03, BASE_H, BLACK, 0.003)]
+    # base doors: black, black, walnut, walnut, black, black; bar pulls at the meeting edges
     n = 6
-    dw = W / n
+    dw = SW / n
     for i in range(n):
         x0 = i * dw + 0.002
-        m = WALNUT if i in (1, 4) else BLACK
+        m = WALNUT if i in (2, 3) else BLACK
         p.append(box(f"door{i}", x0, x0 + dw - 0.004, -BASE_D - 0.002, -BASE_D + 0.02, 0.085, BASE_H - 0.035, m, 0.002))
-        px = x0 + (dw - 0.03 if i % 2 == 0 else 0.03)       # slim vertical pulls at the meeting edges
-        p.append(box(f"pull{i}", px - 0.006, px + 0.006, -BASE_D - 0.02, -BASE_D - 0.002, 0.55, 0.85, BLACK))
-    # bay sides (walnut) from the counter to the crown
+        px = x0 + (dw - 0.03 if i % 2 == 0 else 0.03)
+        p.append(box(f"pull{i}", px - 0.006, px + 0.006, -BASE_D - 0.02, -BASE_D - 0.002, 0.62, 0.86, BLACK))
+    # black uprights and shelves
     for i in range(BAYS + 1):
-        x = i * (W - 0.03) / BAYS
-        p.append(box(f"side{i}", x, x + 0.03, -SHELF_D, -0.02, BASE_H, H - 0.04, WALNUT, 0.002))
+        x = i * (SW - T) / BAYS
+        p.append(box(f"side{i}", x, x + T, -SHELF_D, -0.02, BASE_H, H, BLACK, 0.002))
     for z in SHELVES:
-        if z > H - 0.1:
-            continue
-        p.append(box(f"shelf{z}", 0.03, W - 0.03, -SHELF_D, -0.02, z - 0.03, z, WALNUT, 0.002))
-        p.append(box(f"led{z}", 0.04, W - 0.04, -SHELF_D + 0.015, -SHELF_D + 0.03, z - 0.033, z - 0.03, LED))
-    # a strip under the crown too, to light the top shelf
-    p.append(box("led_top", 0.04, W - 0.04, -SHELF_D + 0.015, -SHELF_D + 0.03, H - 0.043, H - 0.04, LED))
+        p.append(box(f"shelf{z}", T, SW - T, -SHELF_D, -0.035, z - T, z, BLACK, 0.002))
+        p.append(box(f"led{z}", T + 0.01, SW - T - 0.01, -SHELF_D + 0.015, -SHELF_D + 0.03, z - T - 0.003, z - T, LED))
+    # closed upper cabinets, LED under them for the top compartment
+    p.append(box("upper_carcass", 0, SW, -SHELF_D + 0.02, -0.02, UPPER, H, BLACK))
+    p.append(box("led_upper", T + 0.01, SW - T - 0.01, -SHELF_D + 0.015, -SHELF_D + 0.03, UPPER - 0.003, UPPER, LED))
+    for i in range(n):
+        x0 = i * dw + 0.002
+        p.append(box(f"udoor{i}", x0, x0 + dw - 0.004, -SHELF_D - 0.002, -SHELF_D + 0.02, UPPER + 0.004, H - 0.004,
+                     BLACK, 0.002))
+    # the full-height walnut column: a tall cabinet with three doors
+    p.append(box("col_carcass", SW, W, -BASE_D + 0.02, 0, 0, H, BLACK))
+    for k, (z0, z1) in enumerate(((0.004, 1.05), (1.054, 2.25), (2.254, H - 0.004))):
+        p.append(box(f"col_door{k}", SW + 0.003, W - 0.003, -BASE_D - 0.002, -BASE_D + 0.02, z0, z1, WALNUT, 0.002))
+    p.append(box("col_pull", SW + 0.025, SW + 0.037, -BASE_D - 0.02, -BASE_D - 0.002, 0.85, 1.25, BLACK))
     return join("eli_builtin", p)
 
 
@@ -204,20 +235,38 @@ def vase_round():
 
 
 def horse():
-    """Stylised bronze horse-head bust: arched neck, long head tipped down, small ears, a mane ridge, on a block."""
-    p = [box("block", -0.06, 0.06, -0.06, 0.06, 0.0, 0.08, BLACK, 0.003)]
-    # one smooth loft along the neck-and-head line (y, z, half-width, half-depth); -Y is the front
-    keys = [(0.018, 0.07, 0.034, 0.055), (0.014, 0.13, 0.030, 0.050), (0.002, 0.18, 0.026, 0.046),
-            (-0.018, 0.222, 0.024, 0.044), (-0.042, 0.250, 0.024, 0.046), (-0.072, 0.246, 0.022, 0.040),
-            (-0.100, 0.222, 0.020, 0.032), (-0.124, 0.195, 0.018, 0.026), (-0.140, 0.176, 0.017, 0.023),
-            (-0.150, 0.163, 0.010, 0.013)]
-    p.append(loft("neckhead", keys, BRONZE))
-    # mane: a thin fin along the back of the neck
-    mane = [(0.05, 0.08, 0.006, 0.012), (0.046, 0.14, 0.007, 0.016), (0.03, 0.2, 0.007, 0.016),
-            (0.012, 0.238, 0.005, 0.012)]
-    p.append(loft("mane", mane, BRONZE))
+    """A standing horse statue on a slim black base, one foreleg raised, black with a bronze sheen. Built along Y
+    (nose towards -Y), so in Unreal it is turned side-on. About 33 cm long and 36 cm tall."""
+    p = [box("base", -0.05, 0.05, -0.17, 0.14, 0.0, 0.02, BLACK, 0.003)]
+    lift = 0.02
+    body = [(0.105, 0.165, 0.034, 0.040), (0.07, 0.17, 0.044, 0.052), (0.0, 0.17, 0.046, 0.054),
+            (-0.06, 0.177, 0.044, 0.054), (-0.095, 0.187, 0.034, 0.046)]
+    neck = [(-0.085, 0.19, 0.026, 0.040), (-0.115, 0.235, 0.020, 0.030), (-0.135, 0.27, 0.017, 0.026),
+            (-0.148, 0.29, 0.016, 0.024), (-0.17, 0.283, 0.015, 0.022), (-0.195, 0.262, 0.013, 0.018),
+            (-0.21, 0.248, 0.011, 0.013)]
+    mane = [(-0.075, 0.225, 0.005, 0.011), (-0.1, 0.255, 0.006, 0.012), (-0.122, 0.285, 0.005, 0.011),
+            (-0.135, 0.302, 0.004, 0.007)]
+    tail = [(0.105, 0.18, 0.012, 0.012), (0.13, 0.145, 0.013, 0.014), (0.138, 0.09, 0.012, 0.013),
+            (0.135, 0.045, 0.008, 0.009)]
+    legs = {  # (x offset, keys); the top key sits inside the body so no cap shows
+        "hind_l": (0.024, [(0.075, 0.175, 0.020, 0.026), (0.088, 0.1, 0.011, 0.013), (0.082, 0.05, 0.008, 0.009),
+                           (0.08, 0.0, 0.009, 0.011)]),
+        "hind_r": (-0.024, [(0.075, 0.175, 0.020, 0.026), (0.095, 0.1, 0.011, 0.013), (0.1, 0.05, 0.008, 0.009),
+                            (0.104, 0.0, 0.009, 0.011)]),
+        "fore_l": (0.024, [(-0.075, 0.175, 0.017, 0.020), (-0.078, 0.09, 0.009, 0.011), (-0.078, 0.04, 0.008, 0.009),
+                           (-0.078, 0.0, 0.009, 0.011)]),
+        "fore_r": (-0.024, [(-0.075, 0.175, 0.017, 0.020), (-0.105, 0.115, 0.009, 0.011), (-0.09, 0.08, 0.008, 0.009),
+                            (-0.1, 0.07, 0.008, 0.009)]),           # raised
+    }
+    up = lambda keys: [(y, z + lift, a, b) for y, z, a, b in keys]
+    p.append(loft("body", up(body), HORSE))
+    p.append(loft("neck", up(neck), HORSE))
+    p.append(loft("mane", up(mane), HORSE))
+    p.append(loft("tail", up(tail), HORSE))
+    for k, (x0, keys) in legs.items():
+        p.append(loft(k, up(keys), HORSE, segs=16, x0=x0))
     for s in (-1, 1):
-        p.append(blob(f"ear{s}", (0.013 * s, -0.03, 0.285), (0.007, 0.01, 0.024), -0.25, BRONZE, 12))
+        p.append(blob(f"ear{s}", (0.011 * s, -0.143, 0.31 + lift), (0.006, 0.009, 0.02), -0.3, HORSE, 12))
     return join("horse", p)
 
 
@@ -250,7 +299,7 @@ bpy.ops.object.light_add(type="AREA", location=(1.6, -3.0, 2.0))
 key = bpy.context.active_object; key.data.energy = 250; key.data.size = 3
 key.rotation_euler = (math.radians(70), 0, 0)
 b = pieces["eli_builtin"]
-for k, (x, z) in {"vase_tall": (0.4, 1.42), "vase_round": (1.4, 1.88), "horse": (2.5, 1.42)}.items():
+for k, (x, z) in {"vase_tall": (0.4, 1.38), "vase_round": (1.4, 1.83), "horse": (2.2, 1.38)}.items():
     pieces[k].location = (x, -0.16, z)
 cam_data = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cam_data)
 scene.collection.objects.link(cam); scene.camera = cam
