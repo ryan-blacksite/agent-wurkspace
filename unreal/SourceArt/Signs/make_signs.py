@@ -7,7 +7,10 @@ Writes next to this file:
 - floor1.png .. floor9.png: the stair door plates for the tower's floors (the CEO floor is 10, the top), charcoal with a
   white numeral and caption, 1000 x 700 px.
 - elevator_panel.png: the floor selector beside each elevator door, 400 x 900 px for an 18 x 40.5 cm plate. Buttons 1, 9
-  and 10 are lit (the floors in use); 2 to 8 are dark and do nothing yet."""
+  and 10 are lit (the floors in use); 2 to 8 are dark and do nothing yet.
+- restroom.png: floor 9's restroom door plate, satin black with white figures and RESTROOM, 600 x 600 px (15 x 15 cm).
+- codeshop.png: the sign over floor 9's coffee bar, white monospace "{ code shop }" on black, 1600 x 400 px
+  (160 x 40 cm)."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -112,3 +115,51 @@ def elevator_panel(name):
 
 
 elevator_panel("elevator_panel.png")
+
+
+def restroom(name):
+    W = H = 600
+    BLACK = (22, 23, 25)
+    img = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((14, 14, W - 14, H - 14), radius=30, outline=(90, 92, 96), width=4)
+    for cx, skirt in ((205, False), (395, True)):       # two figures, the usual pictograms
+        d.ellipse((cx - 34, 92, cx + 34, 160), fill=WHITE)
+        if skirt:
+            d.polygon([(cx - 40, 178), (cx + 40, 178), (cx + 74, 330), (cx - 74, 330)], fill=WHITE)
+            d.rectangle((cx - 30, 330, cx - 10, 420), fill=WHITE)
+            d.rectangle((cx + 10, 330, cx + 30, 420), fill=WHITE)
+        else:
+            d.rounded_rectangle((cx - 50, 178, cx + 50, 320), radius=18, fill=WHITE)
+            d.rectangle((cx - 44, 300, cx - 6, 420), fill=WHITE)
+            d.rectangle((cx + 6, 300, cx + 44, 420), fill=WHITE)
+    d.line((300, 90, 300, 420), fill=(90, 92, 96), width=4)
+    f = fit(d, "RESTROOM", W - 140, 80)
+    b = d.textbbox((0, 0), "RESTROOM", font=f)
+    d.text(((W - (b[2] - b[0])) // 2 - b[0], 470 - b[1]), "RESTROOM", font=f, fill=WHITE)
+    img.save(os.path.join(HERE, name))
+
+
+def codeshop(name):
+    W, H = 1600, 400
+    img = Image.new("RGB", (W, H), (14, 14, 15))
+    d = ImageDraw.Draw(img)
+    mono = r"C:\Windows\Fonts\consolab.ttf"
+    text = "{ code shop }"
+    size = 220
+    while size > 20:
+        f = ImageFont.truetype(mono, size)
+        if d.textlength(text, font=f) <= W - 200:
+            break
+        size -= 4
+    b = d.textbbox((0, 0), text, font=f)
+    d.text(((W - (b[2] - b[0])) // 2 - b[0], (H - (b[3] - b[1])) // 2 - b[1] - 20), text, font=f, fill=WHITE)
+    small = ImageFont.truetype(mono, 54)
+    sub = "espresso  //  tea  //  commits"
+    sb = d.textbbox((0, 0), sub, font=small)
+    d.text(((W - (sb[2] - sb[0])) // 2 - sb[0], H - 90 - sb[1]), sub, font=small, fill=(140, 142, 146))
+    img.save(os.path.join(HERE, name))
+
+
+restroom("restroom.png")
+codeshop("codeshop.png")
