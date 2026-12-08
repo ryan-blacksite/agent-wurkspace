@@ -154,6 +154,7 @@ def import_mesh(name, slots):
     ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
     ui.static_mesh_import_data.combine_meshes = True
     ui.static_mesh_import_data.auto_generate_collision = True
+    ui.static_mesh_import_data.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS   # keep Blender's smooth normals
     t.options = ui
     tools.import_asset_tasks([t])
     mesh = unreal.load_asset(f"{DEST}/kt_furn_ceo_{name}")
