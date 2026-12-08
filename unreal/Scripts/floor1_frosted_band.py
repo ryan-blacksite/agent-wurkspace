@@ -15,7 +15,8 @@ import unreal
 
 DIVIDERS = [21, 22, 23, 25, 26, 27,  # wall_glass_<n>: glass walls with an office on both sides
             20, 24,                # hall-end walls of Kori's and Bridget's offices
-            16]                    # boardroom, onto the front hall (has a door)
+            16,                    # boardroom, onto the front hall (has a door)
+            28, 29]                # open office | east hall, Trinity | Grady (Ryan's editor selection)
 FROST_MAT = "/Game/Materials/M_Glass_Frosted"
 GLASS_MAT = "/Game/Materials/M_Glass"
 CUBE = "/Engine/BasicShapes/Cube"
