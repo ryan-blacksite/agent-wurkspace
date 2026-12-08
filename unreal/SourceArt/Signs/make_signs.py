@@ -11,6 +11,8 @@ Writes next to this file:
 - restroom.png: floor 9's restroom door plate, satin black with white figures and RESTROOM, 600 x 600 px (15 x 15 cm).
 - coffee_menu.png: floor 9's black menu board, COFFEE / ESPRESSO / PASTRY, 600 x 800 px (60 x 80 cm).
 - floor9_coffee.png: floor 9's grey wall plate by the espresso bar, FLOOR / COFFEE & COLLAB / 9, 500 x 1000 px.
+- wurkspace.png: the canopy sign on Kori's exterior, warm white WURKSPACE on black, 3000 x 240 px (15 x 1.2 m).
+- canopy_slats.png, city_windows.png, plaza_pavers.png: the canopy's wood slats, the background towers' window grid and the plaza paving.
 - floor9_mosaic.png: floor 9's coffee-shop floor tile, 20 cm squares in four greys, 1024 px for 3.2 m."""
 import os
 
@@ -190,7 +192,74 @@ def mosaic(name):
     img.save(os.path.join(HERE, name))
 
 
+
+def wurkspace(name):
+    """The canopy fascia sign on Kori's exterior: warm white WURKSPACE, widely spaced, on black. 3000 x 240 px for
+    a 15 m x 1.2 m fascia (the letters sit in the middle third)."""
+    W, H = 3000, 240
+    img = Image.new("RGB", (W, H), (10, 10, 11))
+    d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FONT.replace("arialbd", "arial"), 120)
+    word, gap = "WURKSPACE", 26
+    widths = [d.textbbox((0, 0), ch, font=f)[2] for ch in word]
+    x = (W - (sum(widths) + gap * (len(word) - 1))) // 2
+    b = d.textbbox((0, 0), "W", font=f)
+    y = (H - (b[3] - b[1])) // 2 - b[1]
+    for ch, w in zip(word, widths):
+        d.text((x, y), ch, font=f, fill=(255, 238, 214))
+        x += w + gap
+    img.save(os.path.join(HERE, name))
+
+
+def city_windows(name):
+    """Window grid for the background towers: 8 bays x 16 floors, most lit warm or cool, mullions dark."""
+    import random
+    random.seed(21)
+    bw, fh = 64, 64
+    img = Image.new("RGB", (8 * bw, 16 * fh), (14, 18, 26))
+    d = ImageDraw.Draw(img)
+    for i in range(8):
+        for j in range(16):
+            r = random.random()
+            c = (255, 214, 160) if r < 0.45 else ((200, 222, 255) if r < 0.65 else (34, 44, 62))
+            k = random.uniform(0.55, 1.0) if r < 0.65 else 1.0
+            c = tuple(int(v * k) for v in c)
+            d.rectangle((i * bw + 4, j * fh + 6, i * bw + bw - 5, j * fh + fh - 10), fill=c)
+    img.save(os.path.join(HERE, name))
+
+
+def pavers(name):
+    """The plaza's stone pavers: 60 x 120 cm slabs in close dark greys, thin joints; 1024 px = 4.8 m."""
+    import random
+    random.seed(5)
+    px = 1024 / 480.0
+    img = Image.new("RGB", (1024, 1024), (40, 41, 43))
+    d = ImageDraw.Draw(img)
+    for row in range(8):
+        off = 60 if row % 2 else 0
+        for col in range(-1, 5):
+            x0 = (col * 120 + off) * px
+            y0 = row * 60 * px
+            g = random.randint(62, 84)
+            d.rectangle((x0 + 2, y0 + 2, x0 + 120 * px - 2, y0 + 60 * px - 2), fill=(g, g, g + 2))
+    img.save(os.path.join(HERE, name))
+
+
+def slats(name):
+    """The canopy's underside on Kori's exterior: warm wood slats with dark gaps, 8 slats in 256 px (one tile = 96 cm)."""
+    img = Image.new("RGB", (256, 64), (18, 12, 8))
+    d = ImageDraw.Draw(img)
+    for k in range(8):
+        x = k * 32
+        d.rectangle((x + 4, 0, x + 27, 63), fill=(168, 104, 58))
+        d.line((x + 4, 0, x + 4, 63), fill=(196, 128, 76), width=2)
+    img.save(os.path.join(HERE, name))
+
 restroom("restroom.png")
 coffee_menu("coffee_menu.png")
 floor9_coffee("floor9_coffee.png")
 mosaic("floor9_mosaic.png")
+wurkspace("wurkspace.png")
+city_windows("city_windows.png")
+pavers("plaza_pavers.png")
+slats("canopy_slats.png")
