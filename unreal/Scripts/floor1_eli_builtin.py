@@ -129,19 +129,23 @@ def marble():
     mel.connect_material_expressions(uv, "", pos, "A")
     mel.connect_material_expressions(v, "", pos, "B")
 
-    cloud = noise(m, -1400, -500, 0.01, 3, 0.0, 1.0, True, pos)
-    base = lerp(m, vec(m, (0.016, 0.016, 0.018), -1200, -620), vec(m, (0.045, 0.032, 0.022), -1200, -560), cloud,
+    # 2026-12-08: toned down after Ryan/Eli found it too orange. eli-wall.png is a near-black charcoal with broad
+    # grey-taupe diagonal bands and thin pale veins, mostly neutral; the old brown cloud/streaks and metallic gold
+    # veins under the warm spot read orange. Neutral greys now, a hint of warmth only in the bands, veins not metal.
+    cloud = noise(m, -1400, -500, 0.008, 3, 0.0, 1.0, True, pos)
+    base = lerp(m, vec(m, (0.013, 0.013, 0.014), -1200, -620), vec(m, (0.030, 0.029, 0.028), -1200, -560), cloud,
                 -1000, -500)
-    streak = ridge(m, noise(m, -1400, -200, 0.012, 3, -1.0, 1.0, False, pos), 5.0, 2.0, -1250, -200)
+    streak = ridge(m, noise(m, -1400, -200, 0.006, 3, -1.0, 1.0, False, pos), 3.0, 1.6, -1250, -200)
     streak_a = node(m, unreal.MaterialExpressionMultiply, -650, -200)
     mel.connect_material_expressions(streak, "", streak_a, "A")
-    mel.connect_material_expressions(const(m, 0.6, -760, -120), "", streak_a, "B")
-    body = lerp(m, base, vec(m, (0.075, 0.055, 0.038), -760, -300), streak_a, -500, -350)
-    vein = ridge(m, noise(m, -1400, 150, 0.035, 5, -1.0, 1.0, False, pos), 40.0, 3.0, -1250, 150)
-    col = lerp(m, body, vec(m, (0.50, 0.36, 0.17), -650, 60), vein, -300, -150)
+    mel.connect_material_expressions(const(m, 0.75, -760, -120), "", streak_a, "B")
+    body = lerp(m, base, vec(m, (0.105, 0.098, 0.090), -760, -300), streak_a, -500, -350)
+    vein = ridge(m, noise(m, -1400, 150, 0.02, 4, -1.0, 1.0, False, pos), 60.0, 4.0, -1250, 150)
+    col = lerp(m, body, vec(m, (0.36, 0.34, 0.31), -650, 60), vein, -300, -150)
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    mel.connect_material_property(vein, "", MP.MP_METALLIC)
-    rough = lerp(m, const(m, 0.1, -500, 250), const(m, 0.3, -500, 320), vein, -300, 250)
+    # explicit 0: leaving Metallic unwired kept a stale link to the old vein node and broke the compile
+    mel.connect_material_property(const(m, 0.0, -500, 180), "", MP.MP_METALLIC)
+    rough = lerp(m, const(m, 0.2, -500, 250), const(m, 0.35, -500, 320), vein, -300, 250)
     mel.connect_material_property(rough, "", MP.MP_ROUGHNESS)
     mel.recompile_material(m)
     unreal.EditorAssetLibrary.save_loaded_asset(m)
