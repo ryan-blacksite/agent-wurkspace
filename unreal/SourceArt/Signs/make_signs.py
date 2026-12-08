@@ -3,7 +3,8 @@ Writes next to this file:
 - rooftop_access.png: the usual safety-sign layout, a red plate with white lettering and a white inner border,
   1000 x 700 px for a 50 x 35 cm plate.
 - ceo_nameplate.png: an executive door plate, satin black with brass lettering and a thin brass rule,
-  1200 x 300 px for a 32 x 8 cm plate."""
+  1200 x 300 px for a 32 x 8 cm plate.
+- b1_lower_level.png: the stair door plate for the lower level, charcoal with a white "B1" and caption, 1000 x 700 px."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -59,3 +60,24 @@ def nameplate(name, text):
 
 
 nameplate("ceo_nameplate.png", "CHIEF EXECUTIVE OFFICER")
+
+def level_sign(name, big, small):
+    """A floor-level plate for a stair door: charcoal with a white numeral and caption, 1000 x 700 px for 50 x 35 cm."""
+    W, H = 1000, 700
+    CHARCOAL = (34, 36, 38)
+    img = Image.new("RGB", (W, H), CHARCOAL)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((22, 22, W - 22, H - 22), radius=36, outline=WHITE, width=10)
+    fb = fit(d, big, W - 260, 340)
+    fs = fit(d, small, W - 200, 84)
+    bb, sb = d.textbbox((0, 0), big, font=fb), d.textbbox((0, 0), small, font=fs)
+    gap = 40
+    total = (bb[3] - bb[1]) + gap + (sb[3] - sb[1])
+    y = (H - total) // 2
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], y - bb[1]), big, font=fb, fill=WHITE)
+    y += bb[3] - bb[1] + gap
+    d.text(((W - (sb[2] - sb[0])) // 2 - sb[0], y - sb[1]), small, font=fs, fill=WHITE)
+    img.save(os.path.join(HERE, name))
+
+
+level_sign("b1_lower_level.png", "B1", "LOWER LEVEL")
