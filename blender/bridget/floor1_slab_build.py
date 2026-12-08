@@ -1,8 +1,9 @@
-"""Floor 1's floor slab with the stair opening for the lower floor.
+"""Floor 1's floor slab with the stair opening for the lower floor and the elevator shaft.
 
 floor_1 in Unreal is the engine cube scaled to 3060 x 2760 x 35 cm (x -1530..1530, y -1380..1380, z -35..0). It is a
 contract actor (the app finds it by its "floor_1" tag), so it keeps its label, tag, place and bounds. Only its mesh
-changes, to this slab with a hole over the stairwell where the down flights go: Unreal x -1475..-1170, y 142..322.
+changes, to this slab with a hole over the stairwell where the down flights go (Unreal x -1475..-1170, y 142..322) and
+one over the elevator shaft so the car can come up from the floors below (x -1060..-725, y -1344..-1147).
 
 Axes: the FBX export keeps Blender +X as Unreal +X, and Blender -Y becomes Unreal +Y. The pivot is the slab's centre,
 like the engine cube, so the actor's location (0, 0, -17.5) stays put; the actor's scale becomes 1.
@@ -19,26 +20,28 @@ from mathutils import Vector
 OUT = sys.argv[sys.argv.index("--") + 1].rstrip("/\\") + "/"
 
 X0, X1, Y0, Y1, T = -15.30, 15.30, -13.80, 13.80, 0.35        # metres, Unreal axes
-HOLE = (-14.75, -11.70, 1.42, 3.22)                            # x0, x1, y0, y1 in Unreal metres
+HOLES = [(-14.75, -11.70, 1.42, 3.22),                         # stairwell: x0, x1, y0, y1 in Unreal metres
+         (-10.60, -7.25, -13.44, -11.47)]                      # elevator shaft
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-hx0, hx1, hy0, hy1 = HOLE
-xs = [X0, hx0, hx1, X1]
-ys = sorted(-v for v in (Y0, hy0, hy1, Y1))      # Unreal y -> Blender -y
-hole_bl = (min(-hy0, -hy1), max(-hy0, -hy1))
+xs = sorted({X0, X1} | {v for h in HOLES for v in h[:2]})
+ys = sorted({-Y0, -Y1} | {-v for h in HOLES for v in h[2:]})   # Unreal y -> Blender -y
+
+
+def in_hole(cx, cy):
+    return any(h[0] < cx < h[1] and min(-h[2], -h[3]) < cy < max(-h[2], -h[3]) for h in HOLES)
+
 
 bm = bmesh.new()
 grid = {}
 for i, x in enumerate(xs):
     for j, y in enumerate(ys):
         grid[i, j] = bm.verts.new((x, y, T / 2))
-for i in range(3):
-    for j in range(3):
-        cx = (xs[i] + xs[i + 1]) / 2
-        cy = (ys[j] + ys[j + 1]) / 2
-        if hx0 < cx < hx1 and hole_bl[0] < cy < hole_bl[1]:
-            continue                                            # the stair opening
+for i in range(len(xs) - 1):
+    for j in range(len(ys) - 1):
+        if in_hole((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2):
+            continue                                            # an opening
         bm.faces.new((grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]))
 ext = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))
 bmesh.ops.translate(bm, vec=Vector((0, 0, -T)), verts=[g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)])

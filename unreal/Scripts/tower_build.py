@@ -18,7 +18,9 @@ Every floor 1 to 9 gets:
 - the main floor's curtain wall (glass panes and frame mullions) copied down a storey at a time;
 - the stair flights, shaft walls and lights copied from the floor 10 to 9 flights (floors 1 to 8), and the floor-9
   stair door copied with that floor's sign;
-- the elevator front wall, doors and frame copied from the main floor, solid shaft walls, and the floor-selector panel.
+- the elevator front wall, doors and frame copied from the main floor, solid shaft side walls, and the floor-selector
+  panel. The shaft's back is glass on the glass line (tower_elevator.py glazes it and makes the elevator rideable;
+  run it after this).
 Floors 2 to 9 are empty shells. The panel (and one beside the main floor's elevator) lights 1, 9 and 10; 2 to 8 stay dark.
 
 Floor 1 is the business entry of a downtown tower (Ryan: "Wide hallway with a couple doors on each side. Maybe windows
@@ -92,6 +94,7 @@ def plane(label, center, normal, xaxis, w, h, mat, folder=FOLDER):
 
 def copy(a, label, dz, folder):
     b = ea.duplicate_actor(a, None, unreal.Vector(0, 0, dz))
+    b.tags = [t for t in b.tags if str(t) not in ("elevator", "stairs", "floor_1")]   # the app finds the main floor's only
     return tag(b, label, folder)
 
 
@@ -293,13 +296,12 @@ def elevator(every, m):
         for k, a in src.items():
             copy(a, f"{T}f{n}_{'shaft_e' if k == 'wall_solid_0' else k}", z, f)
         box(f"{T}f{n}_shaft_w", sx0 - WALL_T, sx0, sy0, sy1, z, z + STOREY - SLAB, m["paint"], f)
-        box(f"{T}f{n}_shaft_back", sx0, sx1, sy0, sy0 + WALL_T, z - SLAB, z + STOREY - SLAB, m["paint"], f)
     for n in list(range(1, 10)) + [10]:
         z, f = zf(n), (f"{FOLDER}/F{n}/Elevator" if n < 10 else f"{FOLDER}/F10")
         plane(f"{T}f{n}_elevator_panel", unreal.Vector(-776.0, -1121.6, z + 128), unreal.Vector(0, 1, 0),
               unreal.Vector(1, 0, 0), 18.0, 40.5, m["panel"], f)
         box(f"{T}f{n}_elevator_panel_trim", -786.0, -766.0, -1122.0, -1121.8, z + 106.5, z + 149.5, m["chrome"], f)
-    L.append("elevator: front, doors, frame and shaft walls on floors 1-9; panels on 1-10 (lit 1, 9, 10)")
+    L.append("elevator: front, doors, frame and shaft side walls on floors 1-9; panels on 1-10 (lit 1, 9, 10)")
 
 
 # ------------------------------------------------------------------ the lobby (floor 1)
