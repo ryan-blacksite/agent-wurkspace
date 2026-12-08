@@ -10,8 +10,8 @@ Maybe one of those electric fireplaces with the blue lighting strips in the CEO'
   whisky decanter, gin and red wine, champagne in an ice bucket, rocks and wine glasses. The canvas that hung on the
   north wall moves above it.
 - Hall tree on the diagonal wall just inside the door, between the doorway and the wet bar.
-- Linear electric fireplace with blue LED ember strips, set in a black stone feature wall on the west wall under the
-  FLY logo (which moves forward onto it), with warm LED lines down both edges of the feature wall.
+- Linear electric fireplace with blue LED ember strips: the mesh is imported here; floor1_ceo_office.py sets it into
+  the new west wall built-in (the old feature wall and the FLY logo move were dropped on 2026-12-08).
 
 Meshes come from blender/bridget/ceo_decor_build.py; set CEO_DECOR_FBX to its output folder. Run after
 floor1_ceo_walls.py:  py "Scripts/floor1_ceo_decor.py"   Safe to run again.
@@ -271,20 +271,9 @@ def run():
     off = 7.5 + WAINS + 19.5
     place(mesh["hall_tree"], P + "hall_tree", A[0] + U[0] * t + N_RYAN[0] * off, A[1] + U[1] * t + N_RYAN[1] * off, 0.0, N_RYAN)
 
-    # fireplace feature wall on the west wall: black quartz round a 152 x 46 opening at z 38..84, centre y 1130
-    fx0, fx1 = 607.5, 621.5
-    y0, y1, oy0, oy1, oz0, oz1 = 1020.0, 1240.0, 1054.0, 1206.0, 38.0, 84.0
-    cube(P + "feature_l", fx0, fx1, y0, oy0, 0, 320, stone)
-    cube(P + "feature_r", fx0, fx1, oy1, y1, 0, 320, stone)
-    cube(P + "feature_b", fx0, fx1, oy0, oy1, 0, oz0, stone)
-    cube(P + "feature_t", fx0, fx1, oy0, oy1, oz1, 320, stone)
-    for i, y in enumerate((y0 - 0.8, y1 + 0.8)):
-        cube(f"{P}feature_led{i}", fx0, fx1 + 0.4, y - 0.6, y + 0.6, 2, 318, led)
-    place(mesh["fireplace"], P + "fireplace", fx1, (oy0 + oy1) / 2, oz0, (1.0, 0.0))
-    for k in ("brand_FLY_0_panel", "brand_FLY_0_logo"):
-        if k in acts:
-            moved += move_once(acts[k], dx=fx1 - 608.0)
-    L.append(f"placed waterfall, wet bar ({len(items)} pieces), hall tree, fireplace wall; moved {moved}")
+    # The fireplace (mesh imported above) now sits in the west wall built-in; floor1_ceo_office.py places it and
+    # parks the FLY logo. The old black-quartz feature wall here is gone (Ryan, 2026-12-08: clear that wall).
+    L.append(f"placed waterfall, wet bar ({len(items)} pieces), hall tree; moved {moved}")
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     L.append("saved")
 
