@@ -83,7 +83,8 @@ def main():
             bottom, top = o.z - e.z, o.z + e.z
             piece(pane, name + "frost_" + half, frost, LOW, HIGH)
             piece(pane, name + "upper_" + half, glass, HIGH, top)
-            # the pane itself becomes the clear strip below the band
+            # the pane itself becomes the clear strip below the band (modify() so the save picks it up)
+            pane.modify()
             s = pane.get_actor_scale3d()
             p = pane.get_actor_location()
             pane.set_actor_location(unreal.Vector(p.x, p.y, (bottom + LOW) / 2), False, False)
