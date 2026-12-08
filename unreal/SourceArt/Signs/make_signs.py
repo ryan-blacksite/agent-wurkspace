@@ -9,8 +9,9 @@ Writes next to this file:
 - elevator_panel.png: the floor selector beside each elevator door, 400 x 900 px for an 18 x 40.5 cm plate. Buttons 1, 9
   and 10 are lit (the floors in use); 2 to 8 are dark and do nothing yet.
 - restroom.png: floor 9's restroom door plate, satin black with white figures and RESTROOM, 600 x 600 px (15 x 15 cm).
-- codeshop.png: the sign over floor 9's coffee bar, white monospace "{ code shop }" on black, 1600 x 400 px
-  (160 x 40 cm)."""
+- coffee_menu.png: floor 9's black menu board, COFFEE / ESPRESSO / PASTRY, 600 x 800 px (60 x 80 cm).
+- floor9_coffee.png: floor 9's grey wall plate by the espresso bar, FLOOR / COFFEE & COLLAB / 9, 500 x 1000 px.
+- floor9_mosaic.png: floor 9's coffee-shop floor tile, 20 cm squares in four greys, 1024 px for 3.2 m."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -140,26 +141,56 @@ def restroom(name):
     img.save(os.path.join(HERE, name))
 
 
-def codeshop(name):
-    W, H = 1600, 400
-    img = Image.new("RGB", (W, H), (14, 14, 15))
+def coffee_menu(name):
+    """The black menu board over floor 9's coffee counter (Taylor's concept): COFFEE / ESPRESSO / PASTRY."""
+    W, H = 600, 800
+    img = Image.new("RGB", (W, H), (16, 16, 17))
     d = ImageDraw.Draw(img)
-    mono = r"C:\Windows\Fonts\consolab.ttf"
-    text = "{ code shop }"
-    size = 220
-    while size > 20:
-        f = ImageFont.truetype(mono, size)
-        if d.textlength(text, font=f) <= W - 200:
-            break
-        size -= 4
-    b = d.textbbox((0, 0), text, font=f)
-    d.text(((W - (b[2] - b[0])) // 2 - b[0], (H - (b[3] - b[1])) // 2 - b[1] - 20), text, font=f, fill=WHITE)
-    small = ImageFont.truetype(mono, 54)
-    sub = "espresso  //  tea  //  commits"
-    sb = d.textbbox((0, 0), sub, font=small)
-    d.text(((W - (sb[2] - sb[0])) // 2 - sb[0], H - 90 - sb[1]), sub, font=small, fill=(140, 142, 146))
+    f = ImageFont.truetype(FONT, 78)
+    y = 150
+    for i, word in enumerate(("COFFEE", "ESPRESSO", "PASTRY")):
+        if i:
+            d.ellipse((W // 2 - 9, y + 24, W // 2 + 9, y + 42), fill=WHITE)
+            y += 90
+        b = d.textbbox((0, 0), word, font=f)
+        d.text(((W - (b[2] - b[0])) // 2 - b[0], y - b[1]), word, font=f, fill=WHITE)
+        y += 110
+    img.save(os.path.join(HERE, name))
+
+
+def floor9_coffee(name):
+    """Floor 9's wall plate by the espresso bar (Taylor's concept): grey, FLOOR 9 / COFFEE & COLLAB, a big 9."""
+    W, H = 500, 1000
+    img = Image.new("RGB", (W, H), (88, 90, 94))
+    d = ImageDraw.Draw(img)
+    light = (236, 236, 234)
+    f = ImageFont.truetype(FONT.replace("arialbd", "arial"), 70)
+    d.text((50, 70), "FLOOR", font=f, fill=light)
+    d.line((50, 190, W - 50, 190), fill=light, width=3)
+    g = ImageFont.truetype(FONT, 48)
+    d.text((50, 230), "COFFEE", font=g, fill=light)
+    d.text((50, 300), "& COLLAB", font=g, fill=light)
+    big = ImageFont.truetype(FONT, 380)
+    d.text((40, 480), "9", font=big, fill=light)
+    img.save(os.path.join(HERE, name))
+
+
+def mosaic(name):
+    """Floor 9's coffee-shop floor: 20 cm square tiles in four greys with light grout; 1024 px = 3.2 m."""
+    import random
+    random.seed(9)
+    N, px = 16, 64
+    img = Image.new("RGB", (N * px, N * px), (205, 206, 206))
+    d = ImageDraw.Draw(img)
+    greys = [(214, 215, 215), (178, 179, 180), (142, 143, 145), (112, 113, 115)]
+    for i in range(N):
+        for j in range(N):
+            c = random.choices(greys, weights=(4, 3, 2, 1))[0]
+            d.rectangle((i * px + 2, j * px + 2, i * px + px - 3, j * px + px - 3), fill=c)
     img.save(os.path.join(HERE, name))
 
 
 restroom("restroom.png")
-codeshop("codeshop.png")
+coffee_menu("coffee_menu.png")
+floor9_coffee("floor9_coffee.png")
+mosaic("floor9_mosaic.png")
