@@ -136,6 +136,7 @@ def main():
             log.append(f"{label}: taken off (no solid wall left in the office)")
         else:
             x, y, z, yaw = where
+            a.modify()   # mark the actor's package dirty so save_dirty_packages writes the move
             a.set_actor_location(unreal.Vector(x, y, z), False, False)
             a.set_actor_rotation(unreal.Rotator(pitch=0.0, yaw=yaw, roll=0.0), False)
             log.append(f"{label}: moved to {x:.0f},{y:.0f} yaw {yaw:.0f}")
@@ -144,6 +145,7 @@ def main():
     n = 0
     for k, a in by_label.items():
         if k.startswith("wall_window_") and any(k.endswith(s) for s in ("_pane", "_pane_a", "_pane_b", "_transom", "_door")):
+            a.modify()
             a.static_mesh_component.set_material(0, ext)
             n += 1
     log.append(f"M_Glass_Exterior on {n} outside window pieces")
