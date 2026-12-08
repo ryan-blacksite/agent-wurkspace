@@ -4,7 +4,10 @@ Writes next to this file:
   1000 x 700 px for a 50 x 35 cm plate.
 - ceo_nameplate.png: an executive door plate, satin black with brass lettering and a thin brass rule,
   1200 x 300 px for a 32 x 8 cm plate.
-- floor9.png: the stair door plate for floor 9 (the floor below; the CEO floor is 10), charcoal with a white "9" and caption, 1000 x 700 px."""
+- floor1.png .. floor9.png: the stair door plates for the tower's floors (the CEO floor is 10, the top), charcoal with a
+  white numeral and caption, 1000 x 700 px.
+- elevator_panel.png: the floor selector beside each elevator door, 400 x 900 px for an 18 x 40.5 cm plate. Buttons 1, 9
+  and 10 are lit (the floors in use); 2 to 8 are dark and do nothing yet."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -80,4 +83,32 @@ def level_sign(name, big, small):
     img.save(os.path.join(HERE, name))
 
 
-level_sign("floor9.png", "9", "FLOOR")
+for n in range(1, 10):
+    level_sign(f"floor{n}.png", str(n), "LOBBY" if n == 1 else "FLOOR")
+
+LIT = {1, 9, 10}
+
+
+def elevator_panel(name):
+    W, H = 400, 900
+    STEEL, DARK, DIM = (58, 60, 63), (30, 31, 33), (92, 94, 98)
+    img = Image.new("RGB", (W, H), STEEL)
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 3):          # brushed grain
+        d.line((x, 0, x, H), fill=(60 + (x * 7) % 5, 62 + (x * 7) % 5, 65 + (x * 7) % 5))
+    d.rounded_rectangle((10, 10, W - 10, H - 10), radius=18, outline=(120, 122, 126), width=4)
+    rows = [(10, 9), (8, 7), (6, 5), (4, 3), (2, 1)]
+    r = 62
+    for i, pair in enumerate(rows):
+        cy = 120 + i * 165
+        for j, n in enumerate(pair):
+            cx = 110 + j * 180
+            lit = n in LIT
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=DARK, outline=WHITE if lit else DIM, width=10 if lit else 5)
+            f = fit(d, str(n), 90, 70)
+            b = d.textbbox((0, 0), str(n), font=f)
+            d.text((cx - (b[2] - b[0]) // 2 - b[0], cy - (b[3] - b[1]) // 2 - b[1]), str(n), font=f, fill=WHITE if lit else DIM)
+    img.save(os.path.join(HERE, name))
+
+
+elevator_panel("elevator_panel.png")
