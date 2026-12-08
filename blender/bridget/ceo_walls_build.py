@@ -170,7 +170,8 @@ def door():
 
 # lengths measured on the level (see unreal/Scripts/floor1_ceo_walls.py)
 PANELS = {"slats_d14a": (0.92, 3.18, ("start",)), "slats_d14b": (0.955, 3.18, ("end",)),
-          "slats_w15": (2.055, 3.18, ()), "slats_head": (1.14, 0.75, ())}
+          "slats_w15": (2.055, 3.18, ()), "slats_head": (1.14, 0.75, ()),
+          "slats_eli": (6.40, 3.18, ("start", "end"))}     # Eli's west wall, stained walnut in Unreal
 WAINSCOT = {"wains_w14": 8.59, "wains_w10": 4.35, "wains_w16": 0.80, "wains_d14a": 0.965,
             "wains_d14b": 1.025, "wains_w15": 2.135}
 
