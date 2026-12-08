@@ -6,12 +6,16 @@ cut into clear glass below 3 ft, a frosted band from 3 ft to 7 ft, and clear gla
   wall_glass_<n>_pane_<a|b>   clear, floor to 3 ft (M_Glass)
   wall_glass_<n>_frost_<a|b>  frosted, 3 ft to 7 ft (M_Glass_Frosted)
   wall_glass_<n>_upper_<a|b>  clear, 7 ft to the head (M_Glass)
-Hallway fronts, the hall-side walls of Kori's and Bridget's offices and the outside glass stay clear.
+Dec 7, later: Ryan added the hall-end walls of Kori's and Bridget's offices (20, 24) and the
+boardroom's inside glass wall onto the front hall (16), whose open door leaf gets the band too
+(wall_glass_16_frost_door / upper_door). Hallway fronts and the outside glass stay clear.
 Safe to run again: walls that already have their band are skipped.
 """
 import unreal
 
-DIVIDERS = [21, 22, 23, 25, 26, 27]   # wall_glass_<n>: glass walls with an office on both sides
+DIVIDERS = [21, 22, 23, 25, 26, 27,  # wall_glass_<n>: glass walls with an office on both sides
+            20, 24,                # hall-end walls of Kori's and Bridget's offices
+            16]                    # boardroom, onto the front hall (has a door)
 FROST_MAT = "/Game/Materials/M_Glass_Frosted"
 GLASS_MAT = "/Game/Materials/M_Glass"
 CUBE = "/Engine/BasicShapes/Cube"
@@ -70,11 +74,12 @@ def main():
     by_label = {a.get_actor_label(): a for a in actors.get_all_level_actors()}
     frost, glass = frosted(), assets.load_asset(GLASS_MAT)
     for n in DIVIDERS:
-        for half in ("a", "b"):
+        for half in ("a", "b", "door"):
             name = f"wall_glass_{n}_"
-            pane = by_label.get(name + "pane_" + half)
+            pane = by_label.get(name + ("door" if half == "door" else "pane_" + half))
             if pane is None:
-                log.append(f"{name}pane_{half}: MISSING")
+                if half != "door":
+                    log.append(f"{name}pane_{half}: MISSING")
                 continue
             if name + "frost_" + half in by_label:
                 log.append(f"{name}{half}: already banded")
