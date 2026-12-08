@@ -4,7 +4,7 @@ Writes next to this file:
   1000 x 700 px for a 50 x 35 cm plate.
 - ceo_nameplate.png: an executive door plate, satin black with brass lettering and a thin brass rule,
   1200 x 300 px for a 32 x 8 cm plate.
-- b1_lower_level.png: the stair door plate for the lower level, charcoal with a white "B1" and caption, 1000 x 700 px."""
+- floor9.png: the stair door plate for floor 9 (the floor below; the CEO floor is 10), charcoal with a white "9" and caption, 1000 x 700 px."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -80,4 +80,4 @@ def level_sign(name, big, small):
     img.save(os.path.join(HERE, name))
 
 
-level_sign("b1_lower_level.png", "B1", "LOWER LEVEL")
+level_sign("floor9.png", "9", "FLOOR")
