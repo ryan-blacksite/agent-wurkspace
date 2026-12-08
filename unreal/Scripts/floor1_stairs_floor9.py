@@ -1,9 +1,9 @@
-"""Floor 1 down stairs to the lower floor (stairs option A; Ryan: "Cut the hole", then "lower the ground" / "Use the plugin").
+"""Floor 1 down stairs to floor 9 (stairs option A; Ryan: "Cut the hole", then "lower the ground" / "Use the plugin").
 
 Run inside the editor with WurkitOffice open (the Landscape Patch plugin must be on in the .uproject):
-    py "Scripts/floor1_lower_floor.py"
+    py "Scripts/floor1_stairs_floor9.py"
 SLAB_FBX can point at the FBX from blender/bridget/floor1_slab_build.py; without it the slab mesh already imported is used.
-Safe to run again: it clears every stairs_down_* / stairs_b1_* actor first and re-sets everything else in place.
+Safe to run again: it clears every stairs_down_* / stairs_f9_* actor (and the old stairs_b1_* ones) first and re-sets everything else in place.
 
 What it does, in Unreal cm (layout x 1.35..3.3, y -14.75..-10.6 is Unreal x -1475..-1060, y 135..330):
 1. Ground: a LandscapeCircleHeightPatch (actor stairs_ground_patch, on the landscape's "Patches" edit layer) flattens the
@@ -16,7 +16,7 @@ What it does, in Unreal cm (layout x 1.35..3.3, y -14.75..-10.6 is Unreal x -147
    headroom under them.
 4. Two down flights sit under the up flights, mirrored: 8 x 20 cm risers to a mid landing at -160, 8 more to the lower
    landing at -320 (3.35 m clear under every up tread). The stair divider carries on down; walls, floor and ceiling close
-   the shaft; the lower landing ends at a steel door marked B1 in the east wall, like the rooftop door at the top.
+   the shaft; the lower landing ends at a steel door marked 9 in the east wall, like the rooftop door at the top.
 Saves only the actors it touched, the patch and the landscape.
 """
 import os
@@ -25,7 +25,8 @@ import unreal
 
 FOLDER = "Floor1/Stairs"
 P = "stairs_down_"
-B = "stairs_b1_"
+B = "stairs_f9_"
+OLD_B = "stairs_b1_"   # the door was B1 until Ryan: "It would be for 9 though. Not the basement."
 CUBE, CYL, PLANE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Plane"
 WALL, FLOOR, FRAME = "/Game/Materials/M_Wall_Paint", "/Game/Materials/M_Floor_Stone", "/Game/Materials/M_Frame"
 STEEL = "/Game/Materials/Kitchen/M_Kitchen_Stainless"
@@ -36,7 +37,7 @@ HX0, HX1, HY0, HY1 = -1475.0, -1170.0, 142.0, 322.0     # the opening in floor_1
 L1 = (142.5, 230.0)        # lane 1: up flight 1 (rises to -x), down flight 2 under it
 L2 = (235.0, 322.5)        # lane 2: up flight 2 (rises to +x), down flight 1 under it
 RUN, RISE, TREAD = 26.0, 20.0, 5.0
-LOW = -320.0               # lower landing
+LOW = -320.0               # floor 9 landing
 SY0, SY1 = 127.5, 337.5    # shaft walls' outer faces (as the floor-1 stairwell walls)
 EX0, EX1 = -1075.0, -1060.0   # east wall, door wall
 DOOR_Y0, DOOR_Y1, DOOR_H = 187.0, 277.0, 210.0
@@ -194,16 +195,16 @@ def flat(name, rgb, rough, metal=0.0):
 def sign_material():
     t = unreal.AssetImportTask()
     project = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
-    t.filename = os.path.join(project, "SourceArt", "Signs", "b1_lower_level.png")
-    t.destination_path, t.destination_name = SIGNS, "T_Sign_B1"
+    t.filename = os.path.join(project, "SourceArt", "Signs", "floor9.png")
+    t.destination_path, t.destination_name = SIGNS, "T_Sign_F9"
     t.automated, t.replace_existing, t.save = True, True, True
     tools.import_asset_tasks([t])
-    tex = unreal.load_asset(f"{SIGNS}/T_Sign_B1")
+    tex = unreal.load_asset(f"{SIGNS}/T_Sign_F9")
     tex.set_editor_property("srgb", True)
     tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
     unreal.EditorAssetLibrary.save_loaded_asset(tex)
-    path = f"{SIGNS}/M_Sign_B1"
-    m = unreal.load_asset(path) or tools.create_asset("M_Sign_B1", SIGNS, unreal.Material, unreal.MaterialFactoryNew())
+    path = f"{SIGNS}/M_Sign_F9"
+    m = unreal.load_asset(path) or tools.create_asset("M_Sign_F9", SIGNS, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(m)
     s = mel.create_material_expression(m, unreal.MaterialExpressionTextureSample, -600, 0)
     s.set_editor_property("texture", tex)
@@ -250,7 +251,7 @@ def down_flights(floor, wall, frame):
     box(f"{P}ceiling", HX1, EX0, L1[0], L2[1], -37, -35, wall)
 
 
-def b1_door(wall, frame, steel):
+def floor9_door(wall, frame, steel):
     door_mat = flat("M_Door_Steel", (0.16, 0.17, 0.18), 0.5, metal=0.3)
     sign = sign_material()
     Z0 = LOW
@@ -296,7 +297,7 @@ def save():
 
 
 def run():
-    gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith((P, B))]
+    gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith((P, B, OLD_B))]
     for a in gone:
         removed.add(a.get_outermost().get_name())
         ea.destroy_actor(a)
@@ -307,7 +308,7 @@ def run():
     slab_and_plates()
     up_flights(floor)
     down_flights(floor, wall, frame)
-    b1_door(wall, frame, steel)
+    floor9_door(wall, frame, steel)
     light(f"{P}light_mid", -1425, 232.5, 110, cd=12.0)
     light(f"{P}light_run", -1270, 186.0, -110, cd=8.0)
     light(f"{P}light_low", -1120, 232.5, -70, cd=12.0)
