@@ -8,6 +8,12 @@ The Unreal Engine 5 project (Bridget). `.uasset`, `.umap` and friends are tracke
 - Packaged builds go to GitHub Releases, not here: see [docs/BUILDS.md](../docs/BUILDS.md).
 - LFS budget: free tier is 1 GiB storage and 1 GiB/month bandwidth. CI warns at 500 MiB of tracked LFS content and fails at 900 MiB. Tell Eli before then.
 
+## Working habits (Eli and Ryan, Dec 7)
+For all Unreal work, by people and agents alike:
+- **If a step fails, or can't be done the way it was asked, stop and say so.** Don't quietly work around it. Report what failed and what you'd need, then wait.
+- **After two failed fixes on the same problem, roll back to the last good commit and retry in a smaller piece.** Don't stack a third fix on top.
+- **Custom pieces follow the reference loop** in [blender/README.md](../blender/README.md#how-a-custom-piece-gets-made): reference, measurements, Blender build, render and compare (up to 3 rounds), then Unreal.
+
 ## Scripts
 Editor Python, run inside the Unreal editor on the PC (Output Log, Python, or the MCP plugin's run-Python tool):
 - `py "Scripts/floor1_stairs.py"` moves Floor1's stairs into the break room's left corner from `layout/floor1.json` and saves the level. Safe to run again.
