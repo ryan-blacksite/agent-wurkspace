@@ -1,6 +1,9 @@
-"""Draw the stairwell door signs as PNGs (run with any Python that has Pillow):  python make_signs.py
-Writes rooftop_access.png next to this file. The sign follows the usual safety-sign layout: a red plate with white
-lettering and a white inner border, 1000 x 700 px for a 50 x 35 cm plate."""
+"""Draw the door signs as PNGs (run with any Python that has Pillow):  python make_signs.py
+Writes next to this file:
+- rooftop_access.png: the usual safety-sign layout, a red plate with white lettering and a white inner border,
+  1000 x 700 px for a 50 x 35 cm plate.
+- ceo_nameplate.png: an executive door plate, satin black with brass lettering and a thin brass rule,
+  1200 x 300 px for a 32 x 8 cm plate."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -42,3 +45,17 @@ def sign(name, lines):
 
 sign("rooftop_access.png", [("ROOFTOP", 190, 26), ("ACCESS", 190, 70), ("AUTHORIZED PERSONNEL ONLY", 60, 22),
                             ("DOOR LOCKED - ALARM WILL SOUND", 46, 0)])
+
+def nameplate(name, text):
+    W, H = 1200, 300
+    BLACK, BRASS = (22, 22, 24), (196, 160, 92)
+    img = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(img)
+    d.rectangle((18, 18, W - 18, H - 18), outline=BRASS, width=4)
+    f = fit(d, text, W - 170, 96)
+    box = d.textbbox((0, 0), text, font=f)
+    d.text(((W - (box[2] - box[0])) // 2 - box[0], (H - (box[3] - box[1])) // 2 - box[1]), text, font=f, fill=BRASS)
+    img.save(os.path.join(HERE, name))
+
+
+nameplate("ceo_nameplate.png", "CHIEF EXECUTIVE OFFICER")

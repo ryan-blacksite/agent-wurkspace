@@ -18,7 +18,8 @@ DIVIDERS = [21, 22, 23, 25, 26, 27,  # wall_glass_<n>: glass walls with an offic
             16,                    # boardroom, onto the front hall (has a door)
             28, 29,                # open office | east hall, Trinity | Grady (Ryan's editor selection)
             11, 12,                # Eli's glass front (door wall and the straight run beside it)
-            13, 14, 15]            # Taylor's: onto the nook (door), onto Ryan's office (door) and its straight run
+            13]                    # Taylor's, onto the nook (door)
+# 14 and 15 (Taylor | Ryan) went solid on 2026-12-08: floor1_ceo_walls.py
 FROST_MAT = "/Game/Materials/M_Glass_Frosted"
 GLASS_MAT = "/Game/Materials/M_Glass"
 CUBE = "/Engine/BasicShapes/Cube"
