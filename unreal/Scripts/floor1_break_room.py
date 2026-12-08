@@ -6,7 +6,9 @@ white couch facing the TV with two matching white chairs. Modern minimalist, no 
   (wall_solid_20) with its bookshelf and both prints, the glass partition closing the kitchen off from the hall
   (wall_glass_17), and the print on the lounge's east wall where the TV goes.
 - Out (deleted): the old lounge sofa, its cushions, the two guest chairs, the side table and its plant and prop.
-- Kitchen nook: the table and its four chairs move a little north, and a matching second set goes beside them.
+- Kitchen nook: the table and its four chairs move a little north, and a matching second set goes beside them. No walnut
+  (Ryan: whites, greys, blacks, glass and metal): white table tops on chrome bases, matte-black chair frames with grey
+  upholstered seats. Material overrides on these actors only; Katrina's kitchen assets are untouched.
 - Lounge: a wall-mounted TV on the solid east wall over a floating white media console; the CEO-office sofa shape
   in white boucle facing it, two white lounge chairs either side, a chrome-and-glass coffee table, the rug centred.
 
@@ -33,12 +35,25 @@ TV_Y, TV_Z = 1060.0, 150.0
 
 
 def park(a):
+    a.modify()     # Python transform edits don't mark the actor's package dirty on their own
     p = a.get_actor_location()
     if p.z > -500:
         a.set_actor_location(unreal.Vector(p.x, p.y, p.z - 1000.0), False, False)
     a.set_actor_hidden_in_game(True)
     a.set_is_temporarily_hidden_in_editor(True)
     a.set_folder_path("Floor1/Parked")
+
+
+def recolor(a, by_name):
+    """Override an actor's materials by the name of the material each slot has now, e.g. {"M_Kitchen_Walnut": white}."""
+    a.modify()
+    c = a.static_mesh_component
+    for i, m in enumerate(c.get_materials()):
+        base = c.static_mesh.get_material(i)
+        for key in {m.get_name() if m else "", base.get_name() if base else ""}:
+            if key in by_name:
+                c.set_material(i, by_name[key])
+                break
 
 
 def skin(a, pick):
@@ -88,16 +103,25 @@ def run():
     if table is None or None in chairs:
         raise RuntimeError("break room: kitchen table or chairs not found")
     z_t, z_c = table.get_actor_location().z, chairs[0].get_actor_location().z
+    for a in [table] + chairs:
+        a.modify()
     table.set_actor_location(unreal.Vector(TX, TY[0], z_t), False, False)
     for c, (dx, dy, yaw) in zip(chairs, CHAIRS):
         c.set_actor_location(unreal.Vector(TX + dx, TY[0] + dy, z_c), False, False)
         c.set_actor_rotation(unreal.Rotator(0.0, 0.0, yaw), False)
     for a in acts.get("furn_278_kt.decor.plant.small", []):
+        a.modify()
         p = a.get_actor_location()
         a.set_actor_location(unreal.Vector(TX + 1.0, TY[0] + 1.0, p.z), False, False)
     t2 = place(table.static_mesh_component.static_mesh, P + "table2", TX, TY[1], z_t, 0.0, 1.0, FOLDER)
     for i, (dx, dy, yaw) in enumerate(CHAIRS):
         place(chairs[0].static_mesh_component.static_mesh, f"{P}table2_chair{i}", TX + dx, TY[1] + dy, z_c, yaw, 1.0, FOLDER)
+    chrome = ld("/Game/Materials/CEO/M_CEO_Chrome")
+    nook = [table, t2] + chairs + [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(f"{P}table2_chair")]
+    for a in nook:
+        is_table = a in (table, t2)
+        recolor(a, {"M_Kitchen_Walnut": white if is_table else black, "M_Frame": chrome, "M_Kitchen_Leather": pillow})
+    L.append(f"nook recoloured: {len(nook)} pieces")
     plant = ld("/Game/FurnitureHQ/kt_decor_plant_small/kt_decor_plant_small/StaticMeshes/kt_decor_plant_small")
     if plant:
         put(place(plant, P + "table2_plant", 0, 0, 0, 0.0, 1.0, FOLDER), TX, TY[1], t2.get_actor_bounds(False)[0].z +
@@ -123,6 +147,7 @@ def run():
     place(ld(f"{DEST}/kt_furn_ceo_coffee_table"), P + "coffee_table", -985.0, TV_Y, 0.0, 90.0, 1.0, FOLDER)
     place(ld(f"{DEST}/kt_furn_ceo_vase_black"), P + "table_vase", -985.0, TV_Y - 30.0, 41.3, 0.0, 0.7, FOLDER)
     for a in acts.get("furn_280_kt.furn.rug.office", []):
+        a.modify()
         p = a.get_actor_location()
         a.set_actor_location(unreal.Vector(-1010.0, TV_Y, p.z), False, False)
     light(unreal.SpotLight, P + "spot_lounge", -1000.0, TV_Y, 300.0, (-1000.0, TV_Y, 0.0), 8.0, 50.0)
