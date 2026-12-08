@@ -16,7 +16,9 @@ import unreal
 DIVIDERS = [21, 22, 23, 25, 26, 27,  # wall_glass_<n>: glass walls with an office on both sides
             20, 24,                # hall-end walls of Kori's and Bridget's offices
             16,                    # boardroom, onto the front hall (has a door)
-            28, 29]                # open office | east hall, Trinity | Grady (Ryan's editor selection)
+            28, 29,                # open office | east hall, Trinity | Grady (Ryan's editor selection)
+            11, 12,                # Eli's glass front (door wall and the straight run beside it)
+            13, 14, 15]            # Taylor's: onto the nook (door), onto Ryan's office (door) and its straight run
 FROST_MAT = "/Game/Materials/M_Glass_Frosted"
 GLASS_MAT = "/Game/Materials/M_Glass"
 CUBE = "/Engine/BasicShapes/Cube"
@@ -75,20 +77,23 @@ def main():
     by_label = {a.get_actor_label(): a for a in actors.get_all_level_actors()}
     frost, glass = frosted(), assets.load_asset(GLASS_MAT)
     for n in DIVIDERS:
-        for half in ("a", "b", "door"):
-            name = f"wall_glass_{n}_"
-            pane = by_label.get(name + ("door" if half == "door" else "pane_" + half))
+        name = f"wall_glass_{n}_"
+        # split panes (pane_a / pane_b), a door leaf, or one single pane (frost / upper)
+        parts = [(h, "pane_" + h, "_" + h) for h in ("a", "b")] + [("door", "door", "_door"), ("pane", "pane", "")]
+        if not any(name + src in by_label for _, src, _ in parts):
+            log.append(f"{name}: MISSING")
+            continue
+        for half, src, sfx in parts:
+            pane = by_label.get(name + src)
             if pane is None:
-                if half != "door":
-                    log.append(f"{name}pane_{half}: MISSING")
                 continue
-            if name + "frost_" + half in by_label:
+            if name + "frost" + sfx in by_label:
                 log.append(f"{name}{half}: already banded")
                 continue
             o, e = pane.get_actor_bounds(False)
             bottom, top = o.z - e.z, o.z + e.z
-            piece(pane, name + "frost_" + half, frost, LOW, HIGH)
-            piece(pane, name + "upper_" + half, glass, HIGH, top)
+            piece(pane, name + "frost" + sfx, frost, LOW, HIGH)
+            piece(pane, name + "upper" + sfx, glass, HIGH, top)
             # the pane itself becomes the clear strip below the band (modify() so the save picks it up)
             pane.modify()
             s = pane.get_actor_scale3d()
