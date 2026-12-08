@@ -71,4 +71,4 @@ L.append(f"side table at {t.get_actor_location().x:.0f},{t.get_actor_location().
 
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 L.append("saved")
-open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
+unreal.log("floor1_taylor_reception: " + " | ".join(L))
