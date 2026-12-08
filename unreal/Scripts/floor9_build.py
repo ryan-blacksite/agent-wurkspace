@@ -115,7 +115,7 @@ def light(label, x, y, z, cd, radius, folder, color=(255, 244, 230)):
     c = lamp.point_light_component
     c.set_editor_property("intensity", cd * LIGHT_GAIN)
     c.set_editor_property("attenuation_radius", radius * 2.2)   # a wide reach: no hard rim on the ceiling
-    c.set_editor_property("light_color", unreal.Color(*color, 255))
+    c.set_editor_property("light_color", unreal.Color(r=color[0], g=color[1], b=color[2], a=255))
     c.set_editor_property("cast_shadows", False)   # dozens of fixtures: their shadows piled up into clutter
     return tag(lamp, P + label, folder)
 
