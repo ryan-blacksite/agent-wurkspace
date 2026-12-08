@@ -251,16 +251,16 @@ def slide_open(door, panel):
     """Slide a door leaf along its wall until it sits over its side panel."""
     if OPEN_TAG in [str(t) for t in door.tags]:
         return False
+    # Scale is in the door's own frame, so slide along its own axes turned into world space.
+    # (Sliding along world X/Y pushed the doors of turned walls out into the hall.)
     s = door.get_actor_scale3d()
     here, there = door.get_actor_location(), panel.get_actor_location()
-    if s.x >= s.y:   # wall runs along UE X
-        step = unreal.Vector(math.copysign(s.x * 100.0 * 0.95, there.x - here.x), 0.0, 0.0)
-    else:            # wall runs along UE Y
-        step = unreal.Vector(0.0, math.copysign(s.y * 100.0 * 0.95, there.y - here.y), 0.0)
-    door.set_actor_location(here + step, False, False)
+    fwd, right = door.get_actor_forward_vector(), door.get_actor_right_vector()
+    along, across, width = (fwd, right, s.x) if s.x >= s.y else (right, fwd, s.y)
+    to_panel = (there.x - here.x) * along.x + (there.y - here.y) * along.y
+    step = along * math.copysign(width * 100.0 * 0.95, to_panel)
     # nudge it off the wall line so it doesn't z-fight with the panel it slides over
-    off = unreal.Vector(0.0, 4.0, 0.0) if s.x >= s.y else unreal.Vector(4.0, 0.0, 0.0)
-    door.set_actor_location(door.get_actor_location() + off, False, False)
+    door.set_actor_location(here + step + across * 4.0, False, False)
     door.set_editor_property("tags", list(door.tags) + [unreal.Name(OPEN_TAG)])
     return True
 
