@@ -20,10 +20,12 @@ Pieces (physical size in cm, the image without frame or mat):
 - photo_ridges       90 x  60  misty mountain ridges, atmospheric layers
 - photo_sea_dusk     60 x  60  long-exposure seascape at blue hour
 Each gets <name>_bc.png (colour) and <name>_n.png (DirectX normal map), and a framed mesh <name>.obj in cm.
-Cushions: cushion.obj (50 x 50, karate-chop crease) and linen_bc.png / linen_n.png (tileable plain-weave linen).
+Cushion linen: linen_bc.png / linen_n.png (tileable plain weave). The cushion shapes are cloth-simulated in
+Blender: blender/bridget/cushion_build.py.
 """
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -166,39 +168,105 @@ def stroke(cov_shape, pts, width, rng, dryness=0.6):
 
 # ---------------------------------------------------------------- paintings
 
+def soften(a, r):
+    """Box blur, twice (close to a gaussian), radius r px, along both axes."""
+    if r < 1:
+        return a
+    k = 2 * r + 1
+    for _ in range(2):
+        for ax in (0, 1):
+            pad = [(0, 0), (0, 0)]
+            pad[ax] = (r + 1, r)
+            c = np.cumsum(np.pad(a, pad, mode="edge"), axis=ax, dtype=np.float64)
+            a = ((np.take(c, range(k, c.shape[ax]), axis=ax) - np.take(c, range(0, c.shape[ax] - k), axis=ax)) / k
+                 ).astype(np.float32)
+    return a
+
+
+def paint_stroke(col, height, pts, width, colour, rng, dryness=0.5, opacity=0.9, mask=None, body=1.0):
+    """Lay one bristle stroke onto col/height in place, working only inside the stroke's own window. Wet paint
+    has soft edges and its bristle marks are low, rounded ridges, so both are softened before they go down."""
+    h, w = height.shape
+    r = width / 2 + 8
+    x0, y0 = int(max(0, pts[:, 0].min() - r)), int(max(0, pts[:, 1].min() - r))
+    x1, y1 = int(min(w, pts[:, 0].max() + r + 1)), int(min(h, pts[:, 1].max() + r + 1))
+    if x0 >= x1 or y0 >= y1:
+        return
+    cov, streak = stroke((y1 - y0, x1 - x0), pts - np.array([x0, y0]), width, rng, dryness)
+    cov = soften(cov, 2)
+    streak = soften(streak, 1)
+    if mask is not None:
+        cov = cov * mask[y0:y1, x0:x1]
+    a = (cov * opacity)[..., None]
+    tone = np.clip(1.0 + 0.06 * streak, 0.9, 1.1)[..., None]
+    win = col[y0:y1, x0:x1]
+    win[:] = win * (1 - a) + np.clip(colour * tone, 0, 1) * a
+    hw = height[y0:y1, x0:x1]
+    ridge = soften(cov * body * (1.0 + 0.3 * streak), 2)
+    hw[:] = hw * (1 - 0.7 * cov) + ridge
+
+
+def short_strokes(col, height, rng, mask, box, palette, n, length, width, angle_sd, cross=0.1, opacity=(0.6, 0.95),
+                  jitter=0.04, dryness=(0.3, 0.8), body=1.0):
+    """Fill an area the way it is really painted: many short flat-brush strokes, mostly in one direction with some
+    crossing it, each loaded a little differently."""
+    h, w = height.shape
+    bx0, by0, bx1, by1 = box
+    for _ in range(n):
+        cx, cy = rng.uniform(bx0, bx1) * w, rng.uniform(by0, by1) * h
+        ang = rng.normal(0.0, angle_sd) if rng.random() > cross else rng.uniform(-np.pi / 2, np.pi / 2)
+        ln = rng.uniform(*length)
+        d = np.array([np.cos(ang), np.sin(ang)]) * ln / 2
+        bend = np.array([-d[1], d[0]]) * rng.normal(0, 0.12)
+        p0, p3 = np.array([cx, cy]) - d, np.array([cx, cy]) + d
+        pts = bezier(p0, p0 + (p3 - p0) / 3 + bend, p0 + 2 * (p3 - p0) / 3 + bend, p3, int(ln / 3) + 8)
+        if rng.random() < 0.5:
+            pts = pts[::-1]
+        c = palette[rng.integers(len(palette))] * (1.0 + rng.normal(0, jitter))
+        paint_stroke(col, height, pts, rng.uniform(*width), c, rng, rng.uniform(*dryness), rng.uniform(*opacity),
+                     mask, body)
+
+
 def canvas_field():
+    """Colour field (150 x 100 cm): a warm orange block over a deep blue band on a dark ground. Painted from short
+    flat-brush strokes (4-8 cm wide, 12-35 cm long, 13.6 px/cm) in a few layers, so the colour moves within each
+    block, the ground breathes through thin spots, and the edges are brushed rather than drawn."""
     w, h = 2040, 1360
+    rng = np.random.default_rng(1101)
     x, y = grid(h, w)
     u, v = x / w, y / h
-    ground = rgb(28, 30, 36)
-    col = np.ones((h, w, 3), np.float32) * ground
-    scumble = fbm(h, w, 4, 6, 11, aspect=(5, 0.6))
-    col = mix(col, rgb(48, 44, 52), scumble * 0.6)
+    col = np.ones((h, w, 3), np.float32) * rgb(30, 29, 34)
+    height = canvas_weave(h, w, 61) * 0.35
+    full = np.ones((h, w), np.float32)
+    # ground: loose dark strokes in every direction
+    short_strokes(col, height, rng, full, (0, 0, 1, 1), [rgb(34, 31, 38), rgb(26, 28, 34), rgb(44, 36, 42)],
+                  220, (200, 520), (90, 160), 1.0, cross=0.3, opacity=(0.4, 0.8), body=0.4)
 
-    def field(x0, y0, x1, y1, seed, soft):
-        edge_n = (fbm(h, w, 12, 5, seed) - 0.5) * 0.014
+    def block(x0, y0, x1, y1, seed, soft):
+        edge_n = (fbm(h, w, 14, 5, seed) - 0.5) * 0.018
         dx = np.minimum(u - x0, x1 - u) + edge_n
         dy = np.minimum(v - y0, y1 - v) + edge_n
         return smoothstep(-soft, soft, np.minimum(dx * (w / h), dy))
 
-    top = field(0.07, 0.08, 0.93, 0.62, 21, 0.022)
-    bot = field(0.07, 0.70, 0.93, 0.92, 22, 0.020)
-    s1 = fbm(h, w, 2.5, 5, 31, aspect=(0.5, 1))
-    s2 = fbm(h, w, 3, 5, 32, aspect=(0.5, 1))
-    orange = mix(np.ones((h, w, 3)) * rgb(214, 74, 34), np.ones((h, w, 3)) * rgb(234, 112, 46), s1)
-    orange = mix(orange, np.ones((h, w, 3)) * rgb(190, 50, 32), smoothstep(0.45, 0.85, s2) * 0.45)
-    blue = mix(np.ones((h, w, 3)) * rgb(28, 48, 128), np.ones((h, w, 3)) * rgb(50, 74, 160), s2)
-    # thin, dragged passes of colour: horizontal brushing lets the dark ground breathe through
-    drag_t = fbm(h, w, 4, 6, 41, aspect=(6, 0.6))
-    drag_b = fbm(h, w, 4, 6, 42, aspect=(6, 0.6))
-    thin_top = 0.80 + 0.20 * smoothstep(0.25, 0.65, drag_t)
-    thin_bot = 0.78 + 0.22 * smoothstep(0.25, 0.65, drag_b)
-    col = mix(col, orange, top * thin_top)
-    col = mix(col, blue, bot * thin_bot)
-    brush = fbm(h, w, 40, 4, 51, aspect=(8, 1))
-    col *= (0.94 + 0.10 * brush)[..., None]
-    height = canvas_weave(h, w, 61) * 0.5 + (top + bot) * (0.6 * brush + 0.4 * s1) * 1.2
-    return col, height, 2.0
+    top = block(0.07, 0.08, 0.93, 0.62, 21, 0.016)
+    bot = block(0.07, 0.70, 0.93, 0.92, 22, 0.014)
+    # underpainting, then the body colour, then a few broken lighter passes on top
+    short_strokes(col, height, rng, top, (0.04, 0.05, 0.96, 0.65), [rgb(176, 46, 30), rgb(150, 38, 34)],
+                  260, (160, 420), (70, 120), 0.25, opacity=(0.5, 0.85))
+    short_strokes(col, height, rng, top, (0.04, 0.05, 0.96, 0.65),
+                  [rgb(214, 76, 34), rgb(222, 88, 38), rgb(206, 68, 32), rgb(226, 98, 44)],
+                  560, (250, 600), (60, 110), 0.18, opacity=(0.6, 0.95))
+    short_strokes(col, height, rng, top, (0.06, 0.07, 0.94, 0.63), [rgb(230, 106, 48), rgb(218, 84, 36)],
+                  60, (200, 420), (40, 80), 0.25, opacity=(0.2, 0.4), dryness=(0.6, 0.9))
+    short_strokes(col, height, rng, bot, (0.04, 0.67, 0.96, 0.95), [rgb(22, 30, 86), rgb(30, 40, 100)],
+                  140, (160, 420), (60, 100), 0.25, opacity=(0.5, 0.85))
+    short_strokes(col, height, rng, bot, (0.04, 0.67, 0.96, 0.95),
+                  [rgb(30, 48, 128), rgb(36, 56, 140), rgb(28, 44, 120), rgb(42, 64, 148)],
+                  320, (250, 600), (55, 100), 0.15, opacity=(0.6, 0.95))
+    short_strokes(col, height, rng, bot, (0.06, 0.69, 0.94, 0.93), [rgb(50, 74, 158)],
+                  40, (200, 400), (40, 70), 0.2, opacity=(0.2, 0.4), dryness=(0.6, 0.9))
+    col *= (0.97 + 0.05 * fbm(h, w, 6, 4, 73))[..., None]
+    return col, height, 1.1
 
 
 def canvas_gesture():
@@ -514,56 +582,6 @@ def framed_mesh(w, h, mat_w, face=2.2, depth=3.2):
     return o
 
 
-def cushion_mesh(size=50.0, thick=16.0, n=40):
-    """A filled cushion: square cover, puffed centre, pointed 'dog-ear' corners, a karate-chop crease across the
-    top, and a little unevenness so no two read as machined. Lies flat: X, Y across, Z thickness. UVs 0..1 on each
-    face (the material tiles the linen)."""
-    r = np.random.default_rng(171)
-    us = np.linspace(-1, 1, n + 1)
-    U, V = np.meshgrid(us, us)
-    wrinkle = lambda seed: (fbm(n + 1, n + 1, 3, 3, seed) - 0.5)
-    sides = []
-    for side, seed in ((1, 172), (-1, 173)):
-        px = U * size / 2 * (1 - 0.07 * (1 - V ** 2))
-        py = V * size / 2 * (1 - 0.07 * (1 - U ** 2))
-        puff = np.clip((1 - U ** 2) * (1 - V ** 2), 0, 1) ** 0.42
-        z = thick / 2 * puff * (1 + 0.10 * wrinkle(seed))
-        if side > 0:
-            z -= thick * 0.28 * np.exp(-(U / 0.10) ** 2) * (1 - V ** 2) ** 0.8      # the chop
-        sides.append((px, py, side * z))
-    o = Obj()
-    verts = []
-    for s, (px, py, pz) in enumerate(sides):
-        for a in range(n):
-            for b in range(n):
-                idx = [(a, b), (a, b + 1), (a + 1, b + 1), (a + 1, b)]
-                p = [(px[i, j], py[i, j], pz[i, j]) for i, j in idx]
-                uv = [((U[i, j] + 1) / 2, (V[i, j] + 1) / 2) for i, j in idx]
-                if s == 1:
-                    p, uv = p[::-1], uv[::-1]
-                verts.append((p, uv))
-    # smooth normals: average per position
-    acc = {}
-    for p, uv in verts:
-        q = [np.array(t) for t in p]
-        nrm = np.cross(q[1] - q[0], q[2] - q[0]) + np.cross(q[2] - q[0], q[3] - q[0])
-        for t in p:
-            k = (round(t[0], 3), round(t[1], 3), round(t[2], 3))
-            acc[k] = acc.get(k, 0) + nrm
-    for p, uv in verts:
-        base = len(o.v)
-        o.v += [np.array(t) for t in p]
-        o.vt += uv
-        fn = []
-        for t in p:
-            k = (round(t[0], 3), round(t[1], 3), round(t[2], 3))
-            nn = acc[k] / (np.linalg.norm(acc[k]) + 1e-9)
-            o.vn.append(nn)
-            fn.append(len(o.vn))
-        o.groups.setdefault("Linen", []).append([(base + k + 1, base + k + 1, fn[k]) for k in range(4)])
-    return o
-
-
 PIECES = {
     # name: (generator, width cm, height cm, kind, extra)
     "canvas_field": (canvas_field, 150, 100, "canvas", {"depth": 4.0, "float": True}),
@@ -577,21 +595,25 @@ PIECES = {
 }
 
 
-def main():
+def main(only=()):
+    """Writes every piece, or only the ones named on the command line (python art_generate.py canvas_field)."""
     os.makedirs(OUT, exist_ok=True)
     for name, (gen, w, h, kind, ex) in PIECES.items():
+        if only and name not in only:
+            continue
         col, height, strength = gen()
         save_rgb(col, name + "_bc.png")
         save_normal(height, strength, name + "_n.png")
         mesh = canvas_mesh(w, h, ex["depth"], ex["float"]) if kind == "canvas" else framed_mesh(w, h, ex["mat"])
         mesh.write(os.path.join(OUT, name + ".obj"))
         print(name, col.shape)
-    col, hgt = linen()
-    save_rgb(col, "linen_bc.png")
-    save_normal(hgt, 1.2, "linen_n.png")
-    cushion_mesh().write(os.path.join(OUT, "cushion.obj"))
+    if not only:
+        # the cushion shapes themselves are cloth-simulated in Blender: blender/bridget/cushion_build.py
+        col, hgt = linen()
+        save_rgb(col, "linen_bc.png")
+        save_normal(hgt, 1.2, "linen_n.png")
     print("done", OUT)
 
 
 if __name__ == "__main__":
-    main()
+    main(tuple(sys.argv[1:]))
