@@ -19,8 +19,8 @@ What it does:
 - M_CEO_MarbleBlack, rebuilt in place, same black and gold: long thin gold runs, shorter pale-gold branches off
   them, fine hairlines. Because the veins are planes in the stone they carry round the island's edges.
   Taylor's office plinth uses this material too and takes the same change.
-- M_CEO_SofaFabric and M_CEO_SofaPillowGold (new): matte woven upholstery with a fine weave, soft sheen and slight
-  tone variation. Set as overrides on ceoo_sofa only, on the slots that carry M_CEO_Velvet / M_CEO_VelvetGold
+- M_CEO_SofaFabric and M_CEO_SofaPillowGold (new): matte woven upholstery with a millimetre-scale weave, soft sheen and
+  slight tone variation. Set as overrides on ceoo_sofa only, on the slots that carry M_CEO_Velvet / M_CEO_VelvetGold
   (Taylor's office and the break room use the same sofa mesh and velvets; they are not changed). The plinth stays.
 - M_CEO_LeatherFine (new): black leather, roughness about 0.45 with slight variation and a faint grain. Set as an
   override wherever M_CEO_Leather sits on the CEO chairs (ceoo_chair, ceoo_guest_0/1, ceoo_balc_chair0/1) and the
@@ -31,10 +31,10 @@ What it does:
   over a whole wall) show planks at their real width. Set as an override on those slabs only.
 - New actors, prefix ceof_, folder Floor1/Rooms/CEO: ceof_rug (a low wool rug under the coffee table and the front
   of the sofa, M_CEO_Rug), ceof_desk_book_0/1 (two scanned books stacked flat on the visitor side of the desk).
-  The coffee table and the two things on it are lifted by the rug's thickness so the table stands on the rug.
+  The coffee table is not moved.
 
 Nothing is saved: review, then save. Safe to run again (ceof_ actors are destroyed first, materials are rebuilt in
-place, overrides and the table height are set to fixed targets).
+place, overrides are set to fixed targets).
 Run:  py "Scripts/floor1_ceo_final.py"     Log: Scripts/floor1_ceo_final.txt
 """
 import math
@@ -61,7 +61,7 @@ PANELS = ("ceoo_clad_north", "ceoo_clad_w16", "ceoo_clad_taylor", "ceoo_clad_dia
 SOFA = "ceoo_sofa"
 LEATHER_ACTORS = ("ceoo_chair", "ceoo_guest_0", "ceoo_guest_1", "ceoo_balc_chair0", "ceoo_balc_chair1", "ceoo_desk")
 NOT_UPHOLSTERY = ("leg", "frame", "metal", "wood", "foot", "feet", "chrome", "steel")   # slot names left alone
-TABLE, TABLE_RIDERS = "ceoo_coffee_table", ("ceoo_table_vase", "ceoo_table_sphere")
+TABLE = "ceoo_coffee_table"
 DESK = "ceoo_desk"
 RUG_TH = 0.8                  # cm of rug above the floor
 BOOK_AT = (20.0, 50.0)        # from the desk centre, as built (desk yaw -90): east toward the guests, south
@@ -214,7 +214,7 @@ def vein_code(sets):
     return code + "return o;"
 
 
-def marble(name, lo, hi, milk, sets, colours, rough, metal=None, tiles=False):
+def marble(name, lo, hi, milk, sets, colours, rough, metal=None, tiles=False, rough_var=0.03):
     """Polished marble from world position. lo..hi: the cloud; milk: (colour, amount) of the soft pale drifts;
     sets: (colour index 0..2, vein set for VEIN) pairs; colours: the three vein colours; metal: per-colour
     metallic or None;
@@ -234,7 +234,7 @@ def marble(name, lo, hi, milk, sets, colours, rough, metal=None, tiles=False):
            "col = lerp(col, @C0@, Veins.x); col = lerp(col, @C1@, Veins.y); col = lerp(col, @C2@, Veins.z);")
     col = fill(col, LO=v3(lo), HI=v3(hi), MILK=v3(milk[0]), MILKA=milk[1], C0=v3(colours[0]), C1=v3(colours[1]),
                C2=v3(colours[2]))
-    rgh = fill("float r = @R@ + 0.03 * (Blot - 0.5);", R=rough)
+    rgh = fill("float r = @R@ + @RV@ * (Blot - 0.5);", R=rough, RV=rough_var)
     if metal:
         mt = fill("float mt = saturate(max(max(Veins.x * @M0@, Veins.y * @M1@), Veins.z * @M2@));",
                   M0=metal[0], M1=metal[1], M2=metal[2])
@@ -252,54 +252,55 @@ def marble(name, lo, hi, milk, sets, colours, rough, metal=None, tiles=False):
 
 
 def marble_floor():
-    # the same cool grey as floor1_ceo_floor.py; far fewer veins, all thin: on average a tile shows about one
-    return marble("M_CEO_MarbleFloor", (0.205, 0.218, 0.240), (0.262, 0.276, 0.300), ((0.34, 0.35, 0.37), 0.30),
+    # far fewer veins than floor1_ceo_floor.py, all thin: on average a tile shows about one. Base a step lighter
+    # and cooler than that script's grey (fix round 1: it read dark and brown under the warm lights).
+    return marble("M_CEO_MarbleFloor", (0.235, 0.252, 0.288), (0.295, 0.314, 0.352), ((0.37, 0.385, 0.42), 0.30),
                   [(0, dict(V_MAIN, S=70.0, LEN=170.0, A=30.0, B=2.5, PRES=0.50, SEG=0.70, W0=0.14, W1=0.34, HALO=0.10, STR=0.50)),
                    (1, dict(V_BRANCH, S=95.0, LEN=110.0, A=30.0, B=3.0, PRES=0.45, SEG=0.65, W0=0.10, W1=0.26, HALO=0.08, STR=0.40)),
                    (2, dict(V_HAIR, S=30.0, LEN=70.0, A=22.0, B=4.0, PRES=0.30, SEG=0.60, W0=0.05, W1=0.11, HALO=0.0, STR=0.22)),
                    (2, dict(V_HAIR2, S=34.0, LEN=50.0, A=22.0, B=4.0, PRES=0.25, SEG=0.55, W0=0.04, W1=0.09, HALO=0.0, STR=0.18))],
-                  [(0.60, 0.61, 0.62),          # thin white veins
-                   (0.105, 0.11, 0.12),         # thin darker grey veins, the branches
-                   (0.46, 0.47, 0.48)],         # faint pale hairlines
+                  [(0.62, 0.635, 0.66),         # thin white veins
+                   (0.12, 0.128, 0.145),        # thin darker grey veins, the branches
+                   (0.48, 0.495, 0.52)],        # faint pale hairlines
                   FLOOR_ROUGH, tiles=True)
 
 
 def marble_black():
-    # same black and gold as before (floor1_ceo_refine.py); crisp long runs, branches and hairlines
-    return marble("M_CEO_MarbleBlack", (0.010, 0.010, 0.011), (0.028, 0.026, 0.024), ((0.05, 0.045, 0.038), 0.35),
-                  [(0, dict(V_MAIN, S=42.0, LEN=140.0, A=18.0, B=4.0, PRES=0.55, SEG=0.75, W0=0.12, W1=0.36, HALO=0.07, STR=1.0)),
-                   (1, dict(V_BRANCH, S=40.0, LEN=75.0, A=16.0, B=4.5, PRES=0.50, SEG=0.65, W0=0.07, W1=0.20, HALO=0.04, STR=0.85)),
-                   (2, dict(V_HAIR, S=17.0, LEN=45.0, A=20.0, B=5.0, PRES=0.32, SEG=0.55, W0=0.03, W1=0.07, HALO=0.0, STR=0.42)),
-                   (2, dict(V_HAIR2, S=21.0, LEN=32.0, A=20.0, B=5.0, PRES=0.30, SEG=0.50, W0=0.025, W1=0.06, HALO=0.0, STR=0.36))],
+    # Same black and gold as before (floor1_ceo_refine.py). Fix round 1: the slab stays near-uniform black (the
+    # cloud is a trace now and the warm pale drift is gone: under the desk wall's washer it read as a brown smudge);
+    # the veins are thinner, bend gently with almost no small breaks, and carry no glow, so they read as fine
+    # fracture lines and not as lightning.
+    return marble("M_CEO_MarbleBlack", (0.010, 0.010, 0.011), (0.015, 0.015, 0.016), ((0.015, 0.015, 0.016), 0.0),
+                  [(0, dict(V_MAIN, S=42.0, LEN=140.0, A=12.0, B=1.2, PRES=0.55, SEG=0.75, W0=0.07, W1=0.22, HALO=0.0, STR=0.90)),
+                   (1, dict(V_BRANCH, S=40.0, LEN=75.0, A=11.0, B=1.2, PRES=0.45, SEG=0.60, W0=0.04, W1=0.12, HALO=0.0, STR=0.75)),
+                   (2, dict(V_HAIR, S=17.0, LEN=45.0, A=14.0, B=2.0, PRES=0.32, SEG=0.55, W0=0.025, W1=0.06, HALO=0.0, STR=0.40)),
+                   (2, dict(V_HAIR2, S=21.0, LEN=32.0, A=14.0, B=2.0, PRES=0.30, SEG=0.50, W0=0.02, W1=0.05, HALO=0.0, STR=0.34))],
                   [(0.62, 0.43, 0.17),          # gold runs
                    (0.66, 0.54, 0.32),          # paler gold branches
                    (0.46, 0.40, 0.30)],         # fine hairlines
-                  0.07, metal=(0.85, 0.6, 0.0))
+                  0.07, metal=(0.85, 0.6, 0.0), rough_var=0.01)
 
 
 # ------------------------------------------------------------------ upholstery
-# A small tangent-space normal from world position (the face's main axis picks the plane): a fine regular or
-# pebbled grain PERIOD cm across plus a coarser, uneven one SLUB cm across. Each fades out before it gets smaller
-# than two pixels, so it never shimmers from across the room.
+# A small tangent-space normal from world position (the face's main axis picks the plane): one fine, even grain of
+# round bumps PERIOD cm across, the same in every direction. It fades out before a bump gets smaller than three
+# pixels, so from across the room the surface is plain and nothing can band or shimmer. (The first pass also had
+# a coarser bent-sine term; that drew wavy stripes several cm wide and is gone.)
 GRAIN = ("float3 an = abs(normalize(Nrm));"
          "float2 p = WP.xy;"
          "if (an.x > an.y && an.x > an.z) { p = WP.yz; } else if (an.y > an.z) { p = WP.xz; }"
          "float px = max(length(ddx(p)), length(ddy(p)));"
-         "float f1 = saturate((@PERIOD@ / max(px, 0.0001) - 2.0) * 0.5);"
-         "float f2 = saturate((@SLUB@ / max(px, 0.0001) - 2.0) * 0.5);"
+         "float f1 = saturate((@PERIOD@ / max(px, 0.0001) - 3.0) / 3.0);"
          "float2 q = p * (6.2832 / @PERIOD@);"
-         "q += @WARP@ * float2(sin(q.y * 0.31 + 1.3), sin(q.x * 0.37 + 2.1));"
          "float2 g = float2(cos(q.x) * sin(q.y), sin(q.x) * cos(q.y));"
-         "float2 s = p * (6.2832 / @SLUB@);"
-         "float2 g2 = float2(cos(s.x + 1.7 * sin(s.y * 0.37)), cos(s.y * 1.13 + 1.3 * sin(s.x * 0.41)));"
-         "return normalize(float3(-(g * (@STR@ * f1) + g2 * (@SSTR@ * f2)), 1.0));")
+         "return normalize(float3(-g * (@STR@ * f1), 1.0));")
 
 
-def upholstery(name, rgb, sheen, sheen_amt, rough, rough_var, spec, period, strength, slub, slub_strength, warp):
+def upholstery(name, rgb, sheen, sheen_amt, rough, rough_var, spec, period, strength):
     m = material(name)
     wp = node(m, unreal.MaterialExpressionWorldPosition, -1400, 300)
     vn = node(m, unreal.MaterialExpressionVertexNormalWS, -1400, 450)
-    nrm = custom(m, fill(GRAIN, PERIOD=period, STR=strength, SLUB=slub, SSTR=slub_strength, WARP=warp), OUT.CMOT_FLOAT3,
+    nrm = custom(m, fill(GRAIN, PERIOD=period, STR=strength), OUT.CMOT_FLOAT3,
                  [("WP", wp), ("Nrm", vn)], -1000, 350)
     to_prop(m, nrm, MP.MP_NORMAL)
     tone = noise(m, -1400, -200, 0.07, 2, 0.0, 1.0, False)             # slight tone variation, about 15 cm
@@ -315,15 +316,16 @@ def upholstery(name, rgb, sheen, sheen_amt, rough, rough_var, spec, period, stre
     return m
 
 
-def fabric(name, rgb, sheen, period=0.5):
-    """Matte woven cloth: roughness 0.85, low specular, a fine weave and a soft sheen at grazing angles."""
-    return upholstery(name, rgb, sheen, 0.55, 0.85, 0.04, 0.30, period, 0.35, period * 5.0, 0.10, 0.0)
+def fabric(name, rgb, sheen, period=0.25):
+    """Matte woven cloth: roughness 0.85, low specular, a soft sheen at grazing angles, and a millimetre-scale
+    weave that only shows close up."""
+    return upholstery(name, rgb, sheen, 0.55, 0.85, 0.05, 0.30, period, 0.25)
 
 
 def leather(name, rgb, rough=0.45):
-    """Leather: roughness about 0.45 with slight variation, a faint pebbled grain and soft creasing."""
+    """Leather: roughness about 0.45 with slight variation and a barely visible fine pebble."""
     lift = tuple(min(1.0, c * 1.8 + 0.01) for c in rgb)
-    return upholstery(name, rgb, lift, 0.25, rough, 0.06, 0.5, 0.35, 0.16, 5.0, 0.05, 1.3)
+    return upholstery(name, rgb, lift, 0.25, rough, 0.06, 0.5, 0.2, 0.10)
 
 
 # ------------------------------------------------------------------ wall panels
@@ -437,18 +439,6 @@ def rug(acts, mat):
               scale=((x1 - x0) / 100, (y1 - y0) / 100, (RUG_TH + 0.5) / 100))     # its underside is inside the slab
     a.static_mesh_component.set_material(0, mat)
     ACTORS.append(f"{P}rug (new): x {x0:.0f}..{x1:.0f}, y {y0:.0f}..{y1:.0f}, top z {top + RUG_TH:.2f}, {mat.get_name()}")
-    # the table stands on the rug: lift it, and what stands on it, to a fixed height
-    dz = top + RUG_TH - tz0
-    if abs(dz) < 0.01:
-        L.append("coffee table already on the rug")
-    elif abs(dz) > 2.0:
-        L.append(f"WARNING coffee table bottom is {-dz:.2f} cm from the rug top (expected {-RUG_TH}); not moved, check the rug height")
-    else:
-        for b in [table] + [r for r in (find(acts, k) for k in TABLE_RIDERS) if r]:
-            b.modify()
-            p = b.get_actor_location()
-            b.set_actor_location(unreal.Vector(p.x, p.y, p.z + dz), False, False)
-            ACTORS.append(f"{b.get_actor_label()} (moved): z {dz:+.2f} onto the rug")
 
 
 def desk_top(desk, x, y):
@@ -542,7 +532,7 @@ def run():
                 step(lab, override, a, {"M_CEO_Walnut": panel, "M_Kitchen_Walnut": panel})
 
     # 5: rug and desk books
-    rug_m = step("rug material", fabric, "M_CEO_Rug", (0.34, 0.315, 0.28), (0.46, 0.43, 0.39), 0.8)
+    rug_m = step("rug material", fabric, "M_CEO_Rug", (0.34, 0.315, 0.28), (0.46, 0.43, 0.39), 0.4)
     if rug_m:
         step("rug", rug, acts, rug_m)
     step("desk books", desk_books, acts)
