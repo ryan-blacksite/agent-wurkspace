@@ -104,7 +104,7 @@ def materials():
     pole = unreal.load_asset(POLE_MAT)
     if pole is None:
         raise RuntimeError(f"missing reused pole material {POLE_MAT}")
-    name, folder = "M_Bay_LampLens", "/Game/Bay"
+    name, folder = "M_LampX_Lens", "/Game/Bay/LampsDetail"
     lens = unreal.load_asset(f"{folder}/{name}") or tools.create_asset(
         name, folder, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(lens)
