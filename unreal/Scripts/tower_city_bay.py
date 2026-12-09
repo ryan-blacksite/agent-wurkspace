@@ -258,6 +258,9 @@ class Batch:
     def box(self, key, x0, x1, y0, y1, z0, z1, mat, yaw=0.0):
         self.add(key, CUBE, [mat], xform((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, yaw, abs(x1 - x0) / 100, abs(y1 - y0) / 100, abs(z1 - z0) / 100))
 
+    def ell(self, key, x, y, z, rx, ry, rz, mat, yaw=0.0):
+        self.add(key, SPHERE, [mat], xform(x, y, z, yaw, rx / 50, ry / 50, rz / 50))
+
     def flush(self):
         n = 0
         for key, (sm, mat_list, ts, shadow) in self.q.items():
@@ -745,11 +748,25 @@ def build_materials():
     h2 = node(m, unreal.MaterialExpressionFrac, Input=node(m, unreal.MaterialExpressionMultiply, A=h1, B=7.31))
     tint = node(m, unreal.MaterialExpressionLinearInterpolate, A=vparam(m, "TintA", 1, 1, 1), B=vparam(m, "TintB", 1, 1, 1), Alpha=h1)
     bright = node(m, unreal.MaterialExpressionLinearInterpolate, A=0.8, B=1.2, Alpha=h2)
-    fac_rgb = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionMultiply, A=(ft, "RGB"), B=tint), B=bright)
+    # per-pane variety (the texture repeats every 4 x 4 panes): x = lit pane (a few, more on the odd busy floor),
+    # y = glass brightness, z = a second random number for reflectivity
+    pane = custom(m, """
+float2 id = floor(UV * 4.0);
+float h1 = frac(sin(dot(id, float2(12.9898, 78.233))) * 43758.5453);
+float h2 = frac(h1 * 7.31 + 0.37);
+float hf = frac(sin(id.y * 91.7 + floor(id.x / 6.0) * 13.3) * 9137.1);
+float lit = step(1.0 - (0.022 + 0.14 * step(0.9, hf)), h1);
+return float3(lit, 0.72 + 0.56 * h2, frac(h1 * 3.77));
+""", 3, UV=uvd)
+    glassk = node(m, unreal.MaterialExpressionOneMinus, Input=(ft, "A"))
+    pane_b = node(m, unreal.MaterialExpressionLinearInterpolate, A=1.0, B=mask(m, pane, "g"), Alpha=glassk)
+    fac_rgb = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionMultiply, A=node(
+        m, unreal.MaterialExpressionMultiply, A=(ft, "RGB"), B=tint), B=bright), B=pane_b)
     roof_rgb = node(m, unreal.MaterialExpressionMultiply, A=(rt, "RGB"), B=vparam(m, "RoofColor", 1, 1, 1))
     mel.connect_material_property(node(m, unreal.MaterialExpressionLinearInterpolate, A=fac_rgb, B=roof_rgb, Alpha=roof), "", MP.MP_BASE_COLOR)
     a = (ft, "A")
-    rough_f = node(m, unreal.MaterialExpressionLinearInterpolate, A=sparam(m, "GlassRough", 0.05), B=0.6, Alpha=a)
+    rough_f = node(m, unreal.MaterialExpressionLinearInterpolate, A=node(m, unreal.MaterialExpressionAdd, A=sparam(m, "GlassRough", 0.05), B=node(
+        m, unreal.MaterialExpressionMultiply, A=mask(m, pane, "b"), B=0.14)), B=0.6, Alpha=a)
     mel.connect_material_property(node(m, unreal.MaterialExpressionLinearInterpolate, A=rough_f, B=0.9, Alpha=roof), "", MP.MP_ROUGHNESS)
     metal = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionMultiply, A=a, B=sparam(m, "FrameMetal", 0.5)),
                  B=node(m, unreal.MaterialExpressionOneMinus, Input=roof))
@@ -761,7 +778,12 @@ def build_materials():
     glow = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionMultiply, A=sky, B=node(
         m, unreal.MaterialExpressionOneMinus, Input=a)), B=node(m, unreal.MaterialExpressionMultiply, A=sparam(m, "SkyGlow", 0.2),
                                                                 B=node(m, unreal.MaterialExpressionOneMinus, Input=roof)))
-    mel.connect_material_property(glow, "", MP.MP_EMISSIVE_COLOR)
+    glow = node(m, unreal.MaterialExpressionMultiply, A=glow, B=node(m, unreal.MaterialExpressionAdd, A=0.55, B=node(
+        m, unreal.MaterialExpressionMultiply, A=mask(m, pane, "b"), B=0.9)))
+    warm = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionMultiply, A=const3(m, 1.0, 0.55, 0.2), B=node(
+        m, unreal.MaterialExpressionMultiply, A=mask(m, pane, "r"), B=sparam(m, "LitWindows", 0.17))), B=node(
+            m, unreal.MaterialExpressionMultiply, A=glassk, B=node(m, unreal.MaterialExpressionOneMinus, Input=roof)))
+    mel.connect_material_property(node(m, unreal.MaterialExpressionAdd, A=glow, B=warm), "", MP.MP_EMISSIVE_COLOR)
     mel.recompile_material(m)
     fac = m
 
@@ -1321,13 +1343,16 @@ def water(mats):
     L.append("water: 2 planes out to 4 km")
 
 
-def railing(label, x0, y0, x1, y1, z, mats, folder, step=300.0):
-    """Posts every `step` along a straight line plus two rails."""
+def railing(label, x0, y0, x1, y1, z, mats, folder, step=300.0, bt=None):
+    """Posts every `step` along a straight line plus two rails. With a Batch the posts become instances."""
     length = math.hypot(x1 - x0, y1 - y0)
     n = max(1, int(length // step))
     for i in range(n + 1):
         t = i / n
-        cyl(f"{label}_post{i}", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z, z + 105, 3.5, mats["steel"], folder)
+        if bt is not None:
+            bt.cyl("posts", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z, z + 105, 3.5, mats["steel"])
+        else:
+            cyl(f"{label}_post{i}", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z, z + 105, 3.5, mats["steel"], folder)
     for hz in (95.0, 55.0):
         if abs(x1 - x0) > abs(y1 - y0):
             box(f"{label}_rail{int(hz)}", x0, x1, y0 - 2.5, y0 + 2.5, z + hz, z + hz + 4, mats["steel"], folder)
@@ -1337,6 +1362,7 @@ def railing(label, x0, y0, x1, y1, z, mats, folder, step=300.0):
 
 def shore(mats):
     f = "Shore"
+    bt = Batch(f, "shore")      # posts, bollards, palms, rocks and piles: one instanced actor per kind
     # each bank: a stone sea wall block down into the water, a plank deck on top, and 2 steps down to the land
     banks = {"west": (5600, 6500, -9900, 6500), "north": (-3290, 5600, 5600, 6500), "nw": (-3290, -2500, 6500, 30000),
              "south": (6500, 24000, -9900, -9000)}
@@ -1352,39 +1378,39 @@ def shore(mats):
     for nm, (x0, x1, y0, y1) in (("west", (6440, 6500, -9900, 6500)), ("north", (-3290, 6500, 6440, 6500)),
                                  ("nw", (-2560, -2500, 6500, 30000)), ("south", (6500, 24000, -9060, -9000))):
         box(f"coping_{nm}", x0, x1, y0, y1, DECK, DECK + 22, mats["stone_white"], f)
-        box(f"kerb_{nm}", x0 - (0 if x1 - x0 > 100 else 0), x1, y0, y1, DECK - 12, DECK, mats["wall"], f)
     for i, yb in enumerate(range(-9000, 6200, 1900)):
-        cyl(f"bollard_w{i}", 6460.0, float(yb), DECK, DECK + 45, 9, mats["steel"], f)
+        bt.cyl("bollards", 6460.0, float(yb), DECK, DECK + 45, 9, mats["steel"])
     # railings along the water edges
-    railing("rail_west", 6485, -9900, 6485, 6485, DECK, mats, f)
-    railing("rail_north", -2500, 6485, 6485, 6485, DECK, mats, f)
-    railing("rail_nw", -2515, 6500, -2515, 12000, DECK, mats, f)
-    railing("rail_south", 6500, -9015, 24000, -9015, DECK, mats, f)
+    railing("rail_west", 6485, -9900, 6485, 6485, DECK, mats, f, bt=bt)
+    railing("rail_north", -2500, 6485, 6485, 6485, DECK, mats, f, bt=bt)
+    railing("rail_nw", -2515, 6500, -2515, 12000, DECK, mats, f, bt=bt)
+    railing("rail_south", 6500, -9015, 24000, -9015, DECK, mats, f, bt=bt)
     # palms along the promenade
     palm = "/Game/Exterior/Props/SM_ext_palm"
     rng = random.Random(3)
     k = 0
     for y in range(-8200, 5400, 780):
-        mesh(palm, f"palm_w{k}", 5300.0, float(y), G, rng.uniform(0, 360), f, rng.uniform(0.95, 1.2)); k += 1
+        bt.add("palms", palm, [], xform(5300.0, float(y), G, rng.uniform(0, 360), rng.uniform(0.95, 1.2))); k += 1
     for x in range(-2000, 5200, 780):
-        mesh(palm, f"palm_n{k}", float(x), 5350.0, G, rng.uniform(0, 360), f, rng.uniform(0.95, 1.2)); k += 1
+        bt.add("palms", palm, [], xform(float(x), 5350.0, G, rng.uniform(0, 360), rng.uniform(0.95, 1.2))); k += 1
     for x in range(7000, 23000, 900):
-        mesh(palm, f"palm_s{k}", float(x), -10400.0, G, rng.uniform(0, 360), f, rng.uniform(0.95, 1.2)); k += 1
+        bt.add("palms", palm, [], xform(float(x), -10400.0, G, rng.uniform(0, 360), rng.uniform(0.95, 1.2))); k += 1
     # rock beach strip by the west deck's south end
     for i in range(70):
         x = 6560 + rng.uniform(0, 380) + (i % 7) * 20
         y = rng.uniform(-9900, -6200)
         s = rng.uniform(40, 130)
-        ellipsoid(f"rock{i}", x, y, WZ - 5, s * rng.uniform(0.9, 1.6), s * rng.uniform(0.9, 1.5), s * rng.uniform(0.5, 0.9), mats["rock"], f, rng.uniform(0, 180))
+        bt.ell("rocks", x, y, WZ - 5, s * rng.uniform(0.9, 1.6), s * rng.uniform(0.9, 1.5), s * rng.uniform(0.5, 0.9), mats["rock"], rng.uniform(0, 180))
     # piers
     for name, py, ln in (("pier1", 1700.0, 4200.0), ("pier2", -4300.0, 3400.0)):
         box(f"{name}_deck", 6500, 6500 + ln, py - 200, py + 200, DECK - 25, DECK, mats["wood"], f)
         for i in range(0, int(ln // 500) + 1):
             for yy in (py - 190, py + 190):
-                cyl(f"{name}_pile{i}_{int(yy)}", 6600 + i * 500, yy, -4100, DECK - 25, 14, mats["steel"], f)
-        railing(f"{name}_rail_a", 6500, py - 195, 6500 + ln, py - 195, DECK, mats, f, 400)
-        railing(f"{name}_rail_b", 6500, py + 195, 6500 + ln, py + 195, DECK, mats, f, 400)
-    L.append("shore: decks, sea walls, steps, railings, palms, rocks, piers")
+                bt.cyl("piles", 6600 + i * 500, yy, -4100, DECK - 25, 14, mats["steel"])
+        railing(f"{name}_rail_a", 6500, py - 195, 6500 + ln, py - 195, DECK, mats, f, 400, bt=bt)
+        railing(f"{name}_rail_b", 6500, py + 195, 6500 + ln, py + 195, DECK, mats, f, 400, bt=bt)
+    ka, ni = bt.flush()
+    L.append(f"shore: decks, sea walls, steps, railings, piers; {ni} posts / bollards / palms / rocks / piles in {ka} instanced actors")
 
 
 QUAD = [None]
@@ -1554,56 +1580,58 @@ def coast(mats):
              f"slots {len(sm.static_materials)}")
 
 
-def streetlight(label, x, y, yaw, mats, folder="Street", h=900.0, arm=180.0):
-    """A pole with a short arm and a lamp head; the arm points along +yaw."""
-    cyl(f"{label}_pole", x, y, G, G + h, 9, mats["lamp"], folder)
+def streetlight(bt, x, y, yaw, mats, h=900.0, arm=180.0):
+    """A pole with a short arm and a lamp head; the arm points along +yaw. Instanced."""
+    bt.cyl("lamp_poles", x, y, G, G + h, 9, mats["lamp"])
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-    box(f"{label}_head", x + c * arm - 55, x + c * arm + 55, y + s * arm - 30, y + s * arm + 30, G + h, G + h + 18, mats["lamp"], folder, yaw)
+    bt.box("lamp_heads", x + c * arm - 55, x + c * arm + 55, y + s * arm - 30, y + s * arm + 30, G + h, G + h + 18, mats["lamp"], yaw)
 
 
-def tree(label, x, y, rng, mats, folder="Street", s=1.0):
+def tree(bt, x, y, rng, mats, s=1.0):
     h = rng.uniform(260, 380) * s
-    cyl(f"{label}_trunk", x, y, G, G + h, 14 * s, mats["trunk"], folder)
+    bt.cyl("trunks", x, y, G, G + h, 14 * s, mats["trunk"])
     r = rng.uniform(170, 260) * s
-    ellipsoid(f"{label}_crown", x, y, G + h + r * 0.45, r, r, r * 0.85, mats[rng.choice(["leaf", "leaf2"])], folder, rng.uniform(0, 90))
+    lk = rng.choice(["leaf", "leaf2"])
+    bt.ell("crowns_" + lk, x, y, G + h + r * 0.45, r, r, r * 0.85, mats[lk], rng.uniform(0, 90))
     if rng.random() < 0.6:
-        ellipsoid(f"{label}_crown2", x + rng.uniform(-60, 60), y + rng.uniform(-60, 60), G + h + r * 1.0, r * 0.7, r * 0.7, r * 0.6, mats["leaf2"], folder)
+        bt.ell("crowns_leaf2", x + rng.uniform(-60, 60), y + rng.uniform(-60, 60), G + h + r * 1.0, r * 0.7, r * 0.7, r * 0.6, mats["leaf2"])
 
 
-def car(label, x, y, yaw, mats, rng, folder="Cars"):
+def car(bt, x, y, yaw, mats, rng):
     c = rng.choice(["car_w", "car_k", "car_r", "car_b", "car_s", "car_s", "car_k", "car_w", "car_y"])
     cs, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     z = GZ + 22
-    box(f"{label}_body", x - 215, x + 215, y - 90, y + 90, z, z + 62, mats[c], folder, yaw)
+    bt.box("body_" + c, x - 215, x + 215, y - 90, y + 90, z, z + 62, mats[c], yaw)
     ex, ey = x - cs * 20, y - sn * 20
-    box(f"{label}_cab", ex - 115, ex + 115, ey - 80, ey + 80, z + 62, z + 118, mats["tire"], folder, yaw)
+    bt.box("cabs", ex - 115, ex + 115, ey - 80, ey + 80, z + 62, z + 118, mats["tire"], yaw)
 
 
 def street_detail(mats):
     rng = random.Random(33)
     n0 = len(touched)
+    bs, btr, bc = Batch("Street", "street"), Batch("Trees", "trees"), Batch("Cars", "cars")
     # waterfront lamps along the two decks, and street lamps on both kerbs of the main street
     k = 0
     for y in range(-8400, 6000, 1500):
-        streetlight(f"lamp_w{k}", 6180.0, float(y), 0.0, mats, "Street", 800.0, -160.0); k += 1
+        streetlight(bs, 6180.0, float(y), 0.0, mats, 800.0, -160.0); k += 1
     for x in range(-1800, 6000, 1500):
-        streetlight(f"lamp_n{k}", float(x), 6180.0, 90.0, mats, "Street", 800.0, -160.0); k += 1
+        streetlight(bs, float(x), 6180.0, 90.0, mats, 800.0, -160.0); k += 1
     # trees in the bayfront lawn
     k = 0
     for i in range(34):
         x, y = rng.uniform(-2300, 4800), rng.uniform(-12000, -4600)
-        tree(f"tree{k}", x, y, rng, mats, "Trees", rng.uniform(0.9, 1.3)); k += 1
+        tree(btr, x, y, rng, mats, rng.uniform(0.9, 1.3)); k += 1
     for i in range(10):
-        tree(f"tree{k}", -2900.0 + rng.uniform(-100, 100), 7000.0 + i * 1500, rng, mats, "Trees"); k += 1
+        tree(btr, -2900.0 + rng.uniform(-100, 100), 7000.0 + i * 1500, rng, mats); k += 1
     # promenade along the north-west bank and the south bank: palms, trees and lamps
     palm = "/Game/Exterior/Props/SM_ext_palm"
     k = 0
     for y in range(7000, 29000, 1500):
-        streetlight(f"lamp_nw{k}", -2780.0, float(y), 180.0, mats, "Street", 800.0, 160.0)
-        mesh(palm, f"palm_nw{k}", -2900.0, float(y) + 700.0, G, rng.uniform(0, 360), "Trees", rng.uniform(0.95, 1.2)); k += 1
+        streetlight(bs, -2780.0, float(y), 180.0, mats, 800.0, 160.0)
+        btr.add("palms", palm, [], xform(-2900.0, float(y) + 700.0, G, rng.uniform(0, 360), rng.uniform(0.95, 1.2))); k += 1
     for x in range(7000, 23500, 1500):
-        streetlight(f"lamp_so{k}", float(x), -9250.0, 90.0, mats, "Street", 800.0, 160.0)
-        tree(f"tree_so{k}", float(x) + 700.0, -10300.0, rng, mats, "Trees", 0.9); k += 1
+        streetlight(bs, float(x), -9250.0, 90.0, mats, 800.0, 160.0)
+        tree(btr, float(x) + 700.0, -10300.0, rng, mats, 0.9); k += 1
     # street trees and lamps along the city's streets: not in the tower's clear zone, not on the plazas or the water
     def blocked(x, y):
         if any(r_[0] - 700 < x < r_[1] + 700 and r_[2] - 700 < y < r_[3] + 700 for r_ in RES):
@@ -1623,9 +1651,9 @@ def street_detail(mats):
     nt = 0
     for x, y in spots[:70]:
         if nt % 3 == 2:
-            streetlight(f"lamp_c{nt}", x, y, 0.0, mats, "Street", 800.0, 150.0)
+            streetlight(bs, x, y, 0.0, mats, 800.0, 150.0)
         else:
-            tree(f"tree_c{nt}", x, y, rng, mats, "Trees", 0.75)
+            tree(btr, x, y, rng, mats, 0.75)
         nt += 1
     # cars: a few on the bay drive and on the cross streets west of the street's clear zone
     k = 0
@@ -1633,7 +1661,7 @@ def street_detail(mats):
     for yy in (-11250.0, -11050.0):
         x = rng.uniform(6500, 8000)
         while x < 22000:
-            car(f"car{k}", x, yy, 0.0 if yy < -11100 else 180.0, mats, rng); k += 1
+            car(bc, x, yy, 0.0 if yy < -11100 else 180.0, mats, rng); k += 1
             x += rng.uniform(1200, 3200)
     for j in (-1, 0, 1):
         yy = 4800.0 * j + 2400.0
@@ -1641,9 +1669,10 @@ def street_detail(mats):
             x = rng.uniform(-30000, -24000)
             while x < -6200 and k < 400:
                 if not (-10200 < x < -5200):       # not in the street's clear zone
-                    car(f"car{k}", x, yy + lane, 0.0 if lane < 0 else 180.0, mats, rng); k += 1
+                    car(bc, x, yy + lane, 0.0 if lane < 0 else 180.0, mats, rng); k += 1
                 x += rng.uniform(1500, 4500)
-    L.append(f"street detail: {len(touched) - n0} actors ({k} cars)")
+    ni = sum(b_.flush()[1] for b_ in (bs, btr, bc))
+    L.append(f"street detail: {ni} instances in {len(touched) - n0} instanced actors ({k} cars)")
 
 
 
