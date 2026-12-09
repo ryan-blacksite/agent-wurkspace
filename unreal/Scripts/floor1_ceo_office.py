@@ -121,7 +121,9 @@ def noise(m, x, y, scale, levels, lo, hi, turb, pos=None):
     n = node(m, unreal.MaterialExpressionNoise, x, y, scale=scale, levels=levels, output_min=lo, output_max=hi,
              turbulence=turb, quality=2, noise_function=unreal.NoiseFunction.NOISEFUNCTION_GRADIENT_ALU)
     if pos is not None:
-        mel.connect_material_expressions(pos, "", n, "Position")
+        # the pin is named "World Position"; "Position" connects nothing and fails silently (fixed Dec 9)
+        if not mel.connect_material_expressions(pos, "", n, "World Position"):
+            raise RuntimeError("noise: position input not connected")
     return n
 
 

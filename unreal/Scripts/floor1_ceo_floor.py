@@ -25,11 +25,8 @@ _helpers = _src[:_src.index("def walnut_dark():")]
 _helpers = _helpers.replace("    wp = node(m, unreal.MaterialExpressionWorldPosition, -3000, 0)\n",
                             "    wp = tile_pos(m)\n")
 assert "wp = tile_pos(m)" in _helpers
-# The Noise node's position pin is named "World Position". The shared helper asked for "Position", which connects
-# nothing and fails silently, so the first pass sampled plain world position: no per-tile patch, and the veins ran
-# straight across the joints. Fixed here for the floor only; the office's other marbles keep the look they have.
-_helpers = _helpers.replace('mel.connect_material_expressions(pos, "", n, "Position")',
-                            'assert mel.connect_material_expressions(pos, "", n, "World Position")')
+# Until Dec 9 the shared noise helper asked for a pin named "Position", which connected nothing, so the first pass
+# of this floor had no per-tile patch and its veins ran straight across the joints. The helper is fixed now.
 assert '"World Position")' in _helpers
 exec(compile(_helpers, "floor1_ceo_office.py", "exec"))
 
