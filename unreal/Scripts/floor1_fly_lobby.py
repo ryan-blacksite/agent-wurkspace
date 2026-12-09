@@ -5,6 +5,8 @@ standing just behind the receptionist's chair, facing the entrance. It reuses th
 official logo from unreal/SourceArt/Branding, see the README there): the black panel becomes the feature wall and the
 logo plane turns to face west. A warm spotlight from above picks it out. Safe to run again.
 Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
+Dec 9: floor1_reception_flip.py turns the whole desk around to face the hall and moves this wall to x -1212 on the
+reception side. Run that script after this one.
 """
 import unreal
 
