@@ -20,8 +20,9 @@ where the front hall (x -1060..-725, along y) meets the main walk from +x (y -68
     SM_Recp_LED     thin warm emissive strip under the outer top lip (no light actor)
 - Final pass (Dec 9), the materials are procedural, from world position, so nothing stretches or
   smears round the curve and the pattern runs on from one piece to the next:
-    M_Recp_Wood     walnut, grain running vertically (noise stretched in z), two tones, low
-                    contrast, roughness about 0.45
+    M_Recp_Wood     quarter-sawn walnut veneer: tight straight vertical grain lines (0.4 to 3 cm
+                    apart), two close tones, a gentle tone drift, faint leaf seams every 60 cm,
+                    satin (roughness about 0.6)
     M_Recp_Stone    warm white polished stone with faint soft grey veining, roughness 0.12
 - The task-chair mesh (read from furn_263, or from recp_chair on a re-run) at the centre facing
   east; the monitor mesh (from furn_264 / recp_monitor) on the east stretch of the work surface,
@@ -67,10 +68,16 @@ WORK_T = 4.0
 
 # ---- look, all in one place so it can be tuned without reading the rest.
 # The hall lighting is hot: a base colour of 0.33 rendered as pale peach, so these are kept low.
-WOOD_DARK = (0.060, 0.028, 0.013)    # walnut, the darker streaks
-WOOD_LIGHT = (0.150, 0.072, 0.034)   # walnut, the lighter streaks
-WOOD_ROUGH = (0.40, 0.50)            # roughness: light streaks .. dark streaks
-GRAIN_Z = 0.035                      # z squeeze of the grain noise: features about 28x longer than wide
+WOOD_DARK = (0.078, 0.037, 0.017)    # walnut, the darker grain lines (close to the light tone: low contrast)
+WOOD_LIGHT = (0.128, 0.061, 0.029)   # walnut, the lighter grain lines
+WOOD_ROUGH = (0.56, 0.64)            # satin: light lines .. dark lines
+GRAIN_Z = 0.010                      # z squeeze of the grain noise: lines about 100x longer than wide
+GRAIN_WARP = 0.25                    # cm the lines wander sideways (0 = ruler straight)
+GRAIN_LINES = ((2.4, 0.7), (1.0, 1.5), (0.33, 1.0))   # (noise scale ~ 1 / spacing in cm, weight)
+WOOD_DRIFT = 0.45                    # weight of the slow large-scale tone drift
+WOOD_LEAVES = 8                      # veneer leaves round the arc (8 = about 60 cm each on the front face)
+WOOD_LEAF_STEP = 0.10                # tone step from leaf to leaf
+WOOD_SEAM, WOOD_SEAM_CM = 0.5, 0.45  # seam darkness (0 = none) and half width in cm
 STONE_LO = (0.62, 0.60, 0.57)        # warm white stone, cloudy between these two
 STONE_HI = (0.74, 0.725, 0.69)
 STONE_ROUGH = 0.12
@@ -160,26 +167,77 @@ def ridge(m, src, k, p, x, y):
 
 
 def wood_material(name):
-    """Walnut from world position: the noise is sampled at (x, y, z * GRAIN_Z), so every feature is a long
-    vertical streak whatever way the face is turned. Broad veneer bands plus fine fibres pick between two
-    tones; a slow warp keeps the streaks from being ruler straight. Nothing depends on UVs."""
+    """Quarter-sawn walnut veneer from world position. Nothing depends on UVs, so nothing stretches.
+
+    The grain noise is sampled at (x, y, z * GRAIN_Z): tight, straight vertical lines at three spacings
+    (about 0.4, 1 and 3 cm), barely warped. A slow drift and a small step per veneer leaf shift the tone
+    a little; a faint dark seam separates the leaves, WOOD_LEAVES of them round the 270-degree arc.
+    All of it picks between two close tones, so the contrast stays low. Satin, no metal."""
     m = material(name)
-    wp = node(m, unreal.MaterialExpressionWorldPosition, -2600, 0)
-    warp = op(m, unreal.MaterialExpressionMultiply, noise(m, -2400, 300, 0.012, 2, -1.0, 1.0, False, wp),
-              const(m, 1.6, -2400, 480), -2150, 300)
+    wp = node(m, unreal.MaterialExpressionWorldPosition, -3000, 0)
+    warp = op(m, unreal.MaterialExpressionMultiply, noise(m, -2800, 300, 0.02, 1, -1.0, 1.0, False, wp),
+              const(m, GRAIN_WARP, -2800, 480), -2550, 300)
     pos = op(m, unreal.MaterialExpressionAdd,
-             op(m, unreal.MaterialExpressionMultiply, wp, vec(m, (1.0, 1.0, GRAIN_Z), -2400, 120), -2150, 0),
-             warp, -1950, 100)
-    broad = noise(m, -1700, -200, 0.085, 3, 0.0, 1.0, False, pos)      # veneer bands, about 12 cm
-    fine = noise(m, -1700, 150, 0.8, 2, 0.0, 1.0, False, pos)          # fibres, about 1 cm
-    # alpha = (broad - 0.5) * 1.7 + (fine - 0.5) * 0.8 + 0.5
-    mix = op(m, unreal.MaterialExpressionAdd,
-             op(m, unreal.MaterialExpressionMultiply, broad, const(m, 1.7, -1500, -100), -1350, -200),
-             op(m, unreal.MaterialExpressionMultiply, fine, const(m, 0.8, -1500, 250), -1350, 150), -1150, 0)
+             op(m, unreal.MaterialExpressionMultiply, wp, vec(m, (1.0, 1.0, GRAIN_Z), -2800, 120), -2550, 0),
+             warp, -2350, 100)
+    # alpha = 0.5 + sum((layer - 0.5) * weight)
+    total, bias, y = None, 0.5, -700
+    layers = [(noise(m, -2100, y + 260 * i, sc, 1, 0.0, 1.0, False, pos), w) for i, (sc, w) in enumerate(GRAIN_LINES)]
+    drift_pos = op(m, unreal.MaterialExpressionMultiply, wp, vec(m, (1.0, 1.0, 0.3), -2800, 700), -2550, 700)
+    layers.append((noise(m, -2100, 300, 0.018, 2, 0.0, 1.0, False, drift_pos), WOOD_DRIFT))   # about 55 cm
+
+    # veneer leaves: angle round the booth centre -> leaf number and place across the leaf (0..1)
+    seam = None
+    try:
+        xy = node(m, unreal.MaterialExpressionComponentMask, -2800, 950, r=True, g=True, b=False, a=False)
+        mel.connect_material_expressions(wp, "", xy, "")
+        rel = op(m, unreal.MaterialExpressionSubtract, xy,
+                 node(m, unreal.MaterialExpressionConstant2Vector, -2800, 1080, r=CX, g=CY), -2600, 950)
+        cx_, cy_ = (node(m, unreal.MaterialExpressionComponentMask, -2450, 950 + 110 * i, r=i == 0, g=i == 1,
+                         b=False, a=False) for i in range(2))
+        for c in (cx_, cy_):
+            mel.connect_material_expressions(rel, "", c, "")
+        ang = node(m, unreal.MaterialExpressionArctangent2Fast, -2300, 980)
+        if not (mel.connect_material_expressions(cy_, "", ang, "Y")
+                and mel.connect_material_expressions(cx_, "", ang, "X")):
+            raise RuntimeError("angle inputs not connected")
+        leaf_rad = math.radians(SWEEP / WOOD_LEAVES)
+        # t = (angle - arc start) / leaf angle; the jump of atan2 at 180 degrees is in the open gap
+        t = op(m, unreal.MaterialExpressionAdd,
+               op(m, unreal.MaterialExpressionMultiply, ang, const(m, 1.0 / leaf_rad, -2300, 1100), -2150, 980),
+               const(m, -math.radians(ARC0 - 360.0) / leaf_rad, -2150, 1100), -2000, 980)
+        f = one(m, unreal.MaterialExpressionFrac, t, -1850, 920)
+        # per-leaf tone step: a different fixed fraction for each leaf number
+        step = one(m, unreal.MaterialExpressionFrac,
+                   op(m, unreal.MaterialExpressionMultiply, one(m, unreal.MaterialExpressionFloor, t, -1850, 1060),
+                      const(m, 0.6180339, -1850, 1160), -1700, 1060), -1550, 1060)
+        layers.append((step, WOOD_LEAF_STEP))
+        # seam: 1 at the joint, falling to 0 over WOOD_SEAM_CM either side (measured on the front face)
+        edge = op(m, unreal.MaterialExpressionMin, f, one(m, unreal.MaterialExpressionOneMinus, f, -1700, 860),
+                  -1550, 900)
+        k = (R_BODY_OUT * leaf_rad) / WOOD_SEAM_CM
+        seam = one(m, unreal.MaterialExpressionSaturate,
+                   one(m, unreal.MaterialExpressionOneMinus,
+                       op(m, unreal.MaterialExpressionMultiply, edge, const(m, k, -1550, 1000), -1400, 900),
+                       -1250, 900), -1100, 900)
+        L.append(f"M_Recp_Wood: {WOOD_LEAVES} veneer leaves, {R_BODY_OUT * leaf_rad:.1f} cm each on the front face")
+    except Exception as e:  # noqa: BLE001
+        seam = None
+        L.append(f"M_Recp_Wood: veneer leaf seams left out ({e}) -- CHECK")
+
+    for src, w in layers:
+        term = op(m, unreal.MaterialExpressionMultiply, src, const(m, w, -1500, y + 90), -1350, y)
+        total = term if total is None else op(m, unreal.MaterialExpressionAdd, total, term, -1150, y)
+        bias -= 0.5 * w
+        y += 200
     alpha = one(m, unreal.MaterialExpressionSaturate,
-                op(m, unreal.MaterialExpressionAdd, mix, const(m, -0.75, -1150, 150), -1000, 0), -850, 0)
-    col = lerp(m, vec(m, WOOD_DARK, -850, -300), vec(m, WOOD_LIGHT, -850, -180), alpha, -550, -200)
-    rgh = lerp(m, const(m, WOOD_ROUGH[1], -850, 250), const(m, WOOD_ROUGH[0], -850, 330), alpha, -550, 250)
+                op(m, unreal.MaterialExpressionAdd, total, const(m, bias, -1000, 150), -900, 0), -750, 0)
+    col = lerp(m, vec(m, WOOD_DARK, -750, -300), vec(m, WOOD_LIGHT, -750, -180), alpha, -550, -200)
+    if seam is not None:
+        col = lerp(m, col, vec(m, tuple(c * 0.45 for c in WOOD_DARK), -550, -400),
+                   op(m, unreal.MaterialExpressionMultiply, seam, const(m, WOOD_SEAM, -550, 1000), -400, 900),
+                   -300, -200)
+    rgh = lerp(m, const(m, WOOD_ROUGH[1], -750, 250), const(m, WOOD_ROUGH[0], -750, 330), alpha, -550, 250)
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
     mel.connect_material_property(rgh, "", MP.MP_ROUGHNESS)
     mel.connect_material_property(const(m, 0.0, -550, 450), "", MP.MP_METALLIC)
@@ -602,7 +660,8 @@ def run():
     find_wood_textures()
     stone = stone_material("M_Recp_Stone")                            # polished warm-white stone, faint veins
     wood = wood_material("M_Recp_Wood")                               # walnut, vertical grain
-    L.append(f"M_Recp_Wood: procedural walnut {WOOD_DARK} .. {WOOD_LIGHT}, roughness {WOOD_ROUGH}; "
+    L.append(f"M_Recp_Wood: procedural walnut veneer {WOOD_DARK} .. {WOOD_LIGHT}, roughness {WOOD_ROUGH}, "
+             f"grain lines {GRAIN_LINES}; "
              f"M_Recp_Stone: procedural stone {STONE_LO} .. {STONE_HI}, {len(STONE_VEINS)} vein layers, "
              f"roughness {STONE_ROUGH}")
     plinth_m = flat("M_Recp_Plinth", (0.015, 0.015, 0.016), 0.6)      # dark recessed kick
