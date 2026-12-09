@@ -3,23 +3,28 @@
 Brief (unreal/Jobs/SWARM.md section 8): once the FLY wall is gone, the reception room becomes a calm waiting area
 facing the reception booth (job f10_reception_desk). White, light grey and black.
 
-What it builds (level Floor1, floor top z 3, units cm, z up):
-- Room x -1475..-1060, y -525..135. Booth centre (-892, -437), its west opening at about x -966.
-  Everything stays west of x -1010, and the seating stays west of x -1086, so a walkway of 120 cm or more
-  is left between the seating and the booth opening.
-- Sofa (kt_furn_sofa_lounge) against the west wall at (-1418, -330), light grey.
-- Two lounge armchairs (kt_furn_armchair_lounge) at (-1245, -190) and (-1245, -470), white.
-- Coffee table at (-1290, -330): a FurnitureHQ coffee table if one is found, else a white top on a black pedestal.
-- Floor lamp (kt_furn_lamp_floor) at (-1438, -170), black.
-- Tall planter (kt_furn_planter_floor) at (-1436, -488), black.
-- Rug at (-1320, -330), 240 x 190 x 1 cm, bottom 0.6 cm above the floor top, light grey.
+The room already has a seating group from the level (not moved, not replaced): sofa furn_266 against the south
+wall (-1340, -470) facing north, rug furn_265 (-1340, -350), side table furn_267 (-1340, -340) with its plant and
+props, and planters furn_269/270/271. This script COMPLETES that group:
 
-Furniture is turned to face east (toward the booth). That assumes the mesh's front is along its shorter
-horizontal axis, which is the usual layout for sofas and chairs. Check this in the shots.
+What it builds (level Floor1, floor top z 3, units cm, z up):
+- Two lounge armchairs (kt_furn_armchair_lounge) on the north side of the rug at about y -230, x -1400 and -1280,
+  turned to face south toward the sofa. White.
+- Floor lamp (kt_furn_lamp_floor) at the sofa's east end, (-1200, -470), clear of planter furn_269 at the west end.
+  Black.
+- No coffee table: the existing side table furn_267 takes that spot.
+- Nothing of its own at the sofa, rug or planters: those are not made here.
+
+Everything stays west of x -1060. The north half of the room (y > -150) stays open as the walkway.
+
+Furniture is turned to face the target direction. That assumes the mesh's front is along its shorter horizontal
+axis, which is the usual layout for sofas and chairs. Check this in the shots.
+
+Checks (logged): every wait_ actor's bounds against every furn_*, cushion_* and prop_* actor's bounds. An
+overlap is logged as a CLASH line. Any wait_ actor past x -1060 or north of y -150 is a WARNING line.
 
 Labels start with wait_, folder Floor1/Reception. Materials are /Game/Reception/M_Wait_*.
-Safe to re-run: destroys every wait_* actor first. Never saves. Never moves or deletes any other actor;
-furn_* actors that overlap the room are listed in the log only.
+Safe to re-run: destroys every wait_* actor first. Never saves. Never moves or deletes any other actor.
 Log: unreal/Scripts/f10_waiting_area.txt (next to this script).
 
 Run in the live editor (Bridget runs it; this script never saves):
@@ -34,20 +39,15 @@ import unreal
 P = "wait_"
 FOLDER = "Floor1/Reception"
 MATS = "/Game/Reception"
-CUBE = "/Engine/BasicShapes/Cube"
-CYL = "/Engine/BasicShapes/Cylinder"
 
 FZ = 3.0                       # floor top, floor 10
 ROOM = (-1475.0, -1060.0, -525.0, 135.0)   # x0, x1, y0, y1
+WEST_OF_X = -1060.0            # everything of ours stays west of this
+NORTH_OPEN_Y = -150.0          # y above this stays open as the walkway
 BOOTH_X_MAX = -1010.0          # nothing may reach east of this
-SEAT_X_MAX = -1086.0           # keeps a 120 cm walkway to the booth opening (about x -966)
 
-MESH = {
-    "sofa": "/Game/FurnitureHQ/kt_furn_sofa_lounge/kt_furn_sofa_lounge/StaticMeshes/kt_furn_sofa_lounge",
-    "armchair": "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge",
-    "lamp": "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor",
-    "plant": "/Game/FurnitureHQ/kt_furn_planter_floor/kt_furn_planter_floor/StaticMeshes/kt_furn_planter_floor",
-}
+ARMCHAIR = "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge"
+LAMP = "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor"
 KEYWORDS = ("sofa", "lounge", "armchair", "coffee", "table", "plant", "lamp", "rug")
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -109,15 +109,19 @@ def pick(key, known):
             if m is not None:
                 L.append(f"{key}: known path missing, using {p}")
                 return p, m
-    L.append(f"{key}: no FurnitureHQ mesh found, using a box or cylinder")
+    L.append(f"{key}: no FurnitureHQ mesh found, using a cylinder or box")
     return None, None
 
 
-def stand(a, cx, cy, face_east):
-    """Turn a to face east (optional), then put its bounds centre at (cx, cy) with its bottom on the floor."""
-    if face_east:
+def stand(a, cx, cy, face_deg):
+    """Turn a so its front points at face_deg (0 = east, 90 = north, -90 = south), or leave the turn alone when
+    face_deg is None. Then put its bounds centre at (cx, cy) with its bottom on the floor.
+
+    Front is taken as the short horizontal axis: local +X when the mesh is longer along Y, local +Y when it is
+    longer along X. At yaw 0 that gives front = +X, so yaw = face. For the local +Y case, yaw = face - 90."""
+    if face_deg is not None:
         _, ext = a.get_actor_bounds(False)[:2]
-        yaw = -90.0 if ext.x >= ext.y else 0.0   # short axis to +x (east) for the long-axis-x case
+        yaw = face_deg - 90.0 if ext.x >= ext.y else face_deg
         a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), False)
     origin, ext = a.get_actor_bounds(False)[:2]
     loc = a.get_actor_location()
@@ -136,23 +140,11 @@ def paint(a, mat):
         comp.set_material(i, mat)
 
 
-def spawn_mesh(label, mesh, mat, cx, cy, face_east=True):
+def spawn_mesh(label, mesh, mat, cx, cy, face_deg=None):
     a = eas.spawn_actor_from_object(mesh, unreal.Vector(0.0, 0.0, FZ), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
     a.set_actor_label(P + label)
     a.set_folder_path(FOLDER)
-    stand(a, cx, cy, face_east)
-    paint(a, mat)
-    made.append(a)
-    return a
-
-
-def block(label, cx, cy, sx, sy, sz, z0, mat):
-    """Box of size sx x sy x sz (cm), bottom at z0, centred on (cx, cy)."""
-    a = eas.spawn_actor_from_object(unreal.load_asset(CUBE), unreal.Vector(cx, cy, z0 + sz / 2.0),
-                                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
-    a.set_actor_scale3d(unreal.Vector(sx / 100.0, sy / 100.0, sz / 100.0))
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
+    stand(a, cx, cy, face_deg)
     paint(a, mat)
     made.append(a)
     return a
@@ -160,7 +152,8 @@ def block(label, cx, cy, sx, sy, sz, z0, mat):
 
 def cyl(label, cx, cy, diam, h, z0, mat):
     """Cylinder of diameter diam and height h, bottom at z0, centred on (cx, cy)."""
-    a = eas.spawn_actor_from_object(unreal.load_asset(CYL), unreal.Vector(cx, cy, z0 + h / 2.0),
+    a = eas.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cylinder"),
+                                    unreal.Vector(cx, cy, z0 + h / 2.0),
                                     unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
     a.set_actor_scale3d(unreal.Vector(diam / 100.0, diam / 100.0, h / 100.0))
     a.set_actor_label(P + label)
@@ -170,18 +163,28 @@ def cyl(label, cx, cy, diam, h, z0, mat):
     return a
 
 
+def box_of(a):
+    """(xmin, xmax, ymin, ymax, zmin, zmax) of an actor's bounds."""
+    o, e = a.get_actor_bounds(False)[:2]
+    return (o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z)
+
+
+def overlap(b1, b2):
+    return all(b1[i] < b2[i + 1] and b2[i] < b1[i + 1] for i in (0, 2, 4))
+
+
 def scan_in_way(acts):
     x0, x1, y0, y1 = ROOM
     for label, a in acts.items():
         if not label.startswith("furn_"):
             continue
-        o, e = a.get_actor_bounds(False)[:2]
-        if o.x + e.x > x0 and o.x - e.x < x1 and o.y + e.y > y0 and o.y - e.y < y1:
+        b = box_of(a)
+        if b[1] > x0 and b[0] < x1 and b[3] > y0 and b[2] < y1:
             L.append(f"furn_* actor in the room (not moved): {label}")
 
 
 def record(a):
-    o, e = a.get_actor_bounds(False)[:2]
+    b = box_of(a)
     loc = a.get_actor_location()
     lab = a.get_actor_label()
     mesh = "primitive"
@@ -190,17 +193,33 @@ def record(a):
     except Exception:  # noqa: BLE001
         pass
     L.append(f"{lab}: {mesh} at ({loc.x:.1f}, {loc.y:.1f}, {loc.z:.1f}) yaw {a.get_actor_rotation().yaw:.1f}; "
-             f"bounds x {o.x - e.x:.1f}..{o.x + e.x:.1f}, y {o.y - e.y:.1f}..{o.y + e.y:.1f}, "
-             f"z {o.z - e.z:.1f}..{o.z + e.z:.1f}")
-    if o.x + e.x > SEAT_X_MAX:
-        L.append(f"  WARNING {lab} reaches x {o.x + e.x:.1f}, past the walkway limit {SEAT_X_MAX}")
-    if o.x + e.x > BOOTH_X_MAX:
+             f"bounds x {b[0]:.1f}..{b[1]:.1f}, y {b[2]:.1f}..{b[3]:.1f}, z {b[4]:.1f}..{b[5]:.1f}")
+    if b[1] > WEST_OF_X:
+        L.append(f"  WARNING {lab} reaches x {b[1]:.1f}, past the limit {WEST_OF_X}")
+    if b[1] > BOOTH_X_MAX:
         L.append(f"  WARNING {lab} reaches east of the booth limit x {BOOTH_X_MAX}")
+    if b[3] > NORTH_OPEN_Y:
+        L.append(f"  WARNING {lab} reaches y {b[3]:.1f}, into the open walkway north of y {NORTH_OPEN_Y}")
+
+
+def clash_check(others):
+    """Every wait_ actor's bounds against the existing furn_*, cushion_* and prop_* bounds."""
+    n = 0
+    for a in made:
+        wb = box_of(a)
+        for label, o in others.items():
+            if not label.startswith(("furn_", "cushion_", "prop_")):
+                continue
+            if overlap(wb, box_of(o)):
+                n += 1
+                L.append(f"CLASH {a.get_actor_label()} with {label}")
+    L.append(f"clash check: {n} overlap(s) against furn_*, cushion_*, prop_* actors")
 
 
 def run():
     global HITS
     acts = {a.get_actor_label(): a for a in eas.get_all_level_actors()}
+    others = {k: a for k, a in acts.items() if not k.startswith(P)}
     old = [a for k, a in acts.items() if k.startswith(P)]
     for a in old:
         eas.destroy_actor(a)
@@ -208,58 +227,39 @@ def run():
     scan_in_way(acts)
 
     HITS = discover()
-    sofa_p, sofa_m = pick("sofa", MESH["sofa"])
-    arm_p, arm_m = pick("armchair", MESH["armchair"])
-    lamp_p, lamp_m = pick("lamp", MESH["lamp"])
-    plant_p, plant_m = pick("plant", MESH["plant"])
-    table_p, table_m = pick("coffee", "/Game/FurnitureHQ/__none__")
+    arm_p, arm_m = pick("armchair", ARMCHAIR)
+    lamp_p, lamp_m = pick("lamp", LAMP)
 
-    # ---- materials: white, light grey, black
+    # ---- materials: white and black
     white = flat("M_Wait_White", (0.90, 0.90, 0.88), 0.45)
-    grey = flat("M_Wait_LightGrey", (0.62, 0.62, 0.63), 0.55)
     black = flat("M_Wait_Black", (0.02, 0.02, 0.021), 0.35)
-    rug_m = flat("M_Wait_Rug", (0.78, 0.78, 0.77), 0.95)
 
-    # ---- rug: 0.6 cm above the floor top, 1 cm thick, so no surface shares a height with the floor
-    block("rug", -1320.0, -330.0, 240.0, 190.0, 1.0, FZ + 0.6, rug_m)
-
-    # ---- sofa against the west wall, facing the booth
-    if sofa_m is not None:
-        spawn_mesh("sofa", sofa_m, grey, -1418.0, -330.0)
-    else:
-        block("sofa", -1418.0, -330.0, 90.0, 200.0, 80.0, FZ, grey)
-
-    # ---- two lounge armchairs facing east
-    for i, y in enumerate((-190.0, -470.0), start=1):
+    # ---- two lounge armchairs on the north side of the rug, facing south toward the sofa
+    for i, x in enumerate((-1400.0, -1280.0), start=1):
         if arm_m is not None:
-            spawn_mesh(f"armchair{i}", arm_m, white, -1245.0, y)
+            spawn_mesh(f"armchair{i}", arm_m, white, x, -230.0, face_deg=-90.0)
         else:
-            block(f"armchair{i}", -1245.0, y, 80.0, 80.0, 80.0, FZ, white)
+            a = eas.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cube"),
+                                            unreal.Vector(x, -230.0, FZ + 40.0),
+                                            unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
+            a.set_actor_scale3d(unreal.Vector(0.8, 0.8, 0.8))
+            a.set_actor_label(f"{P}armchair{i}")
+            a.set_folder_path(FOLDER)
+            paint(a, white)
+            made.append(a)
+            L.append(f"armchair{i}: mesh missing, 80 cm box used")
 
-    # ---- coffee table: FurnitureHQ table if found, else a white top on a black pedestal
-    if table_m is not None:
-        spawn_mesh("table", table_m, white, -1290.0, -330.0, face_east=False)
-    else:
-        cyl("table_base", -1290.0, -330.0, 50.0, 1.0, FZ, black)
-        cyl("table_pedestal", -1290.0, -330.0, 8.0, 40.5, FZ, black)
-        cyl("table_top", -1290.0, -330.0, 90.0, 2.0, FZ + 40.0, white)
-        L.append("coffee table: primitive (white top, black pedestal)")
-
-    # ---- floor lamp and tall planter, black
+    # ---- floor lamp at the sofa's east end, clear of planter furn_269 at the west end
     if lamp_m is not None:
-        spawn_mesh("lamp", lamp_m, black, -1438.0, -170.0, face_east=False)
+        spawn_mesh("lamp", lamp_m, black, -1200.0, -470.0)
     else:
-        cyl("lamp", -1438.0, -170.0, 30.0, 160.0, FZ, black)
-    if plant_m is not None:
-        spawn_mesh("plant", plant_m, black, -1436.0, -488.0, face_east=False)
-    else:
-        cyl("plant", -1436.0, -488.0, 50.0, 60.0, FZ, black)
+        cyl("lamp", -1200.0, -470.0, 30.0, 160.0, FZ, black)
+        L.append("lamp: mesh missing, cylinder used")
 
     for a in made:
         record(a)
-    L.append(f"made {len(made)} {P}* actors; meshes used: sofa={sofa_p}, armchair={arm_p}, table={table_p}, "
-             f"lamp={lamp_p}, plant={plant_p}")
-    L.append("rug: 240 x 190 x 1 cm, bottom at z 3.6 (0.6 above the floor top)")
+    clash_check(others)
+    L.append(f"made {len(made)} {P}* actors; meshes used: armchair={arm_p}, lamp={lamp_p}")
 
 
 def write_log():
