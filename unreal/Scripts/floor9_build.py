@@ -10,7 +10,7 @@ Run after tower_build.py and tower_elevator.py (it builds inside their floor-9 s
 Safe to run again: it clears every f9_* actor first. Everything is labelled f9_* and filed under Floor9/. No contract
 actor is touched or added (no office_/room_/light_/person_/floor_ names). tower_build.py clears only tower_* actors.
 
-Floor 9 is at z -320 (ceiling 285 above it); the elevator is in the south-west corner, its doors facing north.
+Floor 9 is at z -380 (ceiling 345 above it; tower_levels.py); the elevator is in the south-west corner, its doors facing north.
 (Positions below are in world coordinates; the code writes them with y negated, see the note under the constants.)
 - The aisle: grey carpet along the whole floor (y 720..960). Walking it east from the west glass (Taylor's overview),
   the coffee counter and the restrooms are on the left and the glass offices on the right.
@@ -28,12 +28,18 @@ Floor 9 is at z -320 (ceiling 285 above it); the elevator is in the south-west c
 - A lounge (floor 10's sofa and armchairs) between the coffee block and the espresso bar; exposed white ducts, pipes
   and beams under a white ceiling.
 """
+import importlib
 import os
+import sys
 
 import unreal
 
-Z = -320.0
-CEIL = 285.0
+sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+import tower_levels as TL  # noqa: E402
+importlib.reload(TL)
+
+Z = TL.zf(9)          # -380 (storeys are 380 cm since Dec 9)
+CEIL = TL.CEIL        # 345
 FOLDER = "Floor9"
 P = "f9_"
 CUBE, CYL, PLANE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Plane"

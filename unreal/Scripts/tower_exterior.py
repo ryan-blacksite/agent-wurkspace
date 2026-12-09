@@ -8,7 +8,8 @@ Run after tower_build.py, tower_elevator.py and floor9_build.py:
 Safe to run again: it clears every ext_* actor first. Everything is labelled ext_* and filed under Exterior/. No contract
 actor is touched or added. The only thing outside ext_* it changes is the level's sun (see dusk()).
 
-What it builds (street side is -x; the ground floor is at z -2880, floor n at -(10 - n) * 320, the roof at 320):
+What it builds (street side is -x; heights from tower_levels.py: the ground floor, a two-storey lobby, at z -3800,
+floors 2-9 at -(10 - n) * 380, the roof at 380):
 - Facade: a black grid over the curtain wall on the street and side faces: a band over every slab edge (floors 2 to 10
   and the roof) and vertical mullions every 2.76 m, standing just proud of the slab edge; the back gets the bands.
 - Bronze fins: four tall fins at each street-side corner, ground to above the roof, with a warm glow behind them.
@@ -24,12 +25,18 @@ What it builds (street side is -x; the ground floor is at z -2880, floor n at -(
 - Dusk: the sun just under the horizon for Kori's blue-hour sky. The level's sun was pitch -32, yaw 128, 5.5 lux before
   this; set EXT_DUSK=0 to put it back. A post-process volume over the street and plaza fixes the exposure there.
 """
+import importlib
 import os
 import random
+import sys
 
 import unreal
 
-STOREY = 320.0
+sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+import tower_levels as TL  # noqa: E402
+importlib.reload(TL)
+
+STOREY = TL.STOREY
 FOLDER = "Exterior"
 P = "ext_"
 CUBE, CYL, PLANE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Plane"
@@ -38,12 +45,12 @@ MATS = "/Game/Materials/Exterior"
 SIGNS = "/Game/Signs"
 X0, X1, Y0, Y1 = -1530.0, 1530.0, -1380.0, 1380.0      # slab edge
 GX, GY = 1494.0, 1344.0                                 # glass line
-G = -2880.0                                             # ground (floor 1)
-ROOF = 320.0
-TOP = 365.0                                             # top of the roof band
+G = TL.GROUND                                           # ground (floor 1)
+ROOF = TL.ROOF
+TOP = ROOF + 45.0                                       # top of the roof band
 PITCH = 276.0                                           # mullion spacing
-ENT_Y = (-360.0, 90.0)                                  # the ground floor's entrance opening
-CAN = dict(x0=-2080.0, y0=-1080.0, y1=1620.0, z0=-2622.0, z1=-2500.0)   # canopy
+ENT_Y = (-625.0, -175.0)                                # the ground floor's entrance opening (tower_build.py)
+CAN = dict(x0=-2080.0, y0=-1080.0, y1=1620.0, z0=G + 340.0, z1=G + 462.0)   # canopy, over the 3 m lobby doors
 STREET_X = (-4900.0, -3330.0)
 SUN_BEFORE = (-32.0, 128.0, 5.5)                        # pitch, yaw, lux before the dusk change
 
@@ -58,7 +65,7 @@ random.seed(11)
 
 
 def zf(n):
-    return -(10 - n) * STOREY
+    return TL.zf(n)
 
 
 # ------------------------------------------------------------------ helpers (world z)
@@ -305,7 +312,7 @@ def fins(m):
 def base(m):
     f = "Base"
     z0, z1 = G, zf(2) - 42
-    for i, y in enumerate((Y0 + 40, -820.0, ENT_Y[0] - 40, ENT_Y[1] + 40, 640.0, Y1 - 40)):
+    for i, y in enumerate((Y0 + 40, -1000.0, ENT_Y[0] - 40, ENT_Y[1] + 40, 520.0, Y1 - 40)):
         box(f"pilaster{i}", X0 - 30, X0 + 6, y - 28, y + 28, z0, z1, m["marble"], f)
         box(f"pilaster{i}_light", X0 - 31, X0 - 30, y - 3, y + 3, z0 + 20, z0 + 160, m["fin_glow"], f)
 
@@ -418,7 +425,7 @@ def warm_floors(m):
     desk, chair = f"/Game/FurnitureHQ/bsl_floor9/SM_f9_desk_white", f"/Game/FurnitureHQ/bsl_floor9/SM_f9_task_chair"
     if not (unreal.load_asset(desk) and unreal.load_asset(chair)):
         raise RuntimeError("floor-9 desk/chair meshes missing: run floor9_build.py first")
-    ceil = STOREY - 35.0
+    ceil = TL.CEIL
     for fl in range(2, 9):
         f = f"WarmFloors/Floor{fl}"
         z = zf(fl)
