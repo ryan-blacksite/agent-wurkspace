@@ -9,6 +9,7 @@ To match the dark, warm-lit look of Ryan's inspiration photos without copying th
 
 Meshes: slats_eli from blender/bridget/ceo_walls_build.py (set CEO_FBX) and the bar pieces already imported by
 floor1_ceo_decor.py. Run after floor1_ceo_decor.py:  py "Scripts/floor1_eli_office.py"   Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import os
 
@@ -20,6 +21,10 @@ FOLDER = "Floor1/Rooms/Eli"
 P = "eli_"
 WALL_X = 1057.5                    # Eli's face of wall_solid_4
 Y_START, Y_END = -691.0, -1331.0   # glass front to the window frame
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, walls run up into the roof slab to 380
+RAISE = 60.0                       # pieces reaching the old ceiling keep their bottom and grow this much
+LIGHT_SHIFT = 25.0                 # lights at 240+ moved up this much
+SLAT_H = 318.0                     # slats_eli's height as built (ceo_walls_build.py PANELS); stretched by RAISE
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -94,9 +99,11 @@ def run():
         ea.destroy_actor(acts[k])
 
     # slats run along local +X from the glass end towards the window and face +X (yaw -90 turns local +Y to world +X)
-    place(slats, P + "slats", WALL_X, Y_START, 0.0, -90.0)
+    a = place(slats, P + "slats", WALL_X, Y_START, 0.0, -90.0)
+    a.set_actor_scale3d(unreal.Vector(1.0, 1.0, (SLAT_H + RAISE) / SLAT_H))   # still floor to ceiling, bottom kept
+    # moved up with the ceiling on Dec 9 without turning: the aim points move up with them
     for i, y in enumerate((-820.0, -1200.0)):
-        spot(f"{P}light_slats_{i}", 1140.0, y, 305.0, (WALL_X, y, 110.0), 25.0, 35.0)
+        spot(f"{P}light_slats_{i}", 1140.0, y, 305.0 + LIGHT_SHIFT, (WALL_X, y, 110.0 + LIGHT_SHIFT), 25.0, 35.0)
 
     moved = move_once(acts["art_office_eli_0_photo_ridges"], dx=2.5)
     # decanter set on the side table by the wall; its bowl goes up onto the bookshelf

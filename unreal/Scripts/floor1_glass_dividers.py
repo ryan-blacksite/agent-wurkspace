@@ -11,6 +11,7 @@ the main corridor, plus the two between Kori's and Bridget's offices and the fro
   4. saves the level.
 Safe to run again: walls already swapped are skipped, art already moved stays where it is.
 Run in the editor: py "<repo>/unreal/Scripts/floor1_glass_dividers.py"
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import unreal
 
@@ -19,6 +20,10 @@ GLASS_MAT = "/Game/Materials/M_Glass"
 FRAME_MAT = "/Game/Materials/M_Frame"
 EXT_MAT = "/Game/Materials/M_Glass_Exterior"
 FOLDER = "Floor1/Walls/Glass"
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, ceiling at 345, walls run up into the roof slab to 380
+WALL_TOP = 380.0             # was 320
+RAISE = 60.0                 # glass reaching the old ceiling keeps its bottom and grows this much
+CEIL_SHIFT = 25.0            # pieces at the ceiling (the glass head) moved up this much
 
 # solid wall label -> new glass wall number (wall_glass_<n>_*), clear of the 0..17 built so far
 WALLS = {"wall_solid_0": 20, "wall_solid_1": 21, "wall_solid_2": 22, "wall_solid_3": 23,
@@ -79,12 +84,12 @@ def glass_wall(wall, n, mesh, glass, frame):
 
     for half, (a, b) in (("a", (u0, mid)), ("b", (mid, u1))):
         ln, c = (b - a) / 100.0, (a + b) / 2.0
-        put(glass, name + "pane_" + half, c, 158.5, ln, 0.02, 3.07, False)
+        put(glass, name + "pane_" + half, c, 158.5 + RAISE / 2, ln, 0.02, 3.07 + RAISE / 100.0, False)
         put(frame, name + "sill_" + half, c, 2.5, ln, 0.08, 0.05, True)
-    put(frame, name + "head", mid, 316.0, (u1 - u0) / 100.0, 0.08, 0.08, True)
-    put(frame, name + "end0", u0 + 2.5, 160.0, 0.05, 0.09, 3.2, True)
-    put(frame, name + "end1", u1 - 2.5, 160.0, 0.05, 0.09, 3.2, True)
-    put(frame, name + "post1", mid, 160.0, 0.05, 0.09, 3.2, True)
+    put(frame, name + "head", mid, 316.0 + CEIL_SHIFT, (u1 - u0) / 100.0, 0.08, 0.08, True)
+    put(frame, name + "end0", u0 + 2.5, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, True)
+    put(frame, name + "end1", u1 - 2.5, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, True)
+    put(frame, name + "post1", mid, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, True)
     return u0, u1
 
 

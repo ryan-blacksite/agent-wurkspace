@@ -14,6 +14,7 @@
 Reuses the helpers in floor1_ceo_office.py (run that first; it makes the shared M_CEO_* materials).
 Set TAYLOR_OFFICE_FBX to taylor_office_build's output folder, then:  py "Scripts/floor1_taylor_office.py"
 Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import os
 
@@ -31,6 +32,11 @@ P = "tayo_"
 WX, YS = 1057.0, 545.0          # west wall face, the built-in's south end
 NICHE_Y = (YS - 445.0 + 3.0, YS - 245.0 - 3.0)
 DESK = (1260.0, 110.0)
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, ceiling at 345, walls run up into the roof slab to 380
+RAISE = 60.0                    # pieces reaching the old ceiling keep their bottom and grow this much
+CEIL_SHIFT = 25.0               # pieces hung at the ceiling (bottom at 280+) moved up this much
+LIGHT_SHIFT = 25.0              # lights at 240+ moved up this much
+TAYLOR_H = 318.0                # taylor_wall's height as built (taylor_office_build.py LH); stretched by RAISE
 L = []
 
 
@@ -99,11 +105,12 @@ def run():
     L.append(f"oak slats darkened {dark}")
 
     # ---- built-in, floor, ceiling
-    tplace(mesh["taylor_wall"], P + "wall", WX, YS, 0.0, -90.0)
+    a = tplace(mesh["taylor_wall"], P + "wall", WX, YS, 0.0, -90.0)
+    a.set_actor_scale3d(unreal.Vector(1.0, 1.0, (TAYLOR_H + RAISE) / TAYLOR_H))   # bottom at 0 stays put
     for a in acts.get("office_taylor", []):
         a.static_mesh_component.set_material(0, m["M_CEO_MarbleGrey"])
-    tplace(mesh["taylor_ceiling"], P + "ceiling", 0.0, 0.0, 0.0)
-    tplace(mesh["taylor_downlights"], P + "downlights", 0.0, 0.0, 0.0)
+    tplace(mesh["taylor_ceiling"], P + "ceiling", 0.0, 0.0, CEIL_SHIFT)      # modelled at 295..315 (3.2 m storeys)
+    tplace(mesh["taylor_downlights"], P + "downlights", 0.0, 0.0, CEIL_SHIFT)
 
     # ---- Taylor's desk, facing the CEO door; offsets are the CEO desk's turned a quarter
     dx, dy = DESK
@@ -143,15 +150,17 @@ def run():
     L.append(f"books moved {nb}")
 
     # ---- light
+    # lights moved up LIGHT_SHIFT on Dec 9 without turning, so the angled spots' aim points move up with them
     for i, y in enumerate((60.0, 200.0, 340.0, 480.0)):            # slat and niche washers from the west downlights
         cd, ang, tz = (16.0, 30.0, 140.0) if y == 200.0 else (8.0, 36.0, 150.0)
-        light(unreal.SpotLight, f"{P}spot_wall{i}", 1104.0, y, 293.0, (WX + 5.0, y, tz), cd, ang)
-    light(unreal.SpotLight, P + "spot_desk", dx, dy, 312.0, (dx, dy, 0.0), 9.0, 40.0)
-    light(unreal.SpotLight, P + "spot_lounge", 1180.0, 420.0, 312.0, (1180.0, 420.0, 0.0), 8.0, 45.0)
-    light(unreal.SpotLight, P + "spot_plinth", 1452.0, 400.0, 293.0, (1440.0, 420.0, 55.0), 7.0, 25.0)
+        light(unreal.SpotLight, f"{P}spot_wall{i}", 1104.0, y, 293.0 + LIGHT_SHIFT, (WX + 5.0, y, tz + LIGHT_SHIFT), cd, ang)
+    light(unreal.SpotLight, P + "spot_desk", dx, dy, 312.0 + LIGHT_SHIFT, (dx, dy, 0.0), 9.0, 40.0)
+    light(unreal.SpotLight, P + "spot_lounge", 1180.0, 420.0, 312.0 + LIGHT_SHIFT, (1180.0, 420.0, 0.0), 8.0, 45.0)
+    light(unreal.SpotLight, P + "spot_plinth", 1452.0, 400.0, 293.0 + LIGHT_SHIFT, (1440.0, 420.0, 55.0 + LIGHT_SHIFT), 7.0,
+          25.0)
     for i, (x, y, wdt, along_x) in enumerate(((1165.0, 295.0, 450.0, False), (1286.0, 52.0, 250.0, True),
                                              (1407.0, 378.0, 600.0, False), (1363.0, 705.0, 100.0, True))):
-        r = rect_up(f"{P}cove{i}", x, y, 300.0, wdt, 10.0)
+        r = rect_up(f"{P}cove{i}", x, y, 300.0 + LIGHT_SHIFT, wdt, 10.0)
         if along_x:
             r.set_actor_rotation(unreal.Rotator(0.0, 90.0, 90.0), False)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)

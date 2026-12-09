@@ -14,6 +14,7 @@ painted solid wall goes in just inside the glass. On it, from blender/bridget/el
 
 Set ELI_FBX to the folder with eli_builtin_build's .fbx files, then:  py "Scripts/floor1_eli_builtin.py"
 Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import os
 
@@ -30,6 +31,11 @@ X0, X1 = 1058.0, 1480.0             # between the window frame posts
 BI_X = 1064.0                       # built-in back-left corner
 SHELF_Z = (95.0, 138.0, 183.0, 228.0)          # counter top, then the three shelves (upper cabinets from 270)
 BAYS = ((3, 89), (92, 178), (181, 267))        # bay interiors, cm along the built-in
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, walls run up into the roof slab to 380
+WALL_TOP = 380.0                    # was 320
+RAISE = 60.0                        # pieces reaching the old ceiling keep their bottom and grow this much
+LIGHT_SHIFT = 25.0                  # lights at 240+ moved up this much
+BUILTIN_H = 318.0                   # eli_builtin's height as built (eli_builtin_build.py H); stretched by RAISE
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -249,11 +255,12 @@ def run():
         ea.destroy_actor(acts[k])
 
     # the solid wall, just inside the exterior glass (the pane's inner face is y -1336)
-    slab(P + "wall", X0, X1, -1335.5, WALL_Y, 0.0, 320.0, paint)
-    place(meshes["eli_builtin"], P + "builtin", BI_X, WALL_Y, 0.0)
+    slab(P + "wall", X0, X1, -1335.5, WALL_Y, 0.0, WALL_TOP, paint)
+    bi = place(meshes["eli_builtin"], P + "builtin", BI_X, WALL_Y, 0.0)
+    bi.set_actor_scale3d(unreal.Vector(1.0, 1.0, (BUILTIN_H + RAISE) / BUILTIN_H))   # bottom at 0 stays put
     bi_end = BI_X + 321.0                    # 270 shelving + 50 walnut column, bevels
-    slab(P + "led_strip", bi_end + 1.0, bi_end + 3.0, WALL_Y, WALL_Y + 1.5, 0.0, 318.0, led)
-    slab(P + "marble", bi_end + 4.0, 1478.0, WALL_Y, WALL_Y + 3.0, 0.0, 318.0, stone)
+    slab(P + "led_strip", bi_end + 1.0, bi_end + 3.0, WALL_Y, WALL_Y + 1.5, 0.0, 318.0 + RAISE, led)
+    slab(P + "marble", bi_end + 4.0, 1478.0, WALL_Y, WALL_Y + 3.0, 0.0, 318.0 + RAISE, stone)
 
     # old bookshelf out; its books, plus the bowl, onto the new shelves
     old = acts.get("furn_187_kt.furn.shelf.builtin")
@@ -319,8 +326,9 @@ def run():
         if k in acts:
             moved += move_once(acts[k], dy=16.0)
 
-    spot(P + "light_marble", 1433.0, -1240.0, 305.0, (1433.0, WALL_Y, 120.0), 14.0, 28.0)
-    spot(P + "light_builtin", 1199.0, -1200.0, 305.0, (1199.0, WALL_Y, 110.0), 8.0, 45.0)
+    # moved up with the ceiling on Dec 9 without turning: the aim points move up with them
+    spot(P + "light_marble", 1433.0, -1240.0, 305.0 + LIGHT_SHIFT, (1433.0, WALL_Y, 120.0 + LIGHT_SHIFT), 14.0, 28.0)
+    spot(P + "light_builtin", 1199.0, -1200.0, 305.0 + LIGHT_SHIFT, (1199.0, WALL_Y, 110.0 + LIGHT_SHIFT), 8.0, 45.0)
     L.append(f"wall, built-in, marble, LED, decor placed; moved {moved}; books {len(low)}+{len(high)}")
     if len(books) != 17:                      # the old bookshelf held 6 + 11
         L.append(f"WARNING expected 17 books, found {len(books)}")

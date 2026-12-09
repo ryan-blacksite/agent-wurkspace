@@ -17,6 +17,7 @@ walls stay full clear glass, and no grey wainscoting.
 - Walnut cladding on the other painted walls; the grey wainscoting comes out.
 - Floor: polished grey marble. Ceiling: a tray ceiling with soffit, glossy black recess, LED cove and downlights; it
   faces down only, so the top-down view of the floor still sees into the room.
+  Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 - Balcony from concept3 outside the east glass (the glass itself is untouched): a dark deck, glass railing, two
   lounge chairs, a black marble cube table and planters.
 - Out: the old desk set, sofa, chairs, rugs, side tables, floor lamp, the two west-wall bookshelves (their books move
@@ -42,6 +43,12 @@ DESK = (780.0, 1153.0)        # desk centre, back to the wall
 A, YAW14 = (1050.0, 550.0), 47.49
 U = (math.cos(math.radians(YAW14)), math.sin(math.radians(YAW14)))
 N_RYAN = (-U[1], U[0])
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, ceiling at 345, walls run up into the roof slab to 380
+RAISE = 60.0                  # pieces reaching the old ceiling keep their bottom and grow this much
+CEIL_SHIFT = 25.0             # pieces hung at the ceiling (bottom at 280+) moved up this much
+LIGHT_SHIFT = 25.0            # lights at 240+ moved up this much
+BUILTIN_H = 318.0             # ceo_wall's height as built (ceo_office_build.py H); stretched by RAISE
+CLAD_TOP = 318.0 + RAISE      # walnut cladding tops
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -407,25 +414,26 @@ def run():
     L.append(f"removed {removed}, parked FLY logo pieces {parked}")
 
     # ---- the west wall built-in (built north to south; yaw -90 puts its front to the east)
-    place(mesh["ceo_wall"], P + "wall", WX, Y1, 0.0, -90.0)
+    a = place(mesh["ceo_wall"], P + "wall", WX, Y1, 0.0, -90.0)
+    a.set_actor_scale3d(unreal.Vector(1.0, 1.0, (BUILTIN_H + RAISE) / BUILTIN_H))   # bottom at 0 stays put
     place(mesh["ceo_slab"], P + "slab", WX + 9.0, Y0 + 767.0, 0.0, -90.0)
     place(ld(f"{DEST}/kt_furn_ceo_fireplace"), P + "fireplace", WX + 40.0, Y0 + 330.0, 62.0, -90.0)
 
     # walnut cladding on the other walls of the room, where the wainscoting was
-    cube(P + "clad_north", WX, 1046.0, 473.0, 477.0, 0.0, 318.0, walnut)
+    cube(P + "clad_north", WX, 1046.0, 473.0, 477.0, 0.0, CLAD_TOP, walnut)
     for i, x in enumerate((655.0, 1000.0)):
-        cube(f"{P}clad_north_led{i}", x - 0.3, x + 0.3, 476.6, 477.4, 2.0, 316.0, led)
-    cube(P + "clad_w16", 1042.0, 1046.0, 477.0, 557.0, 0.0, 318.0, walnut)
-    cube(P + "clad_taylor", 1267.0, 1482.0, 798.0, 800.0, 0.0, 318.0, walnut)
-    wall_panel(P + "clad_diag_a", 2.0, 92.0, 0.0, 318.0, walnut)
-    wall_panel(P + "clad_diag_b", 228.0, 326.0, 0.0, 318.0, walnut)
-    wall_panel(P + "clad_diag_head", 92.0, 228.0, 245.0, 318.0, walnut)
+        cube(f"{P}clad_north_led{i}", x - 0.3, x + 0.3, 476.6, 477.4, 2.0, 316.0 + RAISE, led)
+    cube(P + "clad_w16", 1042.0, 1046.0, 477.0, 557.0, 0.0, CLAD_TOP, walnut)
+    cube(P + "clad_taylor", 1267.0, 1482.0, 798.0, 800.0, 0.0, CLAD_TOP, walnut)
+    wall_panel(P + "clad_diag_a", 2.0, 92.0, 0.0, CLAD_TOP, walnut)
+    wall_panel(P + "clad_diag_b", 228.0, 326.0, 0.0, CLAD_TOP, walnut)
+    wall_panel(P + "clad_diag_head", 92.0, 228.0, 245.0, CLAD_TOP, walnut)
 
     # ---- floor and ceiling
     for a in acts.get("office_ryan", []):
         a.static_mesh_component.set_material(0, grey_m)
-    place(mesh["ceiling"], P + "ceiling", 0.0, 0.0, 0.0)
-    place(mesh["downlights"], P + "downlights", 0.0, 0.0, 0.0)
+    place(mesh["ceiling"], P + "ceiling", 0.0, 0.0, CEIL_SHIFT)        # modelled at 295..315 (3.2 m storeys)
+    place(mesh["downlights"], P + "downlights", 0.0, 0.0, CEIL_SHIFT)
 
     # ---- desk, chairs
     dx, dy = DESK
@@ -502,15 +510,16 @@ def run():
             ground(place(pl, f"{P}balc_planter{i}", 1700.0, y, 3.0), 3.0)
 
     # ---- light
+    # lights moved up LIGHT_SHIFT on Dec 9 without turning, so the wall washers' aim points move up with them
     for i, y in enumerate((580.0, 805.0, 1010.0, 1153.0, 1296.0)):          # wall washers from the west downlights
         cd, ang, tz = {805.0: (14.0, 34.0, 110.0), 1153.0: (22.0, 30.0, 140.0)}.get(y, (9.0, 36.0, 150.0))
-        light(unreal.SpotLight, f"{P}spot_wall{i}", 685.0, y, 293.0, (WX + 10.0, y, tz), cd, ang)
-    light(unreal.SpotLight, P + "spot_desk", dx + 10.0, dy, 312.0, (dx, dy, 0.0), 10.0, 40.0)
-    light(unreal.SpotLight, P + "spot_lounge", 900.0, 830.0, 312.0, (900.0, 830.0, 0.0), 8.0, 45.0)
-    light(unreal.SpotLight, P + "spot_chairs", dx + 140.0, dy, 293.0, (dx + 140.0, dy, 0.0), 6.0, 45.0)
+        light(unreal.SpotLight, f"{P}spot_wall{i}", 685.0, y, 293.0 + LIGHT_SHIFT, (WX + 10.0, y, tz + LIGHT_SHIFT), cd, ang)
+    light(unreal.SpotLight, P + "spot_desk", dx + 10.0, dy, 312.0 + LIGHT_SHIFT, (dx, dy, 0.0), 10.0, 40.0)
+    light(unreal.SpotLight, P + "spot_lounge", 900.0, 830.0, 312.0 + LIGHT_SHIFT, (900.0, 830.0, 0.0), 8.0, 45.0)
+    light(unreal.SpotLight, P + "spot_chairs", dx + 140.0, dy, 293.0 + LIGHT_SHIFT, (dx + 140.0, dy, 0.0), 6.0, 45.0)
     for i, (x, y, w) in enumerate(((735.0, 750.0, 400.0), (735.0, 1100.0, 300.0), (1000.0, 1257.0, 400.0),
                                    (1407.0, 1065.0, 300.0), (880.0, 550.0, 300.0), (1330.0, 873.0, 150.0))):
-        r = rect_up(f"{P}cove{i}", x, y, 300.0, w, 10.0)
+        r = rect_up(f"{P}cove{i}", x, y, 300.0 + LIGHT_SHIFT, w, 10.0)
         if x not in (735.0, 1407.0):          # the north and south coves run along x
             r.set_actor_rotation(unreal.Rotator(0.0, 90.0, 90.0), False)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)

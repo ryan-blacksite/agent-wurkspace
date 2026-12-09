@@ -4,6 +4,7 @@ Reception opens straight onto the hall behind the desk, so the logo goes on a sl
 standing just behind the receptionist's chair, facing the entrance. It reuses the parked brand_FLY_0 pieces (the
 official logo from unreal/SourceArt/Branding, see the README there): the black panel becomes the feature wall and the
 logo plane turns to face west. A warm spotlight from above picks it out. Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import unreal
 
@@ -14,6 +15,7 @@ L = []
 WALL_X = -1078.0          # wall centre; the chair reaches x -1092, the hall starts at -1060
 Y0, Z_TOP, T = -195.0, 270.0, 10.0
 WIDTH = 250.0
+LIGHT_SHIFT = 25.0        # Dec 9 height change (tower_levels.py): lights at 240+ moved up this much
 
 panel, logo = acts.get("brand_FLY_0_panel"), acts.get("brand_FLY_0_logo")
 if not panel or not logo:
@@ -36,7 +38,7 @@ for a in (panel, logo):
 old = acts.get("fly_lobby_spot")
 if old:
     eas.destroy_actor(old)
-spot = eas.spawn_actor_from_class(unreal.SpotLight, unreal.Vector(WALL_X - 150.0, Y0, 300.0),
+spot = eas.spawn_actor_from_class(unreal.SpotLight, unreal.Vector(WALL_X - 150.0, Y0, 300.0 + LIGHT_SHIFT),
                                   unreal.Rotator(0, -50, 0))
 spot.set_actor_label("fly_lobby_spot")
 spot.set_folder_path("Floor1/Branding")
