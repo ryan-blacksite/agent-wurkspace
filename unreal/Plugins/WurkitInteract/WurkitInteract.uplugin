@@ -1,0 +1,19 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Interact",
+  "Description": "Lets the visitor push chairs along the floor and pick up and set down small decor, with no loose physics. Chairs stay upright and drift home; small items settle onto a desk or shelf where a faint outline shows. Nothing is saved, so the office resets on every load.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "WurkitInteract",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
