@@ -68,10 +68,21 @@ def to_world(x, y, yaw, lx, ly):
     return x + c * lx - s * ly, y + s * lx + c * ly
 
 
+HW = 16.5                    # half beam of the unit outline (33 wide)
+TAPER_AT = 70.0              # the bow taper starts 70 units from the transom: the front 30% converges
+
+
+def outline_half(x):
+    """Half width of the unit outline at x (0 transom .. 100 bow tip): parallel sides, then a rounded
+    ellipse-shaped taper that ends in a narrow rounded bow."""
+    if x <= TAPER_AT:
+        return HW
+    return HW * math.cos(math.asin(min(1.0, (x - TAPER_AT) / (100.0 - TAPER_AT))))
+
+
 def half_beam(t, beam):
-    """Half the beam at t (0 = transom, 1 = bow tip)."""
-    f = min(1.0, (1.0 - t) / 0.5)
-    return 0.5 * beam * max(0.0, f) ** 0.75
+    """Half the beam at t (0 = transom, 1 = bow tip), from the same outline the hull mesh uses."""
+    return 0.5 * beam * outline_half(100.0 * t) / HW
 
 
 def xform(wx, wy, z, yaw, sx, sy, sz, pitch=0.0):
@@ -80,17 +91,14 @@ def xform(wx, wy, z, yaw, sx, sy, sz, pitch=0.0):
 
 
 def hull_outline():
-    """Plan outline of the 100 x 33 unit hull, transom at x 0 (flat), bow tip at x 100, sides straight to x 55,
-    then a curved taper to a sharp point. 41 points, counter-clockwise from the transom's starboard corner."""
-    hw = 16.5
-
-    def half(s):              # s 0..1 along the taper: full width at s 0, a point at s 1
-        return hw * (1.0 - s) ** 0.6
-
-    back = [5.5 * i for i in range(11)]                          # 0 .. 55
-    bow = [0.1 * i for i in range(1, 10)]                        # taper steps, 0.1 .. 0.9
-    right = [(x, -hw) for x in back] + [(55 + 45 * s, -half(s)) for s in bow] + [(100.0, 0.0)]
-    left = [(55 + 45 * s, half(s)) for s in reversed(bow)] + [(x, hw) for x in reversed(back)]
+    """Plan outline of the 100 x 33 unit hull, transom at x 0 (flat, square), bow tip at x 100. Sides parallel to
+    x 70, then the front 30 percent converges on an ellipse-shaped curve to a narrow rounded bow (zero width at
+    x 100 with a vertical tangent). 39 points, starboard side out, port side back."""
+    back = [10.0 * i for i in range(8)]                                  # 0 .. 70
+    angles = [(math.pi / 2) * k / 12 for k in range(1, 12)]              # 11 steps round the bow
+    bow = [(TAPER_AT + 30.0 * math.sin(a), HW * math.cos(a)) for a in angles]
+    right = [(x, -HW) for x in back] + [(x, -y) for x, y in bow] + [(100.0, 0.0)]
+    left = [(x, y) for x, y in reversed(bow)] + [(x, HW) for x in reversed(back)]
     return [unreal.Vector2D(x, y) for x, y in right + left]
 
 
@@ -301,6 +309,50 @@ def clear_old():
     return len(mine), len(old)
 
 
+PIER_MARGIN = 40.0           # cm between a hull and a pier or dock edge
+
+
+def pier_boxes():
+    """Plan-view bounds (xmin, xmax, ymin, ymax, label) of every bay_pier* and bay_dock* actor. Read only."""
+    boxes = []
+    for a in eas.get_all_level_actors():
+        lab = a.get_actor_label()
+        if lab.startswith("bay_pier") or lab.startswith("bay_dock"):
+            origin, extent = a.get_actor_bounds(False)
+            boxes.append((origin.x - extent.x, origin.x + extent.x, origin.y - extent.y, origin.y + extent.y, lab))
+    return boxes
+
+
+def hull_aabb(x, y, yaw, length, beam, aft=0.0):
+    """Plan-view box that holds the boat's rectangle (conservative for the pointed bow); aft pads the stern end."""
+    pts = [to_world(x, y, yaw, lx, ly) for lx in (-length / 2 - aft, length / 2) for ly in (-beam / 2, beam / 2)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def clear_of_piers(x, y, yaw, length, beam, boxes, aft=0.0):
+    """Shift the boat sideways (its own port or starboard, the smaller shift first, 10 cm steps) until its footprint
+    is PIER_MARGIN clear of every pier or dock box. Returns (x, y, shift_cm, hit_label or None)."""
+    if not boxes:
+        return x, y, 0.0, None
+    hit_label = None
+    for step in range(0, 4001, 10):
+        for sgn in ((1,) if step == 0 else (1, -1)):
+            ly = sgn * step
+            wx, wy = to_world(x, y, yaw, 0.0, ly)
+            ax0, ax1, ay0, ay1 = hull_aabb(wx, wy, yaw, length, beam, aft)
+            blocked = None
+            for bx0, bx1, by0, by1, lab in boxes:
+                if (ax1 > bx0 - PIER_MARGIN and ax0 < bx1 + PIER_MARGIN
+                        and ay1 > by0 - PIER_MARGIN and ay0 < by1 + PIER_MARGIN):
+                    blocked = lab
+                    break
+            if blocked is None:
+                return wx, wy, float(ly), hit_label
+            hit_label = hit_label or blocked
+    raise RuntimeError(f"no clear spot within 40 m of ({x}, {y})")
+
+
 def main():
     mine, old = clear_old()
     log(f"destroyed {mine} boatd_ actors (earlier run) and {old} bay_boat actors")
@@ -322,15 +374,25 @@ def main():
     hull_sm = make_hull_mesh()
     log(f"made {HULL_MESH} (outline {len(hull_outline())} points, extruded 100 cm)")
 
+    boxes = pier_boxes()
+    log(f"pier and dock boxes read: {len(boxes)} ({', '.join(b[4] for b in boxes) or 'none'})")
+    placed = []
+    for i, (x, y, yaw, length) in enumerate(BOATS):
+        aft = 50.0 if i in SWIM_PLATFORM else 0.0          # the swim platform reaches 45 cm past the transom
+        wx, wy, shift, hit = clear_of_piers(x, y, yaw, length, length / 3.0, boxes, aft)
+        if shift:
+            log(f"boat {i} moved {shift:+.0f} cm sideways from ({x}, {y}) to ({wx:.0f}, {wy:.0f}) to clear {hit}")
+        placed.append((wx, wy, yaw, length))
+
     P = Parts()
     rng = random.Random(9)
-    for i, (x, y, yaw, length) in enumerate(BOATS):
+    for i, (x, y, yaw, length) in enumerate(placed):
         build_boat(P, rng, i, (x, y, yaw), length, COLOURS[i], i in SWIM_PLATFORM, mats, hull_sm)
     counts = P.flush()
 
     total_actors = 0
     total_inst = 0
-    for i, (x, y, yaw, length) in enumerate(BOATS):
+    for i, (x, y, yaw, length) in enumerate(placed):
         parts = {key[len(f"{i}_"):]: n for key, n in counts.items() if key.startswith(f"{i}_")}
         parts.update({"hull": 1, "stripe": 1, "deck": 1})     # the three mesh actors
         actors = len(parts)
