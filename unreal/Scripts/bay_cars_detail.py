@@ -2,8 +2,9 @@
 
 Request (SWARM.md, job 3): "Detailed cars on the streets".
 Builds a modern car at each old box-car spot of the bay city (the 53 cars of bay_cars_body_car_b|k|r|s|w|y, with their
-bay_cars_cabs): a shaped body (lower body, tapered nose and tail, a cabin with sloped screens), dark glass, four dark
-tyres with light rims touching the road, small emissive headlights and red tail lights. About one car in four is a taller
+bay_cars_cabs): a three-box sedan body (hood, greenhouse, trunk) with bumpers at each end, dark glass with sloped
+windscreen and rear window, four dark tyres with mid-grey steel rims touching the road, small emissive headlights and
+red tail lights. About one car in four is a taller
 SUV (random.Random(11)). Every part is instanced: one actor per part per body colour.
 
 Removes: bay_cars_body_car_b, _k, _r, _s, _w, _y and bay_cars_cabs. Their transforms and body materials are read first and
@@ -39,6 +40,10 @@ CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 ROAD = -3800.0           # street surface z (world)
 BODY_BOTTOM = 22.0       # underside of the body above the road, cm
+LEN = 430.0              # car length, cm (centred on 0)
+HALF = LEN / 2.0
+BODY_W = 180.0           # body width, cm
+BUMPER_DEPTH = 12.0      # bumper depth at each end, cm
 SUV_SHARE = 0.25
 SEED = 11
 EXPECT_CARS = 53
@@ -152,31 +157,47 @@ def plate(parts, key, car, a, b, width, thick=3.0):
 
 
 def build_car(parts, car, suv, body_key):
-    zb = 70.0 if suv else 62.0       # cabin floor (inside the body)
-    zt = 128.0 if suv else 112.0     # cabin top (glass top, under the roof)
-    zs = zb + 2.0                    # body top
-    wr = 36.0 if suv else 33.0       # wheel radius: the tyre touches the road at ROAD
-    mid = (BODY_BOTTOM + zs) / 2.0
-    hgt = zs - BODY_BOTTOM
+    """Three-box profile along the car's length LEN (centred on 0): hood, greenhouse, trunk. SUVs: taller roof, longer
+    cabin, short rear overhang with no trunk step. Bumpers close the ends; no pitched pieces."""
+    if suv:
+        cab0, roof_top, rear_top, roof0, roof1 = -0.38 * LEN, 168.0, 110.0, -140.0, 40.0
+    else:
+        cab0, roof_top, rear_top, roof0, roof1 = -0.28 * LEN, 142.0, 98.0, -90.0, 60.0
+    hood0 = 0.22 * LEN                   # start of the hood
+    hood_top = 92.0
+    nose0 = HALF - BUMPER_DEPTH          # the bumpers take the last 12 cm at each end
+    tail0 = -nose0
+    wr = 36.0 if suv else 33.0           # wheel radius: the tyre touches the road at ROAD
     bk = ("body", body_key)
-    put(parts, bk, car, 0.0, 0.0, mid, 360.0, 180.0, hgt)                  # lower body
-    put(parts, bk, car, 197.5, 0.0, mid, 36.0, 150.0, hgt, pitch=-6.0)     # nose, tapered in plan and pitched down
-    put(parts, bk, car, -197.5, 0.0, mid, 36.0, 150.0, hgt, pitch=6.0)     # tail
-    put(parts, bk, car, -60.0, 0.0, zt + 4.0, 100.0, 148.0, 7.0)           # roof (body colour)
+    cab_top = 62.0                       # top of the cabin base block
+    # body colour: cabin base, hood, trunk / rear, roof
+    put(parts, bk, car, (cab0 + hood0) / 2.0, 0.0, (BODY_BOTTOM + cab_top) / 2.0, hood0 - cab0, BODY_W,
+        cab_top - BODY_BOTTOM)
+    put(parts, bk, car, (hood0 + nose0) / 2.0, 0.0, (BODY_BOTTOM + hood_top) / 2.0, nose0 - hood0, BODY_W,
+        hood_top - BODY_BOTTOM)
+    put(parts, bk, car, (tail0 + cab0) / 2.0, 0.0, (BODY_BOTTOM + rear_top) / 2.0, cab0 - tail0, BODY_W,
+        rear_top - BODY_BOTTOM)
+    put(parts, bk, car, (roof0 + roof1) / 2.0, 0.0, roof_top - 3.75, roof1 - roof0, 148.0, 7.5)
+    # bumpers: per end a bumper 10 cm below the body top, 8 cm narrower, and a narrower lower lip
+    for bx, top in ((nose0 + BUMPER_DEPTH / 2.0, hood_top - 10.0), (tail0 - BUMPER_DEPTH / 2.0, rear_top - 10.0)):
+        put(parts, bk, car, bx, 0.0, (32.0 + top) / 2.0, BUMPER_DEPTH, BODY_W - 8.0, top - 32.0)
+        put(parts, bk, car, bx, 0.0, 27.0, BUMPER_DEPTH, BODY_W - 20.0, 10.0)
     # dark glass: cabin core, windscreen and rear window on sloped plates
-    put(parts, "glass", car, -40.0, 0.0, (zb + zt) / 2.0, 160.0, 146.0, zt - zb)
-    plate(parts, "glass", car, (40.0, zb), (-10.0, zt), 146.0)
-    plate(parts, "glass", car, (-110.0, zt), (-160.0, zb), 146.0)
-    # four tyres touching the road, light rims just proud of each tyre face
+    glass_top = roof_top - 8.0
+    gx0, gx1 = cab0 + 10.0, hood0 - 5.0
+    put(parts, "glass", car, (gx0 + gx1) / 2.0, 0.0, (60.0 + glass_top) / 2.0, gx1 - gx0, 146.0, glass_top - 60.0)
+    plate(parts, "glass", car, (hood0, hood_top), (roof1, roof_top - 1.0), 146.0)     # windscreen
+    plate(parts, "glass", car, (roof0, roof_top - 1.0), (cab0, rear_top), 146.0)      # rear window
+    # four tyres touching the road, rims 55% of the tyre across and 1 cm proud of each tyre face
     for ly in (-84.0, 84.0):
         for lx in (-125.0, 125.0):
             put(parts, "tyre", car, lx, ly, wr, 2 * wr, 2 * wr, 26.0, roll=90.0)
-            put(parts, "rim", car, lx, ly, wr, 2 * wr * 0.64, 2 * wr * 0.64, 28.0, roll=90.0)
+            put(parts, "rim", car, lx, ly, wr, 2 * wr * 0.55, 2 * wr * 0.55, 28.0, roll=90.0)
     # small lights on the nose and the tail
     hz = 50.0 if suv else 46.0
     for ly in (-55.0, 55.0):
-        put(parts, "head", car, 214.0, ly, hz, 4.0, 24.0, 8.0)
-        put(parts, "tail", car, -214.0, ly, hz, 4.0, 26.0, 7.0)
+        put(parts, "head", car, HALF - 1.0, ly, hz, 4.0, 24.0, 8.0)
+        put(parts, "tail", car, -HALF + 1.0, ly, hz, 4.0, 26.0, 7.0)
 
 
 def spawn_isms(parts, mesh_mat):
@@ -238,7 +259,7 @@ def main():
     mesh_mat = {
         "glass": (CUBE, make_mat("M_Bay_CarGlass", (0.012, 0.016, 0.02), 0.08)),
         "tyre": (CYL, make_mat("M_Bay_car_k", (0.02, 0.02, 0.025), 0.5)),
-        "rim": (CYL, make_mat("M_Bay_car_w", (0.6, 0.6, 0.6), 0.18)),
+        "rim": (CYL, make_mat("M_Bay_Steel", (0.18, 0.19, 0.2), 0.35)),
         "head": (CUBE, make_mat("M_CarsDetail_Head", (1.0, 0.95, 0.8), 0.3, emit=12.0, base=(0.03, 0.03, 0.03))),
         "tail": (CUBE, make_mat("M_CarsDetail_Tail", (1.0, 0.05, 0.03), 0.3, emit=8.0, base=(0.03, 0.02, 0.02))),
     }
