@@ -1,9 +1,15 @@
 """Bay boats, detail pass: the ten small boats in the bay become real motor yachts and day cruisers.
 
 Derek's job (Ryan, Dec 9): "I'd like to focus on more details. ... the boats in the water?"
-Replaces the bay_boat0..9 actors from tower_city_bay.py (same ten places, same yaw and length) with a tapered hull
-sitting in the water, a waterline stripe, a teak deck, a cabin with tinted glass and a hardtop roof, a windscreen,
-a mast, cleats, bow railings and, on boats 0-3, a swim platform. The cargo ship is left alone.
+Replaces the bay_boat0..9 actors from tower_city_bay.py (same ten places, same yaw and length) with:
+- one smooth hull per boat from a single generated mesh (SM_Boatd_Hull, a plan-view outline extruded with
+  GeometryScript, flat transom, straight-ish sides, a curved taper to a sharp bow), scaled per boat, a fifth of its
+  height below the water;
+- a dark boot stripe: the same outline, 1 cm bigger in plan, 12 cm tall, at the waterline;
+- a white deck, with teak only on the aft cockpit and a strip on the swim platform;
+- a yacht cabin set back from the bow, a dark glass band, a hardtop overhanging the back on two steel posts, a raked
+  windscreen, a mast, cleats and bow railings. Boats 0-3 get a swim platform at the transom.
+The cargo ship is left alone.
 
 Run in the live editor (no save step here: whoever reviews the result saves it):
     py "Scripts/bay_boats_detail.py"
@@ -11,7 +17,8 @@ Safe to re-run: destroys every boatd_* actor first, removes only bay_boat<digit>
 Writes bay_boats_detail.txt next to this file: what was removed, what was made per boat, any error (traceback).
 
 Units are cm, z is up. Water surface z -3750. Boat i at (x, y) with yaw in degrees, bow along +x turned by yaw.
-Each part is an instanced static mesh, one per boat and part, so a boat is about a dozen actors.
+The hull mesh /Game/Bay/BoatsDetail/SM_Boatd_Hull is 100 units long, 33 wide and 100 tall, transom at x 0, centred
+on y 0, base at z 0. Each boat scales it: x = length/100, y = beam/33, z = height/100.
 """
 import math
 import os
@@ -27,6 +34,7 @@ PREFIX = "boatd"
 FOLDER = "Bay/BoatsDetail"
 WZ = -3750.0                 # water surface
 GAME = "/Game/Bay"
+HULL_MESH = GAME + "/BoatsDetail/SM_Boatd_Hull"
 NAVY_PATH = GAME + "/M_Bay_BoatNavy"
 MATS = {
     "white": GAME + "/M_Bay_BoatWhite",
@@ -43,7 +51,7 @@ BOATS = [(7000, 2000, 0, 1300), (7900, 1400, 0, 900), (8800, 2000, 0, 1100),
          (10500, 6900, 90, 1200), (13000, 3500, 40, 2200), (16500, -2500, 75, 1800), (19000, 11000, 20, 2600)]
 COLOURS = ["white", "grey", "white", "navy", "white", "white", "navy", "grey", "white", "white"]
 SWIM_PLATFORM = {0, 1, 2, 3}
-SLICES = 14                  # hull slices along the length: the outline tapers slice by slice
+RAKE = 25.0                  # windscreen rake, degrees (positive pitch: top leans back toward the stern)
 
 LOG = []
 
@@ -61,14 +69,44 @@ def to_world(x, y, yaw, lx, ly):
 
 
 def half_beam(t, beam):
-    """Half the beam at t (0 = transom, 1 = bow tip): flat across the stern half, then tapering to a point at the bow."""
+    """Half the beam at t (0 = transom, 1 = bow tip)."""
     f = min(1.0, (1.0 - t) / 0.5)
     return 0.5 * beam * max(0.0, f) ** 0.75
 
 
-def xform(wx, wy, z, yaw, sx, sy, sz):
-    return unreal.Transform(unreal.Vector(wx, wy, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw),
+def xform(wx, wy, z, yaw, sx, sy, sz, pitch=0.0):
+    return unreal.Transform(unreal.Vector(wx, wy, z), unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw),
                             unreal.Vector(sx, sy, sz))
+
+
+def hull_outline():
+    """Plan outline of the 100 x 33 unit hull, transom at x 0 (flat), bow tip at x 100, sides straight to x 55,
+    then a curved taper to a sharp point. 41 points, counter-clockwise from the transom's starboard corner."""
+    hw = 16.5
+
+    def half(s):              # s 0..1 along the taper: full width at s 0, a point at s 1
+        return hw * (1.0 - s) ** 0.6
+
+    back = [5.5 * i for i in range(11)]                          # 0 .. 55
+    bow = [0.1 * i for i in range(1, 10)]                        # taper steps, 0.1 .. 0.9
+    right = [(x, -hw) for x in back] + [(55 + 45 * s, -half(s)) for s in bow] + [(100.0, 0.0)]
+    left = [(55 + 45 * s, half(s)) for s in reversed(bow)] + [(x, hw) for x in reversed(back)]
+    return [unreal.Vector2D(x, y) for x, y in right + left]
+
+
+def make_hull_mesh():
+    """SM_Boatd_Hull: the outline extruded 100 cm up. Replaces any earlier asset of that name."""
+    if unreal.EditorAssetLibrary.does_asset_exist(HULL_MESH):
+        unreal.EditorAssetLibrary.delete_asset(HULL_MESH)
+    dm = unreal.DynamicMesh()
+    unreal.GeometryScript_Primitives.append_simple_extrude_polygon(
+        dm, unreal.GeometryScriptPrimitiveOptions(), unreal.Transform(), hull_outline(), 100.0, 0, True)
+    opts = unreal.GeometryScriptCreateNewStaticMeshAssetOptions()
+    res = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, HULL_MESH, opts)
+    sm = res[0] if isinstance(res, tuple) else res
+    if sm is None:
+        raise RuntimeError("could not create " + HULL_MESH)
+    return sm
 
 
 # ------------------------------------------------------------------ instancing
@@ -115,12 +153,30 @@ def ism_actor(label, mesh_path, mat, transforms):
     return a
 
 
-# ------------------------------------------------------------------ boat parts
+def spawn_mesh(label, sm, mat, loc, yaw, scale):
+    """One static mesh actor (the hull mesh, scaled per boat)."""
+    a = eas.spawn_actor_from_object(sm, loc, unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_scale3d(scale)
+    a.static_mesh_component.set_material(0, mat)
+    a.set_actor_label(label)
+    a.set_folder_path(FOLDER)
+    return a
+
+
+# ------------------------------------------------------------------ boat parts (instanced)
 def lbox(P, key, mat, boat, lx0, lx1, ly0, ly1, z0, z1):
     """An axis-aligned box in the boat's frame, placed and turned with the boat."""
     x, y, yaw = boat
     cx, cy = to_world(x, y, yaw, (lx0 + lx1) / 2, (ly0 + ly1) / 2)
     P.add(key, CUBE, mat, xform(cx, cy, (z0 + z1) / 2, yaw, abs(lx1 - lx0) / 100, abs(ly1 - ly0) / 100, abs(z1 - z0) / 100))
+
+
+def panel(P, key, mat, boat, cx, cz, thick, width, length, pitch):
+    """A flat panel standing in the boat's frame: centre at local x cx and world z cz, thin in x, `length` tall,
+    tilted by pitch (positive pitch on a +x facing actor tilts its front up, so the top leans back)."""
+    x, y, yaw = boat
+    wx, wy = to_world(x, y, yaw, cx, 0.0)
+    P.add(key, CUBE, mat, xform(wx, wy, cz, yaw, thick / 100, width / 100, length / 100, pitch))
 
 
 def world_box(P, key, mat, wx, wy, z0, z1, yaw, dx, dy):
@@ -131,38 +187,58 @@ def wcyl(P, key, mat, wx, wy, z0, z1, r):
     P.add(key, CYL, mat, xform(wx, wy, (z0 + z1) / 2, 0.0, r / 50, r / 50, (z1 - z0) / 100))
 
 
-def build_boat(P, rng, i, boat, length, colour, swim, mats):
+def build_boat(P, rng, i, boat, length, colour, swim, mats, hull_sm):
     x, y, yaw = boat
-    B = length / 3.0                                  # beam about a third of the length
-    Hh = min(130.0, max(60.0, 0.08 * length))         # keel to deck
-    z_top = WZ + 0.8 * Hh                              # hull deck line: a fifth of the hull below the water
-    zd = z_top + 2.0                                   # teak deck top, 2 cm above the hull top
+    B = length / 3.0                                   # beam a third of the length
+    Hh = min(260.0, max(90.0, 0.11 * length))          # keel to deck line
+    z_keel = WZ - 0.2 * Hh                              # a fifth of the hull below the water
+    z_top = WZ + 0.8 * Hh                               # hull deck line
+    zd = z_top + 2.0                                    # white deck top, 2 cm above the deck line
     k = lambda part: f"{i}_{part}"
-    hull_mat = mats[colour]
+    boat_label = lambda part: f"{PREFIX}_{i}_{part}"
 
-    # hull slices: tapered outline, sitting in the water (keel at WZ - 0.2 Hh)
-    dx = length / SLICES * 1.04
-    for s in range(SLICES):
-        tc = (s + 0.5) / SLICES
-        lxc = -length / 2 + tc * length
-        w = 2 * half_beam(tc, B)
-        lbox(P, k("hull"), hull_mat, boat, lxc - dx / 2, lxc + dx / 2, -w / 2, w / 2, WZ - 0.2 * Hh, z_top)
-        # dark boot stripe, 1 cm proud of the hull, just above the water
-        lbox(P, k("stripe"), mats["glass"], boat, lxc - dx / 2, lxc + dx / 2, -w / 2 - 1, w / 2 + 1, WZ + 3, WZ + 0.16 * Hh)
-        # teak deck on the hull, inset 3 percent, embedded 1 cm so no faces share a plane
-        lbox(P, k("deck"), mats["teak"], boat, lxc - dx / 2, lxc + dx / 2, -0.485 * w, 0.485 * w, z_top - 1, zd)
+    # hull: the smooth outline mesh, transom at the stern end of the boat
+    hx, hy = to_world(x, y, yaw, -length / 2, 0.0)
+    spawn_mesh(boat_label("hull"), hull_sm, mats[colour], unreal.Vector(hx, hy, z_keel), yaw,
+               unreal.Vector(length / 100, B / 33, Hh / 100))
+    # boot stripe: same outline, 1 cm bigger in plan, 12 cm tall, at the waterline
+    sx, sy = to_world(x, y, yaw, -length / 2 - 1, 0.0)
+    spawn_mesh(boat_label("stripe"), hull_sm, mats["glass"], unreal.Vector(sx, sy, WZ + 3), yaw,
+               unreal.Vector((length + 2) / 100, (B + 2) / 33, 0.12))
+    # white deck: same outline inset 3 percent, bottom buried in the hull, top 2 cm above the deck line
+    dx_, dy_ = to_world(x, y, yaw, -length / 2 + 0.015 * length, 0.0)
+    spawn_mesh(boat_label("deck"), hull_sm, mats["white"], unreal.Vector(dx_, dy_, z_top - 1), yaw,
+               unreal.Vector(0.97 * length / 100, 0.97 * B / 33, 3 / 100))
 
-    # cabin a bit aft of centre: white body, dark glass band wrapping it, hardtop roof, windscreen, mast
-    ch = 0.07 * length
+    # teak cockpit on the rear 25 percent of the deck, 0.6 cm proud of the white deck
+    lbox(P, k("cockpit"), mats["teak"], boat, -length / 2 + 0.015 * length, -length / 2 + 0.25 * length,
+         -0.45 * B, 0.45 * B, zd - 1, zd + 0.6)
+
+    # cabin: front set back from the bow by 35 percent of the length, taller (0.11 length)
+    ch = 0.11 * length
+    cx1 = length / 2 - 0.35 * length                    # cabin front, local x
     cab_len = length * (0.30 + rng.uniform(-0.03, 0.03))
-    cab_c = -0.10 * length
-    cx0, cx1 = cab_c - cab_len / 2, cab_c + cab_len / 2
+    cx0 = cx1 - cab_len                                 # cabin back
     chw = 0.30 * B
+    # body (white), dark glass band wrapping it, hardtop overhanging the back by 10 percent of the cabin length
     lbox(P, k("cabin"), mats["white"], boat, cx0, cx1, -chw, chw, zd - 1, zd + 0.84 * ch)
     lbox(P, k("glass"), mats["glass"], boat, cx0 - 1.5, cx1 + 1.5, -chw - 1.5, chw + 1.5, zd + 0.40 * ch, zd + 0.80 * ch)
-    lbox(P, k("roof"), mats["white"], boat, cx0 - 3, cx1 + 3, -chw - 3, chw + 3, zd + 0.82 * ch, zd + ch)
-    lbox(P, k("screen"), mats["glass"], boat, cx1 + 1.0, cx1 + 3.0, -0.85 * chw, 0.85 * chw, zd + 0.42 * ch, zd + 0.80 * ch)
-    mx, my = to_world(x, y, yaw, cab_c, 0.0)
+    roof_back = cx0 - 0.10 * cab_len
+    lbox(P, k("roof"), mats["white"], boat, roof_back, cx1 + 3, -chw - 3, chw + 3, zd + 0.82 * ch, zd + ch)
+    # two thin steel posts carry the overhang, behind the cabin, under the roof
+    for sgn in (-1, 1):
+        px, py = to_world(x, y, yaw, cx0 - 0.05 * cab_len, sgn * (chw - 2))
+        wcyl(P, k("rpost"), mats["steel"], px, py, zd - 1, zd + 0.82 * ch, 1.0)
+    # raked windscreen: top edge at the roof front, leaning back toward the stern
+    ps = math.radians(RAKE)
+    wlen = 0.42 * ch
+    top_x, top_z = cx1 + 2.0, zd + 0.80 * ch
+    ctr_x = top_x + 0.5 * wlen * math.sin(ps)
+    ctr_z = top_z - 0.5 * wlen * math.cos(ps)
+    panel(P, k("screen"), mats["glass"], boat, ctr_x, ctr_z, 1.5, 1.7 * chw, wlen, RAKE)
+    # mast on the roof
+    mxl = (roof_back + cx1 + 3) / 2
+    mx, my = to_world(x, y, yaw, mxl, 0.0)
     wcyl(P, k("mast"), mats["steel"], mx, my, zd + ch - 1, zd + ch + max(60.0, 0.6 * ch), 1.2)
 
     # two cleats near the transom
@@ -187,10 +263,12 @@ def build_boat(P, rng, i, boat, length, colour, swim, mats):
             seg_yaw = yaw + math.degrees(math.atan2(ly1 - ly0, lx1 - lx0))
             world_box(P, k("rail"), mats["steel"], wx, wy, zd + rail_h - 0.8, zd + rail_h + 0.8, seg_yaw, seg + 1.0, 1.6)
 
-    # swim platform at the transom, down at the water line (teak)
+    # swim platform at the transom: white, with a teak strip on top
     if swim:
-        lbox(P, k("swim"), mats["teak"], boat, -length / 2 - 45, -length / 2 + 30, -0.25 * B, 0.25 * B,
+        lbox(P, k("swim"), mats["white"], boat, -length / 2 - 45, -length / 2 + 30, -0.25 * B, 0.25 * B,
              WZ - 0.1 * Hh, WZ + 0.12 * Hh)
+        lbox(P, k("swimstrip"), mats["teak"], boat, -length / 2 - 45, -length / 2 + 30, -0.15 * B, 0.15 * B,
+             WZ + 0.12 * Hh - 1, WZ + 0.12 * Hh + 1)
 
 
 def navy_material():
@@ -241,21 +319,26 @@ def main():
     mats["navy"] = navy
     log(f"navy: {how}")
 
+    hull_sm = make_hull_mesh()
+    log(f"made {HULL_MESH} (outline {len(hull_outline())} points, extruded 100 cm)")
+
     P = Parts()
     rng = random.Random(9)
     for i, (x, y, yaw, length) in enumerate(BOATS):
-        build_boat(P, rng, i, (x, y, yaw), length, COLOURS[i], i in SWIM_PLATFORM, mats)
+        build_boat(P, rng, i, (x, y, yaw), length, COLOURS[i], i in SWIM_PLATFORM, mats, hull_sm)
     counts = P.flush()
 
     total_actors = 0
     total_inst = 0
     for i, (x, y, yaw, length) in enumerate(BOATS):
-        parts = {k.split("_", 1)[1]: n for k, n in counts.items() if k.startswith(f"{i}_")}
+        parts = {key[len(f"{i}_"):]: n for key, n in counts.items() if key.startswith(f"{i}_")}
+        parts.update({"hull": 1, "stripe": 1, "deck": 1})     # the three mesh actors
         actors = len(parts)
         inst = sum(parts.values())
         total_actors += actors
         total_inst += inst
-        log(f"boat {i} at ({x}, {y}) yaw {yaw}, length {length} cm, beam {length / 3:.0f} cm, {COLOURS[i]} hull, "
+        log(f"boat {i} at ({x}, {y}) yaw {yaw}, length {length} cm, beam {length / 3:.0f} cm, "
+            f"height {min(260.0, max(90.0, 0.11 * length)):.0f} cm, {COLOURS[i]} hull, "
             f"swim platform {'yes' if i in SWIM_PLATFORM else 'no'}: {actors} actors, {inst} instances; "
             + ", ".join(f"{p} {n}" for p, n in sorted(parts.items())))
     log(f"made {total_actors} actors ({total_inst} instances) for 10 boats; the cargo ship is untouched")
