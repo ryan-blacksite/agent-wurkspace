@@ -232,9 +232,9 @@ def run():
     black, walnut, steel = ld("/Game/Materials/M_Frame"), ld("/Game/Materials/Kitchen/M_Kitchen_Walnut"), ld("/Game/Materials/Kitchen/M_Kitchen_Stainless")
     glass, led = ld("/Game/Materials/M_Glass"), ld(f"{MATS}/M_CEO_LED")
     stone = flat("M_CEO_BlackQuartz", (0.018, 0.018, 0.02), 0.12)
-    mats = {"black": black, "walnut": walnut, "steel": steel, "glass_green": flat("M_CEO_GreenGlass", (0.015, 0.07, 0.03), 0.05),
+    mats = {"black": black, "walnut": walnut, "steel": steel, "glass_green": flat("M_CEO_GreenGlass", (0.0025, 0.009, 0.005), 0.08),
             "glass": glass, "led": led, "stone": stone,
-            "liq_amber": flat("M_CEO_Whisky", (0.33, 0.11, 0.015), 0.05), "liq_red": flat("M_CEO_RedWine", (0.08, 0.0, 0.012), 0.05),
+            "liq_amber": flat("M_CEO_Whisky", (0.06, 0.018, 0.003), 0.08), "liq_red": flat("M_CEO_RedWine", (0.08, 0.0, 0.012), 0.05),
             "gold": flat("M_CEO_Gold", (0.85, 0.62, 0.3), 0.3, 1.0), "label": flat("M_CEO_Label", (0.78, 0.75, 0.66), 0.6),
             "flame": flame(), "blue": flat("M_CEO_BlueLED", (0.08, 0.3, 1.0), 0.5, emissive=30.0),
             "slate": flat("M_CEO_Slate", (0.03, 0.032, 0.035), 0.75), "water": water(),

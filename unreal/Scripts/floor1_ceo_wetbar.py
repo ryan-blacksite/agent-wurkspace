@@ -142,10 +142,10 @@ def place(acts, label, obj, x, y, z, yaw=0.0):
     return a
 
 
-def light(acts, label, cls, x, y, z, cd, radius, rgb, pitch=0.0, rect=None):
+def light(acts, label, cls, x, y, z, cd, radius, rgb, pitch=0.0, yaw=0.0, rect=None):
     a = place(acts, label, cls, x, y, z)
-    if pitch:
-        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=pitch, yaw=0.0), False)
+    if pitch or yaw:
+        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw), False)
     c = a.get_component_by_class(unreal.LocalLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
     c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
@@ -181,7 +181,7 @@ def run():
             "screen": ld(f"{MATS}/M_Break_Screen")}
     if any(v is None for v in mats.values()):
         raise RuntimeError(f"ceo wetbar: material missing {[k for k, v in mats.items() if v is None]}")
-    mats["inlay"] = flat("M_CEO_Inlay", (0.55, 0.40, 0.24), 0.45)          # light maple line
+    mats["inlay"] = flat("M_CEO_Inlay", (0.21, 0.14, 0.075), 0.4)          # maple line, a step lighter than the walnut
     mats["cognac"] = flat("M_CEO_Cognac", (0.17, 0.065, 0.024), 0.5)        # tan / cognac leather
     mesh = {n: import_mesh(n, mats) for n in ("tv", "bar_wall", "bar_shelves", "bar_back", "bar_island", "bar_stool",
                                                 "bar_pendant", "bar_pendant_s")}
@@ -211,8 +211,8 @@ def run():
               (255, 178, 110))
         drops.append(f"{x:.0f}:{cz:.0f}-{drop:.0f}")
     for i, z in enumerate(SHELF_TOPS):
-        light(acts, f"ceod_bar_shelf_light_{i}", unreal.RectLight, BAR_X, WALL_Y + 2.0 + 20.0, z - 5.0, 5.0, 120.0,
-              (255, 184, 120), pitch=-90.0, rect=(160.0, 4.0))
+        light(acts, f"ceod_bar_shelf_light_{i}", unreal.RectLight, BAR_X, WALL_Y + 2.0 + 20.0, z - 5.0, 3.5, 120.0,
+              (255, 184, 120), pitch=-90.0, yaw=90.0, rect=(160.0, 4.0))   # yaw 90: the strip runs along the shelf
     L.append("pendants " + " ".join(drops))
 
     # bottles and glasses: the old counter's onto the new counter and shelves, more from the same set on the shelves

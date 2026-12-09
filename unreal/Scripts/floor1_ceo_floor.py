@@ -9,7 +9,7 @@ with clear reflections, thin tight grout lines.
   - The floor is laid in 120 cm square tiles, centred on the room. Each tile reads its stone from a different
     patch, so the veins break at the joints like real cut tiles, and each tile's tone shifts slightly.
   - Thin grout lines, 3 mm, mid-dark grey.
-  - Roughness 0.05 on the stone for the high-gloss reflections; the grout is matte.
+  - Roughness 0.08 on the stone for the high-gloss reflections; the grout is matte.
 - office_ryan (the CEO office floor slab, x 600..1500, y 465..1350) gets the new material in place of the shared
   M_Floor_Wood. The other offices keep theirs.
 Run:  py "Scripts/floor1_ceo_floor.py". Saves the material and the floor slab only. Safe to run again.
@@ -25,12 +25,19 @@ _helpers = _src[:_src.index("def walnut_dark():")]
 _helpers = _helpers.replace("    wp = node(m, unreal.MaterialExpressionWorldPosition, -3000, 0)\n",
                             "    wp = tile_pos(m)\n")
 assert "wp = tile_pos(m)" in _helpers
+# The Noise node's position pin is named "World Position". The shared helper asked for "Position", which connects
+# nothing and fails silently, so the first pass sampled plain world position: no per-tile patch, and the veins ran
+# straight across the joints. Fixed here for the floor only; the office's other marbles keep the look they have.
+_helpers = _helpers.replace('mel.connect_material_expressions(pos, "", n, "Position")',
+                            'assert mel.connect_material_expressions(pos, "", n, "World Position")')
+assert '"World Position")' in _helpers
 exec(compile(_helpers, "floor1_ceo_office.py", "exec"))
 
 T = 120.0                       # tile size, cm
 ORIGIN = (1050.0 - T / 2, 907.5 - T / 2)   # a tile centred on the room centre (1050, 907.5)
 GROUT = 0.15                    # half width, cm: 3 mm lines
 FLOOR = "office_ryan"
+ROUGH = 0.08                    # polished stone: clear reflections without the mirror glare
 HASH = ("float2 t = floor((WP.xy - float2({ox}, {oy})) / {T});"
         "float h1 = frac(sin(dot(t, float2(12.9898, 78.233))) * 43758.5453);"
         "float h2 = frac(sin(dot(t, float2(39.346, 11.135))) * 24634.6345);")
@@ -55,11 +62,14 @@ def tile_pos(m):
 
 
 def marble_floor():
-    m = marble("M_CEO_MarbleFloor", (0.15, 0.156, 0.168), (0.21, 0.217, 0.23),   # reads warm mid-grey under the 2900K lights
-               [(0.003, 10.0, 2.0, 0.40, (0.50, 0.50, 0.50), 0.0),        # soft white drifts
-                (0.004, 70.0, 4.0, 0.55, (0.62, 0.62, 0.62), 0.0),        # white veins
-                (0.006, 80.0, 3.0, 0.40, (0.07, 0.07, 0.072), 0.0),       # darker grey veins
-                (0.02, 110.0, 3.0, 0.25, (0.38, 0.38, 0.38), 0.0)], 0.05)  # hairlines
+    # Refined Dec 9: the first pass still read taupe under the warm lights and its veins closed into loops inside
+    # a tile. Cooler, slightly lighter stone; the main veins are now larger than a tile, so each tile shows a strand
+    # or two crossing it; softer and fainter hairlines; gloss eased from a mirror to polished stone.
+    m = marble("M_CEO_MarbleFloor", (0.20, 0.213, 0.236), (0.265, 0.28, 0.305),
+               [(0.0025, 8.0, 2.0, 0.35, (0.50, 0.51, 0.52), 0.0),       # soft white drifts
+                (0.0016, 45.0, 3.0, 0.50, (0.66, 0.67, 0.68), 0.0),      # white veins, longer than a tile
+                (0.0022, 55.0, 3.0, 0.35, (0.075, 0.078, 0.085), 0.0),   # darker grey veins
+                (0.007, 90.0, 3.0, 0.12, (0.40, 0.41, 0.42), 0.0)], ROUGH)  # faint hairlines
     stone = mel.get_material_property_input_node(m, MP.MP_BASE_COLOR)
     h = HASH.format(ox=ORIGIN[0], oy=ORIGIN[1], T=T)
     tint = custom(m, h + "return 0.93 + 0.12 * h1;", unreal.CustomMaterialOutputType.CMOT_FLOAT1, -700, 1300)
@@ -69,7 +79,7 @@ def marble_floor():
                    unreal.CustomMaterialOutputType.CMOT_FLOAT1, -700, 1500)
     toned = op(m, unreal.MaterialExpressionMultiply, stone, tint, -200, 1300)
     col = lerp(m, toned, vec(m, (0.08, 0.08, 0.08), -200, 1450), grout, 0, 1300)
-    rgh = lerp(m, const(m, 0.05, -200, 1600), const(m, 0.6, -200, 1680), grout, 0, 1600)
+    rgh = lerp(m, const(m, ROUGH, -200, 1600), const(m, 0.6, -200, 1680), grout, 0, 1600)
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
     mel.connect_material_property(rgh, "", MP.MP_ROUGHNESS)
     return finish(m)
