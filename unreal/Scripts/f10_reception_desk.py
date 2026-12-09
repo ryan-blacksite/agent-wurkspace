@@ -5,7 +5,7 @@ Ryan: "Can we remove the current receptionist desk and replace it with a 3 quart
 What it builds (level Floor1, floor top z 3, units are cm, z is up), centred on (-892, -437)
 where the front hall (x -1060..-725, along y) meets the main walk from +x (y -685..-190):
 - A 270-degree booth ring, opening facing west (-x, toward the waiting-area room), outer
-  radius 105, counter 30 deep, built from 36 short straight closed-joint segments.
+  radius 105, counter 30 deep, built from 72 short straight closed-joint segments.
 - Counter top at z 108 (105 above the floor), light grey; white solid-surface outside face;
   matte-black plinth recessed 4 cm at the floor; slim dark trim line at the top edge;
   emissive LED strip under the top lip on the inside (a thin emissive strip, no light actor).
@@ -37,7 +37,7 @@ TRIM_REUSE = "/Game/Materials/M_Frame"
 CX, CY = -892.0, -437.0     # booth centre, middle of where the walkways meet
 FZ = 3.0                    # hall floor top
 R_OUT, R_IN = 105.0, 75.0   # outer radius, counter inner radius (30 cm deep)
-NSEG = 36                   # 12 per quarter over the 270-degree arc
+NSEG = 72                   # 24 per quarter over the 270-degree arc (smoother curve, still segmented)
 ARC0, SWEEP = 225.0, 270.0  # arc runs 225 -> 495 (= 135); the 90-degree gap faces west
 TOP_Z = 108.0               # counter top (105 above the floor)
 LEDGE_Z = 78.0              # lower ledge top (75 above the floor)
@@ -204,18 +204,19 @@ def run():
     # ---- booth ring parts: (label, r0, r1, z0, z1, material)
     parts = [("plinth", R_IN, R_OUT - 4.0, FZ, FZ + 8.5, black),
              ("carcass", R_IN, R_OUT, FZ + 8.0, 99.0, white),
-             ("trim", R_IN - 1.0, R_OUT + 1.0, 98.5, 102.5, trim),
+             ("trim", R_IN - 1.0, R_OUT + 1.0, 99.0, 101.0, trim),
              ("top", R_IN - 2.0, R_OUT + 2.0, 103.0, TOP_Z, top_m),
              ("led", R_IN - 2.0, R_IN + 0.5, 100.5, 102.5, led),
              ("ledge", 45.0, 70.0, FZ + 8.0, 75.0, white),
              ("ledge_top", 43.0, 72.0, 74.5, LEDGE_Z, top_m)]
     for label, r0, r1, z0, z1, mat in parts:
         inst = ring_instances(r0, r1, z0, z1)
-        if label == "carcass":
+        if label != "led":
             for end in (ARC0, ARC0 + SWEEP):  # finished end caps where the ring stops
                 e = math.radians(end)
-                inst.append(xform(CX + 90.0 * math.cos(e), CY + 90.0 * math.sin(e), (FZ + 8.0 + 99.0) / 2.0,
-                                  math.degrees(e), 30.0 / 100.0, 8.0 / 100.0, (99.0 - FZ - 8.0) / 100.0))
+                rm = (r0 + r1) / 2.0
+                inst.append(xform(CX + rm * math.cos(e), CY + rm * math.sin(e), (z0 + z1) / 2.0,
+                                  math.degrees(e), (r1 - r0) / 100.0, 8.0 / 100.0, (z1 - z0) / 100.0))
         ism_actor(label, cube, mat, inst)
         L.append(f"{P + label}: {len(inst)} instances")
 
@@ -230,8 +231,9 @@ def run():
 
     mx, my = CX + 60.0, CY
     if mon_mesh is not None:
+        # r1 shot showed the screen facing +x (visitors); face -x (chair at centre)
         mon = eas.spawn_actor_from_object(mon_mesh, unreal.Vector(mx, my, LEDGE_Z),
-                                          unreal.Rotator(roll=0.0, pitch=0.0, yaw=180.0))
+                                          unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
         mon.set_actor_label(P + "monitor")
         mon.set_folder_path(FOLDER)
         touched.append(mon)
