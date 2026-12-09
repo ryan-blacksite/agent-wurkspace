@@ -9,14 +9,14 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 
 | # | Job id | What | Label prefix | Folder | Needs | Status |
 |---|--------|------|--------------|--------|-------|--------|
-| 1 | `bay_boats_detail` | Detailed motor yachts in the bay | `boatd_` | `Bay/BoatsDetail` | | review (Haiku) |
-| 2 | `f10_reception_desk` | Three-quarter-circle reception booth, waiting area | `recp_` | `Floor1/Reception` | | review (Muse CLI) |
-| 3 | `bay_cars_detail` | Detailed cars on the streets | `carx_` | `Bay/CarsDetail` | | claimed (Haiku; Inkling stopped twice) |
-| 4 | `lobby_decor` | Small finishing decor in the ground lobby | `lobx_` | `Lobby/Decor` | | cleanup (Fable) |
-| 5 | `bay_trees_detail` | Real street trees | `treex_` | `Bay/TreesDetail` | | review (Mac) |
-| 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | review (Mac) |
-| 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | review (Mac) |
-| 8 | `f10_waiting_area` | Waiting area seating where the FLY wall was | `wait_` | `Floor1/Reception` | 2 | open |
+| 1 | `bay_boats_detail` | Detailed motor yachts in the bay | `boatd_` | `Bay/BoatsDetail` | | done (PR #125) |
+| 2 | `f10_reception_desk` | Three-quarter-circle reception booth, waiting area | `recp_` | `Floor1/Reception` | | final (merged PR #120; Kori pass pending) |
+| 3 | `bay_cars_detail` | Detailed cars on the streets | `carx_` | `Bay/CarsDetail` | | done (PR #124) |
+| 4 | `lobby_decor` | Small finishing decor in the ground lobby | `lobx_` | `Lobby/Decor` | | done (PR #119) |
+| 5 | `bay_trees_detail` | Real street trees | `treex_` | `Bay/TreesDetail` | | done (PR #123) |
+| 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | done (PR #121) |
+| 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | done (PR #122) |
+| 8 | `f10_waiting_area` | Waiting area seating where the FLY wall was | `wait_` | `Floor1/Reception` | done | open |
 
 The reception desk and the CEO office also get a final pass from Kori after Bridget's cleanup.
 
