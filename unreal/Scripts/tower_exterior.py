@@ -422,9 +422,9 @@ def warm_floors(m):
         raise RuntimeError("no floor-10 planter to copy")
     pm = planter.static_mesh_component.static_mesh
     pmats = list(planter.static_mesh_component.get_materials())
-    desk, chair = f"/Game/FurnitureHQ/bsl_floor9/SM_f9_desk_white", f"/Game/FurnitureHQ/kt_furn_chair_task/kt_furn_chair_task/StaticMeshes/kt_furn_chair_task"
+    desk, chair = f"/Game/FurnitureHQ/bsl_floor9/SM_f9_desk_white", f"/Game/FurnitureHQ/bsl_floor9/SM_f9_task_chair"
     if not (unreal.load_asset(desk) and unreal.load_asset(chair)):
-        raise RuntimeError("floor-9 desk or kit chair mesh missing: run floor9_build.py first")
+        raise RuntimeError("floor-9 desk/chair meshes missing: run floor9_build.py first")
     ceil = TL.CEIL
     for fl in range(2, 9):
         f = f"WarmFloors/Floor{fl}"
@@ -450,7 +450,7 @@ def warm_floors(m):
         for r, x in enumerate((-1150.0, -750.0)):
             for i, y in enumerate((-900.0, -620.0, 620.0, 900.0)):
                 mesh(desk, f"f{fl}_desk{r}_{i}", x, y, z, 0.0, f)
-                mesh(chair, f"f{fl}_chair{r}_{i}", x - 60, y, z, -90.0, f)   # kit chair faces +y
+                mesh(chair, f"f{fl}_chair{r}_{i}", x - 60, y, z, 0.0, f)
     L.append("warm floors 2-8: ceiling strips, 4 lights, 11 plants, 8 desks each")
 
 
