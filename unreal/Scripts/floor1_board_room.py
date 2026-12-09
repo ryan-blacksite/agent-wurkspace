@@ -10,7 +10,8 @@ Room: x -1475..-1060, y -1325..-525 (room_boardroom). Exterior windows on the we
   north end wall (wall_solid_18, face y -532), the south window wall (wall_window_3, face y -1332) and the elevator
   wall: wall_solid_17 (face x -1068) and the hall glass in front of the lift, from the south corner to the door post
   at y -918. The glass door and the glass beyond it stay.
-- A 90-inch TV centred on the north wall over the head of the table; the small Wurkit sign moves onto its screen.
+- A 90-inch TV centred on the north wall over the head of the table. The small Wurkit sign on that wall is parked
+  (hidden, folder Floor1/Parked; Ryan: "The Wurkit sign needs to be taken down off of the wall").
 - Ceiling: a 28 cm dropped soffit around the room with a warm LED line along its inner edge and up-lights washing
   the tray, a walnut panel in the tray over the table (the two downlights move to its underside), and a long black
   linear pendant over the table with two warm down-spots.
@@ -135,6 +136,21 @@ def place(label, x=None, y=None, z=None, yaw=None):
     touched.append(a)
 
 
+def park(label):
+    a = acts.get(label)
+    if a is None:
+        L.append(f"{label} MISSING")
+        return
+    a.modify()
+    p = a.get_actor_location()
+    if p.z > -500:
+        a.set_actor_location(unreal.Vector(p.x, p.y, p.z - 1000.0), False, False)
+    a.set_actor_hidden_in_game(True)
+    a.set_is_temporarily_hidden_in_editor(True)
+    a.set_folder_path("Floor1/Parked")
+    touched.append(a)
+
+
 def run():
     if not FBX or not os.path.isdir(FBX):
         raise RuntimeError("pass the folder with board_room_build's .fbx files")
@@ -148,11 +164,11 @@ def run():
         mesh_actor(f"{P}slats_{name}", import_panel(name), unreal.Vector(x, y, 0.0), unreal.Rotator(0, 0, yaw),
                    unreal.Vector(1.0, 1.0, WALL_TOP / SLAT_H))
 
-    # 2. the TV on the north wall, centred on the table, with the Wurkit sign on its screen
+    # 2. the TV on the north wall, centred on the table; the Wurkit sign that hung there is parked
     tx, tz, face = -1270.0, 165.0, -532.0 - SLAT_D
     box("tv_frame", tx - 100, tx + 100, face - 5.0, face, tz - 57.5, tz + 57.5, tv_frame)
     box("tv_screen", tx - 97, tx + 97, face - 5.4, face - 5.0, tz - 54.5, tz + 54.5, tv_screen)
-    place("brand_Wurkit_1_logo", x=tx, y=face - 5.6, z=tz, yaw=180.0)
+    park("brand_Wurkit_1_logo")
 
     # 3. ceiling: soffit, LED line, up-lights, walnut tray panel, pendant
     box("soffit_n", X0, X1, TY1, Y1, Z_SOFFIT, Z_CEIL, white)
@@ -201,4 +217,5 @@ except Exception:
     import traceback
     L.append(traceback.format_exc())
 unreal.log("MCPBOARDROOM " + " | ".join(L))
+
 
