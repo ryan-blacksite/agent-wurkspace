@@ -10,13 +10,19 @@ tower, plaza, street, palms, interiors, sun, sky or landscape).
 
 Layout (Unreal cm, z up; ground / plaza / the landscape top are all z -3800, so the water sits 20 cm above them):
 - The bay is every water plane (Bay/Water): A = x >= 6500, y >= -9000 and B = -2500 <= x <= 6500, y >= 6500, running 4 km
-  out so the horizon is open sea. The level's own landscape hills, 350 m+ away, poke through it as the far coast.
+  out. The level's own landscape is a ring of hills that starts about 450 m out; it is covered by the coast below.
+- Coast (Bay/Coast): one generated terrain mesh (/Game/Bay/Meshes/SM_Bay_CoastTerrain) that follows the landscape's real
+  shoreline, adds wooded foothills and taller hazy ridges behind them, and carries a few instanced houses. Unlit: its
+  material bakes the level sun and the aerial haze, and it casts no shadow.
 - Shore (Bay/Shore): a raised boardwalk deck with a railing and stairs down to the land, a stone sea wall, a promenade
   with palms, a bayfront lawn, two piers with moored boats, a rock beach strip, a far-shore peninsula with a skyline.
 - City (Bay/City): ~70 lots on a 48 m grid west and south of the tower with podium + tower + setback + roof plant, all on
   one world-aligned facade material (curtain wall / dark glass / concrete / stone / brick) with per-building tint.
   The street-side (-x) view from the street is kept clear: nothing stands between x -9800 and the street.
-- Textures are generated here as PNGs into Content/Bay/Source and imported to /Game/Bay/Textures; materials in /Game/Bay.
+- Textures are generated here as PNGs into Content/Bay/Source and imported to /Game/Bay/Textures; materials in /Game/Bay;
+  generated meshes in /Game/Bay/Meshes.
+- Dev aids (environment variables, both unset for a normal run): BAY_ONLY="Coast,Boats" rebuilds only those stages;
+  BAY_MATS="M_Bay_Water,M_Bay_Coast" rebuilds only those materials / textures and keeps the rest (4 minutes -> seconds).
 """
 import math
 import os
@@ -50,6 +56,20 @@ WZ = -3750.0            # water surface (8 cm above the far-shore slabs' coast, 
 DECK = -3700.0         # boardwalk top
 BASE = -4400.0         # bottom of every building (buried)
 FAR = 400000.0         # how far out the water runs
+
+def _sun_dir():
+    """Unit vector towards the level's sun (read, never changed), for the baked shading of the unlit coast."""
+    try:
+        for a in ea.get_all_level_actors():
+            if a.get_class().get_name() == "DirectionalLight":
+                f = unreal.MathLibrary.conv_rotator_to_vector(a.get_actor_rotation())
+                return (-f.x, -f.y, -f.z)
+    except Exception:  # noqa: BLE001
+        pass
+    return (0.919, -0.335, 0.208)
+
+
+SUN = _sun_dir()
 
 # ------------------------------------------------------------------ actor helpers
 def tag(a, label, folder):
@@ -95,6 +115,191 @@ def mesh(path, label, x, y, z, yaw, folder, scale=1.0):
     a = ea.spawn_actor_from_object(unreal.load_asset(path), unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     a.set_actor_scale3d(unreal.Vector(scale, scale, scale))
     return tag(a, label, folder)
+
+
+# ------------------------------------------------------------------ generated meshes and instancing
+MESHD = GAME + "/Meshes"
+FLIP = True             # triangle winding of the generated meshes (set once, by looking at the result)
+
+
+def build_mesh(name, verts, uvs, groups, mat_list=None):
+    """A static mesh asset in /Game/Bay/Meshes from raw data. verts [(x, y, z)], uvs [(u, v)] per vertex,
+    groups [(slot name, [(a, b, c), ...])]. Shared vertices shade smooth; duplicate them for a hard edge. A triangle
+    faces the way (b - a) x (c - a) points.
+    The mesh ends up with NO material slots: materials are set on the component that uses it (mesh_actor / ism_actor).
+    That is fine for opaque materials but a translucent one is then never drawn. Do NOT fix that by setting
+    `static_materials` on the asset before this build: doing so on the already-built terrain crashed the editor
+    ("FRenderResource was deleted without being released", inside build_from_static_mesh_descriptions). mat_list is
+    accepted and ignored until there is a safe way to add the slots."""
+    sm = unreal.load_asset(f"{MESHD}/{name}") or tools.create_asset(name, MESHD, unreal.StaticMesh, None)
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(verts))
+    d.reserve_new_vertex_instances(len(verts))
+    d.reserve_new_triangles(sum(len(t) for _, t in groups))
+    vi = []
+    for (x, y, z), (u, v) in zip(verts, uvs):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    for slot, tris in groups:
+        pg = d.create_polygon_group()
+        d.set_polygon_group_material_slot_name(pg, slot)
+        for a, b, c in tris:
+            d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    return sm
+
+
+class Geo:
+    """Collects triangles for build_mesh. Every face gets its own vertices unless `smooth` rings are used."""
+    def __init__(self):
+        self.v, self.uv, self.g = [], [], {}
+
+    def _add(self, p, uv=(0.0, 0.0)):
+        self.v.append(p); self.uv.append(uv)
+        return len(self.v) - 1
+
+    def quad(self, slot, a, b, c, d, uvs=((0, 0), (1, 0), (1, 1), (0, 1))):
+        i = [self._add(p, t) for p, t in zip((a, b, c, d), uvs)]
+        self.g.setdefault(slot, []).extend([(i[0], i[1], i[2]), (i[0], i[2], i[3])])
+
+    def tri(self, slot, a, b, c):
+        i = [self._add(p) for p in (a, b, c)]
+        self.g.setdefault(slot, []).append((i[0], i[1], i[2]))
+
+    def box(self, slot, x0, x1, y0, y1, z0, z1):
+        p = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+        for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            self.quad(slot, *(p[q] for q in f))
+
+    def rings(self, slot, rings, cap0=True, cap1=True):
+        """Skin a list of closed rings (each a list of points, same count, counter-clockwise seen from the far end).
+        Smooth around each ring and along the skin."""
+        n = len(rings[0])
+        idx = [[self._add(p, (j / n, i / max(1, len(rings) - 1))) for j, p in enumerate(r)] for i, r in enumerate(rings)]
+        t = self.g.setdefault(slot, [])
+        for i in range(len(rings) - 1):
+            for j in range(n):
+                a, b, c, d = idx[i][j], idx[i][(j + 1) % n], idx[i + 1][(j + 1) % n], idx[i + 1][j]
+                t.extend([(a, b, c), (a, c, d)])
+        for on, r, rev in ((cap0, rings[0], True), (cap1, rings[-1], False)):
+            if on:
+                cx, cy, cz = (sum(p[q] for p in r) / n for q in range(3))
+                ci = self._add((cx, cy, cz))
+                ri = [self._add(p) for p in r]
+                for j in range(n):
+                    t.append((ci, ri[(j + 1) % n], ri[j]) if rev else (ci, ri[j], ri[(j + 1) % n]))
+
+    def build(self, name, mats_by_slot):
+        return build_mesh(name, self.v, self.uv, list(self.g.items()), [mats_by_slot[k] for k in self.g])
+
+
+def circle(cx, cy, z, r, n, ry=None):
+    ry = r if ry is None else ry
+    return [(cx + r * math.cos(2 * math.pi * j / n), cy + ry * math.sin(2 * math.pi * j / n), z) for j in range(n)]
+
+
+def mesh_actor(sm, label, folder, mat_list, x=0.0, y=0.0, z=0.0, yaw=0.0, shadow=True):
+    a = ea.spawn_actor_from_object(sm, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    for i, m_ in enumerate(mat_list):
+        a.static_mesh_component.set_material(i, m_)
+    a.static_mesh_component.set_editor_property("cast_shadow", shadow)
+    return tag(a, label, folder)
+
+
+def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
+    sy = sx if sy is None else sy
+    sz = sx if sz is None else sz
+    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), unreal.Vector(sx, sy, sz))
+
+
+_sds = [None]
+
+
+def ism_actor(label, folder, sm, mat_list, transforms, shadow=True):
+    """One actor carrying every instance of one mesh (an InstancedStaticMeshComponent)."""
+    if isinstance(sm, str):
+        sm = unreal.load_asset(sm)
+    a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    if _sds[0] is None:
+        _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+    so = _sds[0]
+    root = so.k2_gather_subobject_data_for_instance(a)[0]
+    res = so.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.InstancedStaticMeshComponent,
+                                                             blueprint_context=None))
+    handle = res[0] if isinstance(res, tuple) else res
+    comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
+    comp.set_static_mesh(sm)
+    for i, m_ in enumerate(mat_list):
+        if m_ is not None:
+            comp.set_material(i, m_)
+    comp.set_editor_property("cast_shadow", shadow)
+    comp.set_mobility(unreal.ComponentMobility.STATIC)
+    comp.add_instances(list(transforms), False, True)
+    a.set_actor_label(P + label)
+    a.set_folder_path(f"{FOLDER}/{folder}")
+    touched.append(a)
+    return a
+
+
+class Batch:
+    """Queues instances by (mesh, material) and turns each queue into one ISM actor."""
+    def __init__(self, folder, prefix):
+        self.folder, self.prefix, self.q = folder, prefix, {}
+
+    def add(self, key, sm, mat_list, t, shadow=True):
+        self.q.setdefault(key, (sm, mat_list, [], shadow))[2].append(t)
+
+    def cyl(self, key, x, y, z0, z1, r, mat):
+        self.add(key, CYL, [mat], xform(x, y, (z0 + z1) / 2, 0.0, r / 50, r / 50, (z1 - z0) / 100))
+
+    def box(self, key, x0, x1, y0, y1, z0, z1, mat, yaw=0.0):
+        self.add(key, CUBE, [mat], xform((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, yaw, abs(x1 - x0) / 100, abs(y1 - y0) / 100, abs(z1 - z0) / 100))
+
+    def flush(self):
+        n = 0
+        for key, (sm, mat_list, ts, shadow) in self.q.items():
+            ism_actor(f"{self.prefix}_{key}", self.folder, sm, mat_list, ts, shadow)
+            n += len(ts)
+        k = len(self.q)
+        self.q = {}
+        return k, n
+
+
+def _h2(ix, iy, seed):
+    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def vnoise(x, y, seed=0):
+    ix, iy = math.floor(x), math.floor(y)
+    tx, ty = x - ix, y - iy
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    return ((_h2(ix, iy, seed) * (1 - tx) + _h2(ix + 1, iy, seed) * tx) * (1 - ty)
+            + (_h2(ix, iy + 1, seed) * (1 - tx) + _h2(ix + 1, iy + 1, seed) * tx) * ty)
+
+
+def fbm(x, y, octaves, seed, ridged=False):
+    """0..1 fractal value noise; each octave is rotated so the lattice never lines up. ridged=True gives sharp crests."""
+    tot, amp, norm = 0.0, 1.0, 0.0
+    for i in range(octaves):
+        n = vnoise(x, y, seed + i * 17)
+        if ridged:
+            n = 1.0 - abs(2.0 * n - 1.0)
+            n *= n
+        tot += n * amp
+        norm += amp
+        amp *= 0.5
+        x, y = (x * 0.8 - y * 0.6) * 2.03 + 11.3, (x * 0.6 + y * 0.8) * 2.03 + 4.7
+    return tot / norm
+
+
+def sstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
 
 
 # ------------------------------------------------------------------ PNG / texture generation
@@ -307,7 +512,42 @@ def gen_ground(path, kind, seed):
     _png(path, S, S, rows)
 
 
+def gen_wake(path, seed=41):
+    """512 x 256, white with the wake in alpha. The boat sails towards +u: the bow is at u = 1, the two Kelvin arms open
+    towards u = 0, faint transverse waves between them, and a churned propeller trail down the middle from the stern."""
+    if os.path.exists(path) and not os.environ.get("BAY_REGEN"):
+        return
+    rng = random.Random(seed)
+    W, H = 512, 256
+    nz, nz2 = Noise(rng, 512, 40), Noise(rng, 512, 14)
+    rows = []
+    for py in range(H):
+        sy = (py + 0.5) / H * 2.0 - 1.0
+        asy = abs(sy)
+        row = bytearray()
+        for px in range(W):
+            u = (px + 0.5) / W
+            t = 1.0 - u
+            n = nz.at(px, py * 2)
+            n2 = nz2.at(px, py * 2)
+            w = 0.018 + 0.085 * t
+            arm = math.exp(-((asy - 0.86 * t) / w) ** 2) * (1.0 - t) ** 1.1 * sstep(0.0, 0.03, t)
+            inside = sstep(0.0, 0.06, 0.86 * t - asy)
+            trans = 0.2 * inside * (0.5 + 0.5 * math.cos(t * 75.0 + asy * 10.0)) * (1.0 - t) ** 1.7
+            t2 = t - 0.2
+            trail = math.exp(-(sy / (0.03 + 0.1 * t2)) ** 2) * (1.0 - t) ** 0.9 * sstep(0.0, 0.05, t2) if t2 > 0 else 0.0
+            a = arm * (0.5 + 0.7 * n) + trans * (0.4 + 1.2 * n2) + trail * (0.3 + 0.9 * n) * 0.9
+            a *= sstep(0.0, 0.1, u) * (1.0 - sstep(0.82, 1.0, asy))
+            row += bytes((255, 255, 255, int(255 * max(0.0, min(1.0, a)))))
+        rows.append(row)
+    _png(path, W, H, rows)
+
+
 def import_tex(png, name, srgb=True):
+    if ONLY_MATS is not None and name not in ONLY_MATS:
+        old = unreal.load_asset(f"{TEXD}/{name}")
+        if old is not None:
+            return old
     t = unreal.AssetImportTask()
     t.filename = os.path.join(SRC, png)
     t.destination_path, t.destination_name = TEXD, name
@@ -377,13 +617,66 @@ def tparam(m, name, uvs, tex=None):
     return e
 
 
+def custom(m, code, out_n, **ins):
+    """A Custom (HLSL) node. out_n = number of output floats; ins = named inputs (expressions, (expr, pin) or numbers)."""
+    e = mel.create_material_expression(m, unreal.MaterialExpressionCustom, -700, _pos[0] * 20)
+    _pos[0] += 1
+    e.set_editor_property("code", code)
+    e.set_editor_property("output_type", {1: unreal.CustomMaterialOutputType.CMOT_FLOAT1, 2: unreal.CustomMaterialOutputType.CMOT_FLOAT2,
+                                          3: unreal.CustomMaterialOutputType.CMOT_FLOAT3, 4: unreal.CustomMaterialOutputType.CMOT_FLOAT4}[out_n])
+    lst = []
+    for k in ins:
+        ci = unreal.CustomInput()
+        ci.set_editor_property("input_name", k)
+        lst.append(ci)
+    e.set_editor_property("inputs", lst)
+    for k, v in ins.items():
+        if isinstance(v, (int, float)):
+            c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
+            c.set_editor_property("r", float(v))
+            v = c
+        ok = mel.connect_material_expressions(v[0], v[1], e, k) if isinstance(v, tuple) else mel.connect_material_expressions(v, "", e, k)
+        if not ok:
+            L.append(f"custom node: input {k} did not connect")
+    return e
+
+
+class _Null:
+    """Swallows every call: stands in for the material editing library while an existing material is being kept."""
+    def __getattr__(self, k):
+        return self
+
+    def __call__(self, *a, **k):
+        return self
+
+
+_MEL = mel
+# dev aid: BAY_MATS="M_Bay_Water,M_Bay_Coast" rebuilds only those materials (plus any that do not exist yet) and keeps the
+# rest as they are, which turns a 4 minute material pass into seconds. Unset (the normal run) rebuilds everything.
+ONLY_MATS = [x for x in os.environ.get("BAY_MATS", "").split(",") if x] if "BAY_MATS" in os.environ else None
+
+
+def _keep(name, path=MATS):
+    """True (and the editing library goes quiet) when this asset exists and is not being rebuilt in this run."""
+    global mel
+    old = unreal.load_asset(f"{path}/{name}") if ONLY_MATS is not None and name not in ONLY_MATS else None
+    mel = _Null() if old is not None else _MEL
+    return old
+
+
 def new_material(name, path=MATS):
+    old = _keep(name, path)
+    if old is not None:
+        return old
     m = unreal.load_asset(f"{path}/{name}") or tools.create_asset(name, path, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(m)
     return m
 
 
 def new_mic(name, parent, scalars=None, vectors=None, textures=None):
+    old = _keep(name)
+    if old is not None:
+        return old
     mi = unreal.load_asset(f"{MATS}/{name}") or tools.create_asset(name, MATS, unreal.MaterialInstanceConstant,
                                                                     unreal.MaterialInstanceConstantFactoryNew())
     mi.set_editor_property("parent", parent)
@@ -544,13 +837,18 @@ def build_materials():
     mats["house_b"] = flat("M_Bay_HouseB", (0.5, 0.53, 0.56), 0.8)
     mats["house_c"] = flat("M_Bay_HouseC", (0.42, 0.26, 0.2), 0.8)
     mats["heli"] = flat("M_Bay_HeliPad", (0.7, 0.7, 0.68), 0.5)
-    m_ = new_material("M_Bay_Foam")
-    m_.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
-    mel.connect_material_property(const3(m_, 0.8, 0.85, 0.88), "", MP.MP_BASE_COLOR)
-    mel.connect_material_property(node(m_, unreal.MaterialExpressionConstant, {"r": 0.28}), "", MP.MP_OPACITY)
-    mel.connect_material_property(node(m_, unreal.MaterialExpressionConstant, {"r": 0.7}), "", MP.MP_ROUGHNESS)
+    # boat wakes: a soft generated texture on a flat card just over the water (no more sticks)
+    gen_wake(os.path.join(SRC, "wake.png"))
+    wt = import_tex("wake.png", "T_Bay_Wake")
+    m_ = new_material("M_Bay_Wake")
+    if mel is _MEL:
+        m_.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    ws = node(m_, unreal.MaterialExpressionTextureSample, {"texture": wt}, UVs=node(m_, unreal.MaterialExpressionTextureCoordinate))
+    mel.connect_material_property(const3(m_, 0.72, 0.76, 0.78), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(node(m_, unreal.MaterialExpressionMultiply, A=(ws, "A"), B=sparam(m_, "Opacity", 0.7)), "", MP.MP_OPACITY)
+    mel.connect_material_property(node(m_, unreal.MaterialExpressionConstant, {"r": 0.65}), "", MP.MP_ROUGHNESS)
     mel.recompile_material(m_)
-    mats["foam"] = m_
+    mats["wake"] = m_
     mats["trim"] = flat("M_Bay_Trim", (0.09, 0.09, 0.1), 0.45, 0.2)
     mats["copper"] = flat("M_Bay_CopperRoof", (0.09, 0.3, 0.24), 0.4, 0.6)
     mats["trunk"] = flat("M_Bay_Trunk", (0.08, 0.05, 0.03), 0.9)
@@ -562,32 +860,46 @@ def build_materials():
                     ("car_b", (0.03, 0.08, 0.25)), ("car_s", (0.28, 0.29, 0.3)), ("car_y", (0.55, 0.38, 0.02))):
         mats[ck] = flat("M_Bay_" + ck, rgb, 0.18, 0.5)
 
-    # --- distant coast: forested hills seen through haze; colour climbs from dark green to slate with height
+    # --- distant coast: one terrain mesh, unlit. Forest / meadow / rock / sand by height and slope, a baked low sun on the
+    # vertex normal, then aerial haze that thickens with distance and pools low over the water so the ridges stack up.
     m = new_material("M_Bay_Coast")
     wp = node(m, unreal.MaterialExpressionWorldPosition)
-    wx, wy, wz = mask(m, wp, "r"), mask(m, wp, "g"), mask(m, wp, "b")
-    h = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionDivide, A=node(
-        m, unreal.MaterialExpressionAdd, A=wz, B=3800.0), B=9000.0))
-    nuv = node(m, unreal.MaterialExpressionDivide, A=node(m, unreal.MaterialExpressionAppendVector, A=wx, B=wy), B=3500.0)
-    nt = tparam(m, "Tex", nuv, tex["rock_g"])
-    nt2 = tparam(m, "Tex2", node(m, unreal.MaterialExpressionDivide, A=node(m, unreal.MaterialExpressionAppendVector, A=wx, B=wy), B=700.0), tex["rock_g"])
-    nk = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionAdd, A=node(
-        m, unreal.MaterialExpressionMultiply, A=(nt, "R"), B=1.6), B=node(m, unreal.MaterialExpressionMultiply, A=(nt2, "R"), B=0.8)), B=0.1)
-    low = const3(m, 0.008, 0.024, 0.015)
-    high = const3(m, 0.05, 0.07, 0.09)
-    col = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionLinearInterpolate, A=low, B=high, Alpha=h), B=nk)
-    pdc = node(m, unreal.MaterialExpressionPixelDepth)
-    hz = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionDivide, A=node(
-        m, unreal.MaterialExpressionSubtract, A=pdc, B=50000.0), B=230000.0))
-    # unlit: the haze (a fixed horizon blue) takes over with distance so the stretched domes merge into one soft ridge line
-    emi = node(m, unreal.MaterialExpressionLinearInterpolate, A=col, B=const3(m, 0.27, 0.38, 0.52), Alpha=node(
-        m, unreal.MaterialExpressionMultiply, A=hz, B=0.8))
-    mel.connect_material_property(const3(m, 0.0, 0.0, 0.0), "", MP.MP_BASE_COLOR)
+    xy = node(m, unreal.MaterialExpressionComponentMask, {"r": True, "g": True, "b": False, "a": False}, Input=wp)
+
+    def ctex(scale):
+        return node(m, unreal.MaterialExpressionTextureSample, {"texture": tex["rock_g"]},
+                    UVs=node(m, unreal.MaterialExpressionMultiply, A=xy, B=1.0 / scale))
+    emi = custom(m, """
+float h = WP.z + 3750.0;
+n1 = saturate((n1 - 0.075) / 0.11); n2 = saturate((n2 - 0.075) / 0.11); n3 = saturate((n3 - 0.075) / 0.11);
+float3 n = normalize(N);
+float slope = 1.0 - saturate(n.z);
+float canopy = saturate(n2 * 1.6 - 0.25);
+float3 col = lerp(float3(0.010, 0.030, 0.014), float3(0.040, 0.078, 0.022), canopy) * (0.7 + 0.6 * n3) * (0.6 + 0.8 * n1);
+col = lerp(col, float3(0.075, 0.085, 0.036), saturate((n1 - 0.5) * 3.5) * 0.55);
+float rk = saturate((slope - 0.36) * 5.0 + (h - 21000.0) / 9000.0 + (n2 - 0.5) * 0.8);
+col = lerp(col, float3(0.105, 0.098, 0.092) * (0.65 + 0.7 * n3), rk);
+col = lerp(col, float3(0.13, 0.115, 0.085) * (0.8 + 0.4 * n3), saturate(1.0 - (h - 30.0) / 170.0));
+col = lerp(col, FlatCol * 0.2, Flat);
+float ndl = saturate(dot(n, normalize(Sun)));
+col *= (Amb + SunK * ndl) * Gain;
+float d = length(WP - Cam);
+float f = pow(saturate((d - 45000.0) / HazeDist), 1.3) * 0.8;
+float mist = saturate(1.0 - h / 9000.0);
+f = saturate(f * (0.85 + 0.3 * mist));
+return lerp(col, HazeCol, f);
+""", 3, WP=wp, N=node(m, unreal.MaterialExpressionVertexNormalWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
+                 n1=(ctex(9000.0), "R"), n2=(ctex(1900.0), "R"), n3=(ctex(430.0), "R"),
+                 Sun=vparam(m, "SunDir", *SUN), HazeCol=vparam(m, "HazeColor", 0.33, 0.45, 0.60),
+                 HazeDist=sparam(m, "HazeDist", 175000.0), Amb=sparam(m, "Ambient", 0.75), SunK=sparam(m, "SunK", 1.6),
+                 Gain=sparam(m, "Gain", 0.72), Flat=sparam(m, "Flat", 0.0), FlatCol=vparam(m, "FlatColor", 0.5, 0.5, 0.5))
+    if mel is _MEL:
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     mel.connect_material_property(emi, "", MP.MP_EMISSIVE_COLOR)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, {"r": 1.0}), "", MP.MP_ROUGHNESS)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, {"r": 0.0}), "", MP.MP_SPECULAR)
     mel.recompile_material(m)
     mats["coast"] = m
+    for hk, rgb in (("coast_house_a", (0.62, 0.58, 0.5)), ("coast_house_b", (0.5, 0.2, 0.12)), ("coast_house_c", (0.42, 0.44, 0.46))):
+        mats[hk] = new_mic("MI_Bay_" + hk, m, {"Flat": 1.0}, {"FlatColor": rgb})
 
     # --- water: opaque, glossy dark teal, three scales of the Water plugin's tiling normal map, sky reflected by Lumen
     m = new_material("M_Bay_Water")
@@ -614,29 +926,41 @@ def build_materials():
         m, unreal.MaterialExpressionAdd, A=r1, B=r2), B=r3), B=r4)
     nrm = node(m, unreal.MaterialExpressionNormalize, VectorInput=node(m, unreal.MaterialExpressionAppendVector, A=tot, B=1.0))
     mel.connect_material_property(nrm, "", MP.MP_NORMAL)
-    # distance from the nearest shore (west wall x=6500 for y<6500, north wall y=6500 for x<6500, the corner beyond)
     wxm, wym = mask(m, wp, "r"), mask(m, wp, "g")
-    dxp = node(m, unreal.MaterialExpressionMax, A=node(m, unreal.MaterialExpressionSubtract, A=wxm, B=6500.0), B=0.0)
-    dyp = node(m, unreal.MaterialExpressionMax, A=node(m, unreal.MaterialExpressionSubtract, A=wym, B=6500.0), B=0.0)
-    dsh = node(m, unreal.MaterialExpressionPower, Base=node(m, unreal.MaterialExpressionAdd, A=node(
-        m, unreal.MaterialExpressionMultiply, A=dxp, B=dxp), B=node(m, unreal.MaterialExpressionMultiply, A=dyp, B=dyp)), Exponent=0.5)
+    # distance from the nearest built shore: the quays (land is x < 6500 & y < 6500, the south bank y < -9000, the north-west
+    # bank x < -2500) and the two far-shore peninsulas with their aprons
+    dsh = custom(m, """
+float d = length(max(P - float2(6500.0, 6500.0), 0.0));
+d = min(d, P.y + 9000.0);
+d = min(d, P.x + 2500.0);
+float2 q = abs(P - float2(32000.0, 1000.0)) - float2(8600.0, 11600.0);
+d = min(d, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0));
+q = abs(P - float2(2500.0, 32000.0)) - float2(7100.0, 8600.0);
+d = min(d, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0));
+return max(d, 0.0);
+""", 1, P=xy)
     shallow = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionOneMinus, Input=node(
-        m, unreal.MaterialExpressionDivide, A=dsh, B=5000.0)))
+        m, unreal.MaterialExpressionDivide, A=dsh, B=2400.0)))
     # large soft colour patches so the open water is never one flat tone
     patch = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionSine, Input=node(
         m, unreal.MaterialExpressionDivide, A=wxm, B=7500.0)), B=node(m, unreal.MaterialExpressionSine, Input=node(
             m, unreal.MaterialExpressionDivide, A=wym, B=6200.0)))
     patch01 = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionAdd, A=patch, B=1.0), B=0.5)
     deep = node(m, unreal.MaterialExpressionLinearInterpolate, A=const3(m, 0.003, 0.022, 0.04), B=const3(m, 0.008, 0.045, 0.062), Alpha=patch01)
-    col = node(m, unreal.MaterialExpressionLinearInterpolate, A=deep, B=const3(m, 0.02, 0.13, 0.13), Alpha=node(
+    col = node(m, unreal.MaterialExpressionLinearInterpolate, A=deep, B=const3(m, 0.011, 0.07, 0.08), Alpha=node(
         m, unreal.MaterialExpressionMultiply, A=shallow, B=shallow))
-    # a thin foam line where the water meets the sea wall, broken up by the wave texture
-    foamtex = node(m, unreal.MaterialExpressionTextureSample, {"texture": n1t, "sampler_type": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL},
-                   UVs=node(m, unreal.MaterialExpressionMultiply, A=xy, B=1.0 / 260.0))
-    foam = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionSaturate, Input=node(
-        m, unreal.MaterialExpressionOneMinus, Input=node(m, unreal.MaterialExpressionDivide, A=dsh, B=260.0))),
-        B=node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionMultiply, A=node(
-            m, unreal.MaterialExpressionAdd, A=(foamtex, "R"), B=-0.15), B=3.0)))
+    # foam where the water meets a wall: a tight bright line at the stone, then a soft broken band about 8 m wide that drifts
+    def ftex(scale, sx, sy):
+        return node(m, unreal.MaterialExpressionTextureSample, {"texture": n1t, "sampler_type": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL},
+                    UVs=node(m, unreal.MaterialExpressionPanner, {"speed_x": sx, "speed_y": sy}, Coordinate=node(
+                        m, unreal.MaterialExpressionMultiply, A=xy, B=1.0 / scale), Time=time))
+    foam = custom(m, """
+float band = saturate(1.0 - D / 750.0);
+float pat = saturate((A * 0.9 + B * 0.9 + (band - 0.55) * 1.6) * 2.5);
+float lace = saturate(band * 1.5) * pat;
+float edge = saturate(1.0 - D / 120.0);
+return saturate(lace * 0.8 + edge * (0.6 + 0.4 * saturate(A * 2.0 + 0.5)));
+""", 1, D=dsh, A=(ftex(330.0, 0.012, 0.008), "R"), B=(ftex(790.0, -0.006, 0.01), "R"))
     capuv = node(m, unreal.MaterialExpressionPanner, {"speed_x": 0.003, "speed_y": 0.002}, Coordinate=node(
         m, unreal.MaterialExpressionMultiply, A=xy, B=1.0 / 1300.0), Time=time)
     captex = node(m, unreal.MaterialExpressionTextureSample, {"texture": n1t, "sampler_type": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL}, UVs=capuv)
@@ -649,7 +973,7 @@ def build_materials():
         m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionSaturate, Input=node(
             m, unreal.MaterialExpressionDivide, A=pd, B=600000.0)), B=0.25), B=node(m, unreal.MaterialExpressionMultiply, A=foam, B=0.6))), "", MP.MP_ROUGHNESS)
     mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionLinearInterpolate, A=const3(
-        m, 0.0, 0.004, 0.0065), B=const3(m, 0.0, 0.03, 0.03), Alpha=shallow), B=1.0), "", MP.MP_EMISSIVE_COLOR)
+        m, 0.0, 0.004, 0.0065), B=const3(m, 0.0, 0.011, 0.013), Alpha=shallow), B=1.0), "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, {"r": 0.8}), "", MP.MP_SPECULAR)
     mel.recompile_material(m)
     mats["water"] = m
@@ -1063,19 +1387,21 @@ def shore(mats):
     L.append("shore: decks, sea walls, steps, railings, palms, rocks, piers")
 
 
-def boat(label, x, y, yaw, length, mats, folder="Boats", cabin=True):
+QUAD = [None]
+WAKE_CARDS = False      # off: the generated card has no material slot, so its translucent wake is not drawn (see build_mesh)
+
+
+def boat(label, x, y, yaw, length, mats, folder="Boats", cabin=True, wake=False):
     r = length / 2
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     ellipsoid(f"{label}_hull", x - c * r * 0.15, y - s * r * 0.15, WZ + r * 0.02, r * 0.85, r * 0.27, r * 0.15, mats["white"], folder, yaw)
     ellipsoid(f"{label}_bow", x + c * r * 0.62, y + s * r * 0.62, WZ + r * 0.07, r * 0.45, r * 0.15, r * 0.11, mats["white"], folder, yaw)
     ellipsoid(f"{label}_stripe", x - c * r * 0.15, y - s * r * 0.15, WZ + r * 0.04, r * 0.86, r * 0.275, r * 0.045, mats["boat_glass"], folder, yaw)
-    for sgn in (-1, 1):       # a soft V wake behind each boat
-        ya = yaw + sgn * 13.0
-        da = (math.cos(math.radians(ya)), math.sin(math.radians(ya)))
-        ln = r * 1.8
-        sx, sy = x - c * r * 0.8 - da[0] * ln / 2, y - s * r * 0.8 - da[1] * ln / 2
-        box(f"{label}_wake{sgn}", sx - ln / 2, sx + ln / 2, sy - r * 0.045, sy + r * 0.045, WZ + 2, WZ + 4, mats["foam"], folder, ya)
-    ellipsoid(f"{label}_bowwave", x + c * r * 0.9, y + s * r * 0.9, WZ + 2, r * 0.25, r * 0.2, 3, mats["foam"], folder, yaw)
+    if wake and WAKE_CARDS:   # under way: one soft wake card, its apex at the bow, 4x the hull long
+        ln = length * 4.2
+        bx, by = x + c * r * 0.95, y + s * r * 0.95
+        q = mesh_actor(QUAD[0], f"{label}_wake", folder, [mats["wake"]], bx - c * ln / 2, by - s * ln / 2, WZ + 3.0, yaw, False)
+        q.set_actor_scale3d(unreal.Vector(ln / 100, ln * 0.8 / 100, 1.0))
     if cabin:
         cx, cy = x - c * r * 0.25, y - s * r * 0.25
         box(f"{label}_cabin", cx - r * 0.3, cx + r * 0.3, cy - r * 0.15, cy + r * 0.15, WZ + r * 0.12, WZ + r * 0.3, mats["white"], folder, yaw)
@@ -1085,10 +1411,15 @@ def boat(label, x, y, yaw, length, mats, folder="Boats", cabin=True):
 
 def boats(mats):
     rng = random.Random(5)
+    # a 1 m card with u along +x (0 at the back, 1 at the front) for the wakes
+    if WAKE_CARDS:
+        QUAD[0] = build_mesh("SM_Bay_Quad", [(-50, -50, 0), (50, -50, 0), (50, 50, 0), (-50, 50, 0)], [(0, 0), (1, 0), (1, 1), (0, 1)],
+                             [("wake", [(0, 1, 2), (0, 2, 3)])], [mats["wake"]])
+    bt = Batch("Boats", "ship")
     for i, (x, y, yaw, ln) in enumerate([(7000, 2000, 0, 1300), (7900, 1400, 0, 900), (8800, 2000, 0, 1100), (7300, -4500, 0, 1500),
                                          (8400, -3800, 0, 800), (9300, -4700, 0, 1000), (10500, 6900, 90, 1200),
                                          (13000, 3500, 40, 2200), (16500, -2500, 75, 1800), (19000, 11000, 20, 2600)]):
-        boat(f"boat{i}", x, y, yaw, ln, mats)
+        boat(f"boat{i}", x, y, yaw, ln, mats, wake=i >= 6)     # the six at the piers are moored: no wake
     # a cargo ship out in the bay mouth
     sx, sy, yaw = 60000.0, 42000.0, 28.0
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -1099,10 +1430,11 @@ def boats(mats):
             ox, oy = sx + c * lx - s * (r_ - 1) * 1250, sy + s * lx + c * (r_ - 1) * 1250
             hh = rng.choice((0, 1, 1, 2))
             mat = rng.choice([mats["blue_c"], mats["red_c"], mats["gray_c"]])
-            box(f"ship_cont{r_}_{q}", ox - 900, ox + 900, oy - 600, oy + 600, WZ + 1500, WZ + 1500 + 260 * (1 + hh), mat, "Boats", yaw)
+            bt.box("cont_" + mat.get_name()[-4:].strip("_"), ox - 900, ox + 900, oy - 600, oy + 600, WZ + 1500, WZ + 1500 + 260 * (1 + hh), mat, yaw)
     bx, by = sx + c * 14500, sy + s * 14500
     box("ship_bridge", bx - 600, bx + 600, by - 1800, by + 1800, WZ + 1500, WZ + 3400, mats["white"], "Boats", yaw)
-    L.append("boats: 10 + 1 cargo ship")
+    bt.flush()
+    L.append(f"boats: 6 moored, 4 under way (wake cards {'on' if WAKE_CARDS else 'off'}), 1 cargo ship")
 
 
 def far_shore(mats):
@@ -1132,57 +1464,94 @@ def far_shore(mats):
     L.append(f"far shore: {k - 1000} buildings")
 
 
+LAND_EDGE = 100300.0      # the level's landscape is a 2 km square; samples beyond it reuse the edge height
+
+
 def coast(mats):
-    """Cover the level's green landscape hills (800 m - 1.2 km out, up to 100 m high) with a forested coast. The domes are an
-    unlit material that darkens to forest green near the viewer and hazes to blue with distance and height, so the same shapes
-    read as receding ridges. A beach, a dark tree line and a few low buildings run along the foot of the hills."""
-    rng = random.Random(9)
+    """The far coast: ONE terrain mesh (a polar grid around the tower, 0.5 degrees x 80 rings, 410 m - 2.5 km out) that
+    covers the level's own landscape hills. Each vertex takes the landscape height under it (line trace) plus a margin,
+    then fractal mountains are added that grow with distance: low wooded foothills at the water, taller broken ridges and
+    a few peaks behind. Where the landscape is under water the mesh dives under it too, so the shoreline is the real one.
+    The mesh is unlit (its material bakes the sun and the haze) and casts no shadow, so it can never shade the bay."""
     world = unreal.EditorLevelLibrary.get_editor_world()
-    cols = {}
-    for ai in range(-10, 46):
-        az = ai * 4.0
-        ca, sa = math.cos(math.radians(az)), math.sin(math.radians(az))
-        for r in range(56000, 240000, 8000):
-            x, y = r * ca, r * sa
-            res = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000), unreal.Vector(x, y, -20000),
-                                                          unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
-            if isinstance(res, tuple):
-                ok, hit = res[0], res[1]
-            else:
-                ok, hit = res is not None, res
-            if not ok or hit is None:
+    ign = [a for a in ea.get_all_level_actors() if "HLOD" in a.get_class().get_name() or a.get_actor_label().startswith(P)]
+    TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+
+    def land(x, y):
+        x, y = max(-LAND_EDGE, min(LAND_EDGE, x)), max(-LAND_EDGE, min(LAND_EDGE, y))
+        res = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000), unreal.Vector(x, y, -20000), TT, False, ign,
+                                                      unreal.DrawDebugTrace.NONE, True)
+        hit = res[1] if isinstance(res, tuple) else res
+        if hit is None:
+            return G
+        t = hit.to_tuple()
+        if t[10] is None or "Landscape" not in t[10].get_class().get_name():
+            return G
+        return t[4].z
+
+    A0, A1, DA = -44.0, 184.0, 0.5
+    NA = int((A1 - A0) / DA) + 1
+    NR, R0, R1 = 80, 41000.0, 250000.0
+    rad = [R0 * (R1 / R0) ** (k / (NR - 1)) for k in range(NR)]
+    cs = [(math.cos(math.radians(A0 + j * DA)), math.sin(math.radians(A0 + j * DA))) for j in range(NA)]
+    Lz = [[land(r * c, r * s_) for (c, s_) in cs] for r in rad]
+    verts, uvs, Tz = [], [], []
+    for k, r in enumerate(rad):
+        row = []
+        env = sstep(50000.0, 118000.0, r)
+        env2 = sstep(44000.0, 62000.0, r)
+        back = 1.0 - 0.65 * sstep(205000.0, 250000.0, r)
+        for j, (c, s_) in enumerate(cs):
+            x, y = r * c, r * s_
+            nb = [Lz[kk][jj] for kk in (k - 1, k, k + 1) if 0 <= kk < NR for jj in (j - 1, j, j + 1) if 0 <= jj < NA]
+            lc, lmin = max(nb), min(nb)
+            on = sstep(WZ - 80.0, WZ, lc)                       # 1 where the landscape is out of the water
+            base = lc + on * (160.0 + 0.5 * (lc - lmin)) - 320.0 * (1.0 - on)
+            # mountains: domain-warped ridged noise, massifs and passes along the range, rougher foothills
+            wx_ = x + 14000.0 * (fbm(x / 52000.0, y / 52000.0, 2, 91) - 0.5)
+            wy_ = y + 14000.0 * (fbm(x / 52000.0 + 7.7, y / 52000.0 + 3.1, 2, 57) - 0.5)
+            big = fbm(wx_ / 78000.0, wy_ / 78000.0, 4, 11, True)
+            massif = 0.22 + 0.95 * sstep(0.28, 0.75, fbm(x / 150000.0 + 2.2, y / 150000.0 + 5.4, 2, 33))
+            p_ = env * back * massif * (big ** 1.4) * 14000.0
+            p_ += env2 * (1500.0 + 2200.0 * env) * fbm(x / 9000.0, y / 9000.0, 3, 71)
+            p_ += env2 * 700.0 * fbm(x / 2600.0, y / 2600.0, 2, 5, True)
+            z = base + on * p_
+            edge = min(sstep(A0, A0 + 7.0, A0 + j * DA), 1.0 - sstep(A1 - 7.0, A1, A0 + j * DA))
+            z = z * edge + (Lz[k][j] - 250.0) * (1.0 - edge)       # the two ends of the arc sink into the landscape
+            row.append(z)
+            verts.append((x, y, z))
+            uvs.append((x / 20000.0, y / 20000.0))
+        Tz.append(row)
+    tris = []
+    for k in range(NR - 1):
+        for j in range(NA - 1):
+            a, b, c, d = k * NA + j, (k + 1) * NA + j, (k + 1) * NA + j + 1, k * NA + j + 1
+            tris.extend([(a, b, c), (a, c, d)])
+    sm = build_mesh("SM_Bay_CoastTerrain", verts, uvs, [("coast", tris)], [mats["coast"]])
+    a = mesh_actor(sm, "coast_terrain", "Coast", [mats["coast"]], shadow=False)
+    hi = max(max(r_) for r_ in Tz)
+    # a few houses on the first slopes above the beach: the scale cue that makes the hills read as far away
+    rng = random.Random(9)
+    bt = Batch("Coast", "coast")
+    ok_ = {(k, j) for k in range(2, 24) for j in range(30, NA - 30) if 200.0 < Tz[k][j] - WZ < 2400.0}
+    centres = sorted(ok_)
+    rng.shuffle(centres)
+    nh = 0
+    used = set()
+    for vk, vj in centres[:9]:                      # nine small villages rather than an even scatter
+        for _ in range(rng.randint(9, 20)):
+            k, j = vk + rng.randint(-3, 3), vj + rng.randint(-9, 9)
+            if (k, j) not in ok_ or (k, j) in used:
                 continue
-            z = hit.to_tuple()[5].z
-            if z > -3740.0 and z < 20000.0:
-                cols.setdefault(az, []).append((r, x, y, z))
-    n = 0
-    for az, lst in cols.items():
-        for r, x, y, z in lst:
-            nb = [z]
-            for da in (-4.0, 4.0):                 # a peak between samples must not poke through: take the neighbours' max
-                nb += [q[3] for q in cols.get(az + da, []) if abs(q[0] - r) <= 8000]
-            nb += [q[3] for q in lst if abs(q[0] - r) == 8000]
-            rz = (max(nb) - G) * rng.uniform(1.25, 1.4) + 1100.0
-            ellipsoid(f"coast{n}", x, y, G - 400.0, 13000.0, r * math.radians(4.0) * 1.5 + 1500.0, rz, mats["coast"], "Coast", az)
-            n += 1
-    # the shoreline band at the foot of the hills: beach, dark tree line, a few low buildings
-    sh = 0
-    for az, lst in cols.items():
-        r0, x0, y0, z0 = lst[0]
-        ca, sa = math.cos(math.radians(az)), math.sin(math.radians(az))
-        rt = r0 * math.radians(4.0)
-        ellipsoid(f"shore_sand{sh}", (r0 - 4200) * ca, (r0 - 4200) * sa, WZ - 150, 4600, rt * 0.75, 300, mats["sand"], "Coast", az); sh += 1
-        for q in range(2):
-            rr_ = r0 - 800 + q * 2500
-            tt = rng.uniform(-0.35, 0.35) * rt
-            px, py = rr_ * ca - tt * sa, rr_ * sa + tt * ca
-            ellipsoid(f"shore_trees{sh}", px, py, WZ + 50, rng.uniform(1500, 2400), rng.uniform(1500, 2600), rng.uniform(900, 1500), mats["coast_tree"], "Coast", az); sh += 1
-        if rng.random() < 0.3:
-            rr_ = r0 - 3000
-            tt = rng.uniform(-0.3, 0.3) * rt
-            px, py = rr_ * ca - tt * sa, rr_ * sa + tt * ca
-            box(f"shore_house{sh}", px - 700, px + 700, py - 500, py + 500, WZ + 20, WZ + rng.uniform(500, 1000), mats[rng.choice(["house_a", "house_b", "house_c"])], "Coast", az); sh += 1
-    L.append(f"coast: {n} domes + {sh} shore pieces from {sum(len(v) for v in cols.values())} landscape samples")
+            used.add((k, j))
+            r, (c, s_) = rad[k], cs[j]
+            w, d_, h_ = rng.uniform(600, 1100), rng.uniform(450, 750), rng.uniform(300, 520)
+            key = rng.choice(["coast_house_a", "coast_house_a", "coast_house_b", "coast_house_c"])
+            bt.add(key, CUBE, [mats[key]], xform(r * c, r * s_, Tz[k][j] + h_ / 2 - 120.0, A0 + j * DA + rng.uniform(-25, 25), w / 100, d_ / 100, h_ / 100), False)
+            nh += 1
+    bt.flush()
+    L.append(f"coast: terrain {NA}x{NR} verts, {len(tris)} tris, top {hi - WZ:.0f} cm over the water, {nh} houses, "
+             f"slots {len(sm.static_materials)}")
 
 
 def streetlight(label, x, y, yaw, mats, folder="Street", h=900.0, arm=180.0):
@@ -1297,14 +1666,19 @@ def clear():
 
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
+    import time
+    t0 = time.time()
     clear()
     mats = build_materials()
+    L.append(f"  ({time.time() - t0:.0f} s clear + materials)")
     stages = (("Coast", coast), ("Ground", ground), ("Ground", roads), ("Water", water), ("Shore", shore), ("Boats", boats),
               ("Street", street_detail), ("FarShore", far_shore), ("City", city))
     for folder, fn in stages:
         if not ONLY or folder in ONLY:
+            t1 = time.time()
             fn(mats)
-    L.append(f"made {len(touched)} actors")
+            L.append(f"  ({time.time() - t1:.0f} s)")
+    L.append(f"made {len(touched)} actors in {time.time() - t0:.0f} s")
 
 
 try:
