@@ -16,6 +16,7 @@ bottom 3 feet of the solid walls."
 
 Meshes come from blender/bridget/ceo_walls_build.py; set CEO_FBX to the folder holding its .fbx files.
 Run inside the editor:  py "Scripts/floor1_ceo_walls.py"   Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import math
 import os
@@ -42,6 +43,10 @@ N_RYAN = (-U[1], U[0])
 LEN14, T0, T1 = 325.6, 100.0, 220.0
 HALF = 7.5                         # half the wall thickness
 X15_0, X15_1, Y15 = 1262.0, 1481.5, 790.0   # wall_glass_15 rebuilt solid, from the diagonal to the window frame
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, walls run up into the roof slab to 380
+WALL_TOP = 380.0                   # was 320
+RAISE = 60.0                       # pieces reaching the old ceiling keep their bottom and grow this much
+SLAT_H, HEAD_H = 318.0, 75.0       # slat panel heights as built (ceo_walls_build.py PANELS)
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -185,11 +190,11 @@ def cube(label, x, y, z0, z1, length, depth, yaw, mat, folder=WALL_FOLDER):
     return a
 
 
-def on_wall(mesh, label, x, y, z, front, sx=1.0):
+def on_wall(mesh, label, x, y, z, front, sx=1.0, sz=1.0):
     """A wall piece from ceo_walls_build: it runs along local +X from its origin and faces local +Y."""
     yaw = math.degrees(math.atan2(-front[0], front[1]))
     a = ea.spawn_actor_from_object(mesh, unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw))
-    a.set_actor_scale3d(unreal.Vector(sx, 1.0, 1.0))
+    a.set_actor_scale3d(unreal.Vector(sx, 1.0, sz))
     a.set_actor_label(label)
     a.set_folder_path(FOLDER)
     return a
@@ -234,13 +239,13 @@ def run():
     L.append(f"cleared {len(gone)}")
 
     # 1. solid walls
-    for name, t0, t1, z0, z1 in (("wall_a", 0.0, T0, 0, 320), ("wall_b", T1, LEN14, 0, 320),
-                                 ("wall_header", T0, T1, 243.5, 320)):
+    for name, t0, t1, z0, z1 in (("wall_a", 0.0, T0, 0, WALL_TOP), ("wall_b", T1, LEN14, 0, WALL_TOP),
+                                 ("wall_header", T0, T1, 243.5, WALL_TOP)):
         x, y = on14((t0 + t1) / 2, N_TAYLOR, 0.0)
         cube(P + name, x, y, z0, z1, t1 - t0, 2 * HALF, YAW14, PAINT)
     x, y = on14((T0 + T1) / 2, N_TAYLOR, 0.0)
     cube(P + "door_head", x, y, 240, 243.5, T1 - T0, 17, YAW14, FRAME)
-    cube(P + "wall_15", (X15_0 + X15_1) / 2, Y15, 0, 320, X15_1 - X15_0, 2 * HALF, 0.0, PAINT)
+    cube(P + "wall_15", (X15_0 + X15_1) / 2, Y15, 0, WALL_TOP, X15_1 - X15_0, 2 * HALF, 0.0, PAINT)
 
     # 2. walnut door, open into Ryan's office where the glass leaf hung (hinge on the t = 100 post)
     hinge = on14(T0 + 5.0, N_RYAN, 2.0)
@@ -263,12 +268,15 @@ def run():
     a.set_folder_path(FOLDER)
 
     # 3. oak slats on Taylor's side (run along -U there); LED channels sit on the door side of each panel
-    for key, t_start, z in (("slats_d14a", 96.5, 0.0), ("slats_head", 217.0, 241.0), ("slats_d14b", 319.0, 0.0)):
+    # stretched by RAISE (bottoms kept) since Dec 9, so they still run floor to ceiling
+    for key, t_start, z, h in (("slats_d14a", 96.5, 0.0, SLAT_H), ("slats_head", 217.0, 241.0, HEAD_H),
+                               ("slats_d14b", 319.0, 0.0, SLAT_H)):
         x, y = on14(t_start, N_TAYLOR)
-        on_wall(meshes[key], P + key, x, y, z, N_TAYLOR)
-    on_wall(meshes["slats_w15"], P + "slats_w15", 1481.5, Y15 - HALF, 0.0, (0.0, -1.0))
+        on_wall(meshes[key], P + key, x, y, z, N_TAYLOR, sz=(h + RAISE) / h)
+    on_wall(meshes["slats_w15"], P + "slats_w15", 1481.5, Y15 - HALF, 0.0, (0.0, -1.0), sz=(SLAT_H + RAISE) / SLAT_H)
     # black felt filler where the two slat runs meet in the corner
-    cube(P + "slats_corner", 1272.5, Y15 - HALF - 1.1, 0.0, 318.0, 9.0, 2.2, 0.0, "/Game/Materials/CEO/M_CEO_Felt", FOLDER)
+    cube(P + "slats_corner", 1272.5, Y15 - HALF - 1.1, 0.0, 318.0 + RAISE, 9.0, 2.2, 0.0, "/Game/Materials/CEO/M_CEO_Felt",
+         FOLDER)
 
     # 5. wainscoting inside Ryan's office
     for key, x, y, front in (("wains_w14", 607.5, 1331.5, (1.0, 0.0)), ("wains_w10", 607.5, 472.5, (0.0, 1.0)),

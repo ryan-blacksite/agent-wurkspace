@@ -9,6 +9,7 @@
    so this hangs a glass door leaf (wall_glass_14_door) in the doorway of the Taylor/Ryan glass
    wall, hinged on its left post and swung 90 degrees open into Ryan's office.
 Then run floor1_frosted_band.py. Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import math
 import unreal
@@ -18,6 +19,10 @@ GLASS_MAT = "/Game/Materials/M_Glass"
 FRAME_MAT = "/Game/Materials/M_Frame"
 PAINT_MAT = "/Game/Materials/M_Wall_Paint"
 SHAFT_END = -1135.0          # elevator shaft runs y -1350..-1135 beside Kori's office (x -725)
+# Dec 9 height change (tower_levels.py): storeys 320 -> 380, ceiling at 345, walls run up into the roof slab to 380
+WALL_TOP = 380.0             # was 320
+RAISE = 60.0                 # glass reaching the old ceiling keeps its bottom and grows this much
+CEIL_SHIFT = 25.0            # pieces at the ceiling (the glass head) moved up this much
 
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 assets = unreal.EditorAssetLibrary
@@ -47,20 +52,21 @@ def elevator_wall(by_label):
     x, y0, y1 = -725.0, -1350.0, -685.0
     for a in old:
         actors.destroy_actor(a)
-    spawn("wall_solid_0", PAINT_MAT, "Floor1/Walls/Solid", x, (y0 + SHAFT_END) / 2, 160.0,
-          (SHAFT_END - y0) / 100.0, 0.15, 3.2, 90.0)
+    spawn("wall_solid_0", PAINT_MAT, "Floor1/Walls/Solid", x, (y0 + SHAFT_END) / 2, WALL_TOP / 2,
+          (SHAFT_END - y0) / 100.0, 0.15, WALL_TOP / 100.0, 90.0)
     # glass over the hall part, built like the other office glass (two panes, mid post)
     g, f, folder = GLASS_MAT, FRAME_MAT, "Floor1/Walls/Glass"
     a0, a1 = SHAFT_END, y1
     mid = (a0 + a1) / 2
     for half, (u0, u1) in (("a", (a0, mid)), ("b", (mid, a1))):
         c, ln = (u0 + u1) / 2, (u1 - u0) / 100.0
-        spawn(f"wall_glass_20_pane_{half}", g, folder, x, c, 158.5, ln, 0.02, 3.07, 90.0, False)
+        spawn(f"wall_glass_20_pane_{half}", g, folder, x, c, 158.5 + RAISE / 2, ln, 0.02, 3.07 + RAISE / 100.0, 90.0,
+              False)
         spawn(f"wall_glass_20_sill_{half}", f, folder, x, c, 2.5, ln, 0.08, 0.05, 90.0)
-    spawn("wall_glass_20_head", f, folder, x, mid, 316.0, (a1 - a0) / 100.0, 0.08, 0.08, 90.0)
-    spawn("wall_glass_20_end0", f, folder, x, a0 + 2.5, 160.0, 0.05, 0.09, 3.2, 90.0)
-    spawn("wall_glass_20_end1", f, folder, x, a1 - 2.5, 160.0, 0.05, 0.09, 3.2, 90.0)
-    spawn("wall_glass_20_post1", f, folder, x, mid, 160.0, 0.05, 0.09, 3.2, 90.0)
+    spawn("wall_glass_20_head", f, folder, x, mid, 316.0 + CEIL_SHIFT, (a1 - a0) / 100.0, 0.08, 0.08, 90.0)
+    spawn("wall_glass_20_end0", f, folder, x, a0 + 2.5, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, 90.0)
+    spawn("wall_glass_20_end1", f, folder, x, a1 - 2.5, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, 90.0)
+    spawn("wall_glass_20_post1", f, folder, x, mid, WALL_TOP / 2, 0.05, 0.09, WALL_TOP / 100.0, 90.0)
     log.append(f"elevator: solid x {x:.0f} y {y0:.0f}..{SHAFT_END:.0f}, glass y {a0:.0f}..{a1:.0f}")
 
 

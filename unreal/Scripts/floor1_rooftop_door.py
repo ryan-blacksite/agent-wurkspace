@@ -6,8 +6,10 @@ Run inside the editor with WurkitOffice open:  py "Scripts/floor1_rooftop_door.p
 Safe to run again: it clears every stairs_roof_* actor first. The sign art is SourceArt/Signs/rooftop_access.png
 (make_signs.py draws it).
 
-The up flight (floor1_stairs.py) ends at z 320 at x -1170, over the ground-floor entry. The landing fills
+The up flight (floor1_stairs_floor9.py) ends at z 380 at x -1170, over the ground-floor entry. The landing fills
 x -1170..-1075, y 142..322; the door is in the bulkhead's east wall (x -1075..-1060), facing the landing (-X).
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25). This whole housing sits on
+the roof deck, which went from 320 to 380, so all of it (its light too) is 60 higher than before.
 """
 import os
 
@@ -26,8 +28,9 @@ MP = unreal.MaterialProperty
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 L = []
 
-Z0 = 320.0                 # top of the up flight
-TOP = 560.0                # bulkhead wall top
+# Dec 9 height change (tower_levels.py ROOF): the roof deck went from 320 to 380, so everything here rose 60
+Z0 = 380.0                 # top of the up flight, the roof deck (was 320)
+TOP = 620.0                # bulkhead wall top (was 560)
 DOOR_Y0, DOOR_Y1, DOOR_H = 187.0, 277.0, 210.0
 WX0, WX1 = -1075.0, -1060.0   # door wall
 

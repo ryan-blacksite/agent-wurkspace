@@ -15,6 +15,7 @@ Maybe one of those electric fireplaces with the blue lighting strips in the CEO'
 
 Meshes come from blender/bridget/ceo_decor_build.py; set CEO_DECOR_FBX to its output folder. Run after
 floor1_ceo_walls.py:  py "Scripts/floor1_ceo_decor.py"   Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import math
 import os
@@ -33,6 +34,7 @@ A, YAW14 = (1050.0, 550.0), 47.49
 U = (math.cos(math.radians(YAW14)), math.sin(math.radians(YAW14)))
 N_RYAN = (-U[1], U[0])
 WAINS = 4.5                        # wainscoting depth off the wall
+LIGHT_SHIFT = 25.0                 # Dec 9 height change (tower_levels.py): lights at 240+ moved up this much
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -252,7 +254,8 @@ def run():
     moved = 0
     moved += move_once(acts["furn_247_kt.furn.planter.floor"], x=725.0, y=wy + 46.0)
     moved += move_once(acts["furn_246_kt.furn.planter.floor"], x=925.0, y=wy + 46.0)
-    spot(P + "light_waterfall", 825.0, 620.0, 305.0, (825.0, wy, 110.0), 40.0, 32.0)
+    # moved up with the ceiling on Dec 9 without turning: the aim point moves up with it
+    spot(P + "light_waterfall", 825.0, 620.0, 305.0 + LIGHT_SHIFT, (825.0, wy, 110.0 + LIGHT_SHIFT), 40.0, 32.0)
 
     # wet bar on the Taylor wall, art above it
     by = 797.5 + WAINS + 25.0

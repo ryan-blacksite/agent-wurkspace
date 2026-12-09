@@ -14,6 +14,9 @@ Safe to run again: it clears what it made before rebuilding.
 
 Layout metres to Unreal: UE X = layout y * 100, UE Y = layout x * 100, UE Z = z * 100.
 That is how the rest of Floor1 was placed (office_kori sits at X -505, Y -1005).
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25): the stairwell partition runs
+to 3.8 m (floor1.json still says 3.2), and stair boxes that reached the old ceiling (the rail) are 0.6 m taller.
+floor1_stairs_floor9.py rebuilds the up flights afterwards.
 """
 import json
 import os
@@ -24,6 +27,9 @@ LEVEL = "/Game/Maps/Floor1"
 FOLDER = "Floor1/Stairs"
 CUBE = "/Engine/BasicShapes/Cube"   # 100 cm, pivot at the centre
 OURS = ("stairs", "stairs_", "wall_solid_stairwell")
+# Dec 9 height change (tower_levels.py): storeys 3.2 -> 3.8 m, walls run up into the roof slab to 3.8 m
+WALL_TOP = 3.8                      # metres (was the layout's 3.2)
+RAISE = 0.6                         # metres: pieces reaching the old ceiling keep their bottom and grow this much
 
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -85,11 +91,14 @@ def main():
 
     # the switchback: treads, landing and the glass between the flights
     for b in stairs["boxes"]:
-        spawn(b["name"], cube, b["center"], b["size"])
+        (cx, cy, cz), (sx, sy, sz) = b["center"], b["size"]
+        if cz + sz / 2 >= 3.0 and cz - sz / 2 < 2.8:     # reached the old 3.2 m ceiling: bottom kept, RAISE taller
+            cz, sz = cz + RAISE / 2, sz + RAISE
+        spawn(b["name"], cube, (cx, cy, cz), (sx, sy, sz))
 
     # partition between the stairwell and the kitchen, doorway at the hall end
     (ax, ay), (_, by) = partition["a"], partition["b"]
-    t, h = partition["thick"], partition["height"]
+    t, h = partition["thick"], WALL_TOP     # partition["height"] is the old 3.2 m
     d0, dw = partition["door"]
     lo, hi = min(ay, by), max(ay, by)
     for k, (s0, s1) in enumerate([(lo, lo + d0), (lo + d0 + dw, hi)]):

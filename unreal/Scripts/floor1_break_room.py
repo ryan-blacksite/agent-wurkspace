@@ -13,6 +13,7 @@ white couch facing the TV with two matching white chairs. Modern minimalist, no 
   in white boucle facing it, two white lounge chairs either side, a chrome-and-glass coffee table, the rug centred.
 
 Reuses the helpers in floor1_ceo_office.py (run that first).   py "Scripts/floor1_break_room.py"   Safe to run again.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import os
 
@@ -32,6 +33,7 @@ TY = (520.0, 740.0)                # nook tables' y (the first one was at 614)
 CHAIRS = ((63.0, 0.0, 89.0), (-62.0, 0.0, -90.0), (0.0, 63.0, 180.0), (0.0, -62.0, 0.0))   # dx, dy, yaw per chair
 WALL_X = -732.0                    # the lounge's east wall face (wall_solid_11)
 TV_Y, TV_Z = 1060.0, 150.0
+LIGHT_SHIFT = 25.0                 # Dec 9 height change (tower_levels.py): lights at 240+ moved up this much
 
 
 def park(a):
@@ -150,8 +152,8 @@ def run():
         a.modify()
         p = a.get_actor_location()
         a.set_actor_location(unreal.Vector(-1010.0, TV_Y, p.z), False, False)
-    light(unreal.SpotLight, P + "spot_lounge", -1000.0, TV_Y, 300.0, (-1000.0, TV_Y, 0.0), 8.0, 50.0)
-    light(unreal.SpotLight, P + "spot_nook", TX, 630.0, 300.0, (TX, 630.0, 0.0), 8.0, 50.0)
+    light(unreal.SpotLight, P + "spot_lounge", -1000.0, TV_Y, 300.0 + LIGHT_SHIFT, (-1000.0, TV_Y, 0.0), 8.0, 50.0)
+    light(unreal.SpotLight, P + "spot_nook", TX, 630.0, 300.0 + LIGHT_SHIFT, (TX, 630.0, 0.0), 8.0, 50.0)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     L.append("saved")
 

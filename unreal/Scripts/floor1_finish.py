@@ -24,6 +24,7 @@ Safe to run again: materials are rebuilt with the colours below, walls already g
 open stay open, and the room lights it made before are replaced.
 
 Layout metres to Unreal: UE X = layout y * 100, UE Y = layout x * 100, UE Z = z * 100.
+Heights updated Dec 9 for the 3.8 m storeys (walls to 380, ceiling items and lights +25).
 """
 import json
 import math
@@ -38,7 +39,12 @@ LIGHT_FOLDER = "Floor1/RoomLights"
 LIGHT_PREFIX = "room_light_"
 OPEN_TAG = "door_open"
 LIGHT_SPACING = 5.0      # metres between ceiling lights in big rooms
-CEILING = 2.9            # metres, just under the 3.2 m walls
+# Dec 9 height change (tower_levels.py): storeys 3.2 -> 3.8 m, ceiling at 3.45 m, walls run up into the roof slab to 3.8 m
+WALL_TOP = 3.8           # metres (was 3.2)
+RAISE = 0.6              # metres: glass reaching the old ceiling keeps its bottom and grows this much
+CEIL_SHIFT = 0.25        # metres: pieces at the ceiling (glass heads) moved up this much
+LIGHT_SHIFT = 0.25       # metres: lights at 2.4 m+ moved up this much
+CEILING = 2.9 + LIGHT_SHIFT   # metres, room lights: 2.9 was just under the old 3.2 m walls
 
 GLASS = re.compile(r"^wall_(glass|window)_\d+_(pane(_[ab])?|transom|door)$")
 FRAME = re.compile(r"^wall_(glass|window)_\d+_(post\d*|dpost\d|head|sill(_[ab])?|end\d)$")
@@ -169,10 +175,10 @@ def window_template(by_label, lines):
             unreal.log(f"floor1_finish: new outside glass copies wall_window_{n}")
             return t
     unreal.log_warning("floor1_finish: no outside window wall to copy, using default sizes")
-    return {"pane": {"z": 163.0, "sz": 3.08, "sy": 0.012, "sx": 1.0, "off": 0.0},
-            "head": {"z": 317.0, "sz": 0.06, "sy": 0.08, "sx": 1.0, "off": 0.0},
+    return {"pane": {"z": 163.0 + RAISE * 50.0, "sz": 3.08 + RAISE, "sy": 0.012, "sx": 1.0, "off": 0.0},
+            "head": {"z": 317.0 + CEIL_SHIFT * 100.0, "sz": 0.06, "sy": 0.08, "sx": 1.0, "off": 0.0},
             "sill": {"z": 2.5, "sz": 0.05, "sy": 0.08, "sx": 1.0, "off": 0.0},
-            "end0": {"z": 160.0, "sz": 3.2, "sy": 0.08, "sx": 0.08, "off": 0.0}, "bay": 300.0}
+            "end0": {"z": WALL_TOP * 50.0, "sz": WALL_TOP, "sy": 0.08, "sx": 0.08, "off": 0.0}, "bay": 300.0}
 
 
 def spawn_cube(mesh, label, folder, x, y, z, sx, sy, sz):
