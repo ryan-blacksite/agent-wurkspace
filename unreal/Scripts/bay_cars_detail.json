@@ -1,0 +1,376 @@
+{
+ "note": "car centres, yaw and body material read from the bay_cars_body_* actors",
+ "cars": [
+  {
+   "x": -29759.28860980566,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -29582.3291041516,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -29046.71915199159,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -28352.431964518568,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_r",
+   "from": "bay_cars_body_car_r"
+  },
+  {
+   "x": -27541.815394339,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": -27507.832056628216,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -27218.591152403536,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -26860.850534615205,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -26216.24978402934,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -25349.91943454369,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": -24535.978509203775,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": -24483.513089495093,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": -24331.533276904152,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -24283.74680366626,
+   "y": 6900.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -23160.710472648763,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -22850.316000611958,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -22456.276734642335,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -21912.452719338573,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -21463.004449012835,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -20907.881760320197,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -19926.60636367486,
+   "y": 6900.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -19629.93409686368,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -19039.117354041024,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -18923.25438828233,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -17856.340865217982,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -17480.073695139243,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": -17479.36145663357,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -15687.100808005234,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -15511.280603044226,
+   "y": 6900.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": -15273.783198012967,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": -14994.434482150133,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -14414.699327650595,
+   "y": 2100.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": -14012.817992659202,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_r",
+   "from": "bay_cars_body_car_r"
+  },
+  {
+   "x": -13861.937773589949,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -13686.232726934159,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": -12531.056383975014,
+   "y": 7500.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -12110.882955536505,
+   "y": 2700.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": -11786.965992125686,
+   "y": -2100.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": -11457.723647481907,
+   "y": -2700.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": -11165.914538695046,
+   "y": 6900.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_r",
+   "from": "bay_cars_body_car_r"
+  },
+  {
+   "x": 7739.039752734676,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": 7973.815172752311,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": 10379.455399117103,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": 10464.107757819507,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": 12450.617382470771,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_k",
+   "from": "bay_cars_body_car_k"
+  },
+  {
+   "x": 13095.34145679278,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": 15311.889984431506,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": 15693.544077358392,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_r",
+   "from": "bay_cars_body_car_r"
+  },
+  {
+   "x": 17124.496735379587,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  },
+  {
+   "x": 18615.58797874487,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_s",
+   "from": "bay_cars_body_car_s"
+  },
+  {
+   "x": 18854.272387410183,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_y",
+   "from": "bay_cars_body_car_y"
+  },
+  {
+   "x": 20336.083169232897,
+   "y": -11250.0,
+   "yaw": 0,
+   "mat": "/Game/Bay/M_Bay_car_b",
+   "from": "bay_cars_body_car_b"
+  },
+  {
+   "x": 21701.40695407991,
+   "y": -11050.0,
+   "yaw": 180,
+   "mat": "/Game/Bay/M_Bay_car_w",
+   "from": "bay_cars_body_car_w"
+  }
+ ]
+}
