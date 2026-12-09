@@ -46,7 +46,7 @@ SRC = os.path.join(PROJECT, "Content", "Bay", "Source")
 
 G = -3800.0            # plaza / landscape level
 GZ = -3799.3           # my ground planes (0.7 cm over the landscape, under the existing plaza pavers at -3798.5)
-WZ = -3772.0            # water surface (8 cm above the far-shore slabs' coast, 28 cm over the ground; swallows the landscape's -3779 flats)
+WZ = -3750.0            # water surface (8 cm above the far-shore slabs' coast, 28 cm over the ground; swallows the landscape's -3779 flats)
 DECK = -3700.0         # boardwalk top
 BASE = -4400.0         # bottom of every building (buried)
 FAR = 400000.0         # how far out the water runs
@@ -492,6 +492,14 @@ def build_materials():
         "grid_stone": fm("MI_Bay_GridStone", "grid", (0.9, 0.9, 0.9), (1.25, 1.2, 1.1), 600.0, 1600.0, 0.05),
         "grid_warm": fm("MI_Bay_GridWarm", "grid", (1.1, 0.9, 0.7), (1.4, 1.1, 0.8), 600.0, 1600.0, 0.05),
         "grid_gray": fm("MI_Bay_GridGray", "grid", (0.6, 0.65, 0.7), (0.9, 0.95, 1.0), 480.0, 1600.0, 0.05),
+        "glass_rose": fm("MI_Bay_GlassRose", "glass", (1.3, 0.85, 0.95), (1.7, 1.0, 1.1), 560.0),
+        "glass_steel": fm("MI_Bay_GlassSteel", "glass", (0.8, 1.0, 1.3), (1.0, 1.25, 1.6), 520.0),
+        "grid_cream": fm("MI_Bay_GridCream", "grid", (1.25, 1.15, 0.95), (1.6, 1.45, 1.2), 540.0, 1600.0, 0.05),
+        "grid_red": fm("MI_Bay_GridRed", "grid", (1.2, 0.6, 0.5), (1.5, 0.8, 0.6), 640.0, 1600.0, 0.05),
+        "ribbon_dark": fm("MI_Bay_RibbonDark", "ribbon", (0.45, 0.5, 0.55), (0.75, 0.8, 0.9), 600.0, 1600.0, 0.05),
+        "brick_gray": fm("MI_Bay_BrickGray", "brick", (1.0, 1.4, 1.6), (1.5, 1.9, 2.2), 560.0, 1600.0, 0.04),
+        "stone_white": fm("MI_Bay_StoneWhite", "stone", (1.6, 1.6, 1.6), (2.0, 2.0, 1.9), rough=0.04),
+        "concrete_white": fm("MI_Bay_ConcreteWhite", "concrete", (1.4, 1.4, 1.4), (1.9, 1.9, 1.8), rough=0.04),
     }
 
     # --- world-aligned surface master (paving, asphalt, wood, wall, grass, rock)
@@ -530,6 +538,19 @@ def build_materials():
     mats["red_c"] = flat("M_Bay_ContainerRed", (0.3, 0.04, 0.03), 0.5, 0.3)
     mats["gray_c"] = flat("M_Bay_ContainerGray", (0.25, 0.26, 0.26), 0.5, 0.3)
     mats["plant"] = flat("M_Bay_RoofPlant", (0.36, 0.37, 0.38), 0.55, 0.6)
+    mats["sand"] = flat("M_Bay_Sand", (0.42, 0.35, 0.24), 0.9)
+    mats["coast_tree"] = flat("M_Bay_CoastTree", (0.012, 0.035, 0.022), 0.9)
+    mats["house_a"] = flat("M_Bay_HouseA", (0.55, 0.5, 0.42), 0.8)
+    mats["house_b"] = flat("M_Bay_HouseB", (0.5, 0.53, 0.56), 0.8)
+    mats["house_c"] = flat("M_Bay_HouseC", (0.42, 0.26, 0.2), 0.8)
+    mats["heli"] = flat("M_Bay_HeliPad", (0.7, 0.7, 0.68), 0.5)
+    m_ = new_material("M_Bay_Foam")
+    m_.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mel.connect_material_property(const3(m_, 0.8, 0.85, 0.88), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(node(m_, unreal.MaterialExpressionConstant, {"r": 0.28}), "", MP.MP_OPACITY)
+    mel.connect_material_property(node(m_, unreal.MaterialExpressionConstant, {"r": 0.7}), "", MP.MP_ROUGHNESS)
+    mel.recompile_material(m_)
+    mats["foam"] = m_
     mats["trim"] = flat("M_Bay_Trim", (0.09, 0.09, 0.1), 0.45, 0.2)
     mats["copper"] = flat("M_Bay_CopperRoof", (0.09, 0.3, 0.24), 0.4, 0.6)
     mats["trunk"] = flat("M_Bay_Trunk", (0.08, 0.05, 0.03), 0.9)
@@ -549,15 +570,18 @@ def build_materials():
         m, unreal.MaterialExpressionAdd, A=wz, B=3800.0), B=9000.0))
     nuv = node(m, unreal.MaterialExpressionDivide, A=node(m, unreal.MaterialExpressionAppendVector, A=wx, B=wy), B=3500.0)
     nt = tparam(m, "Tex", nuv, tex["rock_g"])
-    nk = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionMultiply, A=(nt, "R"), B=2.2), B=0.15)
-    low = const3(m, 0.012, 0.03, 0.03)
-    high = const3(m, 0.06, 0.08, 0.11)
+    nt2 = tparam(m, "Tex2", node(m, unreal.MaterialExpressionDivide, A=node(m, unreal.MaterialExpressionAppendVector, A=wx, B=wy), B=700.0), tex["rock_g"])
+    nk = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionAdd, A=node(
+        m, unreal.MaterialExpressionMultiply, A=(nt, "R"), B=1.6), B=node(m, unreal.MaterialExpressionMultiply, A=(nt2, "R"), B=0.8)), B=0.1)
+    low = const3(m, 0.008, 0.024, 0.015)
+    high = const3(m, 0.05, 0.07, 0.09)
     col = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionLinearInterpolate, A=low, B=high, Alpha=h), B=nk)
     pdc = node(m, unreal.MaterialExpressionPixelDepth)
-    hz = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionDivide, A=pdc, B=330000.0))
+    hz = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionDivide, A=node(
+        m, unreal.MaterialExpressionSubtract, A=pdc, B=50000.0), B=230000.0))
     # unlit: the haze (a fixed horizon blue) takes over with distance so the stretched domes merge into one soft ridge line
     emi = node(m, unreal.MaterialExpressionLinearInterpolate, A=col, B=const3(m, 0.27, 0.38, 0.52), Alpha=node(
-        m, unreal.MaterialExpressionMultiply, A=hz, B=0.3))
+        m, unreal.MaterialExpressionMultiply, A=hz, B=0.8))
     mel.connect_material_property(const3(m, 0.0, 0.0, 0.0), "", MP.MP_BASE_COLOR)
     mel.connect_material_property(emi, "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, {"r": 1.0}), "", MP.MP_ROUGHNESS)
@@ -585,7 +609,9 @@ def build_materials():
     r1 = wave(n1t, 5200.0, 0.002, 0.001, 0.26)
     r2 = wave(n2t, 1500.0, -0.004, 0.003, 0.14)
     r3 = node(m, unreal.MaterialExpressionMultiply, A=wave(n2t, 420.0, 0.006, -0.007, 0.07), B=fade)
-    tot = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionAdd, A=r1, B=r2), B=r3)
+    r4 = wave(n1t, 26000.0, 0.0007, -0.0005, 0.13)      # long swell
+    tot = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionAdd, A=node(
+        m, unreal.MaterialExpressionAdd, A=r1, B=r2), B=r3), B=r4)
     nrm = node(m, unreal.MaterialExpressionNormalize, VectorInput=node(m, unreal.MaterialExpressionAppendVector, A=tot, B=1.0))
     mel.connect_material_property(nrm, "", MP.MP_NORMAL)
     # distance from the nearest shore (west wall x=6500 for y<6500, north wall y=6500 for x<6500, the corner beyond)
@@ -611,6 +637,13 @@ def build_materials():
         m, unreal.MaterialExpressionOneMinus, Input=node(m, unreal.MaterialExpressionDivide, A=dsh, B=260.0))),
         B=node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionMultiply, A=node(
             m, unreal.MaterialExpressionAdd, A=(foamtex, "R"), B=-0.15), B=3.0)))
+    capuv = node(m, unreal.MaterialExpressionPanner, {"speed_x": 0.003, "speed_y": 0.002}, Coordinate=node(
+        m, unreal.MaterialExpressionMultiply, A=xy, B=1.0 / 1300.0), Time=time)
+    captex = node(m, unreal.MaterialExpressionTextureSample, {"texture": n1t, "sampler_type": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL}, UVs=capuv)
+    whitecap = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionSaturate, Input=node(
+        m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionAdd, A=(captex, "R"), B=-0.6), B=6.0)),
+        B=node(m, unreal.MaterialExpressionMultiply, A=fade, B=0.3))
+    foam = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionAdd, A=foam, B=whitecap))
     mel.connect_material_property(node(m, unreal.MaterialExpressionLinearInterpolate, A=col, B=const3(m, 0.55, 0.58, 0.6), Alpha=foam), "", MP.MP_BASE_COLOR)
     mel.connect_material_property(node(m, unreal.MaterialExpressionAdd, A=0.025, B=node(
         m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionSaturate, Input=node(
@@ -682,25 +715,57 @@ def spire(k, cx, cy, zt, base_r, height, mats, folder, lantern=True):
     cone(f"b{k}_spire", cx, cy, zt, zt + height, max(30.0, base_r * 0.28), mats["steel"], folder)
 
 
-def cap(k, i, cx, cy, w, d, z, mats, folder, grow=45.0):
-    """A thin dark coping slab so each setback reads as a crisp edge."""
-    box(f"b{k}_cap{i}", cx - w / 2 - grow, cx + w / 2 + grow, cy - d / 2 - grow, cy + d / 2 + grow, z, z + 60, mats["trim"], folder)
+def cap(k, i, cx, cy, w, d, z, mats, folder, grow=45.0, h=60.0, mat="trim"):
+    """A thin coping slab so each setback reads as a crisp edge (a deeper pale one makes a cornice)."""
+    box(f"b{k}_cap{i}", cx - w / 2 - grow, cx + w / 2 + grow, cy - d / 2 - grow, cy + d / 2 + grow, z, z + h, mats[mat], folder)
+
+
+HELI = [0]
+
+
+def helipad(k, cx, cy, zt, r, mats, folder):
+    cyl(f"b{k}_heli", cx, cy, zt, zt + 30, r, mats["trim"], folder)
+    cyl(f"b{k}_heli_ring", cx, cy, zt + 30, zt + 34, r * 0.82, mats["heli"], folder)
+    cyl(f"b{k}_heli_in", cx, cy, zt + 34, zt + 38, r * 0.74, mats["trim"], folder)
+    for sx_ in (-1, 1):
+        box(f"b{k}_heli_h", cx + sx_ * r * 0.2 - r * 0.05, cx + sx_ * r * 0.2 + r * 0.05, cy - r * 0.3, cy + r * 0.3, zt + 38, zt + 41, mats["heli"], folder)
+    box(f"b{k}_heli_h2", cx - r * 0.2, cx + r * 0.2, cy - r * 0.04, cy + r * 0.04, zt + 38, zt + 41, mats["heli"], folder)
+    HELI[0] += 1
+
+
+def roof_extras(rng, k, cx, cy, w, d, zt, mats, folder):
+    """Water tank on legs and/or a louvred plant screen."""
+    r = rng.random()
+    if r < 0.4:
+        tx, ty = cx + rng.uniform(-w * 0.3, w * 0.3), cy + rng.uniform(-d * 0.3, d * 0.3)
+        cyl(f"b{k}_tank", tx, ty, zt + 120, zt + 520, 150, mats["house_c"], folder)
+        cone(f"b{k}_tankroof", tx, ty, zt + 520, zt + 640, 165, mats["steel"], folder)
+    elif r < 0.65:
+        sw, sd = w * rng.uniform(0.3, 0.5), d * rng.uniform(0.3, 0.5)
+        sx, sy = cx + rng.uniform(-w * 0.2, w * 0.2), cy + rng.uniform(-d * 0.2, d * 0.2)
+        box(f"b{k}_screen", sx - sw / 2, sx + sw / 2, sy - sd / 2, sy + sd / 2, zt, zt + 330, mats["trim"], folder)
+        box(f"b{k}_screen_in", sx - sw / 2 + 30, sx + sw / 2 - 30, sy - sd / 2 + 30, sy + sd / 2 - 30, zt + 330, zt + 345, mats["plant"], folder)
 
 
 TALL = ["glass_blue", "glass_green", "glass_bronze", "glass_gray", "dark", "glass_navy", "glass_teal", "glass_silver",
-        "ribbon_white", "ribbon_blue", "grid_stone", "grid_gray", "glass_blue", "glass_gray"]
-LOW = ["brick", "stone", "concrete", "grid_warm", "grid_stone", "ribbon_white", "brick", "stone"]
+        "ribbon_white", "ribbon_blue", "grid_stone", "grid_gray", "glass_blue", "glass_gray", "glass_rose", "glass_steel",
+        "grid_cream", "ribbon_dark", "concrete_white", "glass_steel"]
+LOW = ["brick", "stone", "concrete", "grid_warm", "grid_stone", "ribbon_white", "brick", "stone", "grid_red", "brick_gray",
+       "stone_white", "grid_cream", "concrete_white", "brick_gray"]
+BASES = ["dark", "stone", "concrete", "brick", "dark", "grid_stone", "stone_white", "brick_gray"]
 
 
 def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kind=None):
     H = storeys * 400.0
     zt = G + H
-    if not lean:   # a darker shopfront band along the street, standing proud of the facade
-        box(f"b{k}_base", cx - w / 2 - 25, cx + w / 2 + 25, cy - d / 2 - 25, cy + d / 2 + 25, BASE, G + 560, mats["dark"], folder)
+    # a ground-floor base in a different material, standing proud of the facade
+    bm = mats[rng.choice(BASES)]
+    box(f"b{k}_base", cx - w / 2 - 25, cx + w / 2 + 25, cy - d / 2 - 25, cy + d / 2 + 25, BASE, G + (480 if lean else 560), bm, folder)
+    cap(k, 8, cx, cy, w + 50, d + 50, G + (480 if lean else 560), mats, folder, 15.0, 40.0, "stone_white")
     if storeys <= 14:
         body = mats[rng.choice(LOW + ["glass_gray"])]
         box(f"b{k}_body", cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, BASE, zt, body, folder)
-        cap(k, 0, cx, cy, w, d, zt, mats, folder, 40.0)
+        cap(k, 0, cx, cy, w, d, zt, mats, folder, 70.0, 130.0, rng.choice(["stone_white", "concrete_white", "stone"]))
         r = rng.random()
         if r < 0.4 and storeys >= 6:      # penthouse floor set back
             pw, pd = w * rng.uniform(0.5, 0.75), d * rng.uniform(0.5, 0.75)
@@ -711,11 +776,13 @@ def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kin
         elif r < 0.55:                    # copper pyramid-ish roof on an older block
             cone(f"b{k}_roof", cx, cy, zt + 60, zt + 60 + min(w, d) * 0.55, min(w, d) * 0.62, mats["copper"], folder)
         else:
-            roof_plant(rng, k, cx, cy, w, d, zt + 60, mats, folder, lean)
+            roof_plant(rng, k, cx, cy, w, d, zt + 130, mats, folder, lean)
+        if not lean:
+            roof_extras(rng, k, cx, cy, w, d, zt + 130, mats, folder)
         return
     ph = min(H * 0.35, rng.choice([1200.0, 1600.0, 2000.0, 2800.0]))
     box(f"b{k}_podium", cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, BASE, G + ph, mats[rng.choice(LOW)], folder)
-    cap(k, 9, cx, cy, w, d, G + ph, mats, folder, 40.0)
+    cap(k, 9, cx, cy, w, d, G + ph, mats, folder, 60.0, 110.0, "stone_white")
     kind = kind or rng.choice(["stepped", "stepped", "stepped", "slab", "round", "round", "crown", "twin"])
     if lean and kind == "twin":
         kind = "stepped"
@@ -744,6 +811,8 @@ def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kin
             spire(k, fx_, fy_, zc, min(fw, fd) * 0.22, rng.uniform(1800, 4500), mats, folder, not lean)
         else:
             roof_plant(rng, k, fx_, fy_, fw, fd, zc, mats, folder, lean)
+            if not lean and fw > 600:
+                roof_extras(rng, k, fx_, fy_, fw, fd, zc, mats, folder)
     elif kind == "slab":
         sw, sd = w * 0.96, d * 0.36
         yaw_flip = rng.random() < 0.5
@@ -759,7 +828,10 @@ def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kin
         else:
             wx0, wx1, wy0, wy1 = cx + w / 2 - w * 0.4, cx + w / 2, cy - d / 2, cy + d / 2
         box(f"b{k}_wing", wx0, wx1, wy0, wy1, z0, wh, mats[rng.choice(TALL)], folder)
-        roof_plant(rng, k, cx + ox, cy + oy, sw, sd, zt + 60, mats, folder, lean)
+        if not lean and HELI[0] < 3 and storeys > 30 and min(sw, sd) > 800:
+            helipad(k, cx + ox, cy + oy, zt + 60, min(sw, sd) * 0.4, mats, folder)
+        else:
+            roof_plant(rng, k, cx + ox, cy + oy, sw, sd, zt + 60, mats, folder, lean)
     elif kind == "round":
         r0 = min(w, d) * rng.uniform(0.36, 0.44)
         cyl(f"b{k}_r0", cx, cy, z0, G + H * 0.78, r0, mats[tmat], folder)
@@ -876,6 +948,7 @@ def city(mats):
             storeys += rng.randint(8, 24)
         w, d = rng.uniform(2600, 3500), rng.uniform(2600, 3500)
         ox, oy = rng.uniform(-150, 150), rng.uniform(-150, 150)
+        box(f"lot_plinth{n}", cx - 1960, cx + 1960, cy - 1960, cy + 1960, GZ - 20, G + 14, mats["pave_light"], "Ground")
         if storeys <= 10 and rng.random() < 0.5:   # two smaller buildings on the lot
             building(n, cx - 900 + ox, cy + oy, w * 0.5, d * 0.9, storeys, mats, rng)
             building(n + 500, cx + 900 + ox, cy + oy, w * 0.5, d * 0.9, rng.randint(5, 14), mats, rng)
@@ -951,6 +1024,13 @@ def shore(mats):
         box(f"steps_west{k}", 5600 - o, 5600 - o + 80, -9900, 5600, G, z, mats["pave_light"], f)
         box(f"steps_north{k}", -2500, 5600 - o, 5600 - o, 5600 - o + 80, G, z, mats["pave_light"], f)
         box(f"steps_south{k}", 6500, 24000, -9900 - o, -9900 - o + 80, G, z, mats["pave_light"], f)
+    # a stone coping line along every water edge (pale, proud of the deck), with bollards on the long quays
+    for nm, (x0, x1, y0, y1) in (("west", (6440, 6500, -9900, 6500)), ("north", (-3290, 6500, 6440, 6500)),
+                                 ("nw", (-2560, -2500, 6500, 30000)), ("south", (6500, 24000, -9060, -9000))):
+        box(f"coping_{nm}", x0, x1, y0, y1, DECK, DECK + 22, mats["stone_white"], f)
+        box(f"kerb_{nm}", x0 - (0 if x1 - x0 > 100 else 0), x1, y0, y1, DECK - 12, DECK, mats["wall"], f)
+    for i, yb in enumerate(range(-9000, 6200, 1900)):
+        cyl(f"bollard_w{i}", 6460.0, float(yb), DECK, DECK + 45, 9, mats["steel"], f)
     # railings along the water edges
     railing("rail_west", 6485, -9900, 6485, 6485, DECK, mats, f)
     railing("rail_north", -2500, 6485, 6485, 6485, DECK, mats, f)
@@ -989,6 +1069,13 @@ def boat(label, x, y, yaw, length, mats, folder="Boats", cabin=True):
     ellipsoid(f"{label}_hull", x - c * r * 0.15, y - s * r * 0.15, WZ + r * 0.02, r * 0.85, r * 0.27, r * 0.15, mats["white"], folder, yaw)
     ellipsoid(f"{label}_bow", x + c * r * 0.62, y + s * r * 0.62, WZ + r * 0.07, r * 0.45, r * 0.15, r * 0.11, mats["white"], folder, yaw)
     ellipsoid(f"{label}_stripe", x - c * r * 0.15, y - s * r * 0.15, WZ + r * 0.04, r * 0.86, r * 0.275, r * 0.045, mats["boat_glass"], folder, yaw)
+    for sgn in (-1, 1):       # a soft V wake behind each boat
+        ya = yaw + sgn * 13.0
+        da = (math.cos(math.radians(ya)), math.sin(math.radians(ya)))
+        ln = r * 1.8
+        sx, sy = x - c * r * 0.8 - da[0] * ln / 2, y - s * r * 0.8 - da[1] * ln / 2
+        box(f"{label}_wake{sgn}", sx - ln / 2, sx + ln / 2, sy - r * 0.045, sy + r * 0.045, WZ + 2, WZ + 4, mats["foam"], folder, ya)
+    ellipsoid(f"{label}_bowwave", x + c * r * 0.9, y + s * r * 0.9, WZ + 2, r * 0.25, r * 0.2, 3, mats["foam"], folder, yaw)
     if cabin:
         cx, cy = x - c * r * 0.25, y - s * r * 0.25
         box(f"{label}_cabin", cx - r * 0.3, cx + r * 0.3, cy - r * 0.15, cy + r * 0.15, WZ + r * 0.12, WZ + r * 0.3, mats["white"], folder, yaw)
@@ -1022,9 +1109,9 @@ def far_shore(mats):
     f = "FarShore"
     rng = random.Random(21)
     for name, r_ in (("e", FAR_E), ("n", FAR_N)):
-        box(f"slab_{name}", r_[0], r_[1], r_[2], r_[3], -4100, -3770, mats["wall"], f)
+        box(f"slab_{name}", r_[0], r_[1], r_[2], r_[3], -4100, -3740, mats["wall"], f)
         # low beach apron around the slab so it does not end in a hard wall
-        box(f"apron_{name}", r_[0] - 600, r_[1] + 600, r_[2] - 600, r_[3] + 600, -4100, -3790, mats["rock"], f)
+        box(f"apron_{name}", r_[0] - 600, r_[1] + 600, r_[2] - 600, r_[3] + 600, -4100, -3746, mats["rock"], f)
     # skyline: tall in the middle, low at the edges, one landmark each
     k = 1000
     for name, r_, landmark_kind in (("e", FAR_E, "glasscone"), ("n", FAR_N, "deco")):
@@ -1046,14 +1133,16 @@ def far_shore(mats):
 
 
 def coast(mats):
-    """Cover the level's green landscape hills (800 m - 1.2 km out, up to 100 m high) with a dark forested coast that fogs
-    out to blue-grey: sample the landscape height on a polar grid and drop a stretched dome on every bump."""
+    """Cover the level's green landscape hills (800 m - 1.2 km out, up to 100 m high) with a forested coast. The domes are an
+    unlit material that darkens to forest green near the viewer and hazes to blue with distance and height, so the same shapes
+    read as receding ridges. A beach, a dark tree line and a few low buildings run along the foot of the hills."""
+    rng = random.Random(9)
     world = unreal.EditorLevelLibrary.get_editor_world()
-    samples = []
+    cols = {}
     for ai in range(-10, 46):
         az = ai * 4.0
         ca, sa = math.cos(math.radians(az)), math.sin(math.radians(az))
-        for r in range(56000, 168000, 8000):
+        for r in range(56000, 240000, 8000):
             x, y = r * ca, r * sa
             res = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000), unreal.Vector(x, y, -20000),
                                                           unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
@@ -1064,15 +1153,36 @@ def coast(mats):
             if not ok or hit is None:
                 continue
             z = hit.to_tuple()[5].z
-            if z > -3745.0 and z < 20000.0:
-                samples.append((az, r, x, y, z))
+            if z > -3740.0 and z < 20000.0:
+                cols.setdefault(az, []).append((r, x, y, z))
     n = 0
-    for az, r, x, y, z in samples:
-        rz = (z - G) * 1.25 + 900.0
-        ellipsoid(f"coast{n}", x, y, G - 400.0, 13000.0, r * math.radians(4.0) * 1.5 + 1500.0, rz, mats["coast"], "Coast", az)
-        n += 1
-    L.append(f"coast: {n} domes from {len(samples)} landscape samples")
-
+    for az, lst in cols.items():
+        for r, x, y, z in lst:
+            nb = [z]
+            for da in (-4.0, 4.0):                 # a peak between samples must not poke through: take the neighbours' max
+                nb += [q[3] for q in cols.get(az + da, []) if abs(q[0] - r) <= 8000]
+            nb += [q[3] for q in lst if abs(q[0] - r) == 8000]
+            rz = (max(nb) - G) * rng.uniform(1.25, 1.4) + 1100.0
+            ellipsoid(f"coast{n}", x, y, G - 400.0, 13000.0, r * math.radians(4.0) * 1.5 + 1500.0, rz, mats["coast"], "Coast", az)
+            n += 1
+    # the shoreline band at the foot of the hills: beach, dark tree line, a few low buildings
+    sh = 0
+    for az, lst in cols.items():
+        r0, x0, y0, z0 = lst[0]
+        ca, sa = math.cos(math.radians(az)), math.sin(math.radians(az))
+        rt = r0 * math.radians(4.0)
+        ellipsoid(f"shore_sand{sh}", (r0 - 4200) * ca, (r0 - 4200) * sa, WZ - 150, 4600, rt * 0.75, 300, mats["sand"], "Coast", az); sh += 1
+        for q in range(2):
+            rr_ = r0 - 800 + q * 2500
+            tt = rng.uniform(-0.35, 0.35) * rt
+            px, py = rr_ * ca - tt * sa, rr_ * sa + tt * ca
+            ellipsoid(f"shore_trees{sh}", px, py, WZ + 50, rng.uniform(1500, 2400), rng.uniform(1500, 2600), rng.uniform(900, 1500), mats["coast_tree"], "Coast", az); sh += 1
+        if rng.random() < 0.3:
+            rr_ = r0 - 3000
+            tt = rng.uniform(-0.3, 0.3) * rt
+            px, py = rr_ * ca - tt * sa, rr_ * sa + tt * ca
+            box(f"shore_house{sh}", px - 700, px + 700, py - 500, py + 500, WZ + 20, WZ + rng.uniform(500, 1000), mats[rng.choice(["house_a", "house_b", "house_c"])], "Coast", az); sh += 1
+    L.append(f"coast: {n} domes + {sh} shore pieces from {sum(len(v) for v in cols.values())} landscape samples")
 
 
 def streetlight(label, x, y, yaw, mats, folder="Street", h=900.0, arm=180.0):
@@ -1116,6 +1226,38 @@ def street_detail(mats):
         tree(f"tree{k}", x, y, rng, mats, "Trees", rng.uniform(0.9, 1.3)); k += 1
     for i in range(10):
         tree(f"tree{k}", -2900.0 + rng.uniform(-100, 100), 7000.0 + i * 1500, rng, mats, "Trees"); k += 1
+    # promenade along the north-west bank and the south bank: palms, trees and lamps
+    palm = "/Game/Exterior/Props/SM_ext_palm"
+    k = 0
+    for y in range(7000, 29000, 1500):
+        streetlight(f"lamp_nw{k}", -2780.0, float(y), 180.0, mats, "Street", 800.0, 160.0)
+        mesh(palm, f"palm_nw{k}", -2900.0, float(y) + 700.0, G, rng.uniform(0, 360), "Trees", rng.uniform(0.95, 1.2)); k += 1
+    for x in range(7000, 23500, 1500):
+        streetlight(f"lamp_so{k}", float(x), -9250.0, 90.0, mats, "Street", 800.0, 160.0)
+        tree(f"tree_so{k}", float(x) + 700.0, -10300.0, rng, mats, "Trees", 0.9); k += 1
+    # street trees and lamps along the city's streets: not in the tower's clear zone, not on the plazas or the water
+    def blocked(x, y):
+        if any(r_[0] - 700 < x < r_[1] + 700 and r_[2] - 700 < y < r_[3] + 700 for r_ in RES):
+            return True
+        return x > -9800 and abs(y + 400) < max(0.0, (max(x, -9000.0) + 9000.0)) + 3000
+    spots = []
+    for i in range(-9, 8):
+        xr = -8400.0 + 4800.0 * i + 2400.0
+        for yy in range(-24000, 28000, 1800):
+            spots.append((xr + (520 if (yy // 1800) % 2 else -520), float(yy)))
+    for j in range(-8, 8):
+        yr = 4800.0 * j + 2400.0
+        for xx in range(-40000, 24000, 1800):
+            spots.append((float(xx), yr + (520 if (xx // 1800) % 2 else -520)))
+    spots = [(x, y) for x, y in spots if not blocked(x, y) and math.hypot(x, y) < 24000]
+    rng.shuffle(spots)
+    nt = 0
+    for x, y in spots[:70]:
+        if nt % 3 == 2:
+            streetlight(f"lamp_c{nt}", x, y, 0.0, mats, "Street", 800.0, 150.0)
+        else:
+            tree(f"tree_c{nt}", x, y, rng, mats, "Trees", 0.75)
+        nt += 1
     # cars: a few on the bay drive and on the cross streets west of the street's clear zone
     k = 0
     k = 0
