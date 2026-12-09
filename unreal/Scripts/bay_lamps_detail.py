@@ -146,7 +146,7 @@ def read_instances(label):
             for i in range(comp.get_instance_count()):
                 t = comp.get_instance_transform(i, True)
                 out.append((t.translation.x, t.translation.y, t.translation.z,
-                            t.rotation.yaw, t.scale.x, t.scale.y, t.scale.z))
+                            t.rotation.rotator().yaw, t.scale.x, t.scale.y, t.scale.z))
             return out
     return None
 
