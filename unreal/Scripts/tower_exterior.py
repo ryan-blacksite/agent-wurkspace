@@ -50,7 +50,8 @@ ROOF = TL.ROOF
 TOP = ROOF + 45.0                                       # top of the roof band
 PITCH = 276.0                                           # mullion spacing
 ENT_Y = (-625.0, -175.0)                                # the ground floor's entrance opening (tower_build.py)
-CAN = dict(x0=-2080.0, y0=-1080.0, y1=1620.0, z0=G + 340.0, z1=G + 462.0)   # canopy, over the 3 m lobby doors
+# canopy: Ryan, Dec 9: "too close to the ground", moved up one storey so it meets the floor-2 slab line
+CAN = dict(x0=-2080.0, y0=-1080.0, y1=1620.0, z0=G + 340.0 + STOREY, z1=G + 462.0 + STOREY)
 STREET_X = (-4900.0, -3330.0)
 SUN_BEFORE = (-32.0, 128.0, 5.5)                        # pitch, yaw, lux before the dusk change
 
