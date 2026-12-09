@@ -269,10 +269,9 @@ def run():
         place(mesh[k], f"{P}bar_{k}_{i}", bx + x, by - y, top + dz, (0.0, 1.0))
     moved += move_once(acts["art_office_ryan_0_canvas_field"], dx=bx - 845.0, dy=797.5 - 472.5, dz=30.0)
 
-    # hall tree inside the door, on the diagonal wall between the doorway and the wet bar (clear of the open leaf)
-    t = 274.0
-    off = 7.5 + WAINS + 19.5
-    place(mesh["hall_tree"], P + "hall_tree", A[0] + U[0] * t + N_RYAN[0] * off, A[1] + U[1] * t + N_RYAN[1] * off, 0.0, N_RYAN)
+    # hall tree inside the door, against the short wall on the right as you walk in. It stood on the diagonal wall
+    # between the doorway and the wet bar until Dec 9, where the new bar counter crowded it (floor1_ceo_refine.py).
+    place(mesh["hall_tree"], P + "hall_tree", 1022.5, 524.0, 0.0, (-1.0, 0.0))
 
     # The fireplace (mesh imported above) now sits in the west wall built-in; floor1_ceo_office.py places it and
     # parks the FLY logo. The old black-quartz feature wall here is gone (Ryan, 2026-12-08: clear that wall).
