@@ -9,20 +9,22 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 
 | # | Job id | What | Label prefix | Folder | Needs | Status |
 |---|--------|------|--------------|--------|-------|--------|
-| 1 | `bay_boats_detail` | Detailed motor yachts in the bay | `boatd_` | `Bay/BoatsDetail` | | claimed (Derek) |
-| 2 | `f10_reception_desk` | Three-quarter-circle reception booth, waiting area | `recp_` | `Floor1/Reception` | | open |
-| 3 | `bay_cars_detail` | Detailed cars on the streets | `carx_` | `Bay/CarsDetail` | | open |
-| 4 | `lobby_decor` | Small finishing decor in the ground lobby | `lobx_` | `Lobby/Decor` | | open |
-| 5 | `bay_trees_detail` | Real street trees | `treex_` | `Bay/TreesDetail` | | open |
-| 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | open |
-| 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | open |
+| 1 | `bay_boats_detail` | Detailed motor yachts in the bay | `boatd_` | `Bay/BoatsDetail` | | review (Haiku) |
+| 2 | `f10_reception_desk` | Three-quarter-circle reception booth, waiting area | `recp_` | `Floor1/Reception` | | review (Muse CLI) |
+| 3 | `bay_cars_detail` | Detailed cars on the streets | `carx_` | `Bay/CarsDetail` | | claimed (Haiku; Inkling stopped twice) |
+| 4 | `lobby_decor` | Small finishing decor in the ground lobby | `lobx_` | `Lobby/Decor` | | cleanup (Fable) |
+| 5 | `bay_trees_detail` | Real street trees | `treex_` | `Bay/TreesDetail` | | review (Mac) |
+| 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | review (Mac) |
+| 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | review (Mac) |
 | 8 | `f10_waiting_area` | Waiting area seating where the FLY wall was | `wait_` | `Floor1/Reception` | 2 | open |
 
 The reception desk and the CEO office also get a final pass from Kori after Bridget's cleanup.
 
+**No local GPU models on the PC while Unreal is running** (Ryan, Dec 9: Derek's local Qwen maxed out the GPU). Derek stays off the swarm; PC jobs go to cloud workers only.
+
 ---
 
-## 1. `bay_boats_detail` (Derek has it)
+## 1. `bay_boats_detail`
 Brief: `C:\Projects\wurkit\derek\BOATS-TASK.md` on the PC. Replaces the ten small boats (`bay_boat<n>_*`).
 
 ## 2. `f10_reception_desk`
