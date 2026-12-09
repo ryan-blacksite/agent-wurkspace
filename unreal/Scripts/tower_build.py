@@ -8,8 +8,8 @@ Safe to run again: it clears every tower_* actor first. Everything it makes is l
 No contract actor is touched or added: the main floor keeps floor_1 and its room_* names (contract/ caps floors at 5;
 renumbering it is Kori's and Bridget's call).
 
-Unreal cm. Storeys are 320 cm. Floor n's floor level is z -(10 - n) * 320: floor 10 (the main floor) at 0, floor 9 at
--320, floor 1 (the ground floor) at -2880, where the plaza is. Footprint as the main floor: slab x -1530..1530,
+Unreal cm. Heights come from tower_levels.py (Dec 9: storeys 380 cm, the lobby two storeys tall): floor 10 (the main
+floor) at 0, floor 9 at -380, floor 2 at -3040, floor 1 (the lobby) at -3800, where the plaza is. Footprint as the main floor: slab x -1530..1530,
 y -1380..1380, glass at x +-1494, y +-1344. Street side is -x.
 
 Every floor 1 to 9 gets:
@@ -23,22 +23,25 @@ Every floor 1 to 9 gets:
   run it after this).
 Floors 2 to 9 are empty shells. The panel (and one beside the main floor's elevator) lights 1, 9 and 10; 2 to 8 stay dark.
 
-Floor 1 is the business entry of a downtown tower (Ryan: "Wide hallway with a couple doors on each side. Maybe windows
-as well. Think of a tower down town. Also needs a concierge."): a 4.5 m glass entrance with double doors under a canopy on
-the street side, a vestibule with the concierge desk against a black feature wall, then an 8 m wide hall (y -400..400) to
-the ocean-side glass. Two offices each side behind frosted-glass storefronts with black mullions; each has a locked black
-door with a blank brushed-steel nameplate and a keypad with a red light, for outside businesses later. The elevator lobby
-runs off the hall (x -1060..-725) to the elevator doors; the stair door opens off the hall too.
+Floor 1 here is only the shell: its slab, a ceiling under floor 2, the curtain wall copied at double height (the glass
+is left open where the entrance goes), two sets of stair flights with a stair door at the lobby floor and another at the
+mezzanine, and the elevator landing. tower_lobby.py builds the lobby inside it (Kori's lobby concept) and the entrance.
 Stair doors carry a keypad on the stair side: green on floors 1 and 9 (open), red on 2 to 8 (locked), like the dark
 elevator buttons. Floor 10 has no stair door; the flight opens straight onto it.
 Look: whites, greys, blacks, glass and chrome only.
 """
+import importlib
 import os
+import sys
 
 import unreal
 
-STOREY = 320.0
-SLAB = 35.0
+sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+import tower_levels as TL  # noqa: E402
+importlib.reload(TL)
+
+STOREY = TL.STOREY
+SLAB = TL.SLAB
 FOLDER = "Tower"
 T = "tower_"
 CUBE, CYL, PLANE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Plane"
@@ -53,10 +56,11 @@ GX, GY = 1494.0, 1344.0                                 # glass line
 STAIR_HOLE = (-1475.0, -1170.0, 142.0, 322.0)
 SHAFT = (-1060.0, -725.0, -1344.0, -1147.0)
 HALL_Y0, HALL_Y1 = -400.0, 400.0                        # hall; west of x -1060 it stops at the stairwell (y 128)
-ENT_Y0, ENT_Y1 = -360.0, 90.0                           # entrance opening; the double doors are in its middle
-FROSTED = "/Game/Materials/M_Glass_Frosted"
+ENT_Y0, ENT_Y1 = -625.0, -175.0                         # entrance opening (tower_lobby.py builds the doors in it)
+CORE = "/Game/Materials/M_Core_Stone"
 WALL_T = 12.0
-CEIL = STOREY - SLAB                                    # ceiling height above a floor
+CEIL = TL.CEIL                                          # ceiling height above a floor (2-9)
+FRONT_TOP = 320.0                                       # the elevator front mesh is 320 cm tall; a band fills above it
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -68,7 +72,7 @@ removed = set()
 
 
 def zf(n):
-    return -(10 - n) * STOREY
+    return TL.zf(n)
 
 
 def tag(a, label, folder=FOLDER):
@@ -164,7 +168,7 @@ def light(label, x, y, z, cd, radius, folder):
     c = lamp.point_light_component
     c.set_editor_property("intensity", cd)
     c.set_editor_property("attenuation_radius", radius)
-    c.set_editor_property("light_color", unreal.Color(255, 244, 230, 255))
+    c.set_editor_property("light_color", unreal.Color(r=255, g=244, b=230, a=255))
     return tag(lamp, label, folder)
 
 
@@ -206,8 +210,9 @@ def floors(m):
             # floor 1's top sits 8 mm proud of the plaza (the landscape is at -2880 under it too)
             box(f"{T}f{n}_slab_{i}", *r, z - SLAB, z + (0.8 if n == 1 else 0.0), m["stone"], f)
         # ceiling under the slab above (floor 10's floor_1 has the same stair hole; the shaft runs up to floor 10)
+        c = TL.ceiling(n)
         for i, r in enumerate(rect_minus(-GX, GX, -GY, GY, [STAIR_HOLE, SHAFT])):
-            box(f"{T}f{n}_ceiling_{i}", *r, z + CEIL - 1, z + CEIL, m["white"], f)
+            box(f"{T}f{n}_ceiling_{i}", *r, c - 1, c, m["white"], f)
 
 
 def facade(every):
@@ -222,42 +227,32 @@ def facade(every):
                 if e.y > 20:            # a pane or a rail across the doorway: rebuilt either side of it
                     entrance_glass(a, o, e)
                 continue                # posts in the doorway go
-            copy(a, f"{T}f{n}_{a.get_actor_label()}", dz, f)
+            b = copy(a, f"{T}f{n}_{a.get_actor_label()}", dz, f)
+            if n == 1:                  # the lobby is two storeys: the same curtain wall, twice as tall
+                tall(b, a)
             n_made += 1
     L.append(f"facade {n_made} pieces")
 
 
+def tall(b, src):
+    """Stretch a floor-1 copy of a main-floor piece to the lobby's double height (z doubled about the floor)."""
+    k = TL.LOBBY / STOREY
+    p, s = src.get_actor_location(), src.get_actor_scale3d()
+    b.set_actor_location(unreal.Vector(p.x, p.y, zf(1) + p.z * k), False, False)
+    b.set_actor_scale3d(unreal.Vector(s.x, s.y, s.z * k))
+
+
 def entrance_glass(a, o, e):
     z, f = zf(1), f"{FOLDER}/F1/Lobby"
+    k = TL.LOBBY / STOREY
     gx0, gx1 = o.x - e.x, o.x + e.x
     mat = a.static_mesh_component.get_material(0)
     name = a.get_actor_label()
+    z0, z1 = z + (o.z - e.z) * k, z + (o.z + e.z) * k
     if o.y - e.y < ENT_Y0 - 6:
-        box(f"{T}f1_entry_{name}_s", gx0, gx1, o.y - e.y, ENT_Y0 - 6, z + o.z - e.z, z + o.z + e.z, mat, f)
+        box(f"{T}f1_entry_{name}_s", gx0, gx1, o.y - e.y, ENT_Y0 - 6, z0, z1, mat, f)
     if o.y + e.y > ENT_Y1 + 6:
-        box(f"{T}f1_entry_{name}_n", gx0, gx1, ENT_Y1 + 6, o.y + e.y, z + o.z - e.z, z + o.z + e.z, mat, f)
-
-
-def entrance(m):
-    z, f = zf(1), f"{FOLDER}/F1/Lobby"
-    x0, x1 = -GX - 3, -GX + 3
-    mid = (ENT_Y0 + ENT_Y1) / 2
-    d0, d1 = mid - 112, mid + 112
-    for y in (ENT_Y0, d0, d1, ENT_Y1):
-        box(f"{T}f1_entry_post_{int(y)}", x0 - 2, x1 + 2, y - 3, y + 3, z, z + STOREY, m["chrome"], f)
-    box(f"{T}f1_entry_head", x0 - 2, x1 + 2, ENT_Y0, ENT_Y1, z + 240, z + 246, m["chrome"], f)
-    box(f"{T}f1_entry_transom", x0, x1, ENT_Y0 + 3, ENT_Y1 - 3, z + 246, z + STOREY, m["glass"], f)
-    box(f"{T}f1_entry_side_s", x0, x1, ENT_Y0 + 3, d0 - 3, z, z + 240, m["glass"], f)
-    box(f"{T}f1_entry_side_n", x0, x1, d1 + 3, ENT_Y1 - 3, z, z + 240, m["glass"], f)
-    for side, (a, b) in (("s", (d0 + 3, mid - 1)), ("n", (mid + 1, d1 - 3))):
-        box(f"{T}f1_entry_door_{side}", x0 + 1, x1 - 1, a, b, z + 1, z + 240, m["glass"], f)
-        box(f"{T}f1_entry_door_{side}_rail_b", x0, x1, a, b, z + 1, z + 12, m["chrome"], f)
-        hy = mid - 10 if side == "s" else mid + 10
-        for xi, xx in (("in", x1 + 6), ("out", x0 - 6)):
-            box(f"{T}f1_entry_pull_{side}_{xi}", xx - 1.5, xx + 1.5, hy - 1.5, hy + 1.5, z + 60, z + 200, m["chrome"], f)
-    box(f"{T}f1_canopy", -1790, -GX + 4, ENT_Y0 - 100, ENT_Y1 + 100, z + 300, z + 312, m["white"], f)
-    box(f"{T}f1_canopy_edge", -1794, -1786, ENT_Y0 - 100, ENT_Y1 + 100, z + 296, z + 312, m["chrome"], f)
-    box(f"{T}f1_mat", -GX + 6, -GX + 206, d0, d1, z, z + 0.6, m["black"], f)
+        box(f"{T}f1_entry_{name}_n", gx0, gx1, ENT_Y1 + 6, o.y + e.y, z0, z1, mat, f)
 
 
 # ------------------------------------------------------------------ stairs and elevator
@@ -268,20 +263,22 @@ def stairs(every, m):
     door = [a for a in every if a.get_actor_label().startswith("stairs_f9_")]
     if not flights or not door:
         raise RuntimeError("run floor1_stairs_floor9.py first: no stairs_down_* / stairs_f9_* actors")
-    for n in range(1, 9):
-        dz, f = zf(n) - zf(9), f"{FOLDER}/F{n}/Stairs"
+    # each storey's flights and stair door are the floor 10 -> 9 set moved down; the lobby (floor 1) is two storeys, so
+    # it gets two sets, and the upper one's door opens onto the mezzanine ("f1m")
+    levels = [(f"f{n}", zf(n), n) for n in range(1, 9)] + [("f1m", TL.MEZZ, "mezz")]
+    for key, z, sign_key in levels:
+        dz, f = z - zf(9), f"{FOLDER}/F1/Stairs" if key.startswith("f1") else f"{FOLDER}/F{key[1:]}/Stairs"
         for a in flights:
-            copy(a, f"{T}f{n}_{a.get_actor_label()}", dz, f)
-        sign = m["signs"][n]
+            copy(a, f"{T}{key}_{a.get_actor_label()}", dz, f)
         for a in door:
-            b = copy(a, f"{T}f{n}_{a.get_actor_label().replace('stairs_f9_', 'stairdoor_')}", dz, f)
+            b = copy(a, f"{T}{key}_{a.get_actor_label().replace('stairs_f9_', 'stairdoor_')}", dz, f)
             if a.get_actor_label() == "stairs_f9_sign":
-                b.static_mesh_component.set_material(0, sign)
-    for n in range(1, 10):     # the lock is on the stair side, by the door's latch edge
-        z, f = zf(n), f"{FOLDER}/F{n}/Stairs"
-        box(f"{T}f{n}_stair_keypad", -1076.6, -1075.0, 288.0, 298.0, z + 115, z + 129, m["black"], f)
-        box(f"{T}f{n}_stair_keypad_led", -1077.0, -1076.6, 292.0, 294.0, z + 125.5, z + 127, m["green" if n in (1, 9) else "red"], f)
-    L.append(f"stairs: {len(flights)} flight pieces and {len(door)} door pieces a floor, floors 1-8; keypads 1-9")
+                b.static_mesh_component.set_material(0, m["signs"][sign_key])
+    for key, z, n in [(f"f{n}", zf(n), n) for n in range(1, 10)] + [("f1m", TL.MEZZ, 1)]:
+        f = f"{FOLDER}/F{n}/Stairs"     # the lock is on the stair side, by the door's latch edge
+        box(f"{T}{key}_stair_keypad", -1076.6, -1075.0, 288.0, 298.0, z + 115, z + 129, m["black"], f)
+        box(f"{T}{key}_stair_keypad_led", -1077.0, -1076.6, 292.0, 294.0, z + 125.5, z + 127, m["green" if n in (1, 9) else "red"], f)
+    L.append(f"stairs: {len(flights)} flight pieces and {len(door)} door pieces a storey, floors 1-8 and the mezzanine")
 
 
 def elevator(every, m):
@@ -295,123 +292,19 @@ def elevator(every, m):
         z, f = zf(n), f"{FOLDER}/F{n}/Elevator"
         for k, a in src.items():
             copy(a, f"{T}f{n}_{'shaft_e' if k == 'wall_solid_0' else k}", z, f)
-        box(f"{T}f{n}_shaft_w", sx0 - WALL_T, sx0, sy0, sy1, z, z + STOREY - SLAB, m["paint"], f)
+        if n == 1:   # the lobby's second storey: the shaft's east wall carries on up
+            copy(src["wall_solid_0"], f"{T}f1m_shaft_e", TL.MEZZ, f)
+        box(f"{T}f{n}_shaft_w", sx0 - WALL_T, sx0, sy0, sy1, z, TL.ceiling(n), m["paint"], f)
+    for n in range(1, 11):   # the front mesh stops at 320 cm: a band of the same stone up to the ceiling
+        z, f = zf(n), (f"{FOLDER}/F{n}/Elevator" if n < 10 else f"{FOLDER}/F10")
+        top = TL.ceiling(n) if n < 10 else TL.ROOF
+        box(f"{T}f{n}_elevator_band", sx0, sx1, -1147.5, -1122.5, z + FRONT_TOP, top, m["core"], f)
     for n in list(range(1, 10)) + [10]:
         z, f = zf(n), (f"{FOLDER}/F{n}/Elevator" if n < 10 else f"{FOLDER}/F10")
         plane(f"{T}f{n}_elevator_panel", unreal.Vector(-776.0, -1121.6, z + 128), unreal.Vector(0, 1, 0),
               unreal.Vector(1, 0, 0), 18.0, 40.5, m["panel"], f)
         box(f"{T}f{n}_elevator_panel_trim", -786.0, -766.0, -1122.0, -1121.8, z + 106.5, z + 149.5, m["chrome"], f)
     L.append("elevator: front, doors, frame and shaft side walls on floors 1-9; panels on 1-10 (lit 1, 9, 10)")
-
-
-# ------------------------------------------------------------------ the lobby (floor 1)
-OFFICES_N = [(-500.0,), (870.0,)]       # door centre x; the partition between them is at x 250
-OFFICES_S = [(0.0,), (950.0,)]          # partition at x 390
-
-
-def office_door(name, cx, wall_y, facing, m, f):
-    """A locked office door in a storefront: matte-black leaf, chrome lever, and on the black pier beside it a blank
-    brushed-steel nameplate and a keypad with a red light. facing is +1 if the hall is on the +y side of the wall."""
-    z = zf(1)
-    face = wall_y + facing * WALL_T / 2
-    box(f"{T}f1_{name}_door", cx - 49, cx + 49, face - facing * 8 - 2.5, face - facing * 8 + 2.5, z + 1, z + 219, m["black"], f)
-    for k, (a, b, h0, h1) in {"l": (cx - 52, cx - 49, 0, 222), "r": (cx + 49, cx + 52, 0, 222), "h": (cx - 52, cx + 52, 219, 222)}.items():
-        box(f"{T}f1_{name}_jamb_{k}", a, b, *sorted((face, face - facing * WALL_T)), z + h0, z + h1, m["chrome"], f)
-    ly = face - facing * 5.5
-    box(f"{T}f1_{name}_lever", cx + 26, cx + 42, *sorted((ly, ly + facing * 5)), z + 104, z + 107, m["chrome"], f)
-    box(f"{T}f1_{name}_rose", cx + 38, cx + 44, *sorted((ly, ly + facing * 1)), z + 100, z + 111, m["chrome"], f)
-    box(f"{T}f1_{name}_nameplate", cx + 64, cx + 98, *sorted((face, face + facing * 0.8)), z + 150, z + 162, m["steel"], f)
-    box(f"{T}f1_{name}_keypad", cx + 76, cx + 86, *sorted((face, face + facing * 1.6)), z + 115, z + 129, m["steel"], f)
-    box(f"{T}f1_{name}_keypad_led", cx + 80, cx + 82, *sorted((face, face + facing * 2.0)), z + 125.5, z + 127, m["red"], f)
-
-
-def storefront(label, x0, x1, y0, y1, doors, facing, m, f):
-    """A frosted-glass office front along x: black mullions at most 150 cm apart, a black kick, a white bulkhead from 260 cm
-    to the ceiling, and for each door (centre x) a 104 cm opening with a 58 cm black pier on its latch side."""
-    z = zf(1)
-    box(f"{label}_bulkhead", x0, x1, y0, y1, z + 260, z + CEIL, m["white"], f)
-    cuts = sorted((cx - 52, cx + 110) for cx in doors)
-    spans, xs = [], x0
-    for a, b in cuts:
-        spans.append((xs, a))
-        box(f"{label}_head_{int(a)}", a, a + 104, y0, y1, z + 222, z + 260, m["black"], f)
-        box(f"{label}_pier_{int(a)}", a + 104, b, y0, y1, z, z + 260, m["black"], f)
-        xs = b
-    spans.append((xs, x1))
-    for i, (a, b) in enumerate(spans):
-        if b - a < 1:
-            continue
-        box(f"{label}_glass_{i}", a, b, y0 + 4, y1 - 4, z + 10, z + 260, m["frosted"], f)
-        box(f"{label}_kick_{i}", a, b, y0, y1, z, z + 10, m["black"], f)
-        k = max(1, int((b - a) // 150) + 1)
-        for j in range(k + 1):
-            x = a + (b - a) * j / k
-            box(f"{label}_mullion_{i}_{j}", max(a, x - 3), min(b, x + 3), y0, y1, z, z + 260, m["black"], f)
-    for i, cx in enumerate(doors):
-        office_door(f"{label[len(T) + 3:]}_door{i + 1}", cx, (y0 + y1) / 2, facing, m, f)
-
-
-def mesh_like(label_part):
-    """The static mesh of the first main-floor actor whose label contains label_part (Katrina's furniture)."""
-    for a in ea.get_all_level_actors():
-        if label_part in a.get_actor_label() and isinstance(a, unreal.StaticMeshActor) and not a.get_actor_label().startswith(T):
-            return a
-    return None
-
-
-def place_like(src, label, x, y, z, yaw, f):
-    b = ea.spawn_actor_from_object(src.static_mesh_component.static_mesh, unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw))
-    b.set_actor_scale3d(src.get_actor_scale3d())
-    for i, mat in enumerate(src.static_mesh_component.get_materials()):
-        b.static_mesh_component.set_material(i, mat)
-    return tag(b, label, f)
-
-
-def concierge(m):
-    z, f = zf(1), f"{FOLDER}/F1/Concierge"
-    # black feature wall behind the desk (the back-of-house room behind it has no door to the lobby)
-    box(f"{T}f1_concierge_wall", -GX, SHAFT[0] - WALL_T, HALL_Y0 - WALL_T, HALL_Y0, z, z + CEIL, m["black"], f)
-    box(f"{T}f1_concierge_reveal", -GX, SHAFT[0] - WALL_T, HALL_Y0, HALL_Y0 + 0.6, z + 228, z + 232, m["chrome"], f)
-    # desk: white body, black stone top, chrome kick, facing the entrance and the hall (+y)
-    box(f"{T}f1_concierge_desk", -1340, -1100, -300, -236, z + 8, z + 104, m["white"], f)
-    box(f"{T}f1_concierge_desk_kick", -1334, -1106, -294, -242, z, z + 8, m["chrome"], f)
-    box(f"{T}f1_concierge_desk_top", -1350, -1090, -306, -226, z + 104, z + 108, m["black"], f)
-    box(f"{T}f1_concierge_desk_rail", -1350, -1090, -227, -226, z + 98, z + 104, m["chrome"], f)
-    made = []
-    chair, mon, plant = mesh_like("kt.furn.chair.task"), mesh_like("kt.furn.monitor.office"), mesh_like("kt.furn.planter.floor")
-    if chair:
-        made.append(place_like(chair, f"{T}f1_concierge_chair", -1220, -345, z, 90.0, f))
-    if mon:
-        made.append(place_like(mon, f"{T}f1_concierge_monitor", -1220, -285, z + 108, 90.0, f))
-    if plant:
-        for i, (x, y) in enumerate([(-1440, -330), (-1440, 60)]):
-            made.append(place_like(plant, f"{T}f1_lobby_planter_{i}", x, y, z, 0.0, f))
-    L.append(f"concierge desk; props {[a.get_actor_label() for a in made]}; no concierge figure yet (no person asset)")
-
-
-def lobby(m):
-    z, f = zf(1), f"{FOLDER}/F1/Lobby"
-    sx0, sx1, _, _ = SHAFT
-    storefront(f"{T}f1_front_n", -1060.0, GX, HALL_Y1, HALL_Y1 + WALL_T, [d[0] for d in OFFICES_N], -1, m, f)
-    storefront(f"{T}f1_front_s", sx1 + WALL_T, GX, HALL_Y0 - WALL_T, HALL_Y0, [d[0] for d in OFFICES_S], 1, m, f)
-    box(f"{T}f1_lobby_w", sx0 - WALL_T, sx0, -1147.0, HALL_Y0, z, z + CEIL, m["white"], f)      # elevator lobby sides
-    box(f"{T}f1_lobby_e", sx1, sx1 + WALL_T, -1147.0, HALL_Y0, z, z + CEIL, m["white"], f)
-    box(f"{T}f1_part_n", 250 - WALL_T / 2, 250 + WALL_T / 2, HALL_Y1 + WALL_T, GY, z, z + CEIL, m["white"], f)
-    box(f"{T}f1_part_s", 390 - WALL_T / 2, 390 + WALL_T / 2, -GY, HALL_Y0 - WALL_T, z, z + CEIL, m["white"], f)
-    box(f"{T}f1_part_n_w", -1500.0, -1060.0, 338.0, 352.0, z, z + CEIL, m["white"], f)          # behind the stairwell
-    box(f"{T}f1_stair_return", -1060.0 - WALL_T, -1060.0, 338.0, HALL_Y1, z, z + CEIL, m["white"], f)
-    concierge(m)
-    # downlights: a glowing disc on the ceiling and a light under each
-    pts = [(x, y) for x in (-1380.0, -1180.0) for y in (-180.0, -20.0)] + \
-          [(x, y) for x in range(-950, 1450, 300) for y in (-200.0, 200.0)] + \
-          [((sx0 + sx1) / 2, y) for y in (-620.0, -880.0, -1060.0)]
-    for i, (x, y) in enumerate(pts):
-        cyl = ea.spawn_actor_from_object(unreal.load_asset(CYL), unreal.Vector(x, y, z + CEIL - 1.5))
-        cyl.set_actor_scale3d(unreal.Vector(0.16, 0.16, 0.02))
-        cyl.static_mesh_component.set_material(0, m["glow"])
-        tag(cyl, f"{T}f1_downlight_{i}", f)
-        light(f"{T}f1_light_{i}", x, y, z + CEIL - 40, 16.0, 600.0, f)
-    L.append(f"lobby: {len(OFFICES_N) + len(OFFICES_S)} locked offices behind storefronts, {len(pts)} downlights")
 
 
 # ------------------------------------------------------------------ run
@@ -424,10 +317,11 @@ def materials():
         raise RuntimeError(f"materials missing: {missing}")
     m["red"] = flat("M_Tower_LED_Red", (0.9, 0.02, 0.02), 0.3, glow=30.0)
     m["green"] = flat("M_Tower_LED_Green", (0.05, 0.9, 0.2), 0.3, glow=30.0)
-    m["frosted"] = unreal.load_asset(FROSTED)
+    m["core"] = unreal.load_asset(CORE)
     m["glow"] = flat("M_Tower_Downlight", (1.0, 0.97, 0.92), 0.5, glow=12.0)
     m["panel"] = tex_material("elevator_panel.png", "T_Elevator_Panel", "M_Elevator_Panel", emissive_pow=6.0, emissive=4.0)
     m["signs"] = {n: tex_material(f"floor{n}.png", f"T_Sign_F{n}", f"M_Sign_F{n}") for n in range(1, 9)}
+    m["signs"]["mezz"] = tex_material("floor1m.png", "T_Sign_F1M", "M_Sign_F1M")
     return m
 
 
@@ -453,7 +347,7 @@ def save():
 
 def run():
     land = next(a for a in ea.get_all_level_actors() if isinstance(a, unreal.Landscape))
-    if land.get_actor_location().z > -1000:
+    if land.get_actor_location().z > TL.GROUND + 500:
         raise RuntimeError("run tower_drop_ground.py first: the ground is still at the main floor")
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(T)]
     for a in gone:
@@ -465,10 +359,8 @@ def run():
     every = ea.get_all_level_actors()
     floors(m)
     facade(every)
-    entrance(m)
     stairs(every, m)
     elevator(every, m)
-    lobby(m)
     L.append(f"made {len(touched)} actors")
     save()
 

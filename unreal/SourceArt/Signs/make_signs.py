@@ -13,8 +13,14 @@ Writes next to this file:
 - floor9_coffee.png: floor 9's grey wall plate by the espresso bar, FLOOR / COFFEE & COLLAB / 9, 500 x 1000 px.
 - wurkspace.png: the canopy sign on Kori's exterior, warm white WURKSPACE on black, 3000 x 240 px (15 x 1.2 m).
 - canopy_slats.png, city_windows.png, plaza_pavers.png: the canopy's wood slats, the background towers' window grid and the plaza paving.
-- floor9_mosaic.png: floor 9's coffee-shop floor tile, 20 cm squares in four greys, 1024 px for 3.2 m."""
+- floor9_mosaic.png: floor 9's coffee-shop floor tile, 20 cm squares in four greys, 1024 px for 3.2 m.
+- floor1m.png: the stair door plate at the lobby mezzanine, 1M / MEZZANINE.
+- Kori's lobby (tower_lobby.py): marble_dark.png (near-black marble with warm gold and white veins, 1024 px for 2 m),
+  marble_floor.png (polished grey marble, four 120 cm tiles with thin joints, 1024 px for 2.4 m), wood_grain.png
+  (warm walnut grain for the slat wall, 256 x 1024 px) and rug.png (a light grey-beige wool weave, 512 px)."""
+import math
 import os
+import random
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -91,6 +97,7 @@ def level_sign(name, big, small):
 
 for n in range(1, 10):
     level_sign(f"floor{n}.png", str(n), "LOBBY" if n == 1 else "FLOOR")
+level_sign("floor1m.png", "1M", "MEZZANINE")
 
 LIT = {1, 9, 10}
 
@@ -263,3 +270,91 @@ wurkspace("wurkspace.png")
 city_windows("city_windows.png")
 pavers("plaza_pavers.png")
 slats("canopy_slats.png")
+
+
+# ------------------------------------------------------------------ Kori's lobby
+def veins(size, base, colors, n, seed, width=(1, 4), wrap=True):
+    """Marble: a mottled base with soft veins drawn as wandering polylines, blurred; tiles seamlessly when wrap."""
+    import numpy as np
+    from PIL import ImageFilter
+    rng = random.Random(seed)
+    W = size
+    noise = np.zeros((W // 16, W // 16))
+    noise = np.array([[rng.uniform(-1, 1) for _ in range(W // 16)] for _ in range(W // 16)])
+    mott = Image.fromarray(((noise + 1) * 127).astype("uint8"), "L").resize((W, W), Image.BICUBIC).filter(ImageFilter.GaussianBlur(18))
+    m = np.asarray(mott, dtype=float) / 255.0 - 0.5
+    img = np.zeros((W, W, 3))
+    for c in range(3):
+        img[:, :, c] = base[c] * (1 + 0.28 * m)
+    base_img = Image.fromarray(np.clip(img, 0, 255).astype("uint8"), "RGB")
+    layer = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i in range(n):
+        col = colors[i % len(colors)]
+        x, y = rng.uniform(0, W), rng.uniform(0, W)
+        ang = rng.uniform(-0.9, 0.9) + (0.6 if i % 2 else -0.6)
+        pts = [(x, y)]
+        for _ in range(rng.randint(30, 70)):
+            ang += rng.uniform(-0.13, 0.13)
+            step = rng.uniform(14, 30)
+            x += step * math.cos(ang)
+            y += step * math.sin(ang)
+            pts.append((x, y))
+        w = rng.randint(*width)
+        for ox in ((-W, 0, W) if wrap else (0,)):
+            for oy in ((-W, 0, W) if wrap else (0,)):
+                d.line([(px + ox, py + oy) for px, py in pts], fill=col, width=w, joint="curve")
+                if rng.random() < 0.5:   # hairline branches
+                    d.line([(px + ox + 3, py + oy + 2) for px, py in pts[: len(pts) // 2]], fill=col[:3] + (col[3] // 2,), width=1)
+    layer = layer.filter(ImageFilter.GaussianBlur(1.2))
+    base_img.paste(layer, (0, 0), layer)
+    return base_img
+
+
+def marble_dark(name):
+    img = veins(1024, (22, 19, 18), [(176, 132, 80, 170), (200, 190, 175, 90), (120, 88, 56, 140)], 14, 5, width=(1, 2))
+    img.save(os.path.join(HERE, name))
+
+
+def marble_floor(name):
+    img = veins(1024, (112, 108, 104), [(205, 200, 194, 150), (70, 66, 64, 120), (170, 160, 150, 120)], 22, 9, width=(1, 3))
+    d = ImageDraw.Draw(img)
+    for k in (0, 512):            # 120 cm tiles: thin dark joints
+        d.line((k, 0, k, 1023), fill=(58, 56, 54), width=2)
+        d.line((0, k, 1023, k), fill=(58, 56, 54), width=2)
+    img.save(os.path.join(HERE, name))
+
+
+def wood_grain(name):
+
+    rng = random.Random(3)
+    W, H = 256, 1024
+    img = Image.new("RGB", (W, H))
+    px = img.load()
+    phase = [rng.uniform(0, 6.28) for _ in range(4)]
+    for x in range(W):
+        for y in range(H):
+            g = math.sin(x * 0.19 + 0.5 * math.sin(y * 0.004 + phase[0]) + 0.25 * math.sin(y * 0.017 + phase[1]))
+            fine = math.sin(x * 1.3 + 0.4 * math.sin(y * 0.05 + phase[2]))
+            t = 0.5 + 0.32 * g + 0.08 * fine
+            px[x, y] = (int(98 + 50 * t), int(62 + 32 * t), int(38 + 20 * t))
+    img.save(os.path.join(HERE, name))
+
+
+def rug(name):
+    from PIL import ImageFilter
+    rng = random.Random(4)
+    W = 512
+    img = Image.new("RGB", (W, W))
+    px = img.load()
+    for x in range(W):
+        for y in range(W):
+            v = rng.randint(-10, 10) + (6 if (x // 3 + y // 3) % 2 else -6)
+            px[x, y] = (184 + v, 176 + v, 164 + v)
+    img.filter(ImageFilter.GaussianBlur(0.6)).save(os.path.join(HERE, name))
+
+
+marble_dark("marble_dark.png")
+marble_floor("marble_floor.png")
+wood_grain("wood_grain.png")
+rug("rug.png")

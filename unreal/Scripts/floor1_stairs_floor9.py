@@ -12,14 +12,20 @@ What it does, in Unreal cm (layout x 1.35..3.3, y -14.75..-10.6 is Unreal x -147
    x -1475..-1170, y 142..322. The stairs and room_kitchen floor plates are trimmed off the opening.
 3. The up flights (solid blocks from floor1_stairs.py) become 5 cm treads with risers and a 15 cm landing, so there is
    headroom under them.
-4. Two down flights sit under the up flights, mirrored: 8 x 20 cm risers to a mid landing at -160, 8 more to the lower
-   landing at -320 (3.35 m clear under every up tread). The stair divider carries on down; walls, floor and ceiling close
+4. Two down flights sit under the up flights, mirrored: 10 x 19 cm risers to a mid landing at -190, 10 more to the lower
+   landing at -380 (floor 9; storeys are 380 cm since Dec 9, tower_levels.py). The stair divider carries on down; walls, floor and ceiling close
    the shaft; the lower landing ends at a steel door marked 9 in the east wall, like the rooftop door at the top.
 Saves only the actors it touched.
 """
+import importlib
 import os
+import sys
 
 import unreal
+
+sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+import tower_levels as TL  # noqa: E402
+importlib.reload(TL)
 
 FOLDER = "Floor1/Stairs"
 P = "stairs_down_"
@@ -34,8 +40,11 @@ SLAB = "/Game/FurnitureHQ/bsl_architecture/SM_floor_1_slab"
 HX0, HX1, HY0, HY1 = -1475.0, -1170.0, 142.0, 322.0     # the opening in floor_1
 L1 = (142.5, 230.0)        # lane 1: up flight 1 (rises to -x), down flight 2 under it
 L2 = (235.0, 322.5)        # lane 2: up flight 2 (rises to +x), down flight 1 under it
-RUN, RISE, TREAD = 26.0, 20.0, 5.0
-LOW = -320.0               # floor 9 landing
+N = 10                     # risers a flight (Dec 9: storeys went from 320 to 380 cm; was 8 x 20 cm on a 26 cm run)
+RISE, RUN, TREAD = TL.STOREY / (2 * N), 22.0, 5.0
+MID = TL.STOREY / 2        # the mid landing's height above the lower floor
+LAND_X = -1170.0 - RUN * N  # the landings run from x -1475 to here
+LOW = -TL.STOREY           # floor 9 landing
 SY0, SY1 = 127.5, 337.5    # shaft walls' outer faces (as the floor-1 stairwell walls)
 EX0, EX1 = -1075.0, -1060.0   # east wall, door wall
 DOOR_Y0, DOOR_Y1, DOOR_H = 187.0, 277.0, 210.0
@@ -87,7 +96,7 @@ def light(label, x, y, z, cd=6.0, radius=450.0):
     c = lamp.point_light_component
     c.set_editor_property("intensity", cd)
     c.set_editor_property("attenuation_radius", radius)
-    c.set_editor_property("light_color", unreal.Color(255, 236, 214, 255))
+    c.set_editor_property("light_color", unreal.Color(r=255, g=236, b=214, a=255))
     touched.append(lamp)
 
 
@@ -139,18 +148,19 @@ def slab_and_plates():
 # ------------------------------------------------------------------ 3. up flights as treads
 def up_flights(floor):
     by = actors()
-    for k in range(1, 17):
+    for k in range(1, 2 * N + 1):
         top = RISE * k
-        if k <= 8:                                   # lane 1, from x -1170 towards -x
+        if k <= N:                                   # lane 1, from x -1170 towards -x
             x1 = -1170 - RUN * (k - 1)
             lane, fx = L1, (x1 - 2, x1)              # riser on the +x (entry) edge
         else:                                        # lane 2, from the landing towards +x
-            x1 = -1352 + RUN * (k - 9)
+            x1 = LAND_X + RUN * (k - N)
             lane, fx = L2, (x1 - RUN, x1 - RUN + 2)  # riser on the -x edge
-        set_box(by[f"stairs_step_{k}"], x1 - RUN, x1, lane[0], lane[1], top - TREAD, top)
+        s = by.get(f"stairs_step_{k}") or box(f"stairs_step_{k}", 0, 1, 0, 1, 0, 1, floor)
+        set_box(s, x1 - RUN, x1, lane[0], lane[1], top - TREAD, top)
         r = by.get(f"stairs_riser_{k}") or box(f"stairs_riser_{k}", 0, 1, 0, 1, 0, 1, floor)
         set_box(r, fx[0], fx[1], lane[0], lane[1], top - RISE, top - TREAD)
-    set_box(by["stairs_landing"], -1475, -1378, L1[0], L2[1], 160 - 15, 160)
+    set_box(by["stairs_landing"], -1475, LAND_X, L1[0], L2[1], MID - 15, MID)
     L.append("up flights rebuilt as treads and risers")
 
 
@@ -204,20 +214,20 @@ def sign_material():
 
 def down_flights(floor, wall, frame):
     # down flight 1 in lane 2, under up flight 2: from the opening's edge at x -1170 towards -x
-    for k in range(1, 9):
+    for k in range(1, N + 1):
         x1 = -1170 - RUN * (k - 1)
         top = -RISE * k
         box(f"{P}step_{k}", x1 - RUN, x1, L2[0], L2[1], top - TREAD, top, floor)
-        if k < 8:   # riser down to the next tread, on this tread's -x edge
+        if k < N:   # riser down to the next tread, on this tread's -x edge
             box(f"{P}riser_{k}", x1 - RUN, x1 - RUN + 2, L2[0], L2[1], top - RISE, top - TREAD, floor)
-    box(f"{P}landing", -1475, -1378, L1[0], L2[1], -160 - 15, -160, floor)
+    box(f"{P}landing", -1475, LAND_X, L1[0], L2[1], -MID - 15, -MID, floor)
     # down flight 2 in lane 1, under up flight 1: from the mid landing towards +x
-    box(f"{P}riser_9", -1380, -1378, L1[0], L1[1], -160 - RISE - TREAD, -160, floor)
-    for j in range(1, 8):
-        x0 = -1378 + RUN * (j - 1)
-        top = -160 - RISE * j
-        box(f"{P}step_{8 + j}", x0, x0 + RUN, L1[0], L1[1], top - TREAD, top, floor)
-        box(f"{P}riser_{9 + j}", x0 + RUN - 2, x0 + RUN, L1[0], L1[1], top - RISE, top - TREAD, floor)
+    box(f"{P}riser_{N + 1}", LAND_X - 2, LAND_X, L1[0], L1[1], -MID - RISE - TREAD, -MID, floor)
+    for j in range(1, N):
+        x0 = LAND_X + RUN * (j - 1)
+        top = -MID - RISE * j
+        box(f"{P}step_{N + j}", x0, x0 + RUN, L1[0], L1[1], top - TREAD, top, floor)
+        box(f"{P}riser_{N + 1 + j}", x0 + RUN - 2, x0 + RUN, L1[0], L1[1], top - RISE, top - TREAD, floor)
     # the stair divider carries on down
     box(f"{P}rail", -1378, -1170, 231.9, 233.1, LOW, 0, frame)
 
@@ -225,7 +235,7 @@ def down_flights(floor, wall, frame):
     box(f"{P}floor", HX1, EX1, SY0, SY1, LOW - 20, LOW, floor)   # landing only: the tower's floor-9 slab has the stair hole
     box(f"{P}wall_s", -1500, EX1, SY0, L1[0], LOW - 20, -35, wall)
     box(f"{P}wall_n", -1500, EX1, L2[1], SY1, LOW - 20, -35, wall)
-    box(f"{P}wall_w", -1500, -1475, L1[0], L2[1], -175, -35, wall)
+    box(f"{P}wall_w", -1500, -1475, L1[0], L2[1], -MID - 15, -35, wall)
     box(f"{P}ceiling", HX1, EX0, L1[0], L2[1], -37, -35, wall)
 
 
@@ -286,9 +296,9 @@ def run():
     up_flights(floor)
     down_flights(floor, wall, frame)
     floor9_door(wall, frame, steel)
-    light(f"{P}light_mid", -1425, 232.5, 110, cd=12.0)
-    light(f"{P}light_run", -1270, 186.0, -110, cd=8.0)
-    light(f"{P}light_low", -1120, 232.5, -70, cd=12.0)
+    light(f"{P}light_mid", -1425, 232.5, MID - 50, cd=12.0)
+    light(f"{P}light_run", -1270, 186.0, -MID + 50, cd=8.0)
+    light(f"{P}light_low", -1120, 232.5, LOW + 250, cd=12.0)
     save()
 
 

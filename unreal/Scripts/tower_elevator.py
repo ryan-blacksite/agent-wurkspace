@@ -22,9 +22,15 @@ the editor's Blueprint graph tool). In Play: walk up to the doors on floor 10, 9
 in and press 1 (lobby), 9 or 0 (floor 10). The doors close, the car rides the shaft and the doors open at the floor.
 The rider is carried with the car (the project has no walking character yet, so Play uses the default flying pawn).
 """
+import importlib
 import os
+import sys
 
 import unreal
+
+sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+import tower_levels as TL  # noqa: E402
+importlib.reload(TL)
 
 T = "lift_"
 FOLDER = "Tower/Lift"
@@ -37,9 +43,10 @@ CHROME, WHITE = "/Game/Materials/CEO/M_CEO_Chrome", "/Game/Materials/CEO/M_Break
 STEEL, GLASS = "/Game/Materials/M_Steel", "/Game/Materials/M_Glass_Exterior"
 GLOW, PANEL = "/Game/Materials/Tower/M_Tower_Downlight", "/Game/Signs/M_Elevator_Panel"
 
-STOREY = 320.0
+STOREY = TL.STOREY
 SX0, SX1, SY0, SY1 = -1060.0, -725.0, -1344.0, -1147.0       # shaft
-LANDINGS = [(10, 0.0), (9, -320.0), (1, -2879.2)]             # floor, car floor height (floor 1's lobby is 8 mm proud)
+# floor, car floor height (floor 1's lobby is 8 mm proud); heights from tower_levels.py (380 cm storeys since Dec 9)
+LANDINGS = [(10, 0.0), (9, TL.zf(9)), (1, TL.zf(1) + 0.8)]
 CONTRACT_TAGS = {"elevator", "stairs", "floor_1"}
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -152,10 +159,11 @@ def shaft_glass(by):
                (["wall_solid_ext_w"] if "wall_solid_ext_w" in by else []):
         drop(by[lab])
     for n in range(1, 11):
-        z, f = -(10 - n) * STOREY, f"{FOLDER}/F{n}"
+        z, f = TL.zf(n), f"{FOLDER}/F{n}"
+        h = TL.LOBBY if n == 1 else STOREY          # the lobby's glass runs both its storeys
         box(f"{T}f{n}_glass_sill", SX0, SX1, -1342.0, -1332.0, z, z + 10, mats["sill"], f)
-        box(f"{T}f{n}_glass_pane", SX0, SX1, -1339.0, -1336.0, z + 10, z + 310, mats["pane"], f)
-        box(f"{T}f{n}_glass_head", SX0, SX1, -1342.0, -1332.0, z + 310, z + 320, mats["head"], f)
+        box(f"{T}f{n}_glass_pane", SX0, SX1, -1339.0, -1336.0, z + 10, z + h - 10, mats["pane"], f)
+        box(f"{T}f{n}_glass_head", SX0, SX1, -1342.0, -1332.0, z + h - 10, z + h, mats["head"], f)
     L.append("shaft back glazed on floors 1-10")
 
 
@@ -163,7 +171,7 @@ def frames(by):
     """The landing door frame was a solid panel behind the doors (it read as a frame only while they were shut). On
     every floor it becomes the head of a real frame, with a jamb either side of the doorway."""
     for n in range(1, 11):
-        z, f = -(10 - n) * STOREY, f"{FOLDER}/F{n}"
+        z, f = TL.zf(n), f"{FOLDER}/F{n}"
         a = by.get("elevator_door_frame" if n == 10 else f"tower_f{n}_elevator_door_frame")
         if a is None:
             raise RuntimeError(f"floor {n} elevator door frame missing: run tower_build.py first")
@@ -259,7 +267,7 @@ def blueprint():
     lamp.set_editor_property("relative_location", unreal.Vector(-892.5, -1240.0, 225.0))
     lamp.set_editor_property("intensity", 40.0)
     lamp.set_editor_property("attenuation_radius", 450.0)
-    lamp.set_editor_property("light_color", unreal.Color(255, 244, 230, 255))
+    lamp.set_editor_property("light_color", unreal.Color(r=255, g=244, b=230, a=255))
     lamp.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     unreal.EditorAssetLibrary.save_loaded_asset(bp, False)
