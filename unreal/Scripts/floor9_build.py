@@ -192,17 +192,6 @@ def prop(name, label, x, y, yaw, folder, z=0.0):
     return tag(b, P + label, folder)
 
 
-KIT_CHAIR = "/Game/FurnitureHQ/kt_furn_chair_task/kt_furn_chair_task/StaticMeshes/kt_furn_chair_task"
-
-
-def kit_chair(label, x, y, yaw, folder):
-    """The real kit task chair (chrome five-star base, black ribbed leather), placed like prop().
-    It faces +y at yaw 0, so it turns 90 less than an SM_f9_* prop. Replaced SM_f9_task_chair on Dec 8:
-    that primitive build had a scrambled base (see floor9_chairs_kit.py)."""
-    b = ea.spawn_actor_from_object(unreal.load_asset(KIT_CHAIR), unreal.Vector(x, -y, Z), unreal.Rotator(0.0, 0.0, -yaw - 90.0))
-    return tag(b, P + label, folder)
-
-
 # ------------------------------------------------------------------ materials and meshes
 def flat(name, rgb, rough, metal=0.0, glow=0.0):
     path = f"{MATS}/{name}"
@@ -640,7 +629,7 @@ def desks(m):
                 prop("SM_f9_desk_white", f"{k}_desk", x, y, 90.0, f)
                 yaw_user = -90.0 if s > 0 else 90.0        # the user faces the row's centre line
                 skew = ((i * 7 + r * 3 + (s > 0)) % 5 - 2) * 6.0
-                kit_chair(f"{k}_chair", x + skew, yr + s * 102, yaw_user + skew, f)
+                prop("SM_f9_task_chair", f"{k}_chair", x + skew, yr + s * 102, yaw_user + skew, f)
                 prop("SM_f9_monitor", f"{k}_monitor", x + 8, yr + s * 12, -yaw_user, f, z=75.0)
                 if (i + r + (s > 0)) % 3 == 0:
                     prop("SM_f9_desklamp", f"{k}_lamp", x - 50, yr + s * 14, -yaw_user, f, z=75.0)

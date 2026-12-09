@@ -70,6 +70,27 @@ def cube(loc, size, m, bevel=0.0):
     return finish(o, m, bevel)
 
 
+def bar(a, b, w, h, m, bevel=0.004):
+    """A box from point a to point b, w wide and h tall, with every corner computed directly (no object rotation)."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    side = d.cross(Vector((0, 0, 1))).normalized() * (w / 2)
+    up = side.normalized().cross(d).normalized() * (h / 2)
+    corners = [p + sx * side + sz * up for p in (a, b) for sx in (-1, 1) for sz in (-1, 1)]
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    me = bpy.data.meshes.new("bar")
+    me.from_pydata([tuple(c) for c in corners], [], faces)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)                               # outward, whatever the winding
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("bar", me)
+    bpy.context.scene.collection.objects.link(o)
+    return finish(o, m, bevel)
+
+
 def cyl(loc, r, depth, m, verts=48, scale=(1, 1, 1), rot=(0, 0, 0), bevel=0.0):
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
     o = bpy.context.object
@@ -268,17 +289,21 @@ p = [cyl((0, 0, 0.27), 0.022, 0.40, chrome), cyl((0, 0, 0.10), 0.035, 0.12, blac
 for s in (-1, 1):
     p += [cube((0.0, s * 0.25, 0.60), (0.24, 0.035, 0.025), black, 0.01),          # arm pad
           cube((-0.04, s * 0.25, 0.53), (0.03, 0.025, 0.14), black)]
+# Five-star base, rebuilt Dec 8 (Ryan: the seat and back are fine, the base was broken). The first version set each
+# leg's rotation after placing it and then applied rotations in a loop, which left the legs at random angles and the
+# casters loose. Every point is now computed directly, so the legs, casters and gas lift are one assembled piece.
+for old in (p.pop(1), p.pop(0)):                                                    # old hub and lift, replaced below
+    bpy.data.objects.remove(old, do_unlink=True)
+p += [cyl((0, 0, 0.100), 0.048, 0.050, black, bevel=0.006),                        # hub
+      cyl((0, 0, 0.185), 0.032, 0.120, black),                                      # gas-lift sleeve
+      cyl((0, 0, 0.330), 0.020, 0.170, chrome)]                                     # gas-lift piston up to the mechanism
 for a in range(5):
-    t = a * 2 * math.pi / 5
-    p += [cube((0.16 * math.cos(t), 0.16 * math.sin(t), 0.07), (0.32, 0.04, 0.03), black),
-          sphere((0.31 * math.cos(t), 0.31 * math.sin(t), 0.03), 0.028, black)]
-    p[-2].rotation_euler = (0, 0, t)
-bpy.context.view_layer.update()
-for o in p:
-    bpy.context.view_layer.objects.active = o
-    o.select_set(True)
-    bpy.ops.object.transform_apply(rotation=True)
-    o.select_set(False)
+    t = a * 2 * math.pi / 5 + math.pi / 5                                           # a leg straight back, none straight forward
+    c, s = math.cos(t), math.sin(t)
+    p += [bar((0.035 * c, 0.035 * s, 0.100), (0.300 * c, 0.300 * s, 0.072), 0.045, 0.030, black),   # leg, sloping down
+          cyl((0.300 * c, 0.300 * s, 0.062), 0.018, 0.020, black),                 # caster housing under the leg tip
+          cyl((0.300 * c, 0.300 * s, 0.026), 0.026, 0.032, black, verts=32,
+              rot=(math.pi / 2, 0, t))]                                             # wheel, rolls along the leg
 made.append(export("SM_f9_task_chair", p))
 
 # ---- monitor 0.62 wide on a black stand; screen faces +X
