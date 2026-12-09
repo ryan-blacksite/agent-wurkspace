@@ -190,6 +190,15 @@ def marble(name, lo, hi, veins, rough, shear=(1.0, 0.6, 0.3)):
     return finish(m)
 
 
+def hearth_marble():
+    """The fireplace hearth's own stone (Dec 9). M_CEO_MarbleGrey is so pale that the hearth blew out to plain white
+    under the fire light and the wall washer; this is a mid grey with dark veins that hold up in that light."""
+    return marble("M_CEO_HearthMarble", (0.20, 0.195, 0.19), (0.30, 0.295, 0.29),
+                  [(0.003, 10.0, 2.0, 0.5, (0.10, 0.098, 0.095), 0.0),          # soft dark drifts
+                   (0.004, 70.0, 4.0, 0.9, (0.045, 0.044, 0.043), 0.0),         # thin charcoal veins
+                   (0.02, 110.0, 3.0, 0.5, (0.09, 0.088, 0.085), 0.0)], 0.10)   # hairlines
+
+
 def walnut_dark():
     """The kitchen walnut texture, darkened to the espresso walnut of the concepts."""
     src = unreal.load_asset("/Game/Materials/Kitchen/M_Kitchen_Walnut")
@@ -368,7 +377,8 @@ def run():
                     [(0.003, 10.0, 2.0, 0.35, (0.30, 0.295, 0.29), 0.0),         # soft grey drifts
                      (0.004, 70.0, 4.0, 0.45, (0.26, 0.255, 0.25), 0.0),          # sparse thin grey veins
                      (0.02, 110.0, 3.0, 0.25, (0.34, 0.335, 0.33), 0.0)], 0.06)   # faint hairlines
-    mats = {"walnut": walnut, "black": black, "led": led, "stone": grey_m, "marble": slab_m, "glass": glass, "gold": gold,
+    hearth_m = hearth_marble()
+    mats = {"walnut": walnut, "black": black, "led": led, "stone": hearth_m, "marble": slab_m, "glass": glass, "gold": gold,
             "leather": flat("M_CEO_Leather", (0.016, 0.016, 0.018), 0.36),
             "chrome": flat("M_CEO_Chrome", (0.92, 0.92, 0.94), 0.04, 1.0),
             "velvet": velvet("M_CEO_Velvet", (0.022, 0.022, 0.026), (0.09, 0.09, 0.1)),
