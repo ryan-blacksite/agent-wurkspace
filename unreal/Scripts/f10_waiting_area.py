@@ -8,8 +8,10 @@ wall (-1340, -470) facing north, rug furn_265 (-1340, -350), side table furn_267
 props, and planters furn_269/270/271. This script COMPLETES that group:
 
 What it builds (level Floor1, floor top z 3, units cm, z up):
-- Two lounge armchairs (kt_furn_armchair_lounge) on the north side of the rug at about y -230, x -1400 and -1280,
-  turned to face south toward the sofa. White.
+- Two lounge armchairs (kt_furn_armchair_lounge) on the north side of the rug, CHAIR_SPREAD cm either side of the
+  sofa's centre line (x -1340), facing south toward the sofa and each toed in CHAIR_TOE_IN degrees toward the
+  middle, so they read as a conversation group. Front edge RUG_LAP cm onto the rug. Warm oatmeal boucle fabric
+  (M_Wait_Fabric); slots named like legs/feet/metal/wood get black instead.
 - Floor lamp (kt_furn_lamp_floor) at the sofa's east end, (-1200, -470), clear of planter furn_269 at the west end.
   Black.
 - No coffee table: the existing side table furn_267 takes that spot.
@@ -21,7 +23,9 @@ Furniture is turned to face the target direction. That assumes the mesh's front 
 axis, which is the usual layout for sofas and chairs. Check this in the shots.
 
 Checks (logged): every wait_ actor's bounds against every furn_*, cushion_* and prop_* actor's bounds. An
-overlap is logged as a CLASH line. Any wait_ actor past x -1060 or north of y -150 is a WARNING line.
+overlap is logged as a CLASH line, except the armchairs standing on the rug, which is intended and logged as
+"on rug". Bounds are axis-aligned, so for the angled chairs the check is on the safe side. The gap between the two
+chairs is logged too. Any wait_ actor past x -1060 or north of y -150 is a WARNING line.
 
 Labels start with wait_, folder Floor1/Reception. Materials are /Game/Reception/M_Wait_*.
 Safe to re-run: destroys every wait_* actor first. Never saves. Never moves or deletes any other actor.
@@ -45,6 +49,14 @@ ROOM = (-1475.0, -1060.0, -525.0, 135.0)   # x0, x1, y0, y1
 WEST_OF_X = -1060.0            # everything of ours stays west of this
 NORTH_OPEN_Y = -150.0          # y above this stays open as the walkway
 BOOTH_X_MAX = -1010.0          # nothing may reach east of this
+
+GROUP_X = -1340.0             # centre line of the sofa and rug
+CHAIR_SPREAD = 70.0            # each armchair's centre is this far from GROUP_X (about 28 cm between the fronts)
+CHAIR_TOE_IN = 12.0            # degrees each armchair turns from due south toward the centre line
+CHAIR_Y = -230.0               # armchair centre y when the rug is not found
+RUG_LAP = 12.0                 # armchair fronts reach this far onto the rug
+RUG = "furn_265"
+LEG_WORDS = ("leg", "foot", "feet", "metal", "wood")
 
 ARMCHAIR = "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge"
 LAMP = "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor"
@@ -73,6 +85,46 @@ def flat(name, rgb, rough):
     k2 = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 250)
     k2.set_editor_property("r", 0.0)
     mel.connect_material_property(k2, "", MP.MP_METALLIC)
+    mel.recompile_material(m)
+    return m
+
+
+def fabric(name, dark, light, rough):
+    """Boucle / wool look: fine world-space noise mixes two close tones (the nubby weave), and a fresnel term
+    lightens grazing angles a little (the soft fuzz of the pile). Not saved, same as flat()."""
+    m = unreal.load_asset(f"{MATS}/{name}") or tools.create_asset(
+        name, MATS, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(m)
+
+    def vec(rgb, x, y):
+        c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, x, y)
+        c.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+        return c
+
+    def const(v, x, y):
+        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant, x, y)
+        k.set_editor_property("r", v)
+        return k
+
+    def lerp(a, b, alpha, x, y):
+        n = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, x, y)
+        for src, pin in ((a, "A"), (b, "B"), (alpha, "Alpha")):
+            mel.connect_material_expressions(src, "", n, pin)
+        return n
+
+    # position input left open = world position; scale 0.8 gives nubs of roughly a centimetre
+    weave = mel.create_material_expression(m, unreal.MaterialExpressionNoise, -900, 0)
+    for k, v in (("scale", 0.8), ("levels", 2), ("output_min", 0.0), ("output_max", 1.0), ("turbulence", True),
+                 ("quality", 2), ("noise_function", unreal.NoiseFunction.NOISEFUNCTION_GRADIENT_ALU)):
+        weave.set_editor_property(k, v)
+    col = lerp(vec(dark, -900, -250), vec(light, -900, -150), weave, -650, -100)
+    fuzz = mel.create_material_expression(m, unreal.MaterialExpressionFresnel, -900, 250)
+    fuzz.set_editor_property("exponent", 3.0)
+    fuzz.set_editor_property("base_reflect_fraction", 0.0)
+    sheen = tuple(min(1.0, c * 1.25) for c in light)
+    mel.connect_material_property(lerp(col, vec(sheen, -650, 150), fuzz, -400, 0), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(const(rough, -400, 200), "", MP.MP_ROUGHNESS)
+    mel.connect_material_property(const(0.0, -400, 300), "", MP.MP_METALLIC)
     mel.recompile_material(m)
     return m
 
@@ -129,23 +181,23 @@ def stand(a, cx, cy, face_deg):
                                        loc.z + FZ - (origin.z - ext.z)), False, False)
 
 
-def paint(a, mat):
+def paint(a, mat, leg_mat=None):
+    """Override every material slot on this actor's own component. With leg_mat, slots named like legs get that."""
     comp = a.static_mesh_component
-    n = 1
-    try:
-        n = max(1, len(comp.get_static_mesh().static_materials))
-    except Exception:  # noqa: BLE001
-        pass
-    for i in range(n):
-        comp.set_material(i, mat)
+    names = [str(s) for s in comp.get_material_slot_names()]
+    for i in range(max(1, comp.get_num_materials())):
+        slot = names[i] if i < len(names) else ""
+        is_leg = leg_mat is not None and any(w in slot.lower() for w in LEG_WORDS)
+        comp.set_material(i, leg_mat if is_leg else mat)
+        L.append(f"  {a.get_actor_label()} slot {i} '{slot}': {(leg_mat if is_leg else mat).get_name()}")
 
 
-def spawn_mesh(label, mesh, mat, cx, cy, face_deg=None):
+def spawn_mesh(label, mesh, mat, cx, cy, face_deg=None, leg_mat=None):
     a = eas.spawn_actor_from_object(mesh, unreal.Vector(0.0, 0.0, FZ), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
     a.set_actor_label(P + label)
     a.set_folder_path(FOLDER)
     stand(a, cx, cy, face_deg)
-    paint(a, mat)
+    paint(a, mat, leg_mat)
     made.append(a)
     return a
 
@@ -189,7 +241,7 @@ def record(a):
     lab = a.get_actor_label()
     mesh = "primitive"
     try:
-        mesh = a.static_mesh_component.get_static_mesh().get_path_name()
+        mesh = a.static_mesh_component.get_editor_property("static_mesh").get_path_name()
     except Exception:  # noqa: BLE001
         pass
     L.append(f"{lab}: {mesh} at ({loc.x:.1f}, {loc.y:.1f}, {loc.z:.1f}) yaw {a.get_actor_rotation().yaw:.1f}; "
@@ -210,9 +262,13 @@ def clash_check(others):
         for label, o in others.items():
             if not label.startswith(("furn_", "cushion_", "prop_")):
                 continue
-            if overlap(wb, box_of(o)):
-                n += 1
-                L.append(f"CLASH {a.get_actor_label()} with {label}")
+            if not overlap(wb, box_of(o)):
+                continue
+            if label.startswith(RUG) and "armchair" in a.get_actor_label():
+                L.append(f"{a.get_actor_label()} on rug {label} (intended)")
+                continue
+            n += 1
+            L.append(f"CLASH {a.get_actor_label()} with {label}")
     L.append(f"clash check: {n} overlap(s) against furn_*, cushion_*, prop_* actors")
 
 
@@ -230,24 +286,47 @@ def run():
     arm_p, arm_m = pick("armchair", ARMCHAIR)
     lamp_p, lamp_m = pick("lamp", LAMP)
 
-    # ---- materials: white and black
-    white = flat("M_Wait_White", (0.90, 0.90, 0.88), 0.45)
+    # ---- materials: oatmeal boucle for the armchairs, black for the lamp and any chair legs
+    cloth = fabric("M_Wait_Fabric", (0.47, 0.42, 0.36), (0.62, 0.57, 0.50), 0.9)
     black = flat("M_Wait_Black", (0.02, 0.02, 0.021), 0.35)
 
-    # ---- two lounge armchairs on the north side of the rug, facing south toward the sofa
-    for i, x in enumerate((-1400.0, -1280.0), start=1):
+    # ---- two lounge armchairs on the north side of the rug, facing the sofa, each toed in toward the centre line
+    chairs = []
+    for i, side in enumerate((-1.0, 1.0), start=1):          # west chair, then east chair
+        x = GROUP_X + side * CHAIR_SPREAD
         if arm_m is not None:
-            spawn_mesh(f"armchair{i}", arm_m, white, x, -230.0, face_deg=-90.0)
+            # -90 is due south; the west chair turns a little east (toward 0), the east chair a little west
+            chairs.append(spawn_mesh(f"armchair{i}", arm_m, cloth, x, CHAIR_Y,
+                                     face_deg=-90.0 - side * CHAIR_TOE_IN, leg_mat=black))
         else:
             a = eas.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cube"),
-                                            unreal.Vector(x, -230.0, FZ + 40.0),
+                                            unreal.Vector(x, CHAIR_Y, FZ + 40.0),
                                             unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
             a.set_actor_scale3d(unreal.Vector(0.8, 0.8, 0.8))
             a.set_actor_label(f"{P}armchair{i}")
             a.set_folder_path(FOLDER)
-            paint(a, white)
+            paint(a, cloth)
             made.append(a)
+            chairs.append(a)
             L.append(f"armchair{i}: mesh missing, 80 cm box used")
+
+    # ---- slide the armchairs north or south so their fronts sit RUG_LAP cm onto the rug's north edge
+    rug = next((a for k, a in others.items() if k.startswith(RUG)), None)
+    if rug is None:
+        L.append(f"rug {RUG}* not found; armchairs left at y {CHAIR_Y}")
+    else:
+        rug_north = box_of(rug)[3]
+        for a in chairs:
+            b = box_of(a)
+            dy = (rug_north - RUG_LAP) - b[2]
+            dy = max(-30.0, min(dy, 30.0, NORTH_OPEN_Y - 5.0 - b[3]))     # small nudge only; stay out of the walkway
+            a.add_actor_world_offset(unreal.Vector(0.0, dy, 0.0), False, False)
+        L.append(f"rug north edge y {rug_north:.1f}; armchair fronts set {RUG_LAP} cm onto it where the limits allow")
+    if len(chairs) == 2:
+        gap = box_of(chairs[1])[0] - box_of(chairs[0])[1]
+        L.append(f"gap between the armchairs (nearest corners, at the fronts): {gap:.1f} cm"
+                 + ("" if gap >= 20.0 else "  WARNING under 20 cm"))
+        L.append(f"armchair1 clearance to the west wall x {ROOM[0]}: {box_of(chairs[0])[0] - ROOM[0]:.1f} cm")
 
     # ---- floor lamp at the sofa's east end, clear of planter furn_269 at the west end
     if lamp_m is not None:
