@@ -11,7 +11,7 @@ Steps (each wrapped in try/except, so one failure does not stop the rest):
   0  read the dimensions and materials of the original slab / skin / floor-8 ceiling (or of the pieces a former run
      built, or the hard-coded probe numbers), then destroy every f9b_* and f8b_* actor
   1  clear floor 9 (not Floor9/Ceiling, not the kept shell pieces) and Exterior/WarmFloors/Floor8; list leftovers
-  2  cut the atrium opening x 100..1459, y -650..1309 (35 cm ledges stay behind the facade glass): destroy the slab,
+  2  cut the atrium opening x 100..1459, y 149..1309 (35 cm ledges stay behind the facade glass): destroy the slab,
      skin and floor-8 ceiling, respawn them as boxes minus the opening (f9b_slab_*, f9b_skin_*, f8b_ceil_*), plus a
      ~45 cm slab-edge fascia (f9b_opening_edge_*)
   2b atrium ceiling: a flush white ceiling over the opening and its two facade ledges (f9b_atrium_ceil_*), dropped
@@ -57,7 +57,9 @@ PIECE_FOLDER = {"slab": "Floor9/Bones/Slab", "skin": "Floor9/Bones/Slab", "ceil"
 
 # atrium opening (x, y): 35 cm slab ledges stay behind the facade glass (x 1494, y 1344)
 OX0, OX1 = 100.0, 1459.0
-OY0, OY1 = -650.0, 1309.0
+# open side (-y) stops at the second facade post out from the stair (posts every 297 cm at y 446, 149, ...),
+# so the rest of floor 9 stays usable floor (Ryan, Dec 9)
+OY0, OY1 = 149.0, 1309.0
 
 # open stair: climbs toward -x along the wall, inboard of the bleachers
 NRISE = 22
@@ -75,10 +77,10 @@ NTIER = 9
 # (the floor-9 ducts hang to z -105, the beams to z -65), closed by white bulkheads on the two balcony sides
 ACZ0, ACZ1 = -110.0, -108.0                  # ceiling panel underside / top
 ACX0, ACX1 = 86.0, 1493.5                    # x 84..86 bulkhead, to 0.5 cm short of the facade glass
-ACY0, ACY1 = -664.0, 1343.5                  # y -666..-664 bulkhead, to 0.5 cm short of the facade glass
+ACY0, ACY1 = OY0 - 14.0, 1343.5               # bulkhead 14 cm behind the open-side edge, to 0.5 cm short of the facade glass
 BULK_T = 2.0
 CEIL9_HIDE = -35.5                           # bulkhead tops stop inside the floor-9 ceiling board (z -36..-35.2)
-NSTRIP = 6
+NSTRIP = 4
 STRIP_LEN, STRIP_W = 1000.0, 5.0
 STRIP_CD = 260.0                             # per strip: floor 8 under the opening reads about as bright as the rest
 COFFER_RECT = (ACX0 - BULK_T, ACX1, ACY0 - BULK_T, ACY1)
@@ -419,7 +421,7 @@ def step2():
         box(f"f9b_opening_edge_{name}_cap", x0, x1, y0, y1, fz1, fz1 + 1.0, black, folder, "edge")
     log(f"OPENING: x {OX0:.0f}..{OX1:.0f}, y {OY0:.0f}..{OY1:.0f} ({OX1 - OX0:.0f} x {OY1 - OY0:.0f} cm) in slab, skin and "
         f"floor-8 ceiling; ledges {1494 - OX1:.0f} cm (x) and {1344 - OY1:.0f} cm (y) stay behind the glass")
-    log("OPENING: edge fascia z -420..-375 (45 cm) on the top edge y -650..700, the right edge, the bottom edge and "
+    log(f"OPENING: edge fascia z -420..-375 (45 cm) on the top edge y {OY0:.0f}..700, the right edge, the bottom edge and "
         "the left edge; none where the stair and bleachers arrive on the top edge (y 700..1309)")
 
 
