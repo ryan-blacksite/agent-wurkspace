@@ -261,10 +261,10 @@ def gen_grass_fine(path, seed=71, S=1024):
             k = 0.74 + 0.5 * (0.55 * n1.at(u, v) + 0.45 * n2.at(u, v))
             k *= 0.88 + 0.24 * rng.random()
             i = (y * S + x) * 4
-            b[i], b[i + 1], b[i + 2] = min(255, int(50 * k)), min(255, int(72 * k)), min(255, int(26 * k))
-    root = (26, 40, 15)
-    tips = [((70, 100, 34), 0.30), ((104, 136, 48), 0.30), ((128, 156, 60), 0.16), ((88, 120, 40), 0.14),
-            ((150, 142, 70), 0.06), ((60, 86, 30), 0.04)]
+            b[i], b[i + 1], b[i + 2] = min(255, int(68 * k)), min(255, int(104 * k)), min(255, int(32 * k))
+    root = (40, 62, 20)
+    tips = [((92, 134, 42), 0.28), ((126, 168, 56), 0.30), ((156, 190, 72), 0.18), ((108, 148, 48), 0.14),
+            ((170, 166, 78), 0.06), ((80, 116, 36), 0.04)]
     for _ in range(46000):
         x, y = rng.uniform(0, S), rng.uniform(0, S)
         ang = rng.uniform(0, 2 * math.pi)
@@ -308,11 +308,11 @@ def gen_grass_macro(path, seed=72, S=256):
         for x in range(S):
             u, v = x / float(S), y / float(S)
             n = 0.6 * a.at(u, v) + 0.4 * b2.at(u, v)
-            f = 0.80 + 0.40 * n
+            f = 0.62 + 0.76 * n
             s = c.at(u, v) - 0.5                       # warm (dry) to cool (lush)
-            r = f * (1.0 + 0.16 * s)
+            r = f * (1.0 + 0.34 * s)
             g = f * (1.0 - 0.03 * s)
-            bl = f * (1.0 - 0.20 * s)
+            bl = f * (1.0 - 0.38 * s)
             im.put(x, y, _enc(r / 2.0), _enc(g / 2.0), _enc(bl / 2.0))
     im.save(path)
 
@@ -642,9 +642,15 @@ def build_grass_material(fine, macro):
                       A=node(m, unreal.MaterialExpressionMultiply, A=detail, B=macro_f), B=stripe),
                B=vparam(m, "Tint", 1.0, 1.0, 1.0))
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    mel.connect_material_property(sparam(m, "Rough", 0.93), "", MP.MP_ROUGHNESS)
+    try:    # bright blade sheen at grazing angles
+        fr = node(m, unreal.MaterialExpressionFresnel, {"exponent": 3.5})
+        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=node(
+            m, unreal.MaterialExpressionMultiply, A=col, B=fr), B=0.35), "", MP.MP_EMISSIVE_COLOR)
+    except Exception as e:  # noqa: BLE001
+        L.append("grass sheen not built (%s)" % e)
+    mel.connect_material_property(sparam(m, "Rough", 0.88), "", MP.MP_ROUGHNESS)
     try:
-        mel.connect_material_property(_const(m, 0.22), "", MP.MP_SPECULAR)
+        mel.connect_material_property(_const(m, 0.4), "", MP.MP_SPECULAR)
     except Exception as e:  # noqa: BLE001
         L.append("grass specular not set (%s)" % e)
     mel.recompile_material(m)
@@ -668,8 +674,8 @@ def build_bark_material(tex):
     return m
 
 
-def build_leaf_material(tcol, tmask):
-    m = new_material("M_ParkX_Leaf")
+def build_leaf_material(tcol, tmask, name="M_ParkX_Leaf", flat=False):
+    m = new_material(name)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
     m.set_editor_property("two_sided", True)
     uvs = node(m, unreal.MaterialExpressionTextureCoordinate)
@@ -686,7 +692,11 @@ def build_leaf_material(tcol, tmask):
     except Exception as e:  # noqa: BLE001
         L.append("leaf per-instance variation not built (%s)" % e)
         tint = vparam(m, "TintA", 1.0, 1.0, 1.0)
-    base = node(m, unreal.MaterialExpressionMultiply, A=(tc, "RGB"), B=tint)
+    if flat:    # blossom: the tint is the colour, the sprig texture only shades it
+        shade = node(m, unreal.MaterialExpressionAdd, A=0.55, B=node(m, unreal.MaterialExpressionMultiply, A=(tc, "G"), B=3.0))
+        base = node(m, unreal.MaterialExpressionMultiply, A=shade, B=tint)
+    else:
+        base = node(m, unreal.MaterialExpressionMultiply, A=(tc, "RGB"), B=tint)
     if bright is not None:
         base = node(m, unreal.MaterialExpressionMultiply, A=base, B=bright)
     mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
@@ -943,11 +953,15 @@ def bench(bt, mats, cx, cy, face_yaw):
 # ------------------------------------------------------------------ trees
 SPECIES = {
     # H range (cm), crown half-width / H, crown half-height / H, fork height / H, scaffold limbs, leaf clusters,
-    # leaf material, bark material
-    "plane": dict(H=(900, 1040), crown=0.43, rz=0.30, fork=(0.30, 0.37), scaf=(5, 6), n=125, leaf="plane", bark="bark_pale"),
-    "lime": dict(H=(780, 900), crown=0.33, rz=0.36, fork=(0.27, 0.34), scaf=(5, 6), n=105, leaf="lime", bark="bark"),
-    "oak": dict(H=(760, 1000), crown=0.50, rz=0.27, fork=(0.28, 0.36), scaf=(5, 6), n=135, leaf="oak", bark="bark_dark"),
-    "orn": dict(H=(380, 520), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=48, leaf="orn", bark="bark_pale"),
+    # leaf material, bark material, optional second leaf material (alt) used on a share of the clusters
+    "plane": dict(H=(1200, 1500), crown=0.43, rz=0.30, fork=(0.28, 0.34), scaf=(5, 6), n=300, leaf="plane", bark="bark_pale"),
+    "lime": dict(H=(950, 1150), crown=0.37, rz=0.36, fork=(0.26, 0.32), scaf=(5, 6), n=210, leaf="lime", bark="bark"),
+    "oak": dict(H=(1100, 1400), crown=0.46, rz=0.27, fork=(0.27, 0.34), scaf=(5, 6), n=320, leaf="oak", bark="bark_dark"),
+    "orn": dict(H=(420, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=90, leaf="orn", bark="bark_pale"),
+    "bloomp": dict(H=(430, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=110, leaf="bloomp", bark="bark_dark",
+                   alt="orn", alt_share=0.30),
+    "bloomw": dict(H=(430, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=110, leaf="bloomw", bark="bark_dark",
+                   alt="orn", alt_share=0.30),
 }
 
 
@@ -1045,17 +1059,20 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H, pit=True):
         dl = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
         if dl < 1e-3:
             continue
-        rf = rng.uniform(0.40, 1.0) ** 0.55
+        rf = rng.uniform(0.62, 1.0) ** 0.35
         p = (cx + d[0] / dl * R * rf, cy + d[1] / dl * R * rf, zc + d[2] / dl * Rz * rf)
         if p[2] < zc - Rz * 0.55 and rng.random() < 0.8:
             continue
-        clusters.append((p[0], p[1], p[2], rng.uniform(0.9, 1.35)))
+        clusters.append((p[0], p[1], p[2], rng.uniform(1.0, 1.5)))
     sz = math.sqrt(H / 900.0)
     for (px, py, pz, s) in clusters:
         s = s * sz
         mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
         tag = "A" if mesh is meshes["leafA"] else "B"
-        bt.add("leaf_%s_%s" % (sp["leaf"], tag), mesh, [leaf_mat],
+        lk = sp["leaf"]
+        if "alt" in sp and rng.random() < sp["alt_share"]:
+            lk = sp["alt"]
+        bt.add("leaf_%s_%s" % (lk, tag), mesh, [mats["leaf_" + lk]],
                xform(px, py, pz, rng.uniform(0.0, 360.0), s, s * rng.uniform(0.9, 1.1), s * rng.uniform(0.62, 0.86),
                      pitch=rng.uniform(-22.0, 22.0), roll=rng.uniform(-22.0, 22.0)))
     if pit:
@@ -1111,7 +1128,10 @@ def plan_trees(rng):
             for k in range(1, n - 1):
                 kk = rng.choice(["oak", "plane", "lime", kind])
                 members.append((kk, rng.uniform(0.62, 0.86) * rng.uniform(*SPECIES[kk]["H"])))
-            members.append(("orn", rng.uniform(*SPECIES["orn"]["H"])))
+            members.append((rng.choice(["orn", "bloomp", "bloomw"]), rng.uniform(420, 540)))
+            for _b in range(rng.randint(1, 3)):
+                kb_ = rng.choice(["bloomp", "bloomw", "bloomp"])
+                members.append((kb_, rng.uniform(*SPECIES[kb_]["H"])))
             placed = 0
             for kk, H in members:
                 for _t in range(40):
@@ -1128,24 +1148,29 @@ def plan_trees(rng):
 
 
 def shrub_row(bt, mats, meshes, rng, trees):
-    """Low shrub clumps in a close row along the inside of the spine kerbs, broken at the walks and the trees."""
+    """Continuous low hedges (60 cm tall, 50 cm deep) along the inside of both spine kerbs: a dark core box with
+    two staggered rows of leaf clumps over it, broken at the cross walks and the plaza."""
+    runs = [(Y1 - KW, CROSS[0][1] + KW), (CROSS[0][0] - KW, PLAZA[3] + KW), (PLAZA[2] - KW, CROSS[2][1] + KW),
+            (CROSS[2][0] - KW, Y0 + KW)]
     n = 0
-    for xr in (SP0 - KW - 55.0, SP1 + KW + 55.0):
-        y = Y1 - 60.0
-        while y > Y0 + 60.0:
-            y -= rng.uniform(95.0, 135.0)
-            if any(c0 - 70 < y < c1 + 70 for c0, c1 in CROSS) or PLAZA[2] - 70 < y < PLAZA[3] + 70:
-                continue
-            if any((xr - t[0]) ** 2 + (y - t[1]) ** 2 < 175.0 ** 2 for t in trees):
-                continue
-            s = rng.uniform(0.72, 1.02)
-            tone = "shrub_a" if rng.random() < 0.72 else "shrub_b"
-            mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
-            tag = "A" if mesh is meshes["leafA"] else "B"
-            bt.add("leaf_%s_%s" % (tone, tag), mesh, [mats["leaf_" + tone]],
-                   xform(xr + rng.uniform(-14, 14), y, Z_GRASS + 22.0 * s, rng.uniform(0, 360), s, s * rng.uniform(0.9, 1.15),
-                         s * rng.uniform(0.5, 0.64), pitch=rng.uniform(-8, 8), roll=rng.uniform(-8, 8)))
-            n += 1
+    for side in (-1, 1):
+        edge = SP0 - KW if side < 0 else SP1 + KW          # kerb face
+        xa, xb = (edge - 50.0, edge - 3.0) if side < 0 else (edge + 3.0, edge + 50.0)
+        xc = (xa + xb) / 2.0
+        for yh, yl in runs:
+            yh, yl = yh - 8.0, yl + 8.0
+            bt.box("hedge_core", xa, xb, yl, yh, Z_GRASS - 1.0, Z_GRASS + 46.0, mats["hedge_core"])
+            y = yh - 18.0
+            while y > yl + 12.0:
+                for dx in (-9.0, 9.0):
+                    s_ = rng.uniform(0.52, 0.66)
+                    mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
+                    tag = "A" if mesh is meshes["leafA"] else "B"
+                    bt.add("leaf_shrub_a_" + tag, mesh, [mats["leaf_shrub_a"]],
+                           xform(xc + dx + rng.uniform(-4, 4), y + rng.uniform(-6, 6), Z_GRASS + 36.0, rng.uniform(0, 360),
+                                 s_ * 0.8, s_, s_ * rng.uniform(0.5, 0.6), pitch=rng.uniform(-6, 6), roll=rng.uniform(-6, 6)))
+                    n += 1
+                y -= rng.uniform(26.0, 34.0)
     return n
 
 
@@ -1234,15 +1259,15 @@ def run():
         raise RuntimeError("missing %s (run tower_city_bay.py first)" % SURFACE_PARENT)
 
     # textures
-    gen_grass_fine(os.path.join(PNG_DIR, "grass_fine_v1.png"))
-    gen_grass_macro(os.path.join(PNG_DIR, "grass_macro_v1.png"))
+    gen_grass_fine(os.path.join(PNG_DIR, "grass_fine_v2.png"))
+    gen_grass_macro(os.path.join(PNG_DIR, "grass_macro_v2.png"))
     gen_pave(os.path.join(PNG_DIR, "pave_v1.png"))
     gen_border(os.path.join(PNG_DIR, "border_v1.png"))
     gen_kerb(os.path.join(PNG_DIR, "kerb_v1.png"))
     gen_bark(os.path.join(PNG_DIR, "bark_v1.png"))
     gen_leaf(os.path.join(PNG_DIR, "leaf_col_v1.png"), os.path.join(PNG_DIR, "leaf_mask_v1.png"))
     tex = {k: import_tex(f, n) for k, f, n in (
-        ("grass", "grass_fine_v1.png", "T_ParkX_GrassFine"), ("macro", "grass_macro_v1.png", "T_ParkX_GrassMacro"),
+        ("grass", "grass_fine_v2.png", "T_ParkX_GrassFine"), ("macro", "grass_macro_v2.png", "T_ParkX_GrassMacro"),
         ("pave", "pave_v1.png", "T_ParkX_Pave"), ("border", "border_v1.png", "T_ParkX_Border"),
         ("kerb", "kerb_v1.png", "T_ParkX_Kerb"), ("bark", "bark_v1.png", "T_ParkX_Bark"),
         ("leaf", "leaf_col_v1.png", "T_ParkX_LeafColour"), ("mask", "leaf_mask_v1.png", "T_ParkX_LeafMask"))}
@@ -1251,7 +1276,7 @@ def run():
     # materials
     mats = {}
     grass_master = build_grass_material(tex["grass"], tex["macro"])
-    mats["grass"] = new_mic("MI_ParkX_Grass", grass_master, {"Rough": 0.93}, {"Tint": (1.0, 1.0, 1.0)})
+    mats["grass"] = new_mic("MI_ParkX_Grass", grass_master, {"Rough": 0.88}, {"Tint": (1.12, 1.1, 0.98)})
     mats["pave"] = new_mic("MI_ParkX_Pave", parent, {"TileSize": 240.0, "Rough": 0.55}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["pave"]})
     mats["border"] = new_mic("MI_ParkX_Border", parent, {"TileSize": 120.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["border"]})
     mats["kerb"] = new_mic("MI_ParkX_Kerb", parent, {"TileSize": 100.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["kerb"]})
@@ -1267,10 +1292,14 @@ def run():
     mats["bark_pale"] = new_mic("MI_ParkX_BarkPale", bark_master, {"Rough": 0.9}, {"Tint": (1.6, 1.5, 1.4)})
     mats["bark_dark"] = new_mic("MI_ParkX_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.75, 0.7, 0.66)})
     leaf_master = build_leaf_material(tex["leaf"], tex["mask"])
+    bloom_master = build_leaf_material(tex["leaf"], tex["mask"], "M_ParkX_Bloom", True)
     for key, ta, tb in (("plane", (0.95, 1.05, 0.85), (1.15, 1.2, 0.8)), ("lime", (1.12, 1.18, 0.7), (1.35, 1.35, 0.78)),
                         ("oak", (0.72, 0.86, 0.72), (0.92, 1.0, 0.78)), ("orn", (1.05, 1.0, 0.8), (1.5, 1.15, 0.7)),
                         ("shrub_a", (0.7, 0.88, 0.68), (0.88, 1.02, 0.76)), ("shrub_b", (1.0, 1.0, 0.62), (1.3, 1.2, 0.7))):
         mats["leaf_" + key] = new_mic("MI_ParkX_Leaf_" + key, leaf_master, None, {"TintA": ta, "TintB": tb})
+    for key, ta, tb in (("bloomp", (0.80, 0.42, 0.52), (0.95, 0.60, 0.68)), ("bloomw", (0.86, 0.84, 0.80), (0.98, 0.96, 0.92))):
+        mats["leaf_" + key] = new_mic("MI_ParkX_Leaf_" + key, bloom_master, None, {"TintA": ta, "TintB": tb})
+    mats["hedge_core"] = plain_material("M_ParkX_HedgeCore", (0.018, 0.045, 0.011), 0.85)
     L.append("materials in %s: M_ParkX_Grass/Bark/Leaf/BlackMetal and the MI_ParkX_* instances" % ASSETS)
     meshes = make_meshes()
 
@@ -1327,11 +1356,11 @@ def run():
     for (x, y, kk, H) in plan:
         ncl += build_tree(bt, mats, meshes, x, y, Z_GRASS, rng, SPECIES[kk], H)
         kinds_n[kk] = kinds_n.get(kk, 0) + 1
-    ncl += build_tree(bt, mats, meshes, PC[0], PC[1], Z_PIT, rng, SPECIES["oak"], 1180.0, pit=False)
+    ncl += build_tree(bt, mats, meshes, PC[0], PC[1], Z_PIT, rng, SPECIES["oak"], 1500.0, pit=False)
     L.append("trees: %d in the spine allee, %d along the cross walk, %d in %d groups, 1 specimen in the plaza pit; %s; %d leaf clusters"
              % (n_spine, n_cross, n_group, ng, kinds_n, ncl))
     ns = shrub_row(bt, mats, meshes, rng, plan)
-    L.append("shrub clumps along the spine kerbs: %d" % ns)
+    L.append("hedge leaf clumps along the spine kerbs: %d" % ns)
 
     ka, ni, counts = bt.flush()
     L.append("%d instances in %d actors: %s" % (ni, ka, ", ".join(counts)))
