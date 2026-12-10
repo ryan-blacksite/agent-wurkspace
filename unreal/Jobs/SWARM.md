@@ -20,9 +20,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 9 | `out_park` | Bayfront park: real trees in groupings, real grass, paths, borders | `parkx_` | `Bay/ParkDetail` | | claimed |
 | 10 | `out_seawall` | Riprap stone and a real seawall edge where water meets land | `wallx_` | `Bay/SeawallDetail` | | claimed |
 | 11 | `out_ship` | A real-looking cargo ship instead of the box ship | `shipx_` | `Bay/ShipDetail` | | claimed |
-| 12 | `out_skyline_glass` | Curtain-wall glass on the skyline towers | `skyx_` | `Bay/SkylineDetail` | | claimed |
+| 12 | `out_skyline_glass` | Curtain-wall glass materials for the new towers | `skyx_` | `Bay/SkylineDetail` | | claimed |
 | 13 | `out_promenade` | Promenade paving, steps and the far-coast houses | `promx_` | `Bay/PromenadeDetail` | | claimed |
-| 14 | `street_front` | The street out front: upscale downtown promenade at dusk | (set when split) | `Exterior/Street` | Ryan's street photos | open (split into jobs once the photos land) |
+| 14 | `street_front` | The street out front (split into 15-21 below) | | | | split |
+| 15 | `city_grid` | Clear the old city; lay the new streets, sidewalks and crossings | `gridx_` | `City/Grid` | | claimed |
+| 16 | `city_towers` | Real-scale downtown towers on the core, midrise and landmark blocks | `towx_` | `City/Towers` | 12 | claimed |
+| 17 | `city_enterable` | Two empty towers people can walk into and occupy later | `entx_` | `City/Enterable` | | claimed |
+| 18 | `street_storefronts` | The Paseo storefront podium: lit shops, signage, terraces | `shopx_` | `City/Storefronts` | | claimed |
+| 19 | `street_life` | Paseo promenade: pavers, lights, trees, palms, cafes, stalls | `lifex_` | `City/StreetLife` | | claimed |
+| 20 | `street_traffic` | Street lamps, street trees and cars re-placed on the new grid | `trafx_` | `City/Traffic` | 15 | claimed |
+| 21 | `city_growth` | Grade the hills for the outskirts; growth plots | `growx_` | `City/Growth` | Ryan's OK | open (phase 2) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -143,14 +150,16 @@ The cargo ship (`bay_ship_hull`, `bay_ship_bridge`, `bay_ship_cont_*`) is boxes;
   and a funnel, deck cranes or hatch covers, and container stacks with varied colours and ribbed sides.
 
 ## 12. `out_skyline_glass`
-The skyline towers (`bay_b*` in `Bay/City` and `Bay/FarShore`) use flat, stretched, repeating window textures, and
-the round towers show smeared streaky glass.
-- **Removes:** nothing; this job may change the materials on `bay_b*` actors (log every actor it changes).
-- **Build:** new facade materials in `/Game/Bay/SkylineDetail/`: a curtain wall with real mullions and transoms at
-  floor-to-floor spacing, glass that reflects the sky (low roughness, slight tint), per-building variation so the
-  grid doesn't repeat visibly, and world-aligned mapping on round towers so the glass isn't smeared. Keep the lit
-  windows at night if the current material has them.
-
+The old skyline towers (`bay_b*`) used flat, stretched, repeating window textures and the round ones showed smeared
+streaky glass. Those towers are being replaced (job 15), so this job now builds the **material library the new
+towers use** (job 16 needs it), and leaves the old towers alone.
+- **Removes:** nothing. Changes no actors except its own `skyx_` sample swatches.
+- **Build:** facade materials in `/Game/Bay/SkylineDetail/`: three or four curtain-wall variants (blue-grey, silver,
+  bronze, dark) with real mullions and transoms at 380 cm floor-to-floor, glass that reflects the sky, per-actor
+  variation so the grid doesn't repeat, world-aligned mapping correct on curved and twisted surfaces, lit night
+  windows (random per-floor pattern), plus a stone/metal spandrel variant. A row of `skyx_` swatch towers at
+  x -60000, y 30000..40000 to review them, and a short README section in the script docstring on how job 16 applies
+  each material.
 ## 13. `out_promenade`
 The waterfront promenade (west and north banks of `Bay/Shore`) has flat, noisy paving and plain block steps, and the
 far coast shows white box houses on the hills (`bay_coast_coast_house_*`).
@@ -165,3 +174,60 @@ fidelity and vibe and excitement downtown." His photos land at `references/stree
 upscale downtown promenade at dusk: warm-lit multi-storey storefronts, signage and neon (invented names only),
 patterned pavers, bollards and slim light poles, trees in string lights, palms, café seating, market stalls, parked
 luxury cars, wet-street reflections. Bridget splits it into jobs once the photos are in.
+
+## The new city (Dec 9): jobs 15-21
+Ryan: "This whole city is going to be like dubai ... just way better! Think the coolest downtown areas in the world."
+He wants a city that grows: a dense downtown now, some empty buildings people move into, and open land on the
+outskirts for users to build on later. The old city's buildings are far too small, so it is rebuilt at real
+downtown scale. **Every city job imports `unreal/Scripts/city_plan.py`** for the blocks, streets, zones and
+heights; don't invent your own grid. Ground-level look: Ryan's street photos in blacksite-comms
+`references/street/` (an upscale downtown promenade at dusk). Invented brand names and logos only, never real
+ones. The photos never go into this repo.
+
+Job 12 now makes the curtain-wall material library the new towers use (the old towers are going away).
+
+## 15. `city_grid`
+- **Removes:** every actor in `Bay/City` (the old towers), and the old road grid that served them (find its labels in
+  `tower_city_bay.py`'s roads stage). Also the old front street from `tower_exterior.py`: `ext_street`, `ext_kerb`,
+  `ext_kerb_far`, `ext_sidewalk_far`, `ext_dash*`, `ext_zebra*`. Log every label removed.
+- **Build:** every street in `city_plan.py` (Paseo carriageway with its median, AVENUES, CROSS_STREETS): asphalt
+  (wet, with real lane markings), 15 cm granite kerbs, 5 m sidewalks of pale pavers, zebra crossings at every
+  junction, simple drains. Measure the landscape height at each block's corners and centre with line traces;
+  write `unreal/Scripts/city_grid_terrain.json` listing blocks whose terrain is above z -3700 (`needs_grading`).
+  Under every block, a 1 cm lot pad so the hills' grass doesn't show through flat blocks.
+
+## 16. `city_towers` (needs 12)
+Real-scale towers on the `core`, `midrise` and `landmark` blocks and behind the Paseo podium (`paseo` blocks, set
+back 25 m from x -7330). Footprints 30-60 m, heights from `HEIGHTS`, one or two towers per block plus a podium.
+Variety like the world's best skylines: setbacks, chamfered and rounded corners, twisted or tapering forms, a
+few with sky gardens and crowns; the landmark is a 600 m supertall with a spire, lit at night. Curtain walls
+from job 12's materials, lit windows at night, rooftop plant and lights. Generated meshes and instancing; keep
+the actor count low. Skip blocks listed as `needs_grading`.
+
+## 17. `city_enterable`
+On blocks `B-N1` and `B-S1`: an empty office tower each, built to walk into: a double-height glass lobby with
+doors on the street, an elevator core with lifts, stairs, and open, empty floor plates (every 380 cm) with
+lighting, a curtain wall, and nothing inside. Heights from `HEIGHTS["enterable"]`. Mark them as available:
+a discreet lit "AVAILABLE" plaque at the door. The level's office tower (`tower_build.py`) is the style match.
+
+## 18. `street_storefronts`
+On the Paseo face of the `paseo` blocks (x -7330, the whole run y -34500..22500 less the cross streets): a 3-4
+storey podium of shopfronts in the spirit of Ryan's photos: art-deco and modern frontages in cream stone and
+bronze, tall glass with warm glowing interiors, invented illuminated signs and a little neon, canopies, a
+corner tower or two, rooftop terraces with wood pergolas and hanging rattan lanterns, upper-floor balconies.
+Every frontage is different. The towers behind are job 16; leave a 25 m setback free.
+
+## 19. `street_life`
+The Paseo promenade (`PASEO_WALK`) and median: patterned pavers, bollards, slim modern light poles with a warm
+glow, palms and canopy trees wrapped in string lights, string lights overhead between poles, cafe tables and
+chairs with umbrellas, a few market stalls with awnings, planters, benches. Busy and festive, like the photos.
+
+## 20. `street_traffic` (needs 15)
+The old lamps (job 6, `lampx_`), street trees (job 5, `treex_`) and cars (job 3, `carx_`) stood on the old road
+grid. Rebuild those instanced actors along the new streets with the same part builders (lamps every 25 m on both
+sidewalks, street trees between them, cars driving in lanes and parked along the kerbs, luxury models on the
+Paseo with invented badges). Keep the ones outside the city grid (shore, park) where they are.
+
+## 21. `city_growth` (phase 2, needs Ryan's OK)
+Grading the hills west and south so the city can grow outward, and growth plots with road stubs. This reshapes
+the landscape and the coast Ryan sees from his office, so it waits for his go-ahead.
