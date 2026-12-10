@@ -31,13 +31,21 @@ Placement (fix round 1). The old ship sat at (60000, 42000), under the level's l
 the landscape over a grid (1000 cm) inside water A and B, drops cells that are above z -3770, outside the water, near the
 piers / docks, the moored boats or the far-shore slabs, then searches candidate centres and headings for the biggest ship
 (full 327 m, else a scaled-down coastal feeder, down to about 118 m) whose hull footprint plus 20 m clearance lies on
-open water, preferring spots in view from the office (floor 10, about (1500, 1300, 200), looking out +x/+y). The chosen
+open water, preferring spots in view from the office (floor 10, looking out +x/+y; eye point in OFFICE). The chosen
 spot, size and the trace figures are logged.
 
 Round 2: scale capped at 0.75 (245 m); 60 m of open water wanted each side and 80 m clear of every tower (bay_b<n>_*),
 pier and dock footprint. The hull mesh also carries plate seams, frame lines, rust and runoff streaks, hawse pipes with
 anchors, draft marks and the invented name "AURELIA STAR" on both bows and the transom; shipx_foam is a waterline foam
 strip, stern turbulence and a small bow wave (a masked foam material, so it draws like an opaque one).
+
+Round 3: round 2's 80 m margin round all 1009 bay_b* parts left no water. Now: 25 m clear of pier / dock footprints and
+of only those tower footprints that reach the water (open water within one grid cell of their bounds), 30 m of water
+each side of the hull, 20 m ahead and astern, scales from 0.75 down. Among the fits, spots that leave open water visible
+left and right of the ship from the office (about (0, 0), z -400) score better. If nothing fits, the round-1 spot
+(15500, 19000) heading 15 is used at the largest scale whose bare hull rectangle is open water (else 0.6), with a
+WARNING in the log. Hull detail offsets (seams, frames, rust, letters, bow wave) now follow the hull's plan normal, so
+they no longer sink into the bow and stern corners.
 
 Frame. The ship is built in its own frame: lx forward (bow at +lx), ly left, z up from the water surface (z -3750). The
 meshes sit at the ship centre. The heading is chosen by the placement search (broadside to the office where the water allows).
@@ -61,7 +69,7 @@ ASSETS = GAME + "/ShipDetail"
 WZ = -3750.0
 DEFAULT_POSE = (60000.0, 42000.0, 28.0)      # centre x, y, yaw of the old ship (used only if nothing can be read)
 S = 1.0                      # ship scale: 1.0 = 327 m; smaller for a coastal feeder (set by the placement)
-OFFICE = (1500.0, 1300.0, 200.0)
+OFFICE = (0.0, 0.0, -400.0)          # eye point in the office (level coordinates)
 
 LOG = []
 
@@ -297,6 +305,20 @@ def stern_x(z):
     return (1.0 - f) * LV[i][4] + f * LV[i + 1][4]
 
 
+def side_y(x, z, off):
+    """Half width just outside the hull side at (x, z). The offset is measured along the plan normal, so it stays off the
+    surface where the side turns toward the bow or the stern corner (a y-only offset sinks in there)."""
+    sl = (hull_y(x + 20.0, z) - hull_y(x - 20.0, z)) / 40.0
+    return hull_y(x, z) + off * math.sqrt(1.0 + sl * sl)
+
+
+def plan_normal(a, b):
+    """Outward plan normal of a ring segment a -> b (rings run starboard stern-to-bow, then port bow-to-stern)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(dx, dy) or 1.0
+    return dy / ln, -dx / ln
+
+
 def side_text(g, slot, text, side, x0, z0, px, py, off=4.0):
     """Block letters on the hull side, readable from outside: starboard reads toward the bow, port toward the stern."""
     sg = -1.0 if side == "s" else 1.0
@@ -312,7 +334,7 @@ def side_text(g, slot, text, side, x0, z0, px, py, off=4.0):
                 xa, xb = cx + dirx * c * px, cx + dirx * (c + 1) * px
                 pts = []
                 for (xx, zz) in ((xa, zt), (xb, zt), (xb, zt + py), (xa, zt + py)):
-                    pts.append((xx, sg * (hull_y(xx, zz) + off), zz))
+                    pts.append((xx, sg * side_y(xx, zz, off), zz))
                 g.quad(slot, *pts)
         cx += dirx * 6 * px
 
@@ -336,12 +358,18 @@ def stern_text(g, slot, text, z0, px, py, off=3.0):
 def surf_strip(g, slot, side, xa, xb, za, zb, wa, wb, off=2.5):
     """A thin quad on the hull side from (x +- wa at za, the lower edge) to (x +- wb at zb), outward-facing."""
     sg = -1.0 if side == "s" else 1.0
-    lo = [(xa - wa, za), (xa + wa, za)]
-    hi = [(xb + wb, zb), (xb - wb, zb)]
-    pts = [(x, sg * (hull_y(x, z) + off), z) for (x, z) in lo + hi]
-    if side == "p":
-        pts = [pts[1], pts[0], pts[3], pts[2]]
-    g.quad(slot, *pts)
+    nseg = max(1, int(math.ceil(abs(zb - za) / 120.0)))       # short pieces: a straight chord would cut into the hull
+    for k in range(nseg):
+        f0, f1 = k / nseg, (k + 1) / nseg
+        x0, x1 = xa + (xb - xa) * f0, xa + (xb - xa) * f1
+        w0, w1 = wa + (wb - wa) * f0, wa + (wb - wa) * f1
+        z0, z1 = za + (zb - za) * f0, za + (zb - za) * f1
+        lo = [(x0 - w0, z0), (x0 + w0, z0)]
+        hi = [(x1 + w1, z1), (x1 - w1, z1)]
+        pts = [(x, sg * side_y(x, z, off), z) for (x, z) in lo + hi]
+        if side == "p":
+            pts = [pts[1], pts[0], pts[3], pts[2]]
+        g.quad(slot, *pts)
 
 
 def hull_details(g, PL):
@@ -354,26 +382,28 @@ def hull_details(g, PL):
         while i < TOP - 1 and zt > LV[i + 1][0]:
             i += 1
         f = (zt - LV[i][0]) / (LV[i + 1][0] - LV[i][0])
-        for f0, f1 in ((f - 0.012, f + 0.012),):
-            def pt(j, ff):
-                a, b = PL[i][j], PL[i + 1][j]
-                sg = -1.0 if j < M else 1.0
-                return (a[0] + (b[0] - a[0]) * ff, a[1] + (b[1] - a[1]) * ff + sg * 2.0, a[2] + (b[2] - a[2]) * ff)
-            for j in range(n - 1):
-                if j == M - 1:
-                    continue                                   # the bow tip joins both sides
-                ia = [g.add(pt(j, f0)), g.add(pt(j + 1, f0)), g.add(pt(j + 1, f1)), g.add(pt(j, f1))]
-                g.tris("seam", [(ia[0], ia[1], ia[2]), (ia[0], ia[2], ia[3])])
+        f0, f1 = f - 0.012, f + 0.012
+
+        def pt(j, ff, nrm):
+            a, b = PL[i][j], PL[i + 1][j]
+            return (a[0] + (b[0] - a[0]) * ff + nrm[0] * 3.0, a[1] + (b[1] - a[1]) * ff + nrm[1] * 3.0, a[2] + (b[2] - a[2]) * ff)
+        for j in range(n - 1):
+            if j == M - 1:
+                continue                                   # the bow tip joins both sides
+            nrm = plan_normal(PL[i][j], PL[i][j + 1])
+            ia = [g.add(pt(j, f0, nrm)), g.add(pt(j + 1, f0, nrm)), g.add(pt(j + 1, f1, nrm)), g.add(pt(j, f1, nrm))]
+            g.tris("seam", [(ia[0], ia[1], ia[2]), (ia[0], ia[2], ia[3])])
     # vertical frame lines every ring station of the parallel body, then every other one round the bow
     cols = list(range(5, 20)) + [21, 23, 25, 27]
+    def frame_pt(i, j, along):
+        a, b, p = PL[i][j - 1], PL[i][j + 1], PL[i][j]
+        nx, ny = plan_normal(a, b)
+        tx, ty = -ny, nx                                   # ring direction
+        return (p[0] + tx * along + nx * 3.0, p[1] + ty * along + ny * 3.0, p[2])
     for k in cols:
-        for j, sg in ((k, -1.0), (n - 1 - k, 1.0)):
+        for j in (k, n - 1 - k):
             for i in range(4, TOP):
-                lo, hi = PL[i][j], PL[i + 1][j]
-                xs = (-1.0, 1.0) if sg < 0 else (1.0, -1.0)
-                q = [(lo[0] + 6.0 * xs[0], lo[1] + sg * 2.0, lo[2]), (lo[0] + 6.0 * xs[1], lo[1] + sg * 2.0, lo[2]),
-                     (hi[0] + 6.0 * xs[1], hi[1] + sg * 2.0, hi[2]), (hi[0] + 6.0 * xs[0], hi[1] + sg * 2.0, hi[2])]
-                g.quad("seam", *q)
+                g.quad("seam", frame_pt(i, j, -6.0), frame_pt(i, j, 6.0), frame_pt(i + 1, j, 6.0), frame_pt(i + 1, j, -6.0))
     # rust and runoff streaks under scuppers (random along the side) and under the hawse pipes
     top = ZD - 80.0
     for side in ("s", "p"):
@@ -438,7 +468,8 @@ def foam_geo():
         g.tris("foam", out)
     # stern turbulence: a trapezoid behind the transom, 14 m long
     x0, w0 = wl[0]
-    quad = [(x0 + 5.0, -w0, ZF), (x0 + 5.0, w0, ZF), (x0 - 1400.0, w0 * 1.5, ZF), (x0 - 1400.0, -w0 * 1.5, ZF)]
+    zt = ZF + 1.5                                          # not coplanar with the waterline strip
+    quad = [(x0 + 5.0, -w0, zt), (x0 + 5.0, w0, zt), (x0 - 1400.0, w0 * 1.5, zt), (x0 - 1400.0, -w0 * 1.5, zt)]
     i = [g.add(p, uv) for p, uv in zip(quad, ((0, 0), (0, 0), (0, 1), (0, 1)))]
     g.tris("foam", [(i[0], i[2], i[3]), (i[0], i[1], i[2])])
     # bow wave: a foam sheet curling up the stem and falling away to the sides over 18 m
@@ -449,7 +480,7 @@ def foam_geo():
             x = xs - 180.0 * k
             hw = wl_pt(max(0.0, min(1.0, (x - wl[0][0]) / (wl[-1][0] - wl[0][0]))))[1]
             h = 150.0 * math.exp(-k / 3.2)
-            ins = g.add((x, sg * (hw + 6.0), 10.0 + h), (k, 0.0))
+            ins = g.add((x, sg * side_y(x, 10.0 + h, 6.0), 10.0 + h), (k, 0.0))    # on the raked, flared stem at that height
             outs = g.add((x, sg * (hw + 140.0 + 60.0 * k), 10.0), (k, 1.0))
             rows.append((ins, outs))
         out = []
@@ -670,7 +701,13 @@ def foam_material():
         return m
     except Exception:  # noqa: BLE001
         log("foam material graph failed, using a plain pale material:\n" + traceback.format_exc())
-        return flat_material(name, (0.72, 0.76, 0.78), 0.9, 0.0)
+        m = flat_material(name, (0.72, 0.76, 0.78), 0.9, 0.0)
+        try:   # an earlier run may have left the asset masked; with no mask input it could vanish
+            m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_OPAQUE)
+            mel.recompile_material(m)
+        except Exception:  # noqa: BLE001
+            log("foam fallback: could not set the blend mode to opaque")
+        return m
 
 
 def make_materials():
@@ -896,12 +933,19 @@ GX0, GX1, GY0, GY1, GSTEP = -2500.0, 50000.0, -9000.0, 50000.0, 1000.0
 CLEAR = 2000.0               # 20 m ahead and astern of the hull
 LAND_MAX = -3770.0           # ground must be below this over the whole footprint
 SCALES = [0.75, 0.65, 0.52, 0.43, 0.36]      # capped at 0.75 (245 m): the inlet is narrow
-SIDE_CLEAR = 6000.0          # open water wanted each side of the hull (60 m)
-OBST_CLEAR = 8000.0          # at least 80 m from any tower or pier footprint
+SIDE_CLEAR = 3000.0          # open water wanted each side of the hull (30 m)
+OBST_CLEAR = 2500.0          # 25 m from pier / dock footprints and from towers that reach the water
+TOWER_REACH = GSTEP          # a tower "reaches the water" if open water lies within one grid cell of its bounds
+FALLBACK = (15500.0, 19000.0, 15)   # the round-1 spot (looked right in the editor) if nothing else fits
+FALLBACK_SCALE = 0.6
 
 
 def in_rect(x, y, r, m=0.0):
     return r[0] - m <= x <= r[1] + m and r[2] - m <= y <= r[3] + m
+
+
+def cell(x, y):
+    return int(round((x - GX0) / GSTEP)), int(round((y - GY0) / GSTEP))
 
 
 def ground_grid(acts):
@@ -928,36 +972,57 @@ def ground_grid(acts):
 
 
 def pier_boxes(acts):
-    """Plan-view bounds of every pier, dock and tower / building (bay_b<digits>_*) actor."""
+    """Plan-view bounds of every pier, dock and tower / building (bay_b<digits>_*) actor: (x0, x1, y0, y1, label, kind)."""
     out = []
     bpat = re.compile(r"^bay_b\d+_")
     for a in acts:
         lab = a.get_actor_label()
-        if lab.startswith("bay_pier") or lab.startswith("bay_dock") or bpat.match(lab):
+        kind = "pier" if lab.startswith(("bay_pier", "bay_dock")) else ("tower" if bpat.match(lab) else None)
+        if kind:
             o, e = a.get_actor_bounds(False)
-            out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, lab))
+            out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, lab, kind))
     return out
 
 
+def near_water(H, box, reach):
+    """Does any traced cell within reach of this plan box have ground below LAND_MAX?"""
+    bx0, bx1, by0, by1 = box[:4]
+    ix0, iy0 = cell(bx0 - reach, by0 - reach)
+    ix1, iy1 = cell(bx1 + reach, by1 + reach)
+    for ix in range(ix0, ix1 + 1):
+        for iy in range(iy0, iy1 + 1):
+            z = H.get((ix, iy))
+            if z is not None and z < LAND_MAX and in_rect(GX0 + ix * GSTEP, GY0 + iy * GSTEP, box, reach):
+                return True
+    return False
+
+
 def water_ok(H, piers):
-    ok = {}
+    """Cells the hull (plus clearance) may cover. Returns (ok, raw, obstacles): raw is plain open water (ground low, not
+    under a pier / dock / slab footprint), used by the fallback and the view check."""
+    obst = [b for b in piers if b[5] == "pier" or near_water(H, b, TOWER_REACH)]
+    ok, raw = {}, {}
     for (ix, iy), z in H.items():
         x, y = GX0 + ix * GSTEP, GY0 + iy * GSTEP
-        good = z < LAND_MAX
+        good = z < LAND_MAX and not any(in_rect(x, y, r, 600.0) for r in FAR_SLABS)
         if good:
-            for r in FAR_SLABS:
-                if in_rect(x, y, r, 600.0 + OBST_CLEAR):
-                    good = False
+            good = not any(b[0] <= x <= b[1] and b[2] <= y <= b[3] for b in piers if b[5] == "pier")
+        raw[(ix, iy)] = good
         if good:
-            for bx0, bx1, by0, by1, _ in piers:
-                if bx0 - OBST_CLEAR <= x <= bx1 + OBST_CLEAR and by0 - OBST_CLEAR <= y <= by1 + OBST_CLEAR:
+            if any(in_rect(x, y, r, 600.0 + OBST_CLEAR) for r in FAR_SLABS):
+                good = False
+        if good:
+            for b in obst:
+                if b[0] - OBST_CLEAR <= x <= b[1] + OBST_CLEAR and b[2] - OBST_CLEAR <= y <= b[3] + OBST_CLEAR:
                     good = False
+                    break
         if good:
             for bx, by, ln in BOAT_SPOTS:
                 if math.hypot(x - bx, y - by) < ln * 0.75 + 1500.0:
                     good = False
+                    break
         ok[(ix, iy)] = good
-    return ok
+    return ok, raw, obst
 
 
 def sight_clear(H, x, y, zs):
@@ -966,40 +1031,69 @@ def sight_clear(H, x, y, zs):
     for k in range(1, n):
         f = k / n
         px, py = OFFICE[0] + (x - OFFICE[0]) * f, OFFICE[1] + (y - OFFICE[1]) * f
-        z = H.get((int(round((px - GX0) / GSTEP)), int(round((py - GY0) / GSTEP))))
+        z = H.get(cell(px, py))
         if z is not None and z > OFFICE[2] + (zs - OFFICE[2]) * f:
             return False
     return True
 
 
-def find_spot(H, ok, piers):
-    """Biggest scale that fits, then the best view among its candidates. Returns (scale, x, y, yaw, score, n_fit)."""
+def footprint(sc, side, ahead):
+    """Sample points (lx, ly) over the hull rectangle at scale sc plus side / ahead-astern clearance."""
+    lx0, lx1 = LV[TOP][4] * sc - ahead, LV[TOP][5] * sc + ahead
+    hb = B * sc + side
+    pts = []
+    lx = lx0
+    while True:
+        ly = -hb
+        while ly < hb:
+            pts.append((lx, ly))
+            ly += GSTEP
+        pts.append((lx, hb))
+        if lx >= lx1:
+            break
+        lx = min(lx1, lx + GSTEP)
+    return pts
+
+
+def fits(mask, pts, cx, cy, yaw):
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return all(mask.get(cell(cx + c * lx - s_ * ly, cy + s_ * lx + c * ly), False) for lx, ly in pts)
+
+
+def side_water(raw, cx, cy, sc, yaw):
+    """Seen from the office: fraction of open water just left and just right of the ship's outline (0..1 each)."""
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    b0 = math.atan2(cy - OFFICE[1], cx - OFFICE[0])
+    rel = []
+    for lx in (LV[TOP][4] * sc, LV[TOP][5] * sc):
+        for ly in (-B * sc, B * sc):
+            wx, wy = cx + c * lx - s_ * ly, cy + s_ * lx + c * ly
+            a = math.atan2(wy - OFFICE[1], wx - OFFICE[0]) - b0
+            rel.append(math.atan2(math.sin(a), math.cos(a)))
+    d = math.hypot(cx - OFFICE[0], cy - OFFICE[1])
+    out = []
+    for edge, sgn in ((min(rel), -1.0), (max(rel), 1.0)):
+        hits = tot = 0
+        for da in (4.0, 9.0):
+            a = b0 + edge + sgn * math.radians(da)
+            for f in (0.8, 0.9, 1.0, 1.1, 1.25):
+                tot += 1
+                hits += raw.get(cell(OFFICE[0] + math.cos(a) * d * f, OFFICE[1] + math.sin(a) * d * f), False)
+        out.append(hits / tot)
+    return out
+
+
+def find_spot(H, ok, raw):
+    """Biggest scale that fits, then the best view among its candidates. Returns (scale, x, y, yaw, score, n_fit, sides)."""
     for sc in SCALES:
-        lx0, lx1 = LV[TOP][4] * sc - CLEAR, LV[TOP][5] * sc + CLEAR
-        hb = B * sc + SIDE_CLEAR
-        pts = []
-        lx = lx0
-        while lx <= lx1:
-            ly = -hb
-            while ly <= hb:
-                pts.append((lx, ly))
-                ly += GSTEP
-            pts.append((lx, hb))
-            lx += GSTEP
+        pts = footprint(sc, SIDE_CLEAR, CLEAR)
         best, nfit = None, 0
         for cx in range(int(GX0), int(GX1) + 1, 2000):
             for cy in range(int(GY0), int(GY1) + 1, 2000):
-                if not ok.get((int(round((cx - GX0) / GSTEP)), int(round((cy - GY0) / GSTEP))), False):
+                if not ok.get(cell(cx, cy), False):
                     continue
                 for yaw in range(0, 360, 15):
-                    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-                    good = True
-                    for lx, ly in pts:
-                        k = (int(round((cx + c * lx - s_ * ly - GX0) / GSTEP)), int(round((cy + s_ * lx + c * ly - GY0) / GSTEP)))
-                        if not ok.get(k, False):
-                            good = False
-                            break
-                    if not good:
+                    if not fits(ok, pts, cx, cy, yaw):
                         continue
                     if not sight_clear(H, cx, cy, WZ + (ZD + 2000.0) * sc):
                         continue
@@ -1009,13 +1103,24 @@ def find_spot(H, ok, piers):
                     t1 = abs(bearing - 45.0) / 45.0
                     t2 = max(0.0, (d - 40000.0) / 30000.0) + 2.0 * max(0.0, (22000.0 - d) / 22000.0)
                     t3 = abs(math.cos(math.radians(yaw - bearing)))
-                    score = t1 + t2 + 0.5 * t3
+                    sides = side_water(raw, cx, cy, sc, yaw)
+                    t4 = (1.0 - sides[0]) + (1.0 - sides[1])    # open water visible left and right of the ship
+                    score = t1 + t2 + 0.5 * t3 + 1.0 * t4
                     if best is None or score < best[4]:
-                        best = (sc, cx, cy, yaw, score)
+                        best = (sc, cx, cy, yaw, score, sides)
         log(f"scale {sc:.2f} (ship {(LV[TOP][5] - LV[TOP][4]) * sc / 100:.0f} m): {nfit} fitting (spot, heading) candidates")
         if best is not None:
-            return best + (nfit,)
+            return best[:5] + (nfit, best[5])
     return None
+
+
+def fallback_spot(raw):
+    """The round-1 spot at the largest scale whose bare hull rectangle is all open water, else FALLBACK_SCALE."""
+    fx, fy, fyaw = FALLBACK
+    for sc in SCALES:
+        if fits(raw, footprint(sc, 0.0, 0.0), fx, fy, fyaw):
+            return sc, fx, fy, fyaw, True
+    return FALLBACK_SCALE, fx, fy, fyaw, fits(raw, footprint(FALLBACK_SCALE, 0.0, 0.0), fx, fy, fyaw)
 
 
 def clear_actors(acts):
@@ -1062,19 +1167,29 @@ def main():
     H, ntr = ground_grid(acts)
     zs = sorted(H.values())
     piers = pier_boxes(acts)
-    ok = water_ok(H, piers)
+    ok, raw, obst = water_ok(H, piers)
+    n_pier = sum(1 for b in piers if b[5] == "pier")
+    n_tow = sum(1 for b in obst if b[5] == "tower")
     log(f"traces: {ntr} line traces (z 60000 -> -20000, step {GSTEP:.0f} cm, x {GX0:.0f}..{GX1:.0f}, y {GY0:.0f}..{GY1:.0f}, "
         f"inside water A and B only); ground z min {zs[0]:.0f} median {zs[len(zs) // 2]:.0f} max {zs[-1]:.0f}; "
-        f"{sum(1 for v in ok.values() if v)} cells are open water (ground below {LAND_MAX:.0f}, clear of {len(piers)} pier/dock/tower footprints (80 m clear), "
-        f"{len(BOAT_SPOTS)} boats, 2 far-shore slabs)")
-    spot = find_spot(H, ok, piers)
-    if spot is None:
-        raise RuntimeError("no open-water spot fits even the smallest ship scale: see the trace figures above")
-    S, sx, sy, yaw, score, nfit = spot
+        f"{sum(1 for v in raw.values() if v)} cells are plain open water, {sum(1 for v in ok.values() if v)} usable "
+        f"({OBST_CLEAR / 100:.0f} m clear of {n_pier} pier/dock footprints and of {n_tow} of {len(piers) - n_pier} tower footprints "
+        f"(the ones reaching the water), {len(BOAT_SPOTS)} boats, 2 far-shore slabs); "
+        f"wanted: {SIDE_CLEAR / 100:.0f} m each side, {CLEAR / 100:.0f} m ahead and astern")
+    spot = find_spot(H, ok, raw)
+    if spot is not None:
+        S, sx, sy, yaw, score, nfit, sides = spot
+        how = f"view score {score:.2f}; {nfit} candidates fit at this scale"
+    else:
+        S, sx, sy, yaw, hull_ok = fallback_spot(raw)
+        sides = side_water(raw, sx, sy, S, yaw)
+        how = "FALLBACK (no searched spot fits)"
+        log(f"WARNING: no searched spot fits any scale {SCALES}; using the round-1 spot ({sx:.0f}, {sy:.0f}) heading {yaw} at scale "
+            f"{S:.2f}" + ("" if hull_ok else ": its bare hull rectangle still touches land or a pier, check it in the editor"))
     ship = Ship(sx, sy, yaw)
     log(f"CHOSEN: centre ({sx:.0f}, {sy:.0f}), heading {yaw} deg, scale {S:.2f} = {(LV[TOP][5] - LV[TOP][4]) * S / 100:.0f} m long, "
-        f"{2 * B * S / 100:.0f} m beam; view score {score:.2f}; distance from office {math.hypot(sx - OFFICE[0], sy - OFFICE[1]) / 100:.0f} m, "
-        f"{nfit} candidates fit at this scale")
+        f"{2 * B * S / 100:.0f} m beam; {how}; distance from office {math.hypot(sx - OFFICE[0], sy - OFFICE[1]) / 100:.0f} m; "
+        f"open water seen left / right of the ship {sides[0]:.0%} / {sides[1]:.0%}")
 
     mats = make_materials()
 
