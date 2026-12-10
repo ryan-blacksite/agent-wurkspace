@@ -164,14 +164,14 @@ def _norm(a):
     return (a[0] / n, a[1] / n, a[2] / n)
 
 
-def stone_geometry(rng):
+def stone_geometry(rng, slab=False):
     """A convex, angular quarry stone: the hull of 9-13 random planes (found by intersecting plane triples), squashed and
     stretched. Every face gets its own vertices, so the edges shade hard. Returns (verts, tris), about 100 cm long."""
     planes = []
     for ax in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-        n = _norm((ax[0] + rng.uniform(-0.35, 0.35), ax[1] + rng.uniform(-0.35, 0.35), ax[2] + rng.uniform(-0.35, 0.35)))
-        planes.append((n, rng.uniform(0.62, 0.95)))
-    for _ in range(rng.randint(3, 7)):
+        n = _norm((ax[0] + rng.uniform(-0.55, 0.55), ax[1] + rng.uniform(-0.55, 0.55), ax[2] + rng.uniform(-0.55, 0.55)))
+        planes.append((n, rng.uniform(0.55, 0.95)))
+    for _ in range(rng.randint(2, 6)):
         n = _norm((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))
         planes.append((n, rng.uniform(0.62, 0.88)))
     pts = []                         # (point, set of plane indices)
@@ -189,6 +189,8 @@ def stone_geometry(rng):
                 if all(_dot(planes[t][0], p) <= planes[t][1] + 1e-5 for t in range(m)):
                     pts.append((p, {i, j, k}))
     sx, sy, sz = rng.uniform(0.95, 1.15), rng.uniform(0.7, 1.0), rng.uniform(0.5, 0.8)   # long, flatter than tall
+    if slab:
+        sx, sy, sz = rng.uniform(1.7, 2.2), rng.uniform(0.6, 0.8), rng.uniform(0.3, 0.42)
     S = 52.0
     verts, tris = [], []
     for pi, (n, d) in enumerate(planes):
@@ -303,17 +305,21 @@ RIPRAP_CODE = NOISE.replace("SCALE", "0.032") + """
 float3 pg = WP * 0.21;
 float grain = frac(sin(dot(floor(pg), float3(12.9898, 78.233, 37.719))) * 43758.5453);
 float z = WP.z;
-float tone = lerp(0.55, 1.35, R);
-float warm = frac(R * 7.31);
-float3 g = float3(0.30, 0.285, 0.262) * tone;
-g = lerp(g, g * float3(1.18, 1.0, 0.78), warm * 0.55);
-g *= (0.5 + 0.95 * n) * (0.86 + 0.28 * grain);
+float tone = lerp(0.32, 1.55, frac(R * 3.7 + 0.13));
+float warm = step(0.85, frac(R * 7.31));
+float3 g = float3(0.205, 0.215, 0.228) * tone;
+g = lerp(g, float3(0.36, 0.31, 0.25) * (0.7 + 0.6 * tone), warm * 0.6);
+g *= (0.55 + 0.9 * n) * (0.82 + 0.36 * grain);
 float wet = 1.0 - smoothstep(-3754.0, -3734.0, z + (n - 0.5) * 14.0);
-float3 wetc = g * float3(0.30, 0.325, 0.345);
+float3 wetc = g * float3(0.28, 0.31, 0.34);
 float alg = 1.0 - smoothstep(-3774.0, -3752.0, z);
 wetc *= lerp(float3(1.0, 1.0, 1.0), float3(0.78, 1.0, 0.66), alg * 0.7);
 float salt = smoothstep(-3744.0, -3732.0, z) * (1.0 - smoothstep(-3724.0, -3700.0, z)) * smoothstep(0.52, 0.78, n);
+float fleck = step(0.93, frac(sin(dot(floor(WP * 0.6), float3(31.7, 11.3, 57.1))) * 24634.63));
+float dry = 1.0 - wet;
 float3 col = lerp(g, wetc, wet) + salt * 0.10;
+col = lerp(col, float3(0.52, 0.5, 0.2) * 0.6, fleck * dry * step(0.5, n) * 0.55);
+col = lerp(col, float3(0.62, 0.62, 0.6), fleck * dry * step(n, 0.5) * 0.6);
 float rough = lerp(0.9, 0.17, wet);
 return float4(saturate(col), rough);
 """
@@ -384,7 +390,7 @@ def build_edges():
     E = []
     # --- existing boardwalk banks: coursed stone on the face (their coping and rail stay), riprap toe on the west bank
     E.append(Edge("west bank", (6500.0, -9000.0), (6500.0, 6500.0), 0.0, top=DECK - 0.5, rows=3, off=0.5,
-                  riprap=(0.0, 2800.0), zc=-3712.0, zm=-3762.0, near=True))
+                  riprap=(0.0, 2800.0), zc=-3712.0, zm=-3746.0, near=True))
     E.append(Edge("north bank", (-2500.0, 6500.0), (6500.0, 6500.0), 90.0, top=DECK - 0.5, rows=3, off=0.5))
     E.append(Edge("south bank", (6500.0, -9000.0), (24000.0, -9000.0), 90.0, top=DECK - 0.5, rows=3, off=0.5))
     E.append(Edge("nw bank", (-2500.0, 6500.0), (-2500.0, 24000.0), 0.0, top=DECK - 0.5, rows=3, off=0.5))
@@ -494,10 +500,11 @@ def profile(e, W, W1):
 def riprap(bt, e, stones, rng):
     s0, s1 = e.riprap
     if e.near:
-        W, grid, size = 330.0, 48.0, (42.0, 92.0)
+        W, grid, size = 430.0, 44.0, (30.0, 130.0)
+        W1 = 250.0                      # the stones stay above the water for 2.5 m, then dive
     else:
-        W, grid, size = 400.0, 92.0, (80.0, 150.0)
-    W1 = 2.1 * (e.zc - e.zm)
+        W, grid, size = 400.0, 92.0, (60.0, 180.0)
+        W1 = 2.1 * (e.zc - e.zm)
     h = profile(e, W, W1)
     ea_, eb_ = (W * 0.7 if e.ext0 else 0.0), (W * 0.7 if e.ext1 else 0.0)
     # core panels: dark sloped slabs under the stones so no gap shows the wall or the sea bed
@@ -527,23 +534,47 @@ def riprap(bt, e, stones, rng):
             if over > 0.0 and d > (W * 0.7 - over) * 1.0:
                 d += grid * 0.9
                 continue
-            layers = 2 if d < W1 + grid else 1
+            layers = (3 if e.near else 2) if d < W1 + grid else 1
             for ly in range(layers):
-                dd = d + rng.uniform(-0.3, 0.3) * grid + (grid * 0.5 if ly else 0.0)
-                ss = s + rng.uniform(-0.35, 0.35) * grid + (grid * 0.5 if ly else 0.0)
+                dd = d + rng.uniform(-0.3, 0.3) * grid + grid * 0.33 * ly
+                ss = s + rng.uniform(-0.35, 0.35) * grid + grid * 0.33 * ly
                 if dd < 14.0 or dd > W + 20.0:
                     continue
-                sz = rng.uniform(*size) * (0.8 if ly else 1.0)
+                sz = (size[0] + (size[1] - size[0]) * rng.random() ** 2.2) * (1.0 - 0.12 * ly)
                 px, py = e.p(ss, dd)
-                z = h(dd) + sz * (0.12 + 0.28 * ly)
+                z = h(dd) + sz * (0.12 + 0.26 * ly)
                 sx_ = sz / 100.0
                 tf = xform(px, py, z, rng.uniform(0, 360), sx_ * rng.uniform(0.85, 1.25), sx_ * rng.uniform(0.75, 1.1), sx_ * rng.uniform(0.7, 1.05),
                            pitch=rng.uniform(-28, 28), roll=rng.uniform(-28, 28))
-                bt.add(f"stones{rng.randint(0, len(stones) - 1)}", None, "M_Wallx_Riprap", tf)
+                kind = rng.choice((6, 7)) if rng.random() < 0.1 else rng.randint(0, 5)
+                bt.add(f"stones{kind}", None, "M_Wallx_Riprap", tf)
                 n += 1
             d += grid * 0.9
         s += grid
     return n, cnt
+
+
+def landscape_blocks(e, ign):
+    """Line-trace the level's landscape along the water side of an edge (every 1000 cm, 150 / 400 / 800 cm out). True when
+    more than 15 percent of the samples are land above the water: the hills cover that edge. Returns (blocked, hits, total)."""
+    world = unreal.EditorLevelLibrary.get_editor_world()
+    tt = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+    hits = total = 0
+    s = 0.0
+    while s <= e.len + 1.0:
+        for d in (150.0, 400.0, 800.0):
+            x, y = e.p(min(s, e.len), d)
+            res = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000.0), unreal.Vector(x, y, -20000.0), tt, False,
+                                                          ign, unreal.DrawDebugTrace.NONE, True)
+            hit = res[1] if isinstance(res, tuple) else res
+            total += 1
+            if hit is None:
+                continue
+            t = hit.to_tuple()
+            if t[10] is not None and "Landscape" in t[10].get_class().get_name() and t[4].z > WZ - 25.0:
+                hits += 1
+        s += 1000.0
+    return hits > 0.15 * total, hits, total
 
 
 # ------------------------------------------------------------------ run
@@ -574,8 +605,8 @@ def run():
     mats = build_materials()
     L.append("materials: " + ",".join(k for k in mats if k.startswith("M_")))
     stones = []
-    for i in range(6):
-        v, t = stone_geometry(random.Random(100 + i))
+    for i in range(8):
+        v, t = stone_geometry(random.Random(100 + i), slab=i >= 6)
         stones.append(build_mesh(f"SM_Wallx_Stone{i}", v, [(0.0, 0.0)] * len(v), t))
         L.append(f"stone {i}: {len(v)} verts, {len(t)} tris")
 
@@ -583,7 +614,16 @@ def run():
     bt = Batch()
     edges = build_edges()
     total_stones = 0
+    ign = [a for a in ea.get_all_level_actors() if "HLOD" in a.get_class().get_name() or a.get_actor_label().startswith(("bay_", P))]
+    skipped = []
     for e in edges:
+        if e.name.startswith("slab"):
+            blocked, hits, total = landscape_blocks(e, ign)
+            L.append(f"landscape check {e.name}: {hits}/{total} samples are land above the water")
+            if blocked:
+                skipped.append(e.name)
+                L.append(f"edge {e.name}: SKIPPED, its water side is under the landscape")
+                continue
         courses(bt, e, rng)
         if e.coping:
             coping(bt, e, mats)
@@ -596,6 +636,7 @@ def run():
         else:
             L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses only")
     land_coping(bt)
+    L.append("skipped edges: " + (", ".join(skipped) or "none"))
 
     # turn the queue into actors: stones use their own mesh, the rest the cube
     mat_of = {"M_Wallx_Riprap": mats["M_Wallx_Riprap"], "M_Wallx_Ashlar": mats["M_Wallx_Ashlar"], "M_Wallx_Rail": mats["M_Wallx_Rail"],
