@@ -34,6 +34,11 @@ piers / docks, the moored boats or the far-shore slabs, then searches candidate 
 open water, preferring spots in view from the office (floor 10, about (1500, 1300, 200), looking out +x/+y). The chosen
 spot, size and the trace figures are logged.
 
+Round 2: scale capped at 0.75 (245 m); 60 m of open water wanted each side and 80 m clear of every tower (bay_b<n>_*),
+pier and dock footprint. The hull mesh also carries plate seams, frame lines, rust and runoff streaks, hawse pipes with
+anchors, draft marks and the invented name "AURELIA STAR" on both bows and the transom; shipx_foam is a waterline foam
+strip, stern turbulence and a small bow wave (a masked foam material, so it draws like an opaque one).
+
 Frame. The ship is built in its own frame: lx forward (bow at +lx), ly left, z up from the water surface (z -3750). The
 meshes sit at the ship centre. The heading is chosen by the placement search (broadside to the office where the water allows).
 
@@ -215,12 +220,14 @@ def hull_geo():
     g = Geo()
     M = len(TS)
     rings = []
+    PL = []
     for j in range(len(LV)):
         pts = []
         for t in TS:
             pts.append((lev_x(j, t), -lev_w(j, t), lev_z(j, t), t))
         for t in reversed(TS[:-1]):
             pts.append((lev_x(j, t), lev_w(j, t), lev_z(j, t), t))
+        PL.append(pts)
         rings.append([g.add(p[:3], (p[3], p[2] / 2000.0)) for p in pts])
     n = len(rings[0])
     for i in range(len(LV) - 1):
@@ -243,6 +250,216 @@ def hull_geo():
         dk.extend([(top_s[k], top_s[k + 1], top_p[k + 1]), (top_s[k], top_p[k + 1], top_p[k])])
     dk.append((top_s[M - 2], top_s[M - 1], top_p[M - 2]))
     g.tris("deck", dk)
+    hull_details(g, PL)
+    return g
+
+
+# ------------------------------------------------------------------ hull surface detail (seams, rust, hawse pipes, marks, names)
+FONT = {
+    "A": [" ### ", "#   #", "#   #", "#####", "#   #", "#   #", "#   #"],
+    "U": ["#   #"] * 6 + [" ### "],
+    "R": ["#### ", "#   #", "#   #", "#### ", "# #  ", "#  # ", "#   #"],
+    "E": ["#####", "#    ", "#    ", "#### ", "#    ", "#    ", "#####"],
+    "L": ["#    "] * 6 + ["#####"],
+    "I": ["#####"] + ["  #  "] * 5 + ["#####"],
+    "S": [" ####", "#    ", "#    ", " ### ", "    #", "    #", "#### "],
+    "T": ["#####"] + ["  #  "] * 6,
+    "0": [" ### ", "#   #", "#  ##", "# # #", "##  #", "#   #", " ### "],
+    "1": ["  #  ", " ##  ", "  #  ", "  #  ", "  #  ", "  #  ", " ### "],
+    "2": [" ### ", "#   #", "    #", "   # ", "  #  ", " #   ", "#####"],
+    "3": ["#### ", "    #", "    #", " ### ", "    #", "    #", "#### "],
+    "4": ["   # ", "  ## ", " # # ", "#  # ", "#####", "   # ", "   # "],
+    " ": ["     "] * 7,
+}
+SHIP_NAME = "AURELIA STAR"          # invented name
+
+
+def hull_y(x, z):
+    """Half width of the hull surface at ship-frame x and height z (no sheer; fine for z below ~1800 aft of the bow rise)."""
+    z = max(LV[0][0], min(LV[TOP][0], z))
+    i = 0
+    while i < TOP - 1 and z > LV[i + 1][0]:
+        i += 1
+    f = (z - LV[i][0]) / (LV[i + 1][0] - LV[i][0])
+    w = []
+    for lvl in (i, i + 1):
+        t = max(0.0, min(1.0, (x - LV[lvl][4]) / (LV[lvl][5] - LV[lvl][4])))
+        w.append(lev_w(lvl, t))
+    return (1.0 - f) * w[0] + f * w[1]
+
+
+def stern_x(z):
+    z = max(LV[0][0], min(LV[TOP][0], z))
+    i = 0
+    while i < TOP - 1 and z > LV[i + 1][0]:
+        i += 1
+    f = (z - LV[i][0]) / (LV[i + 1][0] - LV[i][0])
+    return (1.0 - f) * LV[i][4] + f * LV[i + 1][4]
+
+
+def side_text(g, slot, text, side, x0, z0, px, py, off=4.0):
+    """Block letters on the hull side, readable from outside: starboard reads toward the bow, port toward the stern."""
+    sg = -1.0 if side == "s" else 1.0
+    dirx = 1.0 if side == "s" else -1.0
+    cx = x0
+    for ch in text:
+        rows = FONT[ch]
+        for r, row in enumerate(rows):
+            zt = z0 + (6 - r) * py
+            for c, v in enumerate(row):
+                if v != "#":
+                    continue
+                xa, xb = cx + dirx * c * px, cx + dirx * (c + 1) * px
+                pts = []
+                for (xx, zz) in ((xa, zt), (xb, zt), (xb, zt + py), (xa, zt + py)):
+                    pts.append((xx, sg * (hull_y(xx, zz) + off), zz))
+                g.quad(slot, *pts)
+        cx += dirx * 6 * px
+
+
+def stern_text(g, slot, text, z0, px, py, off=3.0):
+    """Block letters on the transom, readable from astern (reading toward -y)."""
+    total = len(text) * 6 * px - px
+    y = total / 2.0
+    for ch in text:
+        for r, row in enumerate(FONT[ch]):
+            zt = z0 + (6 - r) * py
+            for c, v in enumerate(row):
+                if v != "#":
+                    continue
+                ya, yb = y - c * px, y - (c + 1) * px
+                pts = [(stern_x(zz) - off, yy, zz) for (yy, zz) in ((ya, zt), (yb, zt), (yb, zt + py), (ya, zt + py))]
+                g.quad(slot, *pts)
+        y -= 6 * px
+
+
+def surf_strip(g, slot, side, xa, xb, za, zb, wa, wb, off=2.5):
+    """A thin quad on the hull side from (x +- wa at za, the lower edge) to (x +- wb at zb), outward-facing."""
+    sg = -1.0 if side == "s" else 1.0
+    lo = [(xa - wa, za), (xa + wa, za)]
+    hi = [(xb + wb, zb), (xb - wb, zb)]
+    pts = [(x, sg * (hull_y(x, z) + off), z) for (x, z) in lo + hi]
+    if side == "p":
+        pts = [pts[1], pts[0], pts[3], pts[2]]
+    g.quad(slot, *pts)
+
+
+def hull_details(g, PL):
+    rng = random.Random(23)
+    M = len(TS)
+    n = len(PL[0])
+    # horizontal plate seams: thin lighter lines following every ring, at 3 heights
+    for zt in (600.0, 1100.0, 1650.0):
+        i = 3
+        while i < TOP - 1 and zt > LV[i + 1][0]:
+            i += 1
+        f = (zt - LV[i][0]) / (LV[i + 1][0] - LV[i][0])
+        for f0, f1 in ((f - 0.012, f + 0.012),):
+            def pt(j, ff):
+                a, b = PL[i][j], PL[i + 1][j]
+                sg = -1.0 if j < M else 1.0
+                return (a[0] + (b[0] - a[0]) * ff, a[1] + (b[1] - a[1]) * ff + sg * 2.0, a[2] + (b[2] - a[2]) * ff)
+            for j in range(n - 1):
+                if j == M - 1:
+                    continue                                   # the bow tip joins both sides
+                ia = [g.add(pt(j, f0)), g.add(pt(j + 1, f0)), g.add(pt(j + 1, f1)), g.add(pt(j, f1))]
+                g.tris("seam", [(ia[0], ia[1], ia[2]), (ia[0], ia[2], ia[3])])
+    # vertical frame lines every ring station of the parallel body, then every other one round the bow
+    cols = list(range(5, 20)) + [21, 23, 25, 27]
+    for k in cols:
+        for j, sg in ((k, -1.0), (n - 1 - k, 1.0)):
+            for i in range(4, TOP):
+                lo, hi = PL[i][j], PL[i + 1][j]
+                xs = (-1.0, 1.0) if sg < 0 else (1.0, -1.0)
+                q = [(lo[0] + 6.0 * xs[0], lo[1] + sg * 2.0, lo[2]), (lo[0] + 6.0 * xs[1], lo[1] + sg * 2.0, lo[2]),
+                     (hi[0] + 6.0 * xs[1], hi[1] + sg * 2.0, hi[2]), (hi[0] + 6.0 * xs[0], hi[1] + sg * 2.0, hi[2])]
+                g.quad("seam", *q)
+    # rust and runoff streaks under scuppers (random along the side) and under the hawse pipes
+    top = ZD - 80.0
+    for side in ("s", "p"):
+        for _ in range(16):
+            x = rng.uniform(-12500.0, 11500.0)
+            ln = rng.uniform(250.0, 850.0)
+            surf_strip(g, "rust", side, x, x + rng.uniform(-8.0, 8.0), top - ln, top, rng.uniform(14.0, 26.0), rng.uniform(5.0, 9.0))
+        for x in (12950.0, 13060.0):
+            surf_strip(g, "rust", side, x, x, 380.0, 1060.0, 55.0, 24.0, 2.8)
+    # hawse pipes with anchors at the bow
+    for side in ("s", "p"):
+        sg = -1.0 if side == "s" else 1.0
+        hx, hz = 13000.0, 1060.0
+        yin = hull_y(hx + 90.0, hz) - 12.0
+        yout = hull_y(hx - 90.0, hz) + 55.0
+        a, b = sorted((sg * yin, sg * yout))
+        g.box("steel", hx - 90.0, hx + 90.0, a, b, hz - 90.0, hz + 90.0)
+        fixed = sg * (yout + 1.0)
+        g.face("dark", side, fixed, hx - 55.0, hx + 55.0, hz - 55.0, hz + 55.0)
+        ys = hull_y(hx - 160.0, hz - 150.0) + 22.0
+        a2, b2 = sorted((sg * (ys - 14.0), sg * (ys + 30.0)))
+        g.box("steel", hx - 18.0, hx + 18.0, a2, b2, hz - 340.0, hz - 90.0)               # shank
+        g.box("steel", hx - 130.0, hx + 130.0, a2, b2, hz - 400.0, hz - 335.0)            # flukes
+        g.box("steel", hx - 70.0, hx + 70.0, a2, b2, hz - 120.0, hz - 90.0)               # stock
+    # draft marks at the bow and stern: the number is the draft in metres (keel -11 m), digits 56 cm tall
+    for side in ("s", "p"):
+        for x0 in (-13500.0, 12150.0):
+            for m in range(10, 15):
+                z0 = m * 100.0 - 1100.0 - 28.0
+                side_text(g, "paint", str(m), side, x0, z0, 8.0, 8.0, 3.5)
+    # the name, white, on both bows and across the stern
+    side_text(g, "paint", SHIP_NAME, "s", 1500.0, 1150.0, 36.0, 36.0)
+    side_text(g, "paint", SHIP_NAME, "p", 4600.0, 1150.0, 36.0, 36.0)
+    stern_text(g, "paint", SHIP_NAME, 1100.0, 20.0, 20.0)
+
+
+# ------------------------------------------------------------------ foam: waterline strip, stern turbulence, bow wave
+def wl_pt(t):
+    """Waterline (z 0) point at station t: (x, half width)."""
+    f = (0.0 - LV[3][0]) / (LV[4][0] - LV[3][0])
+    return ((1 - f) * lev_x(3, t) + f * lev_x(4, t), (1 - f) * lev_w(3, t) + f * lev_w(4, t))
+
+
+def foam_geo():
+    """One thin mesh just over the water (z +6..+10 cm). u runs along the strip, v is 0 at the hull and 1 at the outer
+    edge: the foam material fades out with v and breaks up with noise."""
+    g = Geo()
+    ZF = 6.0
+    wl = [wl_pt(t) for t in TS]
+    for sg in (-1.0, 1.0):
+        ins, outs = [], []
+        for k, (x, w) in enumerate(wl):
+            wid = 90.0 + 90.0 * min(1.0, w / 600.0) + 25.0 * sstep(0.7, 1.0, TS[k])
+            ins.append(g.add((x, sg * max(0.0, w - 8.0), ZF), (k, 0.0)))
+            outs.append(g.add((x, sg * (w + wid), ZF), (k, 1.0)))
+        out = []
+        for k in range(len(TS) - 1):
+            if sg < 0:
+                out.extend([(ins[k], outs[k], outs[k + 1]), (ins[k], outs[k + 1], ins[k + 1])])
+            else:
+                out.extend([(ins[k], ins[k + 1], outs[k + 1]), (ins[k], outs[k + 1], outs[k])])
+        g.tris("foam", out)
+    # stern turbulence: a trapezoid behind the transom, 14 m long
+    x0, w0 = wl[0]
+    quad = [(x0 + 5.0, -w0, ZF), (x0 + 5.0, w0, ZF), (x0 - 1400.0, w0 * 1.5, ZF), (x0 - 1400.0, -w0 * 1.5, ZF)]
+    i = [g.add(p, uv) for p, uv in zip(quad, ((0, 0), (0, 0), (0, 1), (0, 1)))]
+    g.tris("foam", [(i[0], i[2], i[3]), (i[0], i[1], i[2])])
+    # bow wave: a foam sheet curling up the stem and falling away to the sides over 18 m
+    xs = wl[-1][0]
+    for sg in (-1.0, 1.0):
+        rows = []
+        for k in range(11):
+            x = xs - 180.0 * k
+            hw = wl_pt(max(0.0, min(1.0, (x - wl[0][0]) / (wl[-1][0] - wl[0][0]))))[1]
+            h = 150.0 * math.exp(-k / 3.2)
+            ins = g.add((x, sg * (hw + 6.0), 10.0 + h), (k, 0.0))
+            outs = g.add((x, sg * (hw + 140.0 + 60.0 * k), 10.0), (k, 1.0))
+            rows.append((ins, outs))
+        out = []
+        for k in range(10):
+            a, b = rows[k], rows[k + 1]
+            if sg > 0:
+                out.extend([(a[0], a[1], b[1]), (a[0], b[1], b[0])])
+            else:
+                out.extend([(a[0], b[0], b[1]), (a[0], b[1], a[1])])
+        g.tris("foam", out)
     return g
 
 
@@ -365,6 +582,9 @@ MAT_SPECS = {   # key: (asset name, base colour, roughness, metallic)
     "crane": ("M_ShipX_Crane", (0.55, 0.57, 0.58), 0.5, 0.1),
     "rail": ("M_ShipX_Rail", (0.60, 0.61, 0.63), 0.35, 0.8),
     "steel": ("M_ShipX_Steel", (0.20, 0.21, 0.22), 0.5, 0.6),
+    "seam": ("M_ShipX_PlateSeam", (0.040, 0.050, 0.068), 0.45, 0.0),
+    "rust": ("M_ShipX_Rust", (0.075, 0.036, 0.020), 0.85, 0.0),
+    "paint": ("M_ShipX_HullWhite", (0.80, 0.81, 0.80), 0.5, 0.0),
     "white2": ("M_ShipX_MastWhite", (0.78, 0.79, 0.80), 0.5, 0.0),
 }
 CONT_COLOURS = {   # name: (colour, weight)
@@ -398,12 +618,68 @@ def flat_material(name, rgb, rough, metal):
     return m
 
 
+def foam_material():
+    """Masked (so it draws like an opaque material): the mask is 1 - v (v = 0 at the hull) plus world noise, so the foam is
+    solid at the hull and breaks into patches toward the outer edge. Falls back to a plain pale material."""
+    name = "M_ShipX_Foam"
+    mel = unreal.MaterialEditingLibrary
+    try:
+        path = f"{ASSETS}/{name}"
+        m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if m is None:
+            m = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
+        else:
+            mel.delete_all_material_expressions(m)
+        mk = mel.create_material_expression
+        col = mk(m, unreal.MaterialExpressionConstant3Vector, -900, 0)
+        col.set_editor_property("constant", unreal.LinearColor(0.72, 0.76, 0.78, 1.0))
+        mel.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
+        rough = mk(m, unreal.MaterialExpressionConstant, -900, 150)
+        rough.set_editor_property("r", 0.9)
+        mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+        tc = mk(m, unreal.MaterialExpressionTextureCoordinate, -1200, 300)
+        cm = mk(m, unreal.MaterialExpressionComponentMask, -1000, 300)
+        for k, v in (("r", False), ("g", True), ("b", False), ("a", False)):
+            cm.set_editor_property(k, v)
+        mel.connect_material_expressions(tc, "", cm, "")
+        one = mk(m, unreal.MaterialExpressionOneMinus, -800, 300)
+        mel.connect_material_expressions(cm, "", one, "")
+        nz = mk(m, unreal.MaterialExpressionNoise, -1000, 500)
+        nz.set_editor_property("scale", 0.02)
+        nz.set_editor_property("levels", 3)
+        nz.set_editor_property("output_min", 0.0)
+        nz.set_editor_property("output_max", 1.0)
+        mul = mk(m, unreal.MaterialExpressionMultiply, -800, 500)
+        k06 = mk(m, unreal.MaterialExpressionConstant, -1000, 650)
+        k06.set_editor_property("r", 0.7)
+        mel.connect_material_expressions(nz, "", mul, "A")
+        mel.connect_material_expressions(k06, "", mul, "B")
+        add = mk(m, unreal.MaterialExpressionAdd, -600, 400)
+        mel.connect_material_expressions(one, "", add, "A")
+        mel.connect_material_expressions(mul, "", add, "B")
+        sub = mk(m, unreal.MaterialExpressionSubtract, -400, 400)
+        k02 = mk(m, unreal.MaterialExpressionConstant, -600, 560)
+        k02.set_editor_property("r", 0.25)
+        mel.connect_material_expressions(add, "", sub, "A")
+        mel.connect_material_expressions(k02, "", sub, "B")
+        mel.connect_material_property(sub, "", unreal.MaterialProperty.MP_OPACITY_MASK)
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        m.set_editor_property("two_sided", True)
+        mel.recompile_material(m)
+        log("foam material: masked, fades with v and breaks up with noise")
+        return m
+    except Exception:  # noqa: BLE001
+        log("foam material graph failed, using a plain pale material:\n" + traceback.format_exc())
+        return flat_material(name, (0.72, 0.76, 0.78), 0.9, 0.0)
+
+
 def make_materials():
     mats = {}
     for key, (name, rgb, rough, metal) in MAT_SPECS.items():
         mats[key] = flat_material(name, rgb, rough, metal)
     for key, (rgb, _) in CONT_COLOURS.items():
         mats["c_" + key] = flat_material("M_ShipX_Cont_" + key.capitalize(), rgb, 0.55, 0.25)
+    mats["foam"] = foam_material()
     log(f"made {len(mats)} materials in {ASSETS}")
     return mats
 
@@ -617,9 +893,11 @@ FAR_SLABS = [(24000.0, 40000.0, -10000.0, 12000.0), (-4000.0, 9000.0, 24000.0, 4
 BOAT_SPOTS = [(7000, 2000, 1300), (7900, 1400, 900), (8800, 2000, 1100), (7300, -4500, 1500), (8400, -3800, 800),
               (9300, -4700, 1000), (10500, 6900, 1200), (13000, 3500, 2200), (16500, -2500, 1800), (19000, 11000, 2600)]
 GX0, GX1, GY0, GY1, GSTEP = -2500.0, 50000.0, -9000.0, 50000.0, 1000.0
-CLEAR = 2000.0               # 20 m round the hull
+CLEAR = 2000.0               # 20 m ahead and astern of the hull
 LAND_MAX = -3770.0           # ground must be below this over the whole footprint
-SCALES = [1.0, 0.8, 0.65, 0.52, 0.43, 0.36]
+SCALES = [0.75, 0.65, 0.52, 0.43, 0.36]      # capped at 0.75 (245 m): the inlet is narrow
+SIDE_CLEAR = 6000.0          # open water wanted each side of the hull (60 m)
+OBST_CLEAR = 8000.0          # at least 80 m from any tower or pier footprint
 
 
 def in_rect(x, y, r, m=0.0):
@@ -650,10 +928,12 @@ def ground_grid(acts):
 
 
 def pier_boxes(acts):
+    """Plan-view bounds of every pier, dock and tower / building (bay_b<digits>_*) actor."""
     out = []
+    bpat = re.compile(r"^bay_b\d+_")
     for a in acts:
         lab = a.get_actor_label()
-        if lab.startswith("bay_pier") or lab.startswith("bay_dock"):
+        if lab.startswith("bay_pier") or lab.startswith("bay_dock") or bpat.match(lab):
             o, e = a.get_actor_bounds(False)
             out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, lab))
     return out
@@ -666,11 +946,11 @@ def water_ok(H, piers):
         good = z < LAND_MAX
         if good:
             for r in FAR_SLABS:
-                if in_rect(x, y, r, 600.0 + 1000.0):
+                if in_rect(x, y, r, 600.0 + OBST_CLEAR):
                     good = False
         if good:
             for bx0, bx1, by0, by1, _ in piers:
-                if bx0 - 2500.0 <= x <= bx1 + 2500.0 and by0 - 2500.0 <= y <= by1 + 2500.0:
+                if bx0 - OBST_CLEAR <= x <= bx1 + OBST_CLEAR and by0 - OBST_CLEAR <= y <= by1 + OBST_CLEAR:
                     good = False
         if good:
             for bx, by, ln in BOAT_SPOTS:
@@ -696,7 +976,7 @@ def find_spot(H, ok, piers):
     """Biggest scale that fits, then the best view among its candidates. Returns (scale, x, y, yaw, score, n_fit)."""
     for sc in SCALES:
         lx0, lx1 = LV[TOP][4] * sc - CLEAR, LV[TOP][5] * sc + CLEAR
-        hb = B * sc + CLEAR
+        hb = B * sc + SIDE_CLEAR
         pts = []
         lx = lx0
         while lx <= lx1:
@@ -727,7 +1007,7 @@ def find_spot(H, ok, piers):
                     d = math.hypot(cx - OFFICE[0], cy - OFFICE[1])
                     bearing = math.degrees(math.atan2(cy - OFFICE[1], cx - OFFICE[0]))
                     t1 = abs(bearing - 45.0) / 45.0
-                    t2 = max(0.0, (d - 30000.0) / 30000.0) + 2.0 * max(0.0, (15000.0 - d) / 15000.0)
+                    t2 = max(0.0, (d - 40000.0) / 30000.0) + 2.0 * max(0.0, (22000.0 - d) / 22000.0)
                     t3 = abs(math.cos(math.radians(yaw - bearing)))
                     score = t1 + t2 + 0.5 * t3
                     if best is None or score < best[4]:
@@ -752,12 +1032,12 @@ def clear_actors(acts):
     return len(mine), [a.get_actor_label() for a in old], old_pose
 
 
-def mesh_actor(sm, label, mat_by_slot, pose):
+def mesh_actor(sm, label, mat_by_slot, pose, shadow=True):
     x, y, z, yaw = pose
     a = eas.spawn_actor_from_object(sm, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
     for i, m in enumerate(mat_by_slot):
         a.static_mesh_component.set_material(i, m)
-    a.static_mesh_component.set_editor_property("cast_shadow", True)
+    a.static_mesh_component.set_editor_property("cast_shadow", shadow)
     a.set_actor_scale3d(unreal.Vector(S, S, S))
     a.set_actor_label(label)
     a.set_folder_path(FOLDER)
@@ -785,7 +1065,7 @@ def main():
     ok = water_ok(H, piers)
     log(f"traces: {ntr} line traces (z 60000 -> -20000, step {GSTEP:.0f} cm, x {GX0:.0f}..{GX1:.0f}, y {GY0:.0f}..{GY1:.0f}, "
         f"inside water A and B only); ground z min {zs[0]:.0f} median {zs[len(zs) // 2]:.0f} max {zs[-1]:.0f}; "
-        f"{sum(1 for v in ok.values() if v)} cells are open water (ground below {LAND_MAX:.0f}, clear of {len(piers)} piers/docks, "
+        f"{sum(1 for v in ok.values() if v)} cells are open water (ground below {LAND_MAX:.0f}, clear of {len(piers)} pier/dock/tower footprints (80 m clear), "
         f"{len(BOAT_SPOTS)} boats, 2 far-shore slabs)")
     spot = find_spot(H, ok, piers)
     if spot is None:
@@ -816,6 +1096,11 @@ def main():
     hgk = list(hg.g.keys())
     log(f"hull mesh: {len(hg.v)} vertices, {sum(len(t) for t in hg.g.values())} triangles, slots {hgk}")
     mesh_actor(hull, PREFIX + "_hull", [mats[k] for k in hgk], (sx, sy, WZ, yaw))
+
+    fg = foam_geo()
+    foam = build_mesh("SM_ShipX_Foam", fg, flip)
+    log(f"foam mesh: {len(fg.v)} vertices (waterline strip, stern turbulence, bow wave)")
+    mesh_actor(foam, PREFIX + "_foam", [mats["foam"]], (sx, sy, WZ, yaw), shadow=False)
 
     hog = house_geo()
     house = build_mesh("SM_ShipX_House", hog, flip)
