@@ -39,7 +39,8 @@ import sys
 
 import unreal
 
-sys.path.insert(0, os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import importlib  # noqa: E402
 import city_plan as CP  # noqa: E402
 importlib.reload(CP)
@@ -117,17 +118,13 @@ def first(*paths):
     return None
 
 
-def skyline_variants():
-    """Job 12's curtain-wall library lives in /Game/Bay/SkylineDetail. Its exact names are not known to this script;
-    log what is there and use a spandrel variant if one is named like it."""
-    found = []
-    try:
-        found = list(unreal.EditorAssetLibrary.list_assets("/Game/Bay/SkylineDetail", recursive=True, include_folder=False))
-    except Exception:  # noqa: BLE001
-        pass
-    log(f"SkylineDetail assets: {[a.split('/')[-1] for a in found][:40]}")
-    sp = [a for a in found if "spandrel" in a.lower() and "_inst" not in a.lower()]
-    return ld(sp[0].split(".")[0]) if sp else None
+def sky(variant):
+    """Job 12's curtain-wall instances: /Game/Bay/SkylineDetail/MI_Sky_<variant>_Flat (None if missing)."""
+    for suffix in ("_Flat", ""):
+        m = ld(f"/Game/Bay/SkylineDetail/MI_Sky_{variant}{suffix}")
+        if m:
+            return m
+    return None
 
 
 def materials():
@@ -163,7 +160,10 @@ def materials():
     if m["warm"] is None:
         m["warm"] = flat("M_Enterable_WarmStrip", (1.0, 0.8, 0.55), 0.4, glow=10.0)
     m["plaque"] = flat("M_Enterable_Plaque", (1.0, 0.9, 0.72), 0.5, glow=4.0)     # a soft lit panel, text sits on it
-    m["spandrel"] = skyline_variants() or m["bronze"]
+    m["spandrel"] = sky("Spandrel") or m["bronze"]
+    m["glass_by_block"] = {"B-N1": sky("BlueGrey") or m["glass"], "B-S1": sky("Silver") or m["glass"]}
+    log(f"skyline materials: spandrel={'yes' if sky('Spandrel') else 'no'}, "
+        f"BlueGrey={'yes' if sky('BlueGrey') else 'no'}, Silver={'yes' if sky('Silver') else 'no'}")
     missing = [k for k, v in m.items() if v is None]
     if missing:
         raise RuntimeError(f"materials missing: {missing}")
@@ -329,6 +329,7 @@ def build_tower(name, mat):
     log(f"{name}: facing {'north' if south_of_axis else 'south'} onto the axis, height {height:.0f}, "
         f"{nst + 1} storeys over the lobby, roof z {FR:.0f}, forecourt from y {yf - dv * FORECOURT:.0f}")
 
+    mat = dict(mat, glass=mat["glass_by_block"][name])
     pt = Part(tag, cx, yf, dv)
     B = pt.box
 
