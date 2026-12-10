@@ -291,9 +291,16 @@ float skyL = dot(skyc, float3(0.30, 0.59, 0.11));
 skyc = lerp(float3(skyL, skyL, skyL), skyc, 0.6);
 float ndv = saturate(dot(PN.xyz, normalize(CV.xyz)));
 float fr = 0.22 + 0.78 * pow(1.0 - ndv, 3.5);
-float3 emis = skyc * fr * GlassGain * gl * (1.0 + (hg - 0.5) * 0.10 * vary) * (0.8 + 0.6 * up);
+// glass: a small sky reflection, brighter near the top of each pane and dark lower down, capped so it is never
+// brighter than the wall in daylight (the walls get a skylight fill below)
+float pv = saturate((zf - sill) / max(wh, 1.0));
+float3 gem = skyc * fr * GlassGain * gl * lerp(0.25, 1.0, pv) * 0.20;
+gem = min(gem, float3(0.07, 0.07, 0.07));
+// walls: the fill that stands in for skylight, so faces in shade are never black
+float3 wfill = (wall * (1.0 - inW) + FrameCol.rgb * ring) * AmbFill * (1.0 - roofk) + RoofC.rgb * AmbFill * roofk;
 float3 warm = float3(1.0, 0.62, 0.30) * LitWin * saturate((NightGlow - 0.3) / 0.2) * step(1.0 - LitDens, hl) * gl;
-return float4(emis + warm, gl * 0.5);
+float3 emis = gem + wfill;
+return float4(emis + warm, gl * 0.3);
 """
 
 
@@ -319,7 +326,7 @@ def build_facade_master():
     y = 900
     for nm, dv in (("RoundK", 0.0), ("SizeX", 0.0), ("SizeY", 0.0), ("SizeZ", 0.0), ("BayW", 450.0), ("FloorH", 380.0),
                    ("WinFrac", 0.55), ("WinHFrac", 0.55), ("FrameW", 6.0), ("PanelWd", 150.0), ("BrickMode", 0.0),
-                   ("WallRough", 0.6), ("GlassGain", 0.9), ("LitWindows", 0.6), ("LitDens", 0.10), ("NightGlow", _night())):
+                   ("WallRough", 0.6), ("GlassGain", 0.9), ("AmbFill", 0.30), ("LitWindows", 0.6), ("LitDens", 0.10), ("NightGlow", _night())):
         y += 60
         key = {"LitWindows": "LitWin"}.get(nm, nm)
         ins[key] = sparam(m, nm, dv, -1100, y)
@@ -386,11 +393,13 @@ def build_instances(sky):
                 sc["SkyGain"] = fx["gain"]
                 sc["Refl"] = fx["refl"]
             out[(st, sh)] = new_mic(f"MI_Reskx_{st}_{sh}", parent, sc, vc)
-    # lobby: one tall floor of glazing, very dark mullions, lit interior (glow follows the night level)
-    out["Lobby"] = new_mic("MI_Reskx_Lobby", sky[("Dark", "Flat")],
-                           {"FloorH": 560.0, "SpandH": 25.0, "PanelW": 240.0, "MullW": 10.0, "TransW": 14.0, "BlindFrac": 0.0,
-                            "LitDens": 0.7, "LitWindows": 1.0, "PanelTilt": 0.2, "NightGlow": night},
-                           {"GlassTint": (0.045, 0.055, 0.065), "MullionColor": (0.05, 0.05, 0.055)})
+    # lobby: one tall floor of glazing in 2.4 m bays, dark frames, light stone sill and fascia, lit interior at night
+    out["Lobby"] = new_mic("MI_Reskx_Lobby", fm,
+                           {"BayW": 240.0, "FloorH": 560.0, "WinFrac": 0.90, "WinHFrac": 0.72, "FrameW": 9.0, "PanelWd": 120.0,
+                            "WallRough": 0.5, "GlassGain": 1.0, "AmbFill": 0.30, "LitDens": 0.7, "LitWindows": 1.0,
+                            "NightGlow": night},
+                           {"BaseColor": (0.50, 0.49, 0.47), "JointColor": (0.30, 0.30, 0.29),
+                            "GlassColor": (0.03, 0.045, 0.06), "FrameColor": (0.07, 0.07, 0.075)})
     return out
 
 
