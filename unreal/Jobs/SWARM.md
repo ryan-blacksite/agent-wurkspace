@@ -17,6 +17,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | done (PR #121) |
 | 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | done (PR #122) |
 | 8 | `f10_waiting_area` | Waiting area seating where the FLY wall was | `wait_` | `Floor1/Reception` | done | done (PR #127) |
+| 9 | `out_park` | Bayfront park: real trees in groupings, real grass, paths, borders | `parkx_` | `Bay/ParkDetail` | | claimed |
+| 10 | `out_seawall` | Riprap stone and a real seawall edge where water meets land | `wallx_` | `Bay/SeawallDetail` | | claimed |
+| 11 | `out_ship` | A real-looking cargo ship instead of the box ship | `shipx_` | `Bay/ShipDetail` | | claimed |
+| 12 | `out_skyline_glass` | Curtain-wall glass on the skyline towers | `skyx_` | `Bay/SkylineDetail` | | claimed |
+| 13 | `out_promenade` | Promenade paving, steps and the far-coast houses | `promx_` | `Bay/PromenadeDetail` | | claimed |
+| 14 | `street_front` | The street out front: upscale downtown promenade at dusk | (set when split) | `Exterior/Street` | Ryan's street photos | open (split into jobs once the photos land) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -99,3 +105,63 @@ The reception room (x -1475..-1060, y -525..135, floor 10, floor top z 3), once 
 - **Build:** a calm waiting area facing the booth: two or three modern lounge chairs or a low sofa, a small round
   coffee table, a tall plant, a floor lamp, a rug that sits 0.6 cm above the floor. White, light grey and black.
   Reuse FurnitureHQ meshes where they fit (`/Game/FurnitureHQ/`); new materials in `/Game/Reception/`.
+
+## Outdoor quality pass (Dec 9)
+Ryan: "there's still a lot of work to be done ... details are good in some places and absolute dog shit in other
+places. All you gotta do is look around." The bar is photoreal, in his whites, greys, black metal and glass. Each
+job: bulk script by a worker, Bridget runs it and sends shots, Fable 5.2 does the final cleanup, then merge.
+Ground z -3800, water surface z -3750, boardwalk top z -3700. Everything these jobs replace was built by
+`unreal/Scripts/tower_city_bay.py` (read it for labels, materials and the `Batch` instancing helper).
+
+## 9. `out_park`
+The bayfront lawn (`bay_lawn`, x -3000..5600, y -12400..-3900, top z -3799, `MI_Bay_Lawn`) reads as flat bright-green
+turf with a hard edge, and its trees (now `treex_*` instances from job 5, the ones inside the lawn) look like
+cartoon blobs scattered at random.
+- **Removes:** may hide `bay_lawn` (set hidden in game and editor) if the new park covers it; may remove the
+  `treex_*` instances that stand inside the lawn rect (rebuild the `treex_` instanced actors without them, keeping
+  every street tree outside the lawn exactly as it is). List both in the log.
+- **Build:** a designed city park: a real grass material (fine blade texture, colour variation, no flat green), a
+  stone or concrete border/kerb round each lawn bed, two or three paved paths crossing it (pale stone pavers with
+  joints) with a few benches, and trees planted on purpose: allées along the paths and a few groups, realistic
+  crowns (many small leaf clusters, trunk and branches, not one blob), all instanced.
+
+## 10. `out_seawall`
+Two weak spots at the water: the rock beach (`bay_shore_rocks`, instanced ellipsoids at the west deck's south end)
+is smooth grey balls; and where the water meets the far-shore slabs and aprons (`bay_apron_*`, `bay_slab_*`) and
+the plaza edges, it meets a flat dark strip with no wall, kerb or railing.
+- **Removes:** `bay_shore_rocks`. May hide `bay_apron_*` pieces that the new wall replaces (list them).
+- **Build:** riprap: many angular, faceted quarry stones (irregular low-poly chunks, not spheres), packed in a
+  sloped band into the water, wet darker below z -3740. A proper seawall along every land/water edge that lacks
+  one: a vertical stone or concrete wall face down into the water, a pale stone coping 40 cm wide on top, and a
+  black metal railing where people walk. Use the existing `bay_wall_*` walls as the style match.
+
+## 11. `out_ship`
+The cargo ship (`bay_ship_hull`, `bay_ship_bridge`, `bay_ship_cont_*`) is boxes; the bridge is a plain white box.
+- **Removes:** those actors (read their transforms first; keep position and heading).
+- **Build:** a real-looking container ship at the same spot: a shaped hull (raked bow, flared bow, rounded stern,
+  dark hull with a red boot-top at the waterline), a stacked accommodation block with window bands, bridge wings
+  and a funnel, deck cranes or hatch covers, and container stacks with varied colours and ribbed sides.
+
+## 12. `out_skyline_glass`
+The skyline towers (`bay_b*` in `Bay/City` and `Bay/FarShore`) use flat, stretched, repeating window textures, and
+the round towers show smeared streaky glass.
+- **Removes:** nothing; this job may change the materials on `bay_b*` actors (log every actor it changes).
+- **Build:** new facade materials in `/Game/Bay/SkylineDetail/`: a curtain wall with real mullions and transoms at
+  floor-to-floor spacing, glass that reflects the sky (low roughness, slight tint), per-building variation so the
+  grid doesn't repeat visibly, and world-aligned mapping on round towers so the glass isn't smeared. Keep the lit
+  windows at night if the current material has them.
+
+## 13. `out_promenade`
+The waterfront promenade (west and north banks of `Bay/Shore`) has flat, noisy paving and plain block steps, and the
+far coast shows white box houses on the hills (`bay_coast_coast_house_*`).
+- **Removes:** may hide the coast house actors if the replacement reads better hidden in the haze.
+- **Build:** stone paving over the promenade with visible joints and a border band, real stair treads with a nosing
+  on the steps down from the deck, and either small houses with pitched roofs and windows or nothing, whichever
+  reads better from the shore at 1 km.
+
+## 14. `street_front` (needs Ryan's street photos)
+Ryan: "Let's get some bots to make that street out front look fucking real and amazing ... I want this kind of
+fidelity and vibe and excitement downtown." His photos land at `references/street/` in blacksite-comms. They show an
+upscale downtown promenade at dusk: warm-lit multi-storey storefronts, signage and neon (invented names only),
+patterned pavers, bollards and slim light poles, trees in string lights, palms, café seating, market stalls, parked
+luxury cars, wet-street reflections. Bridget splits it into jobs once the photos are in.
