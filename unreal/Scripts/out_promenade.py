@@ -43,6 +43,23 @@ What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3
   pad, or an apron to a garage: SM_Prom_Garage, white, sectional door, flat roof, on about half the two-storey
   houses), with a stone ramp down to the ground if the front drops away; and a stone stair from the gate down to the
   ground when the front drops more than 30 cm.
+  Round 5 ("make them real"): (1) ONE ground mesh (SM_Prom_Ground, house material, world-space vertices) carries every
+  flat-to-the-terrain surface: a shared 4.5 m asphalt lane with 15 x 12 cm concrete kerbs that links neighbouring houses
+  in order round the bay (bent round a garden in the way, 14 m run-on and a turning head at each end), each driveway
+  (3 m pale pavers with edging) and gate path, all traced every 1.5 m (centre and edges) and laid 1.5-3 cm over the
+  ground, cross slope capped at 8 %; grass skirts in the terrain's own material (SM_Prom_GrassBanks) hide every edge,
+  and drives and paths meet the lane through dropped kerbs. Drives run beside the garden on the terrain, from a parking
+  pad or a garage (garage on the ground, dropped where too steep). (2) Edges with up to ~110 cm drop are grass banks,
+  not walls; bigger drops are 100 cm terraces of weathered grey-brown stone (moss and dirt at the foot, rain stains,
+  clean tops), bark-mulch beds with shrubs at the wall feet and trailing plants over the tops. (3) Paint is muted (off-
+  black, sage, slate blue, weathered grey, cream); about a third of the houses have no shutters. (4) 60 cm eaves, 4 x 28 cm
+  fascia, dark stained soffit, 26 cm tile courses with per-tile shade and hue, darker ridge and hip caps, hip roofs on
+  about a third, gutters on every eave and four downpipes. (5) Walls: broad tone drift, splash band over the plinth,
+  rain streaks under sills, floor band and eaves. (6) Glass: window-local uv; sky reflection brighter at the top, a soft
+  sheen, a darker room, curtains at the sides, shadow under the head and at the sill. (7) Mown lawn with mower stripes,
+  bark-mulch beds with shrubs along the house front, two stone planters, two wheelie bins, a sedan on about half the
+  drives (bay_cars_detail.py meshes, read only; skipped if absent or the drive is steeper than 13 degrees). (8) The gate
+  stair stops where its next tread would meet the ground, blocks run into the ground, with stepped stone cheek walls.
   Houses face the tower. Houses whose anchor falls inside the future city grid (x -55330..-7330, y -37500..25500, from
   city_plan.py) are skipped, and so are houses within 18 m of an already placed one; both counts go in the log.
 
@@ -64,6 +81,7 @@ their MI_Prom_* instances (MI_Prom_Driveway among them), M_Prom_House, the house
 SM_Prom_Garage and SM_Prom_StoneBlock, and the tree meshes. Needs tower_city_bay.py to have run
 (M_Bay_Coast).
 """
+import collections
 import json
 import math
 import os
@@ -486,7 +504,8 @@ def build_materials():
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     uvn = node(m, unreal.MaterialExpressionTextureCoordinate)
     base = custom(m, HOUSE_HLSL, 3, UV=uvn, WP=node(m, unreal.MaterialExpressionWorldPosition),
-                  OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS))
+                  OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
+                  N=node(m, unreal.MaterialExpressionVertexNormalWS))
     mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
     mel.connect_material_property(custom(m, HOUSE_ROUGH, 1, UV=uvn), "", MP.MP_ROUGHNESS)
     mel.connect_material_property(custom(m, HOUSE_SPEC, 1, UV=uvn), "", MP.MP_SPECULAR)
@@ -561,19 +580,33 @@ float ft = saturate(1.0 - dist / 60000.0);
 float hh = H2(OP.xy * 0.01);
 float hh2 = frac(hh * 17.31 + 0.37);
 float hh3 = frac(hh * 53.7 + 0.71);
+float2 wq = frac(WP.xy / 2000.0) * 2000.0;
+float top = step(0.7, abs(N.z));
 float grain = H2(floor(L * 0.35 + part * 7.0));
 float dirt = 0.5 + 0.5 * sin(L.x * 0.012 + hh * 40.0) * sin(L.y * 0.019 + hh2 * 40.0);
+float3 rc = lerp(lerp(float3(0.40, 0.17, 0.10), float3(0.16, 0.18, 0.22), step(0.4, hh2)), float3(0.30, 0.26, 0.23), step(0.75, hh2));
 float3 col = float3(0.5, 0.5, 0.5);
+bool stone = abs(part - 10.0) < 0.5 || abs(part - 16.0) < 0.5;
 if (part < 0.5)
 {
-    // warm whites and creams: about sRGB 205-225 after grain and dirt, so a face in shadow still reads as a light wall
+    // stucco: warm whites and creams (about sRGB 205-225), broad tone drift, a splash band over the plinth and rain
+    // streaks under the sills (z 87 / 357) and under the floor band and eaves (z 268 / 538)
     float3 w0 = float3(0.78, 0.72, 0.60);
     float3 w1 = float3(0.76, 0.66, 0.50);
     float3 w2 = float3(0.70, 0.66, 0.58);
     float3 w3 = float3(0.80, 0.78, 0.73);
     float3 wc = lerp(lerp(w0, w1, step(0.25, hh)), lerp(w2, w3, step(0.75, hh)), step(0.5, hh));
     float k = (0.93 + 0.14 * grain * fd + 0.07 * (1.0 - fd) * 0.5) * (0.86 + 0.18 * dirt * fm + 0.09 * (1.0 - fm));
-    k *= 0.92 + 0.08 * saturate((L.y + 50.0) / 300.0);
+    k *= 0.95 + 0.10 * sin(L.x * 0.0021 + hh * 9.0) * sin(L.y * 0.0033 + hh2 * 7.0);
+    k *= lerp(0.80, 1.0, smoothstep(60.0, 118.0, L.y));
+    float sc_ = H2(float2(floor(L.x / 9.0), floor(hh * 31.0)));
+    float sm = smoothstep(0.5, 0.95, sc_) * (0.6 + 0.4 * sin(L.x * 0.05 + hh * 20.0));
+    float sz = 0.0;
+    sz = max(sz, step(L.y, 87.0) * saturate(1.0 - (87.0 - L.y) / 70.0));
+    sz = max(sz, step(L.y, 357.0) * saturate(1.0 - (357.0 - L.y) / 70.0));
+    sz = max(sz, step(L.y, 268.0) * saturate(1.0 - (268.0 - L.y) / 95.0));
+    sz = max(sz, step(L.y, 538.0) * saturate(1.0 - (538.0 - L.y) / 95.0));
+    k *= 1.0 - 0.16 * sz * sm * fm;
     col = wc * k;
 }
 else if (part < 1.5)
@@ -582,7 +615,7 @@ else if (part < 1.5)
     float cell = floor(L.x / 70.0 + 0.5 * row);
     float br = 0.8 + 0.4 * H2(float2(cell, row));
     float mort = max(step(0.94, frac(L.y / 35.0)), step(0.96, frac(L.x / 70.0 + 0.5 * row)));
-    col = float3(0.36, 0.32, 0.25) * lerp(1.0, br * (1.0 - 0.35 * mort), ft);
+    col = float3(0.24, 0.215, 0.18) * lerp(1.0, br * (1.0 - 0.35 * mort), ft);
 }
 else if (part < 2.5)
 {
@@ -590,32 +623,44 @@ else if (part < 2.5)
 }
 else if (part < 3.5)
 {
-    float3 r0 = float3(0.40, 0.17, 0.10);
-    float3 r1 = float3(0.16, 0.18, 0.22);
-    float3 r2 = float3(0.30, 0.26, 0.23);
-    float3 rc = lerp(lerp(r0, r1, step(0.4, hh2)), r2, step(0.75, hh2));
-    float row = floor(L.y / 30.0);
-    float t = frac(L.y / 30.0);
-    float u2 = L.x / 24.0 + 0.5 * row;
-    float tv = H2(float2(floor(u2), row));
-    float shade = lerp(0.68, 1.0, smoothstep(0.0, 0.35, t));
-    float jt = 1.0 - 0.25 * step(0.93, frac(u2));
-    float detail = shade * jt * (0.85 + 0.3 * tv);
-    col = rc * lerp(1.0, detail, ft) * (0.9 + 0.15 * dirt) * 0.82;
+    // roof tiles: 26 cm courses with a shadow line under each, 22 cm tiles with per-tile shade and hue
+    float row = floor(L.y / 26.0);
+    float t = frac(L.y / 26.0);
+    float u2 = L.x / 22.0 + 0.5 * row;
+    float2 tid = float2(floor(u2), row);
+    float tv = H2(frac(tid / 113.0) * 113.0);
+    float th = H2(frac(tid / 71.0) * 71.0 + 5.3);
+    float shade = lerp(0.52, 1.0, smoothstep(0.0, 0.4, t));
+    float jt = 1.0 - 0.3 * step(0.92, frac(u2));
+    float3 tc = rc * (0.8 + 0.4 * tv) * lerp(float3(0.94, 1.0, 1.06), float3(1.07, 1.0, 0.92), th);
+    col = lerp(rc, tc * shade * jt, ft) * (0.9 + 0.15 * dirt) * 0.82;
 }
 else if (part < 4.5)
 {
-    float streak = 0.5 + 0.5 * sin((L.x + L.y) * 0.012 + hh * 10.0);
-    // never pure black: a faint sky-tinted base so the shadow side still shows glass, the specular does the rest
-    col = lerp(float3(0.020, 0.028, 0.036), float3(0.034, 0.044, 0.054), 0.3 + 0.5 * streak);
+    // glass, uv in window cm (u across from the middle, v up from the sill): a sky reflection brighter at the top with
+    // a soft sheen, a darker room behind, curtains a few cm back at both sides, shadow under the head and at the sill
+    float hv = saturate(L.y / 140.0);
+    float3 sky = lerp(float3(0.05, 0.065, 0.08), float3(0.15, 0.18, 0.22), hv);
+    float sheen = 0.5 + 0.5 * sin((L.x + L.y * 0.6) * 0.035 + hh * 12.0);
+    float3 g = lerp(float3(0.022, 0.025, 0.028), sky, 0.5 + 0.3 * sheen);
+    float cw = 18.0 + 16.0 * hh3;
+    float curt = step(60.0 - cw, abs(L.x));
+    float folds = 0.82 + 0.18 * sin(abs(L.x) * 0.6);
+    float3 cc = lerp(float3(0.56, 0.53, 0.46), float3(0.42, 0.44, 0.42), step(0.6, hh2)) * folds;
+    g = lerp(g, cc * 0.55 + g * 0.45, curt);
+    g *= lerp(0.55, 1.0, smoothstep(0.0, 18.0, 140.0 - L.y)) * lerp(0.7, 1.0, smoothstep(0.0, 9.0, L.y));
+    col = g;
 }
 else if (part < 5.5)
 {
-    float3 a0 = float3(0.10, 0.22, 0.15);
-    float3 a1 = float3(0.07, 0.12, 0.24);
-    float3 a2 = float3(0.30, 0.07, 0.05);
-    float3 a3 = float3(0.20, 0.11, 0.06);
-    col = lerp(lerp(a0, a1, step(0.25, hh3)), lerp(a2, a3, step(0.75, hh3)), step(0.5, hh3)) * 0.82;
+    // shutters and doors: muted real paint (off-black, sage, slate blue, weathered grey, cream), slightly worn
+    float pi_ = floor(hh3 * 5.0);
+    float3 pc = float3(0.022, 0.022, 0.024);
+    pc = lerp(pc, float3(0.20, 0.24, 0.17), step(0.5, pi_));
+    pc = lerp(pc, float3(0.10, 0.14, 0.19), step(1.5, pi_));
+    pc = lerp(pc, float3(0.26, 0.26, 0.24), step(2.5, pi_));
+    pc = lerp(pc, float3(0.60, 0.56, 0.46), step(3.5, pi_));
+    col = pc * (0.88 + 0.16 * dirt);
 }
 else if (part < 6.5)
 {
@@ -633,25 +678,91 @@ else if (part < 8.5)
 }
 else if (part < 9.5)
 {
-    // sectional garage door: warm off-white panels with a dark groove every 52 cm
     float g = step(0.94, frac(L.y / 52.0));
     col = float3(0.64, 0.63, 0.60) * (1.0 - 0.5 * g * ft) * (0.95 + 0.05 * dirt);
 }
-else
+else if (stone)
 {
-    // dressed retaining stone in world space (any box, any scale or tilt): 32 cm courses, 55 cm blocks in bond,
-    // warm sandstone about sRGB 160,150,130, per-block shade, recessed-looking mortar joints
-    float cz = WP.z / 32.0;
+    // weathered grey-brown dressed stone, coursed in world space: 30 cm courses, 55 cm blocks; dirt and moss rise from
+    // the foot of each face box (uv.v -50..50 on the sides), rain stains run down from the top; tops stay clean.
+    // Part 16 (footings) is all foot.
+    float cz = WP.z / 30.0;
     float row = floor(cz);
-    float u = (WP.x + WP.y) * 0.7071 / 55.0 + 0.5 * row;
+    float u = (wq.x + wq.y) * 0.7071 / 55.0 + 0.5 * row;
     float2 id = float2(floor(u), row);
     float bv = H2(frac(id / 97.0) * 97.0);
     float bt = H2(frac(id / 89.0) * 89.0 + 3.1);
-    float sg = H2(floor(frac(WP.xy / 1000.0) * 400.0 + frac(WP.z / 1000.0) * 77.0));
-    float3 sc = float3(0.352, 0.305, 0.223) * (0.86 + 0.28 * bv);
-    sc *= lerp(float3(0.97, 1.0, 1.04), float3(1.04, 1.0, 0.93), bt);
-    float mort = max(step(0.93, frac(cz)), step(0.955, frac(u)));
-    col = lerp(sc, float3(0.20, 0.185, 0.16), mort * ft) * (0.93 + 0.14 * sg * fd);
+    float sg = H2(floor(wq * 0.4 + frac(WP.z / 1000.0) * 77.0));
+    float3 sc = float3(0.20, 0.18, 0.15) * (0.80 + 0.40 * bv);
+    sc *= lerp(float3(0.96, 1.0, 1.05), float3(1.05, 1.0, 0.93), bt);
+    float mort = max(step(0.92, frac(cz)), step(0.95, frac(u))) * (1.0 - top);
+    col = lerp(sc, float3(0.10, 0.092, 0.078), mort * ft) * (0.92 + 0.16 * sg * fd);
+    float tb = (part > 15.5) ? 0.0 : saturate((L.y + 50.0) / 100.0);
+    tb = lerp(tb, 1.0, top);
+    float mn = H2(floor(wq / 23.0) + floor(WP.z / 23.0) * 1.7);
+    float moss = (1.0 - smoothstep(0.0, 0.42, tb)) * (0.55 + 0.45 * mn);
+    float3 mc = lerp(float3(0.085, 0.075, 0.055), float3(0.055, 0.075, 0.032), mn);
+    col = lerp(col, mc, moss * 0.85);
+    float rs = smoothstep(0.6, 0.95, H2(float2(floor(u * 5.0), 7.0))) * smoothstep(0.55, 1.0, tb) * (1.0 - top);
+    col *= 1.0 - 0.2 * rs * fd;
+    col = lerp(col, col * float3(1.1, 1.08, 1.04), top);
+}
+else if (part < 11.5)
+{
+    // lane asphalt: fine aggregate speckle, broad patching, slightly lighter wheel tracks at +-110 cm
+    float sp = H2(floor(wq / 3.0));
+    float bl = 0.5 + 0.5 * sin(wq.x * 0.004 + 1.3) * sin(wq.y * 0.0031);
+    float tq = (abs(L.x) - 110.0) / 45.0;
+    float tr = exp(-tq * tq);
+    col = float3(0.075, 0.075, 0.072) * (0.85 + 0.3 * lerp(0.5, sp, fd)) * (0.9 + 0.2 * bl) * (1.0 + 0.14 * tr);
+}
+else if (part < 12.5)
+{
+    // concrete kerb / edging: 100 cm units along the run
+    float j = step(0.985, frac(L.y / 100.0));
+    col = float3(0.36, 0.35, 0.32) * (1.0 - 0.35 * j * ft) * (0.9 + 0.12 * dirt) * (0.94 + 0.12 * grain * fd);
+}
+else if (part < 13.5)
+{
+    // driveway and path pavers: 20 x 10 cm in running bond along the run, per-paver shade
+    float r = floor(L.x / 10.0);
+    float pu = L.y / 20.0 + 0.5 * r;
+    float2 pid = float2(floor(pu), r);
+    float pv = H2(frac(pid / 97.0) * 97.0);
+    float jn = max(step(0.92, frac(L.x / 10.0)), step(0.95, frac(pu)));
+    float3 pc = float3(0.46, 0.44, 0.40) * (0.86 + 0.26 * pv);
+    col = lerp(pc, float3(0.24, 0.23, 0.21), jn * ft) * (0.92 + 0.12 * dirt);
+}
+else if (part < 14.5)
+{
+    // mown lawn: 120 cm mower stripes along the plot, soft clumping, a fresher green than the hillside
+    float stripe = step(0.5, frac(L.x / 240.0));
+    float n1 = H2(floor(wq / 7.0));
+    float n2 = 0.5 + 0.5 * sin(wq.x * 0.011 + 0.7) * sin(wq.y * 0.013 + 1.9);
+    col = float3(0.075, 0.15, 0.035) * lerp(1.0, lerp(0.92, 1.08, stripe), ft) * (0.92 + 0.12 * lerp(0.5, n1, fd))
+          * (0.92 + 0.14 * n2);
+}
+else if (part < 15.5)
+{
+    // bark mulch beds
+    float m1 = H2(floor(wq / 2.5));
+    float m2 = H2(floor(wq / 9.0) + 3.7);
+    col = float3(0.085, 0.052, 0.032) * (0.7 + 0.5 * lerp(0.5, m1, fd)) * (0.85 + 0.3 * m2);
+}
+else if (part < 17.5)
+{
+    // soffit: dark stained boards along the eave, the shadow line under the roof
+    float b = H2(float2(floor(L.y / 12.0), floor(hh * 17.0)));
+    col = float3(0.11, 0.085, 0.065) * (0.85 + 0.3 * b);
+}
+else if (part < 18.5)
+{
+    col = float3(0.08, 0.08, 0.078) * (0.9 + 0.1 * dirt);
+}
+else
+{
+    // ridge and hip caps: the roof colour, darker
+    col = rc * 0.48 * (0.9 + 0.15 * dirt);
 }
 return col;
 """
@@ -670,12 +781,22 @@ else if (part < 6.5) r = 0.75;
 else if (part < 7.5) r = 0.9;
 else if (part < 8.5) r = 0.55;
 else if (part < 9.5) r = 0.45;
-else r = 0.88;
+else if (part < 10.5) r = 0.88;
+else if (part < 11.5) r = 0.85;
+else if (part < 12.5) r = 0.8;
+else if (part < 13.5) r = 0.75;
+else if (part < 15.5) r = 0.95;
+else if (part < 16.5) r = 0.92;
+else if (part < 17.5) r = 0.8;
+else if (part < 18.5) r = 0.4;
+else r = 0.75;
 return r;
 """
 HOUSE_SPEC = """
 float part = floor(UV.x / 4.0);
-return (part > 3.5 && part < 4.5) ? 0.9 : 0.5;
+if (part > 3.5 && part < 4.5) return 0.9;
+if (part > 13.5 && part < 15.5) return 0.3;
+return 0.5;
 """
 
 
@@ -1115,7 +1236,8 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H):
 FLIP = True             # same winding convention as tower_city_bay.build_mesh
 
 # part ids carried in uv.x (see HOUSE_HLSL)
-WALL, PLINTH, TRIM, TILE, GLASS, PAINT, PAVER, HEDGE, DARK, GDOOR, RSTONE = range(11)
+(WALL, PLINTH, TRIM, TILE, GLASS, PAINT, PAVER, HEDGE, DARK, GDOOR, RSTONE, ASPHALT, KERB, DRIVE, MOWN, MULCH, RFOOT,
+ SOFFIT, METAL, RIDGE) = range(20)
 
 
 def build_mesh(name, verts, uvs, tris):
@@ -1161,7 +1283,9 @@ class Geo:
         self.v, self.uv, self.t = [], [], []
 
     def _uv(self, part, p, hint, roof):
-        if roof is not None:
+        if isinstance(roof, tuple):                     # hip end ("x", ridge z, ridge half length): courses along y
+            u, v = p[1], math.hypot(abs(p[0]) - roof[2], p[2] - roof[1])
+        elif roof is not None:
             u, v = p[0], math.hypot(p[1], p[2] - roof)
         else:
             ax = max(range(3), key=lambda i: abs(hint[i]))
@@ -1176,6 +1300,17 @@ class Geo:
         for p in pts:
             self.v.append(p)
             self.uv.append(self._uv(part, p, hint, roof))
+        self.t.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+    def qu(self, part, pts, uvl, hint):
+        """A quad with explicit (u, v) in cm (|u| < 1900)."""
+        n = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
+        if _dot(n, hint) < 0:
+            pts, uvl = [pts[0], pts[3], pts[2], pts[1]], [uvl[0], uvl[3], uvl[2], uvl[1]]
+        i = len(self.v)
+        for p, (u, v) in zip(pts, uvl):
+            self.v.append(p)
+            self.uv.append((4.0 * part + 2.0 + u / 1000.0, v / 1000.0))
         self.t.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
 
     def tri(self, part, pts, hint, roof=None):
@@ -1222,7 +1357,7 @@ class Geo:
 
 # Archetypes: (name, W (x, ridge direction), D (y), floors, features). Front (the door side) is local -y.
 FH = 270.0                      # floor height
-EAVE, SLAB = 40.0, 12.0         # eave overhang, roof slab thickness
+EAVE, SLAB = 60.0, 12.0         # eave overhang, roof slab thickness
 ARCH = (
     ("a0", 700.0, 500.0, 1, ("canopy", "shutters", "chimney_l")),
     ("a1", 860.0, 580.0, 1, ("porch", "shutters", "chimney_r")),
@@ -1283,7 +1418,11 @@ def opening_detail(g, axis, sign, c, o, kind, shutters, wall_part=WALL, leaf_par
     # glass or door leaf at the back of the reveal
     plane = ([(h0, cd, z0), (h1, cd, z0), (h1, cd, z1), (h0, cd, z1)] if axis == "y"
              else [(cd, h0, z0), (cd, h1, z0), (cd, h1, z1), (cd, h0, z1)])
-    g.q(leaf_part if leaf_part is not None else (PAINT if kind == "door" else GLASS), plane, nrm(n=sign))
+    if kind == "door":
+        g.q(leaf_part if leaf_part is not None else PAINT, plane, nrm(n=sign))
+    else:                                           # glass: window-local uv for the shader (curtains, sky, shadows)
+        hm = (h0 + h1) / 2.0
+        g.qu(GLASS, plane, [(h0 - hm, 0.0), (h1 - hm, 0.0), (h1 - hm, z1 - z0), (h0 - hm, z1 - z0)], nrm(n=sign))
     d0, d1 = sorted((cd, cd + sign * 6.0))                                  # frame: 6 cm deep, in front of the glass
     fw = 6.0
     hbox(g, TRIM, axis, h0, h0 + fw, d0, d1, z0, z1)
@@ -1304,7 +1443,7 @@ def opening_detail(g, axis, sign, c, o, kind, shutters, wall_part=WALL, leaf_par
         hbox(g, PAINT, axis, h1 + 5.0, h1 + 52.0, sh0, sh1, z0, z1)
 
 
-def make_house(name, W, D, floors, feats):
+def make_house(name, W, D, floors, feats, hip=False):
     g = Geo()
     hx, hy = W / 2.0, D / 2.0
     WH = floors * FH
@@ -1355,25 +1494,63 @@ def make_house(name, W, D, floors, feats):
             g.bx(TRIM, x0, x1, y0, y1, 60.0, WH)
     if floors == 2 and balc is None:
         g.bx(TRIM, -hx - 3, hx + 3, -hy - 3, hy + 3, FH - 8.0, FH + 8.0)
-    # --- roof: gable along x, eaves 40 cm, fascia, soffit, ridge cap
+    # --- roof: gable along x (or hipped), 60 cm eaves, 12 cm slab, dark stained soffit, 4 x 28 cm fascia, darker ridge
     HS = hy + EAVE
     ZE = WH + 4.0
     RZ = ZE + HS * 0.5
     X = hx + EAVE
     T = SLAB
-    g.q(TILE, [(-X, HS, ZE), (X, HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, 0.5, 1), roof=RZ)
-    g.q(TILE, [(-X, -HS, ZE), (X, -HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, -0.5, 1), roof=RZ)
-    g.q(TRIM, [(-X, HS, ZE - T), (X, HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, -0.5, -1))
-    g.q(TRIM, [(-X, -HS, ZE - T), (X, -HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, 0.5, -1))
-    for sgn in (-1, 1):                                                  # barge edges at both gable ends
+    if hip:
+        XH = X - HS                                                       # ridge half length (45 degree hips in plan)
         for sy in (-1, 1):
-            g.q(TRIM, [(sgn * X, sy * HS, ZE - T), (sgn * X, 0.0, RZ - T), (sgn * X, 0.0, RZ), (sgn * X, sy * HS, ZE)], (sgn, 0, 0))
-    g.bx(TRIM, -X, X, HS, HS + 3.0, ZE - 18.0, ZE + 4.0)                 # fascia boards
-    g.bx(TRIM, -X, X, -HS - 3.0, -HS, ZE - 18.0, ZE + 4.0)
-    g.bx(TILE, -X, X, -13.0, 13.0, RZ - 5.0, RZ + 9.0)                   # ridge cap
-    apex = RZ - T - 2.0
-    g.tri(WALL, [(hx, -hy, WH), (hx, hy, WH), (hx, 0.0, apex)], (1, 0, 0))
-    g.tri(WALL, [(-hx, -hy, WH), (-hx, hy, WH), (-hx, 0.0, apex)], (-1, 0, 0))
+            g.q(TILE, [(-X, sy * HS, ZE), (X, sy * HS, ZE), (XH, 0.0, RZ), (-XH, 0.0, RZ)], (0, 0.5 * sy, 1), roof=RZ)
+            g.q(SOFFIT, [(-X, sy * HS, ZE - T), (X, sy * HS, ZE - T), (XH, 0.0, RZ - T), (-XH, 0.0, RZ - T)], (0, -0.5 * sy, -1))
+        for sx in (-1, 1):
+            g.tri(TILE, [(sx * X, -HS, ZE), (sx * X, HS, ZE), (sx * XH, 0.0, RZ)], (0.5 * sx, 0, 1), roof=("x", RZ, XH))
+            g.tri(SOFFIT, [(sx * X, -HS, ZE - T), (sx * X, HS, ZE - T), (sx * XH, 0.0, RZ - T)], (-0.5 * sx, 0, -1))
+            for sy in (-1, 1):                                            # hip caps: a low ridge along each hip
+                A, B = (sx * X, sy * HS, ZE), (sx * XH, 0.0, RZ)
+                px, py = sy / math.sqrt(2.0), -sx / math.sqrt(2.0)
+                for sg in (-1.0, 1.0):
+                    w = 9.0 * sg
+                    g.q(RIDGE, [(A[0] + px * w, A[1] + py * w, A[2] - 1.0), (B[0] + px * w, B[1] + py * w, B[2] - 1.0),
+                                (B[0], B[1], B[2] + 6.0), (A[0], A[1], A[2] + 6.0)], (px * sg, py * sg, 1.0))
+        g.bx(RIDGE, -XH, XH, -13.0, 13.0, RZ - 5.0, RZ + 9.0)
+        for sx in (-1, 1):                                                # side fascias (front and back ones below)
+            x0, x1 = sorted((sx * X, sx * (X + 4.0)))
+            g.bx(TRIM, x0, x1, -HS, HS, ZE - 24.0, ZE + 4.0)
+        fx = X + 4.0
+    else:
+        g.q(TILE, [(-X, HS, ZE), (X, HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, 0.5, 1), roof=RZ)
+        g.q(TILE, [(-X, -HS, ZE), (X, -HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, -0.5, 1), roof=RZ)
+        g.q(SOFFIT, [(-X, HS, ZE - T), (X, HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, -0.5, -1))
+        g.q(SOFFIT, [(-X, -HS, ZE - T), (X, -HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, 0.5, -1))
+        for sgn in (-1, 1):                                              # barge edges at both gable ends
+            for sy in (-1, 1):
+                g.q(TRIM, [(sgn * X, sy * HS, ZE - T), (sgn * X, 0.0, RZ - T), (sgn * X, 0.0, RZ), (sgn * X, sy * HS, ZE)], (sgn, 0, 0))
+        g.bx(RIDGE, -X, X, -13.0, 13.0, RZ - 5.0, RZ + 9.0)
+        apex = RZ - T - 2.0
+        g.tri(WALL, [(hx, -hy, WH), (hx, hy, WH), (hx, 0.0, apex)], (1, 0, 0))
+        g.tri(WALL, [(-hx, -hy, WH), (-hx, hy, WH), (-hx, 0.0, apex)], (-1, 0, 0))
+        fx = X
+    g.bx(TRIM, -fx, fx, HS, HS + 4.0, ZE - 24.0, ZE + 4.0)                # front and back fascia boards
+    g.bx(TRIM, -fx, fx, -HS - 4.0, -HS, ZE - 24.0, ZE + 4.0)
+    # --- gutters (12 x 12 cm, all eaves) and four downpipes with a swan neck to the gutter
+    gx = X + 16.0 if hip else X
+    for sy in (-1, 1):
+        y0, y1 = sorted((sy * (HS + 4.0), sy * (HS + 16.0)))
+        g.bx(METAL, -gx, gx, y0, y1, ZE - 26.0, ZE - 14.0)
+    if hip:
+        for sx in (-1, 1):
+            x0, x1 = sorted((sx * (X + 4.0), sx * (X + 16.0)))
+            g.bx(METAL, x0, x1, -HS - 4.0, HS + 4.0, ZE - 26.0, ZE - 14.0)
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            px = sx * (hx - 18.0)
+            y0, y1 = sorted((sy * (hy + 6.0), sy * (hy + 14.0)))
+            g.bx(METAL, px - 4.0, px + 4.0, y0, y1, -6.0, ZE - 34.0)
+            c0, c1 = sorted((sy * (hy + 6.0), sy * (HS + 10.0)))
+            g.bx(METAL, px - 4.0, px + 4.0, c0, c1, ZE - 34.0, ZE - 26.0)
     # --- chimney
     cxp = (-0.28 if "chimney_l" in feats else 0.28) * W
     g.bx(PLINTH, cxp - 36, cxp + 36, hy * 0.25 - 36, hy * 0.25 + 36, WH, RZ + 110.0)
@@ -1561,21 +1738,52 @@ class Ground:
         return out
 
 
-TW = 170.0              # width of one terrace (planted strip) below a retaining wall
-WALL_MAX = 150.0        # tallest retaining face; a bigger drop is terraced in steps of this
-UP_WALL = (40.0, 60.0)  # low retaining wall on the uphill side: height range
-NSEG = 5                # intervals sampled along each plot edge
-STEP_RISE, STEP_RUN = 18.0, 30.0
-GRADE = 0.14            # driveway ramp grade (capped at 0.2)
+TW = 150.0              # width of one terrace (planted bed) below a retaining face
+WALL_MAX = 100.0        # tallest retaining face; a bigger drop is terraced in steps of this
+MAXLEV = 4              # at most this many terrace steps
+BERM = 200.0            # a drop up to WALL_MAX + 10 is a grass bank this wide instead of a wall (also the outer trace line)
+NSEG = 8                # intervals sampled along each plot edge
+STEP_RISE, STEP_RUN = 17.0, 30.0
+LANE_HALF, KERB_W, KERB_H = 225.0, 15.0, 12.0
+DRIVE_HALF, PATH_HALF = 150.0, 60.0
+STATION = 150.0         # ribbon station spacing along lanes, drives and paths
+LANE_LINK = 7000.0      # neighbouring houses closer than this (lane points) share a lane
+HEAD_R = 550.0          # turning head at each lane end
 BIG = ("a2", "a3", "a4")  # two-storey archetypes; about half of them get a garage
+CAR_DIR = "/Game/Bay/CarsDetail"     # cars of bay_cars_detail.py, reused read-only (skipped if they are not there)
+CAR_PAINTS = ("w", "k", "s", "b")
 
 
-def make_stone_block():
-    """A 100 cm cube (bottom open) whose every face is part RSTONE: dressed stone, coursed in world space by the shader,
-    so it can be scaled and tilted freely (retaining walls, terraces, the driveway ramp)."""
+def puv(part, u, v):
+    return (4.0 * part + 2.0 + u / 1000.0, v / 1000.0)
+
+
+class RawMesh:
+    """World-space quads with explicit uvs; winding fixed to an outward hint (same convention as Geo)."""
+    def __init__(self):
+        self.v, self.uv, self.t = [], [], []
+
+    def quad(self, pts, uvs, hint):
+        n = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
+        if _dot(n, hint) < 0:
+            pts, uvs = [pts[0], pts[3], pts[2], pts[1]], [uvs[0], uvs[3], uvs[2], uvs[1]]
+        i = len(self.v)
+        self.v.extend(pts)
+        self.uv.extend(uvs)
+        self.t.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+
+def guv(p):
+    """Grass skirts and banks carry the terrain's own uv (x, y / 200 m, as tower_city_bay.py builds the coast mesh)."""
+    return (p[0] / 20000.0, p[1] / 20000.0)
+
+
+def make_block(name, part):
+    """A 100 cm cube (bottom open), every face one part. RSTONE: retaining faces (moss and dirt rise from the foot of
+    the box, clean top); RFOOT: footings below them (all foot)."""
     g = Geo()
-    g.bx(RSTONE, -50.0, 50.0, -50.0, 50.0, -50.0, 50.0)
-    return g.build("SM_Prom_StoneBlock")
+    g.bx(part, -50.0, 50.0, -50.0, 50.0, -50.0, 50.0)
+    return g.build(name)
 
 
 def make_garage():
@@ -1602,24 +1810,145 @@ def make_garage():
     return g.build("SM_Prom_Garage")
 
 
-def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
-    """The garden round one house, set into the slope. Returns P, the house floor height over `ground` (cm).
+def make_bin():
+    """A wheelie bin 58 x 72 x 100 cm: painted body (the house paint palette, per bin), dark lid and handle."""
+    g = Geo()
+    g.bx(PAINT, -29.0, 29.0, -36.0, 36.0, 0.0, 98.0)
+    g.bx(DARK, -31.0, 31.0, -38.0, 38.0, 98.0, 104.0)
+    g.bx(DARK, -31.0, 31.0, 38.0, 43.0, 90.0, 97.0)
+    return g.build("SM_Prom_Bin")
 
-    Ground is traced along all four plot edges (on the edge and TW further out) and under the house. The platform (and
-    the house floor, so the door step and landing keep their heights) sits at the MEDIAN of those heights (raised only
-    if the uphill side would bury more than 2.6 m). Uphill the platform is cut into the slope: the terrain covers it,
-    and a low 40-60 cm stone wall stands on edges where the ground is 20+ cm above it. Downhill one dressed-stone
-    retaining face shows at most WALL_MAX; a bigger drop is terraced (up to three steps of WALL_MAX), each step a
-    TW-wide planted strip. A paved driveway (or parking pad) runs from the front plot edge along one side of the house,
-    with a ramp down to the ground if the front drops away; about half the two-storey houses get a garage at its end.
-    A stone stair runs from the front gate down to the ground when the front drops more than 30 cm."""
+
+def make_planter():
+    """A stone planter, 100 cm unit (scaled per use): 6 cm walls, bark mulch 8 cm under the rim."""
+    g = Geo()
+    for x0, x1, y0, y1 in ((-50.0, 50.0, -50.0, -44.0), (-50.0, 50.0, 44.0, 50.0), (-50.0, -44.0, -44.0, 44.0),
+                           (44.0, 50.0, -44.0, 44.0)):
+        g.bx(RSTONE, x0, x1, y0, y1, -50.0, 50.0)
+    g.q(MULCH, [(-44.0, -44.0, 42.0), (44.0, -44.0, 42.0), (44.0, 44.0, 42.0), (-44.0, 44.0, 42.0)], (0, 0, 1))
+    return g.build("SM_Prom_Planter")
+
+
+def resample(poly, step):
+    out = [poly[0]]
+    for a, b in zip(poly, poly[1:]):
+        n = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / step)))
+        for k in range(1, n + 1):
+            out.append((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n))
+    return out
+
+
+def ribbon(gm, grs, gr, poly, prof, parts, z_up, skirt, st, key, cap=0.08, skip=None, gap=None, no_skirt=None):
+    """A strip laid on the terrain along poly (world x, y). Every station (STATION apart) is traced at the centre and at
+    the two edges; the top is z_up over the centre ground and follows the cross slope up to `cap` (a steeper uphill
+    edge tucks under the terrain, a steeper downhill edge is covered by the grass skirt). prof: [(offset, left +, dz)]
+    left to right, parts: the part of each span. A grass skirt (terrain material) runs from the two outer vertices
+    down (or up) to the terrain `skirt` further out, so no slab edge shows. skip(pt): leave the station out;
+    gap(pt): no kerb or skirt there (junctions); no_skirt(pt): no skirt to that outer point (inside a garden)."""
+    pts = resample(poly, STATION)
+    ow = (prof[0][0], prof[-1][0])
+    half = max(abs(ow[0]), abs(ow[1]))
+    sts, acc = [], 0.0
+    for i, p in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        ln = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+        nx, ny = -(b[1] - a[1]) / ln, (b[0] - a[0]) / ln
+        if i:
+            acc += math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])
+        gc = gr.z(*p)
+        if gc is None or (skip is not None and skip(p)):
+            sts.append(None)
+            continue
+        gl, grr = gr.z(p[0] + nx * half, p[1] + ny * half), gr.z(p[0] - nx * half, p[1] - ny * half)
+        sl = 0.0 if gl is None or grr is None else max(-cap, min(cap, (gl - grr) / (2.0 * half)))
+        outs = []
+        for o in ow:
+            oo = o + math.copysign(skirt, o)
+            q = (p[0] + nx * oo, p[1] + ny * oo)
+            g = gr.z(*q) if skirt > 0.0 else None
+            outs.append(None if g is None else (q[0], q[1], g + 1.0))
+        sts.append((p, (nx, ny), acc, gc + z_up, sl, outs))
+
+    def V(s_, o, dz):
+        return (s_[0][0] + s_[1][0] * o, s_[0][1] + s_[1][1] * o, s_[3] + o * s_[4] + dz)
+    nq = 0
+    for s0, s1 in zip(sts, sts[1:]):
+        if s0 is None or s1 is None:
+            st["holes"] += 1
+            continue
+        for k in range(len(prof) - 1):
+            (oa, da), (ob, db) = prof[k], prof[k + 1]
+            part = parts[k]
+            if part == KERB and gap is not None and gap(V(s0, oa, 0.0)):
+                continue
+            if abs(oa - ob) < 1e-3:
+                sg = -1.0 if oa > 0 else 1.0                    # a kerb face looks at the middle of the lane
+                hint = (s0[1][0] * sg, s0[1][1] * sg, 0.0)
+            else:
+                hint = (0.0, 0.0, 1.0)
+            gm.quad([V(s0, oa, da), V(s0, ob, db), V(s1, ob, db), V(s1, oa, da)],
+                    [puv(part, oa, s0[2]), puv(part, ob, s0[2]), puv(part, ob, s1[2]), puv(part, oa, s1[2])], hint)
+            nq += 1
+        for j, (o, dz) in enumerate((prof[0], prof[-1])):
+            q0, q1 = s0[5][j], s1[5][j]
+            if q0 is None or q1 is None:
+                continue
+            e0, e1 = V(s0, o, dz), V(s1, o, dz)
+            if gap is not None and gap(e0):
+                continue
+            if no_skirt is not None and (no_skirt(q0) or no_skirt(q1)):
+                continue
+            grs.quad([e0, e1, q1, q0], [guv(e0), guv(e1), guv(q1), guv(q0)], (0.0, 0.0, 1.0))
+            st["skirts"] += 1
+    st[key] += acc
+    return nq
+
+
+def turning_head(gm, gr, cx, cy, z_up=2.4):
+    """A conformed asphalt disc at a lane end (0.6 cm under the lane top where they overlap), its lip turned down."""
+    n = 16
+    c0 = gr.z(cx, cy)
+    if c0 is None:
+        return 0
+
+    def V(r, k, dz=0.0):
+        a = 2.0 * math.pi * k / n
+        px, py = cx + r * math.cos(a), cy + r * math.sin(a)
+        g = gr.z(px, py)
+        return (px, py, (c0 if g is None else g) + z_up + dz), (r * math.cos(a), r * math.sin(a))
+    rings = (0.0, HEAD_R * 0.5, HEAD_R)
+    for i in range(2):
+        for k in range(n):
+            a, b, c, d = V(rings[i], k), V(rings[i], k + 1), V(rings[i + 1], k + 1), V(rings[i + 1], k)
+            gm.quad([a[0], b[0], c[0], d[0]],
+                    [puv(ASPHALT, *a[1]), puv(ASPHALT, *b[1]), puv(ASPHALT, *c[1]), puv(ASPHALT, *d[1])], (0.0, 0.0, 1.0))
+    for k in range(n):
+        a, b = V(HEAD_R, k), V(HEAD_R, k + 1)
+        c, d = V(HEAD_R + 18.0, k + 1, -9.0), V(HEAD_R + 18.0, k, -9.0)
+        gm.quad([a[0], b[0], c[0], d[0]], [puv(KERB, 0.0, 0.0), puv(KERB, 0.0, 30.0), puv(KERB, 18.0, 30.0), puv(KERB, 18.0, 0.0)],
+                (0.0, 0.0, 1.0))
+    return 1
+
+
+def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
+    """The garden round one house, set into the slope. Returns a dict for the lane pass (floor level P over `ground`,
+    the lane point, the drive and path, the garden rectangle, an optional car spot).
+
+    Ground is traced along all four plot edges (on the edge and BERM further out) and under the house; the platform
+    and the house floor (so the door step and landing keep their heights) sit at the MEDIAN height. Per edge interval:
+    a drop up to ~110 cm becomes a grass bank (the terrain's own material) from the lawn edge down to the ground BERM
+    out, so most edges show no wall at all; uphill the bank climbs into the terrain. A bigger drop is terraced: dark
+    weathered stone faces of at most WALL_MAX, each step a TW-wide bark-mulch bed with shrubs along the foot of the wall
+    above and trailing plants along the top of the wall below. The driveway does NOT sit on the platform: it runs on the
+    terrain beside it, clear of that side's bank or terraces (from a parking pad or a garage down to the lane), laid
+    flush by the lane pass."""
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     ds = 1 if rng.random() < 0.5 else -1                       # driveway side (local x sign)
     garage = big and rng.random() < 0.55
-    GW, GD = hx + 260.0, hx + 470.0
+    GW, GD = hx + 260.0, hx + 150.0                            # platform half width: plain side, driveway side
     XL, XR = (-GW, GD) if ds > 0 else (-GD, GW)
     GF, GB = hy + 420.0, hy + 260.0
-    lane = tuple(sorted((ds * (hx + 80.0), ds * (hx + 400.0))))
+    dedge = "right" if ds > 0 else "left"
 
     def wxy(lx, ly):
         return x + c * lx - s * ly, y + s * lx + c * ly
@@ -1628,8 +1957,8 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
         w = gr.z(*wxy(lx, ly))
         return None if w is None else w - ground
 
-    emap = {"front": (XL, XR, lambda a, o: (a, -GF - o)), "back": (XL, XR, lambda a, o: (a, GB + o)),
-            "left": (-GF, GB, lambda a, o: (XL - o, a)), "right": (-GF, GB, lambda a, o: (XR + o, a))}
+    emap = {"front": (XL, XR, lambda a, o: (a, -GF - o), (0.0, -1.0)), "back": (XL, XR, lambda a, o: (a, GB + o), (0.0, 1.0)),
+            "left": (-GF, GB, lambda a, o: (XL - o, a), (-1.0, 0.0)), "right": (-GF, GB, lambda a, o: (XR + o, a), (1.0, 0.0))}
 
     def eb(nm, a0, a1, o0, o1):
         """An edge-frame rectangle (along a0..a1, outward o0..o1) as local x0, x1, y0, y1."""
@@ -1638,11 +1967,11 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
         return min(p[0], q[0]), max(p[0], q[0]), min(p[1], q[1]), max(p[1], q[1])
 
     prof, inner = {}, []
-    for nm, (a0, a1, f) in emap.items():
+    for nm, (a0, a1, f, _) in emap.items():
         pts = []
         for i in range(NSEG + 1):
             a = a0 + (a1 - a0) * i / NSEG
-            gl, go = gz(*f(a, 0.0)), gz(*f(a, TW))
+            gl, go = gz(*f(a, 0.0)), gz(*f(a, BERM))
             pts.append((a, gl, go))
             if gl is not None:
                 inner.append(gl)
@@ -1662,18 +1991,30 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
     zlow = min(inner + outer + [P]) - 60.0
     st["level"].append(P)
 
+    def wz(lx, ly, z):
+        wx, wy = wxy(lx, ly)
+        return (wx, wy, ground + z)
+
     def lbox(key, x0, x1, y0, y1, z0, z1, mat, shadow=True, sm=CUBE):
         cx, cy = wxy((x0 + x1) / 2, (y0 + y1) / 2)
         bt.add(key, sm, mat, xform(cx, cy, ground + (z0 + z1) / 2, yaw, (x1 - x0) / 100, (y1 - y0) / 100, (z1 - z0) / 100), shadow)
 
-    def lstone(x0, x1, y0, y1, z0, z1):
-        lbox("garden_stone", x0, x1, y0, y1, z0, z1, mats["house"], True, meshes["stone"])
+    def lstone(x0, x1, y0, y1, z0, z1, face=115.0):
+        """Stone: the top `face` cm is a weathered face box (moss and dirt at its foot), anything below a footing."""
+        zf = max(z0, z1 - face)
+        lbox("garden_stone", x0, x1, y0, y1, zf, z1, mats["house"], True, meshes["stone"])
+        if zf - z0 > 1.0:
+            lbox("garden_stonefoot", x0, x1, y0, y1, z0, zf, mats["house"], True, meshes["stonefoot"])
 
     def lplane(key, x0, x1, y0, y1, z, mat):
         cx, cy = wxy((x0 + x1) / 2, (y0 + y1) / 2)
         bt.add(key, PLANE, mat, xform(cx, cy, ground + z, yaw, (x1 - x0) / 100, (y1 - y0) / 100, 1.0), False)
 
-    nclump = 0
+    def gquad(part, x0, x1, y0, y1, z):
+        gm.quad([wz(x0, y0, z), wz(x1, y0, z), wz(x1, y1, z), wz(x0, y1, z)],
+                [puv(part, x0, y0), puv(part, x1, y0), puv(part, x1, y1), puv(part, x0, y1)], (0.0, 0.0, 1.0))
+
+    nclump = [0]
 
     def clump(lx, ly, z, sc, key="hedge"):
         wx, wy = wxy(lx, ly)
@@ -1682,32 +2023,44 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
         bt.add("leaf_%s_%s" % (key, tag), mesh, mats["leaf_" + key],
                xform(wx, wy, ground + z, rng.uniform(0.0, 360.0), sc, sc * rng.uniform(0.9, 1.1), sc * rng.uniform(0.7, 0.95),
                      pitch=rng.uniform(-18.0, 18.0), roll=rng.uniform(-18.0, 18.0)))
+        nclump[0] += 1
 
-    def in_gaps(lx):
-        return -85.0 <= lx <= 85.0 or lane[0] - 25.0 <= lx <= lane[1] + 25.0
+    def in_gate(lx):
+        return -95.0 <= lx <= 95.0
 
-    # --- platform: one stone body down to below the lowest ground, lawn on top
+    # --- platform: weathered stone body down to below the lowest ground, mown lawn on top
     field = mats["field"]
     lstone(XL, XR, -GF, GB, zlow, P - 4.0)
-    lplane("garden_lawn", XL, XR, -GF, GB, P - 3.2, mats["lawn"])
+    gquad(MOWN, XL, XR, -GF, GB, P - 3.2)
 
-    # --- downhill: terraces. Per edge, the intervals needing k or more steps are merged into runs; step k is a stone box
-    # reaching k * TW out (nested: each lower step sits inside the one above where they overlap), top WALL_MAX * k down.
-    # Front and back runs that reach an edge end wrap round the corner; side runs stop at the corner.
+    # --- edges: grass banks where the drop is small, terraces where it is not (never on the driveway side)
+    levs = {}
+    front_ext = 0.0
     for nm in ("front", "back", "left", "right"):
         pts = prof[nm]
-        wrap = nm in ("front", "back")
         lev = []
         for i in range(NSEG):
             v = [p[j] for p in pts[i:i + 2] for j in (1, 2) if p[j] is not None]
             drop = (P - min(v)) if v else 0.0
-            n = 0 if drop <= WALL_MAX + 10.0 else min(3, int(math.ceil((drop - WALL_MAX - 10.0) / WALL_MAX)))
+            n = 0 if drop <= WALL_MAX + 10.0 else min(MAXLEV, int(math.ceil((drop - WALL_MAX - 10.0) / WALL_MAX)))
+            if n:
+                st["face_low"].append(drop - WALL_MAX * n)
             lev.append(n)
-            if drop > 0.0:
-                st["face"].append(min(drop, WALL_MAX) if n else drop)
-                if n:
-                    st["face_low"].append(drop - WALL_MAX * n)
-        for k in range(1, 4):
+        levs[nm] = lev
+        wrap_lo = wrap_hi = nm in ("front", "back")
+        # grass banks
+        for i in range(NSEG):
+            if lev[i]:
+                continue
+            (a0, _, g0), (a1, _, g1) = pts[i], pts[i + 1]
+            if g0 is None or g1 is None:
+                continue
+            e0, e1 = wz(*emap[nm][2](a0, 0.0), P - 3.2), wz(*emap[nm][2](a1, 0.0), P - 3.2)
+            q0, q1 = wz(*emap[nm][2](a0, BERM), g0 + 1.0), wz(*emap[nm][2](a1, BERM), g1 + 1.0)
+            grs.quad([e0, e1, q1, q0], [guv(e0), guv(e1), guv(q1), guv(q0)], (0.0, 0.0, 1.0))
+            st["banks"] += 1
+        # terraces: runs of intervals needing k or more steps; step k is a stone box reaching k * TW out (nested)
+        for k in range(1, MAXLEV + 1):
             i = 0
             while i < NSEG:
                 if lev[i] < k:
@@ -1717,59 +2070,82 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
                 while j + 1 < NSEG and lev[j + 1] >= k:
                     j += 1
                 a0, a1 = pts[i][0], pts[j + 1][0]
-                if a0 > a1:
-                    a0, a1 = a1, a0
-                lo = i == 0 if pts[0][0] <= pts[-1][0] else j == NSEG - 1
-                hi = j == NSEG - 1 if pts[0][0] <= pts[-1][0] else i == 0
-                a0 = a0 - k * TW if (wrap and lo) else a0 + (k - 1) * 1.0     # lower steps inset 1 cm at open ends
-                a1 = a1 + k * TW if (wrap and hi) else a1 - (k - 1) * 1.0
+                a0 = a0 - k * TW if (wrap_lo and i == 0) else a0 + (k - 1) * 1.0
+                a1 = a1 + k * TW if (wrap_hi and j == NSEG - 1) else a1 - (k - 1) * 1.0
                 top = P - WALL_MAX * k
                 x0, x1, y0, y1 = eb(nm, a0, a1, 0.0, k * TW)
                 lstone(x0, x1, y0, y1, zlow - 100.0 * k, top - 4.0)
-                lplane("garden_lawn", x0, x1, y0, y1, top - 3.2, mats["lawn"])
+                gquad(MULCH, x0, x1, y0, y1, top - 2.5)
                 st["tiers"] += 1
-                # the planted strip: low shrubs along the middle of the exposed step
+                if nm == "front":
+                    front_ext = max(front_ext, k * TW)
                 b0, b1 = pts[i][0], pts[j + 1][0]
-                n = max(1, int(abs(b1 - b0) // 90.0))
+                n = max(1, int((b1 - b0) // 70.0))
                 for q in range(n):
-                    a = min(b0, b1) + (q + 0.5) * abs(b1 - b0) / n
-                    lx, ly = emap[nm][2](a, (k - 0.5) * TW + rng.uniform(-30.0, 30.0))
-                    if nm == "front" and in_gaps(lx):
+                    a = b0 + (q + 0.5) * (b1 - b0) / n
+                    lxf, lyf = emap[nm][2](a, (k - 1) * TW + 30.0 + rng.uniform(-8.0, 8.0))     # foot of the wall above
+                    if nm == "front" and in_gate(lxf):
                         continue
-                    clump(lx, ly, top + rng.uniform(14.0, 34.0), rng.uniform(0.6, 0.95), "tree")
-                    nclump += 1
+                    clump(lxf, lyf, top + rng.uniform(14.0, 34.0), rng.uniform(0.6, 0.95), "tree")
+                    st["foot_plants"] += 1
+                    if q % 2 == 0:                                                             # trailing over the wall below
+                        lxt, lyt = emap[nm][2](a, k * TW - 14.0)
+                        clump(lxt, lyt, top + rng.uniform(2.0, 10.0), rng.uniform(0.5, 0.72), "hedge")
+                        st["top_plants"] += 1
+                    ii = i + min(j - i, int((a - b0) / max(1.0, (b1 - b0)) * (j - i + 1)))
+                    if lev[ii] == k and q % 2 == 1:                                            # foot of the lowest face
+                        lxg, lyg = emap[nm][2](a, k * TW + 30.0)
+                        gg = gz(lxg, lyg)
+                        if gg is not None:
+                            clump(lxg, lyg, gg + rng.uniform(10.0, 26.0), rng.uniform(0.6, 0.9), "tree")
+                            st["foot_plants"] += 1
                 i = j + 1
+    # bank corners: where both edges at a corner are banks (and neither is the driveway side)
+    for e_a, ia, e_b, ib in (("front", 0, "left", 0), ("front", NSEG - 1, "right", 0), ("back", 0, "left", NSEG - 1),
+                             ("back", NSEG - 1, "right", NSEG - 1)):
+        if levs[e_a][ia] or levs[e_b][ib]:
+            continue
+        pa = prof[e_a][0 if ia == 0 else NSEG]
+        pb = prof[e_b][0 if ib == 0 else NSEG]
+        cl = emap[e_a][2](pa[0], 0.0)
+        oa, ob = emap[e_a][3], emap[e_b][3]
+        dl = (cl[0] + BERM * (oa[0] + ob[0]), cl[1] + BERM * (oa[1] + ob[1]))
+        gd = gz(*dl)
+        if pa[2] is None or pb[2] is None or gd is None:
+            continue
+        cp = wz(cl[0], cl[1], P - 3.2)
+        qa = wz(*emap[e_a][2](pa[0], BERM), pa[2] + 1.0)
+        qb = wz(*emap[e_b][2](pb[0], BERM), pb[2] + 1.0)
+        qd = wz(dl[0], dl[1], gd + 1.0)
+        grs.quad([cp, qa, qd, qb], [guv(cp), guv(qa), guv(qd), guv(qb)], (0.0, 0.0, 1.0))
+        st["banks"] += 1
 
-    # --- uphill: a low stone wall just outside the edge where the ground stands 20+ cm over the platform (not on the
-    # front, which has its garden wall). Back runs wrap the corners by the wall's 30 cm.
-    for nm in ("back", "left", "right"):
-        pts = prof[nm]
-        for i in range(NSEG):
-            v = [p[1] for p in pts[i:i + 2] if p[1] is not None]
-            if not v or max(v) - P < 20.0:
-                continue
-            h = min(UP_WALL[1], max(UP_WALL[0], max(v) - P))
-            a0, a1 = sorted((pts[i][0], pts[i + 1][0]))
-            if nm == "back":
-                a0 -= 30.0 if a0 <= XL + 1.0 else 0.0
-                a1 += 30.0 if a1 >= XR - 1.0 else 0.0
-            x0, x1, y0, y1 = eb(nm, a0, a1, 0.0, 30.0)
-            lstone(x0, x1, y0, y1, min(P, min(v)) - 40.0, P + h)
-            st["upwall"] += 1
-
-    # --- front terrace, path, low front wall with a gate and a driveway opening, gate and driveway posts
-    lstone(-hx, hx, -hy - 300.0, -hy - 4.0, P - 4.0, P + 5.2)
-    lplane("garden_paving", -hx, hx, -hy - 300.0, -hy - 4.0, P + 6.0, field)
-    lstone(-70.0, 70.0, -GF, -hy - 300.0, P - 4.0, P + 4.2)
-    lplane("garden_paving", -70.0, 70.0, -GF, -hy - 300.0, P + 5.0, field)
-    xa = XL
-    for o0, o1 in sorted([(-80.0, 80.0), (lane[0] - 12.0, lane[1] + 12.0)]):
-        if o0 - xa > 1.0:
-            lstone(xa, o0, -GF + 2.0, -GF + 26.0, P - 4.0, P + 72.0)
-        xa = o1
-    if XR - xa > 1.0:
-        lstone(xa, XR, -GF + 2.0, -GF + 26.0, P - 4.0, P + 72.0)
-    for px in (-80.0, 80.0, lane[0] - 12.0, lane[1] + 12.0):
+    # --- front: paved forecourt and door apron, bark-mulch beds with shrubs along the house front, path to the gate,
+    # a low weathered-stone front wall with a gate and gate posts, two stone planters on the forecourt
+    lstone(-hx, hx, -hy - 260.0, -hy - 110.0, P - 4.0, P + 5.2)
+    lplane("garden_paving", -hx, hx, -hy - 260.0, -hy - 110.0, P + 6.0, field)
+    lstone(-110.0, 110.0, -hy - 110.0, -hy - 4.0, P - 4.0, P + 5.2)
+    lplane("garden_paving", -110.0, 110.0, -hy - 110.0, -hy - 4.0, P + 6.0, field)
+    lstone(-70.0, 70.0, -GF, -hy - 260.0, P - 4.0, P + 4.2)
+    lplane("garden_paving", -70.0, 70.0, -GF, -hy - 260.0, P + 5.0, field)
+    for bx0, bx1 in ((-hx + 6.0, -114.0), (114.0, hx - 6.0)):
+        gquad(MULCH, bx0, bx1, -hy - 108.0, -hy - 8.0, P - 1.0)
+        st["beds"] += 1
+        n = max(1, int((bx1 - bx0) // 55.0))
+        for q in range(n):
+            bxq = bx0 + (q + 0.5) * (bx1 - bx0) / n
+            clump(bxq, -hy - 40.0 + rng.uniform(-10, 10), P + rng.uniform(22.0, 44.0), rng.uniform(0.55, 0.8), "tree")
+            if q % 2:
+                clump(bxq, -hy - 85.0 + rng.uniform(-8, 8), P + rng.uniform(12.0, 26.0), rng.uniform(0.42, 0.6), "hedge")
+    for sx in (-1, 1):
+        plx = sx * max(170.0, hx * 0.6)
+        px_, py_ = wxy(plx, -hy - 185.0)
+        bt.add("planter", meshes["planter"], mats["house"], xform(px_, py_, ground + P + 6.0 + 27.5, yaw, 0.6, 0.6, 0.55), True)
+        clump(plx, -hy - 185.0, P + 6.0 + 62.0, rng.uniform(0.5, 0.62), "tree")
+        st["planters"] += 1
+    for o0, o1 in ((XL, -80.0), (80.0, XR)):
+        lstone(o0, o1, -GF + 2.0, -GF + 26.0, P - 4.0, P + 72.0)
+    for px in (-80.0, 80.0):
         lstone(px - 15.0, px + 15.0, -GF, -GF + 30.0, P - 4.0, P + 95.0)
 
     # --- hedges on the two sides and the back, wholly on the platform: a base block, leaf clumps on top and both faces
@@ -1787,82 +2163,277 @@ def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, big, st):
                     clump(x0 + ln * t, (y0 + y1) / 2 + off, z + rng.uniform(-6, 6), sc)
                 else:
                     clump((x0 + x1) / 2 + off, y0 + ln * t, z + rng.uniform(-6, 6), sc)
-                nclump += 1
 
-    # --- driveway: pale paver pad from the front edge along the side of the house (to a garage, or a parking pad)
-    pad1 = (-hy + 40.0) if garage else hy * 0.2
-    lstone(lane[0], lane[1], -GF, pad1, P - 4.0, P + 2.0)
-    lplane("garden_drive", lane[0], lane[1], -GF, pad1, P + 2.8, mats["drive"])
-    st["drive"] += 1
-    if garage:
-        gx, gy = wxy(ds * (hx + 240.0), -hy + 40.0)
-        bt.add("garage", meshes["garage"], mats["house"], xform(gx, gy, ground + P + 3.0, yaw), True)
-        st["garage"] += 1
-    lc, lw, top = 0.5 * (lane[0] + lane[1]), lane[1] - lane[0], P + 2.8
-    g0 = gz(lc, -GF)
-    if g0 is not None and top - g0 > 25.0:
-        run = min(700.0, max(150.0, (top - g0) / GRADE))
-        for _ in range(2):                                     # settle the run on the ground at its far end
-            g1 = gz(lc, -GF - run)
-            d = top - (g1 if g1 is not None else g0)
-            run = min(700.0, max(150.0, d / GRADE))
-        g1 = gz(lc, -GF - run)
-        d = top - (g1 if g1 is not None else g0)
-        grade = max(0.03, min(0.2, d / run))
-        ang = math.atan(grade)
-        tk = 200.0 + max(0.0, d - grade * run)                 # thick enough to reach the ground at the far end
-        mz = top - grade * run / 2.0
-        pitch = -math.degrees(ang)                             # nose down, outward (local -y = yaw - 90)
-        cx_, cy_ = wxy(lc, -GF - run / 2.0 + 0.5 * tk * math.sin(ang))
-        bt.add("garden_stone", meshes["stone"], mats["house"],
-               xform(cx_, cy_, ground + mz - 0.5 * tk * math.cos(ang), yaw - 90.0, run / math.cos(ang) / 100.0, lw / 100.0,
-                     tk / 100.0, pitch=pitch), True)
-        px_, py_ = wxy(lc, -GF - run / 2.0 - 0.8 * math.sin(ang))
-        bt.add("garden_drive", PLANE, mats["drive"],
-               xform(px_, py_, ground + mz + 0.8 * math.cos(ang), yaw - 90.0, run / math.cos(ang) / 100.0, lw / 100.0, 1.0,
-                     pitch=pitch), False)
-        st["ramp"] += 1
+    # --- bins on a small paved pad at the back corner on the driveway side
+    b0, b1 = sorted((ds * (hx + 18.0), ds * (hx + 88.0)))
+    lstone(b0, b1, hy - 175.0, hy - 25.0, P - 4.0, P + 4.2)
+    lplane("garden_paving", b0, b1, hy - 175.0, hy - 25.0, P + 5.0, field)
+    for by in (hy - 140.0, hy - 62.0):
+        bx_, by_ = wxy(ds * (hx + 53.0), by)
+        bt.add("bin", meshes["bin"], mats["house"], xform(bx_, by_, ground + P + 5.2, yaw + 90.0 * ds + rng.uniform(-8.0, 8.0)), True)
+        st["bins"] += 1
 
-    # --- garden stair from the gate down to the ground in front
+    # --- gate stair: treads down from the gate until the next one would meet the ground (the bottom tread sits one
+    # rise or less over it), solid blocks into the ground, stepped weathered-stone cheek walls on both sides
     top = P + 5.0
-    g0 = gz(0.0, -GF)
+    foot = -GF
+    g0 = gz(0.0, -GF - STEP_RUN * 0.5)
     if g0 is not None and top - g0 > 30.0:
-        n = min(24, max(2, int(math.ceil((top - g0) / STEP_RISE))))
-        g1 = gz(0.0, -GF - STEP_RUN * n)
-        d = top - (g1 if g1 is not None else g0)
-        if d > 30.0:
-            n = min(24, max(2, int(math.ceil(d / STEP_RISE))))
-            rise = min(25.0, d / n)
-            zb = min(zlow, top - rise * n - 80.0)
-            for k in range(1, n + 1):
-                lbox("garden_steps", -70.0, 70.0, -GF - STEP_RUN * k, -GF - STEP_RUN * (k - 1), zb, top - rise * k, mats["tread"])
+        zt, k = top, 0
+        while k < 30:
+            yk0, yk1 = -GF - STEP_RUN * (k + 1), -GF - STEP_RUN * k
+            gk = [v for v in (gz(0.0, (yk0 + yk1) / 2), gz(-80.0, (yk0 + yk1) / 2), gz(80.0, (yk0 + yk1) / 2)) if v is not None]
+            gk = max(gk) if gk else g0
+            if zt - STEP_RISE - gk < STEP_RISE * 0.5:
+                break
+            zt -= STEP_RISE
+            zb = min(gk, zt) - 60.0
+            lbox("garden_steps", -70.0, 70.0, yk0, yk1, zb, zt, mats["tread"])
+            for sx in (-1, 1):
+                c0, c1 = sorted((sx * 70.0, sx * 92.0))
+                lstone(c0, c1, yk0, yk1, zb, zt + 20.0)
+            k += 1
+        if k:
             st["stair"] += 1
+            st["steps"] += k
+            foot = -GF - STEP_RUN * k
+    lane_off = max(620.0, front_ext + 300.0, -GF - foot + 300.0)
+    # the driveway strip runs on the terrain clear of the driveway-side bank or terraces
+    ce = NSEG - 1 if dedge == "right" else 0                    # front / back intervals at the driveway corner wrap it
+    side_off = max(BERM + 10.0 if 0 in levs[dedge] else 0.0,
+                   max(max(levs[dedge]), levs["front"][ce], levs["back"][ce]) * TW + 20.0)
+    lane = tuple(sorted((ds * (GD + side_off), ds * (GD + side_off + 300.0))))
+    lc = 0.5 * (lane[0] + lane[1])
+    st["drive_off"].append(side_off)
 
-    # --- two garden trees (one in the front corner away from the driveway, one at the back on the driveway side) and
-    # three shrubs against the house
-    for tx, ty in ((-ds * (hx + 130.0), -hy - 220.0), (ds * (hx + 250.0), hy + 170.0)):
+    # --- driveway on the terrain beside the platform (the lane pass lays it): from a garage or a parking pad to the lane
+    pad1 = (-hy + 40.0) if garage else hy * 0.2
+    if garage:
+        zg = gz(lc, -hy + 40.0)
+        cs = [gz(lc + sx * 160.0, -hy + 40.0 + dy) for sx in (-1, 1) for dy in (0.0, 600.0)]
+        if zg is None or None in cs or max(cs) - zg > 220.0 or zg - min(cs) > 130.0:
+            garage = False
+            pad1 = hy * 0.2
+            st["garage_skipped"] += 1
+        else:
+            gx_, gy_ = wxy(lc, -hy + 40.0)
+            bt.add("garage", meshes["garage"], mats["house"], xform(gx_, gy_, ground + zg + 3.0, yaw), True)
+            st["garage"] += 1
+    lp = wxy(lc, -GF - lane_off)
+    drive = [wxy(lc, pad1), wxy(lc, -GF - lane_off + LANE_HALF - 40.0)]
+    path = [wxy(0.0, foot), wxy(0.0, -GF - lane_off + LANE_HALF - 30.0)]
+    car = None
+    if rng.random() < 0.5:
+        cy_ = pad1 - 300.0
+        car = (wxy(lc, cy_), yaw + 90.0, wxy(lc, cy_ + 130.0), wxy(lc, cy_ - 130.0))
+
+    # --- two garden trees on the plain side and three shrubs against the house
+    for tx, ty in ((-ds * (hx + 130.0), -hy - 220.0), (-ds * (hx + 165.0), hy + 140.0)):
         wx, wy = wxy(tx, ty)
         build_tree(bt, mats, meshes, wx, wy, ground + P - 3.2, rng, TREE_SP, rng.uniform(520.0, 780.0))
         st["trees"] += 1
-    for sx_, sy_ in ((-hx - 45.0, -hy + 40.0), (hx + 45.0, -hy + 60.0), (-hx - 45.0, hy - 80.0)):
+    for sx_, sy_ in ((-ds * (hx + 45.0), -hy + 40.0), (ds * (hx + 45.0), -hy + 60.0), (-ds * (hx + 45.0), hy - 80.0)):
         for _ in range(6):
             clump(sx_ + rng.uniform(-30, 30), sy_ + rng.uniform(-30, 30), P + rng.uniform(25.0, 70.0), rng.uniform(0.55, 0.85), "tree")
-            nclump += 1
-    st["clumps"] += nclump
-    return P
+    st["clumps"] += nclump[0]
+    return {"P": P, "lp": lp, "drive": drive, "path": path, "car": car, "x": x, "y": y, "c": c, "s": s,
+            "rect": (XL - (max(levs["left"]) * TW), XR + (max(levs["right"]) * TW), -GF - front_ext, GB + max(levs["back"]) * TW),
+            "lane_off": lane_off}
+
+
+def in_rect(info, px, py, m=0.0):
+    dx, dy = px - info["x"], py - info["y"]
+    lx, ly = info["c"] * dx + info["s"] * dy, -info["s"] * dx + info["c"] * dy
+    x0, x1, y0, y1 = info["rect"]
+    return x0 - m <= lx <= x1 + m and y0 - m <= ly <= y1 + m
+
+
+def build_lanes(gm, grs, gr, plots, st):
+    """The shared lane: houses in order round the bay are linked where their lane points (in front of each plot) are
+    closer than LANE_LINK and the straight run misses every garden; each lane runs on 14 m past its end houses to a
+    turning head. Drives and gate paths join it through dropped kerbs."""
+    order = sorted(plots, key=lambda p: math.atan2(p["lp"][1], p["lp"][0]))
+
+    def clear(a, b):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(2, int(d // 200.0))
+        for k in range(1, n):
+            px, py = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+            if any(in_rect(p, px, py, LANE_HALF + 20.0) for p in plots):
+                return False
+        return True
+    chains, cur = [], [[order[0]["lp"]], [order[0]]]
+    for a, b in zip(order, order[1:]):
+        A, B = a["lp"], b["lp"]
+        link = None
+        if math.hypot(B[0] - A[0], B[1] - A[1]) < LANE_LINK:
+            if clear(A, B):
+                link = [B]
+            else:                                   # bend round the garden in the way: a detour point towards the bay
+                m = ((A[0] + B[0]) / 2.0, (A[1] + B[1]) / 2.0)
+                r = math.hypot(*m) or 1.0
+                for k in range(1, 7):
+                    q = (m[0] - m[0] / r * 400.0 * k, m[1] - m[1] / r * 400.0 * k)
+                    if clear(A, q) and clear(q, B):
+                        link = [q, B]
+                        st["links_bent"] += 1
+                        break
+                if link is None:
+                    st["links_blocked"] += 1
+        if link:
+            cur[0].extend(link)
+            cur[1].append(b)
+        else:
+            chains.append(cur)
+            cur = [[B], [b]]
+    chains.append(cur)
+    junc = []
+    for p in plots:
+        junc.append((p["drive"][-1], DRIVE_HALF + 70.0))
+        junc.append((p["path"][-1], PATH_HALF + 60.0))
+    lines, heads = [], []
+    for pts, ch in chains:
+        pts = list(pts)
+        if len(pts) == 1:
+            p = ch[0]
+            pts = [(pts[0][0] - p["c"] * 1400.0, pts[0][1] - p["s"] * 1400.0), pts[0],
+                   (pts[0][0] + p["c"] * 1400.0, pts[0][1] + p["s"] * 1400.0)]
+        else:
+            for at in (0, -1):
+                end, nxt = pts[at], pts[1 if at == 0 else -2]
+                ln = math.hypot(end[0] - nxt[0], end[1] - nxt[1]) or 1.0
+                e = (end[0] + (end[0] - nxt[0]) / ln * 1400.0, end[1] + (end[1] - nxt[1]) / ln * 1400.0)
+                if at == 0:
+                    pts.insert(0, e)
+                else:
+                    pts.append(e)
+        for e in (pts[0], pts[-1]):
+            if not any(in_rect(p, e[0], e[1], HEAD_R) for p in plots):
+                heads.append(e)
+                junc.append((e, HEAD_R + 40.0))
+        lines.append(pts)
+        st["chains"] += 1
+        st["chain_houses"].append(len(ch))
+
+    def gap(pt):
+        return any(math.hypot(pt[0] - j[0], pt[1] - j[1]) < r for j, r in junc)
+
+    def in_any(pt):
+        return any(in_rect(p, pt[0], pt[1]) for p in plots)
+    for pts in lines:
+        ribbon(gm, grs, gr, pts,
+               [(LANE_HALF + KERB_W, KERB_H), (LANE_HALF, KERB_H), (LANE_HALF, 0.0), (0.0, 0.0), (-LANE_HALF, 0.0),
+                (-LANE_HALF, KERB_H), (-LANE_HALF - KERB_W, KERB_H)],
+               [KERB, KERB, ASPHALT, ASPHALT, KERB, KERB], 3.0, 140.0, st, "lane_cm", skip=in_any, gap=gap, no_skirt=in_any)
+    for h in heads:
+        st["heads"] += turning_head(gm, gr, h[0], h[1])
+    for p in plots:
+        ribbon(gm, grs, gr, p["drive"],
+               [(DRIVE_HALF, 0.0), (DRIVE_HALF - 12.0, 0.0), (0.0, 0.0), (-DRIVE_HALF + 12.0, 0.0), (-DRIVE_HALF, 0.0)],
+               [KERB, DRIVE, DRIVE, KERB], 2.0, 110.0, st, "drive_cm", no_skirt=in_any)
+        st["drives"] += 1
+        if math.hypot(p["path"][1][0] - p["path"][0][0], p["path"][1][1] - p["path"][0][1]) > 60.0:
+            ribbon(gm, grs, gr, p["path"], [(PATH_HALF, 0.0), (0.0, 0.0), (-PATH_HALF, 0.0)], [DRIVE, DRIVE], 1.5, 70.0,
+                   st, "path_cm", no_skirt=in_any)
+            st["paths"] += 1
+
+
+def car_assets():
+    eal = unreal.EditorAssetLibrary
+    need = {"body": "SM_CarsDetail_Body_sedan", "glass": "SM_CarsDetail_Glass_sedan", "trim": "SM_CarsDetail_Trim_sedan",
+            "tyre": "SM_CarsDetail_Tyre", "rim": "SM_CarsDetail_Rim", "m_glass": "M_Bay_CarGlass", "m_trim": "M_CarsDetail_Trim",
+            "m_tyre": "M_CarsDetail_Tyre", "m_rim": "M_CarsDetail_Rim"}
+    out = {}
+    for k, nm in need.items():
+        path = f"{CAR_DIR}/{nm}"
+        if not eal.does_asset_exist(path):
+            return None, nm
+        out[k] = unreal.load_asset(path)
+    out["paint"] = []
+    for key in CAR_PAINTS:
+        path = f"{CAR_DIR}/M_CarsDetail_Paint_{key}"
+        if eal.does_asset_exist(path):
+            out["paint"].append((key, unreal.load_asset(path)))
+    if not out["paint"]:
+        return None, "M_CarsDetail_Paint_*"
+    return out, None
+
+
+def place_car(bt, ca, gr, rng, spot, z_up):
+    """A sedan (bay_cars_detail.py meshes) on the driveway, nose to the house, pitched and rolled to the drive."""
+    (cx, cy), yaw, fr, bk = spot
+    zf, zb = gr.z(*fr), gr.z(*bk)
+    cyaw = math.radians(yaw)
+    lft = (cx - math.sin(cyaw) * 80.0, cy + math.cos(cyaw) * 80.0)
+    rgt = (cx + math.sin(cyaw) * 80.0, cy - math.cos(cyaw) * 80.0)
+    zl, zr = gr.z(*lft), gr.z(*rgt)
+    if None in (zf, zb, zl, zr):
+        return False
+    pitch = math.degrees(math.atan2(zf - zb, 260.0))
+    if abs(pitch) > 13.0:
+        return False
+    dzs = max(-0.08, min(0.08, (zl - zr) / 160.0)) * 160.0          # the drive's cross slope is capped at 8 %
+    roll = math.degrees(math.atan2(dzs, 160.0))
+    # pick the signs from the engine's own rotation (nose up when the front is higher, left side up when it is)
+    fv = unreal.MathLibrary.get_forward_vector(unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+    if abs(zf - zb) > 1.0 and (fv.z > 0) != (zf > zb):
+        pitch = -pitch
+    rv = unreal.MathLibrary.get_right_vector(unreal.Rotator(roll=roll, pitch=0.0, yaw=yaw))   # engine +y = car left (+y)
+    if abs(dzs) > 1.0 and (rv.z > 0) != (dzs > 0):
+        roll = -roll
+    zc = 0.25 * (zf + zb) + 0.5 * (0.5 * (zl + zr))
+    T = unreal.Transform(unreal.Vector(cx, cy, zc + z_up), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), unreal.Vector(1.0, 1.0, 1.0))
+    key, paint = ca["paint"][rng.randrange(len(ca["paint"]))]
+
+    def put(k, mesh, mat, lx, ly, lz, sx=1.0, sy=1.0, sz=1.0):
+        tp = unreal.Transform(unreal.Vector(lx, ly, lz), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), unreal.Vector(sx, sy, sz))
+        bt.add(k, mesh, mat, unreal.MathLibrary.compose_transforms(tp, T), True)
+    put("car_body_" + key, ca["body"], paint, 0.0, 0.0, 0.0)
+    put("car_glass", ca["glass"], ca["m_glass"], 0.0, 0.0, 0.0)
+    put("car_trim", ca["trim"], ca["m_trim"], 0.0, 0.0, 0.0)
+    wr, tw, ty = 33.0, 24.0, 91.0 - 12.0
+    for sy in (-1.0, 1.0):
+        for lx in (-130.0, 130.0):
+            put("car_tyre", ca["tyre"], ca["m_tyre"], lx, sy * ty, wr, 2 * wr / 100.0, tw / 100.0, 2 * wr / 100.0)
+            put("car_rim", ca["rim"], ca["m_rim"], lx, sy * ty, wr, 2 * wr / 100.0, tw / 100.0, 2 * wr / 100.0)
+    return True
+
+
+def terrain_material(mats):
+    for a in ea.get_all_level_actors():
+        if a.get_actor_label() == TERRAIN_LABEL:
+            for comp in a.get_components_by_class(unreal.StaticMeshComponent):
+                m = comp.get_material(0)
+                if m is not None:
+                    return m, "banks use the terrain material " + m.get_name()
+    return mats["lawn"], "terrain material not found, banks use the lawn"
 
 
 def build_houses(bt, mats, houses, ign):
     rng = random.Random(21)
     meshes = make_meshes()
-    meshes["stone"] = make_stone_block()
+    meshes["stone"] = make_block("SM_Prom_StoneBlock", RSTONE)
+    meshes["stonefoot"] = make_block("SM_Prom_StoneFoot", RFOOT)
     meshes["garage"] = make_garage()
-    arch = {a[0]: (make_house(*a), a[1], a[2]) for a in ARCH}
+    meshes["bin"] = make_bin()
+    meshes["planter"] = make_planter()
+    archs = {a[0]: a for a in ARCH}
+    built = {}
+
+    def house_mesh(name, hip, shut):
+        key = (name, hip, shut)
+        if key not in built:
+            a = archs[name]
+            feats = tuple(f for f in a[4] if shut or f != "shutters")
+            built[key] = make_house(name + ("_hip" if hip else "") + ("" if shut else "_plain"), a[1], a[2], a[3], feats, hip)
+        return built[key]
     gr = Ground(ign)
-    kept = []
+    gm, grs = RawMesh(), RawMesh()
+    kept, plots = [], []
     in_city = close = 0
-    st = {"trees": 0, "clumps": 0, "tiers": 0, "upwall": 0, "drive": 0, "garage": 0, "ramp": 0, "stair": 0,
-          "face": [], "face_low": [], "rise": [], "level": []}
+    st = collections.defaultdict(int)
+    for k in ("face_low", "drive_off", "rise", "level", "chain_houses"):
+        st[k] = []
     for h in houses:
         x, y = h["x"], h["y"]
         if CITY_BOX[0] <= x <= CITY_BOX[1] and CITY_BOX[2] <= y <= CITY_BOX[3]:
@@ -1878,23 +2449,57 @@ def build_houses(bt, mats, houses, ign):
             name = "a0" if w < 800.0 else "a1"
         else:
             name = "a2" if w < 950.0 else ("a4" if w < 1030.0 else "a3")
-        sm, aw, ad = arch[name]
+        _, aw, ad, _, feats = archs[name]
         r = math.hypot(x, y) or 1.0
         yaw = math.degrees(math.atan2(-x / r, y / r)) + rng.uniform(-25.0, 25.0)       # door side (-y) faces the tower / the bay
         xs, ys = max(0.88, min(1.2, w / aw)), max(0.88, min(1.2, d / ad))
-        P = build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, aw * xs / 2.0, ad * ys / 2.0, name in BIG, st)
-        bt.add("house_" + name, sm, mats["house"], xform(x, y, ground + P, yaw, xs, ys, 1.0), True)    # floor = platform
+        hip = rng.random() < 0.35
+        shut = "shutters" in feats and rng.random() >= 0.2
+        st["hip"] += int(hip)
+        st["no_shutters"] += int(not shut)
+        info = build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, aw * xs / 2.0, ad * ys / 2.0, name in BIG, st)
+        bt.add("house_%s%s%s" % (name, "_hip" if hip else "", "" if shut else "_plain"), house_mesh(name, hip, shut), mats["house"],
+               xform(x, y, ground + info["P"], yaw, xs, ys, 1.0), True)                               # floor = platform
+        plots.append(info)
+
+    if plots:
+        build_lanes(gm, grs, gr, plots, st)
+    ca, missing = car_assets()
+    if ca is None:
+        L.append(f"cars: skipped, {CAR_DIR}/{missing} not found (bay_cars_detail.py has not run)")
+    else:
+        for p in plots:
+            if p["car"] is not None:
+                if place_car(bt, ca, gr, rng, p["car"], 2.0):
+                    st["cars"] += 1
+                else:
+                    st["cars_skipped"] += 1
+    if gm.t:
+        bt.add("ground_surfaces", build_mesh("SM_Prom_Ground", gm.v, gm.uv, gm.t), mats["house"], xform(0.0, 0.0, 0.0), False)
+    gmat, gnote = terrain_material(mats)
+    if grs.t:
+        bt.add("ground_banks", build_mesh("SM_Prom_GrassBanks", grs.v, grs.uv, grs.t), gmat, xform(0.0, 0.0, 0.0), False)
 
     def rng_s(v):
         return f"{min(v):.0f}..{max(v):.0f}" if v else "none"
     L.append(f"coast houses: {len(houses)} read, {in_city} skipped inside the city grid x {CITY_BOX[0]:.0f}..{CITY_BOX[1]:.0f}, "
              f"y {CITY_BOX[2]:.0f}..{CITY_BOX[3]:.0f}, {close} skipped for overlap (< {MIN_SPACING:.0f} cm apart), {len(kept)} built")
-    L.append(f"gardens: {st['trees']} trees, {st['clumps']} hedge/shrub clumps; {st['drive']} driveways, {st['garage']} garages, "
-             f"{st['ramp']} driveway ramps, {st['stair']} gate stairs")
-    L.append(f"slope: platform/floor vs old anchor (cm) {rng_s(st['level'])}; uphill ground over platform (cm) {rng_s(st['rise'])}; "
-             f"top retaining face (cm) {rng_s(st['face'])}; lowest terrace face (cm) {rng_s(st['face_low'])}; "
-             f"{st['tiers']} terrace steps, {st['upwall']} uphill wall pieces; ground traces that missed the terrain: "
-             f"{gr.misses} of {len(gr.cache)}")
+    L.append(f"houses: {st['hip']} hip roofs, {len(kept) - st['hip']} gable; {st['no_shutters']} without shutters; "
+             f"{len(built)} house meshes; every house: 60 cm eaves, dark soffit, gutters on all eaves, 4 downpipes")
+    L.append(f"gardens: {st['trees']} trees, {st['clumps']} leaf clumps ({st['foot_plants']} at wall feet, {st['top_plants']} "
+             f"trailing over wall tops); {st['beds']} front mulch beds, {st['planters']} planters, {st['bins']} bins; "
+             f"{st['garage']} garages ({st['garage_skipped']} dropped: too steep); {st['cars']} cars ({st['cars_skipped']} "
+             f"dropped: drive too steep)")
+    L.append(f"slope: floor vs old anchor (cm) {rng_s(st['level'])}; uphill ground over platform (cm) {rng_s(st['rise'])}; "
+             f"{st['banks']} grass banks; {st['tiers']} terrace steps ({WALL_MAX:.0f} cm faces, lowest face "
+             f"{rng_s(st['face_low'])}); driveway clear of the platform by (cm) {rng_s(st['drive_off'])}; {st['stair']} gate stairs, "
+             f"{st['steps']} treads")
+    L.append(f"lanes: {st['chains']} lanes (houses per lane {st['chain_houses']}), {st['links_bent']} links bent round a garden, "
+             f"{st['links_blocked']} dropped (no way round), {st['lane_cm'] / 100.0:.0f} m of lane with kerbs, {st['heads']} turning heads; "
+             f"{st['drives']} driveways ({st['drive_cm'] / 100.0:.0f} m), {st['paths']} gate paths ({st['path_cm'] / 100.0:.0f} m); "
+             f"{st['skirts']} grass skirt quads, {st['holes']} ribbon gaps (inside a garden or no ground); "
+             f"ground mesh {len(gm.v)} verts, bank mesh {len(grs.v)} verts; {gnote}")
+    L.append(f"ground traces that missed the terrain: {gr.misses} of {len(gr.cache)}")
     return len(kept)
 
 
