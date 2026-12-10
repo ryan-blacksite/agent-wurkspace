@@ -319,7 +319,7 @@ def build_facade_master():
     y = 900
     for nm, dv in (("RoundK", 0.0), ("SizeX", 0.0), ("SizeY", 0.0), ("SizeZ", 0.0), ("BayW", 450.0), ("FloorH", 380.0),
                    ("WinFrac", 0.55), ("WinHFrac", 0.55), ("FrameW", 6.0), ("PanelWd", 150.0), ("BrickMode", 0.0),
-                   ("WallRough", 0.6), ("GlassGain", 0.9), ("LitWindows", 0.6), ("LitDens", 0.10), ("NightGlow", NIGHT)):
+                   ("WallRough", 0.6), ("GlassGain", 0.9), ("LitWindows", 0.6), ("LitDens", 0.10), ("NightGlow", _night())):
         y += 60
         key = {"LitWindows": "LitWin"}.get(nm, nm)
         ins[key] = sparam(m, nm, dv, -1100, y)
