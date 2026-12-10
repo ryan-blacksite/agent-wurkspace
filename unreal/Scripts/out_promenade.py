@@ -26,9 +26,14 @@ What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3
   sills, head trim, shutters on some), a front door in a raised landing with a canopy or porch, balconies on the big
   houses, a dark stone plinth, corner trim and a floor band, a gable roof with 40 cm eaves, fascia boards, soffit and a
   ridge cap, and a chimney. Each house also gets a garden: a paved terrace and path, a low stone front wall with gate
-  posts, hedge on the other three sides, two small trees and shrubs. ONE unlit material (M_Prom_House) shades them with
-  the same baked sun and haze as the coast terrain and makes stucco grain and dirt, plinth blocks, roof tile courses,
-  tinted reflective-looking glass and paint in the shader (colours hashed per instance; fine detail fades with distance).
+  posts, hedge on the other three sides, two small trees and shrubs. Round 3 (fix round 2): M_Prom_House is now LIT
+  (roughness 0.85 walls / 0.7 tiles / 0.05 glass, specular 0.9 and a near-black base on glass, shadows on, no baked haze,
+  the level's fog does that); the garden is separate instances: trees with trunk, limbs, sub-limbs and leaf-card clusters
+  (builder from out_park.py, 5-8 m), hedges with leaf-clump tops and sides, shrubs of clumps; and every plot is grounded
+  on the slope: ground is traced at 12 points round the plot, the platform sits at the highest (within 0..25 cm of the
+  floor) and a stone retaining block drops to 40 cm below the lowest. Material: ONE lit material (M_Prom_House) makes stucco
+  grain and dirt, plinth blocks, roof tile courses, glass, paint, pavers from the part id in uv.x (colours hashed per
+  instance; fine detail fades with distance).
   Houses face the tower. Houses whose anchor falls inside the future city grid (x -55330..-7330, y -37500..25500, from
   city_plan.py) are skipped, and so are houses within 18 m of an already placed one; both counts go in the log.
 
@@ -91,10 +96,10 @@ class PromError(Exception):
 
 
 # ------------------------------------------------------------------ small helpers
-def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None):
+def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
     sy = sx if sy is None else sy
     sz = sx if sz is None else sz
-    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), unreal.Vector(sx, sy, sz))
+    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), unreal.Vector(sx, sy, sz))
 
 
 _sds = [None]
@@ -136,6 +141,18 @@ class Batch:
         x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
         self.add(key, CUBE, mat, xform((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0.0, (x1 - x0) / 100, (y1 - y0) / 100,
                                        (z1 - z0) / 100), shadow)
+
+    def seg(self, key, p0, p1, r, sm, mat, shadow=True):
+        """A z-up, 100 cm tall, 50 cm radius mesh stretched from p0 (its bottom) to p1 (its top)."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1e-6:
+            return
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))     # negative pitch leans +z towards yaw
+        yaw = math.degrees(math.atan2(dy, dx))
+        t = unreal.Transform(unreal.Vector((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2),
+                             unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw), unreal.Vector(r / 50, r / 50, ln / 100))
+        self.add(key, sm, mat, t, shadow)
 
     def flush(self):
         n = 0
@@ -456,38 +473,68 @@ def build_materials():
     mats["riser"] = new_mic("MI_Prom_Riser", stone, {"TileSize": 160.0, "Rough": 0.65}, {"Tint": (0.84, 0.84, 0.85)}, st)
     mats["edge"] = new_mic("MI_Prom_NosingStrip", stone, {"TileSize": 160.0, "Rough": 0.5}, {"Tint": (0.28, 0.28, 0.3)}, st)
 
-    # --- coast houses: ONE unlit material, same baked sun + aerial haze as the coast terrain (M_Bay_Coast), but with the
-    # surface detail made in the shader. The mesh carries the part id in uv.x (4 * part + 2 + u cm / 1000) and the local
-    # surface coordinate in cm / 1000, so one mesh and one material give stucco, plinth stone, trim, roof tile courses,
-    # reflective glass, door/shutter paint, terrace pavers, hedge and trunk. Wall, roof and paint colours come from a hash
-    # of the instance position (ObjectPositionWS), so every house differs. Fine detail fades out with distance.
-    coast = unreal.load_asset(COAST_MASTER)
-    if coast is None:
-        raise PromError(f"{COAST_MASTER} not found (run tower_city_bay.py first)")
-
-    def cdef(name, kind, fallback):
-        try:
-            fn = mel.get_material_default_scalar_parameter_value if kind == "s" else mel.get_material_default_vector_parameter_value
-            v = fn(coast, name)
-            if kind == "v":
-                return (v.r, v.g, v.b)
-            return float(v)
-        except Exception:  # noqa: BLE001
-            return fallback
+    # --- the lit house material (see HOUSE_HLSL): base colour, roughness and specular come from the part id in uv.x
     m = new_material("M_Prom_House")
-    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    code = HOUSE_HLSL
-    emi = custom(m, code, 3, UV=node(m, unreal.MaterialExpressionTextureCoordinate),
-                 N=node(m, unreal.MaterialExpressionVertexNormalWS), WP=node(m, unreal.MaterialExpressionWorldPosition),
-                 OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
-                 Sun=vparam(m, "SunDir", *cdef("SunDir", "v", sun_dir())),
-                 HazeCol=vparam(m, "HazeColor", *cdef("HazeColor", "v", (0.33, 0.45, 0.60))),
-                 HazeDist=sparam(m, "HazeDist", cdef("HazeDist", "s", 175000.0)),
-                 Amb=sparam(m, "Ambient", cdef("Ambient", "s", 0.75)), SunK=sparam(m, "SunK", cdef("SunK", "s", 1.6)),
-                 Gain=sparam(m, "Gain", cdef("Gain", "s", 0.72)))
-    mel.connect_material_property(emi, "", MP.MP_EMISSIVE_COLOR)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+    uvn = node(m, unreal.MaterialExpressionTextureCoordinate)
+    base = custom(m, HOUSE_HLSL, 3, UV=uvn, WP=node(m, unreal.MaterialExpressionWorldPosition),
+                  OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS))
+    mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(custom(m, HOUSE_ROUGH, 1, UV=uvn), "", MP.MP_ROUGHNESS)
+    mel.connect_material_property(custom(m, HOUSE_SPEC, 1, UV=uvn), "", MP.MP_SPECULAR)
     mel.recompile_material(m)
     mats["house"] = m
+
+    # --- trees and hedges: bark, masked two-sided leaf-sprig cards (recipe of out_park.py), garden ground materials
+    gen_bark(os.path.join(SRC, "bark.png"))
+    gen_leaf(os.path.join(SRC, "leaf_col.png"), os.path.join(SRC, "leaf_mask.png"))
+    t_bark = import_tex("bark.png", "T_Prom_Bark")
+    t_lc = import_tex("leaf_col.png", "T_Prom_LeafCol")
+    t_lm = import_tex("leaf_mask.png", "T_Prom_LeafMask")
+    mb = new_material("M_Prom_Bark")
+    try:
+        uvb = node(mb, unreal.MaterialExpressionTextureCoordinate, {"u_tiling": 2.0, "v_tiling": 1.0})
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"bark tiling not set ({e})")
+        uvb = node(mb, unreal.MaterialExpressionTextureCoordinate)
+    tb = node(mb, unreal.MaterialExpressionTextureSample, {"texture": t_bark}, UVs=uvb)
+    mel.connect_material_property(node(mb, unreal.MaterialExpressionMultiply, A=(tb, "RGB"), B=vparam(mb, "Tint", 1.0, 1.0, 1.0)), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(sparam(mb, "Rough", 0.92), "", MP.MP_ROUGHNESS)
+    mel.recompile_material(mb)
+    mats["bark"] = mb
+    ml = new_material("M_Prom_Leaf")
+    ml.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    ml.set_editor_property("two_sided", True)
+    uvl = node(ml, unreal.MaterialExpressionTextureCoordinate)
+    tc = node(ml, unreal.MaterialExpressionTextureSample, {"texture": t_lc}, UVs=uvl)
+    tm = node(ml, unreal.MaterialExpressionTextureSample, {"texture": t_lm}, UVs=uvl)
+    bright = None
+    try:
+        rnd = node(ml, unreal.MaterialExpressionPerInstanceRandom)
+        tint = node(ml, unreal.MaterialExpressionLinearInterpolate, A=vparam(ml, "TintA", 1.0, 1.0, 1.0),
+                    B=vparam(ml, "TintB", 1.1, 1.1, 0.8), Alpha=rnd)
+        fr = node(ml, unreal.MaterialExpressionFrac, Input=node(ml, unreal.MaterialExpressionMultiply, A=rnd, B=13.7))
+        bright = node(ml, unreal.MaterialExpressionAdd, A=0.80, B=node(ml, unreal.MaterialExpressionMultiply, A=fr, B=0.42))
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"leaf per-instance variation not built ({e})")
+        tint = vparam(ml, "TintA", 1.0, 1.0, 1.0)
+    lb = node(ml, unreal.MaterialExpressionMultiply, A=(tc, "RGB"), B=tint)
+    if bright is not None:
+        lb = node(ml, unreal.MaterialExpressionMultiply, A=lb, B=bright)
+    mel.connect_material_property(lb, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(tm, "R", MP.MP_OPACITY_MASK)
+    mel.connect_material_property(node(ml, unreal.MaterialExpressionConstant, {"r": 0.72}), "", MP.MP_ROUGHNESS)
+    try:
+        ml.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+        mel.connect_material_property(node(ml, unreal.MaterialExpressionMultiply, A=lb, B=0.6), "", MP.MP_SUBSURFACE_COLOR)
+    except Exception as e:  # noqa: BLE001
+        notes.append(f"two-sided foliage shading not set, default lit used ({e})")
+    mel.recompile_material(ml)
+    mats["leaf_tree"] = new_mic("MI_Prom_LeafTree", ml, None, {"TintA": (0.95, 1.05, 0.85), "TintB": (1.15, 1.15, 0.8)})
+    mats["leaf_hedge"] = new_mic("MI_Prom_LeafHedge", ml, None, {"TintA": (0.62, 0.8, 0.62), "TintB": (0.85, 0.98, 0.65)})
+    lawn = unreal.load_asset("/Game/Bay/MI_Bay_Lawn")
+    mats["lawn"] = lawn or new_mic("MI_Prom_Lawn", stone, {"TileSize": 160.0, "Rough": 0.9}, {"Tint": (0.22, 0.45, 0.16)}, st)
+    mats["hedgebase"] = new_mic("MI_Prom_HedgeBase", stone, {"TileSize": 160.0, "Rough": 0.95}, {"Tint": (0.1, 0.24, 0.08)}, st)
     return mats, notes
 
 
@@ -496,7 +543,6 @@ HOUSE_HLSL = """
 #define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
 float part = floor(UV.x / 4.0);
 float2 L = float2(UV.x - 4.0 * part - 2.0, UV.y) * 1000.0;
-float3 n = normalize(N);
 float dist = length(WP - Cam);
 float fd = saturate(1.0 - dist / 30000.0);
 float fm = saturate(1.0 - dist / 120000.0);
@@ -548,7 +594,7 @@ else if (part < 3.5)
 else if (part < 4.5)
 {
     float streak = 0.5 + 0.5 * sin((L.x + L.y) * 0.012 + hh * 10.0);
-    col = lerp(float3(0.05, 0.08, 0.11), float3(0.25, 0.42, 0.60), 0.35 + 0.4 * streak);
+    col = lerp(float3(0.008, 0.012, 0.016), float3(0.03, 0.05, 0.07), 0.3 + 0.5 * streak);
 }
 else if (part < 5.5)
 {
@@ -572,13 +618,28 @@ else
 {
     col = float3(0.09, 0.06, 0.04);
 }
-float ndl = saturate(dot(n, normalize(Sun)));
-col *= 0.18 * (Amb + SunK * ndl) * Gain;
-float h = WP.z + 3750.0;
-float f = pow(saturate((dist - 45000.0) / HazeDist), 1.3) * 0.8;
-float mist = saturate(1.0 - h / 9000.0);
-f = saturate(f * (0.85 + 0.3 * mist));
-return lerp(col, HazeCol, f);
+col *= 0.82;
+return col;
+"""
+
+
+HOUSE_ROUGH = """
+float part = floor(UV.x / 4.0);
+float r = 0.85;
+if (part < 0.5) r = 0.85;
+else if (part < 1.5) r = 0.88;
+else if (part < 2.5) r = 0.6;
+else if (part < 3.5) r = 0.7;
+else if (part < 4.5) r = 0.05;
+else if (part < 5.5) r = 0.5;
+else if (part < 6.5) r = 0.75;
+else if (part < 7.5) r = 0.9;
+else r = 0.55;
+return r;
+"""
+HOUSE_SPEC = """
+float part = floor(UV.x / 4.0);
+return (part > 3.5 && part < 4.5) ? 0.9 : 0.5;
 """
 
 
@@ -609,6 +670,409 @@ def custom(m, code, out_n, **ins):
         if not mel.connect_material_expressions(v, "", e, k):
             L.append(f"custom node: input {k} did not connect")
     return e
+
+
+# ------------------------------------------------------------------ trees: textures, meshes, builder (from out_park.py)
+def _png_buf(path, w, h, buf):
+    raw = b"".join(b"\x00" + bytes(buf[y * w * 4:(y + 1) * w * 4]) for y in range(h))
+
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+class Img:
+    """w x h RGBA8 image, wraps at the edges (so every texture tiles)."""
+    def __init__(self, w, h, fill=(0, 0, 0)):
+        self.w, self.h = w, h
+        self.b = bytearray(w * h * 4)
+        n = w * h
+        self.b[0::4] = bytes([fill[0]]) * n
+        self.b[1::4] = bytes([fill[1]]) * n
+        self.b[2::4] = bytes([fill[2]]) * n
+        self.b[3::4] = b"\xff" * n
+
+    def put(self, x, y, r, g, b):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        bb = self.b
+        bb[i] = 0 if r < 0 else (255 if r > 255 else int(r))
+        bb[i + 1] = 0 if g < 0 else (255 if g > 255 else int(g))
+        bb[i + 2] = 0 if b < 0 else (255 if b > 255 else int(b))
+
+    def blend(self, x, y, r, g, b, a):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        bb = self.b
+        bb[i] = int(bb[i] * (1 - a) + r * a)
+        bb[i + 1] = int(bb[i + 1] * (1 - a) + g * a)
+        bb[i + 2] = int(bb[i + 2] * (1 - a) + b * a)
+
+    def get(self, x, y):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        return self.b[i], self.b[i + 1], self.b[i + 2]
+
+    def save(self, path):
+        _png_buf(path, self.w, self.h, self.b)
+
+
+class TNoise:
+    """Tileable value noise: cx x cy random cells over the unit square."""
+    def __init__(self, rng, cx, cy):
+        self.cx, self.cy = cx, cy
+        self.g = [[rng.random() for _ in range(cx)] for _ in range(cy)]
+
+    def at(self, u, v):
+        fx, fy = (u % 1.0) * self.cx, (v % 1.0) * self.cy
+        x0, y0 = int(fx), int(fy)
+        tx, ty = fx - x0, fy - y0
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        x1, y1 = (x0 + 1) % self.cx, (y0 + 1) % self.cy
+        g = self.g
+        return (g[y0][x0] * (1 - tx) + g[y0][x1] * tx) * (1 - ty) + (g[y1][x0] * (1 - tx) + g[y1][x1] * tx) * ty
+
+
+def _enc(f):
+    """Linear 0..1 to an sRGB byte."""
+    return int(255.0 * max(0.0, min(1.0, f)) ** (1.0 / 2.2) + 0.5)
+
+
+def _need(path):
+    return REGEN or not os.path.exists(path)
+
+def gen_bark(path, seed=76, S=256):
+    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs."""
+    if not _need(path):
+        return
+    rng = random.Random(seed)
+    fur = TNoise(rng, 22, 3)
+    det = TNoise(rng, 70, 9)
+    pl = TNoise(rng, 7, 2)
+    im = Img(S, S)
+    for y in range(S):
+        for x in range(S):
+            u, v = x / float(S), y / float(S)
+            r = 1.0 - abs(2.0 * fur.at(u, v) - 1.0)
+            val = 0.30 + 0.70 * r ** 1.6
+            d = 0.8 + 0.4 * det.at(u, v)
+            p = 0.9 + 0.2 * pl.at(u, v)
+            k = val * d * p * (0.92 + 0.16 * rng.random())
+            im.put(x, y, 104 * k, 92 * k, 80 * k)
+    im.save(path)
+
+def gen_leaf(path_col, path_mask, seed=77, S=512):
+    """One leaf sprig on a card: a curved main stem with leaf pairs, two side stems, a few extra leaves. Colour has
+    per-leaf variation and a lighter midrib; the mask is white on leaves and stems, soft at the edges. Background
+    colour is the mean leaf green so mip levels do not get dark fringes."""
+    if not (_need(path_col) or _need(path_mask)):
+        return
+    rng = random.Random(seed)
+    col = Img(S, S, (54, 84, 30))
+    msk = Img(S, S, (0, 0, 0))
+
+    def leaf(cx, cy, ang, ln, shade):
+        wd = ln * rng.uniform(0.42, 0.5)
+        ca, sa = math.cos(ang), math.sin(ang)
+        base = (rng.uniform(40, 62), rng.uniform(70, 104), rng.uniform(22, 38))
+        rad = int(ln * 0.62) + 3
+        for py in range(int(cy) - rad, int(cy) + rad + 1):
+            for px in range(int(cx) - rad, int(cx) + rad + 1):
+                dx, dy = px - cx, py - cy
+                u = dx * ca + dy * sa              # along the leaf, 0 at the stem end
+                v = -dx * sa + dy * ca
+                if u < -1.0 or u > ln + 1.0:
+                    continue
+                t = max(0.0, min(1.0, u / ln))
+                hw = 0.5 * wd * math.sin(math.pi * t) ** 0.8
+                cov = max(0.0, min(1.0, (hw - abs(v)) / 1.4 + 0.5))
+                if cov <= 0.0:
+                    continue
+                side = 0.9 + 0.2 * (v / (hw + 1.0)) * 0.5
+                k = shade * side * (1.0 + 0.5 * (1.0 if abs(v) < 1.4 else 0.0) * 0.5)
+                rr, gg, bb = base[0] * k, base[1] * k, base[2] * k
+                if abs(v) < 1.4:
+                    rr, gg, bb = rr * 1.5 + 14, gg * 1.35 + 14, bb * 1.3 + 8
+                i = ((py % S) * S + (px % S)) * 4
+                old = msk.b[i]
+                a = cov
+                col.blend(px, py, rr, gg, bb, a)
+                if cov * 255 > old:
+                    msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = int(cov * 255)
+
+    def stem(x0, y0, x1, y1, w):
+        n = int(math.hypot(x1 - x0, y1 - y0))
+        for s in range(n + 1):
+            t = s / float(max(1, n))
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            for ox in range(-w, w + 1):
+                for oy in range(-w, w + 1):
+                    if ox * ox + oy * oy <= w * w:
+                        col.put(int(x) + ox, int(y) + oy, 70, 56, 40)
+                        i = (((int(y) + oy) % S) * S + ((int(x) + ox) % S)) * 4
+                        msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = 255
+
+    def sprig(x0, y0, ang0, length, pairs, bend):
+        x, y, a = x0, y0, ang0
+        step = length / float(pairs)
+        for k in range(pairs):
+            nx, ny = x + math.cos(a) * step, y + math.sin(a) * step
+            stem(x, y, nx, ny, 1)
+            sz = 66 * (1.0 - 0.28 * k / float(pairs)) * rng.uniform(0.9, 1.15)
+            for sgn in (-1, 1):
+                leaf(nx, ny, a + sgn * rng.uniform(0.75, 1.1), sz, rng.uniform(0.85, 1.15))
+            x, y, a = nx, ny, a + bend
+        leaf(x, y, a, 70, rng.uniform(0.9, 1.15))
+
+    sprig(S * 0.5, S * 0.96, -math.pi / 2 + 0.05, S * 0.80, 9, 0.035)
+    sprig(S * 0.5 + 6, S * 0.60, -math.pi / 2 - 0.65, S * 0.36, 5, 0.06)
+    sprig(S * 0.5 - 4, S * 0.44, -math.pi / 2 + 0.7, S * 0.34, 5, -0.06)
+    for _ in range(14):
+        leaf(rng.uniform(S * 0.12, S * 0.88), rng.uniform(S * 0.12, S * 0.9), rng.uniform(0, 2 * math.pi),
+             rng.uniform(46, 66), rng.uniform(0.75, 1.05))
+    col.save(path_col)
+    msk.save(path_mask)
+
+def build_mesh_c(name, verts, uvs, tris, centre_of):
+    """A static mesh asset PD/name from raw triangles (recipe of build_mesh in bay_trees_detail.py, plus UVs).
+    Every triangle is turned to face away from centre_of(its centroid), so the caller need not care about winding."""
+    sm = unreal.load_asset("%s/%s" % (PD, name)) or tools.create_asset(name, PD, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError("could not create mesh %s/%s" % (PD, name))
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(verts))
+    d.reserve_new_vertex_instances(len(verts))
+    d.reserve_new_triangles(len(tris))
+    vi = []
+    for (x, y, z), (u, v) in zip(verts, uvs):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for a, b, c in tris:
+        pa, pb, pc = verts[a], verts[b], verts[c]
+        u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+        v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+        nrm = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        cen = ((pa[0] + pb[0] + pc[0]) / 3.0, (pa[1] + pb[1] + pc[1]) / 3.0, (pa[2] + pb[2] + pc[2]) / 3.0)
+        o = centre_of(cen)
+        if nrm[0] * (cen[0] - o[0]) + nrm[1] * (cen[1] - o[1]) + nrm[2] * (cen[2] - o[2]) < 0.0:
+            b, c = c, b
+        d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    return sm
+
+
+def taper_data(rings, sides, vrep=1.0):
+    """A z-up round bar; rings [(z, radius)] bottom to top, smooth sides, seam vertices doubled for UVs
+    (u round the bar 0..1, v along 0..vrep), flat top cap."""
+    verts, uvs, tris = [], [], []
+    n = len(rings)
+    zlo, zhi = rings[0][0], rings[-1][0]
+    for (z, r) in rings:
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+            uvs.append((j / float(sides), vrep * (z - zlo) / (zhi - zlo)))
+    w = sides + 1
+    for i in range(n - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            c, e = a + w, b + w
+            tris.append((a, b, e))
+            tris.append((a, e, c))
+    zt, rt = rings[-1]
+    base = len(verts)
+    verts.append((0.0, 0.0, zt + 0.02 * rt))
+    uvs.append((0.5, vrep))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rt * math.cos(a), rt * math.sin(a), zt))
+        uvs.append((0.5 + 0.5 * math.cos(a), vrep))
+    for j in range(sides):
+        tris.append((base, base + 1 + j, base + 1 + (j + 1) % sides))
+    return verts, uvs, tris
+
+
+def leaf_cluster_data(seed, cards=18):
+    """A ball of crossed leaf cards about 100 cm across: each card 42 cm, random facing, centres in a shell."""
+    r_ = random.Random(seed)
+    verts, uvs, tris = [], [], []
+    for k in range(cards):
+        for _ in range(20):
+            d = (r_.gauss(0, 1), r_.gauss(0, 1), r_.gauss(0, 1) * 0.85)
+            ln = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
+            if ln > 1e-3:
+                break
+        rad = 31.0 * r_.uniform(0.18, 1.0) ** 0.7
+        c = (d[0] / ln * rad, d[1] / ln * rad, d[2] / ln * rad)
+        n = (r_.gauss(0, 1), r_.gauss(0, 1), r_.gauss(0, 1))
+        nl = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2) or 1.0
+        n = (n[0] / nl, n[1] / nl, n[2] / nl)
+        up = (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0)
+        t1 = (n[1] * up[2] - n[2] * up[1], n[2] * up[0] - n[0] * up[2], n[0] * up[1] - n[1] * up[0])
+        tl = math.sqrt(t1[0] ** 2 + t1[1] ** 2 + t1[2] ** 2) or 1.0
+        t1 = (t1[0] / tl, t1[1] / tl, t1[2] / tl)
+        t2 = (n[1] * t1[2] - n[2] * t1[1], n[2] * t1[0] - n[0] * t1[2], n[0] * t1[1] - n[1] * t1[0])
+        h = 21.0 * r_.uniform(0.92, 1.1)
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        quv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        rot = r_.randrange(4)
+        flip = r_.random() < 0.5
+        b0 = len(verts)
+        for q, (sx, sy) in enumerate(corners):
+            verts.append((c[0] + (t1[0] * sx + t2[0] * sy) * h, c[1] + (t1[1] * sx + t2[1] * sy) * h,
+                          c[2] + (t1[2] * sx + t2[2] * sy) * h))
+            u, v = quv[(q + rot) % 4]
+            uvs.append((1.0 - u if flip else u, v))
+        tris.append((b0, b0 + 1, b0 + 2))
+        tris.append((b0, b0 + 2, b0 + 3))
+    return verts, uvs, tris
+
+
+def make_meshes():
+    out = {}
+    z_axis = lambda c: (0.0, 0.0, c[2])         # noqa: E731
+    origin = lambda c: (0.0, 0.0, 0.0)          # noqa: E731
+    rho_trunk, rho_limb = 0.80, 0.62
+    specs = (
+        ("flare", "SM_PromTree_Flare", lambda: taper_data([(-50.0, 86.0), (-34.0, 62.0), (-8.0, 52.0), (50.0, 50.0)],
+                                                         12, 1.0), z_axis),
+        ("trunk", "SM_PromTree_Trunk", lambda: taper_data([(-50.0, 50.0), (0.0, 50.0 * (1 + rho_trunk) / 2 * 0.99),
+                                                         (50.0, 50.0 * rho_trunk)], 12, 2.0), z_axis),
+        ("limb", "SM_PromTree_Limb", lambda: taper_data([(-50.0, 50.0), (0.0, 50.0 * (1 + rho_limb) / 2 * 0.98),
+                                                       (50.0, 50.0 * rho_limb)], 8, 1.0), z_axis),
+        ("leafA", "SM_PromTree_LeafA", lambda: leaf_cluster_data(11), origin),
+        ("leafB", "SM_PromTree_LeafB", lambda: leaf_cluster_data(29), origin),
+    )
+    for key, name, data, centre_of in specs:
+        verts, uvs, tris = data()
+        out[key] = build_mesh_c(name, verts, uvs, tris, centre_of)
+        L.append("mesh %s: %d triangles" % (name, len(tris)))
+    out["rho_trunk"], out["rho_limb"] = rho_trunk, rho_limb
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.add_simple_collisions(out["trunk"], unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        L.append("trunk has no collision (%s)" % e)
+    return out
+
+def _add(p, v, k=1.0):
+    return (p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k)
+
+
+def _lerp(p, q, t):
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+
+
+def chain(bt, key, mesh, pts, r0, rho, mat):
+    """Limb pieces through pts, radius shrinking by rho per piece (the mesh tapers by the same ratio), each
+    piece run 3 % past its end so the joints close."""
+    r = r0
+    for i in range(len(pts) - 1):
+        p0, p1 = pts[i], pts[i + 1]
+        bt.seg(key, p0, _lerp(p0, p1, 1.03), r, mesh, mat)
+        r *= rho
+
+
+def build_tree(bt, mats, meshes, x, y, g, rng, sp, H):
+    """One tree with its foot at (x, y, g): root flare, forked leaning trunk, scaffold limbs with sub-limbs and
+    twigs, and leaf clusters on the twigs and through the crown. Returns the number of leaf clusters."""
+    R = H * sp["crown"] * rng.uniform(0.92, 1.08)
+    Rz = H * sp["rz"]
+    zc = g + H - Rz
+    az = rng.uniform(0.0, 2.0 * math.pi)
+    lean = H * rng.uniform(0.0, 0.025)
+    fork_h = H * rng.uniform(*sp["fork"])
+    F = (x + math.cos(az) * lean, y + math.sin(az) * lean, g + fork_h)
+    cx, cy = F[0], F[1]
+    rb = H * 0.0215 * rng.uniform(0.9, 1.1)
+    bark = mats["bark"]
+    leaf_mat = mats["leaf_" + sp["leaf"]]
+    # root flare and trunk
+    kb = sp["bark"]
+    bt.seg("flare_" + kb, (x, y, g - 10.0), (x, y, g + 60.0), rb * 0.98, meshes["flare"], bark)
+    mid = (x + (F[0] - x) * 0.5 + rng.uniform(-1, 1) * H * 0.008, y + (F[1] - y) * 0.5 + rng.uniform(-1, 1) * H * 0.008,
+           g + fork_h * 0.5)
+    chain(bt, "trunk_" + kb, meshes["trunk"], [(x, y, g + 55.0), mid, F], rb, meshes["rho_trunk"], bark)
+    r_fork = rb * meshes["rho_trunk"] ** 2
+
+    clusters = []           # (x, y, z, scale)
+
+    def clamp_in(p):
+        q = ((p[0] - cx) / R, (p[1] - cy) / R, (p[2] - zc) / Rz)
+        d = math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2])
+        if d <= 0.95:
+            return p
+        f = 0.95 / d
+        return (cx + q[0] * f * R, cy + q[1] * f * R, zc + q[2] * f * Rz)
+
+    ns = rng.randint(*sp["scaf"])
+    a0 = rng.uniform(0.0, 2.0 * math.pi)
+    for i in range(ns):
+        a = a0 + 2.0 * math.pi * i / ns + rng.uniform(-0.4, 0.4)
+        h = rng.uniform(0.55, 0.9)
+        tz = zc + Rz * rng.uniform(0.0, 0.85) * math.sqrt(max(0.05, 1.0 - h * h))
+        tip = (cx + math.cos(a) * R * h, cy + math.sin(a) * R * h, tz)
+        ln = math.sqrt((tip[0] - F[0]) ** 2 + (tip[1] - F[1]) ** 2 + (tip[2] - F[2]) ** 2)
+        p1 = _add(_lerp(F, tip, 0.38), (rng.uniform(-1, 1) * ln * 0.07, rng.uniform(-1, 1) * ln * 0.07, ln * 0.06))
+        p2 = _add(_lerp(F, tip, 0.72), (rng.uniform(-1, 1) * ln * 0.06, rng.uniform(-1, 1) * ln * 0.06, ln * 0.02))
+        pts = [F, p1, p2, tip]
+        rs = max(r_fork * rng.uniform(0.62, 0.78), 3.0)
+        chain(bt, "limb_" + kb, meshes["limb"], pts, rs, meshes["rho_limb"], bark)
+        clusters.append((tip[0], tip[1], tip[2] + 10.0, rng.uniform(1.0, 1.3)))
+        for _s in range(rng.randint(2, 4)):                    # sub-limbs
+            t = rng.uniform(0.45, 0.85)
+            seg_i = min(2, int(t * 3.0))
+            st = _lerp(pts[seg_i], pts[seg_i + 1], t * 3.0 - seg_i)
+            out = (st[0] - cx, st[1] - cy, 0.0)
+            ol = math.hypot(out[0], out[1]) or 1.0
+            rd = (rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)) * 0.7)
+            rl = math.sqrt(rd[0] ** 2 + rd[1] ** 2 + rd[2] ** 2) or 1.0
+            ln2 = rng.uniform(0.22, 0.4) * R
+            d = (out[0] / ol * 0.6 + rd[0] / rl * 0.8, out[1] / ol * 0.6 + rd[1] / rl * 0.8, rd[2] / rl * 0.8 + 0.1)
+            dl = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) or 1.0
+            end = clamp_in(_add(st, d, ln2 / dl))
+            m1 = _add(_lerp(st, end, 0.5), (rng.uniform(-1, 1) * ln2 * 0.1, rng.uniform(-1, 1) * ln2 * 0.1, ln2 * 0.05))
+            rr = max(rs * (meshes["rho_limb"] ** (seg_i + 1)) * 0.6, 2.4)
+            chain(bt, "limb_" + kb, meshes["limb"], [st, m1, end], rr, meshes["rho_limb"], bark)
+            for _k in range(rng.randint(1, 2)):               # twigs carrying the clusters
+                tl = rng.uniform(45.0, 90.0)
+                td = (rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)) * 0.5)
+                tdl = math.sqrt(td[0] ** 2 + td[1] ** 2 + td[2] ** 2) or 1.0
+                te = clamp_in(_add(end, td, tl / tdl))
+                chain(bt, "limb_" + kb, meshes["limb"], [end, te], max(rr * 0.5, 1.8), meshes["rho_limb"], bark)
+                clusters.append((te[0], te[1], te[2] + 8.0, rng.uniform(0.85, 1.2)))
+    # fill the crown: clusters scattered through the shell of the ellipsoid, fewer underneath
+    guard = 0
+    while len(clusters) < sp["n"] and guard < 4000:
+        guard += 1
+        d = (rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))
+        dl = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
+        if dl < 1e-3:
+            continue
+        rf = rng.uniform(0.62, 1.0) ** 0.35
+        p = (cx + d[0] / dl * R * rf, cy + d[1] / dl * R * rf, zc + d[2] / dl * Rz * rf)
+        if p[2] < zc - Rz * 0.55 and rng.random() < 0.8:
+            continue
+        clusters.append((p[0], p[1], p[2], rng.uniform(1.0, 1.5)))
+    sz = math.sqrt(H / 900.0)
+    for (px, py, pz, s) in clusters:
+        s = s * sz
+        mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
+        tag = "A" if mesh is meshes["leafA"] else "B"
+        lk = sp["leaf"]
+        if "alt" in sp and rng.random() < sp["alt_share"]:
+            lk = sp["alt"]
+        bt.add("leaf_%s_%s" % (lk, tag), mesh, mats["leaf_" + lk],
+               xform(px, py, pz, rng.uniform(0.0, 360.0), s, s * rng.uniform(0.9, 1.1), s * rng.uniform(0.62, 0.86),
+                     pitch=rng.uniform(-22.0, 22.0), roll=rng.uniform(-22.0, 22.0)))
+    return len(clusters)
 
 
 # ------------------------------------------------------------------ generated house meshes
@@ -900,22 +1364,6 @@ def make_house(name, W, D, floors, feats):
             for k in range(1, 5):
                 yb = -hy - k * 19.0
                 g.bx(DARK, sx * 133.0 - 1.5, sx * 133.0 + 1.5, yb - 1.5, yb + 1.5, FH - 2.0, FH + 96.0)
-    # --- garden: terrace, path, low front wall, hedge on the other sides, trees and shrubs
-    GX, GF, GB = hx + 260.0, hy + 420.0, hy + 260.0
-    g.bx(PAVER, -hx, hx, -hy - 300.0, -hy - 4.0, base, 6.0)
-    g.bx(PAVER, -70.0, 70.0, -GF, -hy - 300.0, base, 5.0)
-    for sx in (-1, 1):
-        g.bx(PLINTH, sx * 80.0 - 15.0, sx * 80.0 + 15.0, -GF - 15.0, -GF + 15.0, base, 95.0)
-    g.bx(PLINTH, -GX, -80.0, -GF - 12.0, -GF + 12.0, base, 72.0)
-    g.bx(PLINTH, 80.0, GX, -GF - 12.0, -GF + 12.0, base, 72.0)
-    g.bx(HEDGE, -GX - 30.0, -GX + 30.0, -GF + 12.0, GB, base, 110.0)
-    g.bx(HEDGE, GX - 30.0, GX + 30.0, -GF + 12.0, GB, base, 110.0)
-    g.bx(HEDGE, -GX, GX, GB - 30.0, GB + 30.0, base, 110.0)
-    for tx, ty in ((-hx - 130.0, -hy - 220.0), (hx + 150.0, hy * 0.2)):
-        g.bx(DARK, tx - 11, tx + 11, ty - 11, ty + 11, -20.0, 175.0)
-        g.blob(HEDGE, tx, ty, 285.0, 150.0, 130.0)
-    for sx, sy in ((-hx - 45.0, -hy + 40.0), (hx + 45.0, -hy + 60.0), (-hx - 45.0, hy - 80.0)):
-        g.blob(HEDGE, sx, sy, 38.0, 55.0, 48.0)
     return g.build("SM_Prom_House_" + name)
 
 
@@ -1023,9 +1471,11 @@ def build_steps(bt, mats):
     return n
 
 
-# ------------------------------------------------------------------ coast houses
+# ------------------------------------------------------------------ coast houses and their gardens
 CITY_BOX = (-55330.0, -7330.0, -37500.0, 25500.0)       # city_plan.py: AXIS x range, COLS/ROWS y extent (future city grid)
-MIN_SPACING = 1800.0                                     # cm between house anchors, so gardens do not overlap
+MIN_SPACING = 2100.0                                     # cm between house anchors, so gardens do not overlap
+TREE_SP = dict(crown=0.40, rz=0.32, fork=(0.28, 0.36), scaf=(4, 5), n=90, leaf="tree", bark="bark")
+TERRAIN_LABEL = "bay_coast_terrain"
 
 
 def read_house_sources(actors):
@@ -1040,11 +1490,126 @@ def read_house_sources(actors):
     return srcs, out
 
 
-def build_houses(bt, mats, houses):
+class Ground:
+    """Heights of the coast terrain mesh under (x, y): a complex line trace from above that skips everything else."""
+    def __init__(self, ignore):
+        self.world = unreal.EditorLevelLibrary.get_editor_world()
+        self.ign = list(ignore)
+        self.tt = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+        self.cache = {}
+        self.misses = 0
+
+    def z(self, x, y):
+        key = (round(x / 20.0), round(y / 20.0))
+        if key in self.cache:
+            return self.cache[key]
+        out = None
+        top = 60000.0
+        for _ in range(8):
+            res = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, top), unreal.Vector(x, y, -20000.0), self.tt, True,
+                                                         self.ign, unreal.DrawDebugTrace.NONE, True)
+            hit = res[1] if isinstance(res, tuple) else res
+            if hit is None:
+                break
+            t = hit.to_tuple()
+            actor = t[9]
+            if actor is not None and actor.get_actor_label() == TERRAIN_LABEL:
+                out = t[4].z
+                break
+            if actor is None:
+                break
+            self.ign.append(actor)
+        if out is None:
+            self.misses += 1
+        self.cache[key] = out
+        return out
+
+
+def build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy):
+    """The garden round one house, grounded on the slope. The plot platform sits at the highest sampled corner (kept within
+    0..25 cm of the house floor level so the door steps still work); a stone retaining block drops from its edge to 40 cm
+    below the lowest sampled ground, so nothing floats on the downhill side. Returns (trees, leaf clumps, drop in cm)."""
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    GX, GF, GB = hx + 260.0, hy + 420.0, hy + 260.0
+
+    def wxy(lx, ly):
+        return x + c * lx - s * ly, y + s * lx + c * ly
+
+    samples = [(sx * GX, sy) for sx in (-1, 0, 1) for sy in (-GF, 0.0, GB) if not (sx == 0 and sy == 0.0)]
+    samples += [(sx * GX, -hy) for sx in (-1, 1)] + [(sx * (hx + 60.0), sy) for sx in (-1, 1) for sy in (-hy - 150.0, hy)]
+    zs = []
+    for lx, ly in samples:
+        w = gr.z(*wxy(lx, ly))
+        if w is not None:
+            zs.append(w - ground)
+    zp = max(0.0, min(25.0, max(zs))) if zs else 0.0
+    zlow = max(-700.0, min(zs + [0.0]) - 40.0)
+
+    def lbox(key, x0, x1, y0, y1, z0, z1, mat, shadow=True):
+        cx, cy = wxy((x0 + x1) / 2, (y0 + y1) / 2)
+        bt.add(key, CUBE, mat, xform(cx, cy, ground + (z0 + z1) / 2, yaw, (x1 - x0) / 100, (y1 - y0) / 100, (z1 - z0) / 100), shadow)
+
+    def lplane(key, x0, x1, y0, y1, z, mat):
+        cx, cy = wxy((x0 + x1) / 2, (y0 + y1) / 2)
+        bt.add(key, PLANE, mat, xform(cx, cy, ground + z, yaw, (x1 - x0) / 100, (y1 - y0) / 100, 1.0), False)
+
+    stone, field = mats["riser"], mats["field"]
+    lbox("garden_retaining", -GX, GX, -GF, GB, zlow, zp - 4.0, stone)                    # platform body and retaining block
+    lplane("garden_lawn", -GX, GX, -GF, GB, zp - 3.2, mats["lawn"])                      # lawn on the platform
+    lbox("garden_terrace", -hx, hx, -hy - 300.0, -hy - 4.0, zp - 4.0, zp + 5.2, stone)
+    lplane("garden_paving", -hx, hx, -hy - 300.0, -hy - 4.0, zp + 6.0, field)
+    lbox("garden_path", -70.0, 70.0, -GF, -hy - 300.0, zp - 4.0, zp + 4.2, stone)
+    lplane("garden_paving", -70.0, 70.0, -GF, -hy - 300.0, zp + 5.0, field)
+    lbox("garden_wall", -GX, -80.0, -GF - 12.0, -GF + 12.0, zp - 4.0, zp + 72.0, stone)  # low front wall with a gate
+    lbox("garden_wall", 80.0, GX, -GF - 12.0, -GF + 12.0, zp - 4.0, zp + 72.0, stone)
+    for sx in (-1, 1):
+        lbox("garden_wall", sx * 80.0 - 15.0, sx * 80.0 + 15.0, -GF - 15.0, -GF + 15.0, zp - 4.0, zp + 95.0, stone)
+    nclump = 0
+
+    def clump(lx, ly, z, sc, key="hedge"):
+        wx, wy = wxy(lx, ly)
+        mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
+        tag = "A" if mesh is meshes["leafA"] else "B"
+        bt.add("leaf_%s_%s" % (key, tag), mesh, mats["leaf_" + key],
+               xform(wx, wy, ground + z, rng.uniform(0.0, 360.0), sc, sc * rng.uniform(0.9, 1.1), sc * rng.uniform(0.7, 0.95),
+                     pitch=rng.uniform(-18.0, 18.0), roll=rng.uniform(-18.0, 18.0)))
+
+    # hedges on the two sides and the back: a dark base block, then leaf clumps on the top and both faces
+    for (x0, x1, y0, y1, along_x) in ((-GX - 28.0, -GX + 28.0, -GF + 12.0, GB, False), (GX - 28.0, GX + 28.0, -GF + 12.0, GB, False),
+                                      (-GX, GX, GB - 28.0, GB + 28.0, True)):
+        lbox("garden_hedge_base", x0, x1, y0, y1, zp - 4.0, zp + 62.0, mats["hedgebase"])
+        ln = (x1 - x0) if along_x else (y1 - y0)
+        n = int(ln // 46.0) + 1
+        for i in range(n):
+            t = i / float(max(1, n - 1))
+            for off, z, sc in ((0.0, zp + 78.0, rng.uniform(1.0, 1.25)), (-26.0, zp + 34.0, rng.uniform(0.8, 1.0)),
+                               (26.0, zp + 34.0, rng.uniform(0.8, 1.0))):
+                if along_x:
+                    clump(x0 + ln * t, (y0 + y1) / 2 + off, z + rng.uniform(-6, 6), sc)
+                else:
+                    clump((x0 + x1) / 2 + off, y0 + ln * t, z + rng.uniform(-6, 6), sc)
+                nclump += 1
+    # two garden trees on the lawn, and three shrubs against the house
+    ntree = 0
+    for tx, ty in ((-hx - 130.0, -hy - 220.0), (hx + 150.0, hy * 0.2)):
+        wx, wy = wxy(tx, ty)
+        build_tree(bt, mats, meshes, wx, wy, ground + zp - 3.2, rng, TREE_SP, rng.uniform(520.0, 780.0))
+        ntree += 1
+    for sx_, sy_ in ((-hx - 45.0, -hy + 40.0), (hx + 45.0, -hy + 60.0), (-hx - 45.0, hy - 80.0)):
+        for _ in range(6):
+            clump(sx_ + rng.uniform(-30, 30), sy_ + rng.uniform(-30, 30), zp + rng.uniform(25.0, 70.0), rng.uniform(0.55, 0.85), "tree")
+            nclump += 1
+    return ntree, nclump, zp - zlow
+
+
+def build_houses(bt, mats, houses, ign):
     rng = random.Random(21)
-    meshes = {a[0]: (make_house(*a), a[1], a[2]) for a in ARCH}
+    meshes = make_meshes()
+    arch = {a[0]: (make_house(*a), a[1], a[2]) for a in ARCH}
+    gr = Ground(ign)
     kept = []
-    in_city = close = 0
+    in_city = close = trees = clumps = 0
+    drops = []
     for h in houses:
         x, y = h["x"], h["y"]
         if CITY_BOX[0] <= x <= CITY_BOX[1] and CITY_BOX[2] <= y <= CITY_BOX[3]:
@@ -1060,13 +1625,19 @@ def build_houses(bt, mats, houses):
             name = "a0" if w < 800.0 else "a1"
         else:
             name = "a2" if w < 950.0 else ("a4" if w < 1030.0 else "a3")
-        sm, aw, ad = meshes[name]
+        sm, aw, ad = arch[name]
         r = math.hypot(x, y) or 1.0
         yaw = math.degrees(math.atan2(-x / r, y / r)) + rng.uniform(-25.0, 25.0)       # door side (-y) faces the tower / the bay
         xs, ys = max(0.88, min(1.2, w / aw)), max(0.88, min(1.2, d / ad))
-        bt.add("house_" + name, sm, mats["house"], xform(x, y, ground, yaw, xs, ys, 1.0), False)
+        bt.add("house_" + name, sm, mats["house"], xform(x, y, ground, yaw, xs, ys, 1.0), True)
+        nt, nc, dr = build_plot(bt, mats, meshes, rng, gr, x, y, ground, yaw, aw * xs / 2.0, ad * ys / 2.0)
+        trees += nt
+        clumps += nc
+        drops.append(dr)
     L.append(f"coast houses: {len(houses)} read, {in_city} skipped inside the city grid x {CITY_BOX[0]:.0f}..{CITY_BOX[1]:.0f}, "
              f"y {CITY_BOX[2]:.0f}..{CITY_BOX[3]:.0f}, {close} skipped for overlap (< {MIN_SPACING:.0f} cm apart), {len(kept)} built")
+    L.append(f"gardens: {trees} trees, {clumps} hedge/shrub clumps; retaining block depth (cm) min {min(drops or [0]):.0f} "
+             f"max {max(drops or [0]):.0f}; ground traces that missed the terrain: {gr.misses} of {len(gr.cache)}")
     return len(kept)
 
 
@@ -1098,7 +1669,7 @@ def run():
     bt = Batch()
     npave = build_paving(bt, mats)
     nstep = build_steps(bt, mats)
-    nh = build_houses(bt, mats, houses)
+    nh = build_houses(bt, mats, houses, list(srcs))
     k, n = bt.flush()
     L.append(f"built {n} instances in {k} instanced actors: {npave} paving pieces, {nstep} step pieces, {nh} houses")
 
