@@ -110,6 +110,25 @@ def flat(name, rgb, rough, metal=0.0, glow=0.0):
     return m
 
 
+def see_through_glass(name="M_Enterable_Glass"):
+    """Thin, light-tinted, two-sided translucent glass with a slight reflection: you see the city and sky through it
+    from inside, and a faint sheen from outside."""
+    m = ld(f"{ASSETS}/{name}") or tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(m)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("two_sided", True)
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -500, 0)
+    c.set_editor_property("constant", unreal.LinearColor(0.50, 0.60, 0.66, 1.0))
+    mel.connect_material_property(c, "", MP.MP_BASE_COLOR)
+    for val, prop, y in ((0.04, MP.MP_ROUGHNESS, 200), (0.0, MP.MP_METALLIC, 300), (0.9, MP.MP_SPECULAR, 400),
+                         (0.14, MP.MP_OPACITY, 500)):
+        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -250, y)
+        k.set_editor_property("r", val)
+        mel.connect_material_property(k, "", prop)
+    mel.recompile_material(m)
+    return m
+
+
 def first(*paths):
     for p in paths:
         m = ld(p)
@@ -161,9 +180,10 @@ def materials():
         m["warm"] = flat("M_Enterable_WarmStrip", (1.0, 0.8, 0.55), 0.4, glow=10.0)
     m["plaque"] = flat("M_Enterable_Plaque", (1.0, 0.9, 0.72), 0.5, glow=4.0)     # a soft lit panel, text sits on it
     m["spandrel"] = sky("Spandrel") or m["bronze"]
-    m["glass_by_block"] = {"B-N1": sky("BlueGrey") or m["glass"], "B-S1": sky("Silver") or m["glass"]}
-    log(f"skyline materials: spandrel={'yes' if sky('Spandrel') else 'no'}, "
-        f"BlueGrey={'yes' if sky('BlueGrey') else 'no'}, Silver={'yes' if sky('Silver') else 'no'}")
+    m["glass"] = see_through_glass()                      # vision glass: see-through (MI_Sky_* is opaque fake reflection)
+    # the opaque MI_Sky_* tint goes on the spandrels, parapet and corner posts only (not on any glass)
+    m["sky_post"] = sky("Dark") or m["black"]
+    log(f"skyline materials: spandrel={'yes' if sky('Spandrel') else 'no'}, Dark={'yes' if sky('Dark') else 'no'}")
     missing = [k for k, v in m.items() if v is None]
     if missing:
         raise RuntimeError(f"materials missing: {missing}")
@@ -329,7 +349,6 @@ def build_tower(name, mat):
     log(f"{name}: facing {'north' if south_of_axis else 'south'} onto the axis, height {height:.0f}, "
         f"{nst + 1} storeys over the lobby, roof z {FR:.0f}, forecourt from y {yf - dv * FORECOURT:.0f}")
 
-    mat = dict(mat, glass=mat["glass_by_block"][name])
     pt = Part(tag, cx, yf, dv)
     B = pt.box
 
@@ -400,7 +419,7 @@ def build_tower(name, mat):
         for i in range(nb + 1):
             a = a_lo + i * BAY
             door_jamb = side == "front" and -400 < a < 400
-            z_lo = F1 + 380.0 if door_jamb else F1
+            z_lo = F1 + 376.0 if door_jamb else F1
             wall(side, a - 4, a + 4, z_lo, FR + 110.0, "mullion", mat["black"], out=out_m, inn=in_m)
         # lobby panes (two tall, split at a transom), none in the doorway below the transom
         wall(side, a_lo, a_hi, F1 + 376.0, F1 + 384.0, "transom", mat["black"], out=12.0, inn=8.0)
@@ -423,7 +442,7 @@ def build_tower(name, mat):
     for su in (-1, 1):                                    # corner posts
         for v0 in (0.0, D):
             u = su * HW
-            B("corner", mat["black"], u - 14, u + 14, v0 - 14, v0 + 14, F1, FR + 110.0)
+            B("corner", mat["sky_post"], u - 14, u + 14, v0 - 14, v0 + 14, F1, FR + 110.0)
 
     # ---------------------------------------------------------------- entrance: canopy, header, parked door leaves
     B("canopy", mat["white"], -800, 800, -450, 0, F1 + 392.0, F1 + 424.0)
@@ -465,6 +484,22 @@ def build_tower(name, mat):
     # the roof level of the lift front: solid wall above the last header, then the cap
     B("liftpier", mat["core"], u0, u1, v0, v0 + WALL, FR, core_top)
     B("liftcap", mat["metal"], u0 - 40, u1 + 40, v0 - 40, v1 + 40, core_top, core_top + 30.0)
+    # lobby: granite cladding on the lift-core face (a band over the doors, wings either side)
+    cv0, cv1 = v0 - 26.0, v0 - 1.0
+    B("lobbyclad", mat["granite"], u0, u1, cv0, cv1, F1 + 236.0, F2 - SLAB)
+    B("lobbyclad", mat["granite"], -1500, u0, cv0, v0 + WALL, F1, F2 - SLAB)
+    B("lobbyclad", mat["granite"], u0, u0 + 14, cv0, cv1, F1, F1 + 236.0)
+    B("lobbyclad", mat["granite"], u1 - 14, u1, cv0, cv1, F1, F1 + 236.0)
+    B("lobbycladtrim", mat["warm"], -1500, u0, cv0 - 2, cv0, F1 + 300.0, F1 + 306.0, collide=False, shadow=False)
+    # reception desk block (a stone plinth with a pale top and a warm base glow) facing the door
+    B("deskbody", mat["granite"], -450, 450, 1300, 1700, F1, F1 + 108.0)
+    B("desktop", mat["white"], -462, 462, 1290, 1710, F1 + 108.0, F1 + 114.0)
+    B("deskglow", mat["warm"], -440, 440, 1288, 1291, F1 + 6.0, F1 + 12.0, collide=False, shadow=False)
+    # a second AVAILABLE plaque on the wing wall, readable from the doorway
+    B("plaque_panel", mat["plaque"], -1360, -1040, cv0 - 1.5, cv0, F1 + 150.0, F1 + 250.0, collide=False, shadow=False)
+    ix, iy = pt.wxy(-1200.0, cv0 - 3.0)
+    text_actor(f"{tag}_lobby_available", "AVAILABLE", ix, iy, F1 + 215.0, out_yaw, 16.0, unreal.Color(r=18, g=18, b=20, a=255))
+    text_actor(f"{tag}_lobby_sub", "OFFICES TO LET", ix, iy, F1 + 175.0, out_yaw, 7.0, unreal.Color(r=40, g=40, b=44, a=255))
     # warm cove at the foot of the lobby face of the core
     B("liftcove", mat["warm"], u0 + 30, u1 - 30, v0 - 3, v0, F1 + 4.0, F1 + 10.0, collide=False, shadow=False)
 
