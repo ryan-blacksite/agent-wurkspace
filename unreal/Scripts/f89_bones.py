@@ -1,0 +1,664 @@
+"""Floors 8 and 9: rebuild the bones (job f89_bones).
+
+Run in the live editor (Bridget runs it; this script NEVER saves):
+    py "Scripts/f89_bones.py"
+Log: Scripts/f89_bones.txt (overwritten every run).
+
+Units are Unreal cm, world coordinates. Floor 9 walking surface z -380, ceiling z -35; floor 8 walking surface
+z -760, ceiling z -415. Plan orientation: TOP = -x, LEFT = +y, RIGHT = -y, BOTTOM = +x.
+
+Steps (each wrapped in try/except, so one failure does not stop the rest):
+  0  read the dimensions and materials of the original slab / skin / floor-8 ceiling (or of the pieces a former run
+     built, or the hard-coded probe numbers), then destroy every f9b_* and f8b_* actor
+  1  clear floor 9 (not Floor9/Ceiling, not the kept shell pieces) and Exterior/WarmFloors/Floor8; list leftovers
+  2  cut the stair opening: destroy tower_f9_slab_6, f9_floor_concrete0 and tower_f8_ceiling_5, respawn them as boxes
+     minus the opening (f9b_slab_*, f9b_skin_*, f8b_ceil_*) plus a thin edge fascia (f9b_opening_edge_*)
+  3  stair f9 -> f8 (22 risers), 300 cm wide, against the +y wall, descending toward +x
+  4  glass balustrade round the opening on floor 9
+  5  four offices along the -y wall, bottom half
+  6  coffee shop shell, top-left
+  7  store shell, top-right
+  8  plain lights on both floors
+  9  clash check
+"""
+
+import math
+import os
+import traceback
+
+import unreal
+
+eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+CUBE = "/Engine/BasicShapes/Cube"
+L = []
+made = []          # (actor, part) for every f9b_/f8b_ actor created this run
+MATS = {}
+
+# ----------------------------------------------------------------------------- numbers
+Z9, C9 = -380.0, -35.0       # floor 9: walking surface, ceiling
+Z8, C8 = -760.0, -415.0      # floor 8: walking surface, ceiling
+SLAB_Z0, SLAB_Z1 = -415.0, -380.0
+
+# fallbacks from the probe, used only if neither the originals nor an earlier run's pieces are in the level
+FALLBACK = {
+    "slab": (-725.0, 1530.0, -1380.0, 1380.0, -415.0, -380.0, "M_Floor_Stone"),
+    "skin": (-1060.0, 1494.0, -1122.0, 1344.0, -380.0, -379.5, "M_F9_Concrete"),
+    "ceil": (-725.0, 1494.0, -1344.0, 1344.0, -416.0, -415.0, "M_Break_White"),
+}
+ORIGINALS = {"slab": "tower_f9_slab_6", "skin": "f9_floor_concrete0", "ceil": "tower_f8_ceiling_5"}
+PIECE_PREFIX = {"slab": "f9b_slab_", "skin": "f9b_skin_", "ceil": "f8b_ceil_"}
+PIECE_FOLDER = {"slab": "Floor9/Bones/Slab", "skin": "Floor9/Bones/Slab", "ceil": "Floor8/Bones"}
+
+# opening for the new stair (x, y)
+OX0, OX1 = 150.0, 600.0
+OY0, OY1 = 1000.0, 1344.0
+
+# stair
+NRISE = 22
+RISE = 380.0 / NRISE         # 17.27 cm
+GOING = 28.0
+XT = 152.0                   # x where the first tread starts (2 cm of fascia sit at the opening edge)
+Y_R0, Y_R1 = 1006.0, 1020.0  # right (-y, open side) stringer
+Y_W0, Y_W1 = 1020.0, 1320.0  # 300 cm of treads
+Y_L0, Y_L1 = 1320.0, 1330.0  # left (+y) wall-side stringer
+HAND_H = 90.0
+
+# kept shell pieces on floor 9 (not destroyed)
+KEEP_LABELS = {"f9_floor_concrete1", "f9_floor_concrete2", "f9_floor_concrete3", "f9_ceiling0", "f9_ceiling1",
+               "f9_ceiling2", "f9_ceiling3", "f9_shaft_clad"}
+
+# exclusion rectangles for the light grid (x0, x1, y0, y1)
+ELEV_RECT = (-1090.0, -700.0, -1360.0, -1100.0)
+STAIR_CORE_RECT = (-1560.0, -980.0, 40.0, 370.0)
+OFFICE_RECT = (-10.0, 1490.0, -1344.0, -890.0)
+OPEN_RECT = (OX0 - 30.0, OX1 + 30.0, OY0 - 30.0, OY1)
+wall_boxes = []              # (x0, x1, y0, y1) of new walls, used to keep lights out of them
+
+
+def log(s):
+    L.append(str(s))
+    try:
+        unreal.log("f89_bones: " + str(s))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def write_log():
+    path = os.path.splitext(__file__)[0] + ".txt"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+
+
+def section(name, fn):
+    log("")
+    log(f"=== {name}")
+    try:
+        fn()
+    except Exception:  # noqa: BLE001
+        log(f"ERROR: section '{name}' failed\n" + traceback.format_exc())
+
+
+# ----------------------------------------------------------------------------- materials
+_asset_index = None
+
+
+def _index():
+    global _asset_index
+    if _asset_index is None:
+        _asset_index = {}
+        for p in unreal.EditorAssetLibrary.list_assets("/Game", recursive=True):
+            base = p.rsplit("/", 1)[-1].split(".")[0]
+            if base.startswith("M_"):
+                _asset_index.setdefault(base, p.split(".")[0])
+    return _asset_index
+
+
+def make_flat(name, rgb, rough=0.6):
+    folder = "/Game/Floors89"
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    mel = unreal.MaterialEditingLibrary
+    m = unreal.load_asset(f"{folder}/{name}") or tools.create_asset(name, folder, unreal.Material,
+                                                                     unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(m)
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
+    c.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
+    mel.connect_material_property(c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 200)
+    r.set_editor_property("r", rough)
+    mel.connect_material_property(r, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(m)
+    return m
+
+
+FLAT_FALLBACK = {"M_Wall_Paint": (0.82, 0.81, 0.78), "M_Frame": (0.05, 0.05, 0.055), "M_Door_Steel": (0.35, 0.36, 0.38),
+                 "M_F9_White": (0.8, 0.8, 0.79), "M_F9_Concrete": (0.36, 0.36, 0.37),
+                 "M_Floor_Stone": (0.5, 0.5, 0.5), "M_Break_White": (0.85, 0.85, 0.85)}
+
+
+def mat(name):
+    if name in MATS:
+        return MATS[name]
+    m = None
+    for base in ("/Game/Materials/", "/Game/Materials/Floor9/", "/Game/Materials/CEO/", "/Game/Materials/Kitchen/"):
+        m = unreal.load_asset(base + name)
+        if m:
+            break
+    if m is None:
+        p = _index().get(name)
+        if p:
+            m = unreal.load_asset(p)
+    if m is None:
+        if name in FLAT_FALLBACK:
+            m = make_flat("M_F89_" + name[2:], FLAT_FALLBACK[name])
+            log(f"WARNING material {name} not found in /Game, created /Game/Floors89/M_F89_{name[2:]}")
+        else:
+            log(f"WARNING material {name} not found and no fallback")
+    else:
+        log(f"material {name}: {m.get_path_name()}")
+    MATS[name] = m
+    return m
+
+
+# ----------------------------------------------------------------------------- geometry helpers
+def bounds(a):
+    o, e = a.get_actor_bounds(False)[:2]
+    return (o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z)
+
+
+def fmt(b):
+    return f"x {b[0]:.1f}..{b[1]:.1f}, y {b[2]:.1f}..{b[3]:.1f}, z {b[4]:.1f}..{b[5]:.1f}"
+
+
+def _register(a, label, folder, part, material, note=""):
+    a.set_actor_label(label)
+    a.set_folder_path(folder)
+    if material is not None:
+        a.static_mesh_component.set_material(0, material)
+    made.append((a, part))
+    log(f"created {label} [{folder}] {fmt(bounds(a))}{note}")
+    return a
+
+
+def box(label, x0, x1, y0, y1, z0, z1, material, folder, part):
+    if x1 - x0 < 0.01 or y1 - y0 < 0.01 or z1 - z0 < 0.01:
+        log(f"skipped degenerate {label}: x {x0}..{x1} y {y0}..{y1} z {z0}..{z1}")
+        return None
+    a = eas.spawn_actor_from_object(unreal.load_asset(CUBE),
+                                    unreal.Vector((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0))
+    a.set_actor_scale3d(unreal.Vector((x1 - x0) / 100.0, (y1 - y0) / 100.0, (z1 - z0) / 100.0))
+    if wall_flag[0]:
+        wall_boxes.append((x0, x1, y0, y1))
+    return _register(a, label, folder, part, material)
+
+
+wall_flag = [False]
+
+
+def rbox(label, c, size, pitch, yaw, material, folder, part):
+    """Box of size (sx, sy, sz) centred on c, rotated by pitch and yaw (degrees)."""
+    a = eas.spawn_actor_from_object(unreal.load_asset(CUBE), unreal.Vector(c[0], c[1], c[2]))
+    a.set_actor_scale3d(unreal.Vector(size[0] / 100.0, size[1] / 100.0, size[2] / 100.0))
+    a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw), False)
+    return _register(a, label, folder, part, material)
+
+
+def abox(label, axis, fixed, c0, c1, a0, a1, z0, z1, material, folder, part):
+    """Box that runs a0..a1 along axis ('x' or 'y') and fixed+c0..fixed+c1 across it."""
+    if axis == "x":
+        return box(label, a0, a1, fixed + c0, fixed + c1, z0, z1, material, folder, part)
+    return box(label, fixed + c0, fixed + c1, a0, a1, z0, z1, material, folder, part)
+
+
+def subtract_rect(b, h):
+    """Box b = (x0, x1, y0, y1) minus hole h, as up to four boxes."""
+    hx0, hx1 = max(h[0], b[0]), min(h[1], b[1])
+    hy0, hy1 = max(h[2], b[2]), min(h[3], b[3])
+    if hx0 >= hx1 or hy0 >= hy1:
+        return [b]
+    out = [(b[0], hx0, b[2], b[3]), (hx1, b[1], b[2], b[3]), (hx0, hx1, b[2], hy0), (hx0, hx1, hy1, b[3])]
+    return [p for p in out if p[1] - p[0] > 0.01 and p[3] - p[2] > 0.01]
+
+
+def glass_front(prefix, axis, fixed, a0, a1, d0, d1, into, folder, part, hinge_side=0, ajar=25.0):
+    """Glass shop-front in the style of wall_glass_17_*: sill, panes, transom, head, door jambs, door head, door leaf.
+    The front runs a0..a1 along axis at 'fixed'; the door opening is d0..d1; 'into' is the unit vector (x, y) pointing
+    into the room the door swings into."""
+    frame, glass, door = mat("M_Frame"), mat("M_Glass"), mat("M_Door_Steel")
+    DT = 4.0                                   # frame depth / 2
+    ZP0, ZP1 = Z9 + 5.0, -164.0                # panes
+    DOOR_TOP = -172.0
+    abox(f"{prefix}_sill_a", axis, fixed, -DT, DT, a0, d0 - 5.0, Z9, Z9 + 5.0, frame, folder, part)
+    abox(f"{prefix}_sill_b", axis, fixed, -DT, DT, d1 + 5.0, a1, Z9, Z9 + 5.0, frame, folder, part)
+    abox(f"{prefix}_pane_a", axis, fixed, -1.0, 1.0, a0, d0 - 5.0, ZP0, ZP1, glass, folder, part)
+    abox(f"{prefix}_pane_b", axis, fixed, -1.0, 1.0, d1 + 5.0, a1, ZP0, ZP1, glass, folder, part)
+    abox(f"{prefix}_transom", axis, fixed, -1.0, 1.0, a0, a1, ZP1, C9 - 5.0, glass, folder, part)
+    abox(f"{prefix}_head", axis, fixed, -DT, DT, a0, a1, C9 - 5.0, C9, frame, folder, part)
+    abox(f"{prefix}_door_head", axis, fixed, -DT, DT, d0 - 5.0, d1 + 5.0, DOOR_TOP, ZP1, frame, folder, part)
+    abox(f"{prefix}_jamb_a", axis, fixed, -DT, DT, d0 - 5.0, d0, Z9, DOOR_TOP, frame, folder, part)
+    abox(f"{prefix}_jamb_b", axis, fixed, -DT, DT, d1, d1 + 5.0, Z9, DOOR_TOP, frame, folder, part)
+    # door leaf, hinged on the d0 jamb, swung 'ajar' degrees into the room
+    u = (1.0, 0.0) if axis == "x" else (0.0, 1.0)
+    w = (d1 - d0) - 6.0
+    th = math.radians(ajar)
+    dirv = (math.cos(th) * u[0] + math.sin(th) * into[0], math.cos(th) * u[1] + math.sin(th) * into[1])
+    hx, hy = ((d0 + 3.0, fixed) if axis == "x" else (fixed, d0 + 3.0))
+    cx, cy = hx + dirv[0] * w / 2.0, hy + dirv[1] * w / 2.0
+    yaw = math.degrees(math.atan2(dirv[1], dirv[0]))
+    zc = (Z9 + 2.0 + DOOR_TOP - 2.0) / 2.0
+    rbox(f"{prefix}_door", (cx, cy, zc), (w, 4.0, (DOOR_TOP - 2.0) - (Z9 + 2.0)), 0.0, yaw, door, folder, part)
+
+
+# ----------------------------------------------------------------------------- step 0: dimensions, destroy f9b/f8b
+DIMS = {}
+
+
+def folder_of(a):
+    try:
+        return str(a.get_folder_path())
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def label_of(a):
+    return a.get_actor_label()
+
+
+def read_dims(acts):
+    """acts: dict label -> actor. Fill DIMS[kind] = (x0, x1, y0, y1, z0, z1, material, source)."""
+    for kind, orig in ORIGINALS.items():
+        a = acts.get(orig)
+        pieces = [x for k, x in acts.items() if k.startswith(PIECE_PREFIX[kind]) and not k.startswith("f9b_opening")]
+        if a is not None:
+            b = bounds(a)
+            m = a.static_mesh_component.get_material(0)
+            DIMS[kind] = (*b, m, f"original {orig}")
+        elif pieces:
+            bs = [bounds(p) for p in pieces]
+            b = (min(q[0] for q in bs), max(q[1] for q in bs), min(q[2] for q in bs), max(q[3] for q in bs),
+                 min(q[4] for q in bs), max(q[5] for q in bs))
+            m = pieces[0].static_mesh_component.get_material(0)
+            DIMS[kind] = (*b, m, f"union of {len(pieces)} pieces from an earlier run")
+        else:
+            f = FALLBACK[kind]
+            DIMS[kind] = (*f[:6], None, "hard-coded probe fallback (material looked up by name)")
+        d = DIMS[kind]
+        mname = d[6].get_name() if d[6] is not None else FALLBACK[kind][6]
+        log(f"dims {kind}: x {d[0]:.2f}..{d[1]:.2f} y {d[2]:.2f}..{d[3]:.2f} z {d[4]:.3f}..{d[5]:.3f} "
+            f"thickness {d[5] - d[4]:.3f} material {mname} <- {d[7]}")
+
+
+def step0():
+    acts = {label_of(a): a for a in eas.get_all_level_actors()}
+    try:
+        read_dims(acts)
+    except Exception:  # noqa: BLE001
+        log("ERROR: reading dims\n" + traceback.format_exc())
+        for kind, f in FALLBACK.items():
+            if kind not in DIMS:
+                DIMS[kind] = (*f[:6], None, "hard-coded probe fallback after error")
+    old = [a for k, a in acts.items() if k.startswith("f9b_") or k.startswith("f8b_")]
+    for a in old:
+        log(f"destroyed (earlier run) {label_of(a)}")
+        eas.destroy_actor(a)
+    log(f"destroyed {len(old)} earlier f9b_*/f8b_* actors")
+
+
+# ----------------------------------------------------------------------------- step 1: clear
+def step1():
+    groups = {}
+    keep_other = []
+    for a in eas.get_all_level_actors():
+        lab, fol = label_of(a), folder_of(a)
+        kill = False
+        if fol.startswith("Floor9/") and not fol.startswith("Floor9/Ceiling") and not fol.startswith("Floor9/Bones"):
+            if lab not in KEEP_LABELS and lab != "f9_floor_concrete0":
+                kill = True
+        elif fol.startswith("Exterior/WarmFloors/Floor8"):
+            kill = True
+        if kill:
+            groups.setdefault(fol, []).append(lab)
+            eas.destroy_actor(a)
+    total = 0
+    for fol in sorted(groups):
+        labs = sorted(groups[fol])
+        total += len(labs)
+        log(f"destroyed {len(labs):3d} in {fol}: {', '.join(labs)}")
+    log(f"destroyed {total} actors in total (clear step)")
+
+    # leftovers inside floors 8/9 that were not touched
+    log("--- other actors whose bounds overlap z -760..-35 (NOT destroyed, for Ryan to decide):")
+    n = 0
+    for a in eas.get_all_level_actors():
+        lab, fol = label_of(a), folder_of(a)
+        if fol.startswith(("Tower/", "Floor9/", "Floor1/Stairs", "Exterior/")):
+            continue
+        if lab.startswith(("stairs_", "tower_", "lift_", "ext_", "f9b_", "f8b_")):
+            continue
+        try:
+            b = bounds(a)
+        except Exception:  # noqa: BLE001
+            continue
+        if b[5] < Z8 + 5.0 or b[4] > C9 - 5.0 or (b[5] - b[4]) > 3000.0:
+            continue
+        hidden = "?"
+        try:
+            hidden = a.is_hidden_ed()
+        except Exception:  # noqa: BLE001
+            try:
+                hidden = a.get_editor_property("hidden")
+            except Exception:  # noqa: BLE001
+                pass
+        tag = "PARKED(kept)" if fol.startswith("Floor1/Parked") else "OTHER"
+        log(f"  {tag} {lab} [{fol or '-'}] {a.get_class().get_name()} hidden={hidden} {fmt(b)}")
+        n += 1
+    log(f"  {n} leftover actor(s) listed")
+
+
+# ----------------------------------------------------------------------------- step 2: opening
+HOLE = (OX0, OX1, OY0, OY1)
+
+
+def respawn(kind, hole_z_label):
+    d = DIMS[kind]
+    x0, x1, y0, y1, z0, z1, m, src = d
+    if m is None:
+        m = mat(FALLBACK[kind][6])
+    orig = ORIGINALS[kind]
+    for a in eas.get_all_level_actors():
+        if label_of(a) == orig:
+            log(f"destroyed original {orig}")
+            eas.destroy_actor(a)
+    if z1 - z0 < 0.1:
+        log(f"  {kind}: thickness {z1 - z0:.3f} cm, using 0.5 cm")
+        z1 = z0 + 0.5
+    pieces = subtract_rect((x0, x1, y0, y1), HOLE)
+    for i, p in enumerate(pieces):
+        box(f"{PIECE_PREFIX[kind]}{i}", p[0], p[1], p[2], p[3], z0, z1, m, PIECE_FOLDER[kind], hole_z_label)
+    log(f"{kind}: {len(pieces)} pieces cover the original rectangle minus the opening")
+
+
+def step2():
+    # the originals may be gone already (a former run replaced them): step 0 stored their dimensions either way
+    respawn("slab", "slab")
+    respawn("skin", "slab")
+    respawn("ceil", "ceil")
+    m = DIMS["slab"][6] or mat("M_Floor_Stone")
+    folder = "Floor9/Bones/Slab"
+    t = 2.0
+    box("f9b_opening_edge_entry", OX0, OX0 + t, OY0, OY1, SLAB_Z0, SLAB_Z1, m, folder, "edge")
+    box("f9b_opening_edge_far", OX1 - t, OX1, OY0, OY1, SLAB_Z0, SLAB_Z1, m, folder, "edge")
+    box("f9b_opening_edge_open", OX0, OX1, OY0, OY0 + t, SLAB_Z0, SLAB_Z1, m, folder, "edge")
+    log(f"opening: x {OX0}..{OX1}, y {OY0}..{OY1} (slab, skin and floor-8 ceiling)")
+
+
+# ----------------------------------------------------------------------------- step 3: stair
+def z_line(x):
+    """Pitch line through the nosings."""
+    return Z9 - (x - XT) * RISE / GOING
+
+
+def step3():
+    conc = mat("M_F9_Concrete")
+    folder = "Floor9/Bones/Stair"
+    frame = mat("M_Frame")
+    tops = {}
+    for i in range(1, NRISE):            # 21 treads; riser 22 is the last drop onto floor 8
+        x0 = XT + (i - 1) * GOING
+        x1 = x0 + GOING
+        top = Z9 - i * RISE
+        tops[i] = (x0, x1, top)
+        box(f"f9b_stair_mass_{i:02d}", x0, x1, Y_W0, Y_W1, Z8, top, conc, folder, "stair")
+        box(f"f9b_stair_stringer_r_{i:02d}", x0, x1, Y_R0, Y_R1, Z8, top + 10.0, conc, folder, "stair")
+        box(f"f9b_stair_stringer_l_{i:02d}", x0, x1, Y_L0, Y_L1, Z8, top + 10.0, conc, folder, "stair")
+    xs_foot = XT + (NRISE - 1) * GOING
+    # handrails (sloped bar) and posts, both sides
+    p0 = (XT, Z9 + HAND_H)
+    p1 = (xs_foot, z_line(xs_foot) + HAND_H)
+    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    ang = math.degrees(math.atan2(p0[1] - p1[1], p1[0] - p0[0]))      # downward slope toward +x
+    for side, yc in (("r", (Y_R0 + Y_R1) / 2.0), ("l", (Y_L0 + Y_L1) / 2.0)):
+        rbox(f"f9b_stair_handrail_{side}", ((p0[0] + p1[0]) / 2.0, yc, (p0[1] + p1[1]) / 2.0),
+             (length, 4.0, 4.0), -ang, 0.0, frame, folder, "stair")
+        for i in (1, 4, 8, 12, 16, 21):
+            x0, x1, top = tops[i]
+            xp = x1 - 4.0
+            ztop = z_line(xp) + HAND_H
+            box(f"f9b_stair_post_{side}_{i:02d}", xp - 2.0, xp + 2.0, yc - 2.0, yc + 2.0, top + 10.0, ztop, frame,
+                folder, "stair")
+    # geometry
+    last = tops[NRISE - 1]
+    log(f"STAIR: {NRISE} risers of {RISE:.2f} cm, going {GOING:.1f} cm, rise {NRISE * RISE:.1f} cm")
+    log(f"STAIR: first tread x {tops[1][0]:.1f}..{tops[1][1]:.1f} top z {tops[1][2]:.2f}; last tread "
+        f"x {last[0]:.1f}..{last[1]:.1f} top z {last[2]:.2f}; foot of last riser x {xs_foot:.1f}")
+    log(f"STAIR: run to the foot {xs_foot - XT:.1f} cm ({NRISE} goings would be {NRISE * GOING:.0f}); "
+        f"width y {Y_W0:.0f}..{Y_W1:.0f} = {Y_W1 - Y_W0:.0f} cm clear between stringers")
+    edge_head = SLAB_Z0 - z_line(OX1)
+    under = [(SLAB_Z0 - t[2], i) for i, t in tops.items() if t[0] >= OX1]
+    worst = min(under) if under else (edge_head, 0)
+    log(f"STAIR: headroom under the slab at the opening's far edge x {OX1:.0f}: {edge_head:.1f} cm (pitch line)")
+    log(f"STAIR: HEADROOM worst under-slab tread nosing: {worst[0]:.1f} cm at tread {worst[1]} "
+        f"(need >= 210) {'OK' if worst[0] >= 210 and edge_head >= 210 else 'TOO LOW'}")
+
+
+# ----------------------------------------------------------------------------- step 4: balustrade
+def step4():
+    frame, glass = mat("M_Frame"), mat("M_Glass")
+    folder = "Floor9/Bones/Rail"
+    ZS, ZG0, ZG1, ZT = Z9, Z9 + 5.0, Z9 + 101.0, Z9 + 105.0
+
+    def run(prefix, axis, fixed, a0, a1):
+        """Glass balustrade running a0..a1 along axis, standing at 'fixed' (8 cm top rail, 2 cm glass)."""
+        n = max(1, int(math.ceil((a1 - a0) / 150.0)))
+        step = (a1 - a0) / n
+        abox(f"{prefix}_shoe", axis, fixed, -3.0, 3.0, a0, a1, ZS, ZG0, frame, folder, "rail")
+        abox(f"{prefix}_top", axis, fixed, -3.0, 3.0, a0, a1, ZG1, ZT, frame, folder, "rail")
+        for k in range(n):
+            abox(f"{prefix}_glass_{k}", axis, fixed, -1.0, 1.0, a0 + k * step + 2.0, a0 + (k + 1) * step - 2.0,
+                 ZG0, ZG1, glass, folder, "rail")
+        for k in range(n + 1):
+            p = a0 + k * step
+            abox(f"{prefix}_post_{k}", axis, fixed, -2.0, 2.0, p - 2.0, p + 2.0, ZG0, ZG1, frame, folder, "rail")
+
+    # open (-y) side and the far (+x) end; the +y side is the wall, the -x end is the stair entry
+    run("f9b_rail_open", "x", OY0 - 4.0, OX0, OX1 + 8.0)
+    run("f9b_rail_far", "y", OX1 + 4.0, OY0 - 1.0, 1334.0)
+    log("balustrade: 105 cm, on the open (-y) side and the far (+x) end. The wall side and the stair entry end are "
+        "left open; the opening has only two other sides, so there is no third run.")
+
+
+# ----------------------------------------------------------------------------- step 5: offices
+def step5():
+    paint = mat("M_Wall_Paint")
+    folder = "Floor9/Bones/Offices"
+    YB, YF = -1330.0, -900.0
+    bnds = [0.0, 370.0, 740.0, 1110.0, 1480.0]
+    wall_flag[0] = True
+    wx = []
+    for k, b in enumerate(bnds):
+        if k == 0:
+            x0, x1 = b, b + 12.0
+        elif k == len(bnds) - 1:
+            x0, x1 = b - 12.0, b
+        else:
+            x0, x1 = b - 6.0, b + 6.0
+        wx.append((x0, x1))
+        box(f"f9b_office_wall_{k}", x0, x1, YB, YF, Z9, C9, paint, folder + "", "office")
+    wall_flag[0] = False
+    for i in range(4):
+        xa, xb = wx[i][1], wx[i + 1][0]
+        d0 = xa + (xb - xa - 100.0) / 2.0
+        d1 = d0 + 100.0
+        glass_front(f"f9b_office_{i + 1}_front", "x", YF, xa, xb, d0, d1, (0.0, -1.0), folder, "office")
+        log(f"office {i + 1}: clear x {xa:.0f}..{xb:.0f} ({xb - xa:.0f} wide), y {YB:.0f}..{YF:.0f}, door x {d0:.0f}..{d1:.0f}")
+    log("offices: nearest to the elevator starts at x 0; elevator approach (x < 0) is untouched")
+
+
+# ----------------------------------------------------------------------------- step 6: cafe
+def step6():
+    paint, white = mat("M_Wall_Paint"), mat("M_F9_White")
+    folder = "Floor9/Bones/Cafe"
+    wall_flag[0] = True
+    box("f9b_cafe_wall_side", -1475.0, -760.0, 400.0, 412.0, Z9, C9, paint, folder, "cafe")
+    box("f9b_cafe_pier_a", -772.0, -754.0, 412.0, 470.0, Z9, C9, paint, folder, "cafe")
+    box("f9b_cafe_pier_b", -772.0, -754.0, 1272.0, 1330.0, Z9, C9, paint, folder, "cafe")
+    box("f9b_cafe_header", -772.0, -754.0, 470.0, 1272.0, -130.0, C9, white, folder, "cafe")
+    wall_flag[0] = False
+    log("cafe: footprint x -1475..-760, y 400..1330; side wall at y 400, front open between the piers "
+        "(y 470..1272, 295 cm clear under the header)")
+
+
+# ----------------------------------------------------------------------------- step 7: store
+def step7():
+    paint = mat("M_Wall_Paint")
+    folder = "Floor9/Bones/Store"
+    wall_flag[0] = True
+    box("f9b_store_wall_n", -1475.0, -1090.0, 28.0, 40.0, Z9, C9, paint, folder, "store")       # stair-core side
+    box("f9b_store_wall_s", -1475.0, -1090.0, -1090.0, -1078.0, Z9, C9, paint, folder, "store")  # elevator side
+    wall_flag[0] = False
+    glass_front("f9b_store_front", "y", -1090.0, -1078.0, 28.0, -585.0, -465.0, (-1.0, 0.0), folder, "store")
+    log("store: x -1475..-1090, y -1090..40; front glass at x -1090 with a 120 cm door opening y -585..-465")
+
+
+# ----------------------------------------------------------------------------- step 8: lights
+def inside(x, y, r, m=0.0):
+    return r[0] - m <= x <= r[1] + m and r[2] - m <= y <= r[3] + m
+
+
+LIGHT_CD = 60.0              # rect light intensity, candelas (about 2x the earlier 30 cd points)
+LIGHT_SIZE = 60.0            # source width and height, cm
+
+
+def rlight(label, x, y, z, folder):
+    """RectLight 60 x 60 facing straight down, soft and flat on the ceiling."""
+    a = eas.spawn_actor_from_class(unreal.RectLight, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-90.0, yaw=0.0))
+    c = a.get_component_by_class(unreal.RectLightComponent)
+    c.set_mobility(unreal.ComponentMobility.MOVABLE)
+    c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
+    c.set_editor_property("intensity", LIGHT_CD)
+    c.set_editor_property("source_width", LIGHT_SIZE)
+    c.set_editor_property("source_height", LIGHT_SIZE)
+    c.set_editor_property("attenuation_radius", 700.0)
+    c.set_editor_property("use_temperature", True)
+    c.set_editor_property("temperature", 4000.0)
+    c.set_editor_property("cast_shadows", False)
+    a.set_actor_label(label)
+    a.set_folder_path(folder)
+    made.append((a, "light"))
+    return a
+
+
+def step8():
+    Z9L, Z8L = -38.0, -418.0      # 2 cm under the ceiling underside (-36 / -416)
+    xs = [-1400.0 + 400.0 * k for k in range(8)]
+    ys = [-1200.0 + 400.0 * k for k in range(7)]
+    n9 = n8 = 0
+    for x in xs:
+        for y in ys:
+            if inside(x, y, ELEV_RECT) or inside(x, y, STAIR_CORE_RECT):
+                continue
+            if not inside(x, y, OFFICE_RECT):
+                if not any(inside(x, y, w, 30.0) for w in wall_boxes):
+                    # the aisle duct (y 780..820) hangs below the ceiling: move that row clear of it on floor 9
+                    y9 = 700.0 if abs(y - 800.0) < 1.0 else y
+                    rlight(f"f9b_light_{n9:02d}", x, y9, Z9L, "Floor9/Bones/Lights")
+                    n9 += 1
+            if not inside(x, y, OPEN_RECT):
+                rlight(f"f8b_light_{n8:02d}", x, y, Z8L, "Floor8/Bones/Lights")
+                n8 += 1
+    # two lights per office (clear of the beams at x 85..115, 665..695, 1245..1275 and the north duct)
+    k = 0
+    for cx in (185.0, 555.0, 925.0, 1330.0):
+        for y in (-1240.0, -1100.0):
+            rlight(f"f9b_light_office_{k:02d}", cx, y, Z9L, "Floor9/Bones/Lights")
+            n9 += 1
+            k += 1
+    log(f"lights: {n9} RectLights on floor 9 (z {Z9L:.0f}), {n8} on floor 8 (z {Z8L:.0f}); {LIGHT_SIZE:.0f}x{LIGHT_SIZE:.0f} cm, "
+        f"facing down, {LIGHT_CD:.0f} cd, 4000 K, no shadows, grid every 400 cm")
+
+
+# ----------------------------------------------------------------------------- step 9: clash check
+def overlap(a, b, eps=0.1):
+    return all(a[i] < b[i + 1] - eps and b[i] < a[i + 1] - eps for i in (0, 2, 4))
+
+
+def step9():
+    refs = []
+    for a in eas.get_all_level_actors():
+        lab, fol = label_of(a), folder_of(a)
+        kind = None
+        if fol in ("Tower/F9/Elevator", "Tower/Lift/F9", "Tower/F8/Elevator", "Tower/Lift/F8"):
+            kind = "elevator"
+        elif lab.startswith("stairs_"):
+            kind = "stairs"
+        elif lab.startswith("tower_f9_shaft"):
+            kind = "shaft"
+        elif fol.startswith(("Tower/F9/Facade", "Tower/F8/Facade")):
+            kind = "facade"
+        elif fol.startswith("Floor9/") and not fol.startswith("Floor9/Bones"):
+            kind = "kept"
+        if kind:
+            try:
+                refs.append((kind, lab, bounds(a)))
+            except Exception:  # noqa: BLE001
+                pass
+    news = []
+    for a, part in made:
+        if part == "light":
+            continue
+        news.append((label_of(a), part, bounds(a)))
+    clashes = notes = 0
+    for lab, part, b in news:
+        for kind, rlab, rb in refs:
+            if not overlap(b, rb):
+                continue
+            if kind == "kept":
+                notes += 1
+                if notes <= 60:
+                    log(f"NOTE {lab} overlaps kept {rlab} (ceiling/shell)")
+            else:
+                clashes += 1
+                log(f"CLASH {lab} with {kind} {rlab}")
+        if b[0] < -1494.0 or b[1] > 1494.0 or b[2] < -1344.0 or b[3] > 1344.0:
+            if not (part == "slab" and lab.startswith(("f9b_slab_", "f8b_ceil_"))):
+                clashes += 1
+                log(f"CLASH {lab} outside the facade inner line x +-1494 / y +-1344: {fmt(b)}")
+    # new against new, different parts
+    self_n = 0
+    for i in range(len(news)):
+        for j in range(i + 1, len(news)):
+            if news[i][1] == news[j][1]:
+                continue
+            if {news[i][1], news[j][1]} <= {"slab", "edge", "ceil"}:
+                continue
+            if overlap(news[i][2], news[j][2]):
+                self_n += 1
+                if self_n <= 60:
+                    log(f"CLASH(new/new) {news[i][0]} [{news[i][1]}] with {news[j][0]} [{news[j][1]}]")
+    log(f"clash check: {clashes} CLASH vs elevator/stairs_*/tower_f9_shaft*/facade, {self_n} new/new overlaps, "
+        f"{notes} notes vs kept ceiling and shell pieces; {len(news)} non-light new actors, "
+        f"{len(made) - len(news)} lights")
+
+
+# ----------------------------------------------------------------------------- run
+def main():
+    log("f89_bones: floors 8 and 9 bones (never saves)")
+    section("0 read dims, destroy f9b_/f8b_", step0)
+    section("1 clear floors 8 and 9", step1)
+    section("2 opening in slab, skin, floor-8 ceiling", step2)
+    section("3 stair", step3)
+    section("4 balustrade", step4)
+    section("5 offices", step5)
+    section("6 cafe", step6)
+    section("7 store", step7)
+    section("8 lights", step8)
+    section("9 clash check", step9)
+    log("")
+    log(f"done: {len(made)} f9b_/f8b_ actors created. NOT saved: save the level yourself.")
+
+
+try:
+    main()
+except Exception:  # noqa: BLE001
+    log("ERROR: main failed\n" + traceback.format_exc())
+finally:
+    write_log()
