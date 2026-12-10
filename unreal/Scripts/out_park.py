@@ -12,7 +12,8 @@ instanced."
 
 What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one instanced actor):
 - Grass: one plane over the whole old lawn at z -3798.4 with M_ParkX_Grass: a generated blade texture (two
-  rotated, differently scaled samples), two large-scale colour-patch samples and faint mowing stripes.
+  rotated, differently scaled samples) in muted mid greens with some blue-green and straw tips, two large-scale
+  colour-patch samples (subtle), faint mowing stripes and a soft, partly neutral sheen at grazing angles.
 - Layout (x -3000..5440, y -12400..-3900): a main walk (spine) running north-south through the middle, three
   cross walks, and a square plaza where the spine meets the main cross walk. Paving is pale stone pavers
   (120 x 60 cm, running bond, joints) at z -3797.7, with a darker granite sett border along both edges of every
@@ -23,9 +24,13 @@ What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one insta
   walk, eight groups of three to five mixed trees (one tall, some medium, one small ornamental) in the beds, and
   a specimen oak in a round kerbed pit in the plaza. Each tree has a root flare, a leaning forked trunk, 4-6
   scaffold limbs, sub-limbs and twigs, and 45-130 leaf clusters. A leaf cluster is a mesh of about 18 crossed cards
-  carrying a generated leaf-sprig texture (masked, two-sided, per-instance colour variation).
-- A hedge-like row of low shrub clumps along the inside of the spine kerbs, a dark mulch disc at each tree foot,
-  modern benches (black metal frame, timber slats) on the walks and round the plaza pit.
+  carrying a generated leaf-sprig texture (masked, two-sided, per-instance colour variation). Trunks lean 0.8 to
+  3.2 degrees. Bark is grey-brown (lime, ornamentals), darker (oak, flowering trees) or plane bark, mottled grey
+  and cream where the old bark has flaked.
+- Clipped hedges along the inside of the spine kerbs: leaf clumps over the top, both long faces and the ends, on a
+  dark core set well inside, with height and depth wandering a little along each run. A dark mulch ring at each
+  tree foot, modern benches (black metal frame, timber slats) on the walks and round the plaza pit, and a granite
+  threshold across each walk where it meets the park edge.
 
 Hides / removes (also written to the log):
 - HIDES `bay_lawn` (hidden in game, hidden in the editor, component invisible). It is not destroyed.
@@ -261,10 +266,11 @@ def gen_grass_fine(path, seed=71, S=1024):
             k = 0.74 + 0.5 * (0.55 * n1.at(u, v) + 0.45 * n2.at(u, v))
             k *= 0.88 + 0.24 * rng.random()
             i = (y * S + x) * 4
-            b[i], b[i + 1], b[i + 2] = min(255, int(68 * k)), min(255, int(104 * k)), min(255, int(32 * k))
-    root = (40, 62, 20)
-    tips = [((92, 134, 42), 0.28), ((126, 168, 56), 0.30), ((156, 190, 72), 0.18), ((108, 148, 48), 0.14),
-            ((170, 166, 78), 0.06), ((80, 116, 36), 0.04)]
+            b[i], b[i + 1], b[i + 2] = min(255, int(58 * k)), min(255, int(78 * k)), min(255, int(36 * k))
+    root = (40, 54, 26)
+    # muted mid greens, a few blue-green and a few straw tips: natural turf, not lime
+    tips = [((84, 112, 50), 0.26), ((100, 128, 58), 0.24), ((116, 140, 68), 0.14), ((76, 104, 56), 0.14),
+            ((132, 136, 82), 0.08), ((150, 146, 98), 0.04), ((66, 92, 44), 0.10)]
     for _ in range(46000):
         x, y = rng.uniform(0, S), rng.uniform(0, S)
         ang = rng.uniform(0, 2 * math.pi)
@@ -308,11 +314,11 @@ def gen_grass_macro(path, seed=72, S=256):
         for x in range(S):
             u, v = x / float(S), y / float(S)
             n = 0.6 * a.at(u, v) + 0.4 * b2.at(u, v)
-            f = 0.62 + 0.76 * n
+            f = 0.74 + 0.52 * n                        # subtle: two samples multiply, so keep each one gentle
             s = c.at(u, v) - 0.5                       # warm (dry) to cool (lush)
-            r = f * (1.0 + 0.34 * s)
-            g = f * (1.0 - 0.03 * s)
-            bl = f * (1.0 - 0.38 * s)
+            r = f * (1.0 + 0.24 * s)
+            g = f * (1.0 - 0.02 * s)
+            bl = f * (1.0 - 0.22 * s)
             im.put(x, y, _enc(r / 2.0), _enc(g / 2.0), _enc(bl / 2.0))
     im.save(path)
 
@@ -417,7 +423,8 @@ def gen_kerb(path, seed=75, W=400):
 
 
 def gen_bark(path, seed=76, S=256):
-    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs."""
+    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs. Ridges are a cool grey,
+    furrows a darker brown-grey, with a little lichen-grey on some ridges."""
     if not _need(path):
         return
     rng = random.Random(seed)
@@ -433,7 +440,52 @@ def gen_bark(path, seed=76, S=256):
             d = 0.8 + 0.4 * det.at(u, v)
             p = 0.9 + 0.2 * pl.at(u, v)
             k = val * d * p * (0.92 + 0.16 * rng.random())
-            im.put(x, y, 104 * k, 92 * k, 80 * k)
+            w = r ** 2                                  # 1 on the ridges, 0 in the furrows
+            li = max(0.0, pl.at(u + 0.31, v + 0.17) - 0.6) * 2.0 * w
+            im.put(x, y, (84 + 18 * w + 20 * li) * k, (78 + 20 * w + 22 * li) * k, (70 + 24 * w + 18 * li) * k)
+    im.save(path)
+
+
+def gen_bark_plane(path, seed=78, S=256):
+    """London plane bark: older grey bark flaking off in irregular patches (wobbly Voronoi cells) to show fresh
+    cream, pale olive and fawn underneath. Cells blend softly into each other; only the freshly exposed patches
+    get a faint darker rim. Large soft mottling over it all. Tiles."""
+    if not _need(path):
+        return
+    rng = random.Random(seed)
+    wob_u, wob_v, fine, mot = TNoise(rng, 6, 6), TNoise(rng, 6, 6), TNoise(rng, 60, 40), TNoise(rng, 5, 4)
+    old = [(128, 125, 116), (116, 112, 104), (138, 134, 124), (106, 103, 96)]
+    fresh = [(184, 176, 150), (170, 166, 132), (176, 162, 136)]
+    pts = []
+    for _ in range(40):
+        nw = rng.random() < 0.38
+        c = (fresh if nw else old)[rng.randrange(3)]
+        pts.append((rng.random(), rng.random(), c, rng.uniform(0.94, 1.06), nw))
+    im = Img(S, S)
+    for y in range(S):
+        for x in range(S):
+            u, v = x / float(S), y / float(S)
+            su = u + 0.08 * (wob_u.at(u, v) - 0.5)
+            sv = v + 0.08 * (wob_v.at(u, v) - 0.5)
+            d1 = d2 = 9.0
+            p1 = p2 = None
+            for pt in pts:
+                du = abs(su - pt[0]) % 1.0
+                dv = abs(sv - pt[1]) % 1.0
+                du, dv = min(du, 1.0 - du), min(dv, 1.0 - dv) * 0.7     # cells a little taller than wide
+                dd = du * du + dv * dv
+                if dd < d1:
+                    d2, p2, d1, p1 = d1, p1, dd, pt
+                elif dd < d2:
+                    d2, p2 = dd, pt
+            edge = math.sqrt(d2) - math.sqrt(d1)
+            w = min(1.0, edge / 0.03)
+            w = 0.5 + 0.5 * w * w * (3 - 2 * w)
+            c = [p1[2][i] * p1[3] * w + p2[2][i] * p2[3] * (1.0 - w) for i in range(3)]
+            k = (0.92 + 0.16 * mot.at(u, v)) * (0.96 + 0.06 * fine.at(u, v) + 0.03 * rng.random())
+            if (p1[4] or p2[4]) and p1[4] != p2[4] and edge < 0.007:
+                k *= 0.82
+            im.put(x, y, c[0] * k, c[1] * k, c[2] * k)
     im.save(path)
 
 
@@ -642,10 +694,12 @@ def build_grass_material(fine, macro):
                       A=node(m, unreal.MaterialExpressionMultiply, A=detail, B=macro_f), B=stripe),
                B=vparam(m, "Tint", 1.0, 1.0, 1.0))
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    try:    # bright blade sheen at grazing angles
+    try:    # blade sheen at grazing angles: some of the grass colour plus a pale grey-green, so it lifts, not limes
         fr = node(m, unreal.MaterialExpressionFresnel, {"exponent": 3.5})
-        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=node(
-            m, unreal.MaterialExpressionMultiply, A=col, B=fr), B=0.35), "", MP.MP_EMISSIVE_COLOR)
+        sheen = node(m, unreal.MaterialExpressionAdd, A=node(m, unreal.MaterialExpressionMultiply, A=col, B=0.22),
+                     B=vparam(m, "Sheen", 0.012, 0.014, 0.010))
+        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=sheen, B=fr), "",
+                                      MP.MP_EMISSIVE_COLOR)
     except Exception as e:  # noqa: BLE001
         L.append("grass sheen not built (%s)" % e)
     mel.connect_material_property(sparam(m, "Rough", 0.88), "", MP.MP_ROUGHNESS)
@@ -657,8 +711,8 @@ def build_grass_material(fine, macro):
     return m
 
 
-def build_bark_material(tex):
-    m = new_material("M_ParkX_Bark")
+def build_bark_material(tex, name="M_ParkX_Bark"):
+    m = new_material(name)
     props = {}
     try:
         props = {"u_tiling": 2.0, "v_tiling": 1.0}
@@ -927,6 +981,30 @@ def build_kerbs(bt, mats, xs, ys, kinds):
     return n
 
 
+def build_walk_ends(bt, mats, xs, ys, kinds):
+    """A granite threshold across every walk where it meets the park edge. Without it the paving ends in a bare
+    edge and a sliver of the grass plane shows under it from outside the park. Top 0.6 cm over the paving."""
+    nx, ny = len(xs) - 1, len(ys) - 1
+    n = 0
+    zt = Z_PATH + 0.6
+    for (i, j), k in kinds.items():
+        if k == "bed":
+            continue
+        if j == 0:
+            bt.box("walk_end", xs[i], xs[i + 1], ys[0], ys[0] + KW, Z_KERB_BOT, zt, mats["kerb"])
+            n += 1
+        if j == ny - 1:
+            bt.box("walk_end", xs[i], xs[i + 1], ys[-1] - KW, ys[-1], Z_KERB_BOT, zt, mats["kerb"])
+            n += 1
+        if i == 0:
+            bt.box("walk_end", xs[0], xs[0] + KW, ys[j], ys[j + 1], Z_KERB_BOT, zt, mats["kerb"])
+            n += 1
+        if i == nx - 1:
+            bt.box("walk_end", xs[-1] - KW, xs[-1], ys[j], ys[j + 1], Z_KERB_BOT, zt, mats["kerb"])
+            n += 1
+    return n
+
+
 # ------------------------------------------------------------------ benches
 def bench(bt, mats, cx, cy, face_yaw):
     """A modern bench: black steel frame, five timber slats on the seat, two on the back. cx, cy is its centre on
@@ -954,10 +1032,10 @@ def bench(bt, mats, cx, cy, face_yaw):
 SPECIES = {
     # H range (cm), crown half-width / H, crown half-height / H, fork height / H, scaffold limbs, leaf clusters,
     # leaf material, bark material, optional second leaf material (alt) used on a share of the clusters
-    "plane": dict(H=(1200, 1500), crown=0.43, rz=0.30, fork=(0.28, 0.34), scaf=(5, 6), n=300, leaf="plane", bark="bark_pale"),
+    "plane": dict(H=(1200, 1500), crown=0.43, rz=0.30, fork=(0.28, 0.34), scaf=(5, 6), n=300, leaf="plane", bark="bark_plane"),
     "lime": dict(H=(950, 1150), crown=0.37, rz=0.36, fork=(0.26, 0.32), scaf=(5, 6), n=210, leaf="lime", bark="bark"),
     "oak": dict(H=(1100, 1400), crown=0.46, rz=0.27, fork=(0.27, 0.34), scaf=(5, 6), n=320, leaf="oak", bark="bark_dark"),
-    "orn": dict(H=(420, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=90, leaf="orn", bark="bark_pale"),
+    "orn": dict(H=(420, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=90, leaf="orn", bark="bark"),
     "bloomp": dict(H=(430, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=110, leaf="bloomp", bark="bark_dark",
                    alt="orn", alt_share=0.30),
     "bloomw": dict(H=(430, 560), crown=0.46, rz=0.30, fork=(0.30, 0.40), scaf=(4, 5), n=110, leaf="bloomw", bark="bark_dark",
@@ -990,11 +1068,11 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H, pit=True):
     Rz = H * sp["rz"]
     zc = g + H - Rz
     az = rng.uniform(0.0, 2.0 * math.pi)
-    lean = H * rng.uniform(0.0, 0.025)
     fork_h = H * rng.uniform(*sp["fork"])
+    lean = fork_h * math.tan(math.radians(rng.uniform(0.8, 3.2)))
     F = (x + math.cos(az) * lean, y + math.sin(az) * lean, g + fork_h)
     cx, cy = F[0], F[1]
-    rb = H * 0.0215 * rng.uniform(0.9, 1.1)
+    rb = H * 0.0215 * rng.uniform(0.86, 1.14)
     bark = mats[sp["bark"]]
     leaf_mat = mats["leaf_" + sp["leaf"]]
     # root flare and trunk
@@ -1076,7 +1154,7 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H, pit=True):
                xform(px, py, pz, rng.uniform(0.0, 360.0), s, s * rng.uniform(0.9, 1.1), s * rng.uniform(0.62, 0.86),
                      pitch=rng.uniform(-22.0, 22.0), roll=rng.uniform(-22.0, 22.0)))
     if pit:
-        r_ = rng.uniform(80.0, 105.0) * math.sqrt(H / 900.0)
+        r_ = rng.uniform(70.0, 95.0) * math.sqrt(H / 900.0)
         bt.disc("mulch", x, y, Z_GRASS + 1.0, 1.2, r_, mats["mulch"])
     return len(clusters)
 
@@ -1148,30 +1226,72 @@ def plan_trees(rng):
 
 
 def shrub_row(bt, mats, meshes, rng, trees):
-    """Continuous low hedges (60 cm tall, 50 cm deep) along the inside of both spine kerbs: a dark core box with
-    two staggered rows of leaf clumps over it, broken at the cross walks and the plaza."""
+    """Continuous low clipped hedges along the inside of both spine kerbs, broken at the cross walks and the plaza.
+    Each run wanders a little in height (about 50 to 62 cm) and depth (about 46 to 58 cm) along its length. A dark
+    core, built in 1 m pieces that follow those sizes, sits well inside; leaf clumps cover its top, both long faces
+    (two tiers) and both ends, so no smooth core face shows. Returns the number of leaf clumps."""
     runs = [(Y1 - KW, CROSS[0][1] + KW), (CROSS[0][0] - KW, PLAZA[3] + KW), (PLAZA[2] - KW, CROSS[2][1] + KW),
             (CROSS[2][0] - KW, Y0 + KW)]
-    n = 0
+    n = [0]
+    z0 = Z_GRASS
+
+    def clump(x, y, z, s_, sz_, tilt_axis=None):
+        mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
+        tag = "A" if mesh is meshes["leafA"] else "B"
+        lk = "shrub_a" if rng.random() < 0.82 else "shrub_c"
+        if tilt_axis == "x":         # small clumps on a long face, tumbled so their cards face every way
+            t = xform(x, y, z, rng.uniform(0, 360), s_, s_, sz_, pitch=rng.uniform(-30, 30), roll=rng.uniform(-30, 30))
+        else:
+            t = xform(x, y, z, rng.uniform(0, 360), s_, s_ * rng.uniform(0.9, 1.1), sz_,
+                      pitch=rng.uniform(-8, 8), roll=rng.uniform(-8, 8))
+        bt.add("leaf_%s_%s" % (lk, tag), mesh, [mats["leaf_" + lk]], t)
+        n[0] += 1
+
     for side in (-1, 1):
-        edge = SP0 - KW if side < 0 else SP1 + KW          # kerb face
-        xa, xb = (edge - 50.0, edge - 3.0) if side < 0 else (edge + 3.0, edge + 50.0)
-        xc = (xa + xb) / 2.0
+        edge = SP0 - KW if side < 0 else SP1 + KW          # kerb face; the hedge grows into the bed from here
         for yh, yl in runs:
-            yh, yl = yh - 8.0, yl + 8.0
-            bt.box("hedge_core", xa, xb, yl, yh, Z_GRASS - 1.0, Z_GRASS + 46.0, mats["hedge_core"])
-            y = yh - 18.0
-            while y > yl + 12.0:
-                for dx in (-9.0, 9.0):
-                    s_ = rng.uniform(0.52, 0.66)
-                    mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
-                    tag = "A" if mesh is meshes["leafA"] else "B"
-                    bt.add("leaf_shrub_a_" + tag, mesh, [mats["leaf_shrub_a"]],
-                           xform(xc + dx + rng.uniform(-4, 4), y + rng.uniform(-6, 6), Z_GRASS + 36.0, rng.uniform(0, 360),
-                                 s_ * 0.8, s_, s_ * rng.uniform(0.5, 0.6), pitch=rng.uniform(-6, 6), roll=rng.uniform(-6, 6)))
-                    n += 1
-                y -= rng.uniform(26.0, 34.0)
-    return n
+            yh, yl = yh - 10.0, yl + 10.0
+            ph, pw = rng.uniform(0, 1), rng.uniform(0, 1)
+            wl_h, wl_w = rng.uniform(380, 620), rng.uniform(450, 800)
+
+            def size_at(y):
+                hh = 56.0 + 4.0 * math.sin(2 * math.pi * (y / wl_h + ph)) + 2.5 * math.sin(2 * math.pi * (y / 173.0 + pw))
+                ww = 52.0 + 4.0 * math.sin(2 * math.pi * (y / wl_w + pw)) + 2.0 * math.sin(2 * math.pi * (y / 131.0 + ph))
+                return hh, ww
+
+            def x_at(d):               # d = 0 at the kerb face, ww at the back of the hedge
+                return edge + side * (4.0 + d)
+
+            # core pieces, 1 m long, inset 9 cm from the faces and 10 cm under the top
+            y = yh
+            while y > yl + 1.0:
+                y2 = max(yl, y - 100.0)
+                hh, ww = size_at((y + y2) / 2.0)
+                xa, xb = sorted((x_at(9.0), x_at(ww - 9.0)))
+                bt.box("hedge_core", xa, xb, y2, y, z0 - 1.0, z0 + hh - 10.0, mats["hedge_core"])
+                y = y2
+            # clumps every ~22 cm: two across the top, two tiers on each long face
+            y = yh - 12.0
+            while y > yl + 10.0:
+                hh, ww = size_at(y)
+                for f in (0.28, 0.72):                                  # top
+                    s_ = rng.uniform(0.36, 0.44)
+                    clump(x_at(ww * f + rng.uniform(-4, 4)), y + rng.uniform(-6, 6),
+                          z0 + hh - 12.0 + rng.uniform(-2.0, 2.0), s_, s_ * rng.uniform(0.42, 0.52))
+                for d in (8.0, ww - 8.0):                               # both long faces
+                    for zt in (0.3, 0.66):
+                        s_ = rng.uniform(0.40, 0.50)
+                        clump(x_at(d + rng.uniform(-2, 2)), y + rng.uniform(-7, 7), z0 + hh * zt + rng.uniform(-3, 3),
+                              s_ * 0.5, s_ * 0.62, "x")
+                y -= rng.uniform(19.0, 25.0)
+            # rounded ends
+            for ye, sg in ((yh, -1.0), (yl, 1.0)):
+                hh, ww = size_at(ye)
+                for f in (0.25, 0.5, 0.75):
+                    for zt in (0.3, 0.68):
+                        s_ = rng.uniform(0.40, 0.50)
+                        clump(x_at(ww * f), ye + sg * 10.0, z0 + hh * zt, s_ * 0.9, s_ * 0.6)
+    return n[0]
 
 
 # ------------------------------------------------------------------ the existing actors this job changes
@@ -1259,48 +1379,55 @@ def run():
         raise RuntimeError("missing %s (run tower_city_bay.py first)" % SURFACE_PARENT)
 
     # textures
-    gen_grass_fine(os.path.join(PNG_DIR, "grass_fine_v2.png"))
-    gen_grass_macro(os.path.join(PNG_DIR, "grass_macro_v2.png"))
+    gen_grass_fine(os.path.join(PNG_DIR, "grass_fine_v3.png"))
+    gen_grass_macro(os.path.join(PNG_DIR, "grass_macro_v3.png"))
     gen_pave(os.path.join(PNG_DIR, "pave_v1.png"))
     gen_border(os.path.join(PNG_DIR, "border_v1.png"))
     gen_kerb(os.path.join(PNG_DIR, "kerb_v1.png"))
-    gen_bark(os.path.join(PNG_DIR, "bark_v1.png"))
+    gen_bark(os.path.join(PNG_DIR, "bark_v2.png"))
+    gen_bark_plane(os.path.join(PNG_DIR, "bark_plane_v1.png"))
     gen_leaf(os.path.join(PNG_DIR, "leaf_col_v1.png"), os.path.join(PNG_DIR, "leaf_mask_v1.png"))
     tex = {k: import_tex(f, n) for k, f, n in (
-        ("grass", "grass_fine_v2.png", "T_ParkX_GrassFine"), ("macro", "grass_macro_v2.png", "T_ParkX_GrassMacro"),
+        ("grass", "grass_fine_v3.png", "T_ParkX_GrassFine"), ("macro", "grass_macro_v3.png", "T_ParkX_GrassMacro"),
         ("pave", "pave_v1.png", "T_ParkX_Pave"), ("border", "border_v1.png", "T_ParkX_Border"),
-        ("kerb", "kerb_v1.png", "T_ParkX_Kerb"), ("bark", "bark_v1.png", "T_ParkX_Bark"),
+        ("kerb", "kerb_v1.png", "T_ParkX_Kerb"), ("bark", "bark_v2.png", "T_ParkX_Bark"),
+        ("bark_plane", "bark_plane_v1.png", "T_ParkX_BarkPlane"),
         ("leaf", "leaf_col_v1.png", "T_ParkX_LeafColour"), ("mask", "leaf_mask_v1.png", "T_ParkX_LeafMask"))}
     L.append("textures: " + ",".join(sorted(tex)))
 
     # materials
     mats = {}
     grass_master = build_grass_material(tex["grass"], tex["macro"])
-    mats["grass"] = new_mic("MI_ParkX_Grass", grass_master, {"Rough": 0.88}, {"Tint": (1.12, 1.1, 0.98)})
+    # albedo averages about sRGB (64, 84, 39): a natural mid green that lights to roughly (85, 120, 50)
+    mats["grass"] = new_mic("MI_ParkX_Grass", grass_master, {"Rough": 0.9}, {"Tint": (1.0, 1.04, 0.97),
+                                                                             "Sheen": (0.012, 0.014, 0.010)})
     mats["pave"] = new_mic("MI_ParkX_Pave", parent, {"TileSize": 240.0, "Rough": 0.55}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["pave"]})
     mats["border"] = new_mic("MI_ParkX_Border", parent, {"TileSize": 120.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["border"]})
     mats["kerb"] = new_mic("MI_ParkX_Kerb", parent, {"TileSize": 100.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["kerb"]})
     gravel = unreal.load_asset("/Game/Bay/Textures/T_Bay_Gravel")
-    mats["mulch"] = new_mic("MI_ParkX_Mulch", parent, {"TileSize": 90.0, "Rough": 0.95}, {"Tint": (0.55, 0.36, 0.22)},
+    mats["mulch"] = new_mic("MI_ParkX_Mulch", parent, {"TileSize": 90.0, "Rough": 0.95}, {"Tint": (0.34, 0.27, 0.21)},
                             {"Tex": gravel if gravel is not None else tex["kerb"]})
     wood = unreal.load_asset("/Game/Bay/Textures/T_Bay_Wood")
     mats["wood"] = new_mic("MI_ParkX_BenchWood", parent, {"TileSize": 120.0, "Rough": 0.55}, {"Tint": (1.0, 0.85, 0.65)},
                            {"Tex": wood if wood is not None else tex["kerb"]})
     mats["metal"] = plain_material("M_ParkX_BlackMetal", (0.012, 0.012, 0.013), 0.42, 0.8)
     bark_master = build_bark_material(tex["bark"])
-    mats["bark"] = new_mic("MI_ParkX_Bark", bark_master, {"Rough": 0.92}, {"Tint": (1.0, 0.95, 0.9)})
-    mats["bark_pale"] = new_mic("MI_ParkX_BarkPale", bark_master, {"Rough": 0.9}, {"Tint": (1.6, 1.5, 1.4)})
-    mats["bark_dark"] = new_mic("MI_ParkX_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.75, 0.7, 0.66)})
+    # grey-brown bark (lime, ornamentals), darker for oak and the flowering trees, mottled grey-cream for plane
+    mats["bark"] = new_mic("MI_ParkX_Bark", bark_master, {"Rough": 0.92}, {"Tint": (1.02, 0.99, 0.96)})
+    mats["bark_dark"] = new_mic("MI_ParkX_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.78, 0.76, 0.74)})
+    plane_master = build_bark_material(tex["bark_plane"], "M_ParkX_BarkPlane")
+    mats["bark_plane"] = new_mic("MI_ParkX_BarkPlane", plane_master, {"Rough": 0.85}, {"Tint": (0.95, 0.95, 0.95)})
     leaf_master = build_leaf_material(tex["leaf"], tex["mask"])
     bloom_master = build_leaf_material(tex["leaf"], tex["mask"], "M_ParkX_Bloom", True)
     for key, ta, tb in (("plane", (0.95, 1.05, 0.85), (1.15, 1.2, 0.8)), ("lime", (1.12, 1.18, 0.7), (1.35, 1.35, 0.78)),
                         ("oak", (0.72, 0.86, 0.72), (0.92, 1.0, 0.78)), ("orn", (1.05, 1.0, 0.8), (1.5, 1.15, 0.7)),
-                        ("shrub_a", (0.7, 0.88, 0.68), (0.88, 1.02, 0.76)), ("shrub_b", (1.0, 1.0, 0.62), (1.3, 1.2, 0.7))):
+                        ("shrub_a", (0.7, 0.88, 0.68), (0.88, 1.02, 0.76)), ("shrub_c", (0.82, 0.98, 0.72), (0.98, 1.1, 0.8))):
         mats["leaf_" + key] = new_mic("MI_ParkX_Leaf_" + key, leaf_master, None, {"TintA": ta, "TintB": tb})
     for key, ta, tb in (("bloomp", (0.80, 0.42, 0.52), (0.95, 0.60, 0.68)), ("bloomw", (0.86, 0.84, 0.80), (0.98, 0.96, 0.92))):
         mats["leaf_" + key] = new_mic("MI_ParkX_Leaf_" + key, bloom_master, None, {"TintA": ta, "TintB": tb})
-    mats["hedge_core"] = plain_material("M_ParkX_HedgeCore", (0.018, 0.045, 0.011), 0.85)
-    L.append("materials in %s: M_ParkX_Grass/Bark/Leaf/BlackMetal and the MI_ParkX_* instances" % ASSETS)
+    mats["hedge_core"] = plain_material("M_ParkX_HedgeCore", (0.012, 0.026, 0.008), 0.95)   # deep shadow inside
+    L.append("materials in %s: M_ParkX_Grass/Bark/BarkPlane/Leaf/Bloom/BlackMetal/HedgeCore and the MI_ParkX_* instances"
+             % ASSETS)
     meshes = make_meshes()
 
     # the two existing things this job changes
@@ -1315,6 +1442,7 @@ def run():
     xs, ys, kinds = cell_grid()
     n = build_paving(bt, mats, xs, ys, kinds)
     nk = build_kerbs(bt, mats, xs, ys, kinds)
+    nk += build_walk_ends(bt, mats, xs, ys, kinds)
     L.append("paving cells: %d pave, %d border; %d kerb pieces; %d x %d grid" % (n["pave"], n["border"], nk, len(xs) - 1, len(ys) - 1))
     # plaza tree pit
     pit_n = 26
