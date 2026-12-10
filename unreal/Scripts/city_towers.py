@@ -131,7 +131,7 @@ class Mesh:
         return len(self.v) - 1
 
     def prism(self, outline, z0, z1, s0=1.0, s1=1.0, dx=0.0, dy=0.0, yaw=0.0, flat_slot="Concrete", round_slot=None,
-              cap=None, cap_slot=None):
+              cap=None, cap_slot=None, bottom=None):
         """Extrude an outline from scale s0 at z0 to scale s1 at z1 (scaled about its own centre, then yawed and moved
         by dx, dy). cap: slot for the top face (None = no top)."""
         round_slot = round_slot or flat_slot
@@ -170,9 +170,18 @@ class Mesh:
             t = self.g.setdefault(cap_slot or cap, [])
             for j in range(n):
                 t.append((ci, ri[j], ri[(j + 1) % n]))
+        if bottom:   # underside (canopies are seen from below)
+            under = [tf(j, s0, z0) for j in range(n)]
+            cx = sum(p[0] for p in under) / n
+            cy = sum(p[1] for p in under) / n
+            ci = self._add((cx, cy, z0), (cx / 100.0, cy / 100.0))
+            ri = [self._add(p, (p[0] / 100.0, p[1] / 100.0)) for p in under]
+            t = self.g.setdefault(bottom, [])
+            for j in range(n):
+                t.append((ci, ri[(j + 1) % n], ri[j]))
 
-    def box(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None):
-        self.prism(flat(rect_pts(w / 2.0, d / 2.0)), z0, z1, 1.0, 1.0, x, y, yaw, slot, slot, cap=cap or slot)
+    def box(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None, bottom=None):
+        self.prism(flat(rect_pts(w / 2.0, d / 2.0)), z0, z1, 1.0, 1.0, x, y, yaw, slot, slot, cap=cap or slot, bottom=bottom)
 
     def quad(self, slot, a, b, c, d):
         i = [self._add(p, uv) for p, uv in zip((a, b, c, d), ((0, 0), (1, 0), (1, 1), (0, 1)))]
@@ -204,13 +213,14 @@ class Tower:
         """Snap a height to whole storeys."""
         return max(ST * 2, round(z / ST) * ST)
 
-    def pr(self, outline, z0, z1, s0=1.0, s1=1.0, dx=0.0, dy=0.0, yaw=0.0, style=None, slot=None, cap=None, cap_slot=None):
+    def pr(self, outline, z0, z1, s0=1.0, s1=1.0, dx=0.0, dy=0.0, yaw=0.0, style=None, slot=None, cap=None, cap_slot=None,
+           bottom=None):
         if slot:
             fs = rs = slot
         else:
             st = style or self.P
             fs, rs = self.f(st), self.r(st)
-        self.M.prism(outline, z0 + self.zb, z1 + self.zb, s0, s1, self.lx + dx, self.ly + dy, yaw, fs, rs, cap, cap_slot)
+        self.M.prism(outline, z0 + self.zb, z1 + self.zb, s0, s1, self.lx + dx, self.ly + dy, yaw, fs, rs, cap, cap_slot, bottom)
         self.top = (outline, z1, s1, dx, dy, yaw)
 
     def bx_(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None):
@@ -233,7 +243,7 @@ class Tower:
         if self.zb > 0:
             return 0.0
         self.pr(outline, -60, 2 * ST, s * 0.975, s * 0.975, style=self.Q)
-        self.pr(outline, 2 * ST, 2 * ST + 90, s * 1.045, s * 1.045, slot="Concrete", cap="Concrete")
+        self.pr(outline, 2 * ST, 2 * ST + 90, s * 1.045, s * 1.045, slot="Concrete", cap="Concrete", bottom="Concrete")
         return 2 * ST + 90
 
     def band(self, outline, z0, z1, s, dx=0.0, dy=0.0, yaw=0.0, s1=None):
@@ -292,7 +302,8 @@ class Tower:
                 self.beacon(dx + x, dy + y, zp + 650)
         if kind == "lantern":
             h = self.rng.uniform(1100, 2000)
-            self.pr(outline, zp, zp + h, s * 0.8, s * 0.7, dx, dy, yaw, style=self.P, cap="Light", cap_slot="Light")
+            self.pr(outline, zp, zp + h, s * 0.8, s * 0.7, dx, dy, yaw, style=self.P, cap="Metal")
+            self.light_ring(outline, zp + h - 190, s * 0.72, dx, dy, yaw, 100)   # a 1 m glowing band under the roof
             self.pr(outline, zp + h * 0.55, zp + h * 0.55 + 80, s * 0.76, s * 0.76, dx, dy, yaw, slot="Metal")
             self.spire(dx, dy, zp + h, self.rng.uniform(1800, 3200), 80.0)
         elif kind == "fins":
@@ -434,7 +445,8 @@ def fam_crystal(T):
     T.pr(o, z, zm, 1.0, 1.0)
     T.band(o, zm, zm + 2 * ST, 1.0)
     T.pr(o, zm + 2 * ST, z_k, 1.0, 1.0, style=T.Q)
-    T.pr(o, z_k, zt, 1.0, T.rng.uniform(0.2, 0.34), style=T.P, cap="Light")   # faceted crystal crown, lit from within
+    T.pr(o, z_k, zt, 1.0, T.rng.uniform(0.2, 0.34), style=T.P, cap="Metal")   # faceted crystal crown
+    T.light_ring(o, zt - 260, 0.45, h=100)
     T.light_ring(o, z_k - 40, 1.0)
     T.spire(0.0, 0.0, zt, T.rng.uniform(2800, 5200), 100.0)
     T.top = (o, zt, 0.28, 0.0, 0.0, 0.0)
@@ -471,7 +483,8 @@ def fam_shard(T):
     T.pr(o, z, zk, 1.0, 0.82)
     T.band(o, zk, zk + 2 * ST, 0.82)
     zk += 2 * ST
-    T.pr(o, zk, zt, 0.82, 0.3, style=T.Q, cap="Light")
+    T.pr(o, zk, zt, 0.82, 0.3, style=T.Q, cap="Metal")
+    T.light_ring(o, zt - 260, 0.42, h=100)
     T.light_ring(o, zk - 80, 0.82)
     T.spire(0.0, 0.0, zt, T.rng.uniform(3000, 6000), 100.0)
     T.top = (o, zt, 0.3, 0.0, 0.0, 0.0)
@@ -535,24 +548,56 @@ FAMILY_BY_ZONE = {
 }
 
 
+def _face(M, slot, face, px, py, u0, u1, z0, z1, off=0.0):
+    """A flat panel on one face of an axis-aligned rectangle podium, facing outward. u runs along the face."""
+    o, t, n = {0: ((px, -py), (0, 1), (1, 0)), 1: ((px, py), (-1, 0), (0, 1)),
+               2: ((-px, py), (0, -1), (-1, 0)), 3: ((-px, -py), (1, 0), (0, -1))}[face]
+
+    def p(u, z):
+        return (o[0] + t[0] * u + n[0] * off, o[1] + t[1] * u + n[1] * off, z)
+    M.quad(slot, p(u0, z0), p(u1, z0), p(u1, z1), p(u0, z1))
+
+
 def podium(M, rng, bx, by, pw, pd, floors, style, accent):
-    """Podium for a core / midrise block: glass-and-stone body, a canopy, roof terraces. Returns its roof z."""
+    """Podium for a core / midrise block: a stone or metal clad body, ground-level storefront bays with warm glowing
+    interiors, ribbon glazing above, a deep canopy and entrance canopies. Returns its roof z."""
     h = floors * ST + 300
-    o = bevel(rect_pts(pw / 2.0, pd / 2.0), rng.uniform(400, 900), rng.choice([0, 4]))
-    M.prism(o, -60, 2 * ST, 0.985, 0.985, 0.0, 0.0, 0.0, style + "_F", style + "_R")
-    M.prism(o, 2 * ST, 2 * ST + 100, 1.03, 1.03, 0.0, 0.0, 0.0, "Concrete", "Concrete", cap="Concrete")
-    z = 2 * ST + 100
-    # alternate glass storeys and stone / spandrel bands for a podium that reads as architecture
-    zz = z
-    k = 0
-    while zz < h - ST * 0.9:
-        z1 = min(h, zz + (2 * ST if k % 2 == 0 else ST))
-        slot_f = (style + "_F", style + "_R") if k % 2 == 0 else (accent, accent)
-        M.prism(o, zz, z1, 1.0, 1.0, 0.0, 0.0, 0.0, slot_f[0], slot_f[1])
-        zz = z1
-        k += 1
-    M.prism(o, zz, zz + 110, 1.0, 1.0, 0.0, 0.0, 0.0, "Concrete", "Concrete", cap="Concrete")
-    top = zz + 110
+    px, py = pw / 2.0, pd / 2.0
+    h0 = rng.choice([480.0, 540.0, 600.0])            # storefront storey
+    clad = rng.choice(["Stone", "Stone", "Spandrel"])
+    body = flat(rect_pts(px, py))
+    M.prism(body, -60, h, 1.0, 1.0, 0.0, 0.0, 0.0, clad, clad, cap="Concrete")
+    M.prism(body, h, h + 110, 1.0, 1.0, 0.0, 0.0, 0.0, "Concrete", "Concrete", cap="Concrete")
+    for face in range(4):
+        ln = pd if face in (0, 2) else pw
+        # ground storey: dark metal frame, then warm panels bay by bay (the middle bay is the entrance)
+        _face(M, "Metal", face, px, py, 0.0, ln, 0.0, h0, 3.0)
+        nb = max(4, int(round(ln / rng.uniform(650, 900))))
+        bw = ln / nb
+        for b in range(nb):
+            if b == nb // 2:
+                continue
+            _face(M, "Shop", face, px, py, b * bw + 35, (b + 1) * bw - 35, 100.0, h0 - 120.0, 6.0)
+        _face(M, "Stone", face, px, py, 0.0, ln, 0.0, 100.0, 7.0)          # stone plinth under the glass
+        # upper floors: ribbon glazing between solid bands
+        zf = h0 + 45
+        while zf + ST <= h + 1:
+            _face(M, style + "_F", face, px, py, 160.0, ln - 160.0, zf + 100.0, zf + ST - 110.0, 5.0)
+            zf += ST
+    # deep canopy all round above the storefronts (with an underside), and a portal canopy over each entrance
+    M.prism(flat(rect_pts(px + 450, py + 450)), h0 + 45, h0 + 100, 1.0, 1.0, 0.0, 0.0, 0.0, "Metal", "Metal",
+            cap="Metal", bottom="Metal")
+    for face in range(4):
+        ln = pd if face in (0, 2) else pw
+        n = ((1, 0), (0, 1), (-1, 0), (0, -1))[face]
+        c = ((px, 0), (0, py), (-px, 0), (0, -py))[face]
+        ox, oy = c[0] + n[0] * 200, c[1] + n[1] * 200
+        sx, sy = (800.0, 840.0) if face in (0, 2) else (840.0, 800.0)
+        M.box("Concrete", ox, oy, h0 - 80, h0 - 20, sx, sy, 0.0, cap="Concrete", bottom="Concrete")
+        for sgn in (-1, 1):
+            tx, ty = (0, sgn * 380) if face in (0, 2) else (sgn * 380, 0)
+            M.box("Metal", ox + n[0] * 340 + tx, oy + n[1] * 340 + ty, 0.0, h0 - 80, 45, 45)
+    top = h + 110
     for _ in range(rng.randint(3, 6)):   # roof terraces and planting on the podium
         w, d = rng.uniform(800, 1800), rng.uniform(600, 1400)
         x = rng.uniform(-pw / 2.0 + w / 2.0 + 300, pw / 2.0 - w / 2.0 - 300)
@@ -650,7 +695,7 @@ def design_block(name, zone, styles, spandrel_ok=True):
         cross_w = min(rng.uniform(900, 1300), hi_c - lo_c - 300)
         bxp, byp, ww, dd = ((along_c, cross_c, along_w, cross_w) if axis == "x" else (cross_c, along_c, cross_w, along_w))
         M.box("Spandrel", bxp, byp, zb_, zb_ + 3 * ST, ww, dd, 0.0, cap="Concrete")
-        M.box("Light", bxp, byp, zb_ + 3 * ST, zb_ + 3 * ST + 25, ww * 0.9, dd * 0.9, 0.0)
+        M.box("Light", bxp, byp, zb_ + 3 * ST, zb_ + 3 * ST + 25, ww * 0.9, dd * 0.9, 0.0, cap="Concrete")
     return M, info
 
 
@@ -704,10 +749,11 @@ def design_landmark(name, styles):
     # crown: a lit glass lantern, then the spire
     zc = z
     crown_o = bevel(ngon_pts(R, 3, math.pi / 2), R * 0.5, 4)
-    T.pr(crown_o, zc, zc + 3000, 0.34, 0.26, 0.0, 0.0, yaw, style=p_, cap="Light")
+    T.pr(crown_o, zc, zc + 3000, 0.34, 0.26, 0.0, 0.0, yaw, style=p_, cap="Metal")
     T.pr(crown_o, zc + 3000, zc + 3000 + 80, 0.30, 0.30, 0.0, 0.0, yaw, slot="Metal")
     T.light_ring(crown_o, zc + 700, 0.33, yaw=yaw, h=60)
     T.light_ring(crown_o, zc + 1700, 0.30, yaw=yaw, h=60)
+    T.light_ring(crown_o, zc + 2800, 0.27, yaw=yaw, h=100)
     zs = zc + 3000
     T.spire(0.0, 0.0, zs, 60000.0 - zs - T.zb, 170.0)
     info = [("supertall twist-setback", 2 * R * math.sqrt(3) / 2 * 1.0, 1.5 * R, 60000.0, p_, q_)]
@@ -848,6 +894,8 @@ def run():
         "Concrete": own_material(tools, mel, "M_Towx_Concrete", (0.58, 0.58, 0.56), 0.8),
         "Metal": own_material(tools, mel, "M_Towx_Metal", (0.5, 0.52, 0.55), 0.32, 1.0),
         "Light": own_material(tools, mel, "M_Towx_Light", (0.1, 0.09, 0.07), 0.5, 0.0, (9.0, 6.4, 3.4)),
+        "Stone": own_material(tools, mel, "M_Towx_Stone", (0.6, 0.55, 0.46), 0.7),
+        "Shop": own_material(tools, mel, "M_Towx_Shop", (0.12, 0.09, 0.06), 0.5, 0.0, (2.4, 1.4, 0.6)),
         "Garden": own_material(tools, mel, "M_Towx_Garden", (0.05, 0.16, 0.04), 0.92),
         "Beacon": own_material(tools, mel, "M_Towx_Beacon", (0.3, 0.0, 0.0), 0.4, 0.0, (60.0, 0.4, 0.25)),
     }
@@ -875,8 +923,25 @@ def run():
             groups = list(M.g.items())
             sm = build_mesh(tools, "SM_Towx_" + name.replace("-", "_"), M.v, M.uv, groups)
             a = ea.spawn_actor_from_object(sm, unreal.Vector(bx, by, G), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
-            for i, (slot, _) in enumerate(groups):
-                a.static_mesh_component.set_material(i, mats[slot])
+            comp = a.static_mesh_component
+            names = [str(n) for n in comp.get_material_slot_names()]
+            if len(names) != len(groups):
+                log(f"  {name}: WARNING mesh reports {len(names)} slots for {len(groups)} groups: {names}")
+            if not names:
+                names = [g for g, _ in groups]    # last resort: group order
+            for i, nm in enumerate(names):
+                m_ = mats.get(nm)
+                if m_ is None:
+                    log(f"  {name}: slot {i} '{nm}' has no material; left alone")
+                    continue
+                comp.set_material(i, m_)
+            log(f"  {name} slots: " + ", ".join(f"{i}={nm}->{mats[nm].get_name() if nm in mats and mats[nm] else None}"
+                                                 for i, nm in enumerate(names)))
+            for i, nm in enumerate(names):   # read back what the component really holds
+                got = comp.get_material(i)
+                want = mats.get(nm)
+                if want is not None and got != want:
+                    log(f"  {name}: MISMATCH slot {i} '{nm}': has {got.get_name() if got else None}")
             a.static_mesh_component.set_editor_property("cast_shadow", True)
             a.static_mesh_component.set_mobility(unreal.ComponentMobility.STATIC)
             a.set_actor_label(P + name.replace("-", "_"))
