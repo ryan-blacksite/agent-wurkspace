@@ -20,6 +20,11 @@ Layout (all rectangles are (x0, x1, y0, y1)):
 - Zones per block (ZONE): paseo (storefront podium on the Paseo face, towers set back behind), enterable (a real
   empty tower people can walk into and later occupy), landmark (the supertall), core (towers), midrise, growth.
 - GROWTH: everything outside the grid is left open for the city to grow into (phase 2: grading the hills).
+- REAL_BUILDINGS: blocks where one of OUR buildings (an enterable HQ-style tower, built by building_kit.py) replaces
+  the generated skyscraper. To swap a downtown skyscraper for a real building: add ONE line to REAL_BUILDINGS below,
+  e.g. "C-S2": {"kind": "hq", "variant": "bronze", "floors": 26, "name": "HARBOUR GATE"}, then re-run
+  city_towers.py (it skips every block listed there) and city_hq_kit.py (it builds them). Remove the line and re-run
+  both to get the generated tower back. kind "hq" is job 22; job 23 adds more kinds.
 """
 
 G = -3800.0          # ground / street level
@@ -109,6 +114,20 @@ def seed(name):
     """A stable integer seed for a block, so every job draws the same random choices for it."""
     return sum((i + 1) * ord(ch) for i, ch in enumerate(name)) * 7919
 
+
+# Blocks whose skyscraper is replaced by one of our own enterable buildings (see the docstring). city_towers.py leaves
+# them out, city_hq_kit.py builds the kind "hq" ones (label prefix hqk_). Keys are block names like "B-N2".
+#   kind     "hq" (job 22, building_kit.build_hq_tower)
+#   variant  "hq" | "silver" | "bronze" | "dark"     exterior look
+#   floors   total storeys incl. the 2-storey lobby, 8..40 (380 cm each; 14 floors = 53 m, 38 floors = 144 m)
+#   name     invented building name on the canopy fascia (never a real brand)
+#   facing   optional "E" | "W" | "N" | "S": the street the entrance faces (default: the side toward the HQ / Paseo)
+REAL_BUILDINGS = {
+    "B-N2": {"kind": "hq", "variant": "hq", "floors": 14, "name": "BRIGHTWATER HOUSE"},
+    "B-S2": {"kind": "hq", "variant": "silver", "floors": 22, "name": "ARGENT COURT"},
+    "C-S1": {"kind": "hq", "variant": "bronze", "floors": 30, "name": "COPPERGATE TOWER"},
+    "C-N2": {"kind": "hq", "variant": "dark", "floors": 38, "name": "NORTHLIGHT TOWER"},
+}
 
 # The old city these jobs replace (built by tower_city_bay.py): every actor in folder Bay/City (bay_b*_*), plus the
 # old road grid, lamps, street trees and cars that served it. The far-shore skyline (Bay/FarShore) across the bay stays.
