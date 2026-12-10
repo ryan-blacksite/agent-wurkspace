@@ -23,6 +23,9 @@ What it does (job out_terrain, label prefix `terrx_`, actor folder `Bay/TerrainD
     Olive scrub bushes (2 faceted leaf clusters per bush, three olive tones) on gentle slopes, in drifts; pale
     rock outcrops on steep slopes. Instanced: up to 8 `terrx_*` actors (ISM components), under ~40k
     instances in total.
+ 3. The visible hills are the static-mesh actors `bay_coast_terrain*`: they get the same material on every slot
+    (old slot materials recorded under "meshes" in the restore file) and the scatter traces them (complex) too.
+    The material also has a low-strength micro normal from the 14 cm noise.
  Log: `out_terrain.txt` next to this script. Nothing is saved here.
 
 To undo: set each landscape's `landscape_material` back to the path in `out_terrain_restore.json`, delete the
@@ -55,7 +58,8 @@ LOG = os.path.splitext(os.path.abspath(__file__))[0] + ".txt"
 RESTORE = os.path.join(HERE, "out_terrain_restore.json")
 
 WATER_Z = -3750.0
-WATER_MARGIN = 3000.0                    # 30 m: no scrub below WATER_Z + this
+SCRUB_MIN_Z = -3700.0                    # no scrub on ground lower than this (just above the water)
+COAST_PREFIX = "bay_coast_terrain"       # the static-mesh hills round the bay
 PLATEAU = (-55330.0, 25200.0, -37500.0, 25500.0)   # x0, x1, y0, y1: the city, no scatter
 ATTEMPTS = 60000                         # trace attempts
 MAX_BUSHES = 15000                       # each bush is 2 instances
@@ -64,6 +68,7 @@ TIME_BUDGET = 420.0                      # seconds of tracing, then stop with wh
 ROCK_SLOPE_DEG = 33.0                    # rocks only on ground steeper than this
 BUSH_SLOPE_DEG = 30.0                    # bushes only on ground gentler than this (fade from 20)
 SEED = 77
+MICRO_STRENGTH = 1.5                    # micro normal strength (0 = flat)
 FLIP = True
 
 L = []
@@ -221,6 +226,26 @@ def build_landscape_material():
 
     mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
     mel.connect_material_property(rough, "", MP.MP_ROUGHNESS)
+    try:
+        # micro relief: a height-to-normal from the 14 cm noise, taken by finite difference (two extra samples
+        # 3 cm apart in x and y). Low strength; tangent-space, and the noise has no direction, so it behaves on
+        # both the landscape and the coast mesh.
+        def shifted(dx, dy, y):
+            return noise(m, op(m, unreal.MaterialExpressionAdd, wp, vec(m, (dx, dy, 0.0), -3400, y), -3200, y),
+                         -3000, y, 0.07, 1)
+        hx = shifted(3.0, 0.0, 1900)
+        hy = shifted(0.0, 3.0, 2100)
+        gx = op(m, unreal.MaterialExpressionMultiply, op(m, unreal.MaterialExpressionSubtract, hx, d2, -2700, 1900),
+                const(m, -MICRO_STRENGTH, -2700, 1980), -2500, 1900)
+        gy = op(m, unreal.MaterialExpressionMultiply, op(m, unreal.MaterialExpressionSubtract, hy, d2, -2700, 2100),
+                const(m, -MICRO_STRENGTH, -2700, 2180), -2500, 2100)
+        xy = op(m, unreal.MaterialExpressionAppendVector, gx, gy, -2300, 2000)
+        xyz = op(m, unreal.MaterialExpressionAppendVector, xy, const(m, 1.0, -2300, 2100), -2100, 2000)
+        nrm = one(m, unreal.MaterialExpressionNormalize, xyz, -1900, 2000)
+        if not mel.connect_material_property(nrm, "", MP.MP_NORMAL):
+            log("micro normal did not connect to the Normal input")
+    except Exception as e:  # noqa: BLE001
+        log("micro normal skipped: %s" % e)
     mel.connect_material_property(const(m, 0.0, -950, 500), "", MP.MP_METALLIC)
     try:
         mel.connect_material_property(const(m, 0.25, -950, 600), "", MP.MP_SPECULAR)
@@ -367,7 +392,7 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     except Exception as e:  # noqa: BLE001
         log("%s: cull distance not set (%s)" % (label, e))
     try:
-        comp.set_editor_property("collision_enabled", unreal.CollisionEnabled.NO_COLLISION)
+        comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
     except Exception as e:  # noqa: BLE001
         log("%s: collision not disabled (%s)" % (label, e))
     comp.add_instances(list(transforms), False, True)
@@ -415,13 +440,88 @@ def path_of(asset):
         return str(asset)
 
 
-def assign_material(landscapes, mat):
-    """Log each landscape's old material, write the restore file (first run's values win), assign ours."""
-    restore = {}
+def is_coast(a):
+    try:
+        return isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().startswith(COAST_PREFIX)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def mesh_slots(a):
+    comp = a.static_mesh_component
+    return comp, [comp.get_material(i) for i in range(comp.get_num_materials())]
+
+
+def find_coast():
+    """Log every bay_coast_terrain* actor (and any other big static-mesh actor in the Bay folders, log only);
+    return the bay_coast_terrain* ones."""
+    out = []
+    for a in eas.get_all_level_actors():
+        try:
+            if not isinstance(a, unreal.StaticMeshActor):
+                continue
+            label = a.get_actor_label()
+            coast = label.startswith(COAST_PREFIX)
+            folder = str(a.get_folder_path())
+            o, e = a.get_actor_bounds(False)
+            big = max(e.x, e.y) > 15000.0
+            if not coast and not (big and folder.startswith("Bay")):
+                continue
+            comp, slots = mesh_slots(a)
+            sm = comp.static_mesh
+            log("%s %s folder=%s mesh=%s centre=(%.0f, %.0f, %.0f) half-extent=(%.0f, %.0f, %.0f) slots=%s"
+                % ("COAST" if coast else "candidate (not changed)", label, folder, path_of(sm), o.x, o.y, o.z,
+                   e.x, e.y, e.z, ["%d:%s" % (i, path_of(m_)) for i, m_ in enumerate(slots)]))
+            if coast:
+                out.append(a)
+        except Exception as ex:  # noqa: BLE001
+            log("actor scan error: %s" % ex)
+    return out
+
+
+def assign_coast(coast, mat):
+    """Put mat on every slot of the coast terrain meshes; old slot materials are recorded (first run wins)."""
+    data = {"new_material": path_of(mat), "landscapes": {}}
     if os.path.exists(RESTORE):
         try:
             with open(RESTORE, "r", encoding="utf-8") as f:
-                restore = json.load(f).get("landscapes", {})
+                data = json.load(f)
+        except Exception as e:  # noqa: BLE001
+            log("restore file unreadable (%s)" % e)
+    meshes = data.setdefault("meshes", {})
+    for a in coast:
+        label = a.get_actor_label()
+        try:
+            comp, slots = mesh_slots(a)
+            old = [path_of(m_) for m_ in slots]
+            prev = meshes.get(label)
+            if prev is None or len(prev) != len(old):
+                meshes[label] = [None if (p and MAT_NAME in p) else p for p in old]
+            else:
+                for i, p in enumerate(old):
+                    if p and MAT_NAME not in p and p != prev[i]:
+                        prev[i] = p
+            for i in range(len(slots)):
+                comp.set_material(i, mat)
+            log("coast %s: %d slot(s) set to %s (was %s)" % (label, len(slots), path_of(mat), old))
+        except Exception as e:  # noqa: BLE001
+            log("coast %s: FAILED to set material: %s" % (label, e))
+    try:
+        with open(RESTORE, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    except Exception as e:  # noqa: BLE001
+        log("could not write restore file: %s" % e)
+
+
+def assign_material(landscapes, mat):
+    """Log each landscape's old material, write the restore file (first run's values win), assign ours."""
+    restore = {}
+    keep = {}
+    if os.path.exists(RESTORE):
+        try:
+            with open(RESTORE, "r", encoding="utf-8") as f:
+                keep = json.load(f)
+            restore = keep.get("landscapes", {})
         except Exception as e:  # noqa: BLE001
             log("restore file unreadable, rewriting (%s)" % e)
     new_path = path_of(mat)
@@ -452,7 +552,7 @@ def assign_material(landscapes, mat):
             log("landscape %s: FAILED to set material: %s" % (label, e))
     try:
         with open(RESTORE, "w", encoding="utf-8") as f:
-            json.dump({"new_material": new_path, "landscapes": restore}, f, indent=2)
+            json.dump(dict(keep, new_material=new_path, landscapes=restore), f, indent=2)
         log("restore file: %s" % RESTORE)
     except Exception as e:  # noqa: BLE001
         log("could not write restore file: %s" % e)
@@ -492,7 +592,7 @@ def make_tracer(world):
         """(z, nx, ny, nz) of the landscape surface under (x, y), or None (no hit, or hit something else)."""
         r = unreal.SystemLibrary.line_trace_single(
             world, unreal.Vector(x, y, 30000.0), unreal.Vector(x, y, -15000.0),
-            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
+            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
         if isinstance(r, tuple):
             ok, hit = r[0], r[-1]
         else:
@@ -503,7 +603,7 @@ def make_tracer(world):
         if not t[0]:
             return None
         actor = t[9] if len(t) > 9 else None
-        if actor is None or not isinstance(actor, cls):
+        if actor is None or not (isinstance(actor, cls) or is_coast(actor)):
             return None                 # a building, boat or prop: not ground
         p, n = t[5], t[7]
         return p.z, n.x, n.y, n.z
@@ -583,7 +683,7 @@ def scatter(landscapes, assets):
         hits += 1
         z, nx_, ny_, nz = h
         stats["z_min"], stats["z_max"] = min(stats["z_min"], z), max(stats["z_max"], z)
-        if z < WATER_Z + WATER_MARGIN:
+        if z < SCRUB_MIN_Z:
             stats["water"] += 1
             continue
         slope = math.degrees(math.acos(max(-1.0, min(1.0, nz))))
@@ -650,6 +750,12 @@ def main():
     mat = build_landscape_material()
     log("material %s built" % path_of(mat))
     assign_material(landscapes, mat)
+    coast = find_coast()
+    if coast:
+        assign_coast(coast, mat)
+    else:
+        log("no bay_coast_terrain* static-mesh actor found")
+    landscapes = landscapes + coast         # bounds for the scatter cover both
 
     assets = {}
     try:
