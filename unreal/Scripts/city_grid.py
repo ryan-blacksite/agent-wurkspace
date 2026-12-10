@@ -51,7 +51,12 @@ import zlib
 import unreal
 
 PROJECT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
-sys.path.insert(0, os.path.join(PROJECT, "Scripts"))
+try:
+    _HERE = os.path.abspath(__file__)
+except NameError:
+    _HERE = os.path.join(PROJECT, "Scripts", "city_grid.py")
+HERE = os.path.dirname(_HERE)          # the folder this script lives in (has city_plan.py), not the project's Scripts
+sys.path.insert(0, HERE)
 import city_plan as CP  # noqa: E402
 
 try:
@@ -60,10 +65,6 @@ try:
 except Exception:  # noqa: BLE001
     pass
 
-try:
-    _HERE = os.path.abspath(__file__)
-except NameError:
-    _HERE = os.path.join(PROJECT, "Scripts", "city_grid.py")
 LOG_PATH = os.path.splitext(_HERE)[0] + ".txt"
 JSON_PATH = os.path.splitext(_HERE)[0] + "_terrain.json"
 
