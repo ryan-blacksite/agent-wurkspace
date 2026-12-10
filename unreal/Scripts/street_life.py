@@ -141,6 +141,19 @@ class Batch:
     def ell(self, mat, x, y, z, rx, ry, rz, yaw=0.0, shadow=True):
         self.add("sph", mat, xform(x, y, z, yaw, rx / 50.0, ry / 50.0, rz / 50.0), shadow)
 
+    def addk(self, key, sm, mat_list, t, shadow=True):
+        self.q.setdefault(("raw", key), (sm, mat_list, [], shadow))[2].append(t)
+
+    def seg(self, key, p0, p1, r, sm, mat):
+        """A z-up, 100 cm tall, 50 cm radius mesh stretched from p0 (its bottom) to p1 (its top)."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1e-6:
+            return
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        yaw = math.degrees(math.atan2(dy, dx))
+        self.addk(key, sm, [mat], xform((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2, yaw, r / 50, r / 50, ln / 100, pitch=pitch))
+
     def mesh(self, path, mat_list, x, y, z, yaw, scale):
         sm = unreal.load_asset(path)
         key = ("mesh", path.split("/")[-1])
@@ -178,6 +191,15 @@ class Frame:
     def ell(self, mat, lx, ly, lz, rx, ry, rz, shadow=True):
         x, y = to_world(self.ox, self.oy, self.yaw, lx, ly)
         self.b.ell(mat, x, y, self.oz + lz, rx, ry, rz, self.yaw, shadow)
+
+    def clump(self, r, lk, lx, ly, lz, s, sz):
+        """A leaf-card clump (about 100 cm * s across) of leaf material key lk."""
+        x, y = to_world(self.ox, self.oy, self.yaw, lx, ly)
+        mesh = TMESH["leafA"] if r.random() < 0.5 else TMESH["leafB"]
+        tag = "A" if mesh is TMESH["leafA"] else "B"
+        self.b.addk("leaf_%s_%s" % (lk, tag), mesh, [TMATS["leaf_" + lk]],
+                    xform(x, y, self.oz + lz, r.uniform(0, 360), s, s * r.uniform(0.9, 1.1), sz,
+                          pitch=r.uniform(-14, 14), roll=r.uniform(-14, 14)))
 
 
 # ------------------------------------------------------------------ real lights
@@ -245,10 +267,12 @@ def import_png(path, tname):
 
 
 def herringbone_texture():
-    """512 px = 16 cells of 10 cm = 160 cm, 90-degree herringbone of 20 x 10 cm pavers; tiles in both directions."""
+    """512 px = 16 cells of 10 cm = 160 cm, 90-degree herringbone of 20 x 10 cm pavers; tiles in both directions.
+    Albedo is a warm grey-beige (linear 0.33-0.45) so warm lights don't blow it out. Alpha carries roughness: a
+    little per-paver variation, rough grout."""
     N, C = 512, 32
     r = random.Random(77)
-    tones = [(0.60, 0.50, 0.38), (0.66, 0.56, 0.43), (0.54, 0.45, 0.35), (0.70, 0.61, 0.48), (0.48, 0.40, 0.32)]
+    tones = [(0.40, 0.34, 0.27), (0.43, 0.37, 0.30), (0.36, 0.31, 0.25), (0.45, 0.39, 0.31), (0.33, 0.28, 0.23)]
     bright = {}
     rows = []
     for py in range(N):
@@ -262,18 +286,21 @@ def herringbone_texture():
                 ax, ay, w, h = cx, cy - (m == 2), 1, 2
             bid = (ax % 16, ay % 16)
             if bid not in bright:
-                bright[bid] = (r.choice(tones), 0.92 + 0.16 * r.random())
-            tone, k = bright[bid]
+                bright[bid] = (r.choice(tones), 0.92 + 0.16 * r.random(), 0.26 + 0.2 * r.random())
+            tone, k, rough = bright[bid]
             dx = min(px - ax * C, (ax + w) * C - 1 - px)
             dy = min(py - ay * C, (ay + h) * C - 1 - py)
-            if min(dx, dy) < 2:
-                col = (0.11, 0.095, 0.085)
+            d = min(dx, dy)
+            if d < 2:
+                col, rg = (0.06, 0.052, 0.046), 0.9           # grout
             else:
                 n = 1.0 + (r.random() - 0.5) * 0.07
-                col = (tone[0] * k * n, tone[1] * k * n, tone[2] * k * n)
-            row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), 255))
+                shade = 0.82 + 0.18 * min(1.0, (d - 2) / 5.0)    # faint darkening toward each joint
+                col = (tone[0] * k * n * shade, tone[1] * k * n * shade, tone[2] * k * n * shade)
+                rg = rough + (r.random() - 0.5) * 0.06
+            row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), int(max(0.0, min(1.0, rg)) * 255)))
         rows.append(row)
-    path = os.path.join(SRC, "lifex_herringbone.png")
+    path = os.path.join(SRC, "lifex_herringbone_v2.png")
     _png(path, N, N, rows)
     return import_png(path, "T_Lifex_Herringbone")
 
@@ -288,6 +315,547 @@ def stripe_texture(name, ca, cb):
     path = os.path.join(SRC, f"lifex_{name}.png")
     _png(path, 4, 64, rows)
     return import_png(path, f"T_Lifex_{name}")
+
+
+# ------------------------------------------------------------------ street trees and leaf clumps
+# Ported from the park job's tree builder (trunk with root flare, limbs, sub-limbs and twigs, leaf-card clusters):
+# the functions below are copies, nothing is imported across jobs.
+_pos = [0]
+FLIP = True      # triangle winding of the generated meshes
+REGEN = bool(os.environ.get("LIFEX_REGEN"))
+PNG_DIR = SRC
+SPECIES_ST = dict(H=(600, 900), crown=0.40, rz=0.30, fork=(0.36, 0.44), scaf=(4, 5), n=130, bark="bark_dark")
+TMATS = {}
+TMESH = {}
+
+
+def _png_buf(path, w, h, buf):
+    raw = b"".join(b"\x00" + bytes(buf[y * w * 4:(y + 1) * w * 4]) for y in range(h))
+
+    def chunk(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+class Img:
+    """w x h RGBA8 image, wraps at the edges (so every texture tiles)."""
+    def __init__(self, w, h, fill=(0, 0, 0)):
+        self.w, self.h = w, h
+        self.b = bytearray(w * h * 4)
+        n = w * h
+        self.b[0::4] = bytes([fill[0]]) * n
+        self.b[1::4] = bytes([fill[1]]) * n
+        self.b[2::4] = bytes([fill[2]]) * n
+        self.b[3::4] = b"\xff" * n
+
+    def put(self, x, y, r, g, b):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        bb = self.b
+        bb[i] = 0 if r < 0 else (255 if r > 255 else int(r))
+        bb[i + 1] = 0 if g < 0 else (255 if g > 255 else int(g))
+        bb[i + 2] = 0 if b < 0 else (255 if b > 255 else int(b))
+
+    def blend(self, x, y, r, g, b, a):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        bb = self.b
+        bb[i] = int(bb[i] * (1 - a) + r * a)
+        bb[i + 1] = int(bb[i + 1] * (1 - a) + g * a)
+        bb[i + 2] = int(bb[i + 2] * (1 - a) + b * a)
+
+    def get(self, x, y):
+        i = ((y % self.h) * self.w + (x % self.w)) * 4
+        return self.b[i], self.b[i + 1], self.b[i + 2]
+
+    def save(self, path):
+        _png_buf(path, self.w, self.h, self.b)
+
+
+class TNoise:
+    """Tileable value noise: cx x cy random cells over the unit square."""
+    def __init__(self, rng, cx, cy):
+        self.cx, self.cy = cx, cy
+        self.g = [[rng.random() for _ in range(cx)] for _ in range(cy)]
+
+    def at(self, u, v):
+        fx, fy = (u % 1.0) * self.cx, (v % 1.0) * self.cy
+        x0, y0 = int(fx), int(fy)
+        tx, ty = fx - x0, fy - y0
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        x1, y1 = (x0 + 1) % self.cx, (y0 + 1) % self.cy
+        g = self.g
+        return (g[y0][x0] * (1 - tx) + g[y0][x1] * tx) * (1 - ty) + (g[y1][x0] * (1 - tx) + g[y1][x1] * tx) * ty
+
+
+def _need(path):
+    return REGEN or not os.path.exists(path)
+
+
+def gen_bark(path, seed=76, S=256):
+    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs. Ridges are a cool grey,
+    furrows a darker brown-grey, with a little lichen-grey on some ridges."""
+    if not _need(path):
+        return
+    rng = random.Random(seed)
+    fur = TNoise(rng, 22, 3)
+    det = TNoise(rng, 70, 9)
+    pl = TNoise(rng, 7, 2)
+    im = Img(S, S)
+    for y in range(S):
+        for x in range(S):
+            u, v = x / float(S), y / float(S)
+            r = 1.0 - abs(2.0 * fur.at(u, v) - 1.0)
+            val = 0.30 + 0.70 * r ** 1.6
+            d = 0.8 + 0.4 * det.at(u, v)
+            p = 0.9 + 0.2 * pl.at(u, v)
+            k = val * d * p * (0.92 + 0.16 * rng.random())
+            w = r ** 2                                  # 1 on the ridges, 0 in the furrows
+            li = max(0.0, pl.at(u + 0.31, v + 0.17) - 0.6) * 2.0 * w
+            im.put(x, y, (84 + 18 * w + 20 * li) * k, (78 + 20 * w + 22 * li) * k, (70 + 24 * w + 18 * li) * k)
+    im.save(path)
+
+
+def gen_leaf(path_col, path_mask, seed=77, S=512):
+    """One leaf sprig on a card: a curved main stem with leaf pairs, two side stems, a few extra leaves. Colour has
+    per-leaf variation and a lighter midrib; the mask is white on leaves and stems, soft at the edges. Background
+    colour is the mean leaf green so mip levels do not get dark fringes."""
+    if not (_need(path_col) or _need(path_mask)):
+        return
+    rng = random.Random(seed)
+    col = Img(S, S, (54, 84, 30))
+    msk = Img(S, S, (0, 0, 0))
+
+    def leaf(cx, cy, ang, ln, shade):
+        wd = ln * rng.uniform(0.42, 0.5)
+        ca, sa = math.cos(ang), math.sin(ang)
+        base = (rng.uniform(40, 62), rng.uniform(70, 104), rng.uniform(22, 38))
+        rad = int(ln * 0.62) + 3
+        for py in range(int(cy) - rad, int(cy) + rad + 1):
+            for px in range(int(cx) - rad, int(cx) + rad + 1):
+                dx, dy = px - cx, py - cy
+                u = dx * ca + dy * sa              # along the leaf, 0 at the stem end
+                v = -dx * sa + dy * ca
+                if u < -1.0 or u > ln + 1.0:
+                    continue
+                t = max(0.0, min(1.0, u / ln))
+                hw = 0.5 * wd * math.sin(math.pi * t) ** 0.8
+                cov = max(0.0, min(1.0, (hw - abs(v)) / 1.4 + 0.5))
+                if cov <= 0.0:
+                    continue
+                side = 0.9 + 0.2 * (v / (hw + 1.0)) * 0.5
+                k = shade * side * (1.0 + 0.5 * (1.0 if abs(v) < 1.4 else 0.0) * 0.5)
+                rr, gg, bb = base[0] * k, base[1] * k, base[2] * k
+                if abs(v) < 1.4:
+                    rr, gg, bb = rr * 1.5 + 14, gg * 1.35 + 14, bb * 1.3 + 8
+                i = ((py % S) * S + (px % S)) * 4
+                old = msk.b[i]
+                a = cov
+                col.blend(px, py, rr, gg, bb, a)
+                if cov * 255 > old:
+                    msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = int(cov * 255)
+
+    def stem(x0, y0, x1, y1, w):
+        n = int(math.hypot(x1 - x0, y1 - y0))
+        for s in range(n + 1):
+            t = s / float(max(1, n))
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            for ox in range(-w, w + 1):
+                for oy in range(-w, w + 1):
+                    if ox * ox + oy * oy <= w * w:
+                        col.put(int(x) + ox, int(y) + oy, 70, 56, 40)
+                        i = (((int(y) + oy) % S) * S + ((int(x) + ox) % S)) * 4
+                        msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = 255
+
+    def sprig(x0, y0, ang0, length, pairs, bend):
+        x, y, a = x0, y0, ang0
+        step = length / float(pairs)
+        for k in range(pairs):
+            nx, ny = x + math.cos(a) * step, y + math.sin(a) * step
+            stem(x, y, nx, ny, 1)
+            sz = 66 * (1.0 - 0.28 * k / float(pairs)) * rng.uniform(0.9, 1.15)
+            for sgn in (-1, 1):
+                leaf(nx, ny, a + sgn * rng.uniform(0.75, 1.1), sz, rng.uniform(0.85, 1.15))
+            x, y, a = nx, ny, a + bend
+        leaf(x, y, a, 70, rng.uniform(0.9, 1.15))
+
+    sprig(S * 0.5, S * 0.96, -math.pi / 2 + 0.05, S * 0.80, 9, 0.035)
+    sprig(S * 0.5 + 6, S * 0.60, -math.pi / 2 - 0.65, S * 0.36, 5, 0.06)
+    sprig(S * 0.5 - 4, S * 0.44, -math.pi / 2 + 0.7, S * 0.34, 5, -0.06)
+    for _ in range(14):
+        leaf(rng.uniform(S * 0.12, S * 0.88), rng.uniform(S * 0.12, S * 0.9), rng.uniform(0, 2 * math.pi),
+             rng.uniform(46, 66), rng.uniform(0.75, 1.05))
+    col.save(path_col)
+    msk.save(path_mask)
+
+
+def node(m, cls, props=None, **ins):
+    _pos[0] += 1
+    e = mel.create_material_expression(m, cls, -1400 + (_pos[0] % 12) * 130, (_pos[0] // 12) * 130)
+    for k, v in (props or {}).items():
+        e.set_editor_property(k, v)
+    for pin, v in ins.items():
+        p_ = "" if pin in ("Input", "VectorInput") else pin
+        if isinstance(v, (int, float)):
+            c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
+            c.set_editor_property("r", float(v))
+            mel.connect_material_expressions(c, "", e, p_)
+        elif isinstance(v, tuple):
+            mel.connect_material_expressions(v[0], v[1], e, p_)
+        else:
+            mel.connect_material_expressions(v, "", e, p_)
+    return e
+
+
+def cmask(m, src, ch):
+    return node(m, unreal.MaterialExpressionComponentMask, {k: (k == ch) for k in "rgba"}, Input=src)
+
+
+def vparam(m, name, r, g, b):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -1500, _pos[0] * 20)
+    e.set_editor_property("parameter_name", name)
+    e.set_editor_property("default_value", unreal.LinearColor(r, g, b, 1.0))
+    _pos[0] += 1
+    return e
+
+
+def sparam(m, name, v):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -1500, _pos[0] * 20)
+    e.set_editor_property("parameter_name", name)
+    e.set_editor_property("default_value", float(v))
+    _pos[0] += 1
+    return e
+
+
+def new_material(name):
+    m = unreal.load_asset("%s/%s" % (GAME, name)) or tools.create_asset(name, GAME, unreal.Material,
+                                                                          unreal.MaterialFactoryNew())
+    if m is None:
+        raise RuntimeError("could not create material %s/%s" % (GAME, name))
+    mel.delete_all_material_expressions(m)
+    try:
+        m.set_editor_property("used_with_instanced_static_meshes", True)
+    except Exception as e:  # noqa: BLE001
+        L.append("%s: used_with_instanced_static_meshes not set (%s)" % (name, e))
+    return m
+
+
+def new_mic(name, parent, scalars=None, vectors=None, textures=None):
+    mi = unreal.load_asset("%s/%s" % (GAME, name)) or tools.create_asset(
+        name, GAME, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    if mi is None:
+        raise RuntimeError("could not create material instance %s" % name)
+    mi.set_editor_property("parent", parent)
+    for k, v in (scalars or {}).items():
+        mel.set_material_instance_scalar_parameter_value(mi, k, v)
+    for k, v in (vectors or {}).items():
+        mel.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(v[0], v[1], v[2], 1.0))
+    for k, v in (textures or {}).items():
+        mel.set_material_instance_texture_parameter_value(mi, k, v)
+    mel.update_material_instance(mi)
+    return mi
+
+
+def _const(m, v):
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -500, 300 + _pos[0] * 10)
+    _pos[0] += 1
+    c.set_editor_property("r", float(v))
+    return c
+
+
+def build_bark_material(tex, name="M_ParkX_Bark"):
+    m = new_material(name)
+    props = {}
+    try:
+        props = {"u_tiling": 2.0, "v_tiling": 1.0}
+        uvs = node(m, unreal.MaterialExpressionTextureCoordinate, props)
+    except Exception as e:  # noqa: BLE001
+        L.append("bark tiling not set (%s)" % e)
+        uvs = node(m, unreal.MaterialExpressionTextureCoordinate)
+    t = node(m, unreal.MaterialExpressionTextureSample, {"texture": tex}, UVs=uvs)
+    mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=(t, "RGB"),
+                                       B=vparam(m, "Tint", 1.0, 1.0, 1.0)), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(sparam(m, "Rough", 0.92), "", MP.MP_ROUGHNESS)
+    mel.recompile_material(m)
+    return m
+
+
+def build_leaf_material(tcol, tmask, name="M_ParkX_Leaf", flat=False):
+    m = new_material(name)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    m.set_editor_property("two_sided", True)
+    uvs = node(m, unreal.MaterialExpressionTextureCoordinate)
+    tc = node(m, unreal.MaterialExpressionTextureSample, {"texture": tcol}, UVs=uvs)
+    tm = node(m, unreal.MaterialExpressionTextureSample, {"texture": tmask}, UVs=uvs)
+    tint = None
+    bright = None
+    try:
+        rnd = node(m, unreal.MaterialExpressionPerInstanceRandom)
+        tint = node(m, unreal.MaterialExpressionLinearInterpolate, A=vparam(m, "TintA", 1.0, 1.0, 1.0),
+                    B=vparam(m, "TintB", 1.1, 1.1, 0.8), Alpha=rnd)
+        fr = node(m, unreal.MaterialExpressionFrac, Input=node(m, unreal.MaterialExpressionMultiply, A=rnd, B=13.7))
+        bright = node(m, unreal.MaterialExpressionAdd, A=0.80, B=node(m, unreal.MaterialExpressionMultiply, A=fr, B=0.42))
+    except Exception as e:  # noqa: BLE001
+        L.append("leaf per-instance variation not built (%s)" % e)
+        tint = vparam(m, "TintA", 1.0, 1.0, 1.0)
+    if flat:    # blossom: the tint is the colour, the sprig texture only shades it
+        shade = node(m, unreal.MaterialExpressionAdd, A=0.55, B=node(m, unreal.MaterialExpressionMultiply, A=(tc, "G"), B=3.0))
+        base = node(m, unreal.MaterialExpressionMultiply, A=shade, B=tint)
+    else:
+        base = node(m, unreal.MaterialExpressionMultiply, A=(tc, "RGB"), B=tint)
+    if bright is not None:
+        base = node(m, unreal.MaterialExpressionMultiply, A=base, B=bright)
+    mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(tm, "R", MP.MP_OPACITY_MASK)
+    mel.connect_material_property(_const(m, 0.72), "", MP.MP_ROUGHNESS)
+    try:
+        m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=base, B=0.6), "",
+                                      MP.MP_SUBSURFACE_COLOR)
+    except Exception as e:  # noqa: BLE001
+        L.append("two-sided foliage shading not set, default lit used (%s)" % e)
+    mel.recompile_material(m)
+    return m
+
+
+def build_mesh(name, verts, uvs, tris, centre_of):
+    """A static mesh asset GAME/name from raw triangles (recipe of build_mesh in bay_trees_detail.py, plus UVs).
+    Every triangle is turned to face away from centre_of(its centroid), so the caller need not care about winding."""
+    sm = unreal.load_asset("%s/%s" % (GAME, name)) or tools.create_asset(name, GAME, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError("could not create mesh %s/%s" % (GAME, name))
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(verts))
+    d.reserve_new_vertex_instances(len(verts))
+    d.reserve_new_triangles(len(tris))
+    vi = []
+    for (x, y, z), (u, v) in zip(verts, uvs):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for a, b, c in tris:
+        pa, pb, pc = verts[a], verts[b], verts[c]
+        u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+        v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+        nrm = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        cen = ((pa[0] + pb[0] + pc[0]) / 3.0, (pa[1] + pb[1] + pc[1]) / 3.0, (pa[2] + pb[2] + pc[2]) / 3.0)
+        o = centre_of(cen)
+        if nrm[0] * (cen[0] - o[0]) + nrm[1] * (cen[1] - o[1]) + nrm[2] * (cen[2] - o[2]) < 0.0:
+            b, c = c, b
+        d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    return sm
+
+
+def taper_data(rings, sides, vrep=1.0):
+    """A z-up round bar; rings [(z, radius)] bottom to top, smooth sides, seam vertices doubled for UVs
+    (u round the bar 0..1, v along 0..vrep), flat top cap."""
+    verts, uvs, tris = [], [], []
+    n = len(rings)
+    zlo, zhi = rings[0][0], rings[-1][0]
+    for (z, r) in rings:
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+            uvs.append((j / float(sides), vrep * (z - zlo) / (zhi - zlo)))
+    w = sides + 1
+    for i in range(n - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            c, e = a + w, b + w
+            tris.append((a, b, e))
+            tris.append((a, e, c))
+    zt, rt = rings[-1]
+    base = len(verts)
+    verts.append((0.0, 0.0, zt + 0.02 * rt))
+    uvs.append((0.5, vrep))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rt * math.cos(a), rt * math.sin(a), zt))
+        uvs.append((0.5 + 0.5 * math.cos(a), vrep))
+    for j in range(sides):
+        tris.append((base, base + 1 + j, base + 1 + (j + 1) % sides))
+    return verts, uvs, tris
+
+
+def leaf_cluster_data(seed, cards=18):
+    """A ball of crossed leaf cards about 100 cm across: each card 42 cm, random facing, centres in a shell."""
+    r_ = random.Random(seed)
+    verts, uvs, tris = [], [], []
+    for k in range(cards):
+        for _ in range(20):
+            d = (r_.gauss(0, 1), r_.gauss(0, 1), r_.gauss(0, 1) * 0.85)
+            ln = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
+            if ln > 1e-3:
+                break
+        rad = 31.0 * r_.uniform(0.18, 1.0) ** 0.7
+        c = (d[0] / ln * rad, d[1] / ln * rad, d[2] / ln * rad)
+        n = (r_.gauss(0, 1), r_.gauss(0, 1), r_.gauss(0, 1))
+        nl = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2) or 1.0
+        n = (n[0] / nl, n[1] / nl, n[2] / nl)
+        up = (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0)
+        t1 = (n[1] * up[2] - n[2] * up[1], n[2] * up[0] - n[0] * up[2], n[0] * up[1] - n[1] * up[0])
+        tl = math.sqrt(t1[0] ** 2 + t1[1] ** 2 + t1[2] ** 2) or 1.0
+        t1 = (t1[0] / tl, t1[1] / tl, t1[2] / tl)
+        t2 = (n[1] * t1[2] - n[2] * t1[1], n[2] * t1[0] - n[0] * t1[2], n[0] * t1[1] - n[1] * t1[0])
+        h = 21.0 * r_.uniform(0.92, 1.1)
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        quv = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        rot = r_.randrange(4)
+        flip = r_.random() < 0.5
+        b0 = len(verts)
+        for q, (sx, sy) in enumerate(corners):
+            verts.append((c[0] + (t1[0] * sx + t2[0] * sy) * h, c[1] + (t1[1] * sx + t2[1] * sy) * h,
+                          c[2] + (t1[2] * sx + t2[2] * sy) * h))
+            u, v = quv[(q + rot) % 4]
+            uvs.append((1.0 - u if flip else u, v))
+        tris.append((b0, b0 + 1, b0 + 2))
+        tris.append((b0, b0 + 2, b0 + 3))
+    return verts, uvs, tris
+
+
+def make_meshes():
+    out = {}
+    z_axis = lambda c: (0.0, 0.0, c[2])         # noqa: E731
+    origin = lambda c: (0.0, 0.0, 0.0)          # noqa: E731
+    rho_trunk, rho_limb = 0.80, 0.62
+    specs = (
+        ("flare", "SM_Lifex_Flare", lambda: taper_data([(-50.0, 86.0), (-34.0, 62.0), (-8.0, 52.0), (50.0, 50.0)],
+                                                         12, 1.0), z_axis),
+        ("trunk", "SM_Lifex_Trunk", lambda: taper_data([(-50.0, 50.0), (0.0, 50.0 * (1 + rho_trunk) / 2 * 0.99),
+                                                         (50.0, 50.0 * rho_trunk)], 12, 2.0), z_axis),
+        ("limb", "SM_Lifex_Limb", lambda: taper_data([(-50.0, 50.0), (0.0, 50.0 * (1 + rho_limb) / 2 * 0.98),
+                                                       (50.0, 50.0 * rho_limb)], 8, 1.0), z_axis),
+        ("leafA", "SM_Lifex_LeafA", lambda: leaf_cluster_data(11), origin),
+        ("leafB", "SM_Lifex_LeafB", lambda: leaf_cluster_data(29), origin),
+    )
+    for key, name, data, centre_of in specs:
+        verts, uvs, tris = data()
+        out[key] = build_mesh(name, verts, uvs, tris, centre_of)
+        L.append("mesh %s: %d triangles" % (name, len(tris)))
+    out["rho_trunk"], out["rho_limb"] = rho_trunk, rho_limb
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.add_simple_collisions(out["trunk"], unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        L.append("trunk has no collision (%s)" % e)
+    return out
+
+
+def _add(p, v, k=1.0):
+    return (p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k)
+
+
+def _lerp(p, q, t):
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+
+
+def chain(bt, key, mesh, pts, r0, rho, mat):
+    """Limb pieces through pts, radius shrinking by rho per piece (the mesh tapers by the same ratio), each
+    piece run 3 % past its end so the joints close."""
+    r = r0
+    for i in range(len(pts) - 1):
+        p0, p1 = pts[i], pts[i + 1]
+        bt.seg(key, p0, _lerp(p0, p1, 1.03), r, mesh, mat)
+        r *= rho
+
+
+def build_tree(bt, mats, meshes, x, y, g, rng, sp, H, lk):
+    """One tree with its foot at (x, y, g): root flare, forked leaning trunk, scaffold limbs with sub-limbs and
+    twigs, and leaf clusters on the twigs and through the crown. Returns the number of leaf clusters."""
+    R = H * sp["crown"] * rng.uniform(0.92, 1.08)
+    Rz = H * sp["rz"]
+    zc = g + H - Rz
+    az = rng.uniform(0.0, 2.0 * math.pi)
+    fork_h = H * rng.uniform(*sp["fork"])
+    lean = fork_h * math.tan(math.radians(rng.uniform(0.8, 3.2)))
+    F = (x + math.cos(az) * lean, y + math.sin(az) * lean, g + fork_h)
+    cx, cy = F[0], F[1]
+    rb = H * 0.0215 * rng.uniform(0.86, 1.14)
+    bark = mats[sp["bark"]]
+    # root flare and trunk
+    kb = sp["bark"]
+    bt.seg("flare_" + kb, (x, y, g - 10.0), (x, y, g + 60.0), rb * 0.98, meshes["flare"], bark)
+    mid = (x + (F[0] - x) * 0.5 + rng.uniform(-1, 1) * H * 0.008, y + (F[1] - y) * 0.5 + rng.uniform(-1, 1) * H * 0.008,
+           g + fork_h * 0.5)
+    chain(bt, "trunk_" + kb, meshes["trunk"], [(x, y, g + 55.0), mid, F], rb, meshes["rho_trunk"], bark)
+    r_fork = rb * meshes["rho_trunk"] ** 2
+
+    clusters = []           # (x, y, z, scale)
+
+    def clamp_in(p):
+        q = ((p[0] - cx) / R, (p[1] - cy) / R, (p[2] - zc) / Rz)
+        d = math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2])
+        if d <= 0.95:
+            return p
+        f = 0.95 / d
+        return (cx + q[0] * f * R, cy + q[1] * f * R, zc + q[2] * f * Rz)
+
+    ns = rng.randint(*sp["scaf"])
+    a0 = rng.uniform(0.0, 2.0 * math.pi)
+    for i in range(ns):
+        a = a0 + 2.0 * math.pi * i / ns + rng.uniform(-0.4, 0.4)
+        h = rng.uniform(0.55, 0.9)
+        tz = zc + Rz * rng.uniform(0.0, 0.85) * math.sqrt(max(0.05, 1.0 - h * h))
+        tip = (cx + math.cos(a) * R * h, cy + math.sin(a) * R * h, tz)
+        ln = math.sqrt((tip[0] - F[0]) ** 2 + (tip[1] - F[1]) ** 2 + (tip[2] - F[2]) ** 2)
+        p1 = _add(_lerp(F, tip, 0.38), (rng.uniform(-1, 1) * ln * 0.07, rng.uniform(-1, 1) * ln * 0.07, ln * 0.06))
+        p2 = _add(_lerp(F, tip, 0.72), (rng.uniform(-1, 1) * ln * 0.06, rng.uniform(-1, 1) * ln * 0.06, ln * 0.02))
+        pts = [F, p1, p2, tip]
+        rs = max(r_fork * rng.uniform(0.62, 0.78), 3.0)
+        chain(bt, "limb_" + kb, meshes["limb"], pts, rs, meshes["rho_limb"], bark)
+        clusters.append((tip[0], tip[1], tip[2] + 10.0, rng.uniform(1.0, 1.3)))
+        for _s in range(rng.randint(2, 4)):                    # sub-limbs
+            t = rng.uniform(0.45, 0.85)
+            seg_i = min(2, int(t * 3.0))
+            st = _lerp(pts[seg_i], pts[seg_i + 1], t * 3.0 - seg_i)
+            out = (st[0] - cx, st[1] - cy, 0.0)
+            ol = math.hypot(out[0], out[1]) or 1.0
+            rd = (rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)) * 0.7)
+            rl = math.sqrt(rd[0] ** 2 + rd[1] ** 2 + rd[2] ** 2) or 1.0
+            ln2 = rng.uniform(0.22, 0.4) * R
+            d = (out[0] / ol * 0.6 + rd[0] / rl * 0.8, out[1] / ol * 0.6 + rd[1] / rl * 0.8, rd[2] / rl * 0.8 + 0.1)
+            dl = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) or 1.0
+            end = clamp_in(_add(st, d, ln2 / dl))
+            m1 = _add(_lerp(st, end, 0.5), (rng.uniform(-1, 1) * ln2 * 0.1, rng.uniform(-1, 1) * ln2 * 0.1, ln2 * 0.05))
+            rr = max(rs * (meshes["rho_limb"] ** (seg_i + 1)) * 0.6, 2.4)
+            chain(bt, "limb_" + kb, meshes["limb"], [st, m1, end], rr, meshes["rho_limb"], bark)
+            for _k in range(rng.randint(1, 2)):               # twigs carrying the clusters
+                tl = rng.uniform(45.0, 90.0)
+                td = (rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)) * 0.5)
+                tdl = math.sqrt(td[0] ** 2 + td[1] ** 2 + td[2] ** 2) or 1.0
+                te = clamp_in(_add(end, td, tl / tdl))
+                chain(bt, "limb_" + kb, meshes["limb"], [end, te], max(rr * 0.5, 1.8), meshes["rho_limb"], bark)
+                clusters.append((te[0], te[1], te[2] + 8.0, rng.uniform(0.85, 1.2)))
+    # fill the crown: clusters scattered through the shell of the ellipsoid, fewer underneath
+    guard = 0
+    while len(clusters) < sp["n"] and guard < 4000:
+        guard += 1
+        d = (rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))
+        dl = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
+        if dl < 1e-3:
+            continue
+        rf = rng.uniform(0.62, 1.0) ** 0.35
+        p = (cx + d[0] / dl * R * rf, cy + d[1] / dl * R * rf, zc + d[2] / dl * Rz * rf)
+        if p[2] < zc - Rz * 0.55 and rng.random() < 0.8:
+            continue
+        clusters.append((p[0], p[1], p[2], rng.uniform(1.0, 1.5)))
+    sz = math.sqrt(H / 900.0)
+    for (px, py, pz, s) in clusters:
+        s = s * sz
+        mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
+        tag = "A" if mesh is meshes["leafA"] else "B"
+        bt.addk("leaf_%s_%s" % (lk, tag), mesh, [mats["leaf_" + lk]],
+               xform(px, py, pz, rng.uniform(0.0, 360.0), s, s * rng.uniform(0.9, 1.1), s * rng.uniform(0.62, 0.86),
+                     pitch=rng.uniform(-22.0, 22.0), roll=rng.uniform(-22.0, 22.0)))
+    return len(clusters), rb, fork_h
 
 
 # ------------------------------------------------------------------ materials
@@ -323,7 +891,7 @@ def flat(name, rgb, rough, metal=0.0, glow=0.0, two_sided=False):
     return m
 
 
-def world_mat(name, tex, ku, kv, rough):
+def world_mat(name, tex, ku, kv, rough, rough_alpha=False):
     """Texture laid by world position: UV = (world x, world y) * (ku, kv). Independent of mesh scale and UVs."""
     m = _mat(name)
     wp = mel.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1300, 0)
@@ -343,9 +911,37 @@ def world_mat(name, tex, ku, kv, rough):
     s.set_editor_property("texture", tex)
     mel.connect_material_expressions(mul, "", s, "UVs")
     mel.connect_material_property(s, "RGB", MP.MP_BASE_COLOR)
-    _consts(m, rough)
+    if rough_alpha:
+        mel.connect_material_property(s, "A", MP.MP_ROUGHNESS)
+        k2 = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -250, 500)
+        k2.set_editor_property("r", 0.0)
+        mel.connect_material_property(k2, "", MP.MP_METALLIC)
+    else:
+        _consts(m, rough)
     mel.recompile_material(m)
     return m
+
+
+def tree_assets():
+    """Bark and leaf textures, bark/leaf materials (instances), and the trunk / limb / leaf-cluster meshes."""
+    gen_bark(os.path.join(SRC, "lifex_bark_v1.png"))
+    gen_leaf(os.path.join(SRC, "lifex_leaf_col_v1.png"), os.path.join(SRC, "lifex_leaf_mask_v1.png"))
+    t_bark = import_png(os.path.join(SRC, "lifex_bark_v1.png"), "T_Lifex_Bark")
+    t_leaf = import_png(os.path.join(SRC, "lifex_leaf_col_v1.png"), "T_Lifex_LeafColour")
+    t_mask = import_png(os.path.join(SRC, "lifex_leaf_mask_v1.png"), "T_Lifex_LeafMask")
+    bark_master = build_bark_material(t_bark, "M_Lifex_Bark")
+    TMATS["bark_dark"] = new_mic("MI_Lifex_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.52, 0.50, 0.48)})
+    leaf_master = build_leaf_material(t_leaf, t_mask, "M_Lifex_Leaf")
+    bloom_master = build_leaf_material(t_leaf, t_mask, "M_Lifex_Bloom", True)
+    for key, ta, tb in (("s0", (0.72, 0.88, 0.62), (0.90, 1.02, 0.72)), ("s1", (0.62, 0.82, 0.70), (0.80, 0.95, 0.78)),
+                        ("s2", (1.05, 1.08, 0.60), (1.25, 1.22, 0.70)), ("s3", (0.92, 0.88, 0.62), (1.12, 0.95, 0.60)),
+                        ("shrub_a", (0.70, 0.88, 0.68), (0.88, 1.02, 0.76)), ("shrub_c", (0.82, 0.98, 0.72), (0.98, 1.10, 0.80))):
+        TMATS["leaf_" + key] = new_mic("MI_Lifex_Leaf_" + key, leaf_master, None, {"TintA": ta, "TintB": tb})
+    for key, ta, tb in (("bloomp", (0.70, 0.46, 0.54), (0.84, 0.60, 0.68)), ("bloomw", (0.84, 0.82, 0.78), (0.96, 0.94, 0.90)),
+                        ("bloomv", (0.52, 0.46, 0.72), (0.66, 0.58, 0.84))):
+        TMATS["leaf_" + key] = new_mic("MI_Lifex_Leaf_" + key, bloom_master, None, {"TintA": ta, "TintB": tb})
+    TMESH.update(make_meshes())
+    L.append("street trees: bark/leaf textures, 11 leaf instances, trunk/limb/leaf-cluster meshes in " + GAME)
 
 
 def reuse(path, fallback):
@@ -354,7 +950,7 @@ def reuse(path, fallback):
 
 def materials():
     M = {}
-    M["field"] = world_mat("M_Lifex_PaverField", herringbone_texture(), 1.0 / 160.0, 1.0 / 160.0, 0.33)
+    M["field"] = world_mat("M_Lifex_PaverField", herringbone_texture(), 1.0 / 160.0, 1.0 / 160.0, 0.33, rough_alpha=True)
     M["border"] = flat("M_Lifex_PaverBorder", (0.045, 0.045, 0.05), 0.3)
     M["band"] = flat("M_Lifex_PaverBand", (0.30, 0.19, 0.12), 0.4)
     M["inlay"] = flat("M_Lifex_PaverInlay", (0.62, 0.43, 0.22), 0.3, metal=1.0)
@@ -440,7 +1036,7 @@ def poles(M, A):
             b.box(M["lamp"], x + d * 110.0, y, z0 + 646.9, 84.0, 18.0, 1.5, shadow=False)
         if light:
             xl = x + (arms[0] * 110.0 if arms else 0.0)
-            point(f"polelight_{int(x)}_{int(y)}", xl, y, z0 + 625.0, 1500.0, 1800.0)
+            point(f"polelight_{int(x)}_{int(y)}", xl, y, z0 + 625.0, 900.0, 1800.0)
 
     for i, y in enumerate(STATION_Y):
         pole(X_POLE, y, ZW, (-1.0,), i % 3 == 0)
@@ -553,21 +1149,18 @@ def trees(M, A):
             palm(x, y, ZW, False)
             palms += 1
             if i % 4 == 0:
-                spot_up(f"palmup_{int(y)}", x - 50.0, y, ZW + 8.0, 600.0, 1500.0, cone=16.0)
+                spot_up(f"palmup_{int(y)}", x - 50.0, y, ZW + 8.0, 360.0, 1500.0, cone=16.0)
         else:
             canopy += 1
-            h = r.uniform(250.0, 300.0)
-            b.cyl(M["bark"], x, y, ZW, ZW + h, 17.0)
-            for j in range(9):                   # crown: overlapping flattened ellipsoids
-                a = r.uniform(0, 2 * math.pi)
-                d = r.uniform(0, 120.0)
-                b.ell(M["leaf_a"] if j % 2 else M["leaf_b"], x + d * math.cos(a), y + d * math.sin(a),
-                      ZW + h + r.uniform(60.0, 190.0), r.uniform(120, 175), r.uniform(120, 175), r.uniform(85, 125))
-            wrap(b, M, x, y, ZW, h, 21.0, turns=3.0, n=18)
+            H = r.uniform(*SPECIES_ST["H"])
+            lk = r.choice(("s0", "s1", "s2", "s3"))
+            _n, rb, fork_h = build_tree(b, TMATS, TMESH, x, y, ZW, r, SPECIES_ST, H, lk)
+            wrap(b, M, x, y, ZW + 55.0, fork_h - 55.0, rb * 1.05 + 2.5, turns=3.0, n=18)
             for _ in range(24):                  # lights scattered through the crown
-                a, e = r.uniform(0, 2 * math.pi), r.uniform(-0.2, 1.1)
-                b.ell(M["bulb_a"] if r.random() < 0.7 else M["bulb_b"], x + 190.0 * math.cos(a) * math.cos(e) * 0.9,
-                      y + 190.0 * math.sin(a) * math.cos(e) * 0.9, ZW + h + 120.0 + 120.0 * math.sin(e), 3.2, 3.2, 3.2, shadow=False)
+                a, e = r.uniform(0, 2 * math.pi), r.uniform(-0.2, 1.0)
+                R = 0.40 * H * 0.85
+                b.ell(M["bulb_a"] if r.random() < 0.7 else M["bulb_b"], x + R * math.cos(a) * math.cos(e),
+                      y + R * math.sin(a) * math.cos(e), ZW + H - 0.3 * H + 0.3 * H * 0.85 * math.sin(e), 3.2, 3.2, 3.2, shadow=False)
         # tree pit: bronze ring and black grate
         b.cyl(M["bronze"], x, y, ZW, ZW + 1.0, 64.0, shadow=False)
         b.cyl(M["black"], x, y, ZW, ZW + 1.8, 52.0, shadow=False)
@@ -580,15 +1173,21 @@ def trees(M, A):
 
 
 def planter_plants(f, M, lx, ly, length, width, top, r):
-    """Shrub clumps and a few flowers on a planter, local to frame f."""
-    n = max(3, int(length / 55.0))
+    """Leaf-clump shrubs (park-style leaf cards) on a planter, local to frame f; a few muted flowering clumps."""
+    n = max(3, int(length / 44.0))
+    rows = (-1.0, 1.0) if width > 60.0 else (0.0,)
     for i in range(n):
-        py = ly - length / 2 + (i + 0.5) * length / n + r.uniform(-8, 8)
-        f.ell(M["leaf_a"] if i % 2 else M["leaf_b"], lx + r.uniform(-width / 5, width / 5), py, top + 18.0,
-              r.uniform(26, 38), r.uniform(26, 38), r.uniform(22, 32))
-    for _ in range(max(3, n)):
-        f.ell(r.choice(M["flower"]), lx + r.uniform(-width / 3, width / 3), ly + r.uniform(-length / 2, length / 2),
-              top + r.uniform(30, 52), 5.0, 5.0, 5.0, shadow=False)
+        py = ly - length / 2 + (i + 0.5) * length / n
+        for row in rows:
+            s_ = r.uniform(0.46, 0.64)
+            lk = "shrub_a" if r.random() < 0.8 else "shrub_c"
+            f.clump(r, lk, lx + row * width * 0.2 + r.uniform(-4, 4), py + r.uniform(-8, 8), top + r.uniform(8, 18), s_, s_ * r.uniform(0.7, 0.9))
+        s_ = r.uniform(0.5, 0.66)
+        f.clump(r, "shrub_a", lx + r.uniform(-5, 5), py + r.uniform(-8, 8), top + r.uniform(22, 30), s_, s_ * 0.75)
+    for _ in range(max(1, n // 4)):               # sparing flowering accents
+        s_ = r.uniform(0.3, 0.4)
+        f.clump(r, r.choice(("bloomp", "bloomw", "bloomv")), lx + r.uniform(-width / 4, width / 4),
+                ly + r.uniform(-length / 2.4, length / 2.4), top + r.uniform(28, 38), s_, s_ * 0.8)
 
 
 def planter_box(f, M, lx, ly, length, width, h, r):
@@ -598,14 +1197,19 @@ def planter_box(f, M, lx, ly, length, width, h, r):
 
 
 def bench(f, M, lx, ly):
-    """A teak slatted bench centred at (lx, ly) of the frame, seat facing +x of the frame."""
-    for dx in (-14.0, 0.0, 14.0):
-        f.box(M["teak"], lx + dx, ly, 45.0, 12.5, 190.0, 3.5)
-    f.box(M["teak"], lx - 22.0, ly, 64.0, 3.0, 190.0, 12.0)
-    f.box(M["teak"], lx - 22.0, ly, 79.0, 3.0, 190.0, 12.0)
-    for s in (-85.0, 85.0):
-        f.box(M["black"], lx, ly + s, 22.0, 44.0, 4.0, 44.0)
-        f.box(M["black"], lx - 22.0, ly + s, 66.0, 3.5, 4.0, 44.0)
+    """A slatted teak bench with a dark metal frame, centred at (lx, ly) of the frame, seat facing +x."""
+    for dx in (-18.0, -9.0, 0.0, 9.0, 18.0):                 # five thin seat slats
+        f.box(M["teak"], lx + dx, ly, 45.0, 7.5, 190.0, 2.2)
+    for z in (60.0, 70.0, 80.0):                              # three thin back slats, leaning back
+        f.box(M["teak"], lx - 24.0 - (z - 60.0) * 0.17, ly, z, 2.0, 190.0, 7.0, pitch=10.0)
+    for s_ in (-86.0, 86.0):                                  # dark metal sled frames
+        f.box(M["black"], lx + 20.0, ly + s_, 22.0, 3.0, 3.5, 43.0)                 # front leg
+        f.box(M["black"], lx - 20.0, ly + s_, 22.0, 3.0, 3.5, 43.0)                 # rear leg
+        f.box(M["black"], lx - 28.0, ly + s_, 62.0, 3.0, 3.5, 36.0, pitch=10.0)     # back post
+        f.box(M["black"], lx, ly + s_, 42.0, 44.0, 3.5, 3.0)                        # seat rail
+        f.box(M["black"], lx + 6.0, ly + s_, 63.0, 44.0, 3.5, 2.5)                  # armrest
+        f.box(M["black"], lx + 22.0, ly + s_, 54.0, 2.5, 3.5, 20.0)                 # arm post
+    f.box(M["black"], lx - 20.0, ly, 8.0, 3.0, 172.0, 3.0)                          # stretcher bar
 
 
 def furniture(M):
@@ -689,7 +1293,7 @@ def stall(b, M, cx, cy, awning, r):
             for _ in range(3):
                 f.ell(r.choice(M["fruit"]), 78.0 + r.uniform(-12, 12), ly + r.uniform(-10, 10), 101.0, 7.0, 7.0, 7.0)
     x, y = to_world(cx, cy, 0.0, 30.0, 0.0)
-    point(f"stalllight_{int(cy)}", x, y, ZW + 190.0, 800.0, 700.0, color=(255, 170, 100))
+    point(f"stalllight_{int(cy)}", x, y, ZW + 190.0, 480.0, 700.0, color=(255, 170, 100))
 
 
 def pocket(b, pb, M, cx, cy, r):
@@ -723,7 +1327,7 @@ def street_scene(M):
                 # low hedge planter along the edge of the cafe zone
                 planter_box(Frame(pb, -6495.0, y, ZW, 0.0), M, 0.0, 0.0, 900.0, 44.0, 42.0, r)
                 if ncl % 2 == 0:
-                    point(f"cafelight_{int(y)}", -6825.0, y, ZW + 280.0, 500.0, 1000.0, color=(255, 175, 105))
+                    point(f"cafelight_{int(y)}", -6825.0, y, ZW + 280.0, 300.0, 1000.0, color=(255, 175, 105))
             elif kind == "stall":
                 stall(sb, M, -6900.0, y, M["awning"][nst % 3], r)
                 nst += 1
@@ -750,6 +1354,7 @@ def run():
     clear()
     M = materials()
     A = attach_pts()
+    tree_assets()
     pavers(M)
     poles(M, A)
     bollards(M)
