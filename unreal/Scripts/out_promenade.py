@@ -81,6 +81,12 @@ What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3
   path, its own drive); anything that cannot connect is not laid, and the log counts unconnected slabs and gate
   stairs with no landing path (both should be 0). No bin pad. The garage has a pitched tile roof in its house's roof
   colour with soffit, fascia and barge boards, ridge cap and gutters.
+  Round 9: the gate stair is queued, not laid, until its landing path can be laid; the gate zone (|x| < 110) has no
+  grass bank over the stair or the path (the bank used to cover the treads and the path start, leaving only the
+  stepped cheeks showing); the path runs straight out past the front bank before turning to the lane; drives and
+  paths keep their centre line clear of every garden's bank and end on lane that is not under a bank; drive and path
+  slabs are raised on steep cross slopes so their full width shows; no grass skirt lies over a drive or path; a
+  per-house dump lists every stair and slab with world coordinates and what each end touches.
   Houses face the tower. Houses whose anchor falls inside the future city grid (x -55330..-7330, y -37500..25500, from
   city_plan.py) are skipped, and so are houses within 18 m of an already placed one; both counts go in the log.
 
@@ -1968,13 +1974,17 @@ def resample(poly, step):
     return out
 
 
-def ribbon(gm, grs, gr, poly, prof, parts, z_up, skirt, st, key, cap=0.08, skip=None, gap=None, no_skirt=None):
+def ribbon(gm, grs, gr, poly, prof, parts, z_up, skirt, st, key, cap=0.08, skip=None, gap=None, no_skirt=None, lift=False,
+           skirt_gap=None):
     """A strip laid on the terrain along poly (world x, y). Every station (STATION apart) is traced at the centre and at
     the two edges; the top is z_up over the centre ground and follows the cross slope up to `cap` (a steeper uphill
     edge tucks under the terrain, a steeper downhill edge is covered by the grass skirt). prof: [(offset, left +, dz)]
     left to right, parts: the part of each span. A grass skirt (terrain material) runs from the two outer vertices
     down (or up) to the terrain `skirt` further out, so no slab edge shows. skip(pt): leave the station out;
-    gap(pt): no kerb or skirt there (junctions); no_skirt(pt): no skirt to that outer point (inside a garden)."""
+    gap(pt): no kerb or skirt there (junctions); no_skirt(pt): no skirt to that outer point (inside a garden).
+    lift: where the cross slope is steeper than the cap, raise the strip so its uphill edge stays on the ground instead
+    of tucking under it (the full width always shows; the downhill edge's skirt covers the rise). skirt_gap(pt): no
+    skirt quad touching that point (it would lie over a drive or path)."""
     pts = resample(poly, STATION)
     ow = (prof[0][0], prof[-1][0])
     half = max(abs(ow[0]), abs(ow[1]))
@@ -1991,13 +2001,16 @@ def ribbon(gm, grs, gr, poly, prof, parts, z_up, skirt, st, key, cap=0.08, skip=
             continue
         gl, grr = gr.z(p[0] + nx * half, p[1] + ny * half), gr.z(p[0] - nx * half, p[1] - ny * half)
         sl = 0.0 if gl is None or grr is None else max(-cap, min(cap, (gl - grr) / (2.0 * half)))
+        zc = gc + z_up
+        if lift and gl is not None and grr is not None:
+            zc += max(0.0, gl + z_up - (zc + sl * half), grr + z_up - (zc - sl * half))
         outs = []
         for o in ow:
             oo = o + math.copysign(skirt, o)
             q = (p[0] + nx * oo, p[1] + ny * oo)
             g = gr.z(*q) if skirt > 0.0 else None
             outs.append(None if g is None else (q[0], q[1], g + 1.0))
-        sts.append((p, (nx, ny), acc, gc + z_up, sl, outs))
+        sts.append((p, (nx, ny), acc, zc, sl, outs))
 
     def V0(s_, o, dz):
         return (s_[0][0] + s_[1][0] * o, s_[0][1] + s_[1][1] * o, s_[3] + o * s_[4] + dz)
@@ -2039,6 +2052,8 @@ def ribbon(gm, grs, gr, poly, prof, parts, z_up, skirt, st, key, cap=0.08, skip=
                 continue
             e0, e1 = V(s0, o, dz, k0), V(s1, o, dz, k1)
             if gap is not None and gap(e0):
+                continue
+            if skirt_gap is not None and any(skirt_gap(v) for v in (e0, e1, q0, q1)):
                 continue
             if no_skirt is not None and (no_skirt(q0) or no_skirt(q1)):
                 continue
@@ -2250,36 +2265,40 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
                         (c * hx_ - s * hy_, s * hx_ + c * hy_, 0.0))
                 st["edgings"] += 1
 
-    # --- gate stair: from the gate down until the next tread would meet the ground (the bottom one sits half a rise or
-    # more over it). Every step is a SOLID weathered-stone block from below the lowest ground under it up to a 4 cm
-    # tread slab with a 3 cm nosing, so no tread floats; cheek walls 30 cm wide run the full height on both sides,
-    # stepped 25 cm over each tread.
+    # --- gate stair (the ONLY stair generator in the gardens; the house mesh carries the door landing and step):
+    # a 30 cm landing at the gate level across the gate zone (|x| < 110), then a flight down until the next tread would
+    # meet the ground (the bottom one sits half a rise or more over it). Every step is a SOLID weathered-stone block
+    # from below the lowest ground under it up to a 4 cm tread slab with a 3 cm nosing; cheek walls 37 cm wide (to the
+    # edge of the gate zone) run the full height on both sides, stepped 25 cm over each tread. NOTHING is emitted here:
+    # the parts are queued and laid by the lane pass only if a landing path from the bottom tread can be laid; if not,
+    # the gate zone gets its grass bank instead.
     top = lz(0.0, -GF) + 3.0
-    foot = -GF
-    g0 = gz(0.0, -GF - STEP_RUN * 0.5)
-    if g0 is not None and top - g0 > 30.0:
-        zt, k = top, 0
-        while True:
-            if k >= 60:
-                st["stair_capped"] += 1
-                break
-            yk0, yk1 = -GF - STEP_RUN * (k + 1), -GF - STEP_RUN * k
-            gk = [v for v in [gz(lx, (yk0 + yk1) / 2) for lx in (0.0, -73.0, 73.0, -103.0, 103.0)] +
-                  [gz(0.0, yk0), gz(0.0, yk1)] if v is not None] or [g0]
-            if zt - STEP_RISE - max(gk) < STEP_RISE * 0.5:
-                break
-            zt -= STEP_RISE
-            zb = min(gk) - 80.0
-            lstone(-73.0, 73.0, yk0, yk1, zb, zt - 4.0)
-            lbox("garden_steps", -73.0, 73.0, yk0 - 3.0, yk1, zt - 4.0, zt, mats["tread"])
-            for sx in (-1, 1):
-                c0, c1 = sorted((sx * 73.0, sx * 103.0))
-                lstone(c0, c1, yk0, yk1, zb, zt + 25.0)
-            k += 1
-        if k:
-            st["stair"] += 1
-            st["steps"] += k
-            foot = -GF - STEP_RUN * k
+    gate_ops = []
+    gl_ = [v for v in (gz(lx, -GF - 15.0) for lx in (-110.0, 0.0, 110.0)) if v is not None] or [top - 30.0]
+    gate_ops.append((lstone, (-110.0, 110.0, -GF - 30.0, -GF, min(gl_) - 80.0, top - 4.0)))
+    gate_ops.append((lbox, ("garden_steps", -110.0, 110.0, -GF - 33.0, -GF, top - 4.0, top, mats["tread"])))
+    y_land = -GF - 30.0
+    zt, k = top, 0
+    while True:
+        if k >= 60:
+            st["stair_capped"] += 1
+            break
+        yk0, yk1 = y_land - STEP_RUN * (k + 1), y_land - STEP_RUN * k
+        gk = [v for v in [gz(lx, (yk0 + yk1) / 2) for lx in (0.0, -73.0, 73.0, -110.0, 110.0)] +
+              [gz(0.0, yk0), gz(0.0, yk1)] if v is not None]
+        if not gk or zt - STEP_RISE - max(gk) < STEP_RISE * 0.5:
+            break
+        zt -= STEP_RISE
+        zb = min(gk) - 80.0
+        gate_ops.append((lstone, (-73.0, 73.0, yk0, yk1, zb, zt - 4.0)))
+        gate_ops.append((lbox, ("garden_steps", -73.0, 73.0, yk0 - 3.0, yk1, zt - 4.0, zt, mats["tread"])))
+        for sx in (-1, 1):
+            c0, c1 = sorted((sx * 73.0, sx * 110.0))
+            gate_ops.append((lstone, (c0, c1, yk0, yk1, zb, zt + 25.0)))
+        k += 1
+    foot = y_land - STEP_RUN * k
+    gate_banks = []
+    stair_steps = k
 
     # --- plot edges, per grid segment: a grass bank (the terrain's material) from the garden edge to the ground BERM
     # out. Uphill, where the ground out there stands more than 40 cm over the garden edge, a single weathered-stone
@@ -2303,7 +2322,7 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
             if ga is None or gb is None:
                 continue
             r = 0.5 * (ga + gb) - 0.5 * (za + zb_)
-            stair_zone = nm == "front" and foot < -GF and abs(0.5 * (ax + bx_)) < 110.0
+            stair_zone = nm == "front" and abs(0.5 * (ax + bx_)) < 110.0
             ha = hb = 0.0
             wall = None
             if r > 40.0 and not stair_zone:
@@ -2337,6 +2356,9 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
                     endw[(nm, 1)] = True
             q0 = wz(ax + ox * BERM, ay + oy * BERM, ga + 1.0)
             q1 = wz(bx_ + ox * BERM, by_ + oy * BERM, gb + 1.0)
+            if stair_zone:
+                gate_banks.append([e0, e1, q1, q0])          # laid only if the gate stair is not
+                continue
             grs.quad([e0, e1, q1, q0], [guv(e0), guv(e1), guv(q1), guv(q0)], (0.0, 0.0, 1.0))
             st["banks"] += 1
         ends[nm] = ((vs[0], zE[0] + (offs[ks[0]] if ks[0] is not None else 0.0), gO[0]),
@@ -2415,9 +2437,10 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
                                                           yaw + 90.0 * ds + rng.uniform(-8.0, 8.0)), True)
         st["bins"] += 1
 
-    lane_off = max(620.0, front_ext + 300.0, -GF - foot + 300.0)
+    y_out = min(foot - 80.0, -GF - 30.0 - BERM - PATH_HALF - 20.0)    # the path runs straight out past the front bank
+    lane_off = max(620.0, front_ext + 300.0, -GF - foot + 300.0, -GF - y_out + LANE_HALF + 60.0)
     # the driveway strip runs on the terrain clear of the driveway-side bank (and any wall on it)
-    side_off = BERM + 10.0
+    side_off = BERM + 40.0                                    # drive centre clear of the bank by more than its half width
     lane = tuple(sorted((ds * (GD + side_off), ds * (GD + side_off + 300.0))))
     lc = 0.5 * (lane[0] + lane[1])
     st["drive_off"].append(side_off)
@@ -2455,8 +2478,37 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
             cx_, cy_ = sx_ + rng.uniform(-30, 30), sy_ + rng.uniform(-30, 30)
             clump(cx_, cy_, lz(cx_, cy_) + rng.uniform(25.0, 70.0), rng.uniform(0.55, 0.85), "tree")
     st["clumps"] += nclump[0]
+
+    def gate_emit():
+        """Lay the queued gate stair, and grass curtains at the sides of the gate zone past its foot (the banks either
+        side end there)."""
+        for fn, args in gate_ops:
+            fn(*args)
+        st["stair"] += 1
+        st["steps"] += stair_steps
+        if foot > -GF - BERM:
+            for sx in (-1.0, 1.0):
+                ze, go = lz(sx * 110.0, -GF), gz(sx * 110.0, -GF - BERM)
+                if go is None:
+                    continue
+                ys_ = [foot + (-GF - BERM - foot) * t / 4.0 for t in range(5)]
+                for ya, yb in zip(ys_, ys_[1:]):
+                    za_, zb2 = (ze + (go + 1.0 - ze) * ((-GF - yy) / BERM) for yy in (ya, yb))
+                    ga_, gb2 = gz(sx * 110.0, ya), gz(sx * 110.0, yb)
+                    if ga_ is None or gb2 is None or (za_ <= ga_ and zb2 <= gb2):
+                        continue
+                    pts_ = [wz(sx * 110.0, ya, ga_ - 2.0), wz(sx * 110.0, yb, gb2 - 2.0), wz(sx * 110.0, yb, max(zb2, gb2)),
+                            wz(sx * 110.0, ya, max(za_, ga_))]
+                    grs.quad(pts_, [guv(q) for q in pts_], (-sx * c, -sx * s, 0.0))
+
+    def bank_emit():
+        for q4 in gate_banks:
+            grs.quad(q4, [guv(q) for q in q4], (0.0, 0.0, 1.0))
+            st["banks"] += 1
     return {"P": P, "lp": lp, "drive": drive, "path": path, "car": car, "x": x, "y": y, "c": c, "s": s,
-            "foot": wxy(0.0, foot), "fdir": (s, -c), "stair": foot < -GF,
+            "foot": wxy(0.0, foot), "fout": wxy(0.0, y_out), "fdir": (s, -c), "stair": stair_steps > 0,
+            "stair_xy": wxy(0.0, foot + (STEP_RUN if stair_steps else 30.0) * 0.5), "steps": stair_steps,
+            "gate_emit": gate_emit, "bank_emit": bank_emit, "garage": garage,
             "rect": (XL - 30.0, XR + 30.0, -GF - front_ext, GB + 30.0),
             "lane_off": lane_off}
 
@@ -2590,20 +2642,23 @@ def build_lanes(gm, grs, gr, plots, st):
                 lane_pts.append(rs[i + 1])
     lane_pts.extend(h for h in heads if gr.z(*h) is not None)
 
-    def clear(a, b, own=None):
-        """A straight slab a -> b: ground under it all the way and outside every garden (10 cm margin)."""
+    def clear(a, b, m):
+        """A straight slab a -> b: ground under it all the way, its centre line at least m from every garden (so no
+        garden bank, which reaches BERM out, lies over it)."""
         d = math.hypot(b[0] - a[0], b[1] - a[1])
         n = max(1, int(d // 75.0))
         for k in range(n + 1):
             q = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
-            if gr.z(*q) is None or in_any(q, 10.0):
+            if gr.z(*q) is None or in_any(q, m):
                 return False
         return True
 
-    def reach(S, back, maxd, fwd=None):
-        """The nearest laid lane point within maxd that a clear straight slab from S reaches (ending `back` short of the
-        lane centre, inside the lane), optionally only ahead of direction fwd."""
-        cands = sorted((math.hypot(q[0] - S[0], q[1] - S[1]), q) for q in lane_pts)
+    open_lane = [q for q in lane_pts if not in_any(q, BERM + 60.0)]     # lane not under any garden's bank
+
+    def reach(S, back, maxd, m, fwd=None):
+        """The nearest open laid lane point within maxd that a clear straight slab from S reaches (ending `back` short
+        of the lane centre, inside the lane), optionally only ahead of direction fwd."""
+        cands = sorted((math.hypot(q[0] - S[0], q[1] - S[1]), q) for q in open_lane)
         for d, q in cands:
             if d > maxd:
                 break
@@ -2612,50 +2667,57 @@ def build_lanes(gm, grs, gr, plots, st):
             if fwd is not None and ((q[0] - S[0]) * fwd[0] + (q[1] - S[1]) * fwd[1]) / d < 0.2:
                 continue
             e = toward(q, S, back)
-            if clear(S, e):
+            if clear(S, e, m):
                 return e
         return None
 
     def on_lane(e):
-        return any(math.hypot(e[0] - q[0], e[1] - q[1]) < LANE_HALF + 10.0 for q in lane_pts)
-
-    # drives: from the garage door or parking pad straight to a laid stretch of lane (ending inside it, through a
-    # dropped kerb). Gate paths: from the bottom tread straight out 80 cm, then to a laid stretch of lane ahead within
-    # PATH_REACH, else to the house's own drive, else to any lane ahead within 60 m. A slab that cannot reach anything
-    # is not laid at all (and its car is not parked).
+        return any(math.hypot(e[0] - q[0], e[1] - q[1]) < LANE_HALF + 10.0 for q in open_lane)
+    MD, MP = BERM + DRIVE_HALF, BERM + PATH_HALF
+    # drives: from the garage door or parking pad straight to an open laid stretch of lane (ending inside it, through
+    # a dropped kerb), the centre line clear of every garden and its banks. Gate paths (1.2 m, constant width): from
+    # the bottom tread straight out past the front bank, then to an open laid stretch of lane ahead within PATH_REACH,
+    # else to the house's own drive, else to any lane ahead within 60 m. A slab that cannot reach anything is not laid
+    # (nor its car); a gate stair whose path is not laid is not laid either (its gate zone gets the grass bank).
     for p in plots:
         S = p["drive"][0]
-        e = reach(S, LANE_HALF - 40.0, 6000.0)
+        e = reach(S, LANE_HALF - 40.0, 6000.0, MD) if gr.z(*S) is not None and not in_any(S, MD - 20.0) else None
         p["drive"] = [S, e] if e is not None else None
+        p["drive_to"] = "lane" if e is not None else "nothing (not laid)"
         if e is None:
             p["car"] = None
             st["drive_dropped"] += 1
-        f = p["foot"]
-        f1 = (f[0] + p["fdir"][0] * 80.0, f[1] + p["fdir"][1] * 80.0)
-        end = reach(f1, LANE_HALF - 30.0, PATH_REACH, p["fdir"])
+        f, f1 = p["foot"], p["fout"]
+        p["path_to"] = "nothing (not laid)"
+        ok = gr.z(*f) is not None and clear(f, f1, 0.0) and not in_any(f1, MP - 10.0)
+        end = reach(f1, LANE_HALF - 30.0, PATH_REACH, MP, p["fdir"]) if ok else None
         if end is not None:
-            st["path_to_lane"] += 1
-        elif p["drive"] is not None:
+            p["path_to"] = "lane"
+        elif ok and p["drive"] is not None:
             d, q = nearest_on([p["drive"]], f1)
             e2 = toward(q, f1, DRIVE_HALF - 20.0)
-            if clear(f1, e2):
+            if clear(f1, e2, MP):
                 end = e2
-                st["path_to_drive"] += 1
-        if end is None:
-            end = reach(f1, LANE_HALF - 30.0, 6000.0, p["fdir"])
+                p["path_to"] = "own drive"
+        if end is None and ok:
+            end = reach(f1, LANE_HALF - 30.0, 6000.0, MP, p["fdir"])
             if end is not None:
-                st["path_to_lane"] += 1
-        if end is None or gr.z(*f) is None or gr.z(*f1) is None:
+                p["path_to"] = "lane"
+        if end is None:
             p["path"] = None
             st["path_dropped"] += 1
-            if p.get("stair"):
-                st["stair_no_path"] += 1
+            p["bank_emit"]()
+            if p["stair"]:
+                st["stair_dropped"] += 1
         else:
+            st["path_to_lane" if p["path_to"] == "lane" else "path_to_drive"] += 1
             p["path"] = [f, f1] + ([end] if math.hypot(end[0] - f1[0], end[1] - f1[1]) > 20.0 else [])
             junc.append((p["path"][-1], PATH_HALF + 60.0))
+            p["gate_emit"]()
         if p["drive"] is not None:
             junc.append((p["drive"][-1], DRIVE_HALF + 70.0))
-    # check: every laid drive ends on a laid lane; every laid path ends on a laid lane or its own laid drive
+    # check: every laid drive ends on an open laid lane; every laid path starts at its bottom tread and ends on an open
+    # laid lane or on its own laid drive; every laid stair has its path
     for p in plots:
         if p["drive"] is not None and not on_lane(p["drive"][-1]):
             st["slabs_unconnected"] += 1
@@ -2664,26 +2726,57 @@ def build_lanes(gm, grs, gr, plots, st):
             dd = nearest_on([p["drive"]], e)[0] if p["drive"] is not None else 1e18
             if not on_lane(e) and dd > DRIVE_HALF:
                 st["slabs_unconnected"] += 1
+        elif p["stair"]:
+            st["stair_no_path"] += 1                    # (never laid: counted only if it slipped through)
+
+    def fmt(q):
+        return "(%.0f, %.0f)" % (q[0], q[1])
+    for p in plots:
+        dump = [f"house {p['idx']} at {fmt((p['x'], p['y']))}"]
+        dump.append(f"door landing and step (house mesh) at the door, on the paved forecourt")
+        if p["path"] is not None:
+            dump.append(f"gate stair (gate-stair generator, {p['steps']} treads + landing) bottom tread {fmt(p['stair_xy'])}")
+            dump.append(f"gate path {fmt(p['path'][0])} [bottom tread] -> {fmt(p['path'][-1])} [{p['path_to']}]")
+        else:
+            dump.append("gate stair and gate path not laid (nothing reachable)")
+        if p["drive"] is not None:
+            dump.append(f"drive {fmt(p['drive'][0])} [{'garage door' if p['garage'] else 'parking pad'}] -> "
+                        f"{fmt(p['drive'][-1])} [{p['drive_to']}]")
+        else:
+            dump.append(f"drive not laid (no lane reachable){'; garage stands without one' if p['garage'] else ''}")
+        st["dump"].append("; ".join(dump))
 
     def gap(pt):
         return any(math.hypot(pt[0] - j[0], pt[1] - j[1]) < r for j, r in junc)
 
+    slabs = [(p["drive"], DRIVE_HALF) for p in plots if p["drive"] is not None] +             [(p["path"], PATH_HALF) for p in plots if p["path"] is not None]
+
+    def over_slab(pt, own=None):
+        """A point over (or within 15 cm of) a laid drive or path other than `own`: no grass skirt may lie there."""
+        for pl, h in slabs:
+            if pl is own:
+                continue
+            if nearest_on([pl], pt)[0] < h + 15.0:
+                return True
+        return False
     for pts in lines:
         ribbon(gm, grs, gr, pts,
                [(LANE_HALF + KERB_W, KERB_H), (LANE_HALF, KERB_H), (LANE_HALF, 0.0), (0.0, 0.0), (-LANE_HALF, 0.0),
                 (-LANE_HALF, KERB_H), (-LANE_HALF - KERB_W, KERB_H)],
-               [KERB, KERB, ASPHALT, ASPHALT, KERB, KERB], 3.0, 140.0, st, "lane_cm", skip=in_any, gap=gap, no_skirt=in_any)
+               [KERB, KERB, ASPHALT, ASPHALT, KERB, KERB], 3.0, 140.0, st, "lane_cm", skip=in_any, gap=gap, no_skirt=in_any,
+               skirt_gap=over_slab)
     for h in heads:
         st["heads"] += turning_head(gm, gr, h[0], h[1])
     for p in plots:
         if p["drive"] is not None:
             ribbon(gm, grs, gr, p["drive"],
                    [(DRIVE_HALF, 0.0), (DRIVE_HALF - 12.0, 0.0), (0.0, 0.0), (-DRIVE_HALF + 12.0, 0.0), (-DRIVE_HALF, 0.0)],
-                   [KERB, DRIVE, DRIVE, KERB], 2.0, 110.0, st, "drive_cm", no_skirt=in_any)
+                   [KERB, DRIVE, DRIVE, KERB], 2.0, 110.0, st, "drive_cm", no_skirt=in_any, lift=True,
+                   skirt_gap=lambda q, own=p["drive"]: over_slab(q, own))
             st["drives"] += 1
         if p["path"] is not None and len(p["path"]) > 1:
             ribbon(gm, grs, gr, p["path"], [(PATH_HALF, 0.0), (0.0, 0.0), (-PATH_HALF, 0.0)], [DRIVE, DRIVE], 1.5, 70.0,
-                   st, "path_cm", no_skirt=in_any)
+                   st, "path_cm", no_skirt=in_any, lift=True, skirt_gap=lambda q, own=p["path"]: over_slab(q, own))
             st["paths"] += 1
 
 
@@ -2780,7 +2873,7 @@ def build_houses(bt, mats, houses, ign):
     kept, plots = [], []
     in_city = close = 0
     st = collections.defaultdict(int)
-    for k in ("drive_off", "rise", "level", "chain_houses", "wall_up_h", "wall_down_h", "basement_h"):
+    for k in ("drive_off", "rise", "level", "chain_houses", "wall_up_h", "wall_down_h", "basement_h", "dump"):
         st[k] = []
     for h in houses:
         x, y = h["x"], h["y"]
@@ -2808,6 +2901,7 @@ def build_houses(bt, mats, houses, ign):
         info = build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, aw * xs / 2.0, ad * ys / 2.0, name in BIG, st)
         bt.add("house_%s%s%s" % (name, "_hip" if hip else "", "" if shut else "_plain"), house_mesh(name, hip, shut), mats["house"],
                xform(x, y, ground + info["P"], yaw, xs, ys, 1.0), True)                               # floor = platform
+        info["idx"] = len(plots)
         plots.append(info)
 
     if plots:
@@ -2849,12 +2943,17 @@ def build_houses(bt, mats, houses, ign):
              f"{st['drives']} driveways ({st['drive_cm'] / 100.0:.0f} m), {st['paths']} gate paths ({st['path_cm'] / 100.0:.0f} m); "
              f"{st['path_to_lane']} gate paths run to a lane, {st['path_to_drive']} to their own drive; "
              f"{st['drive_dropped']} drives and {st['path_dropped']} gate paths not laid (nothing reachable); "
-             f"UNCONNECTED SLABS {st['slabs_unconnected']}; GATE STAIRS WITH NO LANDING PATH {st['stair_no_path']}; "
+             f"UNCONNECTED SLABS {st['slabs_unconnected']}; GATE STAIRS WITH NO LANDING PATH {st['stair_no_path']} "
+             f"({st['stair_dropped']} stairs not laid because no path could be); "
              f"{st['kerb_drops']} kerb quads ramped down (junctions, ends, returns), {st['bends_kept']} bend corners kept "
              f"(rounding would enter a garden); "
              f"{st['skirts']} grass skirt quads, {st['holes']} ribbon gaps (inside a garden or no ground); "
              f"ground mesh {len(gm.v)} verts, bank mesh {len(grs.v)} verts; {gnote}")
     L.append(f"ground traces that missed the terrain: {gr.misses} of {len(gr.cache)}")
+    L.append("per-house stairs and slabs (world cm; stair generators: the gate stair in build_plot is the only garden "
+             "stair, the door landing and step are part of the house mesh; slabs: drives and gate paths in build_lanes, "
+             "plus the forecourt / door apron / inner gate path cells of the garden surface, which join the door and the gate):")
+    L.extend("  " + d for d in st["dump"])
     return len(kept)
 
 
