@@ -30,8 +30,8 @@ Look is generated, not copied: no photo is used; the textures are made here. Rep
 InstancedStaticMeshComponent per mesh+material), a few dozen actors in all, plus ~70 small shadowless warm lights.
 
 Label prefix shopx_, folder City/Storefronts, assets /Game/City/Storefronts (materials, Textures/). PNGs are written
-to <project>/SourceArt/Storefronts. If PIL is importable the sign text uses a real font, else a built-in smoothed
-bitmap font. Dev aid: SHOPX_ONLY="A-N2,A-S1" builds only those blocks.
+to <project>/SourceArt/Storefronts and cached (SHOPX_REGEN=1 remakes them). Sign names are TextRenderActors on
+lit plates. Dev aid: SHOPX_ONLY="A-N2,A-S1" builds only those blocks.
 """
 import importlib
 import math
@@ -169,118 +169,46 @@ class Img:
                     + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
 
 
-FONT5 = {
-    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
-    "C": "01110 10001 10000 10000 10000 10001 01110", "D": "11110 10001 10001 10001 10001 10001 11110",
-    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
-    "G": "01110 10001 10000 10111 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
-    "I": "01110 00100 00100 00100 00100 00100 01110", "J": "00111 00010 00010 00010 00010 10010 01100",
-    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
-    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
-    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
-    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
-    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
-    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
-    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
-    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
-    "&": "01100 10010 10100 01000 10101 10010 01101", " ": "00000 00000 00000 00000 00000 00000 00000",
-}
-
-
-def bitmap_text(img, text, x0, y0, w, h, col):
-    """Built-in font, bilinear-smoothed so letters come out rounded rather than blocky."""
-    grid = [[0.0] * (len(text) * 6 - 1) for _ in range(7)]
-    for i, ch in enumerate(text):
-        for r, bits in enumerate(FONT5.get(ch, FONT5[" "]).split()):
-            for c, b in enumerate(bits):
-                grid[r][i * 6 + c] = 1.0 if b == "1" else 0.0
-    gw, gh = len(grid[0]), 7
-    cell = min(w / gw, h / gh)
-    ox, oy = x0 + (w - gw * cell) / 2, y0 + (h - gh * cell) / 2
-
-    def g(i, j):
-        return grid[j][i] if 0 <= i < gw and 0 <= j < gh else 0.0
-    for py in range(int(oy), int(oy + gh * cell) + 1):
-        v = (py + 0.5 - oy) / cell - 0.5
-        j, fv = math.floor(v), v - math.floor(v)
-        for px in range(int(ox), int(ox + gw * cell) + 1):
-            u = (px + 0.5 - ox) / cell - 0.5
-            i, fu = math.floor(u), u - math.floor(u)
-            val = (g(i, j) * (1 - fu) + g(i + 1, j) * fu) * (1 - fv) + (g(i, j + 1) * (1 - fu) + g(i + 1, j + 1) * fu) * fv
-            a = min(1.0, max(0.0, (val - 0.32) / 0.36))
-            if a > 0:
-                img.px(px, py, col, a)
-
-
-def sign_png(name, path):
-    style, fg, bg = SIGNS[name]
-    W, H = 1024, 256
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-        im = Image.new("RGBA", (W, H), bg + (255,))
-        d = ImageDraw.Draw(im)
-        fonts = ["georgiab.ttf", "timesbd.ttf", "arialbd.ttf"] if style == "plate" else ["arialbd.ttf", "bahnschrift.ttf"]
-        font, size = None, 150
-        while size > 30:
-            for fn in fonts:
-                try:
-                    font = ImageFont.truetype(os.path.join("C:/Windows/Fonts", fn), size)
-                    break
-                except Exception:  # noqa: BLE001
-                    font = None
-            if font is None:
-                raise RuntimeError("no font")
-            l, t, r, b = d.textbbox((0, 0), name, font=font)
-            if r - l < W - 120 and b - t < H - 90:
-                break
-            size -= 6
-        d.rectangle((14, 14, W - 15, H - 15), outline=fg + (255,), width=4 if style == "plate" else 7)
-        d.text((W / 2, H / 2), name, font=font, fill=fg + (255,), anchor="mm")
-        im.save(path)
-        return "PIL"
-    except Exception:  # noqa: BLE001
-        img = Img(W, H, bg + (255,))
-        t = 6 if style == "neon" else 3
-        img.rect(14, 14, W - 14, 14 + t, fg + (255,))
-        img.rect(14, H - 14 - t, W - 14, H - 14, fg + (255,))
-        img.rect(14, 14, 14 + t, H - 14, fg + (255,))
-        img.rect(W - 14 - t, 14, W - 14, H - 14, fg + (255,))
-        bitmap_text(img, name, 70, 55, W - 140, H - 110, fg + (255,))
-        img.save(path)
-        return "bitmap"
-
-
 def make_stone(path):
+    """1024 px tile = 240 cm: four 60 x 30 cm ashlar blocks across, eight courses, 1 cm joints, pale limestone,
+    +-5% tone per block, fine grain (no blotches)."""
     rnd = random.Random(7)
-    img = Img(256, 256)
+    img = Img(1024, 1024, (172, 166, 152, 255))
     for r in range(8):
-        off = 32 if r % 2 else 0
+        off = 128 if r % 2 else 0
         for c in range(5):
-            tint = rnd.uniform(-9, 9)
-            x0 = c * 64 - off
-            for y in range(r * 32, r * 32 + 32):
-                for x in range(x0, x0 + 64):
-                    joint = (y - r * 32 < 2) or (x - x0 < 2)
-                    n = rnd.uniform(-5, 5)
-                    k = (120, 109, 90) if joint else (178 + tint + n, 163 + tint + n, 132 + tint + n)
-                    img.px(x % 256, y, tuple(int(v) for v in k))
+            k = 1.0 + rnd.uniform(-0.05, 0.05)
+            col = (min(255, int(206 * k)), min(255, int(200 * k)), min(255, int(185 * k)), 255)
+            x0, y0 = c * 256 - off, r * 128
+            for sh in (0, -1024):
+                img.rect(x0 + 4 + sh, y0 + 4, x0 + 256 + sh, y0 + 128, col)
+    buf = img.buf
+    for _ in range(90000):
+        i = (rnd.randrange(1024) * 1024 + rnd.randrange(1024)) * 4
+        d = rnd.randint(-7, 7)
+        for q in range(3):
+            buf[i + q] = max(0, min(255, buf[i + q] + d))
     img.save(path)
 
 
 def make_lattice(path):
-    img = Img(256, 256, (36, 22, 10, 255))
-    gold = (236, 190, 100, 255)
-    for cy in range(0, 256, 64):
-        for cx in range(0, 256, 64):
-            img.rect(cx + 6, cy + 6, cx + 58, cy + 12, gold)
-            img.rect(cx + 6, cy + 52, cx + 58, cy + 58, gold)
-            img.rect(cx + 6, cy + 6, cx + 12, cy + 58, gold)
-            img.rect(cx + 52, cy + 6, cx + 58, cy + 58, gold)
-            img.disc(cx + 32, cy + 32, 10, gold)
-            img.disc(cx + 32, cy + 32, 5, (36, 22, 10, 255))
-            for k in range(-16, 17):
-                img.px(cx + 32 + k, cy + 32 + k, gold[:3] + (255,))
-                img.px(cx + 32 + k, cy + 32 - k, gold[:3] + (255,))
+    """Tiling diamond-lattice mask: gold bars and node discs opaque, the diamond openings transparent. One tile =
+    one 40 cm diamond."""
+    P, W = 512, 512
+    rows = []
+    for y in range(W):
+        row = bytearray(P * 4)
+        for x in range(P):
+            d1, d2 = (x + y) % P, (x - y) % P
+            bar = d1 < 22 or d1 > P - 22 or d2 < 22 or d2 > P - 22
+            node = min((x - 0) ** 2 + (y - 0) ** 2, (x - P) ** 2 + (y - 0) ** 2, (x - 0) ** 2 + (y - P) ** 2,
+                       (x - P) ** 2 + (y - P) ** 2, (x - 256) ** 2 + (y - 256) ** 2) < 34 * 34
+            if bar or node:
+                i = x * 4
+                row[i:i + 4] = bytes((228, 182, 98, 255))
+        rows.append(bytes(row))
+    img = Img(P, W)
+    img.buf = bytearray(b"".join(rows))
     img.save(path)
 
 
@@ -289,13 +217,17 @@ DARK = (38, 17, 8, 255)
 
 def make_panel(path, kind):
     """Warm lit interior seen through shop glass: a glowing back wall with dark silhouettes."""
-    if kind.startswith("upper"):
+    if kind.startswith("upper") or kind == "blinds":
         img = Img(512, 256)
         img.vgrad(0, 256, (255, 200, 120, 255), (230, 140, 70, 255))
         img.rect(0, 0, 512, 22, (90, 50, 24, 255))
         for i in range(8):
             img.disc(32 + i * 64, 30, 9, (255, 245, 210, 255))
-        if kind == "upper_dining":
+        if kind == "blinds":
+            for y in range(46, 170, 11):
+                img.rect(0, y, 512, y + 4, (120, 70, 36, 255))
+            img.rect(0, 170, 512, 256, (160, 96, 50, 255))
+        elif kind == "upper_dining":
             for i in range(5):
                 x = 50 + i * 100
                 img.rect(x - 1, 22, x + 1, 90, DARK)
@@ -413,7 +345,18 @@ def asset(path):
     return unreal.load_asset(path)
 
 
+REGEN = os.environ.get("SHOPX_REGEN") == "1"
+
+
+def need(path):
+    """PNGs are cached: only (re)make one if it is missing or SHOPX_REGEN=1."""
+    return REGEN or not os.path.exists(path)
+
+
 def import_png(path, name):
+    old = asset(f"{TEXD}/{name}")
+    if old is not None and not REGEN:
+        return old
     t = unreal.AssetImportTask()
     t.filename = path
     t.destination_path, t.destination_name = TEXD, name
@@ -461,7 +404,7 @@ def flat(name, rgb, rough, metal=0.0, glow=0.0, two_sided=False, spec=None, opac
     return m
 
 
-def tex_mat(name, tex, tiles=(1.0, 1.0), rough=0.5, glow=0.0, glow_pow=None, masked=False, tint=None):
+def tex_mat(name, tex, tiles=(1.0, 1.0), rough=0.5, glow=0.0, glow_pow=None, masked=False, metal=0.0):
     m = new_mat(name)
     if masked:
         m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
@@ -487,7 +430,24 @@ def tex_mat(name, tex, tiles=(1.0, 1.0), rough=0.5, glow=0.0, glow_pow=None, mas
         mel.connect_material_expressions(const(m, glow, -450, 400), "", mul, "B")
         mel.connect_material_property(mul, "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(const(m, rough, -250, 550), "", MP.MP_ROUGHNESS)
+    if metal:
+        mel.connect_material_property(const(m, metal, -250, 650), "", MP.MP_METALLIC)
     mel.recompile_material(m)
+    return m
+
+
+def text_material():
+    """The engine's default text material, duplicated once with an emissive term (vertex colour x 6)."""
+    m = asset(f"{GAME}/M_SF_Text")
+    if m is None:
+        src = asset("/Engine/EngineMaterials/DefaultTextMaterialOpaque")
+        m = tools.duplicate_asset("M_SF_Text", GAME, src)
+        vc = mel.create_material_expression(m, unreal.MaterialExpressionVertexColor, -600, 500)
+        mul = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -300, 500)
+        mel.connect_material_expressions(vc, "", mul, "A")
+        mel.connect_material_expressions(const(m, 6.0, -600, 600), "", mul, "B")
+        mel.connect_material_property(mul, "", MP.MP_EMISSIVE_COLOR)
+        mel.recompile_material(m)
     return m
 
 
@@ -640,28 +600,44 @@ def solid(y0, y1, z0, z1, mk, front=None):
     B.box(CORE_FRONT - 5, F if front is None else front, y0, y1, z0, z1, mk)
 
 
-def bay(ya, yb, z0, z1, panel, frame="black_metal", mull=1, ft=8.0):
-    """One shop window: glass over a glowing back panel, a thin frame, vertical mullions."""
+RND = random.Random(11)
+DIM = {"upper": "dim_curtain", "upper_dining": "dim_blinds"}
+
+
+def bay(ya, yb, z0, z1, panel, frame="black_metal", mull=1, ft=8.0, upper=False):
+    """One window. Ground floor: glass over a glowing back panel (a lit shop). Upper floor (upper=True): the glass
+    sits only 45 cm back so it reads from the street; about 30% have a dim interior panel (curtains or blinds, glow
+    0.5), the rest are dark reflective glass; a sill and a thicker frame."""
     yc, zc = (ya + yb) / 2, (z0 + z1) / 2
-    B.face("glass", GLASSX, yc, zc, yb - ya, z1 - z0)
-    B.face(panel, PANEL, yc, zc, yb - ya, z1 - z0)
-    x0, x1 = F - 22, F - 4
+    if upper:
+        gx = F - 42.0
+        if RND.random() < 0.3:
+            B.face("glass", gx, yc, zc, yb - ya, z1 - z0)
+            B.face(DIM.get(panel, "dim_curtain"), gx - 14, yc, zc, yb - ya, z1 - z0)
+        else:
+            B.face("glass_up", gx, yc, zc, yb - ya, z1 - z0)
+        B.box(F - 62, F + 8, ya - 4, yb + 4, z0 - 9, z0 + 1, "stone_light")
+        x0, x1, ft = F - 56, F - 24, 12.0
+    else:
+        B.face("glass", GLASSX, yc, zc, yb - ya, z1 - z0)
+        B.face(panel, PANEL, yc, zc, yb - ya, z1 - z0)
+        x0, x1 = F - 22, F - 4
     B.box(x0, x1, ya, yb, z1 - ft, z1, frame)
     B.box(x0, x1, ya, yb, z0, z0 + ft, frame)
     B.box(x0, x1, ya, ya + ft, z0, z1, frame)
     B.box(x0, x1, yb - ft, yb, z0, z1, frame)
     for i in range(1, mull + 1):
         y = ya + (yb - ya) * i / (mull + 1)
-        B.box(x0, x1, y - 3.5, y + 3.5, z0, z1, frame)
+        B.box(x0, x1, y - 4, y + 4, z0, z1, frame)
 
 
-def bays(ya, yb, bw, pw, z0, z1, panel, frame="black_metal", pier="stone", mull=1, lights=True):
+def bays(ya, yb, bw, pw, z0, z1, panel, frame="black_metal", pier="stone", mull=1, lights=True, upper=False):
     n = max(1, round((yb - ya) / bw))
     w = (yb - ya - pw * (n - 1)) / n
     out = []
     for i in range(n):
         a = ya + i * (w + pw)
-        bay(a, a + w, z0, z1, panel, frame, mull)
+        bay(a, a + w, z0, z1, panel, frame, mull, upper=upper)
         out.append((a, a + w))
         if i < n - 1:
             solid(a + w, a + w + pw, z0 - 30, z1 + 30, pier)
@@ -679,13 +655,28 @@ def pilaster(yc, w, z0, z1, mk="stone", proud=40.0, ribs=5):
     B.box(F - 10, F + proud + 14, yc - w / 2 - 8, yc + w / 2 + 8, z0, z0 + 28, "bronze")
 
 
+TEXTS = []
+
+
+def sign_face(f, x, yc, zc, w, h):
+    """The lit plate: a flat colour plate with a glowing border; the name itself is a TextRenderActor (TEXTS)."""
+    s = slug(f["name"])
+    B.box(x, x + 2, yc - w / 2, yc + w / 2, zc - h / 2, zc + h / 2, "sb_" + s)
+    for z0, z1, y0_, y1_ in ((zc + h / 2 - 7, zc + h / 2 - 4, yc - w / 2 + 4, yc + w / 2 - 4),
+                             (zc - h / 2 + 4, zc - h / 2 + 7, yc - w / 2 + 4, yc + w / 2 - 4),
+                             (zc - h / 2 + 4, zc + h / 2 - 4, yc - w / 2 + 4, yc - w / 2 + 7),
+                             (zc - h / 2 + 4, zc + h / 2 - 4, yc + w / 2 - 7, yc + w / 2 - 4)):
+        B.box(x, x + 3, y0_, y1_, z0, z1, "sf_" + s)
+    TEXTS.append((f["name"], x + 3.5, yc, zc, w, h, SIGNS[f["name"]][1]))
+
+
 def sign_box(f, yc, zc, w, depth=26.0, mk=None):
     """An illuminated sign: black box body, bronze edge, lit text face."""
     h = w / 4.0
     B.box(F, F + depth, yc - w / 2 - 6, yc + w / 2 + 6, zc - h / 2 - 6, zc + h / 2 + 6, "black")
     B.box(F + depth, F + depth + 3, yc - w / 2 - 6, yc + w / 2 + 6, zc + h / 2 + 3, zc + h / 2 + 6, "bronze")
     B.box(F + depth, F + depth + 3, yc - w / 2 - 6, yc + w / 2 + 6, zc - h / 2 - 6, zc - h / 2 - 3, "bronze")
-    B.face(mk or f["sign_mk"], F + depth + 2, yc, zc, w, h)
+    sign_face(f, F + depth, yc, zc, w, h)
     light(F + 120, yc, zc - h / 2 - 60, 18.0, 450.0, (255, 215, 170))
 
 
@@ -780,7 +771,7 @@ def upper_levels(f, ya, yb, wall, wave=False, bw=380, frame="bronze", panel="upp
         top = z + UH
         spandrel(ya, yb, z - 40 if k > 1 else z - 20, z + sill, wall, wave)
         pn = panel if k % 2 else ("upper_dining" if panel == "upper" else panel)
-        bays(ya, yb, bw, 70, z + sill, top - 35, pn, frame, pier, mull=1, lights=False)
+        bays(ya, yb, bw, 70, z + sill, top - 35, pn, frame, pier, mull=1, lights=False, upper=True)
         solid(ya, yb, top - 35, top + 10 if k < f["nst"] - 1 else top, wall)
         if balc and k == balc:
             balcony(ya, yb, z)
@@ -856,7 +847,7 @@ def style_glass(f):
     for k in range(2, f["nst"]):
         z = floor_z(k)
         spandrel(ya, yb, z - 40 if k > 2 else z - 5, z + 150, wall)
-        bays(ya, yb, 380, 110, z + 150, z + UH - 35, "upper_dining", "bronze", wall, mull=1, lights=False)
+        bays(ya, yb, 380, 110, z + 150, z + UH - 35, "upper_dining", "bronze", wall, mull=1, lights=False, upper=True)
         solid(ya, yb, z + UH - 35, z + UH if k < f["nst"] - 1 else z + UH, wall)
     cornice(y0, y1, G + H)
     sign_box(f, yc, floor_z(2) + 60 if f["nst"] > 2 else floor_z(1) + 75, min(620.0, (yb - ya) * 0.8))
@@ -888,7 +879,7 @@ def style_louvre(f):
         spandrel(ya, yb, z - 25, z + 70, wall)
         pn = "upper" if k % 2 else "upper_dining"
         top = min(z + UH - 10, topband)
-        bay(ya, yb, z + 70, top, pn, "black_metal", mull=0)
+        bays(ya, yb, 520, 60, z + 70, top, pn, "black_metal", "stone", mull=0, lights=False, upper=True)
         B.box(F - 5, F + 12, ya, yb, z + 70, z + 80, "bronze")
     solid(ya, yb, topband, G + H, wall)
     n = int((yb - ya) // 52)
@@ -913,7 +904,12 @@ def style_lattice(f):
     canopy(ya, yb, G + 445, depth=150.0, mk="bronze")
     z0, z1 = floor_z(1) + 20, G + H - 60
     solid(ya, yb, z0 - 20, z1 + 30, "bronze_dark", front=F - 25)
-    B.face(f["lattice_mk"], F - 22, (ya + yb) / 2, (z0 + z1) / 2, yb - ya - 60, z1 - z0)
+    # a few small lit panels BEHIND the screen (each smaller than a shop window); the screen is a masked gold
+    # diamond lattice with real openings, so the dark backing and these glows show through it
+    zc0, hh = (z0 + z1) / 2, z1 - z0
+    for fy, fz, pn in ((0.16, 0.30, "upper"), (0.84, 0.70, "upper_dining"), (0.84, 0.28, "upper"), (0.16, 0.72, "upper_dining")):
+        B.face(pn, F - 24, ya + (yb - ya) * fy, z0 + hh * fz, 240.0, 300.0)
+    B.face(f["lattice_mk"], F - 20, (ya + yb) / 2, zc0, yb - ya - 60, hh)
     for y in (ya + 20, yb - 20):
         B.box(F - 25, F + 6, y - 20, y + 20, z0 - 20, z1 + 30, "brass_gold")
     B.box(F - 25, F + 6, ya, yb, z1, z1 + 30, "brass_gold")
@@ -921,7 +917,7 @@ def style_lattice(f):
     zc = (z0 + z1) / 2
     w = min(640.0, (yb - ya) * 0.7)
     B.box(F - 25, F + 4, (ya + yb) / 2 - w / 2 - 20, (ya + yb) / 2 + w / 2 + 20, zc - w / 8 - 20, zc + w / 8 + 20, "black")
-    B.face(f["sign_mk"], F + 6, (ya + yb) / 2, zc, w, w / 4)
+    sign_face(f, F + 4, (ya + yb) / 2, zc, w, w / 4)
     light(F + 140, (ya + yb) / 2, zc - 120, 25.0, 500.0, (255, 215, 150))
     cornice(y0, y1, G + H, "brass_gold")
 
@@ -950,7 +946,7 @@ def style_gold(f):
     zc = (z0 + z1) / 2 + 40
     w = min(700.0, (yb - ya) * 0.8)
     B.box(F - 12, F + 6, (ya + yb) / 2 - w / 2 - 10, (ya + yb) / 2 + w / 2 + 10, zc - w / 8 - 10, zc + w / 8 + 10, "black")
-    B.face(f["sign_mk"], F + 8, (ya + yb) / 2, zc, w, w / 4)
+    sign_face(f, F + 6, (ya + yb) / 2, zc, w, w / 4)
     light(F + 110, (ya + yb) / 2, zc, 28.0, 650.0, (255, 200, 120))
     light(F + 110, (ya + yb) / 2, z0 + 120, 22.0, 600.0, (255, 200, 120))
     cornice(y0, y1, G + H, "brass_gold", over=30.0)
@@ -1004,7 +1000,7 @@ def style_heritage(f):
         B.box(F + 188, F + 196, a - 10, b + 10, G + 332, G + 352, f["awning"])
     yc = (ya + yb) / 2
     B.box(F, F + 12, yc - 280, yc + 280, G + 345, G + 440, "plaster_navy" if f["awning"] == "awning_terra" else "black")
-    B.face(f["sign_mk"], F + 14, yc, G + 392, 520, 100)
+    sign_face(f, F + 12, yc, G + 392, 520, 100)
     light(F + 100, yc, G + 360, 14.0, 400.0, (255, 215, 170))
     y = ya + 90
     B.box(F, F + 40, y - 3, y + 3, G + 285, G + 289, "black_metal")
@@ -1013,7 +1009,7 @@ def style_heritage(f):
     for k in range(1, f["nst"]):
         z = floor_z(k)
         spandrel(ya, yb, z - 40 if k > 1 else z - 20, z + 60, wall)
-        bays(ya, yb, 320, 90, z + 60, z + UH - 40, "upper_dining" if k % 2 else "upper", "timber", wall, mull=1, lights=False)
+        bays(ya, yb, 320, 90, z + 60, z + UH - 40, "upper_dining" if k % 2 else "upper", "timber", wall, mull=1, lights=False, upper=True)
         solid(ya, yb, z + UH - 40, z + UH, wall)
         if k == 1:
             balcony(ya, yb, z + 60)
@@ -1048,7 +1044,7 @@ def style_arcade(f):
         for k in range(1, f["nst"]):
             z = floor_z(k)
             spandrel(ya, yb, z - 40 if k > 1 else z - 20, z + 150, wall, True)
-            bays(ya, yb, 600, 70, z + 150, z + UH - 35, "upper", "bronze", wall, mull=1, lights=False)
+            bays(ya, yb, 600, 70, z + 150, z + UH - 35, "upper", "bronze", wall, mull=1, lights=False, upper=True)
             solid(ya, yb, z + UH - 35, z + UH, wall)
         solid(y0 if sgn < 0 else y1 - ep, y0 + ep if sgn < 0 else y1, G - 50, G + H - 40, wall)
         pilaster(y0 + ep / 2 if sgn < 0 else y1 - ep / 2, ep - 24, G, G + H - 40, wall)
@@ -1127,7 +1123,7 @@ def style_tower(f):
     w = min(R * 1.5, 760.0)
     px = xc + R + 130
     B.box(px - 14, px + 4, yc - w / 2 - 8, yc + w / 2 + 8, G + 446, G + 446 + w / 4 + 16, "black")
-    B.face(f["sign_mk"], px + 5, yc, G + 454 + w / 8, w, w / 4)
+    sign_face(f, px + 4, yc, G + 454 + w / 8, w, w / 4)
     light(px + 90, yc, G + 440 + w / 4, 20.0, 450.0, (255, 215, 170))
     # lantern and pergola crown
     zl = top + 40
@@ -1152,23 +1148,23 @@ STYLES = {"wave": style_wave, "glass": style_glass, "louvre": style_louvre, "lat
 def build_assets():
     os.makedirs(SRC, exist_ok=True)
     tex = {}
-    make_stone(os.path.join(SRC, "stone.png"))
-    tex["stone"] = import_png(os.path.join(SRC, "stone.png"), "T_SF_Stone")
-    make_lattice(os.path.join(SRC, "lattice.png"))
-    tex["lattice"] = import_png(os.path.join(SRC, "lattice.png"), "T_SF_Lattice")
-    for kind in ("restaurant", "boutique", "cafe", "library", "jewel", "upper", "upper_dining"):
-        make_panel(os.path.join(SRC, f"panel_{kind}.png"), kind)
+    def png(maker, path, *args):
+        if need(path):
+            maker(path, *args)
+    png(make_stone, os.path.join(SRC, "stone_v2.png"))
+    tex["stone"] = import_png(os.path.join(SRC, "stone_v2.png"), "T_SF_Stone2")
+    png(make_lattice, os.path.join(SRC, "lattice_v2.png"))
+    tex["lattice"] = import_png(os.path.join(SRC, "lattice_v2.png"), "T_SF_Lattice2")
+    for kind in ("restaurant", "boutique", "cafe", "library", "jewel", "upper", "upper_dining", "blinds"):
+        png(make_panel, os.path.join(SRC, f"panel_{kind}.png"), kind)
         tex["p_" + kind] = import_png(os.path.join(SRC, f"panel_{kind}.png"), f"T_SF_Panel_{kind}")
     for v in (0, 1):
-        make_arch(os.path.join(SRC, f"arch{v}.png"), v)
+        png(make_arch, os.path.join(SRC, f"arch{v}.png"), v)
         tex[f"arch{v}"] = import_png(os.path.join(SRC, f"arch{v}.png"), f"T_SF_Arch{v}")
-    engines = set()
-    for n in SIGNS:
-        engines.add(sign_png(n, os.path.join(SRC, f"sign_{slug(n)}.png")))
-        tex["sign_" + slug(n)] = import_png(os.path.join(SRC, f"sign_{slug(n)}.png"), f"T_SF_Sign_{slug(n)}")
-    LOG.append(f"textures: {len(tex)} PNGs in {SRC} (sign text: {', '.join(sorted(engines))})")
+    LOG.append(f"textures: {len(tex)} PNGs in {SRC} (cached; SHOPX_REGEN=1 remakes them)")
 
     M["glass"] = flat("M_SF_Glass", (0.02, 0.03, 0.04), 0.03, spec=0.9, opacity=0.14)
+    M["glass_up"] = flat("M_SF_GlassUpper", (0.02, 0.04, 0.07), 0.04, spec=0.8)
     M["concrete"] = flat("M_SF_Concrete", (0.1, 0.1, 0.1), 0.9)
     M["roof"] = flat("M_SF_Roof", (0.04, 0.04, 0.045), 0.85)
     M["black"] = flat("M_SF_Black", (0.012, 0.012, 0.013), 0.35)
@@ -1193,29 +1189,66 @@ def build_assets():
     M["neon_pink"] = flat("M_SF_NeonPink", (1.0, 0.1, 0.35), 0.4, glow=22.0)
     M["neon_cyan"] = flat("M_SF_NeonCyan", (0.1, 0.75, 1.0), 0.4, glow=22.0)
     M["neon_amber"] = flat("M_SF_NeonAmber", (1.0, 0.55, 0.05), 0.4, glow=22.0)
-    for key, name, tint in (("stone", "M_SF_Stone", (1.0, 1.0, 1.0)), ("sand", "M_SF_Sand", (1.0, 0.86, 0.68)),
-                            ("pale", "M_SF_PaleStone", (1.18, 1.15, 1.08)), ("stone_light", "M_SF_StoneLight", (1.2, 1.17, 1.1))):
+    for key, name, tint in (("stone", "M_SF_Stone", (0.97, 0.97, 0.96)), ("sand", "M_SF_Sand", (1.0, 0.95, 0.86)),
+                            ("pale", "M_SF_PaleStone", (1.03, 1.03, 1.02)), ("stone_light", "M_SF_StoneLight", (1.08, 1.07, 1.04))):
         try:
             M[key] = world_stone(name, tex["stone"], tint)
         except Exception as e:  # noqa: BLE001
             LOG.append(f"world-aligned stone failed ({key}): {e}; using a flat colour")
-            M[key] = flat(name, tuple(0.45 * t for t in tint), 0.62)
+            M[key] = flat(name, tuple(0.6 * t for t in tint), 0.62)
     for kind in ("restaurant", "boutique", "cafe", "library", "jewel", "upper", "upper_dining"):
         M[kind] = tex_mat(f"M_SF_Panel_{kind}", tex["p_" + kind], rough=0.6, glow=3.4)
-    M["drum_glass"] = tex_mat("M_SF_DrumGlass", tex["p_restaurant"], (6.0, 1.0), rough=0.4, glow=3.0)
-    M["drum_glow"] = tex_mat("M_SF_DrumGlow", tex["p_upper"], (8.0, 1.0), rough=0.4, glow=3.0)
-    M["drum_glow2"] = tex_mat("M_SF_DrumGlow2", tex["p_upper_dining"], (6.0, 1.0), rough=0.4, glow=3.0)
+    M["dim_curtain"] = tex_mat("M_SF_DimCurtain", tex["p_upper"], rough=0.6, glow=0.5)
+    M["dim_blinds"] = tex_mat("M_SF_DimBlinds", tex["p_blinds"], rough=0.6, glow=0.5)
+    M["drum_glass"] = tex_mat("M_SF_DrumGlass", tex["p_restaurant"], (6.0, 1.0), rough=0.4, glow=2.4)
+    M["drum_glow"] = tex_mat("M_SF_DrumGlow", tex["p_upper"], (8.0, 1.0), rough=0.4, glow=0.8)
+    M["drum_glow2"] = tex_mat("M_SF_DrumGlow2", tex["p_upper_dining"], (6.0, 1.0), rough=0.4, glow=0.8)
     for v in (0, 1):
         M[f"arch{v}"] = tex_mat(f"M_SF_Arch{v}", tex[f"arch{v}"], rough=0.5, glow=3.2, masked=True)
-    for n in SIGNS:
-        M["sign_" + slug(n)] = tex_mat(f"M_SF_Sign_{slug(n)}", tex["sign_" + slug(n)], rough=0.4, glow=3.5, glow_pow=2.0)
+    lin = lambda c: tuple((v / 255.0) ** 2.2 for v in c)  # noqa: E731
+    for n, (style, fg, bg) in SIGNS.items():
+        M["sb_" + slug(n)] = flat(f"M_SF_SignPlate_{slug(n)}", lin(bg), 0.4)
+        M["sf_" + slug(n)] = flat(f"M_SF_SignEdge_{slug(n)}", lin(fg), 0.4, glow=16.0 if style == "neon" else 5.0)
     return tex
 
 
 def lattice_mat(frontage_id, tex, w, h):
     key = "lattice_" + frontage_id
-    M[key] = tex_mat(f"M_SF_Lattice_{frontage_id}", tex["lattice"], (w / 70.0, h / 70.0), rough=0.35, glow=2.6)
+    M[key] = tex_mat(f"M_SF_Lattice_{frontage_id}", tex["lattice"], (w / 40.0, h / 40.0), rough=0.3, glow=0.8,
+                     masked=True, metal=0.7)
     return key
+
+
+TEXT_YAW = 180.0     # TextRender text reads from its -X side at yaw 0, so yaw 180 reads from the promenade (+x)
+
+
+def spawn_texts():
+    """Every sign name as a TextRenderActor on its plate: crisp at any distance, emissive text material."""
+    try:
+        tm = text_material()
+    except Exception as e:  # noqa: BLE001
+        tm = None
+        LOG.append(f"emissive text material failed ({e}); using the default text material")
+    n = 0
+    for name, x, y, z, w, h, fg in TEXTS:
+        a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=TEXT_YAW))
+        c = a.text_render
+        ws = min(h * 0.5, w * 0.86 / (len(name) * 0.68))
+        for prop, val in (("text", name), ("world_size", ws),
+                          ("horizontal_alignment", unreal.HorizTextAligment.EHTA_CENTER),
+                          ("vertical_alignment", unreal.VerticalTextAligment.EVRTA_TEXT_CENTER),
+                          ("text_render_color", unreal.Color(r=fg[0], g=fg[1], b=fg[2], a=255))):
+            try:
+                c.set_editor_property(prop, val)
+            except Exception as e:  # noqa: BLE001
+                LOG.append(f"text {name}: {prop} not set ({e})")
+        if tm is not None:
+            c.set_editor_property("text_material", tm)
+        a.set_actor_label(f"{P}text_{slug(name)}")
+        a.set_folder_path(FOLDER + "/Text")
+        touched.append(a)
+        n += 1
+    return n
 
 
 # ------------------------------------------------------------------ run
@@ -1246,6 +1279,7 @@ def grading_skip():
 
 def main():
     LOG.append(f"removed {destroy_old()} old {P}* actors")
+    RND.seed(11)
     tex = build_assets()
     only = set(filter(None, os.environ.get("SHOPX_ONLY", "").split(",")))
     skip = grading_skip()
@@ -1269,7 +1303,7 @@ def main():
             lo, hi = CP.PODIUM_STOREFRONT_H
             assert lo <= f["H"] <= hi, f["H"]
             if name:
-                f["sign_mk"] = "sign_" + slug(name)
+                f["sign_mk"] = slug(name)
                 names.append(name)
             if style == "lattice":
                 f["lattice_mk"] = lattice_mat(fid, tex, w - 280, f["H"] - 450)
@@ -1281,6 +1315,7 @@ def main():
     LOG.append(f"{count} frontages, {len(names)} invented names: {', '.join(names)}")
     LOG.append(f"{n} instances in {k} instanced actors")
     LOG.append(f"{spawn_lights()} point lights")
+    LOG.append(f"{spawn_texts()} sign text actors")
     LOG.append(f"{len(touched)} actors made")
 
 
