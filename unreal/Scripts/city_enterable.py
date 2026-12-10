@@ -111,18 +111,34 @@ def flat(name, rgb, rough, metal=0.0, glow=0.0):
 
 
 def see_through_glass(name="M_Enterable_Glass"):
-    """Thin, light-tinted, two-sided translucent glass with a slight reflection: you see the city and sky through it
-    from inside, and a faint sheen from outside."""
+    """Low-E office glass: dark blue-grey, more reflective and more opaque at grazing angles (Fresnel), clearer
+    face-on, so the facade reads mostly as sky reflection from the street and you still see out from inside."""
     m = ld(f"{ASSETS}/{name}") or tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(m)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("two_sided", True)
-    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -500, 0)
-    c.set_editor_property("constant", unreal.LinearColor(0.50, 0.60, 0.66, 1.0))
+    for prop, val in (("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING),
+                      ("screen_space_reflections", False), ("allow_front_layer_translucency", False)):
+        try:
+            m.set_editor_property(prop, val)          # per-pixel surface lighting; no SSR / front layer (sparkle noise)
+        except Exception as e:  # noqa: BLE001
+            log(f"glass property {prop} not set: {e}")
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -700, 0)
+    c.set_editor_property("constant", unreal.LinearColor(0.035, 0.06, 0.08, 1.0))
     mel.connect_material_property(c, "", MP.MP_BASE_COLOR)
-    for val, prop, y in ((0.04, MP.MP_ROUGHNESS, 200), (0.0, MP.MP_METALLIC, 300), (0.9, MP.MP_SPECULAR, 400),
-                         (0.14, MP.MP_OPACITY, 500)):
-        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -250, y)
+    fr = mel.create_material_expression(m, unreal.MaterialExpressionFresnel, -700, 300)
+    fr.set_editor_property("exponent", 3.0)
+    lo = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -700, 450)
+    lo.set_editor_property("r", 0.38)                                  # opacity face-on
+    hi = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -700, 520)
+    hi.set_editor_property("r", 0.92)                                  # opacity at grazing angles
+    lerp = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -450, 400)
+    mel.connect_material_expressions(lo, "", lerp, "A")
+    mel.connect_material_expressions(hi, "", lerp, "B")
+    mel.connect_material_expressions(fr, "", lerp, "Alpha")
+    mel.connect_material_property(lerp, "", MP.MP_OPACITY)
+    for val, prop, y in ((0.02, MP.MP_ROUGHNESS, 200), (0.35, MP.MP_METALLIC, 300), (1.0, MP.MP_SPECULAR, 100)):
+        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -450, y)
         k.set_editor_property("r", val)
         mel.connect_material_property(k, "", prop)
     mel.recompile_material(m)
@@ -178,6 +194,8 @@ def materials():
         m["leaf"] = flat("M_Enterable_Shrub", (0.06, 0.16, 0.05), 0.8)
     if m["warm"] is None:
         m["warm"] = flat("M_Enterable_WarmStrip", (1.0, 0.8, 0.55), 0.4, glow=10.0)
+    m["glow_dim"] = flat("M_Enterable_DownlightDim", (1.0, 0.97, 0.92), 0.5, glow=4.0)   # upper floors: ~1/3 of the lobby
+    m["blind"] = flat("M_Enterable_Blind", (0.62, 0.62, 0.60), 0.85)
     m["plaque"] = flat("M_Enterable_Plaque", (1.0, 0.9, 0.72), 0.5, glow=4.0)     # a soft lit panel, text sits on it
     m["spandrel"] = sky("Spandrel") or m["bronze"]
     m["glass"] = see_through_glass()                      # vision glass: see-through (MI_Sky_* is opaque fake reflection)
@@ -381,18 +399,21 @@ def build_tower(name, mat):
     panel_uv = [(u, v) for u in (-1500, -750, 0, 750, 1500) for v in (500, 1250, 2000)]
     panel_uv += [(u, 3850) for u in (-1500, -750, 0, 750, 1500)]
     panel_uv += [(-1500, 2650), (-1500, 3350), (1500, 2650)]
-    for z in upper:
+    lit_floor = {z: (k == 0 or rng.random() > 0.3) for k, z in enumerate(upper)}   # some upper floors dark
+    for k, z in enumerate(upper):
+        if not lit_floor[z]:
+            continue
         for u, v in panel_uv:
-            B("ceilpanel", mat["glow"], u - 60, u + 60, v - 60, v + 60, z - SLAB - 3.0, z - SLAB, collide=False, shadow=False)
+            B("ceilpanel" if k == 0 else "ceilpaneldim", mat["glow"] if k == 0 else mat["glow_dim"], u - 60, u + 60, v - 60, v + 60, z - SLAB - 3.0, z - SLAB, collide=False, shadow=False)
     # lobby: the soffit is the underside of the F2 slab, 725 cm up; panels there plus four rect lights
     for k, z in enumerate(upper[:-1]):
         if k == 0:
             for u, v in ((-1000, 1000), (1000, 1000), (-1000, 2000), (1000, 2000)):
                 x, y = pt.wxy(u, v)
                 rect_down(f"{tag}_lobby_rect{int(u)}_{int(v)}", x, y, z - SLAB - 6.0, 120.0, 900.0, 1600.0)
-        elif k % 3 == 0:
+        elif k % 3 == 0 and lit_floor[z]:
             x, y = pt.wxy(0, 1250)
-            rect_down(f"{tag}_floor{k + 1}_rect", x, y, z - SLAB - 6.0, 120.0, 260.0, 1400.0)
+            rect_down(f"{tag}_floor{k + 1}_rect", x, y, z - SLAB - 6.0, 120.0, 90.0, 1400.0)
 
     # ---------------------------------------------------------------- curtain wall
     out_m, in_m = 10.0, 6.0
@@ -412,6 +433,7 @@ def build_tower(name, mat):
         return (-HW, HW) if side in ("front", "back") else (0.0, D)
 
     sides = ("front", "back", "left", "right")
+    blind_p = {z: rng.uniform(0.25, 0.55) for z in upper}          # coverage differs floor to floor
     for side in sides:
         a_lo, a_hi = span(side)
         nb = int((a_hi - a_lo) / BAY)
@@ -439,6 +461,10 @@ def build_tower(name, mat):
             for i in range(nb):
                 a0, a1 = a_lo + i * BAY + 4.5, a_lo + (i + 1) * BAY - 4.5
                 wall(side, a0, a1, z + 60.0, z + STOREY - SLAB, "pane", mat["glass"], out=2.0, inn=2.0)
+                if rng.random() < blind_p[z]:                  # interior roller blind, light grey, varied drop
+                    drop = rng.choice((70.0, 120.0, 180.0, 240.0, 285.0))
+                    top = z + STOREY - SLAB - 4.0
+                    wall(side, a0 + 3, a1 - 3, top - drop, top, "blind", mat["blind"], out=-18.0, inn=24.0, collide=False)
     for su in (-1, 1):                                    # corner posts
         for v0 in (0.0, D):
             u = su * HW
@@ -500,6 +526,11 @@ def build_tower(name, mat):
     ix, iy = pt.wxy(-1200.0, cv0 - 3.0)
     text_actor(f"{tag}_lobby_available", "AVAILABLE", ix, iy, F1 + 215.0, out_yaw, 16.0, unreal.Color(r=18, g=18, b=20, a=255))
     text_actor(f"{tag}_lobby_sub", "OFFICES TO LET", ix, iy, F1 + 175.0, out_yaw, 7.0, unreal.Color(r=40, g=40, b=44, a=255))
+    # the desk and the wing plaque get their own light so they read from the doorway
+    dx, dy = pt.wxy(0.0, 1500.0)
+    point(f"{tag}_desk_light", dx, dy, F1 + 330.0, 120.0, 1000.0, color=(255, 226, 190), shadows=True)
+    wx2, wy2 = pt.wxy(-1200.0, cv0 - 150.0)
+    point(f"{tag}_wing_light", wx2, wy2, F1 + 230.0, 40.0, 500.0)
     # warm cove at the foot of the lobby face of the core
     B("liftcove", mat["warm"], u0 + 30, u1 - 30, v0 - 3, v0, F1 + 4.0, F1 + 10.0, collide=False, shadow=False)
 
