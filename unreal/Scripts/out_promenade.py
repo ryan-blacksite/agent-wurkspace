@@ -21,7 +21,18 @@ What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3
   stone tread 4 cm thick with a 3.5 cm nosing over the riser, a dark contrast strip on the nosing, a stone riser plate
   set 0.6 cm proud of the block face, and a 3 cm dark shadow-gap strip recessed under the nosing. The deck edge gets
   the same: a nosing lip on the paving border and a riser plate with a gap strip down the wall face.
-- Coast houses: REBUILT (see COAST DECISION below). Small gabled houses with eaves, a roof and wall colour that sit in the
+- Coast houses: REBUILT (see COAST DECISION below), round 2: five archetype meshes (one storey and two storey, 7-10.5 m
+  wide) built from real geometry in cm: recessed windows (10 cm reveals, glass at the back, white frames with mullions,
+  sills, head trim, shutters on some), a front door in a raised landing with a canopy or porch, balconies on the big
+  houses, a dark stone plinth, corner trim and a floor band, a gable roof with 40 cm eaves, fascia boards, soffit and a
+  ridge cap, and a chimney. Each house also gets a garden: a paved terrace and path, a low stone front wall with gate
+  posts, hedge on the other three sides, two small trees and shrubs. ONE unlit material (M_Prom_House) shades them with
+  the same baked sun and haze as the coast terrain and makes stucco grain and dirt, plinth blocks, roof tile courses,
+  tinted reflective-looking glass and paint in the shader (colours hashed per instance; fine detail fades with distance).
+  Houses face the tower. Houses whose anchor falls inside the future city grid (x -55330..-7330, y -37500..25500, from
+  city_plan.py) are skipped, and so are houses within 18 m of an already placed one; both counts go in the log.
+
+COAST DECISION below). Small gabled houses with eaves, a roof and wall colour that sit in the
   haze, and window bands, at every old house spot (position, yaw and footprint read from the old instances).
 
 COAST DECISION: rebuild, not hide. The houses stand on the first slopes 430 - 700 m out. At that range an 8 m house is
@@ -445,20 +456,166 @@ def build_materials():
     mats["riser"] = new_mic("MI_Prom_Riser", stone, {"TileSize": 160.0, "Rough": 0.65}, {"Tint": (0.84, 0.84, 0.85)}, st)
     mats["edge"] = new_mic("MI_Prom_NosingStrip", stone, {"TileSize": 160.0, "Rough": 0.5}, {"Tint": (0.28, 0.28, 0.3)}, st)
 
-    # --- coast houses: instances of the terrain's own unlit master (baked sun + aerial haze), flat colour
+    # --- coast houses: ONE unlit material, same baked sun + aerial haze as the coast terrain (M_Bay_Coast), but with the
+    # surface detail made in the shader. The mesh carries the part id in uv.x (4 * part + 2 + u cm / 1000) and the local
+    # surface coordinate in cm / 1000, so one mesh and one material give stucco, plinth stone, trim, roof tile courses,
+    # reflective glass, door/shutter paint, terrace pavers, hedge and trunk. Wall, roof and paint colours come from a hash
+    # of the instance position (ObjectPositionWS), so every house differs. Fine detail fades out with distance.
     coast = unreal.load_asset(COAST_MASTER)
     if coast is None:
         raise PromError(f"{COAST_MASTER} not found (run tower_city_bay.py first)")
-    walls = (("cream", (0.66, 0.62, 0.55)), ("ochre", (0.60, 0.54, 0.44)), ("white", (0.62, 0.64, 0.66)), ("blue", (0.52, 0.58, 0.66)))
-    roofs = (("terracotta", (0.36, 0.20, 0.15)), ("slate", (0.20, 0.22, 0.26)), ("warm", (0.30, 0.28, 0.26)))
-    mats["hwall"] = [(n, new_mic(f"MI_Prom_HouseWall_{n}", coast, {"Flat": 1.0}, {"FlatColor": c})) for n, c in walls]
-    mats["hroof"] = [(n, new_mic(f"MI_Prom_HouseRoof_{n}", coast, {"Flat": 1.0}, {"FlatColor": c})) for n, c in roofs]
-    mats["hwin"] = new_mic("MI_Prom_HouseWindow", coast, {"Flat": 1.0}, {"FlatColor": (0.05, 0.07, 0.10)})
+
+    def cdef(name, kind, fallback):
+        try:
+            fn = mel.get_material_default_scalar_parameter_value if kind == "s" else mel.get_material_default_vector_parameter_value
+            v = fn(coast, name)
+            if kind == "v":
+                return (v.r, v.g, v.b)
+            return float(v)
+        except Exception:  # noqa: BLE001
+            return fallback
+    m = new_material("M_Prom_House")
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    code = HOUSE_HLSL
+    emi = custom(m, code, 3, UV=node(m, unreal.MaterialExpressionTextureCoordinate),
+                 N=node(m, unreal.MaterialExpressionVertexNormalWS), WP=node(m, unreal.MaterialExpressionWorldPosition),
+                 OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
+                 Sun=vparam(m, "SunDir", *cdef("SunDir", "v", sun_dir())),
+                 HazeCol=vparam(m, "HazeColor", *cdef("HazeColor", "v", (0.33, 0.45, 0.60))),
+                 HazeDist=sparam(m, "HazeDist", cdef("HazeDist", "s", 175000.0)),
+                 Amb=sparam(m, "Ambient", cdef("Ambient", "s", 0.75)), SunK=sparam(m, "SunK", cdef("SunK", "s", 1.6)),
+                 Gain=sparam(m, "Gain", cdef("Gain", "s", 0.72)))
+    mel.connect_material_property(emi, "", MP.MP_EMISSIVE_COLOR)
+    mel.recompile_material(m)
+    mats["house"] = m
     return mats, notes
+
+
+# ------------------------------------------------------------------ house shader (HLSL for the Custom node)
+HOUSE_HLSL = """
+#define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
+float part = floor(UV.x / 4.0);
+float2 L = float2(UV.x - 4.0 * part - 2.0, UV.y) * 1000.0;
+float3 n = normalize(N);
+float dist = length(WP - Cam);
+float fd = saturate(1.0 - dist / 30000.0);
+float fm = saturate(1.0 - dist / 120000.0);
+float ft = saturate(1.0 - dist / 60000.0);
+float hh = H2(OP.xy * 0.01);
+float hh2 = frac(hh * 17.31 + 0.37);
+float hh3 = frac(hh * 53.7 + 0.71);
+float grain = H2(floor(L * 0.35 + part * 7.0));
+float dirt = 0.5 + 0.5 * sin(L.x * 0.012 + hh * 40.0) * sin(L.y * 0.019 + hh2 * 40.0);
+float3 col = float3(0.5, 0.5, 0.5);
+if (part < 0.5)
+{
+    float3 w0 = float3(0.74, 0.70, 0.62);
+    float3 w1 = float3(0.70, 0.63, 0.50);
+    float3 w2 = float3(0.60, 0.57, 0.52);
+    float3 w3 = float3(0.72, 0.70, 0.66);
+    float3 wc = lerp(lerp(w0, w1, step(0.25, hh)), lerp(w2, w3, step(0.75, hh)), step(0.5, hh));
+    float k = (0.93 + 0.14 * grain * fd + 0.07 * (1.0 - fd) * 0.5) * (0.86 + 0.18 * dirt * fm + 0.09 * (1.0 - fm));
+    k *= 0.84 + 0.16 * saturate(L.y / 250.0);
+    col = wc * k;
+}
+else if (part < 1.5)
+{
+    float row = floor(L.y / 35.0);
+    float cell = floor(L.x / 70.0 + 0.5 * row);
+    float br = 0.8 + 0.4 * H2(float2(cell, row));
+    float mort = max(step(0.94, frac(L.y / 35.0)), step(0.96, frac(L.x / 70.0 + 0.5 * row)));
+    col = float3(0.30, 0.29, 0.28) * lerp(1.0, br * (1.0 - 0.35 * mort), ft);
+}
+else if (part < 2.5)
+{
+    col = float3(0.80, 0.80, 0.78) * (0.93 + 0.07 * dirt);
+}
+else if (part < 3.5)
+{
+    float3 r0 = float3(0.40, 0.17, 0.10);
+    float3 r1 = float3(0.16, 0.18, 0.22);
+    float3 r2 = float3(0.30, 0.26, 0.23);
+    float3 rc = lerp(lerp(r0, r1, step(0.4, hh2)), r2, step(0.75, hh2));
+    float row = floor(L.y / 30.0);
+    float t = frac(L.y / 30.0);
+    float u2 = L.x / 24.0 + 0.5 * row;
+    float tv = H2(float2(floor(u2), row));
+    float shade = lerp(0.68, 1.0, smoothstep(0.0, 0.35, t));
+    float jt = 1.0 - 0.25 * step(0.93, frac(u2));
+    float detail = shade * jt * (0.85 + 0.3 * tv);
+    col = rc * lerp(1.0, detail, ft) * (0.9 + 0.15 * dirt);
+}
+else if (part < 4.5)
+{
+    float streak = 0.5 + 0.5 * sin((L.x + L.y) * 0.012 + hh * 10.0);
+    col = lerp(float3(0.05, 0.08, 0.11), float3(0.25, 0.42, 0.60), 0.35 + 0.4 * streak);
+}
+else if (part < 5.5)
+{
+    float3 a0 = float3(0.10, 0.22, 0.15);
+    float3 a1 = float3(0.07, 0.12, 0.24);
+    float3 a2 = float3(0.30, 0.07, 0.05);
+    float3 a3 = float3(0.20, 0.11, 0.06);
+    col = lerp(lerp(a0, a1, step(0.25, hh3)), lerp(a2, a3, step(0.75, hh3)), step(0.5, hh3));
+}
+else if (part < 6.5)
+{
+    float j = max(step(0.97, frac(L.x / 60.0)), step(0.97, frac(L.y / 60.0)));
+    col = float3(0.50, 0.47, 0.42) * (1.0 - 0.3 * j * ft) * (0.92 + 0.16 * grain * fd);
+}
+else if (part < 7.5)
+{
+    float2 cq = float2(floor(WP.x / 30.0) + floor(WP.z / 30.0) * 3.1, floor(WP.y / 30.0) + floor(WP.z / 30.0) * 5.7);
+    col = float3(0.035, 0.10, 0.03) * (0.7 + 0.6 * lerp(0.5, H2(cq), fm));
+}
+else
+{
+    col = float3(0.09, 0.06, 0.04);
+}
+float ndl = saturate(dot(n, normalize(Sun)));
+col *= 0.18 * (Amb + SunK * ndl) * Gain;
+float h = WP.z + 3750.0;
+float f = pow(saturate((dist - 45000.0) / HazeDist), 1.3) * 0.8;
+float mist = saturate(1.0 - h / 9000.0);
+f = saturate(f * (0.85 + 0.3 * mist));
+return lerp(col, HazeCol, f);
+"""
+
+
+def sun_dir():
+    try:
+        for a in ea.get_all_level_actors():
+            if a.get_class().get_name() == "DirectionalLight":
+                f = unreal.MathLibrary.conv_rotator_to_vector(a.get_actor_rotation())
+                return (-f.x, -f.y, -f.z)
+    except Exception:  # noqa: BLE001
+        pass
+    return (0.919, -0.335, 0.208)
+
+
+def custom(m, code, out_n, **ins):
+    """A Custom (HLSL) node with named inputs (expressions or numbers)."""
+    e = mel.create_material_expression(m, unreal.MaterialExpressionCustom, -700, _pos[0] * 20)
+    _pos[0] += 1
+    e.set_editor_property("code", code)
+    e.set_editor_property("output_type", {1: unreal.CustomMaterialOutputType.CMOT_FLOAT1, 3: unreal.CustomMaterialOutputType.CMOT_FLOAT3}[out_n])
+    lst = []
+    for k in ins:
+        ci = unreal.CustomInput()
+        ci.set_editor_property("input_name", k)
+        lst.append(ci)
+    e.set_editor_property("inputs", lst)
+    for k, v in ins.items():
+        if not mel.connect_material_expressions(v, "", e, k):
+            L.append(f"custom node: input {k} did not connect")
+    return e
 
 
 # ------------------------------------------------------------------ generated house meshes
 FLIP = True             # same winding convention as tower_city_bay.build_mesh
+
+# part ids carried in uv.x (see HOUSE_HLSL)
+WALL, PLINTH, TRIM, TILE, GLASS, PAINT, PAVER, HEDGE, DARK = range(9)
 
 
 def build_mesh(name, verts, uvs, tris):
@@ -483,80 +640,283 @@ def build_mesh(name, verts, uvs, tris):
     return sm
 
 
-class Geo:
-    """Triangles with their own vertices (hard edges). A face looks the way (b - a) x (c - a) points."""
-    def __init__(self):
-        self.v, self.t = [], []
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
-    def quad(self, a, b, c, d):
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+class Geo:
+    """Triangles with their own vertices (hard edges). Every face takes an outward `hint` normal; the winding is fixed to
+    match it, so the order of the points never matters. uv.x = 4 * part + 2 + u / 1000 cm, uv.y = v / 1000 cm, where (u, v)
+    follows the dominant axis of the hint: x faces (y, z), y faces (x, z), z faces (x, y); roof slopes (roof=ridge z) use
+    (x, distance down the slope)."""
+    def __init__(self):
+        self.v, self.uv, self.t = [], [], []
+
+    def _uv(self, part, p, hint, roof):
+        if roof is not None:
+            u, v = p[0], math.hypot(p[1], p[2] - roof)
+        else:
+            ax = max(range(3), key=lambda i: abs(hint[i]))
+            u, v = ((p[1], p[2]), (p[0], p[2]), (p[0], p[1]))[ax]
+        return (4.0 * part + 2.0 + u / 1000.0, v / 1000.0)
+
+    def q(self, part, pts, hint, roof=None):
+        n = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
+        if _dot(n, hint) < 0:
+            pts = [pts[0], pts[3], pts[2], pts[1]]
         i = len(self.v)
-        self.v.extend((a, b, c, d))
+        for p in pts:
+            self.v.append(p)
+            self.uv.append(self._uv(part, p, hint, roof))
         self.t.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
 
-    def tri(self, a, b, c):
+    def tri(self, part, pts, hint, roof=None):
+        n = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
+        if _dot(n, hint) < 0:
+            pts = [pts[0], pts[2], pts[1]]
         i = len(self.v)
-        self.v.extend((a, b, c))
+        for p in pts:
+            self.v.append(p)
+            self.uv.append(self._uv(part, p, hint, roof))
         self.t.append((i, i + 1, i + 2))
 
-    def box(self, x0, x1, y0, y1, z0, z1):
-        p = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
-        for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-            self.quad(*(p[q] for q in f))
+    def bx(self, part, x0, x1, y0, y1, z0, z1, skip=("-z",)):
+        x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
+        f = {"+x": ([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], (1, 0, 0)),
+             "-x": ([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], (-1, 0, 0)),
+             "+y": ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)),
+             "-y": ([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], (0, -1, 0)),
+             "+z": ([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1)),
+             "-z": ([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1))}
+        for k, (pts, h) in f.items():
+            if k not in skip:
+                self.q(part, pts, h)
+
+    def blob(self, part, cx, cy, cz, rx, rz):
+        """A faceted shrub / tree crown: two rings of six, a point above and a point below."""
+        ring = lambda z, r, ph: [(cx + r * math.cos(ph + k * math.pi / 3), cy + r * math.sin(ph + k * math.pi / 3), z) for k in range(6)]
+        r1, r2 = ring(cz - 0.2 * rz, 0.95 * rx, 0.0), ring(cz + 0.4 * rz, 0.75 * rx, 0.3)
+        bot, top = (cx, cy, cz - 0.75 * rz), (cx, cy, cz + 0.85 * rz)
+        c = (cx, cy, cz)
+
+        def out(*ps):
+            return tuple(sum(p[i] for p in ps) / len(ps) - c[i] for i in range(3))
+        for k in range(6):
+            a, b = r1[k], r1[(k + 1) % 6]
+            self.tri(part, [bot, a, b], out(bot, a, b))
+            a2, b2 = r2[k], r2[(k + 1) % 6]
+            self.q(part, [a, b, b2, a2], out(a, b, b2, a2))
+            self.tri(part, [top, a2, b2], out(top, a2, b2))
 
     def build(self, name):
-        return build_mesh(name, self.v, [(0.0, 0.0)] * len(self.v), self.t)
+        return build_mesh(name, self.v, self.uv, self.t)
 
 
-# Unit house: 1 x 1 footprint centred on the origin, base at z 0, 1.0 tall; scaled per instance by (w, d, H) cm.
-# Ridge runs along x. Walls to ZW, a gable roof with eaves over them to ZR.
-ZW, ZR, ZE, RT = 0.60, 1.0, 0.585, 0.02      # wall top, ridge, eave edge (top), roof slab thickness
-OW, OX = 0.56, 0.54                           # roof half-width across (eaves), half-length along (barge overhang)
+# Archetypes: (name, W (x, ridge direction), D (y), floors, features). Front (the door side) is local -y.
+FH = 270.0                      # floor height
+EAVE, SLAB = 40.0, 12.0         # eave overhang, roof slab thickness
+ARCH = (
+    ("a0", 700.0, 500.0, 1, ("canopy", "shutters", "chimney_l")),
+    ("a1", 860.0, 580.0, 1, ("porch", "shutters", "chimney_r")),
+    ("a2", 860.0, 600.0, 2, ("canopy", "shutters", "chimney_l")),
+    ("a3", 1050.0, 680.0, 2, ("porch", "balcony", "chimney_r")),
+    ("a4", 960.0, 640.0, 2, ("canopy", "balcony", "shutters", "chimney_l")),
+)
 
 
-def house_wall():
+def wall_face(g, axis, sign, c, s0, s1, z0, z1, openings):
+    """A wall face on the plane axis = c, spanning s0..s1 (the other horizontal axis) and z0..z1, with rectangular openings
+    [(h0, h1, zb0, zb1)] cut out. Pieces butt; the face normal is axis * sign."""
+    xs = sorted({s0, s1} | {o[0] for o in openings} | {o[1] for o in openings})
+
+    def face(sa, sb, za, zb):
+        if axis == "y":
+            pts, hint = [(sa, c, za), (sb, c, za), (sb, c, zb), (sa, c, zb)], (0, sign, 0)
+        else:
+            pts, hint = [(c, sa, za), (c, sb, za), (c, sb, zb), (c, sa, zb)], (sign, 0, 0)
+        g.q(WALL, pts, hint)
+    for xa, xb in zip(xs, xs[1:]):
+        mid = (xa + xb) / 2
+        z = z0
+        for oz0, oz1 in sorted((o[2], o[3]) for o in openings if o[0] <= mid <= o[1]):
+            if oz0 > z:
+                face(xa, xb, z, oz0)
+            z = max(z, oz1)
+        if z < z1:
+            face(xa, xb, z, z1)
+
+
+def hbox(g, part, axis, h0, h1, c0, c1, z0, z1):
+    """A box on a wall: horizontal range h0..h1 along the wall, depth range c0..c1 along the wall's normal axis."""
+    if axis == "y":
+        g.bx(part, h0, h1, c0, c1, z0, z1)
+    else:
+        g.bx(part, c0, c1, h0, h1, z0, z1)
+
+
+def opening_detail(g, axis, sign, c, o, kind, shutters):
+    """Recessed reveal, glass (or door leaf) 10 cm back, white frame with mullions, sill and head trim, optional shutters."""
+    h0, h1, z0, z1 = o
+    R = 10.0 if kind != "door" else 12.0
+    cd = c - sign * R
+
+    def pl(h, ca, cb, za, zb):                      # a quad in the plane h = const spanning depth ca..cb
+        return [(h, ca, za), (h, cb, za), (h, cb, zb), (h, ca, zb)] if axis == "y" else [(ca, h, za), (cb, h, za), (cb, h, zb), (ca, h, zb)]
+
+    def fl(z, ca, cb, ha, hb):                      # a quad at height z
+        return [(ha, ca, z), (hb, ca, z), (hb, cb, z), (ha, cb, z)] if axis == "y" else [(ca, ha, z), (ca, hb, z), (cb, hb, z), (cb, ha, z)]
+
+    def nrm(h=0.0, n=0.0, z=0.0):
+        return (h, n, z) if axis == "y" else (n, h, z)
+    g.q(WALL, pl(h0, c, cd, z0, z1), nrm(h=1.0))
+    g.q(WALL, pl(h1, c, cd, z0, z1), nrm(h=-1.0))
+    g.q(WALL, fl(z0, c, cd, h0, h1), nrm(z=1.0))
+    g.q(WALL, fl(z1, c, cd, h0, h1), nrm(z=-1.0))
+    # glass or door leaf at the back of the reveal
+    plane = ([(h0, cd, z0), (h1, cd, z0), (h1, cd, z1), (h0, cd, z1)] if axis == "y"
+             else [(cd, h0, z0), (cd, h1, z0), (cd, h1, z1), (cd, h0, z1)])
+    g.q(PAINT if kind == "door" else GLASS, plane, nrm(n=sign))
+    d0, d1 = sorted((cd, cd + sign * 6.0))                                  # frame: 6 cm deep, in front of the glass
+    fw = 6.0
+    hbox(g, TRIM, axis, h0, h0 + fw, d0, d1, z0, z1)
+    hbox(g, TRIM, axis, h1 - fw, h1, d0, d1, z0, z1)
+    hbox(g, TRIM, axis, h0, h1, d0, d1, z1 - fw, z1)
+    hbox(g, TRIM, axis, h0, h1, d0, d1, z0, z0 + fw)
+    if kind == "win":
+        hm, zm = (h0 + h1) / 2, (z0 + z1) / 2
+        hbox(g, TRIM, axis, hm - 2.0, hm + 2.0, d0, d1, z0, z1)
+        hbox(g, TRIM, axis, h0, h1, d0, d1, zm - 2.0, zm + 2.0)
+    s0_, s1_ = sorted((c, c + sign * 8.0))
+    hbox(g, TRIM, axis, h0 - 8.0, h1 + 8.0, s0_, s1_, z0 - 8.0, z0)             # sill
+    t0_, t1_ = sorted((c, c + sign * 4.0))
+    hbox(g, TRIM, axis, h0 - 6.0, h1 + 6.0, t0_, t1_, z1, z1 + 10.0)            # head
+    if shutters and kind == "win":
+        sh0, sh1 = sorted((c, c + sign * 3.0))
+        hbox(g, PAINT, axis, h0 - 52.0, h0 - 5.0, sh0, sh1, z0, z1)
+        hbox(g, PAINT, axis, h1 + 5.0, h1 + 52.0, sh0, sh1, z0, z1)
+
+
+def make_house(name, W, D, floors, feats):
     g = Geo()
-    g.box(-0.5, 0.5, -0.5, 0.5, 0.0, ZW)
-    apex = ZR - RT - 0.005
-    g.tri((0.5, -0.5, ZW), (0.5, 0.5, ZW), (0.5, 0.0, apex))          # gable ends, normal +x
-    g.tri((-0.5, -0.5, ZW), (-0.5, 0.0, apex), (-0.5, 0.5, ZW))       # normal -x
-    return g
-
-
-def house_roof():
-    g = Geo()
-    X = OX
-    # top slopes
-    g.quad((-X, OW, ZE), (-X, 0.0, ZR), (X, 0.0, ZR), (X, OW, ZE))                      # +y slope, normal +y +z
-    g.quad((-X, -OW, ZE), (X, -OW, ZE), (X, 0.0, ZR), (-X, 0.0, ZR))                    # -y slope
-    # undersides (face down)
-    t = RT
-    g.quad((-X, OW, ZE - t), (X, OW, ZE - t), (X, 0.0, ZR - t), (-X, 0.0, ZR - t))
-    g.quad((-X, -OW, ZE - t), (-X, 0.0, ZR - t), (X, 0.0, ZR - t), (X, -OW, ZE - t))
-    # eave edges
-    g.quad((-X, OW, ZE - t), (-X, OW, ZE), (X, OW, ZE), (X, OW, ZE - t))                # +y
-    g.quad((-X, -OW, ZE - t), (X, -OW, ZE - t), (X, -OW, ZE), (-X, -OW, ZE))            # -y
-    # barge edges at the two ends (thin chevrons)
-    g.quad((X, OW, ZE - t), (X, OW, ZE), (X, 0.0, ZR), (X, 0.0, ZR - t))                # +x, +y half
-    g.quad((X, -OW, ZE - t), (X, 0.0, ZR - t), (X, 0.0, ZR), (X, -OW, ZE))              # +x, -y half
-    g.quad((-X, OW, ZE - t), (-X, 0.0, ZR - t), (-X, 0.0, ZR), (-X, OW, ZE))            # -x, +y half
-    g.quad((-X, -OW, ZE - t), (-X, -OW, ZE), (-X, 0.0, ZR), (-X, 0.0, ZR - t))          # -x, -y half
-    return g
-
-
-def house_win():
-    g = Geo()
-    e = 0.0015
-    z0, z1 = 0.32, 0.50
-    for i in range(4):                                  # long faces: four windows each
-        cx = -0.375 + i * 0.25
-        x0, x1 = cx - 0.07, cx + 0.07
-        g.quad((x0, 0.5 + e, z0), (x0, 0.5 + e, z1), (x1, 0.5 + e, z1), (x1, 0.5 + e, z0))      # +y
-        g.quad((x0, -0.5 - e, z0), (x1, -0.5 - e, z0), (x1, -0.5 - e, z1), (x0, -0.5 - e, z1))  # -y
-    for cy in (-0.2, 0.2):                              # short faces: two windows each
-        y0, y1 = cy - 0.09, cy + 0.09
-        g.quad((0.5 + e, y0, z0), (0.5 + e, y1, z0), (0.5 + e, y1, z1), (0.5 + e, y0, z1))      # +x
-        g.quad((-0.5 - e, y0, z0), (-0.5 - e, y0, z1), (-0.5 - e, y1, z1), (-0.5 - e, y1, z0))  # -x
-    return g
+    hx, hy = W / 2.0, D / 2.0
+    WH = floors * FH
+    base = -250.0
+    # --- openings per face: ground floor z 95..235, first floor +FH; door on the front (-y)
+    def win(h, f):
+        return (h - 60.0, h + 60.0, f * FH + 95.0, f * FH + 235.0)
+    front, back, side_r, side_l = [], [], [], []
+    for f in range(floors):
+        for h in (-0.3 * W, 0.3 * W):
+            front.append(win(h, f))
+        back.extend(win(h, f) for h in (-0.3 * W, 0.0, 0.3 * W))
+        side_r.append(win(0.0, f))
+        side_l.append(win(0.0, f))
+    door = (-52.0, 52.0, 62.0, 245.0)
+    front.append(door)
+    balc = None
+    if floors == 2:
+        if "balcony" in feats:
+            balc = (-55.0, 55.0, FH + 4.0, FH + 214.0)
+            front.append(balc)
+        else:
+            front.append(win(0.0, 1))
+    wall_face(g, "y", -1, -hy, -hx, hx, base, WH, front)
+    wall_face(g, "y", 1, hy, -hx, hx, base, WH, back)
+    wall_face(g, "x", 1, hx, -hy, hy, base, WH, side_r)
+    wall_face(g, "x", -1, -hx, -hy, hy, base, WH, side_l)
+    shut = "shutters" in feats
+    for o in front:
+        if o is door:
+            opening_detail(g, "y", -1, -hy, o, "door", False)
+        elif o is balc:
+            opening_detail(g, "y", -1, -hy, o, "balc", False)
+        else:
+            opening_detail(g, "y", -1, -hy, o, "win", shut)
+    for o in back:
+        opening_detail(g, "y", 1, hy, o, "win", False)
+    for o in side_r:
+        opening_detail(g, "x", 1, hx, o, "win", False)
+    for o in side_l:
+        opening_detail(g, "x", -1, -hx, o, "win", False)
+    # --- plinth (proud 4 cm), corner trim, floor band
+    g.bx(PLINTH, -hx - 4, hx + 4, -hy - 4, hy + 4, base, 60.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x0, x1 = (hx - 14.0, hx + 3.0) if sx > 0 else (-hx - 3.0, -hx + 14.0)
+            y0, y1 = (hy - 14.0, hy + 3.0) if sy > 0 else (-hy - 3.0, -hy + 14.0)
+            g.bx(TRIM, x0, x1, y0, y1, 60.0, WH)
+    if floors == 2 and balc is None:
+        g.bx(TRIM, -hx - 3, hx + 3, -hy - 3, hy + 3, FH - 8.0, FH + 8.0)
+    # --- roof: gable along x, eaves 40 cm, fascia, soffit, ridge cap
+    HS = hy + EAVE
+    ZE = WH + 4.0
+    RZ = ZE + HS * 0.5
+    X = hx + EAVE
+    T = SLAB
+    g.q(TILE, [(-X, HS, ZE), (X, HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, 0.5, 1), roof=RZ)
+    g.q(TILE, [(-X, -HS, ZE), (X, -HS, ZE), (X, 0.0, RZ), (-X, 0.0, RZ)], (0, -0.5, 1), roof=RZ)
+    g.q(TRIM, [(-X, HS, ZE - T), (X, HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, -0.5, -1))
+    g.q(TRIM, [(-X, -HS, ZE - T), (X, -HS, ZE - T), (X, 0.0, RZ - T), (-X, 0.0, RZ - T)], (0, 0.5, -1))
+    for sgn in (-1, 1):                                                  # barge edges at both gable ends
+        for sy in (-1, 1):
+            g.q(TRIM, [(sgn * X, sy * HS, ZE - T), (sgn * X, 0.0, RZ - T), (sgn * X, 0.0, RZ), (sgn * X, sy * HS, ZE)], (sgn, 0, 0))
+    g.bx(TRIM, -X, X, HS, HS + 3.0, ZE - 18.0, ZE + 4.0)                 # fascia boards
+    g.bx(TRIM, -X, X, -HS - 3.0, -HS, ZE - 18.0, ZE + 4.0)
+    g.bx(TILE, -X, X, -13.0, 13.0, RZ - 5.0, RZ + 9.0)                   # ridge cap
+    apex = RZ - T - 2.0
+    g.tri(WALL, [(hx, -hy, WH), (hx, hy, WH), (hx, 0.0, apex)], (1, 0, 0))
+    g.tri(WALL, [(-hx, -hy, WH), (-hx, hy, WH), (-hx, 0.0, apex)], (-1, 0, 0))
+    # --- chimney
+    cxp = (-0.28 if "chimney_l" in feats else 0.28) * W
+    g.bx(PLINTH, cxp - 36, cxp + 36, hy * 0.25 - 36, hy * 0.25 + 36, WH, RZ + 110.0)
+    g.bx(TRIM, cxp - 44, cxp + 44, hy * 0.25 - 44, hy * 0.25 + 44, RZ + 110.0, RZ + 122.0)
+    # --- door: raised landing and step, canopy (and porch posts)
+    g.bx(PAVER, -85.0, 85.0, -hy - 100.0, -hy - 4.0, base, 57.0)
+    g.bx(PAVER, -105.0, 105.0, -hy - 150.0, -hy - 100.0, base, 28.0)
+    if "canopy" in feats or "porch" in feats:
+        dep = 105.0 if "porch" in feats else 80.0
+        g.bx(TRIM, -115.0, 115.0, -hy - dep, -hy, 262.0, 274.0)
+        g.bx(TILE, -125.0, 125.0, -hy - dep - 6.0, -hy, 274.0, 280.0)
+    if "porch" in feats:
+        for sx in (-1, 1):
+            g.bx(TRIM, sx * 105.0 - 7, sx * 105.0 + 7, -hy - 99.0, -hy - 85.0, 57.0, 262.0)
+    # --- balcony (first-floor door-window, slab, rail, balusters)
+    if balc is not None:
+        g.bx(TRIM, -135.0, 135.0, -hy - 95.0, -hy, FH - 16.0, FH - 2.0)
+        for (x0, x1, y0, y1) in ((-135.0, 135.0, -hy - 95.0, -hy - 91.0), (-135.0, -131.0, -hy - 95.0, -hy), (131.0, 135.0, -hy - 95.0, -hy)):
+            g.bx(DARK, x0, x1, y0, y1, FH + 96.0, FH + 104.0)
+        for k in range(15):
+            xb = -131.0 + k * 262.0 / 14
+            g.bx(DARK, xb - 1.5, xb + 1.5, -hy - 94.0, -hy - 91.0, FH - 2.0, FH + 96.0)
+        for sx in (-1, 1):
+            for k in range(1, 5):
+                yb = -hy - k * 19.0
+                g.bx(DARK, sx * 133.0 - 1.5, sx * 133.0 + 1.5, yb - 1.5, yb + 1.5, FH - 2.0, FH + 96.0)
+    # --- garden: terrace, path, low front wall, hedge on the other sides, trees and shrubs
+    GX, GF, GB = hx + 260.0, hy + 420.0, hy + 260.0
+    g.bx(PAVER, -hx, hx, -hy - 300.0, -hy - 4.0, base, 6.0)
+    g.bx(PAVER, -70.0, 70.0, -GF, -hy - 300.0, base, 5.0)
+    for sx in (-1, 1):
+        g.bx(PLINTH, sx * 80.0 - 15.0, sx * 80.0 + 15.0, -GF - 15.0, -GF + 15.0, base, 95.0)
+    g.bx(PLINTH, -GX, -80.0, -GF - 12.0, -GF + 12.0, base, 72.0)
+    g.bx(PLINTH, 80.0, GX, -GF - 12.0, -GF + 12.0, base, 72.0)
+    g.bx(HEDGE, -GX - 30.0, -GX + 30.0, -GF + 12.0, GB, base, 110.0)
+    g.bx(HEDGE, GX - 30.0, GX + 30.0, -GF + 12.0, GB, base, 110.0)
+    g.bx(HEDGE, -GX, GX, GB - 30.0, GB + 30.0, base, 110.0)
+    for tx, ty in ((-hx - 130.0, -hy - 220.0), (hx + 150.0, hy * 0.2)):
+        g.bx(DARK, tx - 11, tx + 11, ty - 11, ty + 11, -20.0, 175.0)
+        g.blob(HEDGE, tx, ty, 285.0, 150.0, 130.0)
+    for sx, sy in ((-hx - 45.0, -hy + 40.0), (hx + 45.0, -hy + 60.0), (-hx - 45.0, hy - 80.0)):
+        g.blob(HEDGE, sx, sy, 38.0, 55.0, 48.0)
+    return g.build("SM_Prom_House_" + name)
 
 
 # ------------------------------------------------------------------ paving
@@ -664,6 +1024,10 @@ def build_steps(bt, mats):
 
 
 # ------------------------------------------------------------------ coast houses
+CITY_BOX = (-55330.0, -7330.0, -37500.0, 25500.0)       # city_plan.py: AXIS x range, COLS/ROWS y extent (future city grid)
+MIN_SPACING = 1800.0                                     # cm between house anchors, so gardens do not overlap
+
+
 def read_house_sources(actors):
     srcs = [a for a in actors if a.get_actor_label().startswith(HOUSE_PREFIX)]
     out = []
@@ -678,30 +1042,32 @@ def read_house_sources(actors):
 
 def build_houses(bt, mats, houses):
     rng = random.Random(21)
-    combos = ((0, 0), (0, 1), (1, 0), (2, 1), (2, 0), (3, 1), (1, 2), (3, 2))
-    walls = {i: [] for i in range(len(mats["hwall"]))}
-    roofs = {i: [] for i in range(len(mats["hroof"]))}
-    wins = []
+    meshes = {a[0]: (make_house(*a), a[1], a[2]) for a in ARCH}
+    kept = []
+    in_city = close = 0
     for h in houses:
+        x, y = h["x"], h["y"]
+        if CITY_BOX[0] <= x <= CITY_BOX[1] and CITY_BOX[2] <= y <= CITY_BOX[3]:
+            in_city += 1
+            continue
+        if any(math.hypot(x - k[0], y - k[1]) < MIN_SPACING for k in kept):
+            close += 1
+            continue
+        kept.append((x, y))
         w, d, hh = h["sx"] * 100.0, h["sy"] * 100.0, h["sz"] * 100.0
         ground = h["z"] - hh / 2.0 + 120.0                        # old boxes were centred 120 cm under the terrain sample
-        wi, ri = rng.choice(combos)
-        t = xform(h["x"], h["y"], ground - 100.0, h["yaw"], w, d, hh * 1.2)
-        walls[wi].append(t)
-        roofs[ri].append(t)
-        wins.append(t)
-    sw = house_wall().build("SM_Prom_HouseWall")
-    sr = house_roof().build("SM_Prom_HouseRoof")
-    sn = house_win().build("SM_Prom_HouseWin")
-    for i, (nm, mi) in enumerate(mats["hwall"]):
-        for t in walls[i]:
-            bt.add(f"house_wall_{nm}", sw, mi, t, False)
-    for i, (nm, mi) in enumerate(mats["hroof"]):
-        for t in roofs[i]:
-            bt.add(f"house_roof_{nm}", sr, mi, t, False)
-    for t in wins:
-        bt.add("house_windows", sn, mats["hwin"], t, False)
-    return len(houses)
+        if hh < 400.0:
+            name = "a0" if w < 800.0 else "a1"
+        else:
+            name = "a2" if w < 950.0 else ("a4" if w < 1030.0 else "a3")
+        sm, aw, ad = meshes[name]
+        r = math.hypot(x, y) or 1.0
+        yaw = math.degrees(math.atan2(-x / r, y / r)) + rng.uniform(-25.0, 25.0)       # door side (-y) faces the tower / the bay
+        xs, ys = max(0.88, min(1.2, w / aw)), max(0.88, min(1.2, d / ad))
+        bt.add("house_" + name, sm, mats["house"], xform(x, y, ground, yaw, xs, ys, 1.0), False)
+    L.append(f"coast houses: {len(houses)} read, {in_city} skipped inside the city grid x {CITY_BOX[0]:.0f}..{CITY_BOX[1]:.0f}, "
+             f"y {CITY_BOX[2]:.0f}..{CITY_BOX[3]:.0f}, {close} skipped for overlap (< {MIN_SPACING:.0f} cm apart), {len(kept)} built")
+    return len(kept)
 
 
 # ------------------------------------------------------------------ run
