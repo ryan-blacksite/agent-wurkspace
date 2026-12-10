@@ -461,7 +461,7 @@ def step4():
 
     # open (-y) side and the far (+x) end; the +y side is the wall, the -x end is the stair entry
     run("f9b_rail_open", "x", OY0 - 4.0, OX0, OX1 + 8.0)
-    run("f9b_rail_far", "y", OX1 + 4.0, OY0 - 1.0, OY1)
+    run("f9b_rail_far", "y", OX1 + 4.0, OY0 - 1.0, 1334.0)
     log("balustrade: 105 cm, on the open (-y) side and the far (+x) end. The wall side and the stair entry end are "
         "left open; the opening has only two other sides, so there is no third run.")
 
@@ -524,13 +524,20 @@ def inside(x, y, r, m=0.0):
     return r[0] - m <= x <= r[1] + m and r[2] - m <= y <= r[3] + m
 
 
-def plight(label, x, y, z, folder):
-    a = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
-    c = a.get_component_by_class(unreal.PointLightComponent)
+LIGHT_CD = 60.0              # rect light intensity, candelas (about 2x the earlier 30 cd points)
+LIGHT_SIZE = 60.0            # source width and height, cm
+
+
+def rlight(label, x, y, z, folder):
+    """RectLight 60 x 60 facing straight down, soft and flat on the ceiling."""
+    a = eas.spawn_actor_from_class(unreal.RectLight, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-90.0, yaw=0.0))
+    c = a.get_component_by_class(unreal.RectLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
     c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
-    c.set_editor_property("intensity", 30.0)
-    c.set_editor_property("attenuation_radius", 650.0)
+    c.set_editor_property("intensity", LIGHT_CD)
+    c.set_editor_property("source_width", LIGHT_SIZE)
+    c.set_editor_property("source_height", LIGHT_SIZE)
+    c.set_editor_property("attenuation_radius", 700.0)
     c.set_editor_property("use_temperature", True)
     c.set_editor_property("temperature", 4000.0)
     c.set_editor_property("cast_shadows", False)
@@ -541,36 +548,32 @@ def plight(label, x, y, z, folder):
 
 
 def step8():
+    Z9L, Z8L = -38.0, -418.0      # 2 cm under the ceiling underside (-36 / -416)
     xs = [-1400.0 + 400.0 * k for k in range(8)]
     ys = [-1200.0 + 400.0 * k for k in range(7)]
     n9 = n8 = 0
     for x in xs:
         for y in ys:
-            if inside(x, y, ELEV_RECT) or inside(x, y, STAIR_CORE_RECT) or inside(x, y, OFFICE_RECT):
+            if inside(x, y, ELEV_RECT) or inside(x, y, STAIR_CORE_RECT):
                 continue
-            if any(inside(x, y, (w[0], w[1], w[2], w[3]), 30.0) for w in wall_boxes):
-                continue
-            plight(f"f9b_light_{n9:02d}", x, y, C9 - 13.0, "Floor9/Bones/Lights")
-            n9 += 1
+            if not inside(x, y, OFFICE_RECT):
+                if not any(inside(x, y, w, 30.0) for w in wall_boxes):
+                    # the aisle duct (y 780..820) hangs below the ceiling: move that row clear of it on floor 9
+                    y9 = 700.0 if abs(y - 800.0) < 1.0 else y
+                    rlight(f"f9b_light_{n9:02d}", x, y9, Z9L, "Floor9/Bones/Lights")
+                    n9 += 1
             if not inside(x, y, OPEN_RECT):
-                plight(f"f8b_light_{n8:02d}", x, y, C8 - 13.0, "Floor8/Bones/Lights")
+                rlight(f"f8b_light_{n8:02d}", x, y, Z8L, "Floor8/Bones/Lights")
                 n8 += 1
-    # floor 8 has no offices: add the grid points the office block removed
-    for x in xs:
-        for y in ys:
-            if inside(x, y, OFFICE_RECT) and not (inside(x, y, ELEV_RECT) or inside(x, y, STAIR_CORE_RECT)):
-                plight(f"f8b_light_{n8:02d}", x, y, C8 - 13.0, "Floor8/Bones/Lights")
-                n8 += 1
-    # one pair of lights per office
+    # two lights per office (clear of the beams at x 85..115, 665..695, 1245..1275 and the north duct)
     k = 0
-    for i in range(4):
-        cx = 370.0 * i + 185.0
-        for y in (-1180.0, -1040.0):
-            plight(f"f9b_light_office{i + 1}_{k}", cx, y, C9 - 13.0, "Floor9/Bones/Lights")
+    for cx in (185.0, 555.0, 925.0, 1330.0):
+        for y in (-1240.0, -1100.0):
+            rlight(f"f9b_light_office_{k:02d}", cx, y, Z9L, "Floor9/Bones/Lights")
             n9 += 1
             k += 1
-    log(f"lights: {n9} on floor 9 (z {C9 - 13.0:.0f}), {n8} on floor 8 (z {C8 - 13.0:.0f}); 4000 K, 30 cd, "
-        f"650 cm reach, no shadows, grid every 400 cm")
+    log(f"lights: {n9} RectLights on floor 9 (z {Z9L:.0f}), {n8} on floor 8 (z {Z8L:.0f}); {LIGHT_SIZE:.0f}x{LIGHT_SIZE:.0f} cm, "
+        f"facing down, {LIGHT_CD:.0f} cd, 4000 K, no shadows, grid every 400 cm")
 
 
 # ----------------------------------------------------------------------------- step 9: clash check
