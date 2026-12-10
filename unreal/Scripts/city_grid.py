@@ -706,54 +706,53 @@ def removals():
 
 
 # ------------------------------------------------------------------ terrain
-def _hits(r, out):
+def _hit_of(r):
+    """The HitResult inside a trace result (a HitResult, or a tuple holding one)."""
+    if isinstance(r, unreal.HitResult):
+        return r
     if isinstance(r, (tuple, list)):
         for x in r:
-            _hits(x, out)
-    elif isinstance(r, unreal.HitResult):
-        out.append(r)
+            h = _hit_of(x)
+            if h is not None:
+                return h
+    return None
 
 
-def _hit_actor_z(h):
-    try:
-        return h.get_editor_property("hit_actor"), h.get_editor_property("impact_point").z
-    except Exception:  # noqa: BLE001
-        pass
-    act, z = None, None
-    for item in h.to_tuple():
-        if isinstance(item, unreal.Actor) and act is None:
-            act = item
-        elif isinstance(item, unreal.Vector) and z is None:
-            z = item.z
-    return act, z
+_shape_logged = [False]
 
 
 def terrain():
-    """Max landscape z at the corners, edge middles and centre of every block, from line traces. Returns (dict, notes)."""
+    """Max landscape z at the corners, edge middles and centre of every block, from line traces. Returns a dict.
+    Trace: line_trace_single, trace_complex True, from z 60000 down to -20000. A hit counts when its actor is a
+    LandscapeProxy; if something else is hit first (an old building), the trace restarts just below that hit."""
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    land = set()
-    for a in ea.get_all_level_actors():
-        if "Landscape" in a.get_class().get_name():
-            land.add(a.get_name())
-    log(f"landscape actors: {len(land)}")
     cache = {}
 
     def ground_z(x, y):
         key = (round(x), round(y))
         if key in cache:
             return cache[key]
-        r = unreal.SystemLibrary.line_trace_multi(world, unreal.Vector(x, y, 60000.0), unreal.Vector(x, y, -60000.0),
-                                                  unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [],
-                                                  unreal.DrawDebugTrace.NONE, True)
-        hs = []
-        _hits(r, hs)
-        zs = []
-        for h in hs:
-            act, z = _hit_actor_z(h)
-            if z is not None and act is not None and act.get_name() in land:
-                zs.append(z)
-        cache[key] = max(zs) if zs else None
-        return cache[key]
+        z0, res = 60000.0, None
+        for _ in range(16):
+            r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, z0), unreal.Vector(x, y, -20000.0),
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [],
+                                                       unreal.DrawDebugTrace.NONE, True)
+            if not _shape_logged[0]:
+                _shape_logged[0] = True
+                log(f"first trace raw result: type {type(r).__name__}; {str(r)[:300]}")
+            h = _hit_of(r)
+            if h is None:
+                break
+            t = h.to_tuple()
+            if not t[0]:
+                break
+            act, pt = t[9], t[5]
+            if isinstance(act, unreal.LandscapeProxy):
+                res = pt.z
+                break
+            z0 = pt.z - 1.0
+        cache[key] = res
+        return res
 
     out = {}
     unmeasured = 0
@@ -766,12 +765,12 @@ def terrain():
         mx = max(got) if got else None
         if mx is None:
             unmeasured += 1
-        out[name] = {"zone": CP.ZONE.get(name), "samples": [None if z is None else round(z, 1) for z in zs],
+        out[name] = {"zone": CP.ZONE.get(name), "hits": len(got), "samples": [None if z is None else round(z, 1) for z in zs],
                      "max_z": None if mx is None else round(mx, 1),
-                     "needs_grading": True if mx is None else mx > GRADING_Z,
+                     "needs_grading": False if mx is None else mx > GRADING_Z,
                      "measured": mx is not None}
     log(f"terrain: {len(out)} blocks, {len(cache)} traces, {unmeasured} blocks with no landscape hit "
-        f"(marked needs_grading, measured false)")
+        f"(needs_grading false, measured false); hits per block: " + ", ".join(f"{k}={v['hits']}/9" for k, v in out.items()))
     return out
 
 
