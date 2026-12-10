@@ -24,7 +24,7 @@ Layout (all rectangles are (x0, x1, y0, y1)):
   the generated skyscraper. To swap a downtown skyscraper for a real building: add ONE line to REAL_BUILDINGS below,
   e.g. "C-S2": {"kind": "hq", "variant": "bronze", "floors": 26, "name": "HARBOUR GATE"}, then re-run
   city_towers.py (it skips every block listed there) and city_hq_kit.py (it builds them). Remove the line and re-run
-  both to get the generated tower back. kind "hq" is job 22; job 23 adds more kinds.
+  both to get the generated tower back. kind "hq" is job 22; job 23 adds "midrise", "retail" and "residential" (city_bldg_types.py).
 """
 
 G = -3800.0          # ground / street level
@@ -117,9 +117,12 @@ def seed(name):
 
 # Blocks whose skyscraper is replaced by one of our own enterable buildings (see the docstring). city_towers.py leaves
 # them out, city_hq_kit.py builds the kind "hq" ones (label prefix hqk_). Keys are block names like "B-N2".
-#   kind     "hq" (job 22, building_kit.build_hq_tower)
-#   variant  "hq" | "silver" | "bronze" | "dark"     exterior look
-#   floors   total storeys incl. the 2-storey lobby, 8..40 (380 cm each; 14 floors = 53 m, 38 floors = 144 m)
+#   kind     "hq" (job 22, building_kit.build_hq_tower, city_hq_kit.py)
+#            "midrise" | "retail" | "residential" (job 23, building_types.py, city_bldg_types.py)
+#   variant  hq: "hq" | "silver" | "bronze" | "dark"; midrise: "terracotta" | "limestone"; retail: "limestone" | "brick";
+#            residential: "linen" | "oak"       exterior look
+#   floors   total storeys incl. the 2-storey lobby / ground storey (380 cm each; 14 floors = 53 m, 38 floors = 144 m):
+#            hq 8..40, midrise 6..12, retail 3..4 (ground storey 7.6 m + 1-2 upper levels), residential 10..20
 #   name     invented building name on the canopy fascia (never a real brand)
 #   facing   optional "E" | "W" | "N" | "S": the street the entrance faces (default: the side toward the HQ / Paseo)
 REAL_BUILDINGS = {
@@ -127,6 +130,10 @@ REAL_BUILDINGS = {
     "B-S2": {"kind": "hq", "variant": "silver", "floors": 22, "name": "ARGENT COURT"},
     "C-S1": {"kind": "hq", "variant": "bronze", "floors": 30, "name": "COPPERGATE TOWER"},
     "C-N2": {"kind": "hq", "variant": "dark", "floors": 38, "name": "NORTHLIGHT TOWER"},
+    # job 23 (city_bldg_types.py, building_types.py): other real building types
+    "B-S3": {"kind": "midrise", "variant": "terracotta", "floors": 9, "name": "KILN COURT"},
+    "C-S3": {"kind": "residential", "variant": "linen", "floors": 16, "name": "THE HALCYON"},
+    "C-S2": {"kind": "retail", "variant": "limestone", "floors": 3, "name": "SAFFRON ARCADE"},
 }
 
 # The old city these jobs replace (built by tower_city_bay.py): every actor in folder Bay/City (bay_b*_*), plus the

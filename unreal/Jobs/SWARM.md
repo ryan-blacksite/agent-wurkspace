@@ -31,7 +31,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 20 | `street_traffic` | Street lamps, street trees and cars re-placed on the new grid | `trafx_` | `City/Traffic` | 15 | claimed |
 | 21 | `city_growth` | Grade the hills for the outskirts; growth plots | `growx_` | `City/Growth` | Ryan's OK | open (phase 2) |
 | 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | review |
-| 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | open |
+| 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | review |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -259,3 +259,8 @@ residential block (balconies, smaller floor plates). Same walk-in standard as jo
 core, slabs with collision, lit, AVAILABLE / TO LET plaque), invented names only. Label prefix `bldk_`, folder
 `City/RealBuildings`, new assets in `/Game/City/RealBuildings` (names `M_BK_*`). Don't edit `building_kit.py` itself; if
 it needs a change, ask Bridget.
+- **Built (review):** `Scripts/city_bldg_types.py` (job script) + `Scripts/building_types.py` (module on top of the untouched
+  `building_kit.py`: `Midrise`, `Retail`, `Residential`, materials `M_RBT_*`). Kinds `midrise` (looks terracotta,
+  limestone; 6..12 floors), `retail` (limestone, brick; floors 3..4, 16 shops + entrance hall + 5 upper units),
+  `residential` (linen, oak; 10..20 floors, balconies on every apartment). `REAL_BUILDINGS`: B-S3 midrise "KILN COURT" 9,
+  C-S3 residential "THE HALCYON" 16, C-S2 retail "SAFFRON ARCADE" 3. Run `py "Scripts/city_bldg_types.py"`.
