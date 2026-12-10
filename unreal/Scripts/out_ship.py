@@ -1159,7 +1159,7 @@ def main():
     had_mine = any(a.get_actor_label().startswith(PREFIX + "_") for a in acts)
     n_mine, old, old_pose = clear_actors(acts)
     if not old and not had_mine:
-        raise RuntimeError("no bay_ship_* actors found on a first run: the bay (tower_city_bay.py) must be built first")
+        log("WARNING: no old bay_ship_* actors to remove; continuing")
     log(f"destroyed {n_mine} shipx_ actors (earlier run) and {len(old)} old ship actors: {', '.join(old[:3])}{' ...' if len(old) > 3 else ''}")
     if old_pose:
         log(f"old ship was at ({old_pose[0]:.0f}, {old_pose[1]:.0f}) heading {old_pose[2]:.1f}: under the landscape hills, not used")
