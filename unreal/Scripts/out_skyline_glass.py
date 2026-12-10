@@ -26,8 +26,8 @@ it is crisp at any distance and has analytic anti-aliasing):
   circumference, so there is no smearing and no seam. Per-actor variation comes from a hash of the object position
   (panel width, floor height, mullion width, tint, lit density, blinds), so no two towers share a grid.
 - Instances MI_Sky_<Style>_Flat and MI_Sky_<Style>_Round for Style in BlueGrey, Silver, Bronze, Dark, Spandrel.
-- A review row of skyx_ swatch towers (folder Bay/SkylineDetail): x -60000, y 30000..40000: a box and a cylinder in
-  each style, 30 floors, and a twisted stack of rotated boxes per style at x -63000 (ground there may be hill; it only
+- A review row of skyx_ swatch towers (folder Bay/SkylineDetail): x -60000 (boxes), -63000 (cylinders), -66000 (twisted
+  stacks of rotated boxes), y 30000..38000, one per style, all 16 m wide (about 11 panels per face), 30 floors (ground there may be hill; it only
   has to be looked at). Nothing else in the level is touched, and no old bay_b* tower is changed.
 
 HOW THE TOWERS JOB (16) APPLIES EACH MATERIAL
@@ -67,14 +67,30 @@ try:
 except NameError:
     _LOG = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts", "out_skyline_glass.txt")
 
+def _night():
+    """0 in daylight .. 1 at night, from the level's sun elevation (the DirectionalLight rotation, as tower_city_bay._sun_dir)."""
+    try:
+        for a in ea.get_all_level_actors():
+            if a.get_class().get_name() == "DirectionalLight":
+                f = unreal.MathLibrary.conv_rotator_to_vector(a.get_actor_rotation())
+                elev = math.degrees(math.asin(max(-1.0, min(1.0, -f.z))))
+                t = max(0.0, min(1.0, (6.0 - elev) / 10.0))        # full below -4 degrees, off above 6
+                L.append(f"sun elevation {elev:.1f} deg -> NightGlow {max(0.02 * (1 - t) , t):.2f}")
+                return max(0.02, t * t * (3 - 2 * t))
+    except Exception as e:  # noqa: BLE001
+        L.append(f"sun read failed: {e}")
+    return 0.02
+
+
+NIGHT = _night()
 DARK_MULL = (0.07, 0.075, 0.08)
 ALU_MULL = (0.50, 0.52, 0.55)
 BRONZE_MULL = (0.085, 0.06, 0.04)
 STYLES = {
     "BlueGrey": dict(glass=(0.045, 0.070, 0.100), mull=DARK_MULL, pw=150.0),
-    "Silver":   dict(glass=(0.150, 0.160, 0.170), mull=ALU_MULL, pw=150.0, metal=0.55, refl=0.35),
-    "Bronze":   dict(glass=(0.100, 0.068, 0.040), mull=BRONZE_MULL, pw=150.0),
-    "Dark":     dict(glass=(0.012, 0.016, 0.022), mull=(0.03, 0.03, 0.033), pw=150.0, metal=0.2),
+    "Silver":   dict(glass=(0.100, 0.105, 0.110), mull=(0.55, 0.56, 0.57), pw=150.0, metal=0.6, refl=0.25, tn=0.0),
+    "Bronze":   dict(glass=(0.060, 0.040, 0.026), mull=(0.040, 0.030, 0.022), pw=150.0, metal=0.5, tn=0.0),
+    "Dark":     dict(glass=(0.012, 0.016, 0.022), mull=(0.03, 0.03, 0.033), pw=150.0, metal=0.35),
     # stone / metal clad with a narrow glass band: tall spandrel, pale stone
     "Spandrel": dict(glass=(0.035, 0.060, 0.085), mull=ALU_MULL, pw=140.0, spand=(0.52, 0.49, 0.44), spandh=235.0,
                      spand_rough=0.55, spand_metal=0.0),
@@ -218,7 +234,7 @@ W = lerp(W, Cc, RoundK);
 fid = lerp(fid, 4.0, RoundK);
 
 // ---- panel grid: a whole number of panels on the face
-float PWd = PanelW * lerp(0.86, 1.30, bh1);
+float PWd = PanelW * lerp(0.92, 1.20, bh1);
 float npan = max(1.0, floor(W / PWd + 0.5));
 float pw = W / npan;
 float pidx = clamp(floor(tc / pw), 0.0, npan - 1.0);
@@ -237,12 +253,12 @@ float dV = min(tf, pw - tf);
 float covV = saturate((MW * 0.5 - dV) / fp + 0.5);
 float d0 = min(zf, FH - zf);
 float d1 = abs(zf - SH);
-float covH = max(saturate((TW * 1.8 * 0.5 - d0) / fp + 0.5), saturate((TW * 0.5 - d1) / fp + 0.5));
+float covH = saturate((TW * 0.6 * 0.5 - d1) / fp + 0.5);
 float sp = saturate((SH - zf) / fp + 0.5);
 float fadeH = saturate((fp - 0.25 * pw) / (0.6 * pw));
 float fadeV = saturate((fp - 0.25 * FH) / (0.6 * FH));
 covV = lerp(covV, MW / pw, fadeH);
-covH = lerp(covH, (TW * 2.8) / FH, fadeV);
+covH = lerp(covH, (TW * 0.6) / FH, fadeV);
 sp = lerp(sp, SH / FH, fadeV);
 float mc = saturate(covV + covH - covV * covH);
 
@@ -254,12 +270,12 @@ float hp3 = __HP3__;
 float hf = __HF__;
 float hf2 = __HF2__;
 float blind = step(hp2, BlindFrac * lerp(0.5, 1.7, bh3)) * (1.0 - sp);
-float litP = (0.03 + 0.20 * step(0.88, hf2)) * lerp(0.5, 1.7, bh4);
-float lit = step(1.0 - litP, hf) * step(0.2, hp2) * (1.0 - blind) * (1.0 - sp);
+float litP = LitDens * lerp(0.6, 1.4, bh4);
+float lit = step(1.0 - litP, hf) * (1.0 - blind) * (1.0 - sp);
 float roofk = saturate((abs(nl.z) - 0.6) * 8.0);
 
 // ---- colours
-float3 gt = GlassTint.rgb * float3(lerp(0.85, 1.15, bh2), lerp(0.9, 1.1, bh3), lerp(0.85, 1.2, bh4)) * lerp(0.85, 1.2, hp1);
+float3 gt = GlassTint.rgb * float3(lerp(0.85, 1.15, bh2), lerp(0.9, 1.1, bh3), lerp(0.85, 1.2, bh4)) * lerp(0.85, 1.2, hp1) * 0.6;
 float3 blindC = float3(0.32, 0.30, 0.26) * lerp(0.7, 1.2, hp3);
 float3 spC = SpandCol.rgb * lerp(0.88, 1.12, hp3);
 float3 mullC = MullCol.rgb * lerp(0.9, 1.2, bh1);
@@ -279,25 +295,32 @@ return float4(baseC, rough);
 TAIL_B = """
 // fake sky reflection (the far field does not trace one): sky gradient by reflection vector, Fresnel weighted
 float3 I = -normalize(CV.xyz);
-float3 Rv = I - 2.0 * dot(I, PN.xyz) * PN.xyz;
-Rv.z += (hp1 - 0.5) * 0.07;
-Rv.x += (hp3 - 0.5) * 0.05;
-Rv = normalize(Rv);
+float3 Rv = normalize(I - 2.0 * dot(I, PN.xyz) * PN.xyz);
 float up = saturate(Rv.z);
 float3 skyc = lerp(float3(0.50, 0.62, 0.76), float3(0.10, 0.22, 0.50), pow(up, 0.55));
 skyc = lerp(float3(0.06, 0.08, 0.10), skyc, saturate(Rv.z * 6.0 + 0.5));
 float ndv = saturate(dot(PN.xyz, normalize(CV.xyz)));
-float fr = Refl + (1.0 - Refl) * pow(1.0 - ndv, 5.0);
+float fr = Refl + (1.0 - Refl) * pow(1.0 - ndv, 3.5);
 float3 tn = gt / max(max(gt.r, gt.g), max(gt.b, 0.001));
-float3 skyE = skyc * fr * SkyGain * lerp(float3(1.0, 1.0, 1.0), tn, 0.5);
+float3 skyE = skyc * fr * SkyGain * lerp(float3(1.0, 1.0, 1.0), tn, SkyTint);
 skyE *= (1.0 - mc) * lerp(1.0, 0.45, sp) * (1.0 - blind * 0.85);
-float3 warm = lerp(float3(1.0, 0.58, 0.24), float3(0.95, 0.85, 0.68), hp3) * lerp(0.6, 1.4, hp1) * LitWin * lit * (1.0 - mc);
+float3 warm = float3(1.0, 0.62, 0.30) * lerp(0.25, 1.3, hp3 * hp3) * LitWin * NightGlow * lit * (1.0 - mc);
 float3 emis = (skyE + warm) * (1.0 - roofk);
 float metal = lerp(GlassMetal, SpandMetal, sp);
 metal = lerp(metal, 0.9, mc);
 metal = metal * (1.0 - blind);
 metal = metal * (1.0 - roofk);
 return float4(emis, metal);
+"""
+
+
+TAIL_N = """
+// per-pane tilt and pillowing: neighbouring panes catch the sky differently (world-space normal)
+float3 tg = normalize(cross(float3(0.0, 0.0, 1.0), NV.xyz) + float3(0.0001, 0.0, 0.0));
+float dx = (hp1 - 0.5) * 0.14 + (tf / pw - 0.5) * 0.12;
+float dy = (hp3 - 0.5) * 0.14 + (zf / FH - 0.5) * 0.10;
+float k = (1.0 - mc) * (1.0 - roofk) * (1.0 - sp);
+return normalize(NV.xyz + (tg * dx + float3(0.0, 0.0, 1.0) * dy) * k);
 """
 
 
@@ -310,7 +333,7 @@ def _fill(code):
         "__HP1__": _h("pidx + sd", "fl * 1.7 + sd * 0.3"),
         "__HP2__": _h("pidx * 1.3 + sd + 11.1", "fl + 3.7"),
         "__HP3__": _h("pidx * 0.9 + sd * 0.5 + 5.3", "fl * 2.9 + 1.1"),
-        "__HF__": _h("floor(pidx / 3.0) + sd * 0.7", "fl * 2.3 + 5.0"),
+        "__HF__": _h("pidx * 2.1 + sd * 0.7 + 3.3", "fl * 2.3 + 5.0"),
         "__HF2__": _h("fl * 0.7 + sd", "9.1"),
     }
     for k, v in rep.items():
@@ -352,13 +375,20 @@ def build_master():
     ins = dict(WP=wp, NV=nv, PN=pn, CV=cv, CP=cp, OP=op, TX=tx, TY=ty, TZ=tz, RoofC=roof_src,
                RoofK=vparam(m, "RoofColor", 0.6, 0.6, 0.6),
                RoundK=sparam(m, "Round", 0.0), SizeX=sparam(m, "SizeX", 0.0), SizeY=sparam(m, "SizeY", 0.0), SizeZ=sparam(m, "SizeZ", 0.0), PanelW=sparam(m, "PanelW", 150.0), FloorH=sparam(m, "FloorH", 380.0),
-               MullW=sparam(m, "MullW", 6.0), TransW=sparam(m, "TransW", 7.0), SpandH=sparam(m, "SpandH", 105.0),
-               GlassRough=sparam(m, "GlassRough", 0.04), GlassMetal=sparam(m, "GlassMetal", 0.30),
+               MullW=sparam(m, "MullW", 6.0), TransW=sparam(m, "TransW", 7.0), SpandH=sparam(m, "SpandH", 70.0), LitDens=sparam(m, "LitDens", 0.11), NightGlow=sparam(m, "NightGlow", NIGHT),
+               GlassRough=sparam(m, "GlassRough", 0.04), GlassMetal=sparam(m, "GlassMetal", 0.45),
                SpandRough=sparam(m, "SpandRough", 0.22), SpandMetal=sparam(m, "SpandMetal", 0.35),
-               Refl=sparam(m, "Refl", 0.18), SkyGain=sparam(m, "SkyGain", 0.45), LitWin=sparam(m, "LitWindows", 0.17),
-               BlindFrac=sparam(m, "BlindFrac", 0.10),
+               Refl=sparam(m, "Refl", 0.12), SkyGain=sparam(m, "SkyGain", 0.9), LitWin=sparam(m, "LitWindows", 0.6),
+               BlindFrac=sparam(m, "BlindFrac", 0.10), SkyTint=sparam(m, "SkyTint", 0.3),
                GlassTint=vparam(m, "GlassTint", 0.04, 0.07, 0.10), SpandCol=vparam(m, "SpandColor", 0.05, 0.055, 0.06),
                MullCol=vparam(m, "MullionColor", 0.07, 0.075, 0.08))
+    ins_n = {k: v for k, v in ins.items() if k not in ("PN", "CV")}     # the normal node must not read the pixel normal
+    nrm = custom(m, _fill(COMMON + TAIL_N), 3, **ins_n)
+    try:
+        m.set_editor_property("tangent_space_normal", False)
+        mel.connect_material_property(nrm, "", MP.MP_NORMAL)
+    except Exception as e:  # noqa: BLE001
+        L.append(f"world-space normal not connected: {e}")
     a = custom(m, _fill(COMMON + TAIL_A), 4, **ins)
     b = custom(m, _fill(COMMON + TAIL_B), 4, **ins)
     mel.connect_material_property(mask(m, a, "rgb"), "", MP.MP_BASE_COLOR)
@@ -381,15 +411,15 @@ def build_instances(master):
     made = {}
     for style, s in STYLES.items():
         glass = s["glass"]
-        spand = s.get("spand", tuple(min(1.0, c * 1.25 + 0.01) for c in glass))
+        spand = s.get("spand", tuple(c * 0.5 + 0.004 for c in glass))
         for rnd, suffix in ((0.0, "Flat"), (1.0, "Round")):
             name = f"MI_Sky_{style}_{suffix}"
             made[(style, suffix)] = new_mic(
                 name, master,
                 {"Round": rnd, "PanelW": s["pw"], "FloorH": 380.0, "MullW": 6.0, "TransW": 7.0,
-                 "SizeX": 0.0, "SizeY": 0.0, "SizeZ": 0.0, "SpandH": s.get("spandh", 105.0), "GlassRough": 0.04, "GlassMetal": s.get("metal", 0.30),
-                 "SpandRough": s.get("spand_rough", 0.22), "SpandMetal": s.get("spand_metal", 0.35),
-                 "Refl": s.get("refl", 0.18), "SkyGain": 0.45, "LitWindows": 0.17, "BlindFrac": 0.10},
+                 "SizeX": 0.0, "SizeY": 0.0, "SizeZ": 0.0, "SpandH": s.get("spandh", 70.0), "LitDens": 0.11, "NightGlow": NIGHT, "GlassRough": 0.04, "GlassMetal": s.get("metal", 0.45),
+                 "SpandRough": s.get("spand_rough", 0.3), "SpandMetal": s.get("spand_metal", 0.2),
+                 "Refl": s.get("refl", 0.12), "SkyGain": 0.9, "LitWindows": 0.6, "BlindFrac": 0.10, "SkyTint": s.get("tn", 0.3)},
                 {"GlassTint": glass, "SpandColor": spand, "MullionColor": s["mull"], "RoofColor": (0.6, 0.6, 0.6)})
     return made
 
@@ -415,17 +445,17 @@ def swatches(insts):
     storeys = 30
     for i, style in enumerate(STYLES):
         # a box and a cylinder side by side: y 30000 .. 40000
-        y_box, y_cyl = 30000.0 + i * 2000.0, 31000.0 + i * 2000.0
+        y_box, y_cyl = 30000.0 + i * 2000.0, 30000.0 + i * 2000.0
         z1 = G + storeys * FLOOR
-        piece(CUBE, f"{style}_box", -60000.0, y_box, G - 600, z1, 700.0, 700.0, insts[(style, "Flat")])
-        piece(CYL, f"{style}_round", -60000.0, y_cyl, G - 600, z1, 700.0, 700.0, insts[(style, "Round")])
+        piece(CUBE, f"{style}_box", -60000.0, y_box, G - 600, z1, 1600.0, 1600.0, insts[(style, "Flat")])
+        piece(CYL, f"{style}_round", -63000.0, y_cyl, G - 600, z1, 1600.0, 1600.0, insts[(style, "Round")])
         # twisted stack: 12 pieces of 2 floors... 30 floors = 10 pieces of 3 floors, each turned 6 degrees more
-        y_tw = 30500.0 + i * 2000.0
+        y_tw = 30000.0 + i * 2000.0
         zb = G - 600
         for k in range(10):
             top = G + (k + 1) * 3 * FLOOR
-            s = 700.0 * (1.0 - 0.025 * k)
-            piece(CUBE, f"{style}_twist{k}", -63000.0, y_tw, zb, top, s, s, insts[(style, "Flat")], yaw=6.0 * k)
+            s = 1600.0 * (1.0 - 0.025 * k)
+            piece(CUBE, f"{style}_twist{k}", -66000.0, y_tw, zb, top, s, s, insts[(style, "Flat")], yaw=6.0 * k)
             zb = G + (k + 1) * 3 * FLOOR
         n += 3
     L.append(f"swatches: {n} towers (box, cylinder, twisted stack per style), {len(ea.get_all_level_actors())} actors in level")
