@@ -515,7 +515,7 @@ def step4b():
         x1 = xfoot - (k - 1) * d
         x0 = x1 - d
         top = Z8 + k * h
-        box(f"f9b_bleach_riser_{k}", x0, x1, BY0, BY1, Z8, top - 5.0, white, folder, "bleach")
+        box(f"f9b_bleach_riser_{k}", x0, x1, BY0, BY1, Z8, top - 5.0, wood, folder, "bleach")
         box(f"f9b_bleach_seat_{k}", x0, x1, BY0, BY1, top - 5.0, top, wood, folder, "bleach")
         log(f"BLEACH: tier {k}: x {x0:.1f}..{x1:.1f} top z {top:.1f}")
     log(f"BLEACH: {NTIER} tiers of {h:.1f} cm x {d:.1f} cm deep, y {BY0:.0f}..{BY1:.0f}, foot x {xfoot:.0f}, top tier "
