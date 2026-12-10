@@ -26,6 +26,9 @@ Curtain walls come from job 12's library in /Game/Bay/SkylineDetail (MI_Sky_<Sty
 curved faces); that material maps from the actor frame and Size params, and paints any up / down face as roof, so caps
 never use a glass slot. If a name is missing it falls back (see the log).
 
+Blocks listed in city_plan.REAL_BUILDINGS are skipped: one of our own enterable buildings (job 22, city_hq_kit.py) stands
+there instead. To swap a skyscraper for a real building add one line to REAL_BUILDINGS in city_plan.py and re-run this
+script and city_hq_kit.py; remove the line and re-run both to get the generated tower back.
 Blocks marked needs_grading in unreal/Scripts/city_grid_terrain.json are skipped; if that file is missing every block
 is built (logged). Each block draws from random.Random(city_plan.seed(block)), so a re-run gives the same towers; finish
 details draw from a separate per-tower generator so they never change which tower a block gets.
@@ -1354,9 +1357,18 @@ def run():
 
     # 4. blocks
     made = 0
+    try:   # job 22: pick up a REAL_BUILDINGS edit made since the last run in this editor session
+        import importlib
+        importlib.reload(city_plan)
+    except Exception as e:   # noqa: BLE001
+        log(f"city_plan reload failed ({e}); using the loaded copy")
+    real = getattr(city_plan, "REAL_BUILDINGS", {})   # job 22: blocks given to one of our own buildings (city_hq_kit.py)
     for name in city_plan.blocks():
         zone = city_plan.ZONE.get(name)
         if zone not in ("paseo", "core", "midrise", "landmark"):
+            continue
+        if name in real:
+            log(f"{name}: skipped (REAL_BUILDINGS: {real[name].get('name', real[name].get('kind'))})")
             continue
         if name in skip:
             log(f"{name}: skipped (needs_grading)")

@@ -30,6 +30,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 19 | `street_life` | Paseo promenade: pavers, lights, trees, palms, cafes, stalls | `lifex_` | `City/StreetLife` | | claimed |
 | 20 | `street_traffic` | Street lamps, street trees and cars re-placed on the new grid | `trafx_` | `City/Traffic` | 15 | claimed |
 | 21 | `city_growth` | Grade the hills for the outskirts; growth plots | `growx_` | `City/Growth` | Ryan's OK | open (phase 2) |
+| 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | review |
+| 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | open |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -231,3 +233,29 @@ Paseo with invented badges). Keep the ones outside the city grid (shore, park) w
 ## 21. `city_growth` (phase 2, needs Ryan's OK)
 Grading the hills west and south so the city can grow outward, and growth plots with road stubs. This reshapes
 the landscape and the coast Ryan sees from his office, so it waits for his go-ahead.
+
+## 22. `city_hq_kit` (review)
+Ryan (Dec 10): "I feel like we need to copy our building in a few places, but change the exterior look slightly, and
+alert the numbers of floors. That way we can have office spaces all over. And i can replace a sky scrapper quickly with
+our real building and more tenants. I also think we need some other real building options."
+- **Build:** `unreal/Scripts/building_kit.py` (importable kit, no side effects on import) and
+  `unreal/Scripts/city_hq_kit.py` (the job). The kit is our HQ's look (proportions, black grid, bronze fins, marble
+  pilasters, deep canopy with a lettered fascia, parapet) on top of city_enterable's walk-in system (open doorway,
+  lifts, stair to the roof, slabs with collision and core holes, double-skin glass, AVAILABLE plaque), with variable
+  floors (8..40) and four looks: `hq`, `silver` (setback terrace), `bronze` (chamfered, lit crown), `dark` (glass
+  lantern). Four towers on core blocks B-N2 (14 floors), B-S2 (22), C-S1 (30), C-N2 (38), entrances facing the street
+  toward the HQ / Paseo. Ground top is traced per block (lot plinths), `needs_grading` blocks are skipped, and a quick
+  check is logged (doorway clear, slabs have core holes, stair reaches the roof, fits in block).
+- **Swap a skyscraper:** `city_plan.REAL_BUILDINGS = {block: {"kind": "hq", "variant", "floors", "name"}}`; add one line,
+  re-run `city_towers.py` (skips listed blocks) and `city_hq_kit.py`. Remove the line and re-run both to undo.
+- **Removes:** only `hqk_*`. Doesn't touch `entx_` (B-N1, B-S1) or the HQ.
+
+## 23. `city_bldg_types` (needs 22)
+Ryan: "I also think we need some other real building options." Using `building_kit.py` from job 22 (import it, call its
+pieces with your own footprint: `Tower`, `Tier`, `core_layout`, `Part`, `begin`), build a few more kinds of enterable
+building and add them as kinds in `city_plan.REAL_BUILDINGS` (same one-line swap, `city_towers.py` already skips them):
+a mid-rise office (6-12 floors), a retail podium with walk-in shops on the ground floor (lit, empty, to let), and a
+residential block (balconies, smaller floor plates). Same walk-in standard as job 22 (real open doorway, lift and stair
+core, slabs with collision, lit, AVAILABLE / TO LET plaque), invented names only. Label prefix `bldk_`, folder
+`City/RealBuildings`, new assets in `/Game/City/RealBuildings` (names `M_BK_*`). Don't edit `building_kit.py` itself; if
+it needs a change, ask Bridget.
