@@ -309,6 +309,63 @@ def make_panel(path, kind):
     img.save(path)
 
 
+def soft_rect(img, x0, y0, x1, y1, col, feather=10, strength=1.0):
+    for y in range(max(0, int(y0 - feather)), min(img.h, int(y1 + feather) + 1)):
+        for x in range(max(0, int(x0 - feather)), min(img.w, int(x1 + feather) + 1)):
+            d = max(x0 - x, x - x1, y0 - y, y - y1, 0)
+            a = (1.0 - min(1.0, d / feather)) * strength
+            if a > 0:
+                img.px(x, y, col, a)
+
+
+def glow_blob(img, cx, cy, r, col, strength=1.0):
+    for y in range(max(0, int(cy - r)), min(img.h, int(cy + r) + 1)):
+        for x in range(max(0, int(cx - r)), min(img.w, int(cx + r) + 1)):
+            d = math.hypot(x - cx, y - cy) / r
+            if d < 1:
+                img.px(x, y, col, ((1 - d) ** 2) * strength)
+
+
+def make_plate(path, kind, v):
+    """A soft, out-of-focus back wall of a shop (256 px, stretched, so it stays blurry): warm wall, glows, vague
+    dark and bright shapes. The shelves, racks, counters and pendants in front of it are real boxes."""
+    rnd = random.Random(sum(ord(c) for c in kind) * 31 + v)
+    img = Img(256, 256)
+    base = {"cafe": ((150, 80, 38), (205, 120, 58)), "rack": ((232, 176, 118), (205, 140, 84)), "gallery": ((236, 212, 170), (200, 160, 112)),
+            "bar": ((92, 46, 22), (150, 78, 34)), "display": ((238, 204, 150), (214, 160, 100))}[kind]
+    img.vgrad(0, 256, base[0] + (255,), base[1] + (255,))
+    if kind == "cafe":
+        for i in range(3):
+            glow_blob(img, 40 + i * 80 + rnd.randint(-14, 14), 60 + rnd.randint(-10, 20), 38, (255, 215, 150), 0.9)
+        soft_rect(img, 20, 118, 236, 128, (60, 30, 14), 8, 0.8)
+        for i in range(rnd.randint(2, 4)):
+            x = rnd.randint(25, 190)
+            soft_rect(img, x, 80, x + rnd.randint(20, 40), 112, (255, 235, 190), 8, 0.7)
+    elif kind == "rack":
+        for i in range(rnd.randint(5, 8)):
+            x = rnd.randint(10, 230)
+            soft_rect(img, x, 60 + rnd.randint(0, 40), x + rnd.randint(10, 22), 190, rnd.choice([(70, 40, 24), (150, 110, 80), (40, 50, 70)]), 9, 0.75)
+        glow_blob(img, rnd.randint(60, 200), 30, 60, (255, 240, 215), 0.6)
+    elif kind == "gallery":
+        for i in range(3):
+            x = 24 + i * 78 + rnd.randint(-6, 6)
+            y = 52 + rnd.randint(-10, 20)
+            soft_rect(img, x, y, x + 52, y + rnd.randint(60, 92), rnd.choice([(150, 70, 50), (60, 100, 130), (200, 170, 90)]), 7, 0.85)
+            glow_blob(img, x + 26, 20, 40, (255, 240, 200), 0.5)
+    elif kind == "bar":
+        for row in range(3):
+            y = 70 + row * 52
+            soft_rect(img, 18, y + 24, 238, y + 28, (30, 14, 6), 5, 0.9)
+            for k in range(14):
+                glow_blob(img, 26 + k * 15 + rnd.randint(-3, 3), y + 8, 11, rnd.choice([(255, 190, 80), (170, 230, 150), (255, 150, 60)]), 0.8)
+        glow_blob(img, 128, 24, 70, (255, 190, 110), 0.5)
+    else:
+        for i in range(3):
+            glow_blob(img, 50 + i * 78, 70 + rnd.randint(-10, 30), 46, (255, 245, 220), 0.7)
+        soft_rect(img, 20, 150, 236, 200, (130, 80, 44), 12, 0.55)
+    img.save(path)
+
+
 def make_arch(path, variant):
     W, H = 256, 384
     img = Img(W, H, (0, 0, 0, 0))
@@ -600,6 +657,89 @@ def solid(y0, y1, z0, z1, mk, front=None):
     B.box(CORE_FRONT - 5, F if front is None else front, y0, y1, z0, z1, mk)
 
 
+INT_KINDS = ("cafe", "rack", "gallery", "bar", "display")
+INTERIORS = {"LANTERN HOUSE": ["bar", "cafe"], "CASA MARIPOSA": ["cafe", "bar"], "BRASA & VINO": ["bar", "cafe"],
+             "VELLUM": ["gallery", "display"], "KESTREL & CO": ["rack", "display"], "SOLENNE": ["rack", "display", "gallery"],
+             "ORO ATELIER": ["display", "gallery"], "HALCYON COFFEE": ["cafe"], "ARBOR BAKEHOUSE": ["cafe", "display"],
+             "SAFFRON ROW": ["display", "rack", "gallery"], "VELVET HOUR": ["bar", "cafe"], "MARISOL": ["bar", "cafe"],
+             "NORDEN GOODS": ["display", "gallery", "rack"], None: ["gallery", "cafe"]}
+CUR = {"f": None, "n": 0}
+
+
+def interior(ya, yb, z0, z1):
+    """A real shop behind the glass: a soft back-wall plate a few metres in, then boxes for the fittings, differing
+    by shop type and by bay (kind, plate variant, depth and fittings all vary), with warm pendants and a lit ceiling."""
+    f = CUR["f"] or {}
+    kinds = f.get("interiors") or ["cafe"]
+    kind = kinds[CUR["n"] % len(kinds)]
+    CUR["n"] += 1
+    v = RND.randrange(3)
+    d = 500.0 + RND.randint(-40, 90)
+    yc, zc, w, h = (ya + yb) / 2, (z0 + z1) / 2, yb - ya, z1 - z0
+    fl = G + 14.0
+    xb = F - d
+    B.face(f"plate_{kind}{v}", xb, yc, zc, w, h)
+    B.box(F - 520, F - 90, ya + 20, yb - 20, z1 - 8, z1 - 2, "warm_strip")      # lit ceiling strip
+    ya_, yb_ = ya + 0.12 * w, yb - 0.12 * w
+    pend = max(1, int(w // 170))
+    for i in range(pend):
+        y = ya + w * (i + 0.5) / pend
+        zp = z1 - 70 - RND.randint(0, 30)
+        B.box(F - 300 - 0.5, F - 299, y - 0.5, y + 0.5, zp, z1 - 2, "black_metal")
+        B.sph(F - 300, y, zp, 13, 13, 11, "warm_disc")
+    if kind == "cafe":
+        B.box(F - 390, F - 300, ya_, yb_, fl, fl + 105, "int_wood")
+        B.box(F - 394, F - 296, ya_, yb_, fl + 105, fl + 109, "brass_gold")
+        for i in range(max(2, int((yb_ - ya_) // 70))):
+            y = ya_ + 35 + i * 70
+            B.cyl(F - 250, y, fl, fl + 62, 19.0, "int_dark")
+            B.cyl(F - 250, y, fl + 62, fl + 68, 22.0, "int_wood")
+        B.box(F - d + 8, F - d + 40, ya + 0.1 * w, yb - 0.1 * w, fl + 150, fl + 156, "int_wood")
+        B.box(F - d + 8, F - d + 40, ya + 0.1 * w, yb - 0.1 * w, fl + 215, fl + 221, "int_wood")
+    elif kind == "rack":
+        for xr, mats in ((F - 330, ("cloth_a", "cloth_b", "cloth_c", "cloth_d")), (F - 440, ("cloth_d", "cloth_a", "cloth_c"))):
+            B.box(xr, xr + 3, ya_, yb_, fl + 172, fl + 176, "black_metal")
+            n = int((yb_ - ya_) // 20)
+            for i in range(n):
+                y = ya_ + 10 + i * 20
+                zt = fl + 170
+                B.box(xr - 18, xr + 18, y - 4, y + 4, zt - RND.randint(75, 115), zt, RND.choice(mats))
+        for y in (ya_, yb_):
+            B.box(xr - 2, xr + 2, y - 2, y + 2, fl, fl + 176, "black_metal")
+        B.box(F - d + 8, F - d + 60, ya_, yb_, fl + 100, fl + 106, "int_wood")
+        B.box(F - d + 8, F - d + 60, ya_, yb_, fl + 170, fl + 176, "int_wood")
+    elif kind == "gallery":
+        n = max(2, int(w // 170))
+        for i in range(n):
+            y = ya + w * (i + 0.5) / n
+            zc_ = fl + 175 + RND.randint(-15, 25)
+            aw, ah = RND.randint(70, 110), RND.randint(80, 130)
+            B.box(xb + 4, xb + 14, y - aw / 2 - 5, y + aw / 2 + 5, zc_ - ah / 2 - 5, zc_ + ah / 2 + 5, "black")
+            B.box(xb + 14, xb + 16, y - aw / 2, y + aw / 2, zc_ - ah / 2, zc_ + ah / 2, RND.choice(("art_a", "art_b", "art_c")))
+            B.cyl(xb + 40, y, z1 - 24, z1 - 12, 6.0, "warm_disc")
+        B.box(F - 330, F - 250, yc - 40, yc + 40, fl, fl + 80, "stone_light")
+        B.sph(F - 290, yc, fl + 125, 28, 28, 40, "brass_gold")
+    elif kind == "bar":
+        for zs in (fl + 110, fl + 170, fl + 230):
+            B.box(F - d + 10, F - d + 52, ya_, yb_, zs, zs + 5, "int_wood")
+            for i in range(int((yb_ - ya_) // 15)):
+                y = ya_ + 8 + i * 15
+                B.cyl(F - d + 30, y, zs + 5, zs + 5 + RND.randint(22, 32), 4.5, RND.choice(("bottle", "amber", "bottle")))
+        B.box(F - 340, F - 255, ya_, yb_, fl, fl + 108, "int_wood")
+        B.box(F - 345, F - 250, ya_, yb_, fl + 108, fl + 113, "brass_gold")
+        for i in range(max(2, int((yb_ - ya_) // 80))):
+            B.cyl(F - 205, ya_ + 40 + i * 80, fl, fl + 70, 18.0, "int_dark")
+    else:  # display
+        for i in range(max(1, int(w // 220))):
+            y = ya + w * (i + 0.5) / max(1, int(w // 220)) + RND.randint(-20, 20)
+            B.box(F - 330, F - 240, y - 45, y + 45, fl, fl + 86, "int_wood")
+            B.box(F - 332, F - 238, y - 47, y + 47, fl + 86, fl + 90, "brass_gold")
+            B.sph(F - 285, y - 15, fl + 100, 11, 11, 11, "brass_gold")
+            B.box(F - 300, F - 280, y + 10, y + 32, fl + 90, fl + 110, "cloth_c" if i % 2 else "cloth_b")
+        B.box(F - d + 8, F - d + 50, ya_, yb_, fl + 60, fl + 66, "int_wood")
+        B.box(F - d + 8, F - d + 50, ya_, yb_, fl + 140, fl + 146, "int_wood")
+
+
 RND = random.Random(11)
 DIM = {"upper": "dim_curtain", "upper_dining": "dim_blinds"}
 
@@ -620,7 +760,7 @@ def bay(ya, yb, z0, z1, panel, frame="black_metal", mull=1, ft=8.0, upper=False)
         x0, x1, ft = F - 56, F - 24, 12.0
     else:
         B.face("glass", GLASSX, yc, zc, yb - ya, z1 - z0)
-        B.face(panel, PANEL, yc, zc, yb - ya, z1 - z0)
+        interior(ya, yb, z0, z1)
         x0, x1 = F - 22, F - 4
     B.box(x0, x1, ya, yb, z1 - ft, z1, frame)
     B.box(x0, x1, ya, yb, z0, z0 + ft, frame)
@@ -658,7 +798,7 @@ def pilaster(yc, w, z0, z1, mk="stone", proud=40.0, ribs=5):
 TEXTS = []
 
 
-def sign_face(f, x, yc, zc, w, h):
+def sign_face(f, x, yc, zc, w, h, normal=(1.0, 0.0)):
     """The lit plate: a flat colour plate with a glowing border; the name itself is a TextRenderActor (TEXTS)."""
     s = slug(f["name"])
     B.box(x, x + 2, yc - w / 2, yc + w / 2, zc - h / 2, zc + h / 2, "sb_" + s)
@@ -667,7 +807,7 @@ def sign_face(f, x, yc, zc, w, h):
                              (zc - h / 2 + 4, zc + h / 2 - 4, yc - w / 2 + 4, yc - w / 2 + 7),
                              (zc - h / 2 + 4, zc + h / 2 - 4, yc + w / 2 - 7, yc + w / 2 - 4)):
         B.box(x, x + 3, y0_, y1_, z0, z1, "sf_" + s)
-    TEXTS.append((f["name"], x + 3.5, yc, zc, w, h, SIGNS[f["name"]][1]))
+    TEXTS.append((f["name"], x + 3.5, yc, zc, w, h, SIGNS[f["name"]][1], normal))
 
 
 def sign_box(f, yc, zc, w, depth=26.0, mk=None):
@@ -931,7 +1071,10 @@ def style_gold(f):
     roof(f)
     ends(f, ep, wall, pil=False)
     spandrel(ya, yb, G - 50, G + 25, wall)
-    bays(ya, yb, 500, 70, G + 25, G + 420, "boutique", "brass_gold", wall, mull=1)
+    outs = bays(ya, yb, 500, 50, G + 25, G + 420, "boutique", "brass_gold", "brass_gold", mull=1)
+    for a_, b_ in outs:
+        light(F - 280, (a_ + b_) / 2, G + 290, 70.0, 850.0, (255, 205, 140))
+        light(F + 90, (a_ + b_) / 2, G + 120, 25.0, 500.0, (255, 205, 140))
     solid(ya, yb, G + 420, G + 450, wall)
     canopy(ya, yb, G + 445, depth=130.0)
     z0, z1 = floor_z(1) + 20, G + H - 30
@@ -1158,12 +1301,16 @@ def build_assets():
     for kind in ("restaurant", "boutique", "cafe", "library", "jewel", "upper", "upper_dining", "blinds"):
         png(make_panel, os.path.join(SRC, f"panel_{kind}.png"), kind)
         tex["p_" + kind] = import_png(os.path.join(SRC, f"panel_{kind}.png"), f"T_SF_Panel_{kind}")
+    for kind in INT_KINDS:
+        for v in range(3):
+            png(make_plate, os.path.join(SRC, f"plate_{kind}{v}.png"), kind, v)
+            tex[f"plate_{kind}{v}"] = import_png(os.path.join(SRC, f"plate_{kind}{v}.png"), f"T_SF_Plate_{kind}{v}")
     for v in (0, 1):
         png(make_arch, os.path.join(SRC, f"arch{v}.png"), v)
         tex[f"arch{v}"] = import_png(os.path.join(SRC, f"arch{v}.png"), f"T_SF_Arch{v}")
     LOG.append(f"textures: {len(tex)} PNGs in {SRC} (cached; SHOPX_REGEN=1 remakes them)")
 
-    M["glass"] = flat("M_SF_Glass", (0.02, 0.03, 0.04), 0.03, spec=0.9, opacity=0.14)
+    M["glass"] = flat("M_SF_Glass", (0.03, 0.045, 0.06), 0.02, spec=1.0, opacity=0.2)
     M["glass_up"] = flat("M_SF_GlassUpper", (0.02, 0.04, 0.07), 0.04, spec=0.8)
     M["concrete"] = flat("M_SF_Concrete", (0.1, 0.1, 0.1), 0.9)
     M["roof"] = flat("M_SF_Roof", (0.04, 0.04, 0.045), 0.85)
@@ -1185,6 +1332,17 @@ def build_assets():
     M["awning_red"] = flat("M_SF_AwningRed", (0.32, 0.04, 0.05), 0.8)
     M["warm_strip"] = flat("M_SF_WarmStrip", (1.0, 0.6, 0.28), 0.5, glow=10.0)
     M["warm_disc"] = flat("M_SF_WarmDisc", (1.0, 0.85, 0.65), 0.5, glow=14.0)
+    M["int_wood"] = flat("M_SF_IntWood", (0.2, 0.1, 0.045), 0.45)
+    M["int_dark"] = flat("M_SF_IntDark", (0.035, 0.028, 0.024), 0.5)
+    M["cloth_a"] = flat("M_SF_ClothA", (0.36, 0.3, 0.24), 0.8)
+    M["cloth_b"] = flat("M_SF_ClothB", (0.07, 0.09, 0.15), 0.8)
+    M["cloth_c"] = flat("M_SF_ClothC", (0.38, 0.1, 0.08), 0.8)
+    M["cloth_d"] = flat("M_SF_ClothD", (0.1, 0.18, 0.12), 0.8)
+    M["bottle"] = flat("M_SF_Bottle", (0.04, 0.12, 0.06), 0.15, glow=0.6)
+    M["amber"] = flat("M_SF_Amber", (0.8, 0.4, 0.08), 0.15, glow=2.5)
+    M["art_a"] = flat("M_SF_ArtA", (0.75, 0.25, 0.15), 0.6, glow=1.4)
+    M["art_b"] = flat("M_SF_ArtB", (0.15, 0.4, 0.6), 0.6, glow=1.4)
+    M["art_c"] = flat("M_SF_ArtC", (0.8, 0.62, 0.25), 0.6, glow=1.4)
     M["rattan"] = flat("M_SF_Rattan", (0.62, 0.38, 0.17), 0.8, glow=2.2)
     M["neon_pink"] = flat("M_SF_NeonPink", (1.0, 0.1, 0.35), 0.4, glow=22.0)
     M["neon_cyan"] = flat("M_SF_NeonCyan", (0.1, 0.75, 1.0), 0.4, glow=22.0)
@@ -1198,6 +1356,9 @@ def build_assets():
             M[key] = flat(name, tuple(0.6 * t for t in tint), 0.62)
     for kind in ("restaurant", "boutique", "cafe", "library", "jewel", "upper", "upper_dining"):
         M[kind] = tex_mat(f"M_SF_Panel_{kind}", tex["p_" + kind], rough=0.6, glow=3.4)
+    for kind in INT_KINDS:
+        for v in range(3):
+            M[f"plate_{kind}{v}"] = tex_mat(f"M_SF_Plate_{kind}{v}", tex[f"plate_{kind}{v}"], rough=0.7, glow=2.6)
     M["dim_curtain"] = tex_mat("M_SF_DimCurtain", tex["p_upper"], rough=0.6, glow=0.5)
     M["dim_blinds"] = tex_mat("M_SF_DimBlinds", tex["p_blinds"], rough=0.6, glow=0.5)
     M["drum_glass"] = tex_mat("M_SF_DrumGlass", tex["p_restaurant"], (6.0, 1.0), rough=0.4, glow=2.4)
@@ -1219,7 +1380,9 @@ def lattice_mat(frontage_id, tex, w, h):
     return key
 
 
-TEXT_YAW = 180.0     # TextRender text reads from its -X side at yaw 0, so yaw 180 reads from the promenade (+x)
+# A TextRenderComponent's front faces +X at yaw 0 (the round-1 guess of 180 came out mirrored from the promenade), so
+# the yaw is simply the direction of the sign's outward normal. Every plate here faces +x (the promenade).
+TEXT_YAW_OFFSET = 0.0
 
 
 def spawn_texts():
@@ -1230,8 +1393,10 @@ def spawn_texts():
         tm = None
         LOG.append(f"emissive text material failed ({e}); using the default text material")
     n = 0
-    for name, x, y, z, w, h, fg in TEXTS:
-        a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=TEXT_YAW))
+    for name, x, y, z, w, h, fg, nrm in TEXTS:
+        yaw = math.degrees(math.atan2(nrm[1], nrm[0])) + TEXT_YAW_OFFSET
+        LOG.append(f"sign {name}: outward normal ({nrm[0]:.0f}, {nrm[1]:.0f}), text yaw {yaw:.0f}")
+        a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
         c = a.text_render
         ws = min(h * 0.5, w * 0.86 / (len(name) * 0.68))
         for prop, val in (("text", name), ("world_size", ws),
@@ -1307,6 +1472,8 @@ def main():
                 names.append(name)
             if style == "lattice":
                 f["lattice_mk"] = lattice_mat(fid, tex, w - 280, f["H"] - 450)
+            f["interiors"] = INTERIORS.get(name, INTERIORS[None])
+            CUR.update(f=f, n=0)
             STYLES[style](f)
             count += 1
             y += w
