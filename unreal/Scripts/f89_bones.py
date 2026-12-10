@@ -11,14 +11,16 @@ Steps (each wrapped in try/except, so one failure does not stop the rest):
   0  read the dimensions and materials of the original slab / skin / floor-8 ceiling (or of the pieces a former run
      built, or the hard-coded probe numbers), then destroy every f9b_* and f8b_* actor
   1  clear floor 9 (not Floor9/Ceiling, not the kept shell pieces) and Exterior/WarmFloors/Floor8; list leftovers
-  2  cut the stair opening: destroy tower_f9_slab_6, f9_floor_concrete0 and tower_f8_ceiling_5, respawn them as boxes
-     minus the opening (f9b_slab_*, f9b_skin_*, f8b_ceil_*) plus a thin edge fascia (f9b_opening_edge_*)
-  3  stair f9 -> f8 (22 risers), 300 cm wide, against the +y wall, descending toward +x
-  4  glass balustrade round the opening on floor 9
+  2  cut the atrium opening x 100..1459, y -650..1309 (35 cm ledges stay behind the facade glass): destroy the slab,
+     skin and floor-8 ceiling, respawn them as boxes minus the opening (f9b_slab_*, f9b_skin_*, f8b_ceil_*), plus a
+     ~45 cm slab-edge fascia (f9b_opening_edge_*)
+  3  open steel stair floor 8 -> 9 (22 risers): black plate stringers, open oak treads, thin black rails
+  4  black guardrail with 9 horizontal rods round the opening (f9b_rail_*)
+  4b bleacher seating (f9b_bleach_*) beside the stair, same run, 9 tiers
   5  four offices along the -y wall, bottom half
   6  coffee shop shell, top-left
   7  store shell, top-right
-  8  plain lights on both floors
+  8  plain lights on both floors (+ extra atrium lights)
   9  clash check
 """
 
@@ -49,20 +51,22 @@ ORIGINALS = {"slab": "tower_f9_slab_6", "skin": "f9_floor_concrete0", "ceil": "t
 PIECE_PREFIX = {"slab": "f9b_slab_", "skin": "f9b_skin_", "ceil": "f8b_ceil_"}
 PIECE_FOLDER = {"slab": "Floor9/Bones/Slab", "skin": "Floor9/Bones/Slab", "ceil": "Floor8/Bones"}
 
-# opening for the new stair (x, y)
-OX0, OX1 = 150.0, 600.0
-OY0, OY1 = 1000.0, 1344.0
+# atrium opening (x, y): 35 cm slab ledges stay behind the facade glass (x 1494, y 1344)
+OX0, OX1 = 100.0, 1459.0
+OY0, OY1 = -650.0, 1309.0
 
-# stair
+# open stair: climbs toward -x along the wall, inboard of the bleachers
 NRISE = 22
 RISE = 380.0 / NRISE         # 17.27 cm
 GOING = 28.0
-XT = 152.0                   # x where the first tread starts (2 cm of fascia sit at the opening edge)
-Y_R0, Y_R1 = 1006.0, 1020.0  # right (-y, open side) stringer
-Y_W0, Y_W1 = 1020.0, 1320.0  # 300 cm of treads
-Y_L0, Y_L1 = 1320.0, 1330.0  # left (+y) wall-side stringer
+XT = 100.0                   # x of the balcony edge = where the pitch line meets floor 9
+Y_R0, Y_R1 = 700.0, 701.5    # right (-y, open side) steel stringer
+Y_W0, Y_W1 = 701.5, 1001.5   # 300 cm clear between the stringers
+Y_L0, Y_L1 = 1001.5, 1003.0  # left (bleacher side) steel stringer
 HAND_H = 90.0
-
+# bleachers: built-in seating against the +y wall, same run as the stair
+BY0, BY1 = 1010.0, 1305.0
+NTIER = 9
 # kept shell pieces on floor 9 (not destroyed)
 KEEP_LABELS = {"f9_floor_concrete1", "f9_floor_concrete2", "f9_floor_concrete3", "f9_ceiling0", "f9_ceiling1",
                "f9_ceiling2", "f9_ceiling3", "f9_shaft_clad"}
@@ -71,7 +75,7 @@ KEEP_LABELS = {"f9_floor_concrete1", "f9_floor_concrete2", "f9_floor_concrete3",
 ELEV_RECT = (-1090.0, -700.0, -1360.0, -1100.0)
 STAIR_CORE_RECT = (-1560.0, -980.0, 40.0, 370.0)
 OFFICE_RECT = (-10.0, 1490.0, -1344.0, -890.0)
-OPEN_RECT = (OX0 - 30.0, OX1 + 30.0, OY0 - 30.0, OY1)
+OPEN_RECT = (OX0, OX1, OY0, OY1)
 wall_boxes = []              # (x0, x1, y0, y1) of new walls, used to keep lights out of them
 
 
@@ -374,96 +378,148 @@ def respawn(kind, hole_z_label):
     pieces = subtract_rect((x0, x1, y0, y1), HOLE)
     for i, p in enumerate(pieces):
         box(f"{PIECE_PREFIX[kind]}{i}", p[0], p[1], p[2], p[3], z0, z1, m, PIECE_FOLDER[kind], hole_z_label)
-    log(f"{kind}: {len(pieces)} pieces cover the original rectangle minus the opening")
+    log(f"{kind}: {len(pieces)} pieces cover x {x0:.0f}..{x1:.0f}, y {y0:.0f}..{y1:.0f} minus the opening")
 
 
 def step2():
-    # the originals may be gone already (a former run replaced them): step 0 stored their dimensions either way
     respawn("slab", "slab")
     respawn("skin", "slab")
     respawn("ceil", "ceil")
-    m = DIMS["slab"][6] or mat("M_Floor_Stone")
+    white, black = mat("M_F9_White"), mat("M_Frame")
     folder = "Floor9/Bones/Slab"
-    t = 2.0
-    box("f9b_opening_edge_entry", OX0, OX0 + t, OY0, OY1, SLAB_Z0, SLAB_Z1, m, folder, "edge")
-    box("f9b_opening_edge_far", OX1 - t, OX1, OY0, OY1, SLAB_Z0, SLAB_Z1, m, folder, "edge")
-    box("f9b_opening_edge_open", OX0, OX1, OY0, OY0 + t, SLAB_Z0, SLAB_Z1, m, folder, "edge")
-    log(f"opening: x {OX0}..{OX1}, y {OY0}..{OY1} (slab, skin and floor-8 ceiling)")
+    t = 3.0
+    fz0, fz1 = -420.0, -375.0          # 45 cm band: slab thickness plus a 5 cm upstand
+    # top edge: skipped where the stair and bleachers arrive (y 700 and up)
+    runs = [("top", OX0, OX0 + t, OY0, 700.0), ("right", OX0 + t, OX1 - t, OY0, OY0 + t),
+            ("bottom", OX1 - t, OX1, OY0, OY1), ("left", OX0 + t, OX1 - t, OY1 - t, OY1)]
+    for name, x0, x1, y0, y1 in runs:
+        box(f"f9b_opening_edge_{name}", x0, x1, y0, y1, fz0, fz1, white, folder, "edge")
+        box(f"f9b_opening_edge_{name}_cap", x0, x1, y0, y1, fz1, fz1 + 1.0, black, folder, "edge")
+    log(f"OPENING: x {OX0:.0f}..{OX1:.0f}, y {OY0:.0f}..{OY1:.0f} ({OX1 - OX0:.0f} x {OY1 - OY0:.0f} cm) in slab, skin and "
+        f"floor-8 ceiling; ledges {1494 - OX1:.0f} cm (x) and {1344 - OY1:.0f} cm (y) stay behind the glass")
+    log("OPENING: edge fascia z -420..-375 (45 cm) on the top edge y -650..700, the right edge, the bottom edge and "
+        "the left edge; none where the stair and bleachers arrive on the top edge (y 700..1309)")
 
 
-# ----------------------------------------------------------------------------- step 3: stair
+# ----------------------------------------------------------------------------- step 3: open stair
 def z_line(x):
     """Pitch line through the nosings."""
     return Z9 - (x - XT) * RISE / GOING
 
 
+def oak():
+    if "oak" in MATS:
+        return MATS["oak"]
+    m = None
+    for key in ("oak", "wood"):
+        for name in sorted(_index()):
+            n = name.lower()
+            if key in n and not any(w in n for w in ("dark", "walnut", "ebony", "wenge")):
+                m = unreal.load_asset(_index()[name])
+                log(f"material oak-tone: {name}")
+                break
+        if m:
+            break
+    if m is None:
+        m = make_flat("M_F89_Oak", (0.55, 0.40, 0.24), 0.55)
+        log("no oak/wood material in /Game, created /Game/Floors89/M_F89_Oak")
+    MATS["oak"] = m
+    return m
+
+
+def sloped_bar(label, x0, x1, yc, dz, w, h, material, folder, part):
+    """Bar of section w x h running along the pitch line from x0 to x1, dz above the line, centred at y yc."""
+    p0 = (x0, z_line(x0) + dz)
+    p1 = (x1, z_line(x1) + dz)
+    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+    ang = math.degrees(math.atan2(p0[1] - p1[1], p1[0] - p0[0]))      # slopes down toward +x
+    return rbox(label, ((p0[0] + p1[0]) / 2.0, yc, (p0[1] + p1[1]) / 2.0), (length, w, h), -ang, 0.0, material,
+                folder, part)
+
+
 def step3():
-    conc = mat("M_F9_Concrete")
+    wood, frame = oak(), mat("M_Frame")
     folder = "Floor9/Bones/Stair"
-    frame = mat("M_Frame")
     tops = {}
-    for i in range(1, NRISE):            # 21 treads; riser 22 is the last drop onto floor 8
+    for i in range(1, NRISE):            # 21 open treads; the 22nd riser is the last drop onto floor 8
         x0 = XT + (i - 1) * GOING
         x1 = x0 + GOING
         top = Z9 - i * RISE
         tops[i] = (x0, x1, top)
-        box(f"f9b_stair_mass_{i:02d}", x0, x1, Y_W0, Y_W1, Z8, top, conc, folder, "stair")
-        box(f"f9b_stair_stringer_r_{i:02d}", x0, x1, Y_R0, Y_R1, Z8, top + 10.0, conc, folder, "stair")
-        box(f"f9b_stair_stringer_l_{i:02d}", x0, x1, Y_L0, Y_L1, Z8, top + 10.0, conc, folder, "stair")
-    xs_foot = XT + (NRISE - 1) * GOING
-    # handrails (sloped bar) and posts, both sides
-    p0 = (XT, Z9 + HAND_H)
-    p1 = (xs_foot, z_line(xs_foot) + HAND_H)
-    length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-    ang = math.degrees(math.atan2(p0[1] - p1[1], p1[0] - p0[0]))      # downward slope toward +x
+        box(f"f9b_stair_tread_{i:02d}", x0, x1, Y_W0, Y_W1, top - 5.0, top, wood, folder, "stair")
+    xa, xb = XT + 8.0, XT + (NRISE - 1) * GOING - 8.0        # 108 .. 680
+    ang = math.atan(RISE / GOING)
+    plate_len = (xb - xa) / math.cos(ang)
+    xm = (xa + xb) / 2.0
+    for side, y0, y1 in (("r", Y_R0, Y_R1), ("l", Y_L0, Y_L1)):
+        rbox(f"f9b_stair_stringer_{side}", (xm, (y0 + y1) / 2.0, z_line(xm) - 5.0), (plate_len, y1 - y0, 32.0),
+             -math.degrees(ang), 0.0, frame, folder, "stair")
+    rods = [12.0 + 9.0 * k for k in range(9)]               # 12..84 above the pitch line
     for side, yc in (("r", (Y_R0 + Y_R1) / 2.0), ("l", (Y_L0 + Y_L1) / 2.0)):
-        rbox(f"f9b_stair_handrail_{side}", ((p0[0] + p1[0]) / 2.0, yc, (p0[1] + p1[1]) / 2.0),
-             (length, 4.0, 4.0), -ang, 0.0, frame, folder, "stair")
-        for i in (1, 4, 8, 12, 16, 21):
-            x0, x1, top = tops[i]
-            xp = x1 - 4.0
-            ztop = z_line(xp) + HAND_H
-            box(f"f9b_stair_post_{side}_{i:02d}", xp - 2.0, xp + 2.0, yc - 2.0, yc + 2.0, top + 10.0, ztop, frame,
-                folder, "stair")
-    # geometry
+        sloped_bar(f"f9b_stair_handrail_{side}", xa, xb, yc, HAND_H, 4.0, 4.0, frame, folder, "stair")
+        for k, xp in enumerate((xa, 228.0, 348.0, 468.0, 588.0, xb)):
+            box(f"f9b_stair_post_{side}_{k}", xp - 1.5, xp + 1.5, yc - 1.5, yc + 1.5, z_line(xp) - 6.0,
+                z_line(xp) + HAND_H - 2.0, frame, folder, "stair")
+        if side == "r":                                      # rods and bottom rail on the open side only
+            sloped_bar("f9b_stair_rail_r_bottom", xa, xb, yc, 6.0, 3.0, 2.0, frame, folder, "stair")
+            for k, h in enumerate(rods):
+                sloped_bar(f"f9b_stair_rod_r_{k}", xa, xb, yc, h, 1.2, 1.2, frame, folder, "stair")
     last = tops[NRISE - 1]
-    log(f"STAIR: {NRISE} risers of {RISE:.2f} cm, going {GOING:.1f} cm, rise {NRISE * RISE:.1f} cm")
+    xs_foot = last[1]
+    log(f"STAIR: {NRISE} risers of {RISE:.2f} cm, going {GOING:.1f} cm, total rise {NRISE * RISE:.1f} cm; no risers, "
+        f"nothing under the treads")
     log(f"STAIR: first tread x {tops[1][0]:.1f}..{tops[1][1]:.1f} top z {tops[1][2]:.2f}; last tread "
-        f"x {last[0]:.1f}..{last[1]:.1f} top z {last[2]:.2f}; foot of last riser x {xs_foot:.1f}")
-    log(f"STAIR: run to the foot {xs_foot - XT:.1f} cm ({NRISE} goings would be {NRISE * GOING:.0f}); "
-        f"width y {Y_W0:.0f}..{Y_W1:.0f} = {Y_W1 - Y_W0:.0f} cm clear between stringers")
-    edge_head = SLAB_Z0 - z_line(OX1)
-    under = [(SLAB_Z0 - t[2], i) for i, t in tops.items() if t[0] >= OX1]
-    worst = min(under) if under else (edge_head, 0)
-    log(f"STAIR: headroom under the slab at the opening's far edge x {OX1:.0f}: {edge_head:.1f} cm (pitch line)")
-    log(f"STAIR: HEADROOM worst under-slab tread nosing: {worst[0]:.1f} cm at tread {worst[1]} "
-        f"(need >= 210) {'OK' if worst[0] >= 210 and edge_head >= 210 else 'TOO LOW'}")
+        f"x {last[0]:.1f}..{last[1]:.1f} top z {last[2]:.2f}; foot on floor 8 at x {xs_foot:.1f}; top arrives at the "
+        f"balcony edge x {XT:.0f}")
+    log(f"STAIR: y {Y_R0:.1f}..{Y_L1:.1f} overall, {Y_W1 - Y_W0:.0f} cm clear between the 1.5 cm x 32 cm black plate "
+        f"stringers; 5 cm oak treads; handrails both sides, 9 rods + bottom rail on the open (-y) side")
 
 
-# ----------------------------------------------------------------------------- step 4: balustrade
+# ----------------------------------------------------------------------------- step 4: guardrail
 def step4():
-    frame, glass = mat("M_Frame"), mat("M_Glass")
+    frame = mat("M_Frame")
     folder = "Floor9/Bones/Rail"
-    ZS, ZG0, ZG1, ZT = Z9, Z9 + 5.0, Z9 + 101.0, Z9 + 105.0
+    ZT0, ZT1 = Z9 + 102.5, Z9 + 105.0          # 5 cm flat top rail, 2.5 cm thick
+    rods = [15.0 + 10.0 * k for k in range(9)]  # 9 rods, 15..95 cm
 
     def run(prefix, axis, fixed, a0, a1):
-        """Glass balustrade running a0..a1 along axis, standing at 'fixed' (8 cm top rail, 2 cm glass)."""
         n = max(1, int(math.ceil((a1 - a0) / 150.0)))
         step = (a1 - a0) / n
-        abox(f"{prefix}_shoe", axis, fixed, -3.0, 3.0, a0, a1, ZS, ZG0, frame, folder, "rail")
-        abox(f"{prefix}_top", axis, fixed, -3.0, 3.0, a0, a1, ZG1, ZT, frame, folder, "rail")
-        for k in range(n):
-            abox(f"{prefix}_glass_{k}", axis, fixed, -1.0, 1.0, a0 + k * step + 2.0, a0 + (k + 1) * step - 2.0,
-                 ZG0, ZG1, glass, folder, "rail")
+        abox(f"{prefix}_top", axis, fixed, -2.5, 2.5, a0 - 2.0, a1 + 2.0, ZT0, ZT1, frame, folder, "rail")
+        abox(f"{prefix}_bottom", axis, fixed, -1.5, 1.5, a0, a1, Z9 + 8.0, Z9 + 10.0, frame, folder, "rail")
+        for k, h in enumerate(rods):
+            abox(f"{prefix}_rod_{k}", axis, fixed, -0.6, 0.6, a0, a1, Z9 + h - 0.6, Z9 + h + 0.6, frame, folder, "rail")
         for k in range(n + 1):
             p = a0 + k * step
-            abox(f"{prefix}_post_{k}", axis, fixed, -2.0, 2.0, p - 2.0, p + 2.0, ZG0, ZG1, frame, folder, "rail")
+            abox(f"{prefix}_post_{k}", axis, fixed, -2.0, 2.0, p - 2.0, p + 2.0, Z9, ZT0, frame, folder, "rail")
+        log(f"RAIL: {prefix} runs {axis} {a0:.0f}..{a1:.0f} at {'y' if axis == 'x' else 'x'} {fixed:.0f}: "
+            f"{n + 1} posts every {step:.0f} cm, 9 rods, top rail 5 cm")
 
-    # open (-y) side and the far (+x) end; the +y side is the wall, the -x end is the stair entry
-    run("f9b_rail_open", "x", OY0 - 4.0, OX0, OX1 + 8.0)
-    run("f9b_rail_far", "y", OX1 + 4.0, OY0 - 1.0, 1334.0)
-    log("balustrade: 105 cm, on the open (-y) side and the far (+x) end. The wall side and the stair entry end are "
-        "left open; the opening has only two other sides, so there is no third run.")
+    e = 6.0                                    # rails stand 6 cm in from the cut edge, on the slab side
+    run("f9b_rail_top", "y", OX0 - e, OY0 - e, 700.0)
+    run("f9b_rail_right", "x", OY0 - e, OX0 - e, OX1 + e)
+    run("f9b_rail_bottom", "y", OX1 + e, OY0 - e, OY1 + e)      # along the 35 cm facade ledge
+    run("f9b_rail_left", "x", OY1 + e, OX0 - e, OX1 + e)        # along the 35 cm facade ledge
+    log("RAIL: no rail on the top edge for y 700..1309 (stair and bleachers arrive there; the stair keeps its own "
+        "rails). The two facade ledges are reachable from the walkway corner, so they are railed.")
+
+
+# ----------------------------------------------------------------------------- step 4b: bleachers
+def step4b():
+    wood, white = oak(), mat("M_F9_White")
+    folder = "Floor9/Bones/Bleachers"
+    xfoot = XT + (NRISE - 1) * GOING          # same foot as the stair
+    d = (xfoot - XT) / NTIER
+    h = 380.0 / NTIER
+    for k in range(1, NTIER + 1):
+        x1 = xfoot - (k - 1) * d
+        x0 = x1 - d
+        top = Z8 + k * h
+        box(f"f9b_bleach_riser_{k}", x0, x1, BY0, BY1, Z8, top - 5.0, white, folder, "bleach")
+        box(f"f9b_bleach_seat_{k}", x0, x1, BY0, BY1, top - 5.0, top, wood, folder, "bleach")
+        log(f"BLEACH: tier {k}: x {x0:.1f}..{x1:.1f} top z {top:.1f}")
+    log(f"BLEACH: {NTIER} tiers of {h:.1f} cm x {d:.1f} cm deep, y {BY0:.0f}..{BY1:.0f}, foot x {xfoot:.0f}, top tier "
+        f"arrives at the balcony edge x {XT:.0f}; solid blocks standing on floor 8, no cushions")
 
 
 # ----------------------------------------------------------------------------- step 5: offices
@@ -528,16 +584,16 @@ LIGHT_CD = 60.0              # rect light intensity, candelas (about 2x the earl
 LIGHT_SIZE = 60.0            # source width and height, cm
 
 
-def rlight(label, x, y, z, folder):
+def rlight(label, x, y, z, folder, cd=None, reach=700.0):
     """RectLight 60 x 60 facing straight down, soft and flat on the ceiling."""
     a = eas.spawn_actor_from_class(unreal.RectLight, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-90.0, yaw=0.0))
     c = a.get_component_by_class(unreal.RectLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
     c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
-    c.set_editor_property("intensity", LIGHT_CD)
+    c.set_editor_property("intensity", LIGHT_CD if cd is None else cd)
     c.set_editor_property("source_width", LIGHT_SIZE)
     c.set_editor_property("source_height", LIGHT_SIZE)
-    c.set_editor_property("attenuation_radius", 700.0)
+    c.set_editor_property("attenuation_radius", reach)
     c.set_editor_property("use_temperature", True)
     c.set_editor_property("temperature", 4000.0)
     c.set_editor_property("cast_shadows", False)
@@ -572,6 +628,14 @@ def step8():
             rlight(f"f9b_light_office_{k:02d}", cx, y, Z9L, "Floor9/Bones/Lights")
             n9 += 1
             k += 1
+    # extra lights on the floor 9 ceiling over the opening, 1.5x, long reach so they carry down to floor 8
+    na = 0
+    for x in (390.0, 955.0, 1365.0):
+        for y in (-400.0, 450.0, 1000.0):
+            rlight(f"f9b_light_atrium_{na:02d}", x, y, Z9L, "Floor9/Bones/Lights", cd=LIGHT_CD * 1.5, reach=1100.0)
+            na += 1
+    log(f"lights: {na} f9b_light_atrium_* RectLights over the opening, {LIGHT_CD * 1.5:.0f} cd, reach 1100 cm; "
+        f"floor 8 grid points inside the opening are dropped")
     log(f"lights: {n9} RectLights on floor 9 (z {Z9L:.0f}), {n8} on floor 8 (z {Z8L:.0f}); {LIGHT_SIZE:.0f}x{LIGHT_SIZE:.0f} cm, "
         f"facing down, {LIGHT_CD:.0f} cd, 4000 K, no shadows, grid every 400 cm")
 
@@ -634,6 +698,20 @@ def step9():
                 self_n += 1
                 if self_n <= 60:
                     log(f"CLASH(new/new) {news[i][0]} [{news[i][1]}] with {news[j][0]} [{news[j][1]}]")
+    # nothing from the offices, cafe or store may hang over the opening
+    hang = 0
+    for lab, part, b in news:
+        if part in ("office", "cafe", "store") and b[0] < OX1 and b[1] > OX0 and b[2] < OY1 and b[3] > OY0:
+            hang += 1
+            log(f"CLASH {lab} [{part}] hangs over the opening")
+    log(f"check: {hang} office/cafe/store pieces over the opening")
+    for kind, rlab, rb in refs:
+        if kind in ("elevator", "stairs", "shaft") and rb[0] < OX1 and rb[1] > OX0 and rb[2] < OY1 and rb[3] > OY0:
+            clashes += 1
+            log(f"CLASH opening overlaps {kind} {rlab}")
+    ea = (-965.0, -820.0, -1113.0, -900.0)
+    on_hole = ea[0] < OX1 and ea[1] > OX0 and ea[2] < OY1 and ea[3] > OY0
+    log(f"check: elevator door approach x -965..-820, y > -1113 on solid floor: {'NO, CLASH' if on_hole else 'yes'}")
     log(f"clash check: {clashes} CLASH vs elevator/stairs_*/tower_f9_shaft*/facade, {self_n} new/new overlaps, "
         f"{notes} notes vs kept ceiling and shell pieces; {len(news)} non-light new actors, "
         f"{len(made) - len(news)} lights")
@@ -644,9 +722,10 @@ def main():
     log("f89_bones: floors 8 and 9 bones (never saves)")
     section("0 read dims, destroy f9b_/f8b_", step0)
     section("1 clear floors 8 and 9", step1)
-    section("2 opening in slab, skin, floor-8 ceiling", step2)
-    section("3 stair", step3)
-    section("4 balustrade", step4)
+    section("2 atrium opening in slab, skin, floor-8 ceiling", step2)
+    section("3 open stair", step3)
+    section("4 guardrail", step4)
+    section("4b bleachers", step4b)
     section("5 offices", step5)
     section("6 cafe", step6)
     section("7 store", step7)
