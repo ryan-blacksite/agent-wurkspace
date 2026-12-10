@@ -106,7 +106,8 @@ def ground_top(x, y):
     generated towx_ actors are ignored (they are replaced); returns (z, what) with what = the actor hit."""
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     ignore = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
-              if a.get_actor_label().startswith(IGNORE_PREFIXES)]
+              if a.get_actor_label().startswith(IGNORE_PREFIXES)
+              or "HLOD" in a.get_actor_label() or "HLOD" in a.get_class().get_name()]   # HLOD proxies are not ground
     r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, G + 6000.0), unreal.Vector(x, y, G - 600.0),
                                                unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
                                                unreal.DrawDebugTrace.NONE, True)
