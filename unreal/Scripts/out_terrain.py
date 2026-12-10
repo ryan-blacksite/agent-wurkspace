@@ -442,14 +442,38 @@ def path_of(asset):
 
 def is_coast(a):
     try:
-        return isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().startswith(COAST_PREFIX)
+        return a.get_actor_label().startswith(COAST_PREFIX)
     except Exception:  # noqa: BLE001
         return False
 
 
+def slot_count(comp):
+    """Number of material slots: the component's count, else the static mesh asset's static_materials."""
+    n = 0
+    try:
+        n = int(comp.get_num_materials())
+    except Exception as e:  # noqa: BLE001
+        log("get_num_materials failed: %s" % e)
+    if n <= 0:
+        try:
+            n = len(comp.static_mesh.static_materials)
+        except Exception as e:  # noqa: BLE001
+            log("static_materials (attribute) failed: %s" % e)
+    if n <= 0:
+        try:
+            n = len(comp.static_mesh.get_editor_property("static_materials"))
+        except Exception as e:  # noqa: BLE001
+            log("static_materials (editor property) failed: %s" % e)
+    return n
+
+
 def mesh_slots(a):
     comp = a.static_mesh_component
-    return comp, [comp.get_material(i) for i in range(comp.get_num_materials())]
+    n = slot_count(comp)
+    if n <= 0:
+        log("%s: no material slots found by any method, assuming 1 (index 0)" % a.get_actor_label())
+        n = 1
+    return comp, [comp.get_material(i) for i in range(n)]
 
 
 def find_coast():
@@ -503,7 +527,8 @@ def assign_coast(coast, mat):
                         prev[i] = p
             for i in range(len(slots)):
                 comp.set_material(i, mat)
-            log("coast %s: %d slot(s) set to %s (was %s)" % (label, len(slots), path_of(mat), old))
+                log("coast %s slot %d: old %s -> new %s (now reads %s)"
+                    % (label, i, old[i], path_of(mat), path_of(comp.get_material(i))))
         except Exception as e:  # noqa: BLE001
             log("coast %s: FAILED to set material: %s" % (label, e))
     try:
@@ -585,14 +610,19 @@ def get_world():
     return None
 
 
+TRACE_DIAG = {}
+
+
 def make_tracer(world):
     cls = proxy_class()
 
-    def trace(x, y):
-        """(z, nx, ny, nz) of the landscape surface under (x, y), or None (no hit, or hit something else)."""
+    diag = {"other": 0, "logged": 0, "complex": 0, "simple": 0, "land": 0, "coast": 0}
+    TRACE_DIAG.update(diag)
+
+    def one(x, y, complex_):
         r = unreal.SystemLibrary.line_trace_single(
             world, unreal.Vector(x, y, 30000.0), unreal.Vector(x, y, -15000.0),
-            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+            unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, complex_, [], unreal.DrawDebugTrace.NONE, True)
         if isinstance(r, tuple):
             ok, hit = r[0], r[-1]
         else:
@@ -600,11 +630,33 @@ def make_tracer(world):
         if not ok or hit is None:
             return None
         t = hit.to_tuple()
-        if not t[0]:
+        return t if t[0] else None
+
+    def trace(x, y):
+        """(z, nx, ny, nz) of the ground under (x, y), or None. Complex trace first, simple if that hits nothing."""
+        t = one(x, y, True)
+        mode = "complex"
+        if t is None:
+            t = one(x, y, False)
+            mode = "simple"
+        if t is None:
             return None
         actor = t[9] if len(t) > 9 else None
-        if actor is None or not (isinstance(actor, cls) or is_coast(actor)):
+        land = actor is not None and isinstance(actor, cls)
+        coast = actor is not None and not land and is_coast(actor)
+        if not (land or coast):
+            TRACE_DIAG["other"] += 1
+            if TRACE_DIAG["logged"] < 5:
+                TRACE_DIAG["logged"] += 1
+                try:
+                    lab = actor.get_actor_label()
+                except Exception:  # noqa: BLE001
+                    lab = None
+                log("non-ground hit (%s) at (%.0f, %.0f): actor %r class %s, z %.0f"
+                    % (mode, x, y, lab, type(actor).__name__, t[5].z))
             return None                 # a building, boat or prop: not ground
+        TRACE_DIAG[mode] += 1
+        TRACE_DIAG["land" if land else "coast"] += 1
         p, n = t[5], t[7]
         return p.z, n.x, n.y, n.z
     return trace
@@ -721,6 +773,7 @@ def scatter(landscapes, assets):
                 nr += 1
     log("traces tried %d, landscape hits %d, plateau skipped %d, no hit %d, near water %d, errors %d"
         % (tried, hits, stats["plateau"], stats["nohit"], stats["water"], errs))
+    log("trace diagnostics: %s" % TRACE_DIAG)
     if hits:
         log("ground z seen %.0f .. %.0f" % (stats["z_min"], stats["z_max"]))
     total = 0
