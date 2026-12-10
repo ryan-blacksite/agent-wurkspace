@@ -1,0 +1,456 @@
+"""Job 12, out_skyline_glass: curtain-wall glass on the skyline towers.
+
+Ryan: "there's still a lot of work to be done ... details are good in some places and absolute dog shit in other
+places. All you gotta do is look around."  (Outdoor quality pass, Dec 9; the bar is photoreal.)
+
+Why the old glass looked wrong (M_Bay_Facade in tower_city_bay.py):
+- One 512 x 1024 PNG holds 4 x 4 panes, mapped at TileW x TileH = 600 x 1600 cm, so a pane is 150 x 400 cm (floor height 400,
+  not 380) and the whole picture repeats every 6 m x 16 m. Mullions are 3 px wide in the texture with no real mip
+  fade-out, so they shimmer and alias at range, and the same four panes recur on every face of every tower.
+- The mapping is world-aligned on the NORMAL: u = wx*|ny| + wy*|nx|. That is right on a flat box face but on a round
+  tower (cylinders b*_r0 / b*_r1, glasscone a / b) the normal turns smoothly, u becomes a mix of wx and wy, and on the
+  diagonals the gradient of u along the circumference is zero: the whole pane texture is dragged out along that
+  direction. Those are the smeared, streaky bands.
+
+What this script builds (all new assets in /Game/Bay/SkylineDetail, no textures to import: the grid is procedural, so
+it is crisp at any distance and has analytic anti-aliasing):
+- M_Sky_CurtainWall: unitised curtain wall. Vertical mullions at panel width (about 150 cm, snapped so a whole number of
+  panels fits each face), a slab edge and transom every floor (380 cm, counted up from the bottom of each tower piece),
+  a spandrel (shadow box) panel at each floor, vision glass above it. Glass is low roughness, coated (slightly metallic
+  so it picks up Lumen / sky-light reflections), plus a fake sky reflection in the emissive (sky gradient by reflection
+  vector, Fresnel weighted) for the far field. Per panel: brightness, reflection tilt, some with interior blinds, and
+  lit windows at night in random per-floor groups (parameter LitWindows, 0 = off).
+- Mapping is by object-local axes (read from the object's transform, so it works for scaled and yawed boxes, and
+  for a twisted tower made of stacked rotated boxes): flat faces use the face's own two axes with the grid starting at
+  the face edge; round towers use cylindrical mapping (angle * radius) with a whole number of panels round the
+  circumference, so there is no smearing and no seam. Per-actor variation comes from a hash of the object position
+  (panel width, floor height, mullion width, tint, lit density, blinds), so no two towers share a grid.
+- Instances MI_Sky_<Style>_Flat and MI_Sky_<Style>_Round for Style in BlueGrey, Silver, Bronze, Dark, Spandrel.
+- A review row of skyx_ swatch towers (folder Bay/SkylineDetail): x -60000, y 30000..40000: a box and a cylinder in
+  each style, 30 floors, and a twisted stack of rotated boxes per style at x -63000 (ground there may be hill; it only
+  has to be looked at). Nothing else in the level is touched, and no old bay_b* tower is changed.
+
+HOW THE TOWERS JOB (16) APPLIES EACH MATERIAL
+- BlueGrey: default office glass; Silver: reflective silver-grey coated glass (landmark / core); Bronze: warm glass
+  with bronze mullions; Dark: near-black glass for accent towers; Spandrel: stone/metal clad tower with a narrow glass
+  band per floor (podiums, residential).
+- Box / slab / stepped tier, built from the engine Cube (scaled): material MI_Sky_<Style>_Flat. Every piece should
+  start on a floor line (its bottom is where the 380 cm count starts) so transoms line up with its slab edges.
+- Round tower, built from the engine Cylinder (scaled uniformly in x and y): MI_Sky_<Style>_Round. Domes / cones
+  (Sphere, Cone) are not supported by this mapping; use a plain metal or roof material on those.
+- Twisted tower: stack boxes of one or two floors each, rotate every box a little (yaw), all with the _Flat
+  instance. The mapping follows each box's own axes, so there is no smearing.
+- Meshes with their own generated geometry (scale 1, not the engine shapes): the object size is read from the actor
+  scale, so make an instance of the material and set SizeX / SizeY / SizeZ (cm, full width / depth / height of the
+  piece); 0 means "read the scale". Set Round = 1 for a circular plan (SizeX = diameter).
+- To change one tower's look make a child instance of the style and edit GlassTint, MullionColor, PanelW, LitWindows,
+  SkyGain (reflection strength, default 0.45), BlindFrac. Variation between towers is automatic (position hash).
+- Run this job before 16; both jobs are safe to re-run. It saves nothing: whoever reviews saves the assets.
+"""
+import math
+import os
+import traceback
+
+import unreal
+
+ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+mel = unreal.MaterialEditingLibrary
+MP = unreal.MaterialProperty
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+L = []
+OUT = "/Game/Bay/SkylineDetail"
+BAY = "/Game/Bay"
+PREFIX = "skyx_"
+
+try:
+    _LOG = os.path.splitext(__file__)[0] + ".txt"
+except NameError:
+    _LOG = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Scripts", "out_skyline_glass.txt")
+
+DARK_MULL = (0.07, 0.075, 0.08)
+ALU_MULL = (0.50, 0.52, 0.55)
+BRONZE_MULL = (0.085, 0.06, 0.04)
+STYLES = {
+    "BlueGrey": dict(glass=(0.045, 0.070, 0.100), mull=DARK_MULL, pw=150.0),
+    "Silver":   dict(glass=(0.150, 0.160, 0.170), mull=ALU_MULL, pw=150.0, metal=0.55, refl=0.35),
+    "Bronze":   dict(glass=(0.100, 0.068, 0.040), mull=BRONZE_MULL, pw=150.0),
+    "Dark":     dict(glass=(0.012, 0.016, 0.022), mull=(0.03, 0.03, 0.033), pw=150.0, metal=0.2),
+    # stone / metal clad with a narrow glass band: tall spandrel, pale stone
+    "Spandrel": dict(glass=(0.035, 0.060, 0.085), mull=ALU_MULL, pw=140.0, spand=(0.52, 0.49, 0.44), spandh=235.0,
+                     spand_rough=0.55, spand_metal=0.0),
+}
+
+
+# ------------------------------------------------------------------ material graph helpers
+_pos = [0]
+
+
+def node(m, cls, props=None, **ins):
+    _pos[0] += 1
+    e = mel.create_material_expression(m, cls, -1400 + (_pos[0] % 12) * 130, (_pos[0] // 12) * 130)
+    for k, v in (props or {}).items():
+        e.set_editor_property(k, v)
+    for pin, v in ins.items():
+        pin_name = "" if pin in ("Input", "VectorInput") else pin
+        if isinstance(v, (int, float)):
+            c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
+            c.set_editor_property("r", float(v))
+            mel.connect_material_expressions(c, "", e, pin_name)
+        elif isinstance(v, tuple):
+            mel.connect_material_expressions(v[0], v[1], e, pin_name)
+        else:
+            mel.connect_material_expressions(v, "", e, pin_name)
+    return e
+
+
+def mask(m, src, chans, out=""):
+    props = {k: (k in chans) for k in "rgba"}
+    return node(m, unreal.MaterialExpressionComponentMask, props, Input=(src, out) if out else src)
+
+
+def const3(m, r, g, b):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -1500, _pos[0] * 20)
+    e.set_editor_property("constant", unreal.LinearColor(r, g, b, 1.0))
+    _pos[0] += 1
+    return e
+
+
+def vparam(m, name, r, g, b):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -1500, _pos[0] * 20)
+    e.set_editor_property("parameter_name", name)
+    e.set_editor_property("default_value", unreal.LinearColor(r, g, b, 1.0))
+    _pos[0] += 1
+    return e
+
+
+def sparam(m, name, v):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -1500, _pos[0] * 20)
+    e.set_editor_property("parameter_name", name)
+    e.set_editor_property("default_value", float(v))
+    _pos[0] += 1
+    return e
+
+
+def custom(m, code, out_n, **ins):
+    e = mel.create_material_expression(m, unreal.MaterialExpressionCustom, -700, _pos[0] * 20)
+    _pos[0] += 1
+    e.set_editor_property("code", code)
+    e.set_editor_property("output_type", {1: unreal.CustomMaterialOutputType.CMOT_FLOAT1, 2: unreal.CustomMaterialOutputType.CMOT_FLOAT2,
+                                          3: unreal.CustomMaterialOutputType.CMOT_FLOAT3, 4: unreal.CustomMaterialOutputType.CMOT_FLOAT4}[out_n])
+    lst = []
+    for k in ins:
+        ci = unreal.CustomInput()
+        ci.set_editor_property("input_name", k)
+        lst.append(ci)
+    e.set_editor_property("inputs", lst)
+    for k, v in ins.items():
+        if isinstance(v, (int, float)):
+            c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
+            c.set_editor_property("r", float(v))
+            v = c
+        ok = mel.connect_material_expressions(v[0], v[1], e, k) if isinstance(v, tuple) else mel.connect_material_expressions(v, "", e, k)
+        if not ok:
+            L.append(f"custom node: input {k} did not connect")
+    return e
+
+
+def new_material(name):
+    unreal.EditorAssetLibrary.make_directory(OUT)
+    m = unreal.load_asset(f"{OUT}/{name}") or tools.create_asset(name, OUT, unreal.Material, unreal.MaterialFactoryNew())
+    mel.delete_all_material_expressions(m)
+    return m
+
+
+def new_mic(name, parent, scalars, vectors):
+    mi = unreal.load_asset(f"{OUT}/{name}") or tools.create_asset(name, OUT, unreal.MaterialInstanceConstant,
+                                                                   unreal.MaterialInstanceConstantFactoryNew())
+    mi.set_editor_property("parent", parent)
+    for k, v in scalars.items():
+        mel.set_material_instance_scalar_parameter_value(mi, k, float(v))
+    for k, v in vectors.items():
+        mel.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(v[0], v[1], v[2], 1.0))
+    mel.update_material_instance(mi)
+    return mi
+
+
+# ------------------------------------------------------------------ the shader
+def _h(a, b):
+    return "frac(sin(dot(float2(%s, %s), float2(12.9898, 78.233))) * 43758.5453)" % (a, b)
+
+
+# Shared prefix of both Custom nodes (each node returns a different tail). No functions: Custom nodes are one body.
+COMMON = """
+// ---- object frame: local axes in world space, and the object's size in cm (engine Cube / Cylinder are 100 cm at scale 1)
+float3 ax = normalize(TX.xyz);
+float3 ay = normalize(TY.xyz);
+float3 az = normalize(TZ.xyz);
+float SX = lerp(length(TX.xyz) * 100.0, SizeX, step(0.5, SizeX));
+float SY = lerp(length(TY.xyz) * 100.0, SizeY, step(0.5, SizeY));
+float SZ = lerp(length(TZ.xyz) * 100.0, SizeZ, step(0.5, SizeZ));
+float3 rel = WP.xyz - OP.xyz;
+float lx = dot(rel, ax);
+float ly = dot(rel, ay);
+float3 nl = float3(dot(NV.xyz, ax), dot(NV.xyz, ay), dot(NV.xyz, az));
+// floors count up from the bottom of this piece (buried bases count from the plaza, z -3800)
+float zb = OP.z - SZ * 0.5;
+float zref = (zb < -3850.0) ? -3800.0 : zb;
+float zz = WP.z - zref;
+
+// ---- per building hashes (from the object position, so every tower is different)
+float2 bk = floor(OP.xy / 40.0);
+float bh1 = __BH1__;
+float bh2 = __BH2__;
+float bh3 = __BH3__;
+float bh4 = __BH4__;
+
+// ---- which face, and the coordinate along it
+float faceX = step(abs(nl.y), abs(nl.x));
+float sgn = lerp(nl.y, nl.x, faceX);
+float W = lerp(SX, SY, faceX);
+float tc = lerp(lx, ly, faceX) + W * 0.5;
+float fid = faceX * 2.0 + step(0.0, sgn);
+float Rr = SX * 0.5;
+float Cc = 6.2831853 * Rr;
+float ang = atan2(ly, lx);
+float tcR = (ang / 6.2831853 + 0.5) * Cc;
+tc = lerp(tc, tcR, RoundK);
+W = lerp(W, Cc, RoundK);
+fid = lerp(fid, 4.0, RoundK);
+
+// ---- panel grid: a whole number of panels on the face
+float PWd = PanelW * lerp(0.86, 1.30, bh1);
+float npan = max(1.0, floor(W / PWd + 0.5));
+float pw = W / npan;
+float pidx = clamp(floor(tc / pw), 0.0, npan - 1.0);
+float tf = tc - pidx * pw;
+float FH = FloorH * lerp(0.97, 1.03, bh2);
+float fl = floor(zz / FH);
+float zf = zz - fl * FH;
+
+// ---- anti-aliasing: footprint of a pixel in cm at this distance; thin lines fade to their average coverage
+float dist = length(WP.xyz - CP.xyz);
+float fp = max(dist * 0.0016, 0.25);
+float MW = MullW * lerp(0.85, 1.35, bh3);
+float TW = TransW * lerp(0.85, 1.3, bh2);
+float SH = SpandH * lerp(0.88, 1.15, bh3);
+float dV = min(tf, pw - tf);
+float covV = saturate((MW * 0.5 - dV) / fp + 0.5);
+float d0 = min(zf, FH - zf);
+float d1 = abs(zf - SH);
+float covH = max(saturate((TW * 1.8 * 0.5 - d0) / fp + 0.5), saturate((TW * 0.5 - d1) / fp + 0.5));
+float sp = saturate((SH - zf) / fp + 0.5);
+float fadeH = saturate((fp - 0.25 * pw) / (0.6 * pw));
+float fadeV = saturate((fp - 0.25 * FH) / (0.6 * FH));
+covV = lerp(covV, MW / pw, fadeH);
+covH = lerp(covH, (TW * 2.8) / FH, fadeV);
+sp = lerp(sp, SH / FH, fadeV);
+float mc = saturate(covV + covH - covV * covH);
+
+// ---- per panel randoms
+float sd = bh1 * 53.0 + fid * 7.0;
+float hp1 = __HP1__;
+float hp2 = __HP2__;
+float hp3 = __HP3__;
+float hf = __HF__;
+float hf2 = __HF2__;
+float blind = step(hp2, BlindFrac * lerp(0.5, 1.7, bh3)) * (1.0 - sp);
+float litP = (0.03 + 0.20 * step(0.88, hf2)) * lerp(0.5, 1.7, bh4);
+float lit = step(1.0 - litP, hf) * step(0.2, hp2) * (1.0 - blind) * (1.0 - sp);
+float roofk = saturate((abs(nl.z) - 0.6) * 8.0);
+
+// ---- colours
+float3 gt = GlassTint.rgb * float3(lerp(0.85, 1.15, bh2), lerp(0.9, 1.1, bh3), lerp(0.85, 1.2, bh4)) * lerp(0.85, 1.2, hp1);
+float3 blindC = float3(0.32, 0.30, 0.26) * lerp(0.7, 1.2, hp3);
+float3 spC = SpandCol.rgb * lerp(0.88, 1.12, hp3);
+float3 mullC = MullCol.rgb * lerp(0.9, 1.2, bh1);
+"""
+
+TAIL_A = """
+float3 baseC = lerp(lerp(gt, blindC, blind), spC, sp);
+baseC = lerp(baseC, mullC, mc);
+baseC = lerp(baseC, RoofC.rgb * RoofK.rgb, roofk);
+float gr = lerp(GlassRough * lerp(0.8, 2.0, hp3), 0.55, blind);
+float rough = lerp(gr, SpandRough, sp);
+rough = lerp(rough, 0.32, mc);
+rough = lerp(rough, 0.9, roofk);
+return float4(baseC, rough);
+"""
+
+TAIL_B = """
+// fake sky reflection (the far field does not trace one): sky gradient by reflection vector, Fresnel weighted
+float3 I = -normalize(CV.xyz);
+float3 Rv = I - 2.0 * dot(I, PN.xyz) * PN.xyz;
+Rv.z += (hp1 - 0.5) * 0.07;
+Rv.x += (hp3 - 0.5) * 0.05;
+Rv = normalize(Rv);
+float up = saturate(Rv.z);
+float3 skyc = lerp(float3(0.50, 0.62, 0.76), float3(0.10, 0.22, 0.50), pow(up, 0.55));
+skyc = lerp(float3(0.06, 0.08, 0.10), skyc, saturate(Rv.z * 6.0 + 0.5));
+float ndv = saturate(dot(PN.xyz, normalize(CV.xyz)));
+float fr = Refl + (1.0 - Refl) * pow(1.0 - ndv, 5.0);
+float3 tn = gt / max(max(gt.r, gt.g), max(gt.b, 0.001));
+float3 skyE = skyc * fr * SkyGain * lerp(float3(1.0, 1.0, 1.0), tn, 0.5);
+skyE *= (1.0 - mc) * lerp(1.0, 0.45, sp) * (1.0 - blind * 0.85);
+float3 warm = lerp(float3(1.0, 0.58, 0.24), float3(0.95, 0.85, 0.68), hp3) * lerp(0.6, 1.4, hp1) * LitWin * lit * (1.0 - mc);
+float3 emis = (skyE + warm) * (1.0 - roofk);
+float metal = lerp(GlassMetal, SpandMetal, sp);
+metal = lerp(metal, 0.9, mc);
+metal = metal * (1.0 - blind);
+metal = metal * (1.0 - roofk);
+return float4(emis, metal);
+"""
+
+
+def _fill(code):
+    rep = {
+        "__BH1__": _h("bk.x", "bk.y"),
+        "__BH2__": _h("bk.x + 17.3", "bk.y + 5.1"),
+        "__BH3__": _h("bk.y * 1.7 + 31.7", "bk.x + 9.9"),
+        "__BH4__": _h("bk.x * 0.7 + 3.3", "bk.y * 1.3 + 77.1"),
+        "__HP1__": _h("pidx + sd", "fl * 1.7 + sd * 0.3"),
+        "__HP2__": _h("pidx * 1.3 + sd + 11.1", "fl + 3.7"),
+        "__HP3__": _h("pidx * 0.9 + sd * 0.5 + 5.3", "fl * 2.9 + 1.1"),
+        "__HF__": _h("floor(pidx / 3.0) + sd * 0.7", "fl * 2.3 + 5.0"),
+        "__HF2__": _h("fl * 0.7 + sd", "9.1"),
+    }
+    for k, v in rep.items():
+        code = code.replace(k, v)
+    return code
+
+
+def build_master():
+    m = new_material("M_Sky_CurtainWall")
+    wp = node(m, unreal.MaterialExpressionWorldPosition)
+    nv = node(m, unreal.MaterialExpressionVertexNormalWS)
+    pn = node(m, unreal.MaterialExpressionPixelNormalWS)
+    cv = node(m, unreal.MaterialExpressionCameraVectorWS)
+    cp = node(m, unreal.MaterialExpressionCameraPositionWS)
+    op = node(m, unreal.MaterialExpressionObjectPositionWS)
+
+    def axis(x, y, z):
+        # local axis -> world, NOT normalised: its length is the object's scale on that axis
+        return node(m, unreal.MaterialExpressionTransform, {
+            "transform_source_type": unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+            "transform_type": unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD}, Input=const3(m, x, y, z))
+    tx, ty, tz = axis(1, 0, 0), axis(0, 1, 0), axis(0, 0, 1)
+
+    # roof / tops: the existing gravel texture if there, else a flat grey
+    gravel = unreal.load_asset(f"{BAY}/Textures/T_Bay_Gravel")
+    if gravel is not None:
+        uv = node(m, unreal.MaterialExpressionDivide, A=node(
+            m, unreal.MaterialExpressionAppendVector, A=mask(m, wp, "r"), B=mask(m, wp, "g")), B=300.0)
+        rt = mel.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -1000, _pos[0] * 20)
+        _pos[0] += 1
+        rt.set_editor_property("parameter_name", "RoofTex")
+        rt.set_editor_property("texture", gravel)
+        mel.connect_material_expressions(uv, "", rt, "UVs")
+        roof_src = (rt, "RGB")
+    else:
+        L.append("T_Bay_Gravel not found: flat roof colour")
+        roof_src = const3(m, 0.3, 0.3, 0.3)
+
+    ins = dict(WP=wp, NV=nv, PN=pn, CV=cv, CP=cp, OP=op, TX=tx, TY=ty, TZ=tz, RoofC=roof_src,
+               RoofK=vparam(m, "RoofColor", 0.6, 0.6, 0.6),
+               RoundK=sparam(m, "Round", 0.0), SizeX=sparam(m, "SizeX", 0.0), SizeY=sparam(m, "SizeY", 0.0), SizeZ=sparam(m, "SizeZ", 0.0), PanelW=sparam(m, "PanelW", 150.0), FloorH=sparam(m, "FloorH", 380.0),
+               MullW=sparam(m, "MullW", 6.0), TransW=sparam(m, "TransW", 7.0), SpandH=sparam(m, "SpandH", 105.0),
+               GlassRough=sparam(m, "GlassRough", 0.04), GlassMetal=sparam(m, "GlassMetal", 0.30),
+               SpandRough=sparam(m, "SpandRough", 0.22), SpandMetal=sparam(m, "SpandMetal", 0.35),
+               Refl=sparam(m, "Refl", 0.18), SkyGain=sparam(m, "SkyGain", 0.45), LitWin=sparam(m, "LitWindows", 0.17),
+               BlindFrac=sparam(m, "BlindFrac", 0.10),
+               GlassTint=vparam(m, "GlassTint", 0.04, 0.07, 0.10), SpandCol=vparam(m, "SpandColor", 0.05, 0.055, 0.06),
+               MullCol=vparam(m, "MullionColor", 0.07, 0.075, 0.08))
+    a = custom(m, _fill(COMMON + TAIL_A), 4, **ins)
+    b = custom(m, _fill(COMMON + TAIL_B), 4, **ins)
+    mel.connect_material_property(mask(m, a, "rgb"), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(mask(m, a, "a"), "", MP.MP_ROUGHNESS)
+    mel.connect_material_property(mask(m, b, "rgb"), "", MP.MP_EMISSIVE_COLOR)
+    mel.connect_material_property(mask(m, b, "a"), "", MP.MP_METALLIC)
+    mel.connect_material_property(const_scalar(m, 0.5), "", MP.MP_SPECULAR)
+    mel.recompile_material(m)
+    return m
+
+
+def const_scalar(m, v):
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
+    c.set_editor_property("r", float(v))
+    _pos[0] += 1
+    return c
+
+
+def build_instances(master):
+    made = {}
+    for style, s in STYLES.items():
+        glass = s["glass"]
+        spand = s.get("spand", tuple(min(1.0, c * 1.25 + 0.01) for c in glass))
+        for rnd, suffix in ((0.0, "Flat"), (1.0, "Round")):
+            name = f"MI_Sky_{style}_{suffix}"
+            made[(style, suffix)] = new_mic(
+                name, master,
+                {"Round": rnd, "PanelW": s["pw"], "FloorH": 380.0, "MullW": 6.0, "TransW": 7.0,
+                 "SizeX": 0.0, "SizeY": 0.0, "SizeZ": 0.0, "SpandH": s.get("spandh", 105.0), "GlassRough": 0.04, "GlassMetal": s.get("metal", 0.30),
+                 "SpandRough": s.get("spand_rough", 0.22), "SpandMetal": s.get("spand_metal", 0.35),
+                 "Refl": s.get("refl", 0.18), "SkyGain": 0.45, "LitWindows": 0.17, "BlindFrac": 0.10},
+                {"GlassTint": glass, "SpandColor": spand, "MullionColor": s["mull"], "RoofColor": (0.6, 0.6, 0.6)})
+    return made
+
+
+# ------------------------------------------------------------------ swatch towers (the only actors this job makes)
+CUBE, CYL = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder"
+G = -3800.0
+FLOOR = 380.0
+
+
+def piece(path, label, x, y, z0, z1, sx, sy, mat, yaw=0.0):
+    a = ea.spawn_actor_from_object(unreal.load_asset(path), unreal.Vector(x, y, (z0 + z1) / 2),
+                                   unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_scale3d(unreal.Vector(sx / 100.0, sy / 100.0, (z1 - z0) / 100.0))
+    a.set_actor_label(PREFIX + label)
+    a.set_folder_path("Bay/SkylineDetail")
+    a.static_mesh_component.set_material(0, mat)
+    return a
+
+
+def swatches(insts):
+    n = 0
+    storeys = 30
+    for i, style in enumerate(STYLES):
+        # a box and a cylinder side by side: y 30000 .. 40000
+        y_box, y_cyl = 30000.0 + i * 2000.0, 31000.0 + i * 2000.0
+        z1 = G + storeys * FLOOR
+        piece(CUBE, f"{style}_box", -60000.0, y_box, G - 600, z1, 700.0, 700.0, insts[(style, "Flat")])
+        piece(CYL, f"{style}_round", -60000.0, y_cyl, G - 600, z1, 700.0, 700.0, insts[(style, "Round")])
+        # twisted stack: 12 pieces of 2 floors... 30 floors = 10 pieces of 3 floors, each turned 6 degrees more
+        y_tw = 30500.0 + i * 2000.0
+        zb = G - 600
+        for k in range(10):
+            top = G + (k + 1) * 3 * FLOOR
+            s = 700.0 * (1.0 - 0.025 * k)
+            piece(CUBE, f"{style}_twist{k}", -63000.0, y_tw, zb, top, s, s, insts[(style, "Flat")], yaw=6.0 * k)
+            zb = G + (k + 1) * 3 * FLOOR
+        n += 3
+    L.append(f"swatches: {n} towers (box, cylinder, twisted stack per style), {len(ea.get_all_level_actors())} actors in level")
+
+
+def run():
+    gone = 0
+    for a in list(ea.get_all_level_actors()):
+        if a.get_actor_label().startswith(PREFIX):
+            ea.destroy_actor(a)
+            gone += 1
+    L.append(f"destroyed {gone} old skyx_ actors")
+    master = build_master()
+    insts = build_instances(master)
+    L.append(f"materials: M_Sky_CurtainWall + {len(insts)} instances in {OUT}")
+    swatches(insts)
+
+
+try:
+    run()
+except Exception as e:  # noqa: BLE001
+    L.append(f"FAILED: {e} {traceback.format_exc()[-1500:]}")
+unreal.log("SKYGLASS " + " | ".join(L))
+try:
+    with open(_LOG, "w", encoding="utf-8") as _f:
+        _f.write(chr(10).join(L))
+except Exception:  # noqa: BLE001
+    pass
