@@ -15,9 +15,10 @@ Needs `unreal/Scripts/city_plan.py` (imported from this folder). Uses the palm f
 
 Layout (cm; promenade x -7330 (shopfronts) .. -5330 (kerb), y -37500 .. 25500; ground G = -3800, job 15's sidewalk
 top is about -3788):
-- Pavers (field top -3787.2, 0.8 cm over the sidewalk): a 90-degree herringbone of pale travertine laid by a
-  world-space texture, split into 22 slabs, with a dark granite border, a dark travertine band across the walk at
-  every light pole and two thin bronze inlay lines along it (those sit 0.6 cm over the field; the bronze inlay 1 cm).
+- Pavers (field top -3787.2, 0.8 cm over the sidewalk): a 90-degree herringbone of grey-beige stone laid by a
+  world-space texture, split into 22 slabs, with a dark granite border and a dark bluestone band across the walk at
+  every light pole (80 cm slabs with joints, mottling, speckle and faint veins; border and band sit 0.6 cm over the
+  field). Two 3 cm aged-bronze inlay lines run along the walk, 0.3 cm proud, stopping at each band.
 - x -7230 .. -6450: cafe clusters, market stalls and bench-and-planter pockets, one per 18 m slot, skipping the six
   cross-street mouths.
 - x -6450: slim festoon posts. x -6100: palms and canopy trees (alternate, every 15 m), benches and planters between
@@ -26,7 +27,10 @@ top is about -3788):
 - String lights: catenary runs pole to pole along the walk, along the festoon posts, along the median, across the
   walk (post to pole) and across the carriageway (pole to median pole), plus helix wraps on every trunk.
 Everything repeated is instanced (one InstancedStaticMeshComponent per mesh + material per feature). Real lights are
-few: a point light on every third pole, every stall, every second cafe cluster and an uplight on some palms.
+few: a point light on every third pole, every stall, every second cafe cluster and an uplight (with a flush in-ground
+fixture) on some palms.
+Planters are honed warm-grey concrete (world-mapped texture, grime darkening toward the base) with chamfered edges
+and a coping rail that overhangs 3 cm; benches have weathered hardwood slats (per-slat grain and tone).
 Labels `lifex_*`, folder City/StreetLife, new assets in /Game/City/StreetLife.
 """
 import math
@@ -192,6 +196,11 @@ class Frame:
         x, y = to_world(self.ox, self.oy, self.yaw, lx, ly)
         self.b.ell(mat, x, y, self.oz + lz, rx, ry, rz, self.yaw, shadow)
 
+    def mesh(self, key, sm, mat, lx, ly, lz):
+        """A generated mesh (built at its real size, so scale 1) placed in this frame."""
+        x, y = to_world(self.ox, self.oy, self.yaw, lx, ly)
+        self.b.addk(key, sm, [mat], xform(x, y, self.oz + lz, self.yaw))
+
     def clump(self, r, lk, lx, ly, lz, s, sz):
         """A leaf-card clump (about 100 cm * s across) of leaf material key lk."""
         x, y = to_world(self.ox, self.oy, self.yaw, lx, ly)
@@ -268,11 +277,12 @@ def import_png(path, tname):
 
 def herringbone_texture():
     """512 px = 16 cells of 10 cm = 160 cm, 90-degree herringbone of 20 x 10 cm pavers; tiles in both directions.
-    Albedo is a warm grey-beige (linear 0.33-0.45) so warm lights don't blow it out. Alpha carries roughness: a
-    little per-paver variation, rough grout."""
+    Albedo is a cool grey-beige (linear about 0.25-0.35, red only ~15 % over blue) so the warm lights don't push it
+    hot. Alpha carries roughness: per-paver variation (0.36-0.54), rough grout."""
     N, C = 512, 32
     r = random.Random(77)
-    tones = [(0.40, 0.34, 0.27), (0.43, 0.37, 0.30), (0.36, 0.31, 0.25), (0.45, 0.39, 0.31), (0.33, 0.28, 0.23)]
+    tones = [(0.305, 0.290, 0.262), (0.325, 0.308, 0.280), (0.280, 0.268, 0.245), (0.340, 0.322, 0.292),
+             (0.262, 0.252, 0.234), (0.296, 0.288, 0.270)]
     bright = {}
     rows = []
     for py in range(N):
@@ -286,13 +296,13 @@ def herringbone_texture():
                 ax, ay, w, h = cx, cy - (m == 2), 1, 2
             bid = (ax % 16, ay % 16)
             if bid not in bright:
-                bright[bid] = (r.choice(tones), 0.92 + 0.16 * r.random(), 0.26 + 0.2 * r.random())
+                bright[bid] = (r.choice(tones), 0.94 + 0.12 * r.random(), 0.36 + 0.18 * r.random())
             tone, k, rough = bright[bid]
             dx = min(px - ax * C, (ax + w) * C - 1 - px)
             dy = min(py - ay * C, (ay + h) * C - 1 - py)
             d = min(dx, dy)
             if d < 2:
-                col, rg = (0.06, 0.052, 0.046), 0.9           # grout
+                col, rg = (0.055, 0.052, 0.049), 0.9          # grout
             else:
                 n = 1.0 + (r.random() - 0.5) * 0.07
                 shade = 0.82 + 0.18 * min(1.0, (d - 2) / 5.0)    # faint darkening toward each joint
@@ -300,9 +310,108 @@ def herringbone_texture():
                 rg = rough + (r.random() - 0.5) * 0.06
             row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), int(max(0.0, min(1.0, rg)) * 255)))
         rows.append(row)
-    path = os.path.join(SRC, "lifex_herringbone_v2.png")
+    path = os.path.join(SRC, "lifex_herringbone_v3.png")
     _png(path, N, N, rows)
     return import_png(path, "T_Lifex_Herringbone")
+
+
+def band_texture():
+    """Dark bluestone for the band across the walk. 1024 x 256 px = 640 x 160 cm (0.625 cm/px), laid by world x, y.
+    Slabs are 80 cm long (x) with 1.25 cm dark joints running across the band; each slab has its own tone and
+    roughness. Cool-neutral grey, linear about 0.09-0.15, with cloudy mottling, fine speckle and a few thin pale
+    veins. Alpha carries roughness 0.42-0.58 (joints 0.85)."""
+    W, H, SL = 1024, 256, 128
+    r = random.Random(91)
+    mott, fine = TNoise(r, 16, 4), TNoise(r, 128, 32)
+    warp, vmask = TNoise(r, 24, 6), TNoise(r, 12, 3)
+    slabs = [(0.108 + 0.03 * r.random(), r.uniform(-1.0, 1.0), 0.45 + 0.1 * r.random(), r.uniform(0.0, 2.0 * math.pi))
+             for _ in range(W // SL)]
+    rows = []
+    for py in range(H):
+        row = bytearray()
+        v = py / float(H)
+        for px in range(W):
+            u = px / float(W)
+            base, warm, rough, ph = slabs[px // SL]
+            d = min(px % SL, SL - 1 - px % SL)          # px to the nearest joint
+            if d < 1:
+                col, rg = (0.022, 0.022, 0.024), 0.85
+            else:
+                k = base * (0.8 + 0.4 * mott.at(u, v)) * (0.92 + 0.16 * fine.at(u, v))
+                sp = r.random()
+                if sp < 0.012:
+                    k *= 0.62                            # dark fleck
+                elif sp > 0.992:
+                    k *= 1.45                            # pale fleck
+                # thin wandering diagonal veins (tile-safe integer frequencies), a different phase in every slab,
+                # shown only in patches so most of the stone is plain
+                s_ = math.sin(2.0 * math.pi * (3.0 * u + 2.0 * v) + ph + 2.2 * warp.at(u, v))
+                vk = max(0.0, 1.0 - abs(s_) / 0.05) * max(0.0, min(1.0, (vmask.at(u, v) - 0.55) * 3.0))
+                k *= (1.0 + 0.5 * vk) * (0.9 + 0.1 * min(1.0, (d - 1) / 3.0))   # vein; slight darkening at the arris
+                col = (k * (0.97 + 0.02 * warm), k, k * (1.045 - 0.02 * warm))
+                rg = rough + (r.random() - 0.5) * 0.05 - 0.04 * vk
+            row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), int(max(0.0, min(1.0, rg)) * 255)))
+        rows.append(row)
+    path = os.path.join(SRC, "lifex_bluestone_band_v1.png")
+    _png(path, W, H, rows)
+    return import_png(path, "T_Lifex_BluestoneBand")
+
+
+def concrete_texture():
+    """Honed warm-grey precast concrete, 512 px = 120 cm, tiles. Soft mottling, fine aggregate speckle, small
+    pinholes and faint vertical weathering streaks. Linear about 0.18-0.25; alpha carries roughness 0.74-0.86."""
+    N = 512
+    r = random.Random(61)
+    mott, cloud, streak = TNoise(r, 6, 6), TNoise(r, 24, 24), TNoise(r, 48, 3)
+    rows = []
+    holes = set()
+    for _ in range(520):
+        hx, hy, hr = r.randrange(N), r.randrange(N), r.choice((1, 1, 1, 2))
+        for ox in range(-hr + 1, hr):
+            for oy in range(-hr + 1, hr):
+                holes.add(((hx + ox) % N, (hy + oy) % N))
+    for py in range(N):
+        row = bytearray()
+        v = py / float(N)
+        for px in range(N):
+            u = px / float(N)
+            k = (0.88 + 0.22 * mott.at(u, v)) * (0.95 + 0.1 * cloud.at(u, v)) * (0.97 + 0.06 * streak.at(u, v))
+            k *= 0.96 + 0.08 * r.random()
+            if (px, py) in holes:
+                k *= 0.5
+            col = (0.218 * k, 0.204 * k, 0.186 * k)
+            rg = 0.8 + 0.06 * (mott.at(u + 0.37, v + 0.21) - 0.5) * 2.0 + (r.random() - 0.5) * 0.03
+            row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), int(max(0.0, min(1.0, rg)) * 255)))
+        rows.append(row)
+    path = os.path.join(SRC, "lifex_planter_concrete_v1.png")
+    _png(path, N, N, rows)
+    return import_png(path, "T_Lifex_PlanterConcrete")
+
+
+def wood_texture():
+    """Weathered hardwood for the bench slats, 256 px, tiles. Isotropic fine noise: the slats are stretched cubes, so
+    their 0..1 face UVs pull it into grain along each slat. Mid brown (linear about 0.10-0.15) with soft silvering;
+    alpha carries roughness 0.55-0.68."""
+    N = 256
+    r = random.Random(53)
+    g1, g2, g3 = TNoise(r, 64, 64), TNoise(r, 16, 16), TNoise(r, 5, 5)
+    rows = []
+    for py in range(N):
+        row = bytearray()
+        v = py / float(N)
+        for px in range(N):
+            u = px / float(N)
+            a = g1.at(u, v)
+            k = (0.74 + 0.4 * a + 0.18 * (g2.at(u, v) - 0.5)) * (0.97 + 0.06 * r.random())
+            sv = max(0.0, g3.at(u, v) - 0.4) * 0.8                       # silvering, 0..0.48
+            col = (0.135 * k * (1 - sv) + 0.14 * k * sv, 0.094 * k * (1 - sv) + 0.13 * k * sv,
+                   0.066 * k * (1 - sv) + 0.12 * k * sv)
+            rg = 0.6 + 0.1 * (a - 0.5) + 0.06 * sv
+            row += bytes((_s(col[0]), _s(col[1]), _s(col[2]), int(max(0.0, min(1.0, rg)) * 255)))
+        rows.append(row)
+    path = os.path.join(SRC, "lifex_bench_wood_v1.png")
+    _png(path, N, N, rows)
+    return import_png(path, "T_Lifex_BenchWood")
 
 
 def stripe_texture(name, ca, cb):
@@ -597,7 +706,7 @@ def build_leaf_material(tcol, tmask, name="M_ParkX_Leaf", flat=False):
         tint = node(m, unreal.MaterialExpressionLinearInterpolate, A=vparam(m, "TintA", 1.0, 1.0, 1.0),
                     B=vparam(m, "TintB", 1.1, 1.1, 0.8), Alpha=rnd)
         fr = node(m, unreal.MaterialExpressionFrac, Input=node(m, unreal.MaterialExpressionMultiply, A=rnd, B=13.7))
-        bright = node(m, unreal.MaterialExpressionAdd, A=0.80, B=node(m, unreal.MaterialExpressionMultiply, A=fr, B=0.42))
+        bright = node(m, unreal.MaterialExpressionAdd, A=0.86, B=node(m, unreal.MaterialExpressionMultiply, A=fr, B=0.24))
     except Exception as e:  # noqa: BLE001
         L.append("leaf per-instance variation not built (%s)" % e)
         tint = vparam(m, "TintA", 1.0, 1.0, 1.0)
@@ -613,12 +722,125 @@ def build_leaf_material(tcol, tmask, name="M_ParkX_Leaf", flat=False):
     mel.connect_material_property(_const(m, 0.72), "", MP.MP_ROUGHNESS)
     try:
         m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=base, B=0.6), "",
+        # weak transmission: a strong subsurface colour makes backlit leaves glow lime under the warm lights
+        mel.connect_material_property(node(m, unreal.MaterialExpressionMultiply, A=base, B=0.3), "",
                                       MP.MP_SUBSURFACE_COLOR)
     except Exception as e:  # noqa: BLE001
         L.append("two-sided foliage shading not set, default lit used (%s)" % e)
     mel.recompile_material(m)
     return m
+
+
+def build_wood_material(tex, name="M_Lifex_BenchWood"):
+    """Bench slats: the wood texture on the cube's own UVs (stretched into grain along each slat), shifted and toned
+    per instance so no two slats match. Roughness from the texture alpha (about 0.6)."""
+    m = new_material(name)
+    uvs = node(m, unreal.MaterialExpressionTextureCoordinate)
+    tone = None
+    try:
+        rnd = node(m, unreal.MaterialExpressionPerInstanceRandom)
+        uvs = node(m, unreal.MaterialExpressionAdd, A=uvs, B=node(m, unreal.MaterialExpressionMultiply, A=rnd, B=7.37))
+        fr = node(m, unreal.MaterialExpressionFrac, Input=node(m, unreal.MaterialExpressionMultiply, A=rnd, B=5.3))
+        tone = node(m, unreal.MaterialExpressionAdd, A=0.88, B=node(m, unreal.MaterialExpressionMultiply, A=fr, B=0.22))
+    except Exception as e:  # noqa: BLE001
+        L.append("bench wood per-slat variation not built (%s)" % e)
+    t = node(m, unreal.MaterialExpressionTextureSample, {"texture": tex}, UVs=uvs)
+    base = node(m, unreal.MaterialExpressionMultiply, A=(t, "RGB"), B=vparam(m, "Tint", 1.0, 1.0, 1.0))
+    if tone is not None:
+        base = node(m, unreal.MaterialExpressionMultiply, A=base, B=tone)
+    mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(t, "A", MP.MP_ROUGHNESS)
+    mel.recompile_material(m)
+    return m
+
+
+def build_concrete_material(tex, base_z, name="M_Lifex_PlanterConcrete"):
+    """Planter concrete laid by world position: vertical faces use (x + y, z), top faces (x, y), picked by the vertex
+    normal. Grime darkens the last ~18 cm above the paving (and a little up to ~55 cm); a small per-instance tone
+    shift so neighbouring precast pieces differ."""
+    m = new_material(name)
+    wp = node(m, unreal.MaterialExpressionWorldPosition)
+    wx, wy, wz = cmask(m, wp, "r"), cmask(m, wp, "g"), cmask(m, wp, "b")
+    side = node(m, unreal.MaterialExpressionAppendVector, A=node(m, unreal.MaterialExpressionAdd, A=wx, B=wy), B=wz)
+    top = node(m, unreal.MaterialExpressionAppendVector, A=wx, B=wy)
+    nz = node(m, unreal.MaterialExpressionAbs, Input=cmask(m, node(m, unreal.MaterialExpressionVertexNormalWS), "b"))
+    uv = node(m, unreal.MaterialExpressionMultiply, A=node(m, unreal.MaterialExpressionLinearInterpolate, A=side, B=top,
+                                                           Alpha=nz), B=1.0 / 120.0)
+    t = node(m, unreal.MaterialExpressionTextureSample, {"texture": tex}, UVs=uv)
+    base = node(m, unreal.MaterialExpressionMultiply, A=(t, "RGB"), B=vparam(m, "Tint", 1.0, 1.0, 1.0))
+    try:
+        rnd = node(m, unreal.MaterialExpressionPerInstanceRandom)
+        base = node(m, unreal.MaterialExpressionMultiply, A=base, B=node(m, unreal.MaterialExpressionAdd, A=0.94,
+                    B=node(m, unreal.MaterialExpressionMultiply, A=rnd, B=0.1)))
+    except Exception as e:  # noqa: BLE001
+        L.append("planter per-instance tone not built (%s)" % e)
+    hgt = node(m, unreal.MaterialExpressionSubtract, A=wz, B=sparam(m, "BaseZ", base_z))
+    near = node(m, unreal.MaterialExpressionSaturate,
+                Input=node(m, unreal.MaterialExpressionDivide, A=hgt, B=sparam(m, "GrimeHeight", 18.0)))
+    wide = node(m, unreal.MaterialExpressionSaturate, Input=node(m, unreal.MaterialExpressionDivide, A=hgt, B=55.0))
+    grime = node(m, unreal.MaterialExpressionMultiply,
+                 A=node(m, unreal.MaterialExpressionLinearInterpolate, A=sparam(m, "GrimeDark", 0.55), B=1.0, Alpha=near),
+                 B=node(m, unreal.MaterialExpressionLinearInterpolate, A=0.84, B=1.0, Alpha=wide))
+    base = node(m, unreal.MaterialExpressionMultiply, A=base, B=grime)
+    mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(t, "A", MP.MP_ROUGHNESS)
+    mel.recompile_material(m)
+    return m
+
+
+def chamfer_box_data(sx, sy, sz, e):
+    """A box sx x sy x sz centred on the origin with every edge chamfered by e: 6 faces, 12 edge strips, 8 corner
+    triangles, each with its own vertices so the edges stay hard (the chamfers catch a thin line of light)."""
+    a, b, c = sx / 2.0, sy / 2.0, sz / 2.0
+    A, B, C = a - e, b - e, c - e
+    verts, uvs, tris = [], [], []
+
+    def quad(ps):
+        i = len(verts)
+        verts.extend(ps)
+        uvs.extend([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+        tris.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+    for s in (-1.0, 1.0):
+        quad([(s * a, -B, -C), (s * a, B, -C), (s * a, B, C), (s * a, -B, C)])
+        quad([(-A, s * b, -C), (A, s * b, -C), (A, s * b, C), (-A, s * b, C)])
+        quad([(-A, -B, s * c), (A, -B, s * c), (A, B, s * c), (-A, B, s * c)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            quad([(s1 * a, s2 * B, -C), (s1 * A, s2 * b, -C), (s1 * A, s2 * b, C), (s1 * a, s2 * B, C)])   # along z
+            quad([(s1 * a, -B, s2 * C), (s1 * A, -B, s2 * c), (s1 * A, B, s2 * c), (s1 * a, B, s2 * C)])   # along y
+            quad([(-A, s1 * b, s2 * C), (-A, s1 * B, s2 * c), (A, s1 * B, s2 * c), (A, s1 * b, s2 * C)])   # along x
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            for s3 in (-1.0, 1.0):
+                i = len(verts)
+                verts.extend([(s1 * a, s2 * B, s3 * C), (s1 * A, s2 * b, s3 * C), (s1 * A, s2 * B, s3 * c)])
+                uvs.extend([(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+                tris.append((i, i + 1, i + 2))
+    return verts, uvs, tris
+
+
+PMESH = {}
+
+
+def chamfer_mesh(sx, sy, sz, e):
+    """(key, mesh) of a chamfered box at its real size, built once per size."""
+    key = "cb_%d_%d_%d_%d" % tuple(int(round(v * 10)) for v in (sx, sy, sz, e))
+    if key not in PMESH:
+        verts, uvs, tris = chamfer_box_data(sx, sy, sz, e)
+        PMESH[key] = build_mesh("SM_Lifex_" + key, verts, uvs, tris, lambda c: (0.0, 0.0, 0.0))
+        L.append("mesh SM_Lifex_%s: %d triangles" % (key, len(tris)))
+    return key, PMESH[key]
+
+
+def round_planter_mesh():
+    """The pocket's round planter (foot at z 0, r 61): plain drum, a coping lip 3.5 cm proud with a bevelled top
+    edge, top at z 50."""
+    if "round" not in PMESH:
+        verts, uvs, tris = taper_data([(-0.5, 61.0), (43.5, 61.0), (44.2, 64.5), (49.0, 64.5), (50.0, 63.5)], 36, 1.0)
+        PMESH["round"] = build_mesh("SM_Lifex_RoundPlanter", verts, uvs, tris, lambda c: (0.0, 0.0, c[2]))
+        L.append("mesh SM_Lifex_RoundPlanter: %d triangles" % len(tris))
+    return PMESH["round"]
 
 
 def build_mesh(name, verts, uvs, tris, centre_of):
@@ -933,9 +1155,12 @@ def tree_assets():
     TMATS["bark_dark"] = new_mic("MI_Lifex_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.52, 0.50, 0.48)})
     leaf_master = build_leaf_material(t_leaf, t_mask, "M_Lifex_Leaf")
     bloom_master = build_leaf_material(t_leaf, t_mask, "M_Lifex_Bloom", True)
-    for key, ta, tb in (("s0", (0.72, 0.88, 0.62), (0.90, 1.02, 0.72)), ("s1", (0.62, 0.82, 0.70), (0.80, 0.95, 0.78)),
-                        ("s2", (1.05, 1.08, 0.60), (1.25, 1.22, 0.70)), ("s3", (0.92, 0.88, 0.62), (1.12, 0.95, 0.60)),
-                        ("shrub_a", (0.70, 0.88, 0.68), (0.88, 1.02, 0.76)), ("shrub_c", (0.82, 0.98, 0.72), (0.98, 1.10, 0.80))):
+    # The sprig texture is a very saturated green (linear about 0.03, 0.09, 0.01). These tints lift red and blue and
+    # pull green down, giving natural mid greens of about linear (0.036-0.048, 0.064-0.072, 0.019-0.026), from a
+    # slightly cool green (s1) to a slightly olive one (s2, s3). TintA..TintB is the per-instance spread.
+    for key, ta, tb in (("s0", (1.40, 0.70, 2.40), (1.52, 0.76, 2.55)), ("s1", (1.25, 0.70, 2.75), (1.36, 0.76, 2.90)),
+                        ("s2", (1.62, 0.74, 2.25), (1.74, 0.79, 2.40)), ("s3", (1.55, 0.69, 2.15), (1.66, 0.74, 2.30)),
+                        ("shrub_a", (1.38, 0.72, 2.50), (1.50, 0.78, 2.65)), ("shrub_c", (1.48, 0.78, 2.40), (1.60, 0.84, 2.55))):
         TMATS["leaf_" + key] = new_mic("MI_Lifex_Leaf_" + key, leaf_master, None, {"TintA": ta, "TintB": tb})
     for key, ta, tb in (("bloomp", (0.70, 0.46, 0.54), (0.84, 0.60, 0.68)), ("bloomw", (0.84, 0.82, 0.78), (0.96, 0.94, 0.90)),
                         ("bloomv", (0.52, 0.46, 0.72), (0.66, 0.58, 0.84))):
@@ -952,13 +1177,13 @@ def materials():
     M = {}
     M["field"] = world_mat("M_Lifex_PaverField", herringbone_texture(), 1.0 / 160.0, 1.0 / 160.0, 0.33, rough_alpha=True)
     M["border"] = flat("M_Lifex_PaverBorder", (0.045, 0.045, 0.05), 0.3)
-    M["band"] = flat("M_Lifex_PaverBand", (0.30, 0.19, 0.12), 0.4)
-    M["inlay"] = flat("M_Lifex_PaverInlay", (0.62, 0.43, 0.22), 0.3, metal=1.0)
+    M["band"] = world_mat("M_Lifex_PaverBand", band_texture(), 1.0 / 640.0, 1.0 / 160.0, 0.5, rough_alpha=True)
+    M["inlay"] = flat("M_Lifex_PaverInlay", (0.45, 0.32, 0.21), 0.38, metal=1.0)      # aged bronze
     M["black"] = reuse("/Game/Materials/Exterior/M_Ext_Black", flat("M_Lifex_Black", (0.012, 0.012, 0.013), 0.35))
     M["bronze"] = reuse("/Game/Materials/Exterior/M_Ext_Bronze", flat("M_Lifex_Bronze", (0.62, 0.42, 0.24), 0.3, metal=1.0))
     M["bark"] = reuse("/Game/Materials/Exterior/M_Ext_PalmBark", flat("M_Lifex_Bark", (0.36, 0.33, 0.28), 0.9))
-    M["leaf_a"] = flat("M_Lifex_LeafA", (0.03, 0.10, 0.025), 0.55, two_sided=True)
-    M["leaf_b"] = flat("M_Lifex_LeafB", (0.05, 0.14, 0.03), 0.55, two_sided=True)
+    M["leaf_a"] = flat("M_Lifex_LeafA", (0.040, 0.064, 0.024), 0.6, two_sided=True)
+    M["leaf_b"] = flat("M_Lifex_LeafB", (0.048, 0.072, 0.026), 0.6, two_sided=True)
     M["steel"] = flat("M_Lifex_BrushedSteel", (0.42, 0.42, 0.44), 0.35, metal=1.0)
     M["lamp"] = flat("M_Lifex_LampGlow", (1.0, 0.78, 0.5), 0.4, glow=12.0)
     M["collar"] = flat("M_Lifex_PoleCollar", (1.0, 0.7, 0.35), 0.4, glow=8.0)
@@ -966,13 +1191,14 @@ def materials():
     M["bulb_b"] = flat("M_Lifex_BulbAmber", (1.0, 0.52, 0.2), 0.3, glow=22.0)
     M["cap"] = flat("M_Lifex_BollardCap", (1.0, 0.82, 0.58), 0.5, glow=8.0)
     M["wire"] = flat("M_Lifex_Wire", (0.01, 0.01, 0.01), 0.5)
-    M["teak"] = flat("M_Lifex_Teak", (0.22, 0.11, 0.05), 0.6)
-    M["wood_dark"] = flat("M_Lifex_WoodDark", (0.07, 0.04, 0.022), 0.55)
-    M["wood_light"] = flat("M_Lifex_WoodLight", (0.38, 0.25, 0.13), 0.65)
-    M["rattan"] = flat("M_Lifex_Rattan", (0.36, 0.22, 0.10), 0.75)
+    M["slat"] = build_wood_material(wood_texture())
+    M["wood_dark"] = flat("M_Lifex_WoodDark", (0.07, 0.045, 0.03), 0.55)
+    M["wood_light"] = flat("M_Lifex_WoodLight", (0.25, 0.175, 0.11), 0.65)
+    M["rattan"] = flat("M_Lifex_Rattan", (0.25, 0.165, 0.095), 0.75)
     M["tabletop"] = flat("M_Lifex_TableTop", (0.025, 0.025, 0.028), 0.25, metal=0.6)
-    M["stone"] = flat("M_Lifex_PlanterStone", (0.46, 0.43, 0.39), 0.8)
+    M["concrete"] = build_concrete_material(concrete_texture(), ZW)
     M["soil"] = flat("M_Lifex_Soil", (0.03, 0.022, 0.017), 0.95)
+    M["lens"] = flat("M_Lifex_UplightLens", (1.0, 0.8, 0.55), 0.3, glow=2.0)
     M["candle"] = flat("M_Lifex_Candle", (1.0, 0.65, 0.3), 0.4, glow=14.0)
     M["counter"] = flat("M_Lifex_CounterGlow", (1.0, 0.62, 0.3), 0.5, glow=3.0)
     M["shelf_glow"] = flat("M_Lifex_ShelfGlow", (1.0, 0.7, 0.4), 0.5, glow=10.0)
@@ -1000,18 +1226,21 @@ def pavers(M):
     b = Batch("pavers")
     x0, x1 = WX0 + 20.0, WX1 - 40.0           # field edges: 20 cm off the shopfronts, 40 cm off the kerb
     ed = seg_edges()
-    for a, c in zip(ed[:-1], ed[1:]):
+    for i, (a, c) in enumerate(zip(ed[:-1], ed[1:])):
         # field slab, buried down to the ground so it never floats if the sidewalk isn't under it
         b.box(M["field"], (x0 + x1) / 2, (a + c) / 2, (G + ZW) / 2, x1 - x0, c - a, ZW - G, shadow=False)
         # granite border strips on both long edges
         for ex in (x0 + 20.0, x1 - 20.0):
             b.box(M["border"], ex, (a + c) / 2, ZB - 3.0, 40.0, c - a, 6.0, shadow=False)
-        # two thin bronze inlay lines along the walk
+        # two 3 cm aged-bronze inlay lines along the walk, 0.3 cm proud of the field. Each run stops 1 cm inside the
+        # band (or end cap) at either end, so it never lies on the stone and never shares a face with it.
+        ia = a + (19.0 if i == 0 else 54.0)
+        ic = c - (19.0 if i == len(ed) - 2 else 54.0)
         for lx in (-6480.0, -5560.0):
-            b.box(M["inlay"], lx, (a + c) / 2, ZB - 0.6, 12.0, c - a, 2.0, shadow=False)
-    for y in (ed[0], ed[-1]):                                      # end caps
-        b.box(M["border"], (x0 + x1) / 2, y, ZB - 3.0, x1 - x0, 40.0, 6.0, shadow=False)
-    for y in STATION_Y:                                            # dark travertine band across the walk
+            b.box(M["inlay"], lx, (ia + ic) / 2, ZW + 0.3 - 1.0, 3.0, ic - ia, 2.0, shadow=False)
+    for y in (ed[0], ed[-1]):              # end caps, 1 mm under the long borders so their tops don't fight
+        b.box(M["border"], (x0 + x1) / 2, y, ZB - 3.1, x1 - x0, 40.0, 6.0, shadow=False)
+    for y in STATION_Y:                    # dark bluestone band across the walk (world-mapped slabs and joints)
         b.box(M["band"], (x0 + 60 + x1 - 60) / 2, y, ZB - 3.0, (x1 - 60) - (x0 + 60), 110.0, 6.0, shadow=False)
     b.flush()
 
@@ -1149,7 +1378,11 @@ def trees(M, A):
             palm(x, y, ZW, False)
             palms += 1
             if i % 4 == 0:
-                spot_up(f"palmup_{int(y)}", x - 50.0, y, ZW + 8.0, 360.0, 1500.0, cone=16.0)
+                # 200 cd (was 360): the narrow cone hits the trunk about 1.7 m up and made a hot band there.
+                spot_up(f"palmup_{int(y)}", x - 50.0, y, ZW + 8.0, 200.0, 1500.0, cone=16.0)
+                # in-grade fixture set in the tree-pit grate (grate top is ZW + 1.8): rim 0.5 cm proud, dim lens
+                b.cyl(M["black"], x - 50.0, y, ZW + 1.0, ZW + 2.3, 7.5, shadow=False)
+                b.cyl(M["lens"], x - 50.0, y, ZW + 2.3, ZW + 2.5, 5.5, shadow=False)
         else:
             canopy += 1
             H = r.uniform(*SPECIES_ST["H"])
@@ -1191,20 +1424,34 @@ def planter_plants(f, M, lx, ly, length, width, top, r):
 
 
 def planter_box(f, M, lx, ly, length, width, h, r):
-    f.box(M["stone"], lx, ly, h / 2, width, length, h)
-    f.box(M["soil"], lx, ly, h + 0.6, width - 8.0, length - 8.0, 1.2, shadow=False)
-    planter_plants(f, M, lx, ly, length, width, h, r)
+    """Precast concrete planter, width along frame x, length along frame y, top at h. A chamfered body, a coping
+    of four chamfered rails 6 cm deep that overhang the body 3 cm all round, and soil 2.5 cm below the coping top.
+    Pieces overlap by 0.5 cm so no faces are shared."""
+    cw, ch, ov = 9.0, 6.0, 3.0
+    mat = M["concrete"]
+    bh = h - ch + 0.5                                   # body from 0.5 cm under the paving to 0.5 cm into the coping
+    k, sm = chamfer_mesh(width, length, bh + 0.5, 1.0)
+    f.mesh(k, sm, mat, lx, ly, bh / 2.0 - 0.25)
+    k, sm = chamfer_mesh(cw, length + 2.0 * ov, ch, 0.8)          # long rails
+    for s in (-1.0, 1.0):
+        f.mesh(k, sm, mat, lx + s * (width / 2.0 + ov - cw / 2.0), ly, h - ch / 2.0)
+    k, sm = chamfer_mesh(width + 2.0 * ov - 2.0 * cw, cw, ch, 0.8)  # short rails, butted between the long ones
+    for s in (-1.0, 1.0):
+        f.mesh(k, sm, mat, lx, ly + s * (length / 2.0 + ov - cw / 2.0), h - ch / 2.0)
+    iw, il = width + 2.0 * ov - 2.0 * cw + 1.0, length + 2.0 * ov - 2.0 * cw + 1.0   # tucks 0.5 cm under the rails
+    f.box(M["soil"], lx, ly, h - ch + 0.25 + (ch - 2.75) / 2.0, iw, il, ch - 2.75, shadow=False)
+    planter_plants(f, M, lx, ly, length, iw, h, r)
 
 
 def bench(f, M, lx, ly):
-    """A slatted teak bench with a dark metal frame, centred at (lx, ly) of the frame, seat facing +x."""
+    """A slatted hardwood bench with a dark metal frame, centred at (lx, ly) of the frame, seat facing +x."""
     for dx in (-18.0, -9.0, 0.0, 9.0, 18.0):                 # five thin seat slats
-        f.box(M["teak"], lx + dx, ly, 45.0, 7.5, 190.0, 2.2)
+        f.box(M["slat"], lx + dx, ly, 45.0, 7.5, 190.0, 2.2)
     for z in (60.0, 70.0, 80.0):                              # three thin back slats, leaning back
-        f.box(M["teak"], lx - 24.0 - (z - 60.0) * 0.17, ly, z, 2.0, 190.0, 7.0, pitch=10.0)
+        f.box(M["slat"], lx - 24.0 - (z - 60.0) * 0.17, ly, z, 2.0, 190.0, 7.0, pitch=10.0)
     for s_ in (-86.0, 86.0):                                  # dark metal sled frames
-        f.box(M["black"], lx + 20.0, ly + s_, 22.0, 3.0, 3.5, 43.0)                 # front leg
-        f.box(M["black"], lx - 20.0, ly + s_, 22.0, 3.0, 3.5, 43.0)                 # rear leg
+        f.box(M["black"], lx + 20.0, ly + s_, 21.75, 3.0, 3.5, 44.0)               # front leg (0.25 cm into the paving)
+        f.box(M["black"], lx - 20.0, ly + s_, 21.75, 3.0, 3.5, 44.0)               # rear leg
         f.box(M["black"], lx - 28.0, ly + s_, 62.0, 3.0, 3.5, 36.0, pitch=10.0)     # back post
         f.box(M["black"], lx, ly + s_, 42.0, 44.0, 3.5, 3.0)                        # seat rail
         f.box(M["black"], lx + 6.0, ly + s_, 63.0, 44.0, 3.5, 2.5)                  # armrest
@@ -1273,7 +1520,7 @@ def stall(b, M, cx, cy, awning, r):
     f.box(M["wood_dark"], -105.0, 0.0, 105.0, 6.0, 290.0, 210.0)                  # back wall
     for z in (115.0, 155.0, 195.0):
         f.box(M["wood_light"], -92.0, 0.0, z, 22.0, 270.0, 3.0)
-        f.box(M["shelf_glow"], -88.0, 0.0, z - 2.4, 14.0, 266.0, 1.4, shadow=False)
+        f.box(M["shelf_glow"], -88.0, 0.0, z - 2.1, 14.0, 266.0, 1.4, shadow=False)   # tucked 0.1 cm into the shelf
     for lx in (-105.0, 110.0):
         for ly in (-145.0, 145.0):
             f.cyl(M["black"], lx, ly, 0.0, 262.0 if lx < 0 else 238.0, 4.0)
@@ -1287,13 +1534,14 @@ def stall(b, M, cx, cy, awning, r):
     for k in range(10):                                                           # goods on the counter
         ly = -125.0 + k * 28.0 + r.uniform(-5, 5)
         if k % 3 == 0:
-            f.box(M["wood_light"], 78.0, ly, 102.0, 28.0, 36.0, 14.0)
+            f.box(M["wood_light"], 78.0, ly, 101.2, 28.0, 36.0, 14.0)     # crate sits on the counter top (94.45)
             f.ell(r.choice(M["fruit"]), 78.0, ly, 112.0, 10.0, 10.0, 6.0)
         else:
             for _ in range(3):
                 f.ell(r.choice(M["fruit"]), 78.0 + r.uniform(-12, 12), ly + r.uniform(-10, 10), 101.0, 7.0, 7.0, 7.0)
     x, y = to_world(cx, cy, 0.0, 30.0, 0.0)
-    point(f"stalllight_{int(cy)}", x, y, ZW + 190.0, 480.0, 700.0, color=(255, 170, 100))
+    # 280 cd (was 480): about 1 m over the lit counter it made a hot spot on the counter and goods
+    point(f"stalllight_{int(cy)}", x, y, ZW + 190.0, 280.0, 700.0, color=(255, 170, 100))
 
 
 def pocket(b, pb, M, cx, cy, r):
@@ -1304,8 +1552,9 @@ def pocket(b, pb, M, cx, cy, r):
     fb = Frame(b, cx, cy + 330.0, ZW, -90.0)
     bench(fb, M, 0.0, 0.0)
     pf = Frame(pb, cx, cy, ZW, 0.0)
-    pb.cyl(M["stone"], cx, cy, ZW, ZW + 50.0, 62.0)
-    pb.cyl(M["soil"], cx, cy, ZW + 50.0, ZW + 51.2, 55.0, shadow=False)
+    pb.addk("roundplanter", round_planter_mesh(), [M["concrete"]], xform(cx, cy, ZW, rng.uniform(0.0, 360.0)))
+    # soil mounded just over the lip's inner edge; its top clears the cap's 1.3 cm raised centre
+    pb.cyl(M["soil"], cx, cy, ZW + 49.6, ZW + 51.8, 57.0, shadow=False)
     planter_plants(pf, M, 0.0, 0.0, 100.0, 100.0, 50.0, r)
     for dy in (-700.0, 700.0):
         planter_box(Frame(pb, cx, cy + dy, ZW, 0.0), M, 0.0, 0.0, 110.0, 70.0, 70.0, r)
@@ -1327,7 +1576,8 @@ def street_scene(M):
                 # low hedge planter along the edge of the cafe zone
                 planter_box(Frame(pb, -6495.0, y, ZW, 0.0), M, 0.0, 0.0, 900.0, 44.0, 42.0, r)
                 if ncl % 2 == 0:
-                    point(f"cafelight_{int(y)}", -6825.0, y, ZW + 280.0, 300.0, 1000.0, color=(255, 175, 105))
+                    # 200 cd (was 300): it hangs ~60 cm from two umbrella rims and spotted their canopies
+                    point(f"cafelight_{int(y)}", -6825.0, y, ZW + 280.0, 200.0, 1000.0, color=(255, 175, 105))
             elif kind == "stall":
                 stall(sb, M, -6900.0, y, M["awning"][nst % 3], r)
                 nst += 1
