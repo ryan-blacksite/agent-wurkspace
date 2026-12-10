@@ -5,19 +5,30 @@ world."  The old city's buildings were "tiny little buildings", so the city is r
 is the skyline.
 
 What it builds (one generated mesh and ONE actor per block, plus one instanced actor for the aircraft lights):
-- core / midrise blocks: a podium (3-6 storeys, terraces, canopy) carrying one or two towers (30-60 m footprints,
-  heights from city_plan.HEIGHTS), a sky bridge between a pair.
+- core / midrise blocks: a podium (3-6 storeys, storefronts, a parapet, planters) carrying one or two towers (30-60 m
+  footprints, heights from city_plan.HEIGHTS), a glazed sky bridge between a pair.
 - paseo blocks (column A): one tower set back 25 m from x -7330 (the storefront podium is job 18's, not built here).
 - landmark block C-N1: a 600 m supertall: a rounded-triangle plan that tapers and twists in stacked yawed steps, three
   setbacks with sky gardens, a lit crown, a spire and glowing corner lines for the night.
 Forms: setbacks, chamfered / rounded corners, tapers, twists (stacks of yawed boxes), cylinders, crystals, art-deco
-stepped towers, shard triangles, split tops, cantilevered stacks; crowns with plant, lanterns, fins, halos and masts.
+stepped towers, shard triangles, split tops, cantilevered stacks.
+Finish (quality pass):
+- Every piece is a closed solid where it can be seen: proud bands, slabs and cantilevers have undersides, so no sky shows
+  through as a bright sliver. Twist steps are joined by a thin dark metal fin plate (real depth) instead of a pale slab.
+- Bases: towers on the ground stand on a colonnade with a recessed double-height lobby under a dark metal canopy slab,
+  plus an entrance canopy toward the street; towers on a podium get a dark metal base trim. Podiums have a stone base
+  course with depth, a parapet and planters that stay clear of the towers.
+- Roofs: a parapet with depth (glass screen or metal-clad, dark inner face, metal coping), a louvred mechanical
+  penthouse, rooftop plant, a window-cleaning crane; lanterns, blade fins, screens and masts sized from tower height.
+- Every tower gets its own child instances of its glass styles (tint, panel width, mullion / transom width, spandrel
+  height, blinds), and mechanical floors use a dark louvre version of the tower's own wall.
 Curtain walls come from job 12's library in /Game/Bay/SkylineDetail (MI_Sky_<Style>_Flat on flat faces, _Round on
-curved faces, a spandrel instance for bands); if a name is missing it falls back (see the log). Walls are one slot per
-material on a single generated mesh, so there are no spheres or cones on glass.
+curved faces); that material maps from the actor frame and Size params, and paints any up / down face as roof, so caps
+never use a glass slot. If a name is missing it falls back (see the log).
 
 Blocks marked needs_grading in unreal/Scripts/city_grid_terrain.json are skipped; if that file is missing every block
-is built (logged). Each block draws from random.Random(city_plan.seed(block)), so a re-run gives the same towers.
+is built (logged). Each block draws from random.Random(city_plan.seed(block)), so a re-run gives the same towers; finish
+details draw from a separate per-tower generator so they never change which tower a block gets.
 
 Removes: only actors labelled towx_*. Re-running is safe. Never saves.
 Run in the live editor:   py "Scripts/city_towers.py"
@@ -50,12 +61,19 @@ MATD = GAME
 SKYD = "/Game/Bay/SkylineDetail"
 CUBE, SPHERE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Sphere"
 BLOCKSPAN = 9000.0     # SizeX / SizeY of flat-mapped parts: covers the whole 90 m block, so panels run on ~150 cm everywhere
+HALF_BLOCK = 4500.0
 G = city_plan.G
 ST = city_plan.STOREY
 FLIP = True            # winding of generated meshes, same convention as tower_city_bay.py
 L = []
 INFO = []              # one line per tower for the log
 BEACONS = []           # world (x, y, z) of aircraft warning lights
+VARIANTS = {}          # style token ("Bronze#7", "Bronze#7L") -> child instance parameters
+VAR_N = [0]
+
+
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
 
 
 # =====================================================================================================================
@@ -105,6 +123,81 @@ def flat(pts):
     return [(x, y, False) for x, y in pts]
 
 
+def scale_ol(ol, s):
+    return [(x * s, y * s, r) for x, y, r in ol]
+
+
+def grow(ol, d):
+    """Offset a convex CCW outline outward by d cm (negative d = inset), keeping its round flags."""
+    n = len(ol)
+    out = []
+    for k in range(n):
+        px, py, rf = ol[k]
+        j = (k - 1) % n
+        while j != k and math.hypot(ol[j][0] - px, ol[j][1] - py) < 1e-3:
+            j = (j - 1) % n
+        m = (k + 1) % n
+        while m != k and math.hypot(ol[m][0] - px, ol[m][1] - py) < 1e-3:
+            m = (m + 1) % n
+        e1 = (px - ol[j][0], py - ol[j][1])
+        e2 = (ol[m][0] - px, ol[m][1] - py)
+        l1, l2 = math.hypot(*e1) or 1.0, math.hypot(*e2) or 1.0
+        n1 = (e1[1] / l1, -e1[0] / l1)
+        n2 = (e2[1] / l2, -e2[0] / l2)
+        bx, by = n1[0] + n2[0], n1[1] + n2[1]
+        lb = math.hypot(bx, by) or 1.0
+        bx, by = bx / lb, by / lb
+        off = d / max(bx * n1[0] + by * n1[1], 0.3)
+        out.append((px + bx * off, py + by * off, rf))
+    return out
+
+
+def ray(ol, ang):
+    """Distance from the origin to the outline along direction ang (convex outline around the origin)."""
+    ux, uy = math.cos(ang), math.sin(ang)
+    best = 1e9
+    n = len(ol)
+    for j in range(n):
+        ax, ay = ol[j][0], ol[j][1]
+        ex, ey = ol[(j + 1) % n][0] - ax, ol[(j + 1) % n][1] - ay
+        den = ux * ey - uy * ex
+        if abs(den) < 1e-9:
+            continue
+        r = (ax * ey - ay * ex) / den
+        t = (ax * uy - ay * ux) / den
+        if -1e-6 <= t <= 1 + 1e-6 and r > 0:
+            best = min(best, r)
+    return best if best < 1e9 else 0.0
+
+
+def extreme(ol, vx, vy):
+    return max(ol, key=lambda p: p[0] * vx + p[1] * vy)
+
+
+def walk(ol, spacing, phase=0.5):
+    """Points evenly spaced round an outline: [((x, y), (tx, ty))] with the unit tangent (CCW)."""
+    segs, total = [], 0.0
+    n = len(ol)
+    for j in range(n):
+        a, b = ol[j], ol[(j + 1) % n]
+        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+        if ln < 1e-6:
+            continue
+        segs.append((a, b, ln, total))
+        total += ln
+    k = max(4, int(round(total / spacing)))
+    out = []
+    for i in range(k):
+        s = (i + phase) * total / k
+        for a, b, ln, st in segs:
+            if st <= s < st + ln or (a, b, ln, st) == segs[-1]:
+                u = clamp((s - st) / ln, 0.0, 1.0)
+                tx, ty = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+                out.append(((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), (tx, ty)))
+                break
+    return out
+
+
 def inscribed(outline):
     """Distance from the origin to the nearest edge (a safe radius for roof clutter)."""
     best = 1e9
@@ -120,6 +213,11 @@ def inscribed(outline):
     return best
 
 
+def lerp_s(z, za, zb, sa, sb):
+    """Scale of a tapering section at height z."""
+    return sa + (sb - sa) * (z - za) / ((zb - za) or 1.0)
+
+
 class Mesh:
     """Triangles collected per material slot, shared vertices along curved runs (smooth), duplicated on hard edges."""
 
@@ -132,9 +230,9 @@ class Mesh:
         return len(self.v) - 1
 
     def prism(self, outline, z0, z1, s0=1.0, s1=1.0, dx=0.0, dy=0.0, yaw=0.0, flat_slot="Concrete", round_slot=None,
-              cap=None, cap_slot=None, bottom=None):
+              cap=None, cap_slot=None, bottom=None, inward=False):
         """Extrude an outline from scale s0 at z0 to scale s1 at z1 (scaled about its own centre, then yawed and moved
-        by dx, dy). cap: slot for the top face (None = no top)."""
+        by dx, dy). cap: slot for the top face (None = no top); bottom: slot for the underside; inward: walls face in."""
         round_slot = round_slot or flat_slot
         n = len(outline)
         co, si = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -161,7 +259,10 @@ class Mesh:
                 continue
             slot = round_slot if a[2] else flat_slot
             b0, b1, t1, t0 = vid(e, e, 0), vid(e, e + 1, 0), vid(e, e + 1, 1), vid(e, e, 1)
-            self.g.setdefault(slot, []).extend([(b0, b1, t1), (b0, t1, t0)])
+            if inward:
+                self.g.setdefault(slot, []).extend([(b0, t1, b1), (b0, t0, t1)])
+            else:
+                self.g.setdefault(slot, []).extend([(b0, b1, t1), (b0, t1, t0)])
         if cap:
             top = [tf(j, s1, z1) for j in range(n)]
             cx = sum(p[0] for p in top) / n
@@ -171,7 +272,7 @@ class Mesh:
             t = self.g.setdefault(cap_slot or cap, [])
             for j in range(n):
                 t.append((ci, ri[j], ri[(j + 1) % n]))
-        if bottom:   # underside (canopies are seen from below)
+        if bottom:   # underside (canopies, cantilevers and proud bands are seen from below)
             under = [tf(j, s0, z0) for j in range(n)]
             cx = sum(p[0] for p in under) / n
             cy = sum(p[1] for p in under) / n
@@ -180,6 +281,24 @@ class Mesh:
             t = self.g.setdefault(bottom, [])
             for j in range(n):
                 t.append((ci, ri[(j + 1) % n], ri[j]))
+
+    def ring(self, outer, inner, z0, z1, dx=0.0, dy=0.0, yaw=0.0, out_flat="Concrete", out_round=None, in_slot="Fin",
+             top="Metal"):
+        """A hollow upstand (parapet / screen): outer walls, inner walls facing in, and a coping on top. outer and inner
+        are already-scaled outlines with the same point count (inner = grow(outer, -t))."""
+        self.prism(outer, z0, z1, 1.0, 1.0, dx, dy, yaw, out_flat, out_round or out_flat)
+        self.prism(inner, z0, z1, 1.0, 1.0, dx, dy, yaw, in_slot, in_slot, inward=True)
+        co, si = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+        def tf(p):
+            return (dx + p[0] * co - p[1] * si, dy + p[0] * si + p[1] * co, z1)
+        n = len(outer)
+        t = self.g.setdefault(top, [])
+        for j in range(n):
+            k = (j + 1) % n
+            q = [tf(outer[j]), tf(outer[k]), tf(inner[k]), tf(inner[j])]
+            i = [self._add(p, (p[0] / 100.0, p[1] / 100.0)) for p in q]
+            t.extend([(i[0], i[1], i[2]), (i[0], i[2], i[3])])
 
     def box(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None, bottom=None):
         self.prism(flat(rect_pts(w / 2.0, d / 2.0)), z0, z1, 1.0, 1.0, x, y, yaw, slot, slot, cap=cap or slot, bottom=bottom)
@@ -194,29 +313,52 @@ def rot(x, y, yaw):
     return x * co - y * si, x * si + y * co
 
 
+def variant(base, d):
+    """A per-tower child of a glass style: tint, panel width, mullion / transom width, spandrel height, blinds, all
+    within the ranges of real unitised curtain walls. Also registers base#nL, the same wall as a dark louvred
+    mechanical floor (spandrel nearly the full storey, no lit windows)."""
+    VAR_N[0] += 1
+    tok = f"{base}#{VAR_N[0]}"
+    b = d.uniform(0.82, 1.18)
+    tint = (b * d.uniform(0.94, 1.06), b * d.uniform(0.94, 1.06), b * d.uniform(0.94, 1.06))
+    sc = dict(PanelW=d.choice([125.0, 140.0, 150.0, 150.0, 165.0, 180.0]), MullW=d.uniform(4.0, 7.0),
+              TransW=d.uniform(5.0, 8.0), SpandH=d.uniform(55.0, 95.0), BlindFrac=d.uniform(0.04, 0.18))
+    VARIANTS[tok] = dict(scalars=sc, tint=tint)
+    VARIANTS[tok + "L"] = dict(scalars=dict(sc, SpandH=345.0, BlindFrac=0.0, LitWindows=0.0), tint=tint)
+    return tok
+
+
 class Tower:
     """Drawing context for one tower inside a block mesh. All x, y are block-local; z is above ground."""
 
-    def __init__(self, M, rng, bx, by, lx, ly, W, D, H, zb, P_, Q_, parts=None, acc=None):
+    def __init__(self, M, rng, bx, by, lx, ly, W, D, H, zb, P_, Q_, parts=None, acc=None, street=None):
         self.M, self.rng, self.bx, self.by, self.lx, self.ly = M, rng, bx, by, lx, ly
         self.main, self.wx, self.wy = M, lx, ly     # the block mesh, and where this tower's centre is in the block
         self.parts = parts if parts is not None else []
-        self.W, self.D, self.zb, self.P, self.Q = W, D, zb, P_, Q_
+        self.W, self.D, self.zb = W, D, zb
+        # finish details draw from their own stream, so they never shift the block's layout draws
+        self.d = random.Random(int(abs(bx) * 3 + abs(by) * 7 + abs(lx) * 11 + abs(ly) * 13 + H * 5 + W))
+        self.P = variant(P_, self.d)
+        self.Q = variant(Q_, self.d)
+        self.louvre = self.P + "L"
         self.acc = acc or Q_      # accent glass (Silver): lobbies and crowns only
         self.round = False
+        self.pyaw = 0.0           # yaw of the actor currently drawn into
         self.H = H - zb            # body height above its own base
         self.top = None
+        self.last_style = None
+        self.street = street      # unit (x, y) toward the street the entrance faces, or None
 
     # The curtain wall maps by the ACTOR's own axes and size, so a tower that needs its own frame (a true cylinder, or
     # a group of yawed twist steps) gets its own mesh/actor: part() starts one centred on this tower.
     def part(self, yaw=0.0, diam=0.0):
         m = Mesh()
         self.parts.append(dict(mesh=m, ox=self.bx + self.wx, oy=self.by + self.wy, yaw=yaw, diam=diam))
-        self.M, self.lx, self.ly, self.round = m, 0.0, 0.0, diam > 0
+        self.M, self.lx, self.ly, self.round, self.pyaw = m, 0.0, 0.0, diam > 0, yaw
         return m
 
     def back(self):
-        self.M, self.lx, self.ly, self.round = self.main, self.wx, self.wy, False
+        self.M, self.lx, self.ly, self.round, self.pyaw = self.main, self.wx, self.wy, False, 0.0
 
     # materials by style: "<Style>_F" flat faces; "<Style>_R" only inside a round part (else flat as well)
     def f(self, st):
@@ -229,6 +371,9 @@ class Tower:
         """Snap a height to whole storeys."""
         return max(ST * 2, round(z / ST) * ST)
 
+    def habs(self):
+        return self.H + self.zb
+
     def pr(self, outline, z0, z1, s0=1.0, s1=1.0, dx=0.0, dy=0.0, yaw=0.0, style=None, slot=None, cap=None, cap_slot=None,
            bottom=None):
         if slot:
@@ -238,14 +383,24 @@ class Tower:
         else:
             st = style or self.P
             fs, rs = self.f(st), self.r(st)
+            self.last_style = st
         self.M.prism(outline, z0 + self.zb, z1 + self.zb, s0, s1, self.lx + dx, self.ly + dy, yaw, fs, rs, cap, cap_slot, bottom)
         self.top = (outline, z1, s1, dx, dy, yaw)
 
-    def bx_(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None):
-        self.M.box(slot, self.lx + x, self.ly + y, z0 + self.zb, z1 + self.zb, w, d, yaw, cap)
+    def ring(self, outer, inner, z0, z1, dx=0.0, dy=0.0, yaw=0.0, style=None, slot=None, in_slot="Fin", top="Metal"):
+        if slot:
+            fs = rs = slot
+        else:
+            st = style or self.P
+            fs, rs = self.f(st), self.r(st)
+        self.M.ring(outer, inner, z0 + self.zb, z1 + self.zb, self.lx + dx, self.ly + dy, yaw, fs, rs, in_slot, top)
+
+    def bx_(self, slot, x, y, z0, z1, w, d, yaw=0.0, cap=None, bottom=None):
+        self.M.box(slot, self.lx + x, self.ly + y, z0 + self.zb, z1 + self.zb, w, d, yaw, cap, bottom)
 
     def beacon(self, x, y, z):
-        BEACONS.append((self.bx + self.wx + x, self.by + self.wy + y, G + z + self.zb))
+        rx, ry = rot(x, y, self.pyaw)      # x, y are in the current actor's frame
+        BEACONS.append((self.bx + self.wx + rx, self.by + self.wy + ry, G + z + self.zb))
 
     # ---- parts -----------------------------------------------------------------------------------------------
     def outline_rect(self, kind=None):
@@ -256,88 +411,203 @@ class Tower:
             return flat(rect_pts(hx, hy))
         return bevel(rect_pts(hx, hy), c, 5 if kind == "round" else 0)
 
-    def lobby(self, outline, s=1.0):
-        """Double-height glass base under a slab canopy; returns the z where the body starts (0 on a podium)."""
+    def fin(self, outline, z, s, dx=0.0, dy=0.0, yaw=0.0, proj=45.0, th=34.0, top="Fin"):
+        """A thin dark metal fin plate (slab edge) at z, standing proud of a wall of scale s by proj cm: closed top and
+        bottom, so a step or ledge reads as a deliberate shadow line, never a gap."""
+        self.pr(grow(scale_ol(outline, s), proj), z - th / 2.0, z + th / 2.0, 1.0, 1.0, dx, dy, yaw, slot="Fin", cap=top,
+                bottom="Fin")
+
+    def base(self, so, hl, proj=300.0, top="Fin"):
+        """Where a tower meets the pavement (so = its face outline, already scaled): a colonnade on the face line, a
+        recessed double-height lobby behind it, a dark metal transfer slab that oversails as a canopy, and an entrance
+        canopy on slim posts toward the street."""
+        d = self.d
+        inset = d.uniform(200, 300)
+        self.pr(grow(so, -inset), -60, hl - 120, style=self.acc)
+        self.pr(grow(so, proj), hl - 120, hl, slot="Fin", cap=top, bottom="Metal")
+        col, cw = d.choice((("Stone", 90.0), ("Metal", 70.0), ("Fin", 70.0)))
+        for (px, py), (tx, ty) in walk(so, d.uniform(800, 1100)):
+            nx, ny = ty, -tx
+            self.bx_(col, px - nx * cw / 2.0, py - ny * cw / 2.0, 0.0, hl - 120, cw, cw, math.degrees(math.atan2(ty, tx)))
+        if self.street:
+            ux, uy = self.street
+            f = max(x * ux + y * uy for x, y, _ in so)
+            avail = HALF_BLOCK - (self.wx * ux + self.wy * uy) - f - 150.0
+            dep = min(d.uniform(650, 1000), avail)
+            if dep > 250:
+                wdt = d.uniform(1400, 2200)
+                zc = d.choice((460.0, 500.0, 540.0))
+                c = f - inset + (dep + inset) / 2.0
+                yc = math.degrees(math.atan2(uy, ux))
+                self.bx_("Fin", ux * c, uy * c, zc, zc + 35, dep + inset, wdt, yc, bottom="Metal")
+                q = f + dep - 45
+                for sg in (-1, 1):
+                    o = sg * (wdt / 2.0 - 60)
+                    self.bx_("Metal", ux * q - uy * o, uy * q + ux * o, 0.0, zc, 22, 22, yc)
+
+    def lobby(self, outline, s=1.0, trim=True):
+        """Base of the tower; returns the z where the body starts (0 on a podium)."""
         if self.zb > 0:
+            if trim:   # dark metal base trim where the glass meets the podium roof
+                self.pr(outline, -10, 40, s * 1.012, s * 1.012, slot="Fin", cap="Fin")
             return 0.0
-        self.pr(outline, -60, 2 * ST, s * 0.975, s * 0.975, style=self.acc)
-        self.pr(outline, 2 * ST - 90, 2 * ST, s * 1.045, s * 1.045, slot="Concrete", cap="Concrete", bottom="Concrete")
+        self.base(scale_ol(outline, s), 2 * ST, self.d.uniform(250, 400))
         return 2 * ST        # the body starts on a floor line, so the wall's transoms meet the slabs
 
     def band(self, outline, z0, z1, s, dx=0.0, dy=0.0, yaw=0.0, s1=None, cap="Concrete"):
-        """A mechanical / refuge floor: spandrel louvres, a touch proud of the glass."""
+        """A mechanical / refuge floor: the tower's own wall as dark louvres, a touch proud of the glass, closed below."""
         s1 = s if s1 is None else s1
-        self.pr(outline, z0, z1, s * 1.012, s1 * 1.012, dx, dy, yaw, slot="Spandrel", cap=cap)
+        self.pr(outline, z0, z1, s * 1.012, s1 * 1.012, dx, dy, yaw, style=self.louvre, cap=cap, bottom="Fin")
+
+    def planters(self, inner, outer, z, dx, dy, yaw, picks):
+        """Stone planters with planted tops on a terrace between two outlines (already scaled, outline frame)."""
+        for a, f, w, h, rr in picks:
+            m = 120 + w * 0.75
+            di, do = ray(inner, a) + m, ray(outer, a) - m
+            if do <= di:
+                continue
+            r = di + (do - di) * f
+            x, y = rot(r * math.cos(a), r * math.sin(a), yaw)
+            self.bx_("Stone", dx + x, dy + y, z, z + h, w, w * rr, yaw + math.degrees(a), cap="Garden")
 
     def garden(self, outline, z, s_lo, s_hi, dx=0.0, dy=0.0, yaw=0.0):
-        """A planted terrace where a tier steps in (z = the floor line it sits on): a slab just under it, green top and a
-        few blocks of foliage. The tier below must not have its own cap."""
-        self.pr(outline, z - 70, z, s_lo * 1.012, s_lo * 1.012, dx, dy, yaw, slot="Concrete", cap="Garden")
+        """A terrace where a tier steps in (z = the floor line it sits on): a paved slab with a dark edge just under it
+        and planters. The tier below must not have its own cap."""
+        self.pr(outline, z - 70, z, s_lo * 1.022, s_lo * 1.022, dx, dy, yaw, slot="Concrete", cap="Stone", bottom="Fin")
         r_in = inscribed(outline)
         r1, r0 = r_in * s_hi * 1.08 + 120, r_in * s_lo * 0.9
-        if r0 - r1 < 450:
-            return
-        for _ in range(self.rng.randint(5, 10)):
-            a = self.rng.uniform(0, 2 * math.pi)
-            rr = self.rng.uniform(r1 + 150, r0 - 150)
-            w = self.rng.uniform(350, 800)
-            h = self.rng.uniform(300, 700)
-            x, y = rot(rr * math.cos(a), rr * math.sin(a), yaw)
-            self.bx_("Garden", dx + x, dy + y, z, z + h, w, w * self.rng.uniform(0.7, 1.2), self.rng.uniform(0, 90))
+        picks = []
+        if r0 - r1 >= 450:     # the layout stream drew these before; keep its draws identical
+            for _ in range(self.rng.randint(5, 10)):
+                a = self.rng.uniform(0, 2 * math.pi)
+                f = self.rng.uniform(0, 1)
+                w = self.rng.uniform(350, 800)
+                h = self.rng.uniform(300, 700)
+                rr = self.rng.uniform(0.7, 1.2)
+                self.rng.uniform(0, 90)
+                picks.append((a, f, w * 0.8, 60 + (h - 300) * 0.12, rr))
+        else:
+            for _ in range(self.d.randint(4, 8)):
+                picks.append((self.d.uniform(0, 2 * math.pi), self.d.uniform(0, 1), self.d.uniform(250, 550),
+                              self.d.uniform(60, 100), self.d.uniform(0.5, 1.0)))
+        self.planters(scale_ol(outline, s_hi), scale_ol(outline, s_lo), z, dx, dy, yaw, picks)
 
     def light_ring(self, outline, z, s, dx=0.0, dy=0.0, yaw=0.0, h=45):
-        self.pr(outline, z, z + h, s * 1.014, s * 1.014, dx, dy, yaw, slot="Light")
+        """A lit reveal on a wall whose scale at z is s: a warm band just proud of the wall between two thin dark metal
+        lips, all closed solids."""
+        self.pr(outline, z, z + h, s * 1.006, s * 1.006, dx, dy, yaw, slot="Light", cap="Fin", bottom="Fin")
+        for z0 in (z - 14, z + h):
+            self.pr(outline, z0, z0 + 14, s * 1.02, s * 1.02, dx, dy, yaw, slot="Fin", cap="Fin", bottom="Fin")
 
     def spire(self, x, y, z0, height, r=140.0):
-        """Octagonal mast narrowing to a needle, with a beacon on the tip."""
+        """Octagonal mast on a collar, narrowing to a needle, with a beacon on the tip."""
         o = flat(ngon_pts(r, 8, math.pi / 8))
+        self.pr(o, z0, z0 + 120, 1.6, 1.6, x, y, 0.0, slot="Fin", cap="Fin")
         self.pr(o, z0, z0 + height * 0.55, 1.0, 0.38, x, y, 0.0, slot="Metal", cap="Metal")
         self.pr(o, z0 + height * 0.55, z0 + height, 0.38, 0.07, x, y, 0.0, slot="Metal", cap="Metal")
-        self.pr(o, z0 + height * 0.30, z0 + height * 0.30 + 60, 0.75, 0.75, x, y, 0.0, slot="Light")
+        sr = 1.0 - 0.62 * 0.30 / 0.55
+        self.pr(o, z0 + height * 0.30, z0 + height * 0.30 + 60, sr * 1.15, sr * 1.15, x, y, 0.0, slot="Light", cap="Fin",
+                bottom="Fin")
         self.beacon(x, y, z0 + height + 40)
 
     def crown(self, kind, lit=True):
-        """Roof treatment on whatever the last section was: parapet, then plant / lantern / fins / spire."""
+        """Roof on whatever the last section was: a parapet with depth, a louvred plant penthouse with rooftop plant
+        and a window-cleaning crane, then lantern / blade fins / screen / mast, sized from the tower's height."""
         outline, z, s, dx, dy, yaw = self.top
-        self.pr(outline, z, z + 110, s, s, dx, dy, yaw, slot="Concrete", cap="Concrete")
-        zp = z + 110
+        d = self.d
+        so = scale_ol(outline, s)
         r_in = inscribed(outline) * s
-        if lit:
-            self.light_ring(outline, z - 330, s, dx, dy, yaw)
-        # plant boxes on every roof
+        Hh = self.habs()
+        # the old roof clutter's draws, kept so the block's later layout draws do not move; reused to place rooftop plant
+        units = []
         for _ in range(self.rng.randint(3, 6)):
             a = self.rng.uniform(0, 2 * math.pi)
-            rr = self.rng.uniform(0, r_in * 0.5)
-            w = self.rng.uniform(300, min(900, max(320, r_in * 0.35)))
-            h = self.rng.uniform(250, 650)
-            x, y = rot(rr * math.cos(a), rr * math.sin(a), yaw)
-            self.bx_(self.rng.choice(["Concrete", "Metal", "Spandrel"]), dx + x, dy + y, zp, zp + h, w,
-                     w * self.rng.uniform(0.6, 1.3), yaw)
-        for k in range(4):   # roof corner beacons / lightning masts
-            a = math.pi / 4 + k * math.pi / 2
-            x, y = rot(r_in * 0.72 * math.cos(a), r_in * 0.72 * math.sin(a), yaw)
-            self.bx_("Metal", dx + x, dy + y, zp, zp + 600, 45, 45)
-            if self.H > 8000:
-                self.beacon(dx + x, dy + y, zp + 650)
+            f = self.rng.uniform(0, 1)
+            w = self.rng.uniform(0, 1)
+            self.rng.uniform(0, 1)
+            self.rng.choice(("Concrete", "Metal", "Spandrel"))
+            self.rng.uniform(0.6, 1.3)
+            units.append((a, f, w))
+        tall = kind == "halo"
+        wall = self.last_style or self.P
+        inner = grow(so, -35.0)
+        if tall:     # crown screen: the curtain wall runs on past the roof and hides the plant
+            ph = d.uniform(1.6, 2.4) * ST
+            self.ring(so, inner, z, z + ph, dx, dy, yaw, style=wall)
+        else:
+            ph = d.uniform(110, 160)
+            if d.random() < 0.5:
+                self.ring(so, inner, z, z + ph, dx, dy, yaw, style=wall)
+            else:
+                self.ring(so, inner, z, z + ph, dx, dy, yaw, slot="Fin")
+        hp = 0.0
+        obst = scale_ol(outline, s * 0.8)
+        if kind != "lantern":
+            ps = d.uniform(0.48, 0.62)
+            hp = d.uniform(1.5, 2.1) * ST
+            if tall:
+                hp = min(hp, ph - 60)
+            self.pr(outline, z, z + hp, s * ps, s * ps, dx, dy, yaw, style=self.louvre, cap="Concrete")
+            obst = scale_ol(outline, s * ps)
+            if kind != "mast":     # window-cleaning crane on the penthouse roof
+                ab = d.uniform(0, 360)
+                bl = clamp(r_in * 0.7, 500, 1600)
+                self.bx_("Metal", dx, dy, z + hp, z + hp + 260, 160, 160, yaw + ab)
+                cx, cy = rot(bl / 2.0 - 80, 0.0, yaw + ab)
+                self.bx_("Metal", dx + cx, dy + cy, z + hp + 260, z + hp + 320, bl, 55, yaw + ab, bottom="Metal")
+        for a, f, w in units:      # rooftop plant between the penthouse and the parapet
+            size = 160 + 160 * w
+            m = 100 + size * 0.75
+            di, do = ray(obst, a) + m, ray(inner, a) - m
+            if do <= di:
+                continue
+            r = di + (do - di) * f
+            x, y = rot(r * math.cos(a), r * math.sin(a), yaw)
+            self.bx_("Metal", dx + x, dy + y, z, z + 140 + 110 * w, size, size * 0.7, yaw + math.degrees(a))
+        if self.H > 8000:          # aircraft warning lights on the parapet corners
+            hx = max(abs(p[0]) for p in so)
+            hy = max(abs(p[1]) for p in so)
+            for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+                p = extreme(so, sx * hx, sy * hy)
+                x, y = rot(p[0] * 0.98, p[1] * 0.98, yaw)
+                self.beacon(dx + x, dy + y, z + ph + 40)
         if kind == "lantern":
-            h = self.rng.uniform(1100, 2000)
-            self.pr(outline, zp, zp + h, s * 0.8, s * 0.7, dx, dy, yaw, style=self.acc, cap="Metal")
-            self.light_ring(outline, zp + h - 190, s * 0.72, dx, dy, yaw, 100)   # a 1 m glowing band under the roof
-            self.pr(outline, zp + h * 0.55, zp + h * 0.55 + 80, s * 0.76, s * 0.76, dx, dy, yaw, slot="Metal")
-            self.spire(dx, dy, zp + h, self.rng.uniform(1800, 3200), 80.0)
+            f = (self.rng.uniform(1100, 2000) - 1100) / 900.0
+            h = clamp(Hh * (0.035 + 0.03 * f), 900, 2400)
+            self.pr(outline, z, z + h, s * 0.8, s * 0.7, dx, dy, yaw, style=self.acc, cap="Fin")
+            zr = z + h - 220
+            self.light_ring(outline, zr, s * lerp_s(zr, z, z + h, 0.8, 0.7), dx, dy, yaw, 90)
+            zm = z + h * 0.55
+            sm = s * lerp_s(zm, z, z + h, 0.8, 0.7) * 1.02
+            self.pr(outline, zm, zm + 60, sm, sm, dx, dy, yaw, slot="Fin", cap="Fin", bottom="Fin")
+            f2 = (self.rng.uniform(1800, 3200) - 1800) / 1400.0
+            hs = clamp(Hh * (0.06 + 0.05 * f2), 1200, 4500)
+            self.spire(dx, dy, z + h, hs, clamp(hs * 0.03, 50, 140))
         elif kind == "fins":
-            for k in range(4):
-                a = math.pi / 4 + k * math.pi / 2
-                x, y = rot(r_in * 0.9 * math.cos(a), r_in * 0.9 * math.sin(a), yaw)
-                h = self.rng.uniform(2200, 4200)
-                self.bx_("Metal", dx + x, dy + y, zp, zp + h, 160, 160, yaw + 45)
-                self.bx_("Light", dx + x, dy + y, zp + h, zp + h + 40, 130, 130, yaw + 45)
+            hx = max(abs(p[0]) for p in so)
+            hy = max(abs(p[1]) for p in so)
+            bl = clamp(r_in * 0.45, 500, 1100)
+            for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+                f = (self.rng.uniform(2200, 4200) - 2200) / 2000.0
+                hb = clamp(Hh * (0.035 + 0.035 * f), 900, 3200)
+                p = extreme(so, sx * hx, sy * hy)
+                ang = math.atan2(p[1], p[0])
+                cx, cy = rot(p[0] - math.cos(ang) * (bl / 2.0 + 30), p[1] - math.sin(ang) * (bl / 2.0 + 30), yaw)
+                self.pr(flat(rect_pts(bl / 2.0, 35.0)), z, z + ph + hb, 1.0, 0.5, dx + cx, dy + cy, yaw + math.degrees(ang),
+                        slot="Metal", cap="Metal")
+                if self.H > 8000:
+                    self.beacon(dx + cx, dy + cy, z + ph + hb + 30)
         elif kind == "mast":
-            self.spire(dx, dy, zp + 300, self.rng.uniform(2500, 5000), 110.0)
+            f = (self.rng.uniform(2500, 5000) - 2500) / 2500.0
+            hs = clamp(Hh * (0.09 + 0.07 * f), 1500, 6000)
+            self.spire(dx, dy, z + hp, hs, clamp(hs * 0.03, 60, 170))
         elif kind == "halo":
-            self.light_ring(outline, zp, s, dx, dy, yaw, 70)
-            self.pr(outline, zp + 70, zp + 700, s * 0.82, s * 0.82, dx, dy, yaw, slot="Metal", cap="Concrete")
-            self.spire(dx, dy, zp + 700, self.rng.uniform(1500, 2800), 90.0)
+            f = (self.rng.uniform(1500, 2800) - 1500) / 1300.0
+            if lit:
+                self.light_ring(outline, z + ph - 160, s, dx, dy, yaw, 60)
+            if Hh > 15000:
+                hs = clamp(Hh * (0.04 + 0.04 * f), 900, 2500)
+                self.spire(dx, dy, z + hp, hs, clamp(hs * 0.03, 50, 120))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -390,40 +660,48 @@ def fam_taper(T):
     T.crown(T.rng.choice(["lantern", "halo", "mast"]))
 
 
-def twist_stack(T, o, z0, z1, s0, s1, yaw0, yaw1, floors=5, slab=True, strips=None, style=None):
-    """Stacked yawed prisms: each step is a few floors, turned a little further and a little smaller than the one
-    below, with a slim spandrel slab between steps. Returns the last yaw and scale."""
-    n = max(1, int(round((z1 - z0) / (floors * ST))))
-    cur = None
+def twist_stack(T, o, z0, z1, s0, s1, yaw0, yaw1, floors=5, strips=None, style=None, cap="Concrete", max_step=3.0):
+    """Stacked yawed prisms: each step is a whole number of floors (at most `floors`, fewer if that keeps the turn per
+    step under max_step degrees), turned a little further and a little smaller than the one below. Steps are closed
+    solids with dark metal tops / undersides, and every joint carries a thin dark metal fin plate, so where a step turns
+    past the one below the ledge or soffit reads as a deliberate shadow line. Steps within 3 degrees share one actor,
+    turned to the group's angle. Leaves the last step's actor current (call T.back() when done) and returns
+    (yaw of the top step, yaw of its actor)."""
+    F = max(1, int(round((z1 - z0) / ST)))
+    fps = max(1, min(floors, int(F * max_step / max(abs(yaw1 - yaw0), 1e-6))))
+    n = max(1, int(round(F / fps)))
+    zs = [z0 + round(F * i / n) * ST for i in range(n)] + [z1]
+    cur = T.pyaw if T.M is not T.main else None
+    yw = yaw0
     for i in range(n):
-        a, b = i / n, (i + 1) / n
-        za, zb_ = z0 + (z1 - z0) * a, z0 + (z1 - z0) * b
+        za, zb_ = zs[i], zs[i + 1]
+        a, b = (za - z0) / (z1 - z0), (zb_ - z0) / (z1 - z0)
         sa, sb = s0 + (s1 - s0) * a, s0 + (s1 - s0) * b
         yw = yaw0 + (yaw1 - yaw0) * a
-        g = round(yw / 6.0) * 6.0          # steps within 3 degrees share one actor, turned to the group's angle
+        g = round(yw / 6.0) * 6.0
         if g != cur:
             T.part(yaw=g)
             cur = g
         yl = yw - g
-        T.pr(o, za, zb_, sa, sb, 0.0, 0.0, yl, style=style)
-        if slab and i < n - 1:
-            T.pr(o, zb_, zb_ + 70, sb * 1.012, sb * 1.012, 0.0, 0.0, yl, slot="Spandrel")
+        last = i == n - 1
+        T.pr(o, za, zb_, sa, sb, 0.0, 0.0, yl, style=style, cap=(cap if last else "Fin"), bottom=("Fin" if i > 0 else None))
+        if not last:
+            T.fin(o, zb_, sb, yaw=yl)
         if strips:
             for k in strips:
                 px, py, _ = o[k]
                 ln = math.hypot(px, py) or 1.0
                 ux, uy = px / ln, py / ln
                 tx, ty = -uy, ux
-                p0 = (px * sa + ux * 35, py * sa + uy * 35)
-                p1 = (px * sb + ux * 35, py * sb + uy * 35)
+                p0 = (px * sa + ux * 12, py * sa + uy * 12)
+                p1 = (px * sb + ux * 12, py * sb + uy * 12)
                 A, B = rot(*p0, yl), rot(*p1, yl)
                 tA, tB = rot(tx, ty, yl)
                 zz0, zz1 = za + T.zb, zb_ + T.zb
                 wd = 28.0
                 T.M.quad("Light", (A[0] - tA * wd, A[1] - tB * wd, zz0), (A[0] + tA * wd, A[1] + tB * wd, zz0),
                          (B[0] + tA * wd, B[1] + tB * wd, zz1), (B[0] - tA * wd, B[1] - tB * wd, zz1))
-    T.back()
-    return yaw1, s1
+    return yw, cur
 
 
 def fam_twist(T):
@@ -433,9 +711,10 @@ def fam_twist(T):
     sgn = T.rng.choice([-1, 1])
     total = sgn * T.rng.uniform(55, 110)
     s_top = T.rng.uniform(0.62, 0.82)
-    yw, sc = twist_stack(T, o, z, zt, 1.0, s_top, 0.0, total, floors=T.rng.choice([4, 5, 6]))
-    T.top = (o, zt, s_top, 0.0, 0.0, yw)
+    yw, g = twist_stack(T, o, z, zt, 1.0, s_top, 0.0, total, floors=T.rng.choice([4, 5, 6]))
+    T.top = (o, zt, s_top, 0.0, 0.0, yw - g)     # the crown goes on the top step, in its own actor's frame
     T.crown(T.rng.choice(["halo", "lantern", "fins"]))
+    T.back()
 
 
 def fam_cylinder(T):
@@ -472,11 +751,15 @@ def fam_crystal(T):
     T.pr(o, z, zm, 1.0, 1.0)
     T.band(o, zm, zm + 2 * ST, 1.0)
     T.pr(o, zm + 2 * ST, z_k, 1.0, 1.0, style=T.Q)
-    T.pr(o, z_k, zt, 1.0, T.rng.uniform(0.2, 0.34), style=T.P, cap="Metal")   # faceted crystal crown
-    T.light_ring(o, zt - 260, 0.45, h=100)
-    T.light_ring(o, z_k - 40, 1.0)
-    T.spire(0.0, 0.0, zt, T.rng.uniform(2800, 5200), 100.0)
-    T.top = (o, zt, 0.28, 0.0, 0.0, 0.0)
+    s_k = T.rng.uniform(0.2, 0.34)
+    T.pr(o, z_k, zt, 1.0, s_k, style=T.P, cap="Metal")   # faceted crystal crown
+    zr = zt - 260
+    T.light_ring(o, zr, lerp_s(zr, z_k, zt, 1.0, s_k), h=100)
+    T.light_ring(o, z_k - 60, 1.0)
+    f = (T.rng.uniform(2800, 5200) - 2800) / 2400.0
+    hs = clamp(T.habs() * (0.08 + 0.06 * f), 1500, 5200)
+    T.spire(0.0, 0.0, zt, hs, clamp(hs * 0.03, 60, 150))
+    T.top = (o, zt, s_k, 0.0, 0.0, 0.0)
     # no parapet / plant on a pyramid crown
 
 
@@ -491,11 +774,13 @@ def fam_deco(T):
         a = z if i == 0 else z + T.q((zt - z) * fr[i])
         b = zt if i == tiers - 1 else z + T.q((zt - z) * fr[i + 1])
         s = scs[i]
-        sb = s * (0.97 if i < tiers - 1 else 0.9)
-        T.pr(o, a, b, s, sb, style=T.P if i % 2 == 0 else T.Q)
-        if i < tiers - 1:
-            T.light_ring(o, b - 330, sb * 0.99)
-            T.pr(o, b - 70, b, sb * 1.012, sb * 1.012, slot="Concrete", cap="Concrete")
+        last = i == tiers - 1
+        sb = s * (0.97 if not last else 0.9)
+        T.pr(o, a, b, s, sb, style=T.P if i % 2 == 0 else T.Q, cap="Concrete" if last else None)
+        if not last:
+            zr = b - 330
+            T.light_ring(o, zr, lerp_s(zr, a, b, s, sb))
+            T.pr(o, b - 70, b, sb * 1.012, sb * 1.012, slot="Concrete", cap="Concrete", bottom="Fin")
         T.top = (o, b, sb, 0.0, 0.0, 0.0)
     T.crown(T.rng.choice(["mast", "mast", "lantern"]))
 
@@ -510,20 +795,23 @@ def fam_shard(T):
     T.band(o, zk, zk + 2 * ST, 0.82)
     zk += 2 * ST
     T.pr(o, zk, zt, 0.82, 0.3, style=T.Q, cap="Metal")
-    T.light_ring(o, zt - 260, 0.42, h=100)
-    T.light_ring(o, zk - 80, 0.82)
-    T.spire(0.0, 0.0, zt, T.rng.uniform(3000, 6000), 100.0)
+    zr = zt - 260
+    T.light_ring(o, zr, lerp_s(zr, zk, zt, 0.82, 0.3), h=100)
+    T.light_ring(o, zk - 80, 0.82 * 1.012)          # on the louvre band
+    f = (T.rng.uniform(3000, 6000) - 3000) / 3000.0
+    hs = clamp(T.habs() * (0.08 + 0.07 * f), 1500, 6000)
+    T.spire(0.0, 0.0, zt, hs, clamp(hs * 0.03, 60, 160))
     T.top = (o, zt, 0.3, 0.0, 0.0, 0.0)
 
 
 def fam_split(T):
-    """A solid base, then two prongs of different height with a lit sky garden between."""
+    """A solid base, then two prongs of different height with a sky garden between."""
     o = T.outline_rect()
     z = T.lobby(o)
     zt = T.q(T.H)
     zb_ = z + T.q((zt - z) * 0.62)
     T.pr(o, z, zb_, 1.0, 1.0)
-    T.pr(o, zb_ - 70, zb_, 1.012, 1.012, slot="Concrete", cap="Garden")
+    T.pr(o, zb_ - 70, zb_, 1.012, 1.012, slot="Concrete", cap="Garden", bottom="Fin")
     zb2 = zb_
     along_x = T.W >= T.D
     half = (T.W if along_x else T.D) / 2.0
@@ -539,8 +827,9 @@ def fam_split(T):
 
 
 def fam_stack(T):
-    """MVRDV-style cantilevered stack: boxes of changing size, shifted and yawed against each other."""
-    z = T.lobby(T.outline_rect("chamfer"))
+    """MVRDV-style cantilevered stack: boxes of changing size, shifted and yawed against each other, each with a dark
+    soffit underneath and a dark metal fin at its top edge."""
+    z = T.lobby(T.outline_rect("chamfer"), trim=False)
     zt = T.q(T.H)
     n = T.rng.choice([4, 5, 6])
     edges = [z] + [z + T.q((zt - z) * i / n) for i in range(1, n)] + [zt]
@@ -555,11 +844,11 @@ def fam_stack(T):
         o = bevel(rect_pts(w / 2.0, d / 2.0), min(w, d) * 0.1, 0)
         style = T.P if i % 2 == 0 else T.Q
         gard = i < n - 1 and T.rng.random() < 0.5
-        T.pr(o, edges[i], edges[i + 1], 1.0, 1.0, dx, dy, yw, style=style, cap=None if gard else "Concrete")
+        T.pr(o, edges[i], edges[i + 1], 1.0, 1.0, dx, dy, yw, style=style, bottom="Fin")
         if gard:
             T.garden(o, edges[i + 1], 1.0, 0.7, dx, dy, yw)
-        else:
-            T.pr(o, edges[i + 1] - 60, edges[i + 1], 1.012, 1.012, dx, dy, yw, slot="Spandrel")
+        else:   # fin plate at the top edge; its top is the roof (no second cap in the same plane)
+            T.pr(o, edges[i + 1] - 60, edges[i + 1], 1.012, 1.012, dx, dy, yw, slot="Fin", cap="Concrete", bottom="Fin")
         last = (o, edges[i + 1], 1.0, dx, dy, yw)
     T.top = last
     T.crown(T.rng.choice(["fins", "halo", "mast"]))
@@ -599,11 +888,12 @@ def _pier(M, slot, face, px, py, u, w, depth, z0, z1):
     M.box(slot, cx, cy, z0, z1, sx, sy, 0.0, cap=slot)
 
 
-def podium(M, rng, bx, by, pw, pd, floors, style, accent):
+def podium(M, rng, bx, by, pw, pd, floors, style, accent, gardens=None):
     """Podium for a core / midrise block, built to read as a street of shops: stone piers carrying a deep canopy, a
-    dark metal frame with warm glowing glazing in every bay (M_Towx_Shop), a stone plinth, an entrance bay with a portal
-    canopy on each face, and clad / glazed storeys above. Its roof is on a floor line (floors * 380) so the tower's wall
-    transoms meet it. Returns the roof z."""
+    dark metal frame with warm glowing glazing in every bay (M_Towx_Shop), a stone base course, an entrance bay with a
+    portal canopy on each face, clad / glazed storeys above and a parapet. Its roof is on a floor line (floors * 380)
+    so the tower's wall transoms meet it. Planter positions go to `gardens` (planted later, clear of the towers).
+    Returns the roof z."""
     h = floors * ST - 110
     px, py = pw / 2.0, pd / 2.0
     h0 = rng.choice([480.0, 540.0, 600.0])            # storefront storey
@@ -620,7 +910,12 @@ def podium(M, rng, bx, by, pw, pd, floors, style, accent):
             if b == nb // 2:
                 continue                                                  # the entrance bay stays dark and open
             _face(M, "Shop", face, px, py, b * bw + 40, (b + 1) * bw - 40, 100.0, h0 - 120.0, 6.0)
-        _face(M, "Stone", face, px, py, 0.0, ln, 0.0, 100.0, 40.0)        # plinth
+        # stone base course: a closed box 40 cm deep (the x faces run past the corners so the corners are solid)
+        o, t, n = _bay_geo(face, px, py)
+        ext = 40.0 if face in (0, 2) else 0.0
+        cx, cy = o[0] + t[0] * ln / 2.0 + n[0] * 20.0, o[1] + t[1] * ln / 2.0 + n[1] * 20.0
+        sx, sy = (40.0, ln + 2 * ext) if face in (0, 2) else (ln, 40.0)
+        M.box("Stone", cx, cy, 0.0, 100.0, sx, sy, 0.0, cap="Stone")
         for b in range(nb + 1):                                           # stone piers between the bays
             _pier(M, "Stone", face, px, py, min(max(b * bw, 40.0), ln - 40.0), 80.0, 50.0, 0.0, h0 + 45)
     # deep canopy all round above the storefronts (with an underside), and a portal canopy over each entrance
@@ -636,12 +931,24 @@ def podium(M, rng, bx, by, pw, pd, floors, style, accent):
             tx, ty = (0, sgn * 380) if face in (0, 2) else (sgn * 380, 0)
             M.box("Metal", ox + n[0] * 340 + tx, oy + n[1] * 340 + ty, 0.0, h0 - 80, 45, 45)
     top = h + 110
+    # parapet with depth round the podium roof, metal coping
+    M.ring(body, grow(body, -35.0), top, top + 100, 0.0, 0.0, 0.0, "Concrete", "Concrete", "Concrete", "Metal")
     for _ in range(rng.randint(3, 6)):   # roof terraces and planting on the podium
         w, d = rng.uniform(800, 1800), rng.uniform(600, 1400)
         x = rng.uniform(-pw / 2.0 + w / 2.0 + 300, pw / 2.0 - w / 2.0 - 300)
         y = rng.uniform(-pd / 2.0 + d / 2.0 + 300, pd / 2.0 - d / 2.0 - 300)
-        M.box("Garden", x, y, top + 2.0, top + rng.uniform(60, 110), w, d)
+        hh = rng.uniform(60, 110)
+        if gardens is not None:
+            gardens.append((x, y, w, d, hh))
     return top
+
+
+def plant_podium(M, gardens, fps, top):
+    """Stone planters with planted tops on the podium roof, skipping any that would run into a tower."""
+    for x, y, w, d, h in gardens:
+        if any(abs(x - tx) < (w + tw) / 2.0 + 400 and abs(y - ty) < (d + td) / 2.0 + 400 for tx, ty, tw, td in fps):
+            continue
+        M.box("Stone", x, y, top, top + h, w, d, cap="Garden")
 
 
 def split_styles(styles):
@@ -681,9 +988,10 @@ def design_block(name, zone, styles, spandrel_ok=True):
         H = height()
         p_, q_ = pick_styles(rng, styles)
         fam = rng.choice(FAMILY_BY_ZONE["paseo"])
-        T = Tower(M, rng, bx, by, lx, ly, tw, td, H, 0.0, p_, q_, parts, acc)
+        # the entrance faces the nearer cross street (the Paseo side is job 18's storefront podium)
+        T = Tower(M, rng, bx, by, lx, ly, tw, td, H, 0.0, p_, q_, parts, acc, street=(0.0, 1.0 if ly >= 0 else -1.0))
         FAMILIES[fam](T)
-        info.append((fam, tw, td, H, p_, q_))
+        info.append((fam, tw, td, H, T.P, T.Q))
         return parts, info
 
     # core / midrise: podium + one or two towers
@@ -699,7 +1007,8 @@ def design_block(name, zone, styles, spandrel_ok=True):
     pfloors = rng.choice([3, 4]) if is_mid else rng.choice([4, 5, 6])
     ps, pq = pick_styles(rng, styles)
     accent = rng.choice(["Concrete", "Spandrel"])
-    ztop = podium(M, rng, bx, by, pw, pd, pfloors, ps, accent)
+    gardens = []
+    ztop = podium(M, rng, bx, by, pw, pd, pfloors, ps, accent, gardens)
     fams = FAMILY_BY_ZONE[zone]
     wmax = 4500 if is_mid else 6000
     hmin = ztop + 12 * ST
@@ -710,14 +1019,16 @@ def design_block(name, zone, styles, spandrel_ok=True):
         H = max(height(), hmin)
         p_, q_ = pick_styles(rng, styles)
         fam = rng.choice(fams)
-        FAMILIES[fam](Tower(M, rng, bx, by, lx, ly, W, D, H, ztop, p_, q_, parts, acc))
-        info.append((fam, W, D, H, p_, q_))
+        T = Tower(M, rng, bx, by, lx, ly, W, D, H, ztop, p_, q_, parts, acc)
+        FAMILIES[fam](T)
+        info.append((fam, W, D, H, T.P, T.Q))
+        plant_podium(M, gardens, [(lx, ly, W, D)], ztop)
         return parts, info
     span = pw if axis == "x" else pd
     cross = pd if axis == "x" else pw
     Hs = [max(height(), hmin), max(height(rng.uniform(0.5, 0.85)), hmin)]
     rng.shuffle(Hs)
-    used = []
+    used, Ts = [], []
     for i in range(2):
         w_ = rng.uniform(3000, 3250)                 # along the split axis (gap stays 9 m or more)
         o_ = rng.uniform(3000, wmax)                 # across it
@@ -727,9 +1038,12 @@ def design_block(name, zone, styles, spandrel_ok=True):
         lx, ly = (c_along, off) if axis == "x" else (off, c_along)
         p_, q_ = pick_styles(rng, styles)
         fam = rng.choice(fams)
-        FAMILIES[fam](Tower(M, rng, bx, by, lx, ly, W, D, Hs[i], ztop, p_, q_, parts, acc))
+        T = Tower(M, rng, bx, by, lx, ly, W, D, Hs[i], ztop, p_, q_, parts, acc)
+        FAMILIES[fam](T)
+        Ts.append(T)
         used.append((lx, ly, W, D, Hs[i]))
-        info.append((fam, W, D, Hs[i], p_, q_))
+        info.append((fam, W, D, Hs[i], T.P, T.Q))
+    plant_podium(M, gardens, [(u[0], u[1], u[2], u[3]) for u in used], ztop)
     # sky bridge across the gap between the pair (only where their faces overlap by 15 m or more across the gap)
     a, b = used
     k_al, k_cr = (0, 1) if axis == "x" else (1, 0)
@@ -737,14 +1051,18 @@ def design_block(name, zone, styles, spandrel_ok=True):
     hi_c = min(a[k_cr] + a[2 + k_cr] / 2.0, b[k_cr] + b[2 + k_cr] / 2.0)
     if min(a[4], b[4]) >= 11000 and hi_c - lo_c >= 1500:
         zb_ = max(ST * 8, round(min(a[4], b[4]) * rng.uniform(0.5, 0.68) / ST) * ST)
-        g0 = a[k_al] + a[2 + k_al] / 2.0 - 150
-        g1 = b[k_al] - b[2 + k_al] / 2.0 + 150
+        # ends run 30 % into each tower, so a tapered or set-back face at this height still swallows them
+        g0 = a[k_al] + a[2 + k_al] / 2.0 - max(150.0, a[2 + k_al] * 0.3)
+        g1 = b[k_al] - b[2 + k_al] / 2.0 + max(150.0, b[2 + k_al] * 0.3)
         along_c, along_w = (g0 + g1) / 2.0, abs(g1 - g0)
         cross_c = (lo_c + hi_c) / 2.0
         cross_w = min(rng.uniform(900, 1300), hi_c - lo_c - 300)
         bxp, byp, ww, dd = ((along_c, cross_c, along_w, cross_w) if axis == "x" else (cross_c, along_c, cross_w, along_w))
-        M.box("Spandrel", bxp, byp, zb_, zb_ + 3 * ST, ww, dd, 0.0, cap="Concrete")
-        M.box("Light", bxp, byp, zb_ + 3 * ST, zb_ + 3 * ST + 25, ww * 0.9, dd * 0.9, 0.0, cap="Concrete")
+        # glazed bridge in the first tower's wall, between dark metal floor and roof slabs that run 40 cm proud
+        M.box(Ts[0].P + "_F", bxp, byp, zb_ + 60, zb_ + 3 * ST - 60, ww, dd, 0.0, cap="Fin", bottom="Fin")
+        sw, sd = (ww, dd + 80) if axis == "x" else (ww + 80, dd)
+        for z0 in (zb_, zb_ + 3 * ST - 60):
+            M.box("Fin", bxp, byp, z0, z0 + 60, sw, sd, 0.0, cap="Fin", bottom="Fin")
     return parts, info
 
 
@@ -758,55 +1076,62 @@ def design_landmark(name, styles):
     parts = [dict(mesh=M, ox=bx, oy=by, yaw=0.0, diam=0.0)]
     main_styles, acc = split_styles(styles)
     p_, q_ = main_styles[0], main_styles[1 % len(main_styles)]
-    T = Tower(M, rng, bx, by, 0.0, 0.0, 7000.0, 7000.0, 60000.0, 0.0, p_, q_, parts, acc)
+    T = Tower(M, rng, bx, by, 0.0, 0.0, 7000.0, 7000.0, 60000.0, 0.0, p_, q_, parts, acc, street=(0.0, -1.0))
     R = 3600.0
     base_pts = ngon_pts(R, 3, math.pi / 2)
     o = bevel(base_pts, R * 0.55, 6)
     # corner strip indices: the middle point of each corner arc (6 arc pts + 1 exit point per corner = 7)
     strips = [3, 10, 17]
-    # podium / base: three storeys of a wider hexagonal plinth, with the lobby glass and canopy
+    # base: three storeys of a wider hexagonal pavilion (colonnade, recessed lobby, oversailing slab), a paved roof
+    # terrace with planters round the tower, and the entrance canopy toward the axis boulevard
     pod = bevel(ngon_pts(R * 1.1, 6, 0.0), R * 0.2, 3)
-    M.prism(pod, -60, 3 * ST, 1.0, 1.0, 0, 0, 0, acc + "_F", acc + "_F", cap=None)
-    M.prism(pod, 3 * ST - 120, 3 * ST, 1.04, 1.04, 0, 0, 0, "Concrete", "Concrete", cap="Concrete", bottom="Concrete")
     z0 = 3 * ST
+    T.base(pod, z0, 380.0, top="Stone")
+    picks = [(T.d.uniform(0, 2 * math.pi), T.d.uniform(0, 1), T.d.uniform(300, 600), T.d.uniform(70, 110),
+              T.d.uniform(0.5, 1.0)) for _ in range(14)]
+    T.planters(o, grow(pod, -100.0), z0, 0.0, 0.0, 0.0, picks)
     # tiers (heights above ground, m): (top m, scale at the top, setback after)
     tiers = [(170.0, 0.88, 0.76), (300.0, 0.70, 0.58), (420.0, 0.52, 0.42), (505.0, 0.34, None)]
     s = 1.0
     yaw = 0.0
     z = z0
+    yl = 0.0
     for k, (top_m, s_top, s_next) in enumerate(tiers):
         zt = T.q(top_m * 100.0)
         yaw0 = yaw
         yaw1 = yaw0 + 6.0 * (zt - z) / 3800.0
-        twist_stack(T, o, z, zt, s, s_top, yaw0, yaw1, floors=5, strips=strips, style=(p_ if k % 2 == 0 else q_))
+        yw, g = twist_stack(T, o, z, zt, s, s_top, yaw0, yaw1, floors=3, strips=strips,
+                            style=(T.P if k % 2 == 0 else T.Q), cap=None)
+        yl = yw - g                 # the top step's yaw in its actor's frame: band, terrace and beacons follow it
         yaw = yaw1
-        T.band(o, zt, zt + 2 * ST, s_top, yaw=yaw, cap=None if s_next else "Concrete")
+        T.band(o, zt, zt + 2 * ST, s_top, yaw=yl, cap=None if s_next else "Concrete")
         zt += 2 * ST
-        T.light_ring(o, zt - 330, s_top, yaw=yaw)
+        T.light_ring(o, zt - 330, s_top * 1.012, yaw=yl)
         if s_next:
-            T.garden(o, zt, s_top, s_next, yaw=yaw)
+            T.garden(o, zt, s_top, s_next, yaw=yl)
             z = zt
             s = s_next
         else:
             z = zt
             s = s_top
-        T.top = (o, zt, s_top, 0.0, 0.0, yaw)
+        T.top = (o, zt, s_top, 0.0, 0.0, yl)
         # beacons on each setback (the three corner masts)
         if s_next:
             for pt in (o[3], o[10], o[17]):
-                x, yv = rot(pt[0] * s_top, pt[1] * s_top, yaw)
+                x, yv = rot(pt[0] * s_top, pt[1] * s_top, yl)
                 T.beacon(x, yv, zt + 80)
-    # crown: a lit glass lantern, then the spire
+    # crown: a lit glass lantern with a metal coping, then the spire (all in the top step's actor)
     zc = z
     crown_o = bevel(ngon_pts(R, 3, math.pi / 2), R * 0.5, 4)
-    T.pr(crown_o, zc, zc + 3000, 0.34, 0.26, 0.0, 0.0, yaw, style=acc, cap="Metal")
-    T.pr(crown_o, zc + 3000, zc + 3000 + 80, 0.30, 0.30, 0.0, 0.0, yaw, slot="Metal")
-    T.light_ring(crown_o, zc + 700, 0.33, yaw=yaw, h=60)
-    T.light_ring(crown_o, zc + 1700, 0.30, yaw=yaw, h=60)
-    T.light_ring(crown_o, zc + 2800, 0.27, yaw=yaw, h=100)
-    zs = zc + 3000
+    hc = 3000.0
+    T.pr(crown_o, zc, zc + hc, 0.34, 0.26, 0.0, 0.0, yl, style=acc, cap="Fin")
+    T.pr(crown_o, zc + hc - 40, zc + hc + 80, 0.285, 0.285, 0.0, 0.0, yl, slot="Metal", cap="Metal", bottom="Metal")
+    for zr, hh in ((700.0, 60), (1700.0, 60), (2700.0, 100)):
+        T.light_ring(crown_o, zc + zr, lerp_s(zr, 0.0, hc, 0.34, 0.26), yaw=yl, h=hh)
+    zs = zc + hc + 80
     T.spire(0.0, 0.0, zs, 60000.0 - zs - T.zb, 170.0)
-    info = [("supertall twist-setback", 2 * R * math.sqrt(3) / 2 * 1.0, 1.5 * R, 60000.0, p_, q_)]
+    T.back()
+    info = [("supertall twist-setback", 2 * R * math.sqrt(3) / 2 * 1.0, 1.5 * R, 60000.0, T.P, T.Q)]
     return parts, info
 
 
@@ -909,6 +1234,8 @@ def run():
     unreal.EditorAssetLibrary.make_directory(GAME)
 
     del BEACONS[:]
+    VARIANTS.clear()
+    VAR_N[0] = 0
     # 1. clear our own actors
     gone = 0
     for a in ea.get_all_level_actors():
@@ -966,41 +1293,64 @@ def run():
         "Shop": own_material(tools, mel, "M_Towx_Shop", (0.10, 0.07, 0.04), 0.4, 0.0, (5.0, 2.9, 1.3)),
         "Garden": own_material(tools, mel, "M_Towx_Garden", (0.05, 0.16, 0.04), 0.92),
         "Beacon": own_material(tools, mel, "M_Towx_Beacon", (0.3, 0.0, 0.0), 0.4, 0.0, (60.0, 0.4, 0.25)),
+        # dark graphite metal: twist-step fins, slab edges, soffits, parapet inner faces, light-reveal lips
+        "Fin": own_material(tools, mel, "M_Towx_Fin", (0.045, 0.046, 0.05), 0.38, 1.0),
     }
     if not sp_key:
         own["Spandrel"] = own_material(tools, mel, "M_Towx_Spandrel", (0.035, 0.032, 0.03), 0.35, 0.6)
         log("no spandrel instance in job 12's library: using M_Towx_Spandrel")
     cache = {}
+    warned = []
 
-    def child(name, parent, size_xy, rnd):
+    def child(name, parent, size_xy, rnd, var=None):
         """An instance of a job 12 instance that carries this actor's size: the wall maps by the actor's own axes and
-        size (SizeX / SizeY / SizeZ, cm), and floors count from the plaza (SizeZ 200 puts the piece bottom under -3850)."""
+        size (SizeX / SizeY / SizeZ, cm), and floors count from the plaza (SizeZ 200 puts the piece bottom under -3850).
+        var: this tower's own look (scalars, and a multiplier on the parent's GlassTint)."""
         if name not in cache:
             mi = unreal.load_asset(f"{MATD}/{name}") or tools.create_asset(
                 name, MATD, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
             mi.set_editor_property("parent", parent)
             for k, v in (("SizeX", size_xy), ("SizeY", size_xy), ("SizeZ", 200.0), ("Round", 1.0 if rnd else 0.0)):
                 mel.set_material_instance_scalar_parameter_value(mi, k, float(v))
+            extra = ""
+            if var:
+                for k, v in var["scalars"].items():
+                    mel.set_material_instance_scalar_parameter_value(mi, k, float(v))
+                extra = ", " + ", ".join(f"{k} {v:.1f}" for k, v in var["scalars"].items())
+                t = var.get("tint")
+                if t:
+                    try:
+                        c = mel.get_material_instance_vector_parameter_value(parent, "GlassTint")
+                        mel.set_material_instance_vector_parameter_value(
+                            mi, "GlassTint", unreal.LinearColor(c.r * t[0], c.g * t[1], c.b * t[2], 1.0))
+                        extra += f", tint x({t[0]:.2f},{t[1]:.2f},{t[2]:.2f})"
+                    except Exception as e:   # noqa: BLE001
+                        if not warned:
+                            warned.append(1)
+                            log(f"  GlassTint variation skipped ({e})")
             mel.update_material_instance(mi)
             cache[name] = mi
-            log(f"  instance {name}: parent {parent.get_name()}, SizeX/Y {size_xy:.0f}, SizeZ 200, Round {int(rnd)}")
+            log(f"  instance {name}: parent {parent.get_name()}, SizeX/Y {size_xy:.0f}, SizeZ 200, Round {int(rnd)}{extra}")
         return cache[name]
 
     def mat_for(nm, diam):
         if nm in own:
             return own[nm]
-        if no_sky:
-            return mats.get(nm) or mats.get(nm[:-2] + "_F")
         rnd = nm.endswith("_R")
-        st = nm[:-2] if nm.endswith(("_F", "_R")) else nm
+        tok = nm[:-2] if nm.endswith(("_F", "_R")) else nm
+        st, _, var = tok.partition("#")
+        if no_sky:
+            return mats.get(st + ("_R" if rnd else "_F")) or mats.get(st + "_F")
         if st == "Spandrel":
             st = sp_key
         if st not in flat_:
             return None
+        vp = VARIANTS.get(tok) if var else None
+        tag = f"{st}_v{var}" if var else st
         if rnd:
             parent = unreal.load_asset(round_.get(st, flat_[st]))
-            return child(f"MI_Towx_{st}_R{int(round(diam / 10.0))}", parent, diam, True)
-        return child(f"MI_Towx_{st}_F", unreal.load_asset(flat_[st]), BLOCKSPAN, False)
+            return child(f"MI_Towx_{tag}_R{int(round(diam / 10.0))}", parent, diam, True, vp)
+        return child(f"MI_Towx_{tag}_F", unreal.load_asset(flat_[st]), BLOCKSPAN, False, vp)
 
     # 4. blocks
     made = 0
