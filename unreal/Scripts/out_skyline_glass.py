@@ -275,8 +275,9 @@ float lit = step(1.0 - litP, hf) * (1.0 - blind) * (1.0 - sp);
 float roofk = saturate((abs(nl.z) - 0.6) * 8.0);
 
 // ---- colours
-float3 gt = GlassTint.rgb * float3(lerp(0.85, 1.15, bh2), lerp(0.9, 1.1, bh3), lerp(0.85, 1.2, bh4)) * lerp(0.85, 1.2, hp1) * 0.6;
-float3 blindC = float3(0.32, 0.30, 0.26) * lerp(0.7, 1.2, hp3);
+// daylight rule: a panel only varies by subtle glass tone (+-8 percent, cool / neutral)
+float3 gt = GlassTint.rgb * float3(lerp(0.96, 1.04, bh2), lerp(0.97, 1.04, bh3), lerp(0.97, 1.08, bh4)) * lerp(0.92, 1.08, hp1) * 0.6;
+float3 blindC = lerp(gt, float3(0.10, 0.11, 0.12), 0.30);   // pale grey blind seen through the glass, low contrast
 float3 spC = SpandCol.rgb * lerp(0.88, 1.12, hp3);
 float3 mullC = MullCol.rgb * lerp(0.9, 1.2, bh1);
 """
@@ -285,7 +286,7 @@ TAIL_A = """
 float3 baseC = lerp(lerp(gt, blindC, blind), spC, sp);
 baseC = lerp(baseC, mullC, mc);
 baseC = lerp(baseC, RoofC.rgb * RoofK.rgb, roofk);
-float gr = lerp(GlassRough * lerp(0.8, 2.0, hp3), 0.55, blind);
+float gr = lerp(GlassRough * lerp(0.8, 1.6, hp3), 0.10, blind);
 float rough = lerp(gr, SpandRough, sp);
 rough = lerp(rough, 0.32, mc);
 rough = lerp(rough, 0.9, roofk);
@@ -295,7 +296,10 @@ return float4(baseC, rough);
 TAIL_B = """
 // fake sky reflection (the far field does not trace one): sky gradient by reflection vector, Fresnel weighted
 float3 I = -normalize(CV.xyz);
-float3 Rv = normalize(I - 2.0 * dot(I, PN.xyz) * PN.xyz);
+float3 Rv = I - 2.0 * dot(I, PN.xyz) * PN.xyz;
+Rv.z += (hp3 - 0.5) * 0.06;
+Rv.x += (hp1 - 0.5) * 0.06;
+Rv = normalize(Rv);
 float up = saturate(Rv.z);
 float3 skyc = lerp(float3(0.50, 0.62, 0.76), float3(0.10, 0.22, 0.50), pow(up, 0.55));
 skyc = lerp(float3(0.06, 0.08, 0.10), skyc, saturate(Rv.z * 6.0 + 0.5));
@@ -303,12 +307,11 @@ float ndv = saturate(dot(PN.xyz, normalize(CV.xyz)));
 float fr = Refl + (1.0 - Refl) * pow(1.0 - ndv, 3.5);
 float3 tn = gt / max(max(gt.r, gt.g), max(gt.b, 0.001));
 float3 skyE = skyc * fr * SkyGain * lerp(float3(1.0, 1.0, 1.0), tn, SkyTint);
-skyE *= (1.0 - mc) * lerp(1.0, 0.45, sp) * (1.0 - blind * 0.85);
-float3 warm = float3(1.0, 0.62, 0.30) * lerp(0.25, 1.3, hp3 * hp3) * LitWin * NightGlow * lit * (1.0 - mc);
+skyE *= (1.0 - mc) * lerp(1.0, 0.45, sp) * (1.0 - blind * 0.2) * lerp(0.8, 1.25, hp2) * (0.8 + 0.6 * up);
+float3 warm = float3(1.0, 0.62, 0.30) * lerp(0.25, 1.3, hp3 * hp3) * LitWin * saturate((NightGlow - 0.3) / 0.2) * lit * (1.0 - mc);
 float3 emis = (skyE + warm) * (1.0 - roofk);
 float metal = lerp(GlassMetal, SpandMetal, sp);
 metal = lerp(metal, 0.9, mc);
-metal = metal * (1.0 - blind);
 metal = metal * (1.0 - roofk);
 return float4(emis, metal);
 """
@@ -317,8 +320,8 @@ return float4(emis, metal);
 TAIL_N = """
 // per-pane tilt and pillowing: neighbouring panes catch the sky differently (world-space normal)
 float3 tg = normalize(cross(float3(0.0, 0.0, 1.0), NV.xyz) + float3(0.0001, 0.0, 0.0));
-float dx = (hp1 - 0.5) * 0.14 + (tf / pw - 0.5) * 0.12;
-float dy = (hp3 - 0.5) * 0.14 + (zf / FH - 0.5) * 0.10;
+float dx = (hp1 - 0.5) * 0.06 + (tf / pw - 0.5) * 0.03;      // about +-1.7 degrees per panel, a little pillowing
+float dy = (hp3 - 0.5) * 0.06 + (zf / FH - 0.5) * 0.025;
 float k = (1.0 - mc) * (1.0 - roofk) * (1.0 - sp);
 return normalize(NV.xyz + (tg * dx + float3(0.0, 0.0, 1.0) * dy) * k);
 """
@@ -357,28 +360,16 @@ def build_master():
             "transform_type": unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD}, Input=const3(m, x, y, z))
     tx, ty, tz = axis(1, 0, 0), axis(0, 1, 0), axis(0, 0, 1)
 
-    # roof / tops: the existing gravel texture if there, else a flat grey
-    gravel = unreal.load_asset(f"{BAY}/Textures/T_Bay_Gravel")
-    if gravel is not None:
-        uv = node(m, unreal.MaterialExpressionDivide, A=node(
-            m, unreal.MaterialExpressionAppendVector, A=mask(m, wp, "r"), B=mask(m, wp, "g")), B=300.0)
-        rt = mel.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -1000, _pos[0] * 20)
-        _pos[0] += 1
-        rt.set_editor_property("parameter_name", "RoofTex")
-        rt.set_editor_property("texture", gravel)
-        mel.connect_material_expressions(uv, "", rt, "UVs")
-        roof_src = (rt, "RGB")
-    else:
-        L.append("T_Bay_Gravel not found: flat roof colour")
-        roof_src = const3(m, 0.3, 0.3, 0.3)
+    # tops: mid-grey roofing membrane (no texture)
+    roof_src = const3(m, 0.20, 0.205, 0.21)
 
     ins = dict(WP=wp, NV=nv, PN=pn, CV=cv, CP=cp, OP=op, TX=tx, TY=ty, TZ=tz, RoofC=roof_src,
-               RoofK=vparam(m, "RoofColor", 0.6, 0.6, 0.6),
+               RoofK=vparam(m, "RoofColor", 1.0, 1.0, 1.0),
                RoundK=sparam(m, "Round", 0.0), SizeX=sparam(m, "SizeX", 0.0), SizeY=sparam(m, "SizeY", 0.0), SizeZ=sparam(m, "SizeZ", 0.0), PanelW=sparam(m, "PanelW", 150.0), FloorH=sparam(m, "FloorH", 380.0),
                MullW=sparam(m, "MullW", 6.0), TransW=sparam(m, "TransW", 7.0), SpandH=sparam(m, "SpandH", 70.0), LitDens=sparam(m, "LitDens", 0.11), NightGlow=sparam(m, "NightGlow", NIGHT),
                GlassRough=sparam(m, "GlassRough", 0.04), GlassMetal=sparam(m, "GlassMetal", 0.45),
                SpandRough=sparam(m, "SpandRough", 0.22), SpandMetal=sparam(m, "SpandMetal", 0.35),
-               Refl=sparam(m, "Refl", 0.12), SkyGain=sparam(m, "SkyGain", 0.9), LitWin=sparam(m, "LitWindows", 0.6),
+               Refl=sparam(m, "Refl", 0.20), SkyGain=sparam(m, "SkyGain", 1.2), LitWin=sparam(m, "LitWindows", 0.6),
                BlindFrac=sparam(m, "BlindFrac", 0.10), SkyTint=sparam(m, "SkyTint", 0.3),
                GlassTint=vparam(m, "GlassTint", 0.04, 0.07, 0.10), SpandCol=vparam(m, "SpandColor", 0.05, 0.055, 0.06),
                MullCol=vparam(m, "MullionColor", 0.07, 0.075, 0.08))
@@ -395,7 +386,7 @@ def build_master():
     mel.connect_material_property(mask(m, a, "a"), "", MP.MP_ROUGHNESS)
     mel.connect_material_property(mask(m, b, "rgb"), "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(mask(m, b, "a"), "", MP.MP_METALLIC)
-    mel.connect_material_property(const_scalar(m, 0.5), "", MP.MP_SPECULAR)
+    mel.connect_material_property(const_scalar(m, 0.7), "", MP.MP_SPECULAR)
     mel.recompile_material(m)
     return m
 
@@ -419,8 +410,8 @@ def build_instances(master):
                 {"Round": rnd, "PanelW": s["pw"], "FloorH": 380.0, "MullW": 6.0, "TransW": 7.0,
                  "SizeX": 0.0, "SizeY": 0.0, "SizeZ": 0.0, "SpandH": s.get("spandh", 70.0), "LitDens": 0.11, "NightGlow": NIGHT, "GlassRough": 0.04, "GlassMetal": s.get("metal", 0.45),
                  "SpandRough": s.get("spand_rough", 0.3), "SpandMetal": s.get("spand_metal", 0.2),
-                 "Refl": s.get("refl", 0.12), "SkyGain": 0.9, "LitWindows": 0.6, "BlindFrac": 0.10, "SkyTint": s.get("tn", 0.3)},
-                {"GlassTint": glass, "SpandColor": spand, "MullionColor": s["mull"], "RoofColor": (0.6, 0.6, 0.6)})
+                 "Refl": s.get("refl", 0.20), "SkyGain": 1.2, "LitWindows": 0.6, "BlindFrac": 0.10, "SkyTint": s.get("tn", 0.3)},
+                {"GlassTint": glass, "SpandColor": spand, "MullionColor": s["mull"], "RoofColor": (1.0, 1.0, 1.0)})
     return made
 
 
