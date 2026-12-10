@@ -27,10 +27,15 @@ What it builds (label prefix shipx_, folder Bay/ShipDetail, assets in /Game/Bay/
 - shipx_hatch, shipx_rail_post, shipx_rail, shipx_crane_*, shipx_bollard, shipx_mast: instanced parts (railings round
   the whole deck edge, four deck cranes, bollards, a foremast).
 
+Placement (fix round 1). The old ship sat at (60000, 42000), under the level's landscape hills. The script now line-traces
+the landscape over a grid (1000 cm) inside water A and B, drops cells that are above z -3770, outside the water, near the
+piers / docks, the moored boats or the far-shore slabs, then searches candidate centres and headings for the biggest ship
+(full 327 m, else a scaled-down coastal feeder, down to about 118 m) whose hull footprint plus 20 m clearance lies on
+open water, preferring spots in view from the office (floor 10, about (1500, 1300, 200), looking out +x/+y). The chosen
+spot, size and the trace figures are logged.
+
 Frame. The ship is built in its own frame: lx forward (bow at +lx), ly left, z up from the water surface (z -3750). The
-meshes sit at the ship centre. The old ship had its bridge at its local +x end, so to keep the look from the office
-(accommodation on the same end) the new ship is turned 180 deg about the old heading: the hull line is the same, the
-bow points the other way. Set TURN = 0.0 to put the bow on the old +x end instead.
+meshes sit at the ship centre. The heading is chosen by the placement search (broadside to the office where the water allows).
 
 Units are cm, z is up. Water surface z -3750.
 """
@@ -50,7 +55,8 @@ GAME = "/Game/Bay"
 ASSETS = GAME + "/ShipDetail"
 WZ = -3750.0
 DEFAULT_POSE = (60000.0, 42000.0, 28.0)      # centre x, y, yaw of the old ship (used only if nothing can be read)
-TURN = 180.0
+S = 1.0                      # ship scale: 1.0 = 327 m; smaller for a coastal feeder (set by the placement)
+OFFICE = (1500.0, 1300.0, 200.0)
 
 LOG = []
 
@@ -438,15 +444,16 @@ def ism_actor(label, mesh, mat, transforms):
 
 class Parts:
     def __init__(self, ship):
-        self.sh, self.q = ship, {}
+        self.sh, self.q, self.k = ship, {}, 1.0
 
     def add(self, key, mesh, mat, t):
         self.q.setdefault(key, (mesh, mat, []))[2].append(t)
 
     def xf(self, lx, ly, z, lyaw, sx, sy, sz, pitch=0.0):
-        wx, wy = self.sh.w(lx, ly)
-        return unreal.Transform(unreal.Vector(wx, wy, WZ + z), unreal.Rotator(roll=0.0, pitch=pitch, yaw=self.sh.yaw + lyaw),
-                                unreal.Vector(sx, sy, sz))
+        k = self.k
+        wx, wy = self.sh.w(lx * k, ly * k)
+        return unreal.Transform(unreal.Vector(wx, wy, WZ + z * k), unreal.Rotator(roll=0.0, pitch=pitch, yaw=self.sh.yaw + lyaw),
+                                unreal.Vector(sx * k, sy * k, sz * k))
 
     def box(self, key, mat, lx0, lx1, ly0, ly1, z0, z1):
         self.add(key, CUBE, mat, self.xf((lx0 + lx1) / 2, (ly0 + ly1) / 2, (z0 + z1) / 2, 0.0,
@@ -480,48 +487,48 @@ def pick_colour(rng):
 
 
 def build_containers(P, mats, cont_mesh, rng):
-    BAYS, PITCH, START = 13, 1250.0, -5600.0
-    ROW_P, NROWS = 264.0, 15
+    """Positions here are in the scaled ship frame (P.k = 1): containers keep their real size at any ship scale."""
+    k0 = P.k
+    P.k = 1.0
+    PITCH, START = 1250.0, S * -5600.0
+    BAYS = max(3, int((S * 10650.0 - START) // PITCH))
+    ROW_P = 264.0
+    zd = ZD * S
     stats = {"stacks": 0, "boxes": 0}
     for b in range(BAYS):
         c = START + PITCH * b + CL / 2
-        hw = min(deck_half(c - CL / 2), deck_half(c + CL / 2))
+        hw = min(deck_half((c - CL / 2) / S), deck_half((c + CL / 2) / S)) * S
+        nrows = int((2 * (hw - 160.0 * S)) // ROW_P)
+        if nrows % 2 == 0:
+            nrows -= 1
         prof = math.sin(math.pi * (b + 0.5) / BAYS)
-        cap = 4 if b < 2 else 6
+        cap = (4 if b < 2 else 6) if S > 0.8 else max(2, int(round(6 * S)) + 1)
         hatch_w = 0.0
-        row_runs = {}
-        for r in range(NROWS):
-            ly = (r - (NROWS - 1) / 2.0) * ROW_P
-            if abs(ly) + CW / 2 > hw - 160.0:
-                continue
+        for r in range(max(0, nrows)):
+            ly = (r - (nrows - 1) / 2.0) * ROW_P
             hatch_w = max(hatch_w, abs(ly) + CW / 2 + 40.0)
             if rng.random() < 0.04:
                 continue
-            h = int(round(2.0 + 3.6 * prof - abs(r - 7) * 0.12 + rng.uniform(-1.4, 1.4)))
+            h = int(round(2.0 + 3.6 * prof * min(1.0, S + 0.2) - abs(r - (nrows - 1) / 2.0) * 0.12 + rng.uniform(-1.4, 1.4)))
             h = max(2, min(cap, h))
             base = pick_colour(rng)
             split = rng.random() < 0.28
             stats["stacks"] += 1
             for k in range(h):
-                zc = ZD + 225.0 + k * CH + CH / 2
+                zc = zd + 225.0 * S + k * CH + CH / 2
                 col = base if rng.random() < 0.55 else pick_colour(rng)
                 if split:
                     for off in (-307.0, 307.0):
                         cc = base if rng.random() < 0.5 else pick_colour(rng)
-                        P.add("cont_" + cc, mesh_path_cont(cont_mesh), mats["c_" + cc],
-                              P.xf(c + off, ly, zc, 0.0, 0.487, 1.0, 1.0))
+                        P.add("cont_" + cc, cont_mesh, mats["c_" + cc], P.xf(c + off, ly, zc, 0.0, 0.487, 1.0, 1.0))
                         stats["boxes"] += 1
                 else:
-                    P.add("cont_" + col, mesh_path_cont(cont_mesh), mats["c_" + col], P.xf(c, ly, zc, 0.0, 1.0, 1.0, 1.0))
+                    P.add("cont_" + col, cont_mesh, mats["c_" + col], P.xf(c, ly, zc, 0.0, 1.0, 1.0, 1.0))
                     stats["boxes"] += 1
-        # hatch cover under the bay
         if hatch_w > 0.0:
-            P.box("hatch", mats["hatch"], c - CL / 2 - 12.0, c + CL / 2 + 12.0, -hatch_w, hatch_w, ZD, ZD + 220.0)
+            P.box("hatch", mats["hatch"], c - CL / 2 - 12.0, c + CL / 2 + 12.0, -hatch_w, hatch_w, zd, zd + 220.0 * S)
+    P.k = k0
     log(f"containers: {stats['boxes']} boxes in {stats['stacks']} stacks, {BAYS} bays")
-
-
-def mesh_path_cont(sm):
-    return sm
 
 
 def build_rails(P, mats):
@@ -603,27 +610,146 @@ def build_bollards(P, mats):
     log(f"bollards: {n}, foremast and windlass")
 
 
-# ------------------------------------------------------------------ pose and clearing
-def read_pose(acts):
-    for lab in ("bay_ship_hull", PREFIX + "_hull"):
-        for a in acts:
-            if a.get_actor_label() == lab:
-                loc = a.get_actor_location()
-                rot = a.get_actor_rotation()
-                yaw = rot.yaw
-                if lab.startswith(PREFIX):
-                    yaw -= TURN
-                return (loc.x, loc.y, yaw), lab
-    return None, None
+# ------------------------------------------------------------------ placement
+WATER_A = (6500.0, 400000.0, -9000.0, 400000.0)       # x0, x1, y0, y1 (tower_city_bay.py)
+WATER_B = (-2500.0, 6500.0, 6500.0, 400000.0)
+FAR_SLABS = [(24000.0, 40000.0, -10000.0, 12000.0), (-4000.0, 9000.0, 24000.0, 40000.0)]    # FAR_E, FAR_N
+BOAT_SPOTS = [(7000, 2000, 1300), (7900, 1400, 900), (8800, 2000, 1100), (7300, -4500, 1500), (8400, -3800, 800),
+              (9300, -4700, 1000), (10500, 6900, 1200), (13000, 3500, 2200), (16500, -2500, 1800), (19000, 11000, 2600)]
+GX0, GX1, GY0, GY1, GSTEP = -2500.0, 50000.0, -9000.0, 50000.0, 1000.0
+CLEAR = 2000.0               # 20 m round the hull
+LAND_MAX = -3770.0           # ground must be below this over the whole footprint
+SCALES = [1.0, 0.8, 0.65, 0.52, 0.43, 0.36]
+
+
+def in_rect(x, y, r, m=0.0):
+    return r[0] - m <= x <= r[1] + m and r[2] - m <= y <= r[3] + m
+
+
+def ground_grid(acts):
+    """Line-trace the landscape on a grid. Returns (heights dict (ix, iy) -> z, trace count)."""
+    world = unreal.EditorLevelLibrary.get_editor_world()
+    ign = [a for a in acts if a.get_actor_label().startswith(("bay_", "boatd_", PREFIX + "_")) or "HLOD" in a.get_class().get_name()]
+    TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+    nx, ny = int((GX1 - GX0) / GSTEP) + 1, int((GY1 - GY0) / GSTEP) + 1
+    H, n = {}, 0
+    for ix in range(nx):
+        for iy in range(ny):
+            x, y = GX0 + ix * GSTEP, GY0 + iy * GSTEP
+            if not (in_rect(x, y, WATER_A, 1500.0) or in_rect(x, y, WATER_B, 1500.0)):
+                continue
+            res = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000), unreal.Vector(x, y, -20000), TT, False,
+                                                          ign, unreal.DrawDebugTrace.NONE, True)
+            hit = res[1] if isinstance(res, tuple) else res
+            n += 1
+            z = -3800.0
+            if hit is not None:
+                z = hit.to_tuple()[4].z
+            H[(ix, iy)] = z
+    return H, n
+
+
+def pier_boxes(acts):
+    out = []
+    for a in acts:
+        lab = a.get_actor_label()
+        if lab.startswith("bay_pier") or lab.startswith("bay_dock"):
+            o, e = a.get_actor_bounds(False)
+            out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, lab))
+    return out
+
+
+def water_ok(H, piers):
+    ok = {}
+    for (ix, iy), z in H.items():
+        x, y = GX0 + ix * GSTEP, GY0 + iy * GSTEP
+        good = z < LAND_MAX
+        if good:
+            for r in FAR_SLABS:
+                if in_rect(x, y, r, 600.0 + 1000.0):
+                    good = False
+        if good:
+            for bx0, bx1, by0, by1, _ in piers:
+                if bx0 - 2500.0 <= x <= bx1 + 2500.0 and by0 - 2500.0 <= y <= by1 + 2500.0:
+                    good = False
+        if good:
+            for bx, by, ln in BOAT_SPOTS:
+                if math.hypot(x - bx, y - by) < ln * 0.75 + 1500.0:
+                    good = False
+        ok[(ix, iy)] = good
+    return ok
+
+
+def sight_clear(H, x, y, zs):
+    """Is the line from the office to the ship above every traced ground sample on the way?"""
+    n = 30
+    for k in range(1, n):
+        f = k / n
+        px, py = OFFICE[0] + (x - OFFICE[0]) * f, OFFICE[1] + (y - OFFICE[1]) * f
+        z = H.get((int(round((px - GX0) / GSTEP)), int(round((py - GY0) / GSTEP))))
+        if z is not None and z > OFFICE[2] + (zs - OFFICE[2]) * f:
+            return False
+    return True
+
+
+def find_spot(H, ok, piers):
+    """Biggest scale that fits, then the best view among its candidates. Returns (scale, x, y, yaw, score, n_fit)."""
+    for sc in SCALES:
+        lx0, lx1 = LV[TOP][4] * sc - CLEAR, LV[TOP][5] * sc + CLEAR
+        hb = B * sc + CLEAR
+        pts = []
+        lx = lx0
+        while lx <= lx1:
+            ly = -hb
+            while ly <= hb:
+                pts.append((lx, ly))
+                ly += GSTEP
+            pts.append((lx, hb))
+            lx += GSTEP
+        best, nfit = None, 0
+        for cx in range(int(GX0), int(GX1) + 1, 2000):
+            for cy in range(int(GY0), int(GY1) + 1, 2000):
+                if not ok.get((int(round((cx - GX0) / GSTEP)), int(round((cy - GY0) / GSTEP))), False):
+                    continue
+                for yaw in range(0, 360, 15):
+                    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                    good = True
+                    for lx, ly in pts:
+                        k = (int(round((cx + c * lx - s_ * ly - GX0) / GSTEP)), int(round((cy + s_ * lx + c * ly - GY0) / GSTEP)))
+                        if not ok.get(k, False):
+                            good = False
+                            break
+                    if not good:
+                        continue
+                    if not sight_clear(H, cx, cy, WZ + (ZD + 2000.0) * sc):
+                        continue
+                    nfit += 1
+                    d = math.hypot(cx - OFFICE[0], cy - OFFICE[1])
+                    bearing = math.degrees(math.atan2(cy - OFFICE[1], cx - OFFICE[0]))
+                    t1 = abs(bearing - 45.0) / 45.0
+                    t2 = max(0.0, (d - 30000.0) / 30000.0) + 2.0 * max(0.0, (15000.0 - d) / 15000.0)
+                    t3 = abs(math.cos(math.radians(yaw - bearing)))
+                    score = t1 + t2 + 0.5 * t3
+                    if best is None or score < best[4]:
+                        best = (sc, cx, cy, yaw, score)
+        log(f"scale {sc:.2f} (ship {(LV[TOP][5] - LV[TOP][4]) * sc / 100:.0f} m): {nfit} fitting (spot, heading) candidates")
+        if best is not None:
+            return best + (nfit,)
+    return None
 
 
 def clear_actors(acts):
     pat = re.compile(r"^bay_ship_(hull|bridge|cont_.*)$")
     mine = [a for a in acts if a.get_actor_label().startswith(PREFIX + "_")]
     old = [a for a in acts if pat.match(a.get_actor_label())]
+    old_pose = None
+    for a in old:
+        if a.get_actor_label() == "bay_ship_hull":
+            loc = a.get_actor_location()
+            old_pose = (loc.x, loc.y, a.get_actor_rotation().yaw)
     for a in mine + old:
         eas.destroy_actor(a)
-    return len(mine), [a.get_actor_label() for a in old]
+    return len(mine), [a.get_actor_label() for a in old], old_pose
 
 
 def mesh_actor(sm, label, mat_by_slot, pose):
@@ -632,6 +758,7 @@ def mesh_actor(sm, label, mat_by_slot, pose):
     for i, m in enumerate(mat_by_slot):
         a.static_mesh_component.set_material(i, m)
     a.static_mesh_component.set_editor_property("cast_shadow", True)
+    a.set_actor_scale3d(unreal.Vector(S, S, S))
     a.set_actor_label(label)
     a.set_folder_path(FOLDER)
     try:
@@ -642,20 +769,32 @@ def mesh_actor(sm, label, mat_by_slot, pose):
 
 
 def main():
+    global S
     acts = list(eas.get_all_level_actors())
-    pose, src = read_pose(acts)
-    first_run = src == "bay_ship_hull"
-    if pose is None:
-        raise RuntimeError("no bay_ship_hull and no shipx_hull found: the bay (tower_city_bay.py) must be built first")
-    log(f"pose read from {src}: centre ({pose[0]:.0f}, {pose[1]:.0f}), old heading {pose[2]:.1f} deg")
-    n_mine, old = clear_actors(acts)
-    log(f"destroyed {n_mine} shipx_ actors (earlier run) and {len(old)} old ship actors: "
-        f"{', '.join(old[:3])}{' ...' if len(old) > 3 else ''}")
-    if not old:
-        log("old ship actors were already gone (re-run): fine")
-    sx, sy, oyaw = pose
-    yaw = oyaw + TURN
+    had_mine = any(a.get_actor_label().startswith(PREFIX + "_") for a in acts)
+    n_mine, old, old_pose = clear_actors(acts)
+    if not old and not had_mine:
+        raise RuntimeError("no bay_ship_* actors found on a first run: the bay (tower_city_bay.py) must be built first")
+    log(f"destroyed {n_mine} shipx_ actors (earlier run) and {len(old)} old ship actors: {', '.join(old[:3])}{' ...' if len(old) > 3 else ''}")
+    if old_pose:
+        log(f"old ship was at ({old_pose[0]:.0f}, {old_pose[1]:.0f}) heading {old_pose[2]:.1f}: under the landscape hills, not used")
+    acts = list(eas.get_all_level_actors())
+    H, ntr = ground_grid(acts)
+    zs = sorted(H.values())
+    piers = pier_boxes(acts)
+    ok = water_ok(H, piers)
+    log(f"traces: {ntr} line traces (z 60000 -> -20000, step {GSTEP:.0f} cm, x {GX0:.0f}..{GX1:.0f}, y {GY0:.0f}..{GY1:.0f}, "
+        f"inside water A and B only); ground z min {zs[0]:.0f} median {zs[len(zs) // 2]:.0f} max {zs[-1]:.0f}; "
+        f"{sum(1 for v in ok.values() if v)} cells are open water (ground below {LAND_MAX:.0f}, clear of {len(piers)} piers/docks, "
+        f"{len(BOAT_SPOTS)} boats, 2 far-shore slabs)")
+    spot = find_spot(H, ok, piers)
+    if spot is None:
+        raise RuntimeError("no open-water spot fits even the smallest ship scale: see the trace figures above")
+    S, sx, sy, yaw, score, nfit = spot
     ship = Ship(sx, sy, yaw)
+    log(f"CHOSEN: centre ({sx:.0f}, {sy:.0f}), heading {yaw} deg, scale {S:.2f} = {(LV[TOP][5] - LV[TOP][4]) * S / 100:.0f} m long, "
+        f"{2 * B * S / 100:.0f} m beam; view score {score:.2f}; distance from office {math.hypot(sx - OFFICE[0], sy - OFFICE[1]) / 100:.0f} m, "
+        f"{nfit} candidates fit at this scale")
 
     mats = make_materials()
 
@@ -691,6 +830,7 @@ def main():
     P = Parts(ship)
     rng = random.Random(11)
     build_containers(P, mats, cont, rng)
+    P.k = S
     build_rails(P, mats)
     build_cranes(P, mats)
     build_bollards(P, mats)
@@ -698,7 +838,7 @@ def main():
     for key in sorted(counts):
         log(f"actor {PREFIX}_{key}: {counts[key]} instances")
     log(f"made 2 mesh actors and {len(counts)} instanced actors ({sum(counts.values())} instances); "
-        f"first run: {first_run}")
+        f"scale {S:.2f}")
 
 
 try:
