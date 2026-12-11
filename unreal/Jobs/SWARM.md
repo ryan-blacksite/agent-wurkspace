@@ -48,6 +48,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 37 | `out_west` | West district: new blocks past the west edge avenue | `owesx_` | `City/Outskirts/West` | | open |
 | 38 | `out_northwest` | Northwest district | `onwx_` | `City/Outskirts/Northwest` | | open |
 | 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
+| 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | | open (next batch) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -405,3 +406,30 @@ Each fills its own blocks (`outskirts_plan.district_blocks("<district>")`) with 
 Keep buildings `EDGE_KEEP` (15 m) inside the block line so sidewalks and job 34's lamps stay clear. Pick each block's use
 with `outskirts_plan.seed(block)`, so a re-run gives the same district. Leave a block empty (logged) rather than force a
 building onto steep or blocked ground.
+
+---
+
+## 40. `city_trees` (next batch)
+Ryan (Dec 11): "Have one go around town hyperfocused on trees. Get the stupid basic looking ones cleaned up to look like
+real trees."
+
+One worker, trees only, the whole map (downtown, Paseo, bayfront park, promenade, outskirts once they're in).
+- **Find the old trees.** List every instanced actor whose label is a tree part (trunk, branch, crown, canopy, foliage,
+  leaf, palm, frond), whatever its prefix: today that's `treex_*`, the street trees in `trafx_*`, the Paseo trees and
+  palms in `lifex_*`, the park trees in `parkx_*`, `bay_trees_palms` and `bay_shore_palms`. Grates, planters and pots are
+  not trees: leave them. Log the full list first.
+- **Replace them in place.** Read each trunk instance's spot, height and turn, build a real tree there, then hide the old
+  tree actors (component visibility off, hidden in game). **This is the one job that may replace existing objects, and only
+  trees: hide them, never delete them**, so the old trees come back if your actors are removed. If another job re-runs and
+  respawns its basic trees, running this job again cleans them up again.
+- **Real trees.** First search the project for real tree meshes already in it (the Asset Registry under `/Game`, Megascans
+  or Fab plants, any static mesh named like a species) and use them if they exist. Otherwise build them: tapering trunks with
+  root flares and bark-coloured grey trunks (no orange-brown), branching that splits two or three times, and crowns of many
+  small leaf clusters with gaps, not balls. Mix species for the setting: date and royal palms on the Paseo and the bayfront,
+  plane trees, oaks and olives on the streets, a few tall columnar trees by the towers, and a varied mix in the parks. Vary
+  height (6-14 m), lean, turn and green. Instanced, one actor per part per species.
+- **Where it's bare.** Add street trees every ~10 m along sidewalks that have none (between lamps, clear of doors,
+  crossings and furniture) and groups of trees in parks and plazas that look empty. Check every new spot with
+  `city_clear.py` like any other job.
+- Don't download anything. If real-looking trees need a tree pack, say so in your reply instead (it would add files to
+  the PC, so it's Eli's call).

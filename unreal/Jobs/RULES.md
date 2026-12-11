@@ -62,6 +62,8 @@ These are added to everything above, and win where they differ.
 - **Additions only.** Never replace, move, hide or delete anything already built: the bay, the reception, Ryan's tower,
   the city towers and the new real buildings, the streets, everything. Your job's "Removes" is nothing. The only actors you
   destroy are your own prefix's, at the start of your run.
+- **The one exception is job 40 (`city_trees`)**: it may replace trees, only trees, by hiding the old tree actors (never
+  deleting them) and building real ones in the same spots.
 - **Check every spot first.** Import `unreal/Scripts/city_clear.py`, make one `Clearance(own_prefix=P, log=log)` at the start,
   and call `is_clear(...)` before you place each piece (or each group). If it isn't clear, skip it and log what was in the way.
   After you place something big, `claim(...)` its box. Stand things on `clear.ground(x, y)`, never on a guessed height.
