@@ -224,12 +224,17 @@ def street_name(name, x, y, z, yaw, size=20.0):
 
 
 def arrow(f, mat, length):
-    """A flat lane arrow pointing along local +x, sitting on the road (lz ~ 0.5)."""
+    """A flat lane arrow pointing along local +x, its tip at +length/2: a shaft and a chevron head whose two bars
+    meet at the tip."""
     w = 34.0
     lz = PAINT_Z + PAINT_T / 2.0
-    f.box("arrow", mat, -length * 0.25, 0.0, lz, length * 0.55, w, PAINT_T)
-    for s in (-1.0, 1.0):
-        f.boxr("arrow", mat, length * 0.28, s * w * 0.30, lz, length * 0.36, w * 0.46, PAINT_T, s * 38.0)
+    tip = length * 0.5
+    f.box("arrow", mat, -6.0, 0.0, lz, 2.0 * tip - 12.0, w, PAINT_T)     # shaft: -tip .. tip - 12
+    hl, ang = length * 0.36, 38.0
+    cx = tip - hl / 2.0 * math.cos(math.radians(ang))
+    cy = hl / 2.0 * math.sin(math.radians(ang))
+    for s in (-1.0, 1.0):     # the bar on the +y side runs back to +y, so it is turned by -ang
+        f.boxr("arrow", mat, cx, s * cy, lz, hl, w * 0.46, PAINT_T, -s * ang)
 
 
 def signal_corner(b, M, px, py, heading, name, clear):
@@ -294,8 +299,12 @@ def one_junction(b, M, av, cr, av_name, cr_name, clear):
         signal_corner(b, M, px, py, heading, crossing, clear)
         for lane in LANES:                                           # local +y is to the right of the heading
             ax, ay = to_world(ex, ey, heading, -ARROW_BACK, lane)
+            # a car may stand on the spot (street_traffic uses the same lanes): skip it, and never paint on a roof
+            if not clear.is_clear(ax - 130.0, ax + 130.0, ay - 130.0, ay + 130.0, CP.G - 20.0, CP.G + 250.0,
+                                  what=f"lane arrow at ({ax:.0f},{ay:.0f})"):
+                continue
             z = ground_at(clear, ax, ay)
-            if z is not None:
+            if z is not None and z <= CP.G + 30.0:
                 arrow(Frame(b, ax, ay, z, heading), M["paint"], 220.0)
                 placed["arrow"] = placed.get("arrow", 0) + 1
 
