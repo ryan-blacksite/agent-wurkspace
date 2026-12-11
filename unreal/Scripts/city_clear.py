@@ -165,7 +165,7 @@ class Clearance:
         if self._ignore is None:
             self._ignore = [a for a in self.eas.get_all_level_actors() if a.get_actor_label().startswith(self.own)]
         r = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, z_top), unreal.Vector(x, y, -20000.0),
-                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, self._ignore,
                                                    unreal.DrawDebugTrace.NONE, True)
         h = hit_of(r)
         if h is None:
