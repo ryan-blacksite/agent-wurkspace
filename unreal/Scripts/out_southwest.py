@@ -386,7 +386,7 @@ def b_parking(f, rng, M, w, d, decks):
 
 
 def build_park(clear, batch, M, block, rng):
-    x0, x1, y0, y1 = block
+    x0, x1, y0, y1 = OP.block(block)      # block is a name like "E-N3"
     ix0, ix1, iy0, iy1 = x0 + OP.EDGE_KEEP, x1 - OP.EDGE_KEEP, y0 + OP.EDGE_KEEP, y1 - OP.EDGE_KEEP
     cx, cy = (ix0 + ix1) / 2.0, (iy0 + iy1) / 2.0
     z = ground_at(clear, cx, cy)
@@ -510,7 +510,7 @@ def sample_ground(clear, cx, cy, w, d):
 
 
 def try_lot(clear, block, w, d):
-    for cx, cy in lot_candidates(block, w, d):
+    for cx, cy in lot_candidates(OP.block(block), w, d):
         gs = sample_ground(clear, cx, cy, w, d)
         if gs is None:
             continue
