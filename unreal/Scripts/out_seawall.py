@@ -104,6 +104,10 @@ def ism_actor(label, sm, mat_list, transforms, shadow=True):
         if m_ is not None:
             comp.set_material(i, m_)
     comp.set_editor_property("cast_shadow", shadow)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
+    for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
+        if _m is not None:
+            unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -305,14 +309,18 @@ def node(m, cls, props=None, **ins):
     for k, v in (props or {}).items():
         e.set_editor_property(k, v)
     for pin, v in ins.items():
+        # single-input nodes (ComponentMask, OneMinus...) have an unnamed pin: "Input" never connects, silently
+        pn = "" if pin in ("Input", "VectorInput") else pin
         if isinstance(v, (int, float)):
             c = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -1500, _pos[0] * 20)
             c.set_editor_property("r", float(v))
-            mel.connect_material_expressions(c, "", e, pin)
+            ok = mel.connect_material_expressions(c, "", e, pn)
         elif isinstance(v, tuple):
-            mel.connect_material_expressions(v[0], v[1], e, pin)
+            ok = mel.connect_material_expressions(v[0], v[1], e, pn)
         else:
-            mel.connect_material_expressions(v, "", e, pin)
+            ok = mel.connect_material_expressions(v, "", e, pn)
+        if not ok:
+            L.append(f"node {cls.__name__}: input {pin} did not connect")
     return e
 
 
