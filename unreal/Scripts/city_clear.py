@@ -15,6 +15,8 @@ anything, it asks this module whether the spot is clear, and skips the spot (and
 How it decides:
 - It collects a box for every static mesh in the level: one per instance for instanced meshes (lamps, trees, cars,
   windows), and the component bounds for everything else. Your own prefix is left out (you rebuild those anyway).
+- Terrain doesn't block: Landscape actors, and any single (non-instanced) mesh more than TERRAIN_SPAN (200 m) across
+  both ways, such as tower_city_bay's `bay_coast_terrain` ring, whose bounding box covers the whole empty downtown.
 - Flat things you stand on don't block: any box less than SURFACE_H (40 cm) tall counts as a surface (roads,
   sidewalks, kerbs, paint, water, plaza slabs, pads). Landscape doesn't block either.
 - A box blocks when it overlaps yours in plan, grown by `margin` (default 50 cm), and in height.
@@ -26,6 +28,8 @@ import math
 import unreal
 
 SURFACE_H = 40.0          # boxes thinner than this are ground, not obstacles
+TERRAIN_SPAN = 20000.0    # a single non-instanced mesh wider than this (200 m) both ways is terrain (coast, hills,
+                          # ground), not a building: its bounding box spans empty land, so it isn't an obstacle
 CELL = 2000.0             # spatial hash cell (20 m)
 
 # Plan rectangles (x0, x1, y0, y1) no build-out job may touch, whatever the trace says.
@@ -82,6 +86,7 @@ class Clearance:
 
     def _scan(self):
         n_act = n_inst = 0
+        terrain = []
         for a in self.eas.get_all_level_actors():
             label = a.get_actor_label()
             if label.startswith(self.own):
@@ -111,9 +116,12 @@ class Clearance:
                         n_inst += 1
                 else:
                     o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
+                    if 2 * e.x > TERRAIN_SPAN and 2 * e.y > TERRAIN_SPAN:
+                        terrain.append(label)
+                        continue
                     self._add((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z), label)
         self.log(f"city_clear: scanned {n_act} actors, {n_inst} instances; {len(self.boxes)} obstacle boxes "
-                 f"(own prefix {self.own} left out)")
+                 f"(own prefix {self.own} left out); treated as terrain, not obstacles: {sorted(set(terrain)) or 'none'}")
 
     # ------------------------------------------------------------------ queries
     def blocked_by(self, x0, x1, y0, y1, z0, z1, margin=50.0):
