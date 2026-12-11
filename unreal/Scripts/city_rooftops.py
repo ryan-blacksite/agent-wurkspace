@@ -219,6 +219,18 @@ def roof_at(clear, x, y):
     return t[5].z, (actor.get_actor_label() if actor is not None else "")
 
 
+def supported(clear, x, y, z, r):
+    """True when the roof under a piece of radius r is all at height z: 8 samples on the rim and 4 halfway in, each
+    within FLAT_TOL. Stops a piece hanging off a stair headhouse or a narrow roof (the scan only samples at FLAT_R)."""
+    for k in range(12):
+        rr = r if k < 8 else r * 0.5
+        a = math.radians(k * 45.0 if k < 8 else (k - 8) * 90.0 + 45.0)
+        zn = roof_at(clear, x + rr * math.cos(a), y + rr * math.sin(a))[0]
+        if zn is None or abs(zn - z) > FLAT_TOL:
+            return False
+    return True
+
+
 def seed_of(x, y):
     return (int(round(x)) * 73856093) ^ (int(round(y)) * 19349663) ^ SEED
 
@@ -326,6 +338,8 @@ def place_item(b, M, clear, kind, x, y, z, yaw, rng):
     if not clear.is_clear(x - rx, x + rx, y - ry, y + ry, z + 1.0, z + 900.0, margin=MARGIN,
                           what=f"{kind} on roof at ({x:.0f},{y:.0f},{z:.0f})"):
         return False
+    if not supported(clear, x, y, z, math.hypot(rx, ry)):
+        return False
     fn(b, M, x, y, z, yaw, rng)
     clear.claim(x - rx, x + rx, y - ry, y + ry, z + 1.0, z + 900.0)
     placed[kind] = placed.get(kind, 0) + 1
@@ -377,7 +391,8 @@ def run():
             break
         if any(math.hypot(x - px, y - py) < 10000.0 for px, py in pads):
             continue
-        if clear.is_clear(x - 650.0, x + 650.0, y - 650.0, y + 650.0, z + 1.0, z + 30.0, margin=MARGIN):
+        if (clear.is_clear(x - 650.0, x + 650.0, y - 650.0, y + 650.0, z + 1.0, z + 30.0, margin=MARGIN)
+                and supported(clear, x, y, z, 650.0)):
             p_helipad(b, M, x, y, z, 0.0, random.Random(seed_of(x, y)))
             clear.claim(x - 650.0, x + 650.0, y - 650.0, y + 650.0, z + 1.0, z + 220.0)
             placed["helipad"] = placed.get("helipad", 0) + 1
@@ -407,7 +422,7 @@ def run():
                 placed["antenna"] = placed.get("antenna", 0) + 1
         elif kind == "crane":
             if clear.is_clear(x - 560, x + 560, y - 560, y + 560, z + 1.0, z + 700.0, margin=MARGIN,
-                              what=f"crane on roof at ({x:.0f},{y:.0f},{z:.0f})"):
+                              what=f"crane on roof at ({x:.0f},{y:.0f},{z:.0f})") and supported(clear, x, y, z, 300.0):
                 p_crane(b, M, x, y, z, yaw, rng)
                 clear.claim(x - 560, x + 560, y - 560, y + 560, z + 1.0, z + 700.0)
                 placed["crane"] = placed.get("crane", 0) + 1
