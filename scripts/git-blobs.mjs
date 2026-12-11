@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 
 export function trackedBlobs() {
-  const out = execFileSync("git", ["ls-files", "-s", "-z"], { encoding: "utf8" });
+  const out = execFileSync("git", ["ls-files", "-s", "-z"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   return out
     .split("\0")
     .filter(Boolean)
@@ -16,5 +16,5 @@ export function trackedBlobs() {
 }
 
 export function blobText(oid) {
-  return execFileSync("git", ["cat-file", "blob", oid], { encoding: "utf8" });
+  return execFileSync("git", ["cat-file", "blob", oid], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
 }
