@@ -6,7 +6,7 @@ the main corridor, plus the two between Kori's and Bridget's offices and the fro
      two panes split by a post, end posts, head and sill, M_Glass panes, M_Frame frame,
   2. moves the art that hung on them to a solid wall left in the same office, or takes it
      off where the office has none (Kori, Alex, Quinn: glass on three sides, window behind),
-  3. makes M_Glass_Exterior (M_Glass, a bit darker and less see-through) and puts it on
+  3. makes M_Glass_Exterior (since Dec 11: one-way glass from hq_tinted_glass.py) and puts it on
      every outside window pane, transom and door,
   4. saves the level.
 Safe to run again: walls already swapped are skipped, art already moved stays where it is.
@@ -100,28 +100,14 @@ def const(mat, v, x, y):
 
 
 def exterior_glass():
-    """M_Glass, a bit darker: deeper tint, a little less see-through face-on."""
-    if assets.does_asset_exist(EXT_MAT):
-        mat = assets.load_asset(EXT_MAT)
-    else:
-        mat = assets.duplicate_asset(GLASS_MAT, EXT_MAT)
-    mel.delete_all_material_expressions(mat)
-    col = mel.create_material_expression(mat, unreal.MaterialExpressionConstant3Vector, -400, 0)
-    col.set_editor_property("constant", unreal.LinearColor(0.012, 0.022, 0.024, 1.0))
-    mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    fr = mel.create_material_expression(mat, unreal.MaterialExpressionFresnel, -600, 200)
-    fr.set_editor_property("exponent", 4.0)
-    fr.set_editor_property("base_reflect_fraction", 0.04)
-    lerp = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, -400, 200)
-    mel.connect_material_expressions(const(mat, 0.24, -600, 120), "", lerp, "A")   # interior glass: 0.12
-    mel.connect_material_expressions(const(mat, 0.62, -600, 320), "", lerp, "B")   # interior glass: 0.55
-    mel.connect_material_expressions(fr, "", lerp, "Alpha")
-    mel.connect_material_property(lerp, "", MP.MP_OPACITY)
-    mel.connect_material_property(const(mat, 0.02, -400, 400), "", MP.MP_ROUGHNESS)
-    mel.connect_material_property(const(mat, 1.0, -400, 480), "", MP.MP_SPECULAR)
-    mel.recompile_material(mat)
-    assets.save_loaded_asset(mat, False)
-    return mat
+    """M_Glass_Exterior. Since Dec 11 it is one-way glass (tinted and reflective outside, clear inside),
+    built by hq_tinted_glass.py; this used to rebuild it as plain darker see-through glass."""
+    import os, sys
+    here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else None
+    if here and here not in sys.path:
+        sys.path.insert(0, here)
+    import hq_tinted_glass
+    return hq_tinted_glass.build()
 
 
 def main():
