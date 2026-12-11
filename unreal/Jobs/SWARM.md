@@ -42,6 +42,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | open |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | open |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | open |
+| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | open |
+| 35 | `out_north` | North district: new blocks past the north edge | `onorx_` | `City/Outskirts/North` | | open |
+| 36 | `out_south` | South district: new blocks past the south edge | `osoux_` | `City/Outskirts/South` | | open |
+| 37 | `out_west` | West district: new blocks past the west edge avenue | `owesx_` | `City/Outskirts/West` | | open |
+| 38 | `out_northwest` | Northwest district | `onwx_` | `City/Outskirts/Northwest` | | open |
+| 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -356,3 +362,46 @@ Rooftop detail on the existing towers: rooftop plant (HVAC units, ducts, cooling
 antennas and masts, window-cleaning cranes, aviation warning lights on the tallest, a helipad on one or two, a rooftop terrace
 with planters on a few. **Where:** the roofs of the generated towers and the hq_kit / bldg_types / enterable buildings, found
 with `Clearance.ground()` from above. Keep 4 m clear around any roof stair or hatch. **Not on Ryan's tower.**
+
+---
+
+# Growing the city outward (Dec 11): jobs 34-39
+
+Ryan (Dec 11): "Get all those agents working on shit in the city. I want to blast the fuck out of it to make it grow.
+Don't tear anything down. Just add new shit where needed. Outskirts of the city to expand the city."
+
+Same rules as jobs 24-33 (the City build-out rules in `RULES.md`): additions only, every spot checked with
+`Scripts/city_clear.py`, scripts only, one shared checkout, no big files. Workers on these run on free or local models
+(local models only on the Mac while Unreal is open on the PC). **Removes: nothing.**
+
+The plan is `unreal/Scripts/outskirts_plan.py`: the downtown grid carried outward at the same pitch (90 m blocks,
+30 m streets), so every new street lines up with an existing one. Each district job owns its own blocks
+(`outskirts_plan.DISTRICTS`) and job 34 owns every new street, so nobody overlaps.
+
+**The land out there is not graded.** Don't change the landscape (that's job 21, which still waits on Ryan). Trace the
+ground with `Clearance.ground()`: streets follow it (up to `SLOPE_ROAD`), and every building sits on a stone plinth that
+starts at the lowest ground under its footprint, so nothing floats or sinks. Skip a lot where the ground under it varies by
+more than `SLOPE_BUILD` (6 m), and skip any point with no ground at all. Log every skip.
+
+Look: the same modern downtown, a step quieter as it goes out. Whites, greys, glass, metal, dark greys and blacks, no
+browns, real proportions, invented names.
+
+## 34. `out_roads`
+Every street in `NEW_AVENUES` and `NEW_CROSS_STREETS` (plus `PASEO_NORTH` where it's dry land and clear): asphalt
+following the ground, kerbs, 5 m sidewalks, lane markings, zebra crossings at the junctions, lamps every 25 m and street
+trees between them (reuse the part builders from `street_traffic.py` / `city_grid.py`, new prefix). Where a new street
+meets an existing one, butt the asphalt edge to edge at the existing height (no overlap, no step). Stop a street where it
+gets steeper than `SLOPE_ROAD` or runs into something; log where.
+
+## 35-39. District jobs: `out_north`, `out_south`, `out_west`, `out_northwest`, `out_southwest`
+Each fills its own blocks (`outskirts_plan.district_blocks("<district>")`) with a mix close to `outskirts_plan.MIX`:
+- **Mid-rise:** 6-14 storey office and apartment buildings, glass and white or grey panel facades, lit lobbies, rooftop
+  plant, one to three per block. Exteriors only.
+- **Housing:** 4-8 storey apartment blocks round a courtyard with trees, or rows of modern townhouses with small
+  front gardens.
+- **Shops:** a low retail strip or a small market hall with lit glass fronts, a cafe, a grocery, parking in front.
+- **Park:** at least one per district: lawns, paths, trees, a playground, benches, a pond or fountain.
+- **Parking:** at least one 4-6 deck garage per district (same look as job 24, own prefix).
+Keep buildings `EDGE_KEEP` (15 m) inside the block line so sidewalks and job 34's lamps stay clear. Pick each block's use
+with `outskirts_plan.seed(block)`, so a re-run gives the same district. Leave a block empty (logged) rather than force a
+building onto steep or blocked ground.
