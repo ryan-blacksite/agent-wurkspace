@@ -1,0 +1,5 @@
+- Built: modern LED street light, 8.00 m tall, arm reaches 1.77 m forward (-Y); origin on ground at base-plate centre. 20 named parts, ~13.4k triangles.
+- Parts: 0.42 m galvanised base plate with 4 anchor studs/nuts/washers, conical bolt cover with set screws, tapered pole (190 mm to 110 mm dia) with hand-hole door, top sleeve + domed cap, curved 72 mm arm with socket, slim tilted (10 deg) head 0.70 x 0.30 x 0.055 m with driver housing, cooling fins, photocell, black bezel and emissive lens.
+- Materials (glTF PBR factors only, no textures): dark grey and graphite powder coat, galvanised steel, stainless bolts, black bezel, smoked photocell cap, emissive warm-white lens (strength 12 via KHR_materials_emissive_strength).
+- Preview: Cycles CPU, 48 samples, 3 views stitched into one 900x700 sheet (full height, head underside, base).
+- Limits: no procedural textures survive glTF export, so no brushed/orange-peel surface detail, no UVs, and the lens is a plain glowing panel (no individual LED optics). Cover seam and door are modelled, not weld beads or cable entries.

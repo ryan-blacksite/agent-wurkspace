@@ -1,0 +1,5 @@
+- Built: modern plaza bench with back. Three bent flat-bar steel leg loops (80 x 14 mm bar) with lap-bolted, 12-degree raked back uprights; 5 seat slats + 3 back slats as rounded-edge aluminium extrusions with dark polymer end caps; stainless button-head screws with washers at every slat/frame crossing, lap-joint bolts, hex ground anchors with washers.
+- Dimensions: 1.80 m long x 0.54 m deep x 0.82 m high, seat top 0.45 m, seat depth 0.435 m. Metres, origin on ground at footprint centre, front faces -Y (Blender Z-up, exported glTF Y-up).
+- Materials (glTF PBR factors only, no textures): Frame_CharcoalPowderCoat, Slat_SatinAnodisedAluminium (metallic 1, roughness 0.42), EndCap_DarkGreyPolymer, Fixing_StainlessSteel. 5 mesh parts under one root, about 29.7k triangles total.
+- Tool limits: no UVs/texture maps authored (flat PBR values only, so no brushed grain, dirt or wear); procedural node textures would not survive glTF export. Draco/meshopt libs missing in this bpy build (uncompressed GLB, fine). Preview is Cycles CPU 64 samples, 900x700.
+- Rebuild: bpyenv/bin/python park_bench_build.py (add --no-render to export only).

@@ -1,0 +1,5 @@
+- Modern plaza bench with back: 1.80 m long, 0.62 m deep, 0.87 m tall, seat top 0.45 m. Origin on ground at footprint centre, front faces -Y (Sculta Z-up; .glb is Y-up).
+- Parts: 2 cast-aluminium loop end frames (rounded profile corners + edge bevels), 2 base plates, 2 under-seat stretchers, 5 seat slats and 3 back slats with rounded edges, 16 button-head socket screws on the slats and 8 hex anchor bolts with washers on the base plates.
+- Materials (glTF PBR): charcoal powder coat (metallic 0.6, rough 0.55), satin light-grey aluminium slats (metallic 0.85, rough 0.42), stainless fixings (metallic 1.0, rough 0.3). No wood/brown.
+- Built only with Sculta: `sculta eval --strict --critique --scene --out park_bench.glb --render park_bench.png --view iso park_bench.sculta`. All parts watertight (WT=ok, NM=0).
+- Tool limits: no nested list comprehensions and no 2D fillet for profiles (used bevel(vertical) after extrude instead); no textures/normal maps so brushed/powder-coat grain is plain PBR values only; preview renderer is a simple flat studio view, not photoreal; slats rest on the frames as separate parts (lint reports the touching/overlap as a warning).

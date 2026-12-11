@@ -35,3 +35,5 @@
 *.yml text eol=lf
 # Photoreal furniture GLBs come from the cloud Blender, where Git LFS can't upload, so they are plain Git (about 17 MB).
 blender/katrina/assets_hq/*.glb -filter binary
+# Sculta trial props are plain Git for the same reason (written from the cloud).
+sculta/**/*.glb -filter binary

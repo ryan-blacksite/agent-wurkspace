@@ -1,0 +1,78 @@
+# Executive desk nameplate "BLACKSITE LABS" -- Sculta-Pipe, Z-up, metres.
+# Origin on the desk surface at the centre of the footprint, front faces -Y.
+smooth(38)
+
+# ---------- lettering: hand-built geometric sans (cap height 1 unit, stroke w) ----------
+w  = 0.15          # stroke weight / cap height
+d0 = -0.0004       # letters sink 0.4 mm into the plate (no z-fighting, real contact)
+d1 = 0.0016        # letters stand 1.6 mm proud
+cap = 0.0185       # cap height in metres
+tw = 9.815         # total text width in units
+
+def bx(x0, y0, x1, y1) = extrude2d([(x0,y0),(x1,y0),(x1,y1),(x0,y1)], d0, d1)
+def arc(cx, cy, ro, ri, a0, a1, n=28) = [(cx + (ri+(ro-ri)*clamp(n-i,0,1))*cos((a0+(a1-a0)*min(i,2*n-1-i)/(n-1))*pi/180), cy + (ri+(ro-ri)*clamp(n-i,0,1))*sin((a0+(a1-a0)*min(i,2*n-1-i)/(n-1))*pi/180)) for i in range(2*n)]
+def band(cx, cy, ro, ri, a0, a1, n=28) = extrude2d(arc(cx, cy, ro, ri, a0, a1, n), d0, d1)
+
+ro = (0.5 + w/2) / 2      # B bowl outer radius
+bb = 0.32                 # B bowl centre x
+def gB(x) = union([bx(x, 0, x+w, 1), bx(x, 1-w, x+bb+0.01, 1), bx(x, 0.5-w/2, x+bb+0.01, 0.5+w/2), bx(x, 0, x+bb+0.01, w), band(x+bb, 1-ro, ro, ro-w, -90, 90), band(x+bb, ro, ro, ro-w, -90, 90)])
+def gL(x) = union([bx(x, 0, x+w, 1), bx(x, 0, x+0.52, w)])
+def gA(x) = union([extrude2d([(x,0),(x+0.16,0),(x+0.45,1),(x+0.29,1)], d0, d1), extrude2d([(x+0.58,0),(x+0.74,0),(x+0.45,1),(x+0.29,1)], d0, d1), bx(x+0.15, 0.22, x+0.59, 0.22+w*0.9)])
+def gC(x) = band(x+0.5, 0.5, 0.5, 0.5-w, 40, 320, 48)
+def gK(x) = union([bx(x, 0, x+w, 1), extrude2d([(x+0.02,0.394),(x+0.02,0.3),(x+0.138,0.3),(x+0.634,1),(x+0.45,1)], d0, d1), extrude2d([(x+0.47,0),(x+0.66,0),(x+0.323,0.561),(x+0.25,0.6),(x+0.17,0.5)], d0, d1)])
+def gI(x) = bx(x, 0, x+w, 1)
+def gT(x) = union([bx(x, 1-w, x+0.6, 1), bx(x+0.3-w/2, 0, x+0.3+w/2, 1)])
+def gE(x) = union([bx(x, 0, x+w, 1), bx(x, 1-w, x+0.52, 1), bx(x, 0.5-w/2, x+0.46, 0.5+w/2), bx(x, 0, x+0.52, w)])
+# S: two arc bands sharing a tangent at mid-height (3 deg overlap so the union is solid)
+sr = (1 - w) / 4
+def gS(x) = union([band(x+sr+w/2, 1-w/2-sr, sr+w/2, sr-w/2, 25, 273, 40), band(x+sr+w/2, w/2+sr, sr+w/2, sr-w/2, -155, 93, 40)])
+
+_txt = [gB(0), gL(0.78), gA(1.43), gC(2.30), gK(3.30), gS(4.10), gI(4.85), gT(5.17), gE(5.92), gL(6.94), gA(7.59), gB(8.46), gS(9.24)]
+
+# ---------- body dimensions ----------
+tilt = 10          # plate leans back 10 degrees
+bw = 0.250         # base width
+bd = 0.052         # base depth
+bh = 0.016         # base height
+pad = 0.001        # rubber feet thickness
+pw = 0.236         # plate width
+pt = 0.008         # plate thickness
+ph = 0.070         # plate height (8 mm of it sits in the slot)
+py = 0.005         # slot centre, slightly behind the base centre
+pz = 0.009         # bottom of the slot
+top = pad + bh
+
+def lean(m) = m | rot(-tilt, 0, 0) | move(0, py, pz)
+
+# slot cutter: plate envelope + 0.2 mm clearance, taller than the base so it cuts clean through the top
+_slot = lean(box(pw + 0.0006, pt + 0.0004, 0.05, z0=0))
+
+base = box(bw, bd, bh, z0=pad)
+  | bevel(vertical, 0.004, segs=6)
+  | bevel(top_rim, 0.0012, segs=3)
+  | bevel(bottom_rim, 0.0006, segs=2)
+  | cut(_slot)
+  | mat("anodized_black_satin", color=(0.085, 0.086, 0.092), metallic=0.9, roughness=0.42)
+
+# brushed stainless retaining rail around the slot, 1 mm proud of the base top
+rail = box(pw + 0.010, pt + 0.008, 0.0022, z0=top - 0.0012)
+  | bevel(vertical, 0.0015, segs=4)
+  | bevel(top_rim, 0.0004, segs=2)
+  | move(0, py + 0.0014, 0)
+  | cut(_slot)
+  | mat("brushed_stainless", color=(0.72, 0.73, 0.75), metallic=1.0, roughness=0.32)
+
+# frosted glass plate with polished pencil-round edges
+plate = lean(box(pw, pt, ph, z0=0) | bevel(vertical, 0.0015, segs=4) | bevel(top_rim, 0.0012, segs=3) | bevel(bottom_rim, 0.0008, segs=2))
+  | mat("frosted_glass", color=(0.90, 0.93, 0.94), metallic=0.0, roughness=0.55, transmission=0.55, ior=1.5)
+
+# raised satin-black lettering standing 1.6 mm off the plate front
+lettering = lean(_txt | move(-tw/2, 0, 0) | scale(cap, cap, 1) | rot(90, 0, 0) | move(0, -pt/2, 0.031))
+  | mat("letter_black_satin", color=(0.03, 0.03, 0.033), metallic=0.85, roughness=0.38)
+
+# four low-profile dark grey rubber feet
+feet = cyl(0.006, pad + 0.0004, segs=48, z0=0, at=[(-0.105, -0.016, 0), (0.105, -0.016, 0), (-0.105, 0.016, 0), (0.105, 0.016, 0)])
+  | mat("rubber_dark_grey", color=(0.10, 0.10, 0.105), metallic=0.0, roughness=0.9)
+
+clearance(plate, lettering)
+clearance(base, plate)
