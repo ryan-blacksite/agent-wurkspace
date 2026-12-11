@@ -56,3 +56,24 @@ Copy the style of an existing one, for example `unreal/Scripts/floor1_reception_
 ## Reference: heights
 - Office floor 10 (level `Floor1`): floor top z 3, ceiling about z 345.
 - Ground and city (also in `Floor1`): plaza/street z -3800, water surface z -3750, boardwalk top z -3700.
+
+## City build-out rules (Dec 11, jobs 24-33)
+These are added to everything above, and win where they differ.
+- **Additions only.** Never replace, move, hide or delete anything already built: the bay, the reception, Ryan's tower,
+  the city towers and the new real buildings, the streets, everything. Your job's "Removes" is nothing. The only actors you
+  destroy are your own prefix's, at the start of your run.
+- **The one exception is job 40 (`city_trees`)**: it may replace trees, only trees, by hiding the old tree actors (never
+  deleting them) and building real ones in the same spots.
+- **Check every spot first.** Import `unreal/Scripts/city_clear.py`, make one `Clearance(own_prefix=P, log=log)` at the start,
+  and call `is_clear(...)` before you place each piece (or each group). If it isn't clear, skip it and log what was in the way.
+  After you place something big, `claim(...)` its box. Stand things on `clear.ground(x, y)`, never on a guessed height.
+- **Stay in your job's places** (the "Where" line in `SWARM.md`). That's what keeps two jobs off the same spot.
+- **Scripts only, one shared checkout.** Workers never open, run or save the Unreal level. On the PC there is no room for new
+  project copies or worktrees: work from the one existing checkout of agent-wurkspace (or from the cloud), switch to your
+  `swarm/<job-id>` branch there, commit, push. Don't clone WurkitOffice or copy the project. Don't add big files (meshes,
+  textures, `.uasset`) to the repo; build from engine shapes and the existing materials. If your job really needs a big
+  asset, stop and say so in your reply.
+- **Only the PC Claude session runs the scripts**, after its current work, in the batches Bridget sends. Bridget reviews each
+  branch, cleans it up on Fable, merges it to main, and tells Eli which branches are ready to run.
+- **Done means merged to main**, not just pushed.
+- **No paid tools** (no paid asset packs, APIs or services) without Eli's OK.
