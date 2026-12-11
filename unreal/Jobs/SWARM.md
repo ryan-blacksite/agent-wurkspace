@@ -17,21 +17,31 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 6 | `bay_lamps_detail` | Real street lamps | `lampx_` | `Bay/LampsDetail` | | done (PR #121) |
 | 7 | `bay_quay_detail` | Bollards, mooring piles, quay ladders | `quayx_` | `Bay/QuayDetail` | | done (PR #122) |
 | 8 | `f10_waiting_area` | Waiting area seating where the FLY wall was | `wait_` | `Floor1/Reception` | done | done (PR #127) |
-| 9 | `out_park` | Bayfront park: real trees in groupings, real grass, paths, borders | `parkx_` | `Bay/ParkDetail` | | claimed |
-| 10 | `out_seawall` | Riprap stone and a real seawall edge where water meets land | `wallx_` | `Bay/SeawallDetail` | | claimed |
-| 11 | `out_ship` | A real-looking cargo ship instead of the box ship | `shipx_` | `Bay/ShipDetail` | | claimed |
-| 12 | `out_skyline_glass` | Curtain-wall glass materials for the new towers | `skyx_` | `Bay/SkylineDetail` | | claimed |
-| 13 | `out_promenade` | Promenade paving, steps and the far-coast houses | `promx_` | `Bay/PromenadeDetail` | | claimed |
+| 9 | `out_park` | Bayfront park: real trees in groupings, real grass, paths, borders | `parkx_` | `Bay/ParkDetail` | | done (on main) |
+| 10 | `out_seawall` | Riprap stone and a real seawall edge where water meets land | `wallx_` | `Bay/SeawallDetail` | | done (on main) |
+| 11 | `out_ship` | A real-looking cargo ship instead of the box ship | `shipx_` | `Bay/ShipDetail` | | done (on main) |
+| 12 | `out_skyline_glass` | Curtain-wall glass materials for the new towers | `skyx_` | `Bay/SkylineDetail` | | done (on main) |
+| 13 | `out_promenade` | Promenade paving, steps and the far-coast houses | `promx_` | `Bay/PromenadeDetail` | | done (on main) |
 | 14 | `street_front` | The street out front (split into 15-21 below) | | | | split |
-| 15 | `city_grid` | Clear the old city; lay the new streets, sidewalks and crossings | `gridx_` | `City/Grid` | | claimed |
-| 16 | `city_towers` | Real-scale downtown towers on the core, midrise and landmark blocks | `towx_` | `City/Towers` | 12 | claimed |
-| 17 | `city_enterable` | Two empty towers people can walk into and occupy later | `entx_` | `City/Enterable` | | claimed |
-| 18 | `street_storefronts` | The Paseo storefront podium: lit shops, signage, terraces | `shopx_` | `City/Storefronts` | | claimed |
-| 19 | `street_life` | Paseo promenade: pavers, lights, trees, palms, cafes, stalls | `lifex_` | `City/StreetLife` | | claimed |
-| 20 | `street_traffic` | Street lamps, street trees and cars re-placed on the new grid | `trafx_` | `City/Traffic` | 15 | claimed |
+| 15 | `city_grid` | Clear the old city; lay the new streets, sidewalks and crossings | `gridx_` | `City/Grid` | | done (on main) |
+| 16 | `city_towers` | Real-scale downtown towers on the core, midrise and landmark blocks | `towx_` | `City/Towers` | 12 | done (on main) |
+| 17 | `city_enterable` | Two empty towers people can walk into and occupy later | `entx_` | `City/Enterable` | | done (on main) |
+| 18 | `street_storefronts` | The Paseo storefront podium: lit shops, signage, terraces | `shopx_` | `City/Storefronts` | | done (on main) |
+| 19 | `street_life` | Paseo promenade: pavers, lights, trees, palms, cafes, stalls | `lifex_` | `City/StreetLife` | | done (on main) |
+| 20 | `street_traffic` | Street lamps, street trees and cars re-placed on the new grid | `trafx_` | `City/Traffic` | 15 | done (on main) |
 | 21 | `city_growth` | Grade the hills for the outskirts; growth plots | `growx_` | `City/Growth` | Ryan's OK | open (phase 2) |
-| 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | review |
-| 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | review |
+| 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | done (on main) |
+| 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | done (on main) |
+| 24 | `city_parking` | Parking garages: multi-storey decks with ramps, entries and parked cars inside (Quinn) | `pkgx_` | `City/Parking` | | open (Quinn) |
+| 25 | `city_plazas` | Plazas and pocket parks on the free block corners | `plzx_` | `City/Plazas` | | open |
+| 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | open |
+| 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | open |
+| 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | open |
+| 29 | `city_marina` | Waterfront and marina: pontoons, berths, yachts, a harbour walk | `marx_` | `Bay/Marina` | | open |
+| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
+| 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | open |
+| 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | open |
+| 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | open |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -264,3 +274,85 @@ it needs a change, ask Bridget.
   limestone; 6..12 floors), `retail` (limestone, brick; floors 3..4, 16 shops + entrance hall + 5 upper units),
   `residential` (linen, oak; 10..20 floors, balconies on every apartment). `REAL_BUILDINGS`: B-S3 midrise "KILN COURT" 9,
   C-S3 residential "THE HALCYON" 16, C-S2 retail "SAFFRON ARCADE" 3. Run `py "Scripts/city_bldg_types.py"`.
+
+---
+
+# City build-out (Dec 11): jobs 24-33
+
+Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want it to start building out empty areas.
+Also... there are no parking structures in this city!" and "There is a fuck ton that we could do. We have the army of
+bots to throw at it. Why don't we get em to work?"
+
+Read the **City build-out rules** at the end of `RULES.md` first. In short: additions only, every spot checked clear with
+`Scripts/city_clear.py`, one shared checkout, scripts only, only the PC Claude session runs them. Each job below has its
+own places to build so no two jobs want the same spot. **Removes: nothing** for every job.
+
+The look for all of them: a modern Dubai-style downtown. Whites, light and mid greys, glass, brushed and dark metal, dark
+greys and blacks. **No browns** (no wood, terracotta, tan or bronze-brown on anything new). Real-looking, real proportions,
+nothing cartoonish. Street references: `references/street/` in blacksite-comms (PR #30). Invented names only, no real brands.
+
+## 24. `city_parking` (Quinn)
+Ryan: "there are no parking structures in this city!" Five or six multi-storey garages, 5-8 decks (about 3 m floor to
+floor), open sides with slim spandrel panels or perforated metal screens, a lit ramp entry and exit with barrier arms and a
+"P" sign on the street, a stair and lift tower at a corner, deck lighting, and some parked cars inside (reuse the car part
+builders from `bay_cars_detail.py`). **Where:** the free back half of the `core` and `midrise` blocks (the half away from
+the street the block's tower faces), and one on each `growth` block's back third. One garage per block at most. Measure each
+spot with `city_clear.Clearance`; if the whole footprint isn't clear, shrink it in 10 m steps down to 30 x 40 m, then skip.
+
+## 25. `city_plazas`
+Plazas and pocket parks: stone paving a step above the sidewalk, planters with real trees and low shrubs, a water feature or
+two (shallow reflecting pool, jets), seating walls, light bollards, a sculpture in steel or stone on the bigger ones.
+**Where:** the front corners of every block where the corner is clear (a 20-35 m square at the street corner, inside the
+block line), and the AXIS boulevard's central median west of the Paseo. Not on growth blocks (job 30).
+
+## 26. `city_shops`
+Single-storey glass retail pavilions and cafes, 8-20 m long, lit warm inside, with awnings and outdoor seating behind a
+planter line. **Where:** the mid-stretch of each block's street faces (not the corners: job 25), set back to the block line,
+on every grid street except the Paseo (jobs 18-19 own the Paseo). Leave every building entrance clear (keep 6 m either side
+of a doorway).
+
+## 27. `city_furniture`
+Benches, litter bins, bike racks with bikes, bus shelters with glass and a lit ad panel (invented ads), bollards, planters,
+newspaper boxes, a few kiosks. **Where:** the 5 m sidewalks of the grid streets and the AXIS (`city_plan.SIDEWALK`), in the
+gaps between the lamps and trees `trafx_` already placed; keep a 2 m walking lane clear along the building side. Not on the
+Paseo promenade (job 19) and not on corners (job 32 owns the crossing corners).
+
+## 28. `city_vehicles`
+More cars driving in lanes and parked along the kerbs, plus city buses at the shelters job 27 makes (place stops every
+~250 m on the avenues and match them later if 27 isn't in yet), taxis, delivery vans, a few motorbikes. Reuse the car part
+builders (`bay_cars_detail.py`) and add new bodies only where needed, in the same look (whites, silvers, greys, blacks).
+**Where:** carriageways of the grid streets, cross streets and avenues only, never on sidewalks, crossings or the Paseo;
+leave intersections clear. Gaps only: check each car against `trafx_` / `carx_` with the clear check.
+
+## 29. `city_marina`
+A marina in the bay: floating pontoons with cleats and power pedestals, finger piers, a fuel dock, a harbourmaster kiosk in
+white and glass, a harbour walk with railings, and moored yachts (reuse the boat builders in `bay_boats_detail.py`).
+**Where:** on the water along the bay shore, clear of the existing boats (`boatd_`), the ship (`shipx_`), the quay
+(`quayx_`), the seawall (`wallx_`) and the promenade (`promx_`). This is the only job allowed over the water
+(`Clearance(..., allow_water=True)`); keep 60 m clear of the tower's waterside and never in Ryan's view straight out from his
+office windows (the east face of the tower, y -1400..1400): put the marina north-east or south-east of it.
+
+## 30. `city_outskirts`
+Residential blocks for the outskirts: 4-8 storey apartment buildings in white render and glass with balconies, a row or two
+of modern townhouses, internal courtyards with trees, a small corner shop. Exteriors only (not enterable). **Where:** the
+flat `growth` blocks (`D-N2`, `D-S2`, and `D-S3` only if it isn't `needs_grading` in `city_grid_terrain.json`), the front
+two thirds (job 24 may take the back third). Keep the growth sign where it stands and 10 m clear around it.
+
+## 31. `city_signage`
+Storefront and street-level signage on what's already built: blade signs, lit lettering over shop doors, awnings, window
+displays just inside the glass, address numbers, building name plaques, wayfinding totems. **Where:** attached to the ground
+floor fronts of the existing city buildings (towers, midrise, hq_kit and bldg_types buildings, storefront podium), never
+over a doorway or window an entrance needs, never above 8 m, and only fixed in front of a face (offset at least 0.5 cm, never
+cut into it). Nothing on Ryan's tower.
+
+## 32. `city_crossings`
+Detail on what `city_grid` laid: kerb ramps with tactile paving at every crossing, traffic signals and pedestrian signals on
+poles at every grid intersection, stop lines, lane arrows, street name signs (invented names) at the corners, storm drains
+and manholes where missing. **Where:** the intersections and the 10 m of street and corner sidewalk around each one. Road
+markings float 0.5 cm above the asphalt; check there is no existing marking there first.
+
+## 33. `city_rooftops`
+Rooftop detail on the existing towers: rooftop plant (HVAC units, ducts, cooling towers behind louvred screens), water tanks,
+antennas and masts, window-cleaning cranes, aviation warning lights on the tallest, a helipad on one or two, a rooftop terrace
+with planters on a few. **Where:** the roofs of the generated towers and the hq_kit / bldg_types / enterable buildings, found
+with `Clearance.ground()` from above. Keep 4 m clear around any roof stair or hatch. **Not on Ryan's tower.**

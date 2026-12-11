@@ -1,0 +1,166 @@
+"""Shared clear-spot check for the city build-out jobs (24-33). Import it, don't run it. No side effects on import.
+
+Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want it to start building out empty areas."
+
+Every build-out job is additions only: it never moves, replaces or deletes an actor it didn't make. Before it places
+anything, it asks this module whether the spot is clear, and skips the spot (and logs it) when it isn't.
+
+    import city_clear as CC
+    clear = CC.Clearance(own_prefix="pkgx_", log=log)        # one scan of the level, at the start of the run
+    z = clear.ground(x, y)                                   # top of whatever you'd stand on at x, y (or None)
+    if clear.is_clear(x0, x1, y0, y1, z, z + 1800):          # an axis-aligned box, cm
+        ... build ...
+        clear.claim(x0, x1, y0, y1, z, z + 1800)             # so your own later pieces don't land on it
+
+How it decides:
+- It collects a box for every static mesh in the level: one per instance for instanced meshes (lamps, trees, cars,
+  windows), and the component bounds for everything else. Your own prefix is left out (you rebuild those anyway).
+- Flat things you stand on don't block: any box less than SURFACE_H (40 cm) tall counts as a surface (roads,
+  sidewalks, kerbs, paint, water, plaza slabs, pads). Landscape doesn't block either.
+- A box blocks when it overlaps yours in plan, grown by `margin` (default 50 cm), and in height.
+- PROTECTED areas (Ryan's tower and plaza, the reception, the bay water) are never clear, whatever is or isn't there.
+  Job 29 (marina) is the only job that may build over the water; it passes allow_water=True.
+"""
+import math
+
+import unreal
+
+SURFACE_H = 40.0          # boxes thinner than this are ground, not obstacles
+CELL = 2000.0             # spatial hash cell (20 m)
+
+# Plan rectangles (x0, x1, y0, y1) no build-out job may touch, whatever the trace says.
+PROTECTED = {
+    "tower_and_plaza": (-3330.0, 2500.0, -2400.0, 2400.0),   # Ryan's tower (x -1544..1544, y -1394..1394) and its plaza
+}
+WATER = (
+    (6500.0, 60000.0, -60000.0, 60000.0),     # bay water A (east of x 6500)
+    (-2500.0, 6500.0, 6500.0, 60000.0),       # bay water B (north-east)
+)
+
+_SKIP_CLASSES = ("Landscape", "LandscapeProxy", "LandscapeStreamingProxy", "WorldPartitionHLOD")
+
+
+def _boxes_overlap(a, b, m=0.0):
+    return (a[0] - m < b[1] and b[0] - m < a[1] and a[2] - m < b[3] and b[2] - m < a[3]
+            and a[4] < b[5] and b[4] < a[5])
+
+
+def hit_of(r):
+    """The HitResult inside a line_trace_single result (a HitResult, or a tuple holding one)."""
+    if isinstance(r, unreal.HitResult):
+        return r
+    if isinstance(r, (tuple, list)):
+        for x in r:
+            h = hit_of(x)
+            if h is not None:
+                return h
+    return None
+
+
+class Clearance:
+    def __init__(self, own_prefix, log=print, allow_water=False):
+        self.own = own_prefix
+        self.log = log
+        self.allow_water = allow_water
+        self.boxes = []
+        self.grid = {}
+        self.eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+        self.world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+        self.skipped = 0
+        self._ignore = None       # own actors, for traces (filled on the first ground() call)
+        self._scan()
+
+    # ------------------------------------------------------------------ scan
+    def _add(self, box, who):
+        if box[5] - box[4] < SURFACE_H:
+            return
+        i = len(self.boxes)
+        self.boxes.append((box, who))
+        for cx in range(int(math.floor(box[0] / CELL)), int(math.floor(box[1] / CELL)) + 1):
+            for cy in range(int(math.floor(box[2] / CELL)), int(math.floor(box[3] / CELL)) + 1):
+                self.grid.setdefault((cx, cy), []).append(i)
+
+    def _scan(self):
+        n_act = n_inst = 0
+        for a in self.eas.get_all_level_actors():
+            label = a.get_actor_label()
+            if label.startswith(self.own):
+                continue
+            cls = a.get_class().get_name()
+            if cls.startswith(_SKIP_CLASSES) or "HLOD" in label:
+                continue
+            comps = a.get_components_by_class(unreal.StaticMeshComponent)
+            if not comps:
+                continue
+            n_act += 1
+            for c in comps:
+                if not c.is_visible():
+                    continue
+                if isinstance(c, unreal.InstancedStaticMeshComponent):
+                    sm = c.static_mesh
+                    if sm is None:
+                        continue
+                    bb = sm.get_bounding_box()
+                    lo, hi = bb.min, bb.max
+                    corners = [unreal.Vector(x, y, z) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+                    for i in range(c.get_instance_count()):
+                        t = c.get_instance_transform(i, True)
+                        pts = [t.transform_location(p) for p in corners]
+                        self._add((min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts),
+                                   max(p.y for p in pts), min(p.z for p in pts), max(p.z for p in pts)), label)
+                        n_inst += 1
+                else:
+                    o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
+                    self._add((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z), label)
+        self.log(f"city_clear: scanned {n_act} actors, {n_inst} instances; {len(self.boxes)} obstacle boxes "
+                 f"(own prefix {self.own} left out)")
+
+    # ------------------------------------------------------------------ queries
+    def blocked_by(self, x0, x1, y0, y1, z0, z1, margin=50.0):
+        """None if the box is clear, else a short reason (what's in the way)."""
+        q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+        for name, r in PROTECTED.items():
+            if q[0] < r[1] and r[0] < q[1] and q[2] < r[3] and r[2] < q[3]:
+                return f"protected: {name}"
+        if not self.allow_water:
+            for r in WATER:
+                if q[0] < r[1] and r[0] < q[1] and q[2] < r[3] and r[2] < q[3]:
+                    return "protected: bay water"
+        seen = set()
+        for cx in range(int(math.floor((q[0] - margin) / CELL)), int(math.floor((q[1] + margin) / CELL)) + 1):
+            for cy in range(int(math.floor((q[2] - margin) / CELL)), int(math.floor((q[3] + margin) / CELL)) + 1):
+                for i in self.grid.get((cx, cy), ()):
+                    if i in seen:
+                        continue
+                    seen.add(i)
+                    b, who = self.boxes[i]
+                    if _boxes_overlap(q, b, margin):
+                        return who
+        return None
+
+    def is_clear(self, x0, x1, y0, y1, z0, z1, margin=50.0, what=""):
+        why = self.blocked_by(x0, x1, y0, y1, z0, z1, margin)
+        if why is not None:
+            self.skipped += 1
+            if what:
+                self.log(f"skip {what}: blocked by {why}")
+            return False
+        return True
+
+    def claim(self, x0, x1, y0, y1, z0, z1):
+        """Mark a box as taken by this run (so the job's own later pieces don't overlap it)."""
+        self._add((min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)), self.own + "(this run)")
+
+    def ground(self, x, y, z_top=60000.0):
+        """Top z of what you'd stand on at x, y (landscape, road, slab or roof): a downward complex trace that
+        ignores your own prefix. Returns None on no hit."""
+        if self._ignore is None:
+            self._ignore = [a for a in self.eas.get_all_level_actors() if a.get_actor_label().startswith(self.own)]
+        r = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, z_top), unreal.Vector(x, y, -20000.0),
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                   unreal.DrawDebugTrace.NONE, True)
+        h = hit_of(r)
+        if h is None:
+            return None
+        t = h.to_tuple()
+        return t[5].z if t[0] else None
