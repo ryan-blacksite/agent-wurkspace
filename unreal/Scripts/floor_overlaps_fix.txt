@@ -1,0 +1,26 @@
+office_ryan: outline 7 corners, z 0.00..3.00, material M_CEO_MarbleFloor
+office_taylor: outline 5 corners, z 0.00..3.00, material M_Floor_Wood
+office_eli: outline 5 corners, z 0.00..3.00, material M_Floor_Wood
+ceoo_balc_deck now starts at x 1500 (was 1496)
+stairs_down_floor hidden (the floor-9 slab covers the same ground)
+tower_f9_ceiling_0 trimmed to x -1494..-1475, y 128..338
+tower_f9_ceiling_1 trimmed to x -1475..-1170, y 128..142
+tower_f9_ceiling_2 trimmed to x -1475..-1170, y 322..338
+tower_f9_ceiling_3 trimmed to x -1170..-1060, y 128..338
+tower_f9_ceiling_4 trimmed to x -1060..-725, y -1147..-1122
+tower_f9_ceiling_5 trimmed to x -725..-718, y -1344..-1122
+saved 14 packages: True
+  /Game/__ExternalActors__/Maps/Floor1/2/NR/DU0U7EE18LLGUZ11HQE4PL
+  /Game/Tower/FloorShapes/SM_Floor_office_ryan
+  /Game/__ExternalActors__/Maps/Floor1/8/LU/Q760MNK76IX7AHMR469476
+  /Game/Tower/FloorShapes/SM_Floor_office_taylor
+  /Game/__ExternalActors__/Maps/Floor1/3/J9/FM7YV9PS33AXONYEMW1O2S
+  /Game/Tower/FloorShapes/SM_Floor_office_eli
+  /Game/__ExternalActors__/Maps/Floor1/0/KE/JD8ESX4C1IZF3KIACU9K6A
+  /Game/__ExternalActors__/Maps/Floor1/2/3A/0907Y6WXWB7JPOLE3CWOQW
+  /Game/__ExternalActors__/Maps/Floor1/3/DU/1V3Z9G2USIG27KQZXA8GZ7
+  /Game/__ExternalActors__/Maps/Floor1/1/1N/1WD375CWYCPHXW3HJZGTVM
+  /Game/__ExternalActors__/Maps/Floor1/0/RK/TY2CDCJF5FQMUF6B7OARD8
+  /Game/__ExternalActors__/Maps/Floor1/8/00/Z55Q8103AU9XC5BS5P4I2A
+  /Game/__ExternalActors__/Maps/Floor1/8/JS/EMOCBQU9T257U04B853VOI
+  /Game/__ExternalActors__/Maps/Floor1/0/ZR/BIEYJ8HT2J6P02HJ1MOF96

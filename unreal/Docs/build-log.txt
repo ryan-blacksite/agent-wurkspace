@@ -1,0 +1,8 @@
+Editor log excerpt, WurkitOffice, session of 2026-12-07 (Ryan reopened the editor; project rebuilt on open)
+
+LogPluginManager: Mounting Project plugin WurkitLiveFeed
+[2026.12.07-04.39.30:382][  0]LogModuleManager: InternalLoadLibrary: 'WurkitLiveFeed' (.../unreal/Plugins/WurkitLiveFeed/Binaries/Win64/UnrealEditor-WurkitLiveFeed.dll)
+[2026.12.07-04.39.32:481][  0]LogGameFeatures: Loading 278 BuiltIn GameFeaturePlugins ... WurkitLiveFeed (last in list)
+
+Result: WurkitLiveFeed compiled and loaded.
+WurkitMinimap: no log lines. The plugin is not in this tree and the local .uproject entry for it is set Enabled=false, so it did not build. Max's side still needs to land.

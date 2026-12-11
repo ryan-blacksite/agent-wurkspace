@@ -1,0 +1,4 @@
+coast actor bay_coast_terrain <Struct 'Vector' (0x000002558145D0D0) {x: 0.000000, y: 0.000000, z: 0.000000}> <Struct 'Rotator' (0x00000256E8E87030) {pitch: 0.000000, yaw: 0.000000, roll: -0.000000}> <Struct 'Vector' (0x000002558145D0F0) {x: 1.000000, y: 1.000000, z: 1.000000}>
+components to hide: 0 kept (dry shore strip): []
+coast rebuilt with fresh normals; verts lowered now: 0 of 36560 (already cut before: True ) saved: True
+hidden: []

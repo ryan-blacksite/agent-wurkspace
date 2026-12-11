@@ -1,0 +1,7 @@
+== farshore
+far shore: 6 cone spires -> masts, 6 cone roofs -> flat caps
+coast hills: {'Gain': 2.1, 'Ambient': 0.95, 'SunK': 1.1}, haze (0.62, 0.74, 0.88)
+fix MI_Grid_LotPad.Tint -> (1.0, 1.0, 1.0)
+fix M_Lifex_FlowerGold -> (0.86, 0.86, 0.87)
+fix M_Lifex_FlowerRed -> (0.86, 0.86, 0.87)
+done

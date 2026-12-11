@@ -1,0 +1,22 @@
+destroyed 1221: 
+materials: 65, textures: 15
+  (363 s clear + materials)
+coast: terrain 457x80 verts, 72048 tris, top 28749 cm over the water, 88 houses, slots 0
+  (6 s)
+ground planes and lawn
+  (0 s)
+roads: 39
+  (1 s)
+water: 2 planes out to 4 km
+  (0 s)
+shore: decks, sea walls, steps, railings, piers; 359 posts / bollards / palms / rocks / piles in 5 instanced actors
+  (1 s)
+boats: 6 moored, 4 under way (wake cards off), 1 cargo ship
+  (2 s)
+street detail: 511 instances in 13 instanced actors (53 cars)
+  (0 s)
+far shore: 41 buildings
+  (10 s)
+city: 49 lots, landmarks ['deco', 'glasscone', 'twist', 'twist']
+  (21 s)
+made 1221 actors in 406 s

@@ -1,0 +1,1949 @@
+{
+ "light.sun": {
+  "pitch": -11.999999999999998,
+  "yaw": 159.99999999999997,
+  "intensity": 2.200000047683716,
+  "temp": 5400.0
+ },
+ "light.sky": {
+  "intensity": 1.0
+ },
+ "light.post.floor1_post": {
+  "bias": -0.30000001192092896,
+  "min": -1.0
+ },
+ "light.post.ext_street_exposure": {
+  "min": 1.0,
+  "max": 1.0,
+  "bias": 0.0
+ },
+ "sundir./Game/Bay/MI_Bay_coast_house_a.MI_Bay_coast_house_a": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/MI_Bay_coast_house_b.MI_Bay_coast_house_b": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/MI_Bay_coast_house_c.MI_Bay_coast_house_c": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseRoof_slate.MI_Prom_HouseRoof_slate": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseRoof_terracotta.MI_Prom_HouseRoof_terracotta": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseRoof_warm.MI_Prom_HouseRoof_warm": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_blue.MI_Prom_HouseWall_blue": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_cream.MI_Prom_HouseWall_cream": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_ochre.MI_Prom_HouseWall_ochre": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_white.MI_Prom_HouseWall_white": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "sundir./Game/Bay/PromenadeDetail/MI_Prom_HouseWindow.MI_Prom_HouseWindow": [
+  0.9191581010818481,
+  -0.33454617857933044,
+  0.2079116851091385
+ ],
+ "m./Game/City/Enterable/M_Enterable_Plaque.M_Enterable_Plaque.base": [
+  1.0,
+  0.8999999761581421,
+  0.7200000286102295,
+  1.0
+ ],
+ "mi./Game/City/Enterable/MI_Enterable_Band.MI_Enterable_Band.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/City/Grid/MI_Grid_PaintYellow.MI_Grid_PaintYellow.Tint": [
+  0.8999999761581421,
+  0.6200000047683716,
+  0.05999999865889549,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RB_CrownGlow.M_RB_CrownGlow.base": [
+  1.0,
+  0.6200000047683716,
+  0.30000001192092896,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RB_DarkBronze.M_RB_DarkBronze.base": [
+  0.17000000178813934,
+  0.10000000149011612,
+  0.054999999701976776,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RB_Lantern.M_RB_Lantern.base": [
+  0.949999988079071,
+  0.8799999952316284,
+  0.7400000095367432,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RB_Plaque.M_RB_Plaque.base": [
+  1.0,
+  0.8999999761581421,
+  0.7200000286102295,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RB_Wood.M_RB_Wood.base": [
+  0.23999999463558197,
+  0.12999999523162842,
+  0.06499999761581421,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Awning0.M_RBT_Awning0.base": [
+  0.05000000074505806,
+  0.20000000298023224,
+  0.14000000059604645,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Awning1.M_RBT_Awning1.base": [
+  0.03999999910593033,
+  0.07000000029802322,
+  0.2199999988079071,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Awning2.M_RBT_Awning2.base": [
+  0.30000001192092896,
+  0.03999999910593033,
+  0.05999999865889549,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Awning3.M_RBT_Awning3.base": [
+  0.550000011920929,
+  0.3799999952316284,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Awning5.M_RBT_Awning5.base": [
+  0.6200000047683716,
+  0.5799999833106995,
+  0.47999998927116394,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Deck.M_RBT_Deck.base": [
+  0.36000001430511475,
+  0.23000000417232513,
+  0.11999999731779099,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Limestone.M_RBT_Limestone.base": [
+  0.6000000238418579,
+  0.5600000023841858,
+  0.46000000834465027,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_PavilionGlow.M_RBT_PavilionGlow.base": [
+  1.0,
+  0.8999999761581421,
+  0.699999988079071,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Render.M_RBT_Render.base": [
+  0.699999988079071,
+  0.6600000262260437,
+  0.5799999833106995,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Sandstone.M_RBT_Sandstone.base": [
+  0.46000000834465027,
+  0.36000001430511475,
+  0.25,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_SignBox0.M_RBT_SignBox0.base": [
+  1.0,
+  0.8999999761581421,
+  0.7200000286102295,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_SignBox3.M_RBT_SignBox3.base": [
+  1.0,
+  0.7799999713897705,
+  0.6499999761581421,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Terracotta.M_RBT_Terracotta.base": [
+  0.4000000059604645,
+  0.12999999523162842,
+  0.05999999865889549,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_TerracottaDark.M_RBT_TerracottaDark.base": [
+  0.27000001072883606,
+  0.08500000089406967,
+  0.04500000178813934,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Timber.M_RBT_Timber.base": [
+  0.30000001192092896,
+  0.16500000655651093,
+  0.07500000298023224,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_TimberLight.M_RBT_TimberLight.base": [
+  0.46000000834465027,
+  0.30000001192092896,
+  0.1599999964237213,
+  1.0
+ ],
+ "m./Game/City/RealBuildings/M_RBT_Trunk.M_RBT_Trunk.base": [
+  0.11999999731779099,
+  0.07000000029802322,
+  0.03999999910593033,
+  1.0
+ ],
+ "mi./Game/City/RealBuildings/MI_RB_Band.MI_RB_Band.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/City/RealBuildings/MI_RB_Skin_Bronze.MI_RB_Skin_Bronze.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/RealBuildings/MI_RB_Skin_Bronze.MI_RB_Skin_Bronze.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/City/RealBuildings/MI_RB_Skin_Bronze.MI_RB_Skin_Bronze.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_Amber.M_SF_Amber.base": [
+  0.800000011920929,
+  0.4000000059604645,
+  0.07999999821186066,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_ArtA.M_SF_ArtA.base": [
+  0.75,
+  0.25,
+  0.15000000596046448,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_ArtC.M_SF_ArtC.base": [
+  0.800000011920929,
+  0.6200000047683716,
+  0.25,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_AwningGreen.M_SF_AwningGreen.base": [
+  0.03999999910593033,
+  0.1599999964237213,
+  0.09000000357627869,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_AwningRed.M_SF_AwningRed.base": [
+  0.3199999928474426,
+  0.03999999910593033,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_AwningTerra.M_SF_AwningTerra.base": [
+  0.4000000059604645,
+  0.12999999523162842,
+  0.07000000029802322,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_BrassGold.M_SF_BrassGold.base": [
+  0.8299999833106995,
+  0.6200000047683716,
+  0.25999999046325684,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_Bronze.M_SF_Bronze.base": [
+  0.6200000047683716,
+  0.41999998688697815,
+  0.23999999463558197,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_BronzeDark.M_SF_BronzeDark.base": [
+  0.17000000178813934,
+  0.10000000149011612,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_ClothA.M_SF_ClothA.base": [
+  0.36000001430511475,
+  0.30000001192092896,
+  0.23999999463558197,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_ClothC.M_SF_ClothC.base": [
+  0.3799999952316284,
+  0.10000000149011612,
+  0.07999999821186066,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_Deck.M_SF_Deck.base": [
+  0.25999999046325684,
+  0.15000000596046448,
+  0.07999999821186066,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_IntDark.M_SF_IntDark.base": [
+  0.03500000014901161,
+  0.02800000086426735,
+  0.024000000208616257,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_InteriorFloor.M_SF_InteriorFloor.base": [
+  0.20000000298023224,
+  0.10000000149011612,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_IntWood.M_SF_IntWood.base": [
+  0.20000000298023224,
+  0.10000000149011612,
+  0.04500000178813934,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_NeonAmber.M_SF_NeonAmber.base": [
+  1.0,
+  0.550000011920929,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_Rattan.M_SF_Rattan.base": [
+  0.6200000047683716,
+  0.3799999952316284,
+  0.17000000178813934,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_arbor_bakehouse.M_SF_SignEdge_arbor_bakehouse.base": [
+  0.9239933490753174,
+  0.843369722366333,
+  0.6523700952529907,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_brasa__vino.M_SF_SignEdge_brasa__vino.base": [
+  1.0,
+  0.3111805021762848,
+  0.041451890021562576,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_casa_mariposa.M_SF_SignEdge_casa_mariposa.base": [
+  1.0,
+  0.15728072822093964,
+  0.10114516317844391,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_halcyon_coffee.M_SF_SignEdge_halcyon_coffee.base": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_lantern_house.M_SF_SignEdge_lantern_house.base": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_meridian_hall.M_SF_SignEdge_meridian_hall.base": [
+  1.0,
+  0.8751375675201416,
+  0.6870307922363281,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_oro_atelier.M_SF_SignEdge_oro_atelier.base": [
+  0.8751375675201416,
+  0.5859729647636414,
+  0.1904628723859787,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_saffron_row.M_SF_SignEdge_saffron_row.base": [
+  0.8122414946556091,
+  0.5234431624412537,
+  0.15728072822093964,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_solenne.M_SF_SignEdge_solenne.base": [
+  0.8122414946556091,
+  0.5234431624412537,
+  0.15728072822093964,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_vellum.M_SF_SignEdge_vellum.base": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_SignEdge_velvet_hour.M_SF_SignEdge_velvet_hour.base": [
+  1.0,
+  0.058187179267406464,
+  0.26735806465148926,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_Timber.M_SF_Timber.base": [
+  0.4000000059604645,
+  0.2199999988079071,
+  0.10000000149011612,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_WarmDisc.M_SF_WarmDisc.base": [
+  1.0,
+  0.8500000238418579,
+  0.6499999761581421,
+  1.0
+ ],
+ "m./Game/City/Storefronts/M_SF_WarmStrip.M_SF_WarmStrip.base": [
+  1.0,
+  0.6000000238418579,
+  0.2800000011920929,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Amber.MI_SF_Amber.Color": [
+  0.800000011920929,
+  0.4000000059604645,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_ArtA.MI_SF_ArtA.Color": [
+  0.75,
+  0.25,
+  0.15000000596046448,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_ArtC.MI_SF_ArtC.Color": [
+  0.800000011920929,
+  0.6200000047683716,
+  0.25,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_AwningCream.MI_SF_AwningCream.Color": [
+  0.6000000238418579,
+  0.550000011920929,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_AwningGreen.MI_SF_AwningGreen.Color": [
+  0.03999999910593033,
+  0.1599999964237213,
+  0.09000000357627869,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_AwningRed.MI_SF_AwningRed.Color": [
+  0.3199999928474426,
+  0.03999999910593033,
+  0.05000000074505806,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_AwningTerra.MI_SF_AwningTerra.Color": [
+  0.4000000059604645,
+  0.12999999523162842,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_BrassGold.MI_SF_BrassGold.Color": [
+  0.8299999833106995,
+  0.6200000047683716,
+  0.25999999046325684,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Bronze.MI_SF_Bronze.Color": [
+  0.6200000047683716,
+  0.41999998688697815,
+  0.23999999463558197,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_BronzeDark.MI_SF_BronzeDark.Color": [
+  0.17000000178813934,
+  0.10000000149011612,
+  0.05000000074505806,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Ceiling.MI_SF_Ceiling.Color": [
+  0.6200000047683716,
+  0.5699999928474426,
+  0.5,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_ClothA.MI_SF_ClothA.Color": [
+  0.36000001430511475,
+  0.30000001192092896,
+  0.23999999463558197,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_ClothC.MI_SF_ClothC.Color": [
+  0.3799999952316284,
+  0.10000000149011612,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Deck.MI_SF_Deck.Color": [
+  0.25999999046325684,
+  0.15000000596046448,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntCream.MI_SF_IntCream.Color": [
+  0.6200000047683716,
+  0.550000011920929,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntDark.MI_SF_IntDark.Color": [
+  0.03500000014901161,
+  0.02800000086426735,
+  0.024000000208616257,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntDark2.MI_SF_IntDark2.Color": [
+  0.05000000074505806,
+  0.03999999910593033,
+  0.03500000014901161,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_InteriorFloor.MI_SF_InteriorFloor.Color": [
+  0.20000000298023224,
+  0.10000000149011612,
+  0.05000000074505806,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntGreen.MI_SF_IntGreen.Color": [
+  0.05000000074505806,
+  0.11999999731779099,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntTerra.MI_SF_IntTerra.Color": [
+  0.3400000035762787,
+  0.12999999523162842,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_IntWood.MI_SF_IntWood.Color": [
+  0.20000000298023224,
+  0.10000000149011612,
+  0.04500000178813934,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_NeonAmber.MI_SF_NeonAmber.Color": [
+  1.0,
+  0.550000011920929,
+  0.05000000074505806,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PaintCream.MI_SF_PaintCream.Color": [
+  0.6600000262260437,
+  0.6000000238418579,
+  0.47999998927116394,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PaintGreen.MI_SF_PaintGreen.Color": [
+  0.02199999988079071,
+  0.07000000029802322,
+  0.04500000178813934,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PaintNavy.MI_SF_PaintNavy.Color": [
+  0.017999999225139618,
+  0.029999999329447746,
+  0.06499999761581421,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PaintOxblood.MI_SF_PaintOxblood.Color": [
+  0.12999999523162842,
+  0.02199999988079071,
+  0.02199999988079071,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Paving.MI_SF_Paving.Color": [
+  0.30000001192092896,
+  0.2800000011920929,
+  0.25,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PlasterNavy.MI_SF_PlasterNavy.Color": [
+  0.07000000029802322,
+  0.10000000149011612,
+  0.1599999964237213,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_PlasterSage.MI_SF_PlasterSage.Color": [
+  0.20000000298023224,
+  0.25999999046325684,
+  0.20000000298023224,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Rattan.MI_SF_Rattan.Color": [
+  0.6200000047683716,
+  0.3799999952316284,
+  0.17000000178813934,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Sand.MI_SF_Sand.Tint": [
+  1.0,
+  0.949999988079071,
+  0.8600000143051147,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_arbor_bakehouse.MI_SF_SignEdge_arbor_bakehouse.Color": [
+  0.9239933490753174,
+  0.843369722366333,
+  0.6523700952529907,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_brasa__vino.MI_SF_SignEdge_brasa__vino.Color": [
+  1.0,
+  0.3111805021762848,
+  0.041451890021562576,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_casa_mariposa.MI_SF_SignEdge_casa_mariposa.Color": [
+  1.0,
+  0.15728072822093964,
+  0.10114516317844391,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_halcyon_coffee.MI_SF_SignEdge_halcyon_coffee.Color": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_lantern_house.MI_SF_SignEdge_lantern_house.Color": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_meridian_hall.MI_SF_SignEdge_meridian_hall.Color": [
+  1.0,
+  0.8751375675201416,
+  0.6870307922363281,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_oro_atelier.MI_SF_SignEdge_oro_atelier.Color": [
+  0.8751375675201416,
+  0.5859729647636414,
+  0.1904628723859787,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_saffron_row.MI_SF_SignEdge_saffron_row.Color": [
+  0.8122414946556091,
+  0.5234431624412537,
+  0.15728072822093964,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_solenne.MI_SF_SignEdge_solenne.Color": [
+  0.8122414946556091,
+  0.5234431624412537,
+  0.15728072822093964,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_vellum.MI_SF_SignEdge_vellum.Color": [
+  0.843369722366333,
+  0.535641610622406,
+  0.16364067792892456,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SignEdge_velvet_hour.MI_SF_SignEdge_velvet_hour.Color": [
+  1.0,
+  0.058187179267406464,
+  0.26735806465148926,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_SoffitWood.MI_SF_SoffitWood.Color": [
+  0.23999999463558197,
+  0.12999999523162842,
+  0.05999999865889549,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Timber.MI_SF_Timber.Color": [
+  0.4000000059604645,
+  0.2199999988079071,
+  0.10000000149011612,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_WarmDisc.MI_SF_WarmDisc.Color": [
+  1.0,
+  0.8500000238418579,
+  0.6499999761581421,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_WarmStrip.MI_SF_WarmStrip.Color": [
+  1.0,
+  0.6000000238418579,
+  0.2800000011920929,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_BollardCap.M_Lifex_BollardCap.base": [
+  1.0,
+  0.8199999928474426,
+  0.5799999833106995,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_Bronze.M_Lifex_Bronze.base": [
+  0.6200000047683716,
+  0.41999998688697815,
+  0.23999999463558197,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_BulbAmber.M_Lifex_BulbAmber.base": [
+  1.0,
+  0.5199999809265137,
+  0.20000000298023224,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_BulbWarm.M_Lifex_BulbWarm.base": [
+  1.0,
+  0.7200000286102295,
+  0.3799999952316284,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_Candle.M_Lifex_Candle.base": [
+  1.0,
+  0.6499999761581421,
+  0.30000001192092896,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_CounterGlow.M_Lifex_CounterGlow.base": [
+  1.0,
+  0.6200000047683716,
+  0.30000001192092896,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_FlowerGold.M_Lifex_FlowerGold.base": [
+  0.800000011920929,
+  0.41999998688697815,
+  0.029999999329447746,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_FlowerRed.M_Lifex_FlowerRed.base": [
+  0.550000011920929,
+  0.029999999329447746,
+  0.05999999865889549,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_LampGlow.M_Lifex_LampGlow.base": [
+  1.0,
+  0.7799999713897705,
+  0.5,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_PaverInlay.M_Lifex_PaverInlay.base": [
+  0.44999998807907104,
+  0.3199999928474426,
+  0.20999999344348907,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_PlanterStone.M_Lifex_PlanterStone.base": [
+  0.46000000834465027,
+  0.4300000071525574,
+  0.38999998569488525,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_PoleCollar.M_Lifex_PoleCollar.base": [
+  1.0,
+  0.699999988079071,
+  0.3499999940395355,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_Rattan.M_Lifex_Rattan.base": [
+  0.25,
+  0.16500000655651093,
+  0.0949999988079071,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_ShelfGlow.M_Lifex_ShelfGlow.base": [
+  1.0,
+  0.699999988079071,
+  0.4000000059604645,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_Soil.M_Lifex_Soil.base": [
+  0.029999999329447746,
+  0.02199999988079071,
+  0.017000000923871994,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_Teak.M_Lifex_Teak.base": [
+  0.2199999988079071,
+  0.10999999940395355,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_UmbCream.M_Lifex_UmbCream.base": [
+  0.6200000047683716,
+  0.550000011920929,
+  0.4000000059604645,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_UmbNavy.M_Lifex_UmbNavy.base": [
+  0.019999999552965164,
+  0.05000000074505806,
+  0.14000000059604645,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_UmbSage.M_Lifex_UmbSage.base": [
+  0.14000000059604645,
+  0.23999999463558197,
+  0.12999999523162842,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_UmbTerracotta.M_Lifex_UmbTerracotta.base": [
+  0.4000000059604645,
+  0.10999999940395355,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_UplightLens.M_Lifex_UplightLens.base": [
+  1.0,
+  0.800000011920929,
+  0.550000011920929,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_WoodDark.M_Lifex_WoodDark.base": [
+  0.07000000029802322,
+  0.04500000178813934,
+  0.029999999329447746,
+  1.0
+ ],
+ "m./Game/City/StreetLife/M_Lifex_WoodLight.M_Lifex_WoodLight.base": [
+  0.25,
+  0.17499999701976776,
+  0.10999999940395355,
+  1.0
+ ],
+ "m./Game/City/Towers/M_Towx_Light.M_Towx_Light.base": [
+  0.10000000149011612,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "m./Game/City/Towers/M_Towx_Shop.M_Towx_Shop.base": [
+  0.11999999731779099,
+  0.09000000357627869,
+  0.05999999865889549,
+  1.0
+ ],
+ "m./Game/City/Towers/M_Towx_Stone.M_Towx_Stone.base": [
+  0.6000000238418579,
+  0.550000011920929,
+  0.46000000834465027,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_F.MI_Towx_Bronze_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_F.MI_Towx_Bronze_F.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_F.MI_Towx_Bronze_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_R437.MI_Towx_Bronze_R437.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_R437.MI_Towx_Bronze_R437.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_R437.MI_Towx_Bronze_R437.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v10_F.MI_Towx_Bronze_v10_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v10_F.MI_Towx_Bronze_v10_F.GlassTint": [
+  0.07186951488256454,
+  0.055447328835725784,
+  0.03566393628716469,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v10_F.MI_Towx_Bronze_v10_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_F.MI_Towx_Bronze_v11_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_F.MI_Towx_Bronze_v11_F.GlassTint": [
+  0.06730940192937851,
+  0.05187385901808739,
+  0.034443169832229614,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_F.MI_Towx_Bronze_v11_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_R437.MI_Towx_Bronze_v11_R437.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_R437.MI_Towx_Bronze_v11_R437.GlassTint": [
+  0.0773172378540039,
+  0.056389421224594116,
+  0.03930256515741348,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11_R437.MI_Towx_Bronze_v11_R437.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11L_R437.MI_Towx_Bronze_v11L_R437.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11L_R437.MI_Towx_Bronze_v11L_R437.GlassTint": [
+  0.0773172378540039,
+  0.056389421224594116,
+  0.03930256515741348,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v11L_R437.MI_Towx_Bronze_v11L_R437.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v12_F.MI_Towx_Bronze_v12_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v12_F.MI_Towx_Bronze_v12_F.GlassTint": [
+  0.05675297975540161,
+  0.041424792259931564,
+  0.025593740865588188,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v12_F.MI_Towx_Bronze_v12_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13_F.MI_Towx_Bronze_v13_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13_F.MI_Towx_Bronze_v13_F.GlassTint": [
+  0.06905687600374222,
+  0.05177628621459007,
+  0.03717382252216339,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13_F.MI_Towx_Bronze_v13_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13L_F.MI_Towx_Bronze_v13L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13L_F.MI_Towx_Bronze_v13L_F.GlassTint": [
+  0.06905687600374222,
+  0.05177628621459007,
+  0.03717382252216339,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v13L_F.MI_Towx_Bronze_v13L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v14_F.MI_Towx_Bronze_v14_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v14_F.MI_Towx_Bronze_v14_F.GlassTint": [
+  0.05675297975540161,
+  0.041424792259931564,
+  0.025593740865588188,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v14_F.MI_Towx_Bronze_v14_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15_F.MI_Towx_Bronze_v15_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15_F.MI_Towx_Bronze_v15_F.GlassTint": [
+  0.055121105164289474,
+  0.04289315640926361,
+  0.028437573462724686,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15_F.MI_Towx_Bronze_v15_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15L_F.MI_Towx_Bronze_v15L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15L_F.MI_Towx_Bronze_v15L_F.GlassTint": [
+  0.055121105164289474,
+  0.04289315640926361,
+  0.028437573462724686,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v15L_F.MI_Towx_Bronze_v15L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17_R437.MI_Towx_Bronze_v17_R437.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17_R437.MI_Towx_Bronze_v17_R437.GlassTint": [
+  0.0773172378540039,
+  0.056389421224594116,
+  0.03930256515741348,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17_R437.MI_Towx_Bronze_v17_R437.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17L_R437.MI_Towx_Bronze_v17L_R437.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17L_R437.MI_Towx_Bronze_v17L_R437.GlassTint": [
+  0.0773172378540039,
+  0.056389421224594116,
+  0.03930256515741348,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v17L_R437.MI_Towx_Bronze_v17L_R437.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v20_F.MI_Towx_Bronze_v20_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v20_F.MI_Towx_Bronze_v20_F.GlassTint": [
+  0.06950217485427856,
+  0.056001339107751846,
+  0.03549991175532341,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v20_F.MI_Towx_Bronze_v20_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v22_F.MI_Towx_Bronze_v22_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v22_F.MI_Towx_Bronze_v22_F.GlassTint": [
+  0.05675297975540161,
+  0.041424792259931564,
+  0.025593740865588188,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v22_F.MI_Towx_Bronze_v22_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23_F.MI_Towx_Bronze_v23_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23_F.MI_Towx_Bronze_v23_F.GlassTint": [
+  0.05824574828147888,
+  0.04372045025229454,
+  0.030574219301342964,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23_F.MI_Towx_Bronze_v23_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23L_F.MI_Towx_Bronze_v23L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23L_F.MI_Towx_Bronze_v23L_F.GlassTint": [
+  0.05824574828147888,
+  0.04372045025229454,
+  0.030574219301342964,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v23L_F.MI_Towx_Bronze_v23L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25_F.MI_Towx_Bronze_v25_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25_F.MI_Towx_Bronze_v25_F.GlassTint": [
+  0.055121105164289474,
+  0.04289315640926361,
+  0.028437573462724686,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25_F.MI_Towx_Bronze_v25_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25L_F.MI_Towx_Bronze_v25L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25L_F.MI_Towx_Bronze_v25L_F.GlassTint": [
+  0.055121105164289474,
+  0.04289315640926361,
+  0.028437573462724686,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v25L_F.MI_Towx_Bronze_v25L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3_F.MI_Towx_Bronze_v3_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3_F.MI_Towx_Bronze_v3_F.GlassTint": [
+  0.06653553247451782,
+  0.048809964209795,
+  0.03405369445681572,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3_F.MI_Towx_Bronze_v3_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3L_F.MI_Towx_Bronze_v3L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3L_F.MI_Towx_Bronze_v3L_F.GlassTint": [
+  0.06653553247451782,
+  0.048809964209795,
+  0.03405369445681572,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v3L_F.MI_Towx_Bronze_v3L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5_F.MI_Towx_Bronze_v5_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5_F.MI_Towx_Bronze_v5_F.GlassTint": [
+  0.06444016844034195,
+  0.0475461371243,
+  0.029085613787174225,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5_F.MI_Towx_Bronze_v5_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5L_F.MI_Towx_Bronze_v5L_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5L_F.MI_Towx_Bronze_v5L_F.GlassTint": [
+  0.06444016844034195,
+  0.0475461371243,
+  0.029085613787174225,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v5L_F.MI_Towx_Bronze_v5L_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v7_F.MI_Towx_Bronze_v7_F.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v7_F.MI_Towx_Bronze_v7_F.GlassTint": [
+  0.07273807376623154,
+  0.055175039917230606,
+  0.037675585597753525,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Bronze_v7_F.MI_Towx_Bronze_v7_F.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Spandrel_F.MI_Towx_Spandrel_F.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/City/Towers/MI_Towx_Spandrel_R437.MI_Towx_Spandrel_R437.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "m./Game/City/Traffic/M_Traf_Bark.M_Traf_Bark.base": [
+  0.07000000029802322,
+  0.057999998331069946,
+  0.04699999839067459,
+  1.0
+ ],
+ "m./Game/City/Traffic/M_Traf_Lens.M_Traf_Lens.base": [
+  0.949999988079071,
+  0.8999999761581421,
+  0.800000011920929,
+  1.0
+ ],
+ "m./Game/City/Traffic/M_Traf_Paint_arancio.M_Traf_Paint_arancio.base": [
+  0.5,
+  0.10999999940395355,
+  0.00800000037997961,
+  1.0
+ ],
+ "m./Game/City/Traffic/M_Traf_Paint_champagne.M_Traf_Paint_champagne.base": [
+  0.25999999046325684,
+  0.20999999344348907,
+  0.12999999523162842,
+  1.0
+ ],
+ "m./Game/City/Traffic/M_Traf_Paint_sand.M_Traf_Paint_sand.base": [
+  0.30000001192092896,
+  0.23999999463558197,
+  0.1599999964237213,
+  1.0
+ ],
+ "m./Game/Bay/LampsDetail/M_LampX_Lens.M_LampX_Lens.base": [
+  0.949999988079071,
+  0.8999999761581421,
+  0.800000011920929,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_car_r.M_Bay_car_r.base": [
+  0.3499999940395355,
+  0.019999999552965164,
+  0.019999999552965164,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_car_y.M_Bay_car_y.base": [
+  0.550000011920929,
+  0.3799999952316284,
+  0.019999999552965164,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_ContainerRed.M_Bay_ContainerRed.base": [
+  0.30000001192092896,
+  0.03999999910593033,
+  0.029999999329447746,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_HouseA.M_Bay_HouseA.base": [
+  0.550000011920929,
+  0.5,
+  0.41999998688697815,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_HouseC.M_Bay_HouseC.base": [
+  0.41999998688697815,
+  0.25999999046325684,
+  0.20000000298023224,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_Sand.M_Bay_Sand.base": [
+  0.41999998688697815,
+  0.3499999940395355,
+  0.23999999463558197,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_ShipHull.M_Bay_ShipHull.base": [
+  0.11999999731779099,
+  0.019999999552965164,
+  0.019999999552965164,
+  1.0
+ ],
+ "m./Game/Bay/M_Bay_Trunk.M_Bay_Trunk.base": [
+  0.07999999821186066,
+  0.05000000074505806,
+  0.029999999329447746,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_coast_house_a.MI_Bay_coast_house_a.FlatColor": [
+  0.6200000047683716,
+  0.5799999833106995,
+  0.5,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_coast_house_b.MI_Bay_coast_house_b.FlatColor": [
+  0.5,
+  0.20000000298023224,
+  0.11999999731779099,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_GridRed.MI_Bay_GridRed.TintB": [
+  1.5,
+  0.800000011920929,
+  0.6000000238418579,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_GridRed.MI_Bay_GridRed.TintA": [
+  1.2000000476837158,
+  0.6000000238418579,
+  0.5,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_GridWarm.MI_Bay_GridWarm.TintA": [
+  1.100000023841858,
+  0.8999999761581421,
+  0.699999988079071,
+  1.0
+ ],
+ "mi./Game/Bay/ParkDetail/MI_ParkX_BenchWood.MI_ParkX_BenchWood.Tint": [
+  1.0,
+  0.8500000238418579,
+  0.6499999761581421,
+  1.0
+ ],
+ "mi./Game/Bay/ParkDetail/MI_ParkX_Mulch.MI_ParkX_Mulch.Tint": [
+  0.3400000035762787,
+  0.27000001072883606,
+  0.20999999344348907,
+  1.0
+ ],
+ "mi./Game/Bay/PromenadeDetail/MI_Prom_HouseRoof_terracotta.MI_Prom_HouseRoof_terracotta.FlatColor": [
+  0.36000001430511475,
+  0.20000000298023224,
+  0.15000000596046448,
+  1.0
+ ],
+ "mi./Game/Bay/PromenadeDetail/MI_Prom_HouseRoof_warm.MI_Prom_HouseRoof_warm.FlatColor": [
+  0.30000001192092896,
+  0.2800000011920929,
+  0.25999999046325684,
+  1.0
+ ],
+ "mi./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_cream.MI_Prom_HouseWall_cream.FlatColor": [
+  0.6600000262260437,
+  0.6200000047683716,
+  0.550000011920929,
+  1.0
+ ],
+ "mi./Game/Bay/PromenadeDetail/MI_Prom_HouseWall_ochre.MI_Prom_HouseWall_ochre.FlatColor": [
+  0.6000000238418579,
+  0.5400000214576721,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Flat.MI_Reskx_Brick_Flat.JointColor": [
+  0.3400000035762787,
+  0.3199999928474426,
+  0.28999999165534973,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Flat.MI_Reskx_Brick_Flat.BaseColor": [
+  0.2199999988079071,
+  0.11999999731779099,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Podium.MI_Reskx_Brick_Podium.JointColor": [
+  0.3400000035762787,
+  0.3199999928474426,
+  0.28999999165534973,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Podium.MI_Reskx_Brick_Podium.BaseColor": [
+  0.2199999988079071,
+  0.11999999731779099,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Round.MI_Reskx_Brick_Round.JointColor": [
+  0.3400000035762787,
+  0.3199999928474426,
+  0.28999999165534973,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Brick_Round.MI_Reskx_Brick_Round.BaseColor": [
+  0.2199999988079071,
+  0.11999999731779099,
+  0.07999999821186066,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_BrickGrey_Flat.MI_Reskx_BrickGrey_Flat.BaseColor": [
+  0.25,
+  0.23000000417232513,
+  0.20999999344348907,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_BrickGrey_Podium.MI_Reskx_BrickGrey_Podium.BaseColor": [
+  0.25,
+  0.23000000417232513,
+  0.20999999344348907,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_BrickGrey_Round.MI_Reskx_BrickGrey_Round.BaseColor": [
+  0.25,
+  0.23000000417232513,
+  0.20999999344348907,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Flat.MI_Reskx_Bronze_Flat.MullionColor": [
+  0.25999999046325684,
+  0.20999999344348907,
+  0.1599999964237213,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Flat.MI_Reskx_Bronze_Flat.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Flat.MI_Reskx_Bronze_Flat.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Round.MI_Reskx_Bronze_Round.MullionColor": [
+  0.25999999046325684,
+  0.20999999344348907,
+  0.1599999964237213,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Round.MI_Reskx_Bronze_Round.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Bronze_Round.MI_Reskx_Bronze_Round.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby.MI_Reskx_Lobby.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Brick.MI_Reskx_Lobby_Brick.JointColor": [
+  0.20999999344348907,
+  0.1899999976158142,
+  0.17000000178813934,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Brick.MI_Reskx_Lobby_Brick.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Brick.MI_Reskx_Lobby_Brick.BaseColor": [
+  0.3100000023841858,
+  0.27000001072883606,
+  0.23000000417232513,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_BrickGrey.MI_Reskx_Lobby_BrickGrey.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Concrete.MI_Reskx_Lobby_Concrete.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Stone.MI_Reskx_Lobby_Stone.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_Stone.MI_Reskx_Lobby_Stone.BaseColor": [
+  0.4000000059604645,
+  0.3700000047683716,
+  0.33000001311302185,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Lobby_StoneWhite.MI_Reskx_Lobby_StoneWhite.FrameColor": [
+  0.054999999701976776,
+  0.04699999839067459,
+  0.03799999877810478,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Stone_Flat.MI_Reskx_Stone_Flat.BaseColor": [
+  0.4000000059604645,
+  0.3700000047683716,
+  0.33000001311302185,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Stone_Podium.MI_Reskx_Stone_Podium.BaseColor": [
+  0.4000000059604645,
+  0.3700000047683716,
+  0.33000001311302185,
+  1.0
+ ],
+ "mi./Game/Bay/ReskinDetail/MI_Reskx_Stone_Round.MI_Reskx_Stone_Round.BaseColor": [
+  0.4000000059604645,
+  0.3700000047683716,
+  0.33000001311302185,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Antifoul.M_ShipX_Antifoul.base": [
+  0.09000000357627869,
+  0.012000000104308128,
+  0.009999999776482582,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_BootTop.M_ShipX_BootTop.base": [
+  0.3400000035762787,
+  0.02500000037252903,
+  0.017999999225139618,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Cont_Brown.M_ShipX_Cont_Brown.base": [
+  0.17000000178813934,
+  0.07000000029802322,
+  0.03999999910593033,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Cont_Cream.M_ShipX_Cont_Cream.base": [
+  0.550000011920929,
+  0.5,
+  0.3799999952316284,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Cont_Orange.M_ShipX_Cont_Orange.base": [
+  0.550000011920929,
+  0.20000000298023224,
+  0.029999999329447746,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Cont_Rust.M_ShipX_Cont_Rust.base": [
+  0.2800000011920929,
+  0.09000000357627869,
+  0.03999999910593033,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Cont_Yellow.M_ShipX_Cont_Yellow.base": [
+  0.6000000238418579,
+  0.44999998807907104,
+  0.029999999329447746,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_FunnelRed.M_ShipX_FunnelRed.base": [
+  0.30000001192092896,
+  0.02500000037252903,
+  0.019999999552965164,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Hatch.M_ShipX_Hatch.base": [
+  0.17000000178813934,
+  0.06499999761581421,
+  0.05000000074505806,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Orange.M_ShipX_Orange.base": [
+  0.6499999761581421,
+  0.17000000178813934,
+  0.019999999552965164,
+  1.0
+ ],
+ "m./Game/Bay/ShipDetail/M_ShipX_Rust.M_ShipX_Rust.base": [
+  0.07500000298023224,
+  0.035999998450279236,
+  0.019999999552965164,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Flat.MI_Sky_Bronze_Flat.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Flat.MI_Sky_Bronze_Flat.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Flat.MI_Sky_Bronze_Flat.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Round.MI_Sky_Bronze_Round.MullionColor": [
+  0.10999999940395355,
+  0.09000000357627869,
+  0.07000000029802322,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Round.MI_Sky_Bronze_Round.GlassTint": [
+  0.06499999761581421,
+  0.04800000041723251,
+  0.03200000151991844,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Bronze_Round.MI_Sky_Bronze_Round.SpandColor": [
+  0.05274999886751175,
+  0.03999999910593033,
+  0.02800000086426735,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Spandrel_Flat.MI_Sky_Spandrel_Flat.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "mi./Game/Bay/SkylineDetail/MI_Sky_Spandrel_Round.MI_Sky_Spandrel_Round.SpandColor": [
+  0.5199999809265137,
+  0.49000000953674316,
+  0.4399999976158142,
+  1.0
+ ],
+ "m./Game/Bay/TreesDetail/M_TreeX_Bark.M_TreeX_Bark.base": [
+  0.07000000029802322,
+  0.057999998331069946,
+  0.04699999839067459,
+  1.0
+ ],
+ "mi./Game/Bay/MI_Bay_Boardwalk.Tex": "/Game/Bay/Textures/T_Bay_Wood.T_Bay_Wood",
+ "mi./Game/Bay/MI_Bay_Boardwalk.Tint": [
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "mi./Game/Bay/ParkDetail/MI_ParkX_BenchWood.Tex": "/Game/Bay/Textures/T_Bay_Wood.T_Bay_Wood",
+ "mi./Game/Bay/ParkDetail/MI_ParkX_BenchWood.Tint": [
+  0.7400000095367432,
+  0.7400000095367432,
+  0.7511000037193298,
+  1.0
+ ],
+ "mi./Game/Bay/ParkDetail/MI_ParkX_Mulch.Tint": [
+  0.2805500030517578,
+  0.2805500030517578,
+  0.28616100549697876,
+  1.0
+ ],
+ "mi./Game/City/Storefronts/MI/MI_SF_Sand.Tint": [
+  0.7400000095367432,
+  0.7400000095367432,
+  0.7511000037193298,
+  1.0
+ ],
+ "cone.bay_b1006_roof": {
+  "loc": [
+   29963.343215439367,
+   -8103.674107865049,
+   -1058.1449040252382
+  ],
+  "scale": [
+   30.745466145771076,
+   30.745466145771076,
+   13.637101919495235
+  ]
+ },
+ "cone.bay_b1016_roof": {
+  "loc": [
+   33873.49347172215,
+   10264.849404238556,
+   -1032.4834048990379
+  ],
+  "scale": [
+   31.902566470007017,
+   31.902566470007017,
+   14.150331902019243
+  ]
+ },
+ "cone.bay_b1018_spire": {
+  "loc": [
+   38088.16200278768,
+   -4646.626404866861,
+   5323.367540947924
+  ],
+  "scale": [
+   1.6024574329205845,
+   1.6024574329205845,
+   53.26735081895848
+  ]
+ },
+ "cone.bay_b1007_spire": {
+  "loc": [
+   30109.338873766716,
+   -4530.618920704901,
+   11786.403309067204
+  ],
+  "scale": [
+   1.4070902541829122,
+   1.4070902541829122,
+   54.52806618134407
+  ]
+ },
+ "cone.bay_b1014_c": {
+  "loc": [
+   33961.01325638489,
+   -942.8476489739994,
+   26950.0
+  ],
+  "scale": [
+   28.12,
+   28.12,
+   55.0
+  ]
+ },
+ "cone.bay_b1014_s": {
+  "loc": [
+   33961.01325638489,
+   -942.8476489739994,
+   31950.0
+  ],
+  "scale": [
+   1.8,
+   1.8,
+   45.0
+  ]
+ },
+ "cone.bay_b1026_spire": {
+  "loc": [
+   -851.4245388409558,
+   30065.704882358765,
+   10701.982493972508
+  ],
+  "scale": [
+   0.6,
+   0.6,
+   40.83964987945017
+  ]
+ },
+ "cone.bay_b1036_spire": {
+  "loc": [
+   5897.712085233774,
+   34129.45586753125,
+   10416.46161138535
+  ],
+  "scale": [
+   0.6,
+   0.6,
+   9.0
+  ]
+ },
+ "cone.bay_b1031_roofcone": {
+  "loc": [
+   3531.2300401303773,
+   26068.1292498025,
+   3841.7426860727505
+  ],
+  "scale": [
+   7.4836407993501295,
+   7.4836407993501295,
+   8.83485372145501
+  ]
+ },
+ "cone.bay_b1031_spire": {
+  "loc": [
+   3531.2300401303773,
+   26068.1292498025,
+   4733.485372145501
+  ],
+  "scale": [
+   0.6,
+   0.6,
+   9.0
+  ]
+ },
+ "cone.bay_b1036_roofcone": {
+  "loc": [
+   5897.712085233774,
+   34129.45586753125,
+   9483.230805692674
+  ],
+  "scale": [
+   8.186498355264147,
+   8.186498355264147,
+   9.6646161138535
+  ]
+ },
+ "cone.bay_b1032_spire": {
+  "loc": [
+   3722.7063584075536,
+   34125.508938276995,
+   29288.0
+  ],
+  "scale": [
+   2.128,
+   2.128,
+   75.0
+  ]
+ },
+ "fix.MI_Grid_LotPad.Tint": [
+  3.0,
+  3.0,
+  2.9000000953674316
+ ],
+ "fix.M_Lifex_FlowerGold": [
+  0.7400000095367432,
+  0.7400000095367432,
+  0.7511000037193298
+ ],
+ "fix.M_Lifex_FlowerRed": [
+  0.5,
+  0.5,
+  0.5074999928474426
+ ],
+ "light.fog": {
+  "density": 0.04360000044107437
+ }
+}

@@ -17,6 +17,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": true
+		},
+		{
 			"Name": "LandscapePatch",
 			"Enabled": true
 		}
