@@ -49,6 +49,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 38 | `out_northwest` | Northwest district | `onwx_` | `City/Outskirts/Northwest` | | open |
 | 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
+| 41 | `bay_inlet` | A natural inlet joining the bay to the ocean (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -441,3 +442,32 @@ One worker, trees only, the whole map (downtown, Paseo, bayfront park, promenade
   once, by the PC Claude session, into its own project copy, after the PC's disk cleanup has made room; nobody else downloads
   it. Until it's in, this job stays held. Then: use only meshes under that pack's `/Game/Fab/Megascans/3D/` folders, and
   build nothing from shapes except tree grates.
+
+---
+
+## 41. `bay_inlet` (PC Claude session only, after its current polish)
+Ryan (Dec 11, with an overhead shot): "Can we have the ocen on the right connect with a inlet to the lake we have in the
+middle?"
+
+**Not a worker job.** It reshapes the landscape, so the PC Claude session does it in the editor itself; no worker writes it.
+
+What Ryan's shot shows (top-down, the editor's axis gizmo at the tower plaza: +x pointing down the picture, +y to the left):
+the bay sits on the +x side of the tower, the downtown grid on the -x side, a ring of hills round the whole basin, and the
+ocean beyond the hills on the -y side (the right of his picture), running from the -x/-y corner down the -y edge. Between
+the bay and the hills on the -y side is a wide, empty, flat light-grey pad. **Check the ocean's real position and water
+height in the level first** (its water actor or plane), because this reading comes from a screenshot.
+
+- **Route:** from the bay's -y shore, across the empty pad and through the lowest gap in the hills, to the ocean. Stay at
+  x > -3330 (on the bay side of the Paseo), so the channel never touches the downtown grid or the outskirts land
+  (`outskirts_plan.OUTER` ends at x -7330). A gentle, natural curve, not a straight cut.
+- **Shape:** about 60-120 m wide, wider where it meets the bay and the ocean, banks that slope like a real tidal inlet,
+  with rock at the narrow parts and sand or shingle where it's wide. Lower the landscape along the route (landscape spline
+  or sculpt on an edit layer, so it can be undone); never touch any other part of the landscape.
+- **Water:** the same water material and height as the bay. If the ocean sits at a different height from the bay, stop and
+  tell Bridget before going on (one of them would have to move, and that's Ryan's view from the office).
+- **Shoreline:** match `out_seawall`'s riprap and seawall where the inlet meets the built bay edge, natural banks elsewhere.
+- **Bridges:** a modern bridge (white or grey concrete, slim deck, glass or steel railings, lit) wherever a road or path
+  crosses the channel; it must clear a mid-size yacht.
+- **Additions only, apart from the landscape:** don't move, hide or remove any actor. If the best route runs into something
+  built (a park, promenade, a building), route round it or stop and say so. Log what was lowered (area, depth) in
+  `unreal/Scripts/bay_inlet.txt`, and push any script you used as `unreal/Scripts/bay_inlet.py`.
