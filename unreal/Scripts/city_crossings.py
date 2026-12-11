@@ -97,6 +97,10 @@ def ism_actor(label, sm, mat_list, transforms):
     for i, m_ in enumerate(mat_list):
         if m_ is not None:
             comp.set_material(i, m_)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
+    for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
+        if _m is not None:
+            unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -156,7 +160,8 @@ class Frame:
 # ------------------------------------------------------------------ materials
 def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     path = f"{ASSETS}/{name}"
-    m = unreal.load_asset(path)
+    # check first: load_asset on a missing path logs "Failed to find object" on every first run
+    m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
         m = tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
     if m is None:

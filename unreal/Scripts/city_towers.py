@@ -1430,6 +1430,10 @@ def run():
         comp.set_static_mesh(unreal.load_asset(SPHERE))
         comp.set_material(0, own["Beacon"])
         comp.set_editor_property("cast_shadow", False)
+        ism.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
+        for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
+            if _m is not None:
+                unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
         comp.set_mobility(unreal.ComponentMobility.STATIC)
         ts = [unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0), unreal.Vector(0.9, 0.9, 0.9))
               for x, y, z in BEACONS]

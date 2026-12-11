@@ -432,6 +432,10 @@ def ism_actor(label, sm, mat, transforms, collide=True, shadow=True, visible=Tru
     comp.set_static_mesh(ld(sm))
     comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", shadow)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
+    for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
+        if _m is not None:
+            unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     if not collide:
         comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
