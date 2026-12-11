@@ -1,0 +1,54 @@
+# Modern plaza bench. Z-up, metres, origin on ground at footprint centre, front faces -Y.
+L = 1.80          # slat length
+fx = 0.72         # frame centre offset in X
+fw = 0.06         # frame width
+yc = -0.05        # shift so footprint is centred on Y
+
+# --- cast-aluminium end frame (profile in Y/Z, extruded along X) ---
+def frame(x) = extrude2d([(-0.25,0),(0.27,0),(0.255,0.40),(0.36,0.86),(0.31,0.87),(0.20,0.42),(-0.26,0.42)], 0, fw,
+    holes=[[(-0.195,0.05),(0.215,0.05),(0.20,0.37),(-0.205,0.37)]])
+  | bevel(vertical, 0.022, segs=6) | bevel(sharp, 0.004, segs=2)
+  | rot(90,0,90) | move(x - fw/2, yc, 0)
+frames = [frame(-fx), frame(fx)]
+  | mat("charcoal_powdercoat", color=(0.085,0.09,0.095), metallic=0.6, roughness=0.55)
+
+# --- base plates + stretchers (same powder coat) ---
+_plate = box(0.15, 0.60, 0.008, z0=0) | bevel(vertical, 0.02, segs=5) | bevel(top_rim, 0.002, segs=1)
+base_plates = [_plate | move(-fx, yc + 0.01, 0), _plate | move(fx, yc + 0.01, 0)]
+  | mat("charcoal_powdercoat", color=(0.085,0.09,0.095), metallic=0.6, roughness=0.55)
+_bar = box(2*fx - fw + 0.01, 0.05, 0.03) | bevel(sharp, 0.004, segs=2)
+stretchers = [_bar | move(0, yc - 0.12, 0.385), _bar | move(0, yc + 0.10, 0.385)]
+  | mat("charcoal_powdercoat", color=(0.085,0.09,0.095), metallic=0.6, roughness=0.55)
+
+# --- seat slats: light grey anodised aluminium, rounded edges ---
+sw = 0.08
+sp = 0.092
+_slat = box(L, sw, 0.03) | bevel(all, 0.007, segs=4)
+seat_slats = [_slat | move(0, yc - 0.205 + i*sp, 0.42 + 0.015) for i in range(5)]
+  | mat("satin_aluminium", color=(0.74,0.75,0.76), metallic=0.85, roughness=0.42)
+
+# --- back slats, leaning 13.7 deg ---
+ang = 13.74
+dy = 0.2375
+dz = 0.9714
+bt = 0.025
+def by(s) = yc + 0.20 + dy*s - dz*(bt/2)
+def bz(s) = 0.42 + dz*s + dy*(bt/2)
+_bslat = box(L, bt, 0.10) | bevel(all, 0.007, segs=4) | rot(-ang, 0, 0)
+back_slats = [_bslat | move(0, by(0.165 + i*0.115), bz(0.165 + i*0.115)) for i in range(3)]
+  | mat("satin_aluminium", color=(0.74,0.75,0.76), metallic=0.85, roughness=0.42)
+
+# --- fixings: stainless button-head screws on slats, hex anchor bolts on base plates ---
+_btn = revolve([(0,0),(0.0075,0),(0.0075,0.0012),(0.0062,0.0028),(0.004,0.0038),(0,0.0042)], segs=24)
+  | cut(cyl(0.0028, 0.004, segs=6, z0=0.0025))
+def sg(k) = (k % 2)*2 - 1
+_seat_scr = [_btn | move(sg(k)*fx, yc - 0.205 + floor(k/2)*sp, 0.45) for k in range(10)]
+_bbtn = _btn | rot(90, 0, 0) | rot(-ang, 0, 0)
+_back_scr = [_bbtn | move(sg(k)*fx, by(0.165 + floor(k/2)*0.115) - dz*(bt/2), bz(0.165 + floor(k/2)*0.115) + dy*(bt/2)) for k in range(6)]
+_anchor = cyl(0.012, 0.002, segs=32, z0=0.008) | add(cyl(0.009, 0.007, segs=6, z0=0.0095)) | add(cyl(0.005, 0.006, segs=16, z0=0.0155))
+_anch = [_anchor | move(sg(k)*fx + sg(floor(k/2))*0.055, yc + 0.01 + sg(floor(k/4))*0.24, 0) for k in range(8)]
+_f1 = _seat_scr | flat()
+_f2 = _back_scr | flat()
+_f3 = _anch | flat()
+fixings = union([_f1, _f2, _f3])
+  | mat("stainless", color=(0.62,0.63,0.64), metallic=1.0, roughness=0.3)

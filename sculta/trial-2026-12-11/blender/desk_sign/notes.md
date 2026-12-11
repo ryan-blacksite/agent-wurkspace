@@ -1,0 +1,5 @@
+- Built: executive desk nameplate. Satin black anodised base with a real boolean-cut slot, a frosted white acrylic plate leaning back 10 degrees, raised 3D lettering "BLACKSITE LABS" (Inter SemiBold, real extruded and bevelled geometry, 1.4 mm proud), four rubber feet.
+- Size: 250 x 70 x 75 mm overall (base 250 x 70 x 16, plate 236 x 8 x 58 visible, cap height 14.5 mm). Origin on desk at footprint centre, front faces -Y. About 16.4k triangles, 4 parts, 4 materials.
+- Materials (glTF PBR factors only, no textures): base metallic 1.0 / rough 0.42 near-black; plate opaque white rough 0.32; letters graphite metal rough 0.36; feet black rubber rough 0.9.
+- Limits: the plate is opaque white acrylic, not see-through frosted glass (kept opaque so it imports cleanly in Unreal); no brushed-grain texture, because glTF export drops Blender procedural textures and no image maps were baked. Letters are one joined mesh sitting on the plate, not booleaned into it.
+- Re-run: bpyenv/bin/python desk_sign_build.py (about 18 s including the 64-sample Cycles CPU preview). Built first try, one run.

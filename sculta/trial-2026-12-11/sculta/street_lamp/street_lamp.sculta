@@ -1,0 +1,50 @@
+# Modern 8 m LED street light. Z-up, metres, origin at ground centre, arm/head reach toward -Y (front).
+smooth(40)
+tilt = -5
+hy = -1.62
+hz = 7.93
+
+def dark(m) = m | mat("pole_dark_grey", color=(0.21, 0.215, 0.225), metallic=0.85, roughness=0.42)
+def black(m) = m | mat("satin_black", color=(0.045, 0.045, 0.05), metallic=0.6, roughness=0.5)
+def steel(m) = m | mat("galv_steel", color=(0.62, 0.63, 0.64), metallic=1.0, roughness=0.35)
+
+# --- base ---
+_bolts = [(0.15, 0.15, 0), (-0.15, 0.15, 0), (0.15, -0.15, 0), (-0.15, -0.15, 0)]
+base_plate = dark(box(0.40, 0.40, 0.025, z0=0) | bevel(vertical, 0.035, segs=6) | bevel(top_rim, 0.004, segs=2))
+_nut = cyl(0.021, 0.018, segs=6, z0=0.031) | bevel(top_rim, 0.002) | add(cyl(0.011, 0.03, segs=20, z0=0.03)) | add(cyl(0.027, 0.004, segs=24, z0=0.025))
+anchor_nuts = steel([_nut | move(0.15, 0.15, 0), _nut | move(-0.15, 0.15, 0), _nut | move(0.15, -0.15, 0), _nut | move(-0.15, -0.15, 0)])
+# bolt cover / collar shroud around the pole root
+base_collar = dark(revolve([(0, 0.024), (0.128, 0.024), (0.134, 0.030), (0.134, 0.050), (0.128, 0.062), (0.112, 0.30), (0.106, 0.325), (0.100, 0.335), (0, 0.335)], segs=64))
+
+# --- tapered pole ---
+pole = dark(cone(0.098, 0.056, 7.32, segs=64, z0=0.30))
+# service door (flush access hatch) on the front
+_door = box(0.085, 0.03, 0.42, at=(0, -0.089, 0.80)) | bevel(vertical, 0.004, segs=2)
+service_door = black(_door)
+door_lock = steel(cyl(0.007, 0.012, segs=20, axis=y, at=(0, -0.105, 0.80)))
+# joint sleeve + cap at pole top
+top_sleeve = dark(revolve([(0, 7.50), (0.064, 7.50), (0.068, 7.506), (0.068, 7.70), (0.064, 7.712), (0.058, 7.73), (0.03, 7.745), (0, 7.748)], segs=64))
+sleeve_ring = black(revolve([(0.066, 7.585), (0.0705, 7.588), (0.0705, 7.602), (0.066, 7.605)], segs=64))
+
+# --- slim curved arm ---
+_path = bezier([(0, -0.03, 7.60), (0, -0.20, 7.86), (0, -0.62, 7.868), (0, -1.22, 7.92)], segs=40)
+arm = dark(tube(_path, r=0.034))
+arm_boss = dark(sphere(0.052, segs=40, at=(0, -0.045, 7.615)) | scale(1, 1, 1))
+
+# --- flat slim LED head (built at origin, long axis Y, then tilted + placed) ---
+def place(m) = m | rot(tilt, 0, 0) | move(0, hy, hz)
+_shell = box(0.30, 0.78, 0.05) | bevel(vertical, 0.07, segs=8) | bevel(top_rim, 0.014, segs=4) | bevel(bottom_rim, 0.006, segs=2)
+_recess = box(0.236, 0.56, 0.02, at=(0, -0.05, -0.02)) | bevel(vertical, 0.04, segs=6)
+led_head = dark(place(_shell | cut(_recess)))
+# neck / spigot clamp joining arm to head
+_neck = cyl(0.043, 0.16, segs=40, axis=y, at=(0, 0.43, 0.0)) | add(box(0.11, 0.10, 0.044, at=(0, 0.375, 0)) | bevel(vertical, 0.02, segs=4))
+head_neck = dark(place(_neck))
+neck_band = black(place(pipe(0.0455, 0.03, 0.022, segs=40) | rot(90, 0, 0) | move(0, 0.47, 0)))
+# heat-sink fins on top
+_fin = box(0.006, 0.40, 0.012)
+heat_fins = black(place([_fin | move(-0.09 + 0.02 * i, -0.02, 0.029) for i in range(10)]))
+# driver cover seam plate on top rear
+driver_cover = black(place(box(0.19, 0.13, 0.006, at=(0, 0.27, 0.027)) | bevel(vertical, 0.015, segs=4)))
+# lens bezel + emissive lens on the underside
+_lens = box(0.222, 0.546, 0.006, at=(0, -0.05, -0.014)) | bevel(vertical, 0.034, segs=6)
+led_lens = place(_lens) | mat("led_lens_emissive", color=(1.0, 0.98, 0.94), metallic=0.0, roughness=0.25, emissive=(1.0, 0.96, 0.86), emissive_strength=6.0)
