@@ -1058,7 +1058,8 @@ def spire(k, cx, cy, zt, base_r, height, mats, folder, lantern=True):
         box(f"b{k}_lantern", cx - base_r, cx + base_r, cy - base_r, cy + base_r, zt, zt + base_r * 2.6, mats["glass_silver"], folder)
         box(f"b{k}_lantern_cap", cx - base_r - 30, cx + base_r + 30, cy - base_r - 30, cy + base_r + 30, zt + base_r * 2.6, zt + base_r * 2.6 + 50, mats["trim"], folder)
         zt += base_r * 2.6 + 50
-    cone(f"b{k}_spire", cx, cy, zt, zt + height, max(30.0, base_r * 0.28), mats["steel"], folder)
+    # a slim steel mast, not a cone (Dec 11 polish: cone spires read as cartoon)
+    cyl(f"b{k}_spire", cx, cy, zt, zt + height * 0.8, max(12.5, base_r * 0.28 * 0.18), mats["steel"], folder)
 
 
 def cap(k, i, cx, cy, w, d, z, mats, folder, grow=45.0, h=60.0, mat="trim"):
@@ -1119,8 +1120,8 @@ def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kin
             box(f"b{k}_pent", px - pw / 2, px + pw / 2, py - pd / 2, py + pd / 2, zt + 60, zt + 460, body, folder)
             cap(k, 1, px, py, pw, pd, zt + 460, mats, folder, 30.0)
             roof_plant(rng, k, px, py, pw, pd, zt + 520, mats, folder, lean)
-        elif r < 0.55:                    # copper pyramid-ish roof on an older block
-            cone(f"b{k}_roof", cx, cy, zt + 60, zt + 60 + min(w, d) * 0.55, min(w, d) * 0.62, mats["copper"], folder)
+        elif r < 0.55:                    # flat parapet cap (was a copper cone roof: cartoonish, Dec 11 polish)
+            cyl(f"b{k}_roof", cx, cy, zt + 60, zt + 120, min(w, d) * 0.62 * 0.92, mats["copper"], folder)
         else:
             roof_plant(rng, k, cx, cy, w, d, zt + 130, mats, folder, lean)
         if not lean:
@@ -1184,8 +1185,8 @@ def building(k, cx, cy, w, d, storeys, mats, rng, folder="City", lean=False, kin
         a_ = tag(_spawn(CYL, cx, cy, G + H * 0.78 + 30, r0 / 50 * 1.04, r0 / 50 * 1.04, 0.6, mats["trim"]), f"b{k}_ring", folder)
         cyl(f"b{k}_r1", cx, cy, G + H * 0.78 + 60, zt, r0 * 0.7, mats[tmat], folder)
         if rng.random() < 0.55:
-            cone(f"b{k}_roofcone", cx, cy, zt, zt + r0 * 1.7, r0 * 0.72, mats["copper"], folder)
-            spire(k, cx, cy, zt + r0 * 1.7, r0 * 0.1, 900, mats, folder, False)
+            cyl(f"b{k}_roofcone", cx, cy, zt, zt + 60, r0 * 0.72 * 0.92, mats["copper"], folder)   # flat cap, was a cone
+            spire(k, cx, cy, zt + 60, r0 * 0.1, 900, mats, folder, False)
         else:
             ellipsoid(f"b{k}_dome", cx, cy, zt, r0 * 0.7, r0 * 0.7, r0 * 0.5, mats["glass_silver"], folder)
     elif kind == "crown":
