@@ -366,15 +366,20 @@ def try_place(side, along, kind, rng, clear, batch):
 
 
 def shelter_pass(side, clear, batch):
+    """Bus shelters on the avenues: one mid-block on every other block face, staggered between the two sidewalks
+    (about every 240 m on each side). Mid-block keeps them well clear of the junction pads."""
     if side["kind"] != "avenue":
         return
     rng = random.Random(side_seed(side) ^ 0x5E1F)
-    a = side["a0"] + PAD
-    while a < side["a1"] - PAD:
+    cuts = sorted((c[2], c[3]) for c in CP.CROSS_STREETS)
+    mids = [(cuts[i][1] + cuts[i + 1][0]) / 2.0 for i in range(len(cuts) - 1)]
+    first = 0 if side["sign"] > 0 else 1
+    for k, a in enumerate(mids):
+        if k % 2 != first or not (side["a0"] < a < side["a1"]):
+            continue
         x, y = point(side, a, OFF["shelter"])
         if not near_intersection(x, y):
             try_place(side, a, "shelter", rng, clear, batch)
-        a += 25000.0
 
 
 def fill_side(side, clear, batch):
