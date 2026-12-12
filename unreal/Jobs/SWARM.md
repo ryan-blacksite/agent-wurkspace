@@ -83,6 +83,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
 | 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
+| 72 | `kit89_soft` | Floors 8/9 kit: sofas, lounge chairs, poufs, rug (glb, built by us) | `f89.` | `kit/f89/soft` | | assigned (Katrina) |
+| 73 | `kit89_desks` | Floors 8/9 kit: wood desks with planter boxes, desk pods, mesh task chairs, stools | `f89.` | `kit/f89/desks` | | assigned (Max) |
+| 74 | `kit89_coffee` | Floors 8/9 kit: the coffee bar and espresso machine | `f89.` | `kit/f89/coffee` | | assigned (Alex) |
+| 75 | `kit89_planters` | Floors 8/9 kit: planters, tree, plants, round tables, paper lanterns, globe pendants, ring lights | `f89.` | `kit/f89/planters` | | assigned (Quinn) |
+| 76 | `kit89_glass` | Floors 8/9 kit: rounded and arched glass office fronts with black frames and doors | `f89.` | `kit/f89/glass` | | open |
+| 77 | `kit89_moss` | Floors 8/9 kit: moss and fern wall panels, half-round and arch | `f89.` | `kit/f89/moss` | | open |
+| 78 | `kit89_ceiling` | Floors 8/9 kit: wood slat ceiling and wood beam grid ceiling sections | `f89.` | `kit/f89/ceiling` | | open |
+| 79 | `kit89_stage_desk` | Floors 8/9 kit: low wood stage, curved reception counter, stone stools | `f89.` | `kit/f89/stage` | | open |
+| 80 | `f89_place` | Place the merged floors 8/9 kit pieces in the level (PC Claude session only) | | | 72-79 merged | held |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -876,3 +885,69 @@ through the pad from one bay edge to another in a gentle curve, past the globe b
 streets (that street becomes canal-side promenades on both banks, cars off it). Water at the bay's height, lit teal from
 below; stone banks with railings, steps down to small boat landings, footbridges and one road bridge where streets cross.
 Hide the slab under the channel (hide, never delete) and log it in `unreal/Scripts/neon_canal.txt`.
+
+## Floors 8/9 kit (jobs 72-80, Ryan, Dec 12)
+**Pictures to match:** blacksite-comms `references/floor8-9/v2/` (the five pictures and `BRIEF.md`). Each job names
+the picture its pieces come from. A piece that doesn't read like the one in its picture goes back.
+
+Ryan: no downloads from Fab, Quixel Megascans or any other asset library. Every piece of furniture and every prop
+is built by us, one at a time, to match the pictures. These are not Unreal scripts: the hand-in is glb files.
+- **Tools:** model in Sculta (github.com/wrong-nebula/sculta, built from source). Sculta makes no UVs or textures, so
+  any surface that needs a real texture (wood grain, fluted wood, fabric weave, moss, leaves) or lettering is finished
+  in headless Blender 5.3. Both run in the cloud; `sculta/trial-2026-12-11/` shows the setup. If your machine has
+  neither, work from the cloud.
+- **Format:** glTF 2.0 binary (`.glb`), metres, PBR metallic-roughness with image textures packed into the glb,
+  one piece per file, in your job's folder only. Ids `f89.<furn|decor|arch>.<kind>.<variant>`, used as the file name.
+  Floor pieces sit on Z=0 at their footprint centre; wall pieces have the back face at Y=0, bottom at Z=0, centred on
+  X. Everything faces -Y. No negative scale, no leftover modifiers. Add a `catalog.json` in your folder (id, size,
+  file, picture it matches).
+- **Preview:** render each piece with `sculta/trial-2026-12-11/tools/judge_render.py` and put the render next to the
+  crop of its picture in `previews/` in your folder.
+- **Self-review:** the passes in `RULES.md` apply: at least one bug pass and one cleanup pass, held against the
+  picture. List what each found in your PR.
+- **Hand-in:** a PR from `swarm/<job-id>` that adds files under your folder and nothing else. Bridget reviews and
+  merges it, or sends it back.
+
+## 72. `kit89_soft` (Katrina)
+From `floor8-offices.png`, `floor9-open-seating.png` and `floor9-wall-offices.png`: the curved olive sofa on its round
+rug, the beige curved sofa, beige lounge chairs, grey round poufs, the white lounge chair inside the glass offices,
+the woven round rug. Real fabric weave and soft seams, cushions that sag a little, slim dark or wood legs.
+
+## 73. `kit89_desks` (Max)
+From `floor9-open-seating.png` and `floor8-offices.png`: wood desks with a built-in planter box along the middle,
+the desk pods they make (two and four seats), mesh-back task chairs on five-star bases, the wood tables inside the
+arched rooms, and stools. Wood with real grain, black metal legs.
+
+## 74. `kit89_coffee` (Alex)
+From `floor9-open-seating.png` and `floor8-offices.png`: the coffee bar counter, an espresso machine with real detail
+(group heads, steam wand, cup rail), a grinder, the back shelving with cups, jars and bottles, a menu board with
+invented lettering. No real brand names or logos.
+
+## 75. `kit89_planters` (Quinn)
+From `floor8-stairs-view.png`, `floor8-elevator-entry.png` and `floor8-offices.png`: the round wood planter with a
+small tree, the round planter bench with a tree, concrete planters, big leafy potted plants and trailing plants for
+the desk planters, round wood tables, the paper lantern pendant cluster, paper globe pendants, and the round ring
+light from each glass office. Leaves have to be real leaves, not blobs.
+
+## 76. `kit89_glass` (whoever is free)
+From `floor9-wall-offices.png`, `floor8-offices.png` and `floor8-stairs-view.png`: glass office fronts in sections
+(straight, rounded corner, arched top), thin black frames, glass doors (single and double) with slim black pulls.
+Give each section's width and height in `catalog.json` so the PC can line them up.
+
+## 77. `kit89_moss` (whoever is free)
+From `floor8-stairs-view.png`, `floor8-elevator-entry.png` and `floor8-offices.png`: moss and fern wall panels, a
+half-round one set in a white panel, and an arch one sized to the arch in the stairs view. Real moss texture and
+ferns that stand out from it.
+
+## 78. `kit89_ceiling` (whoever is free)
+From `floor9-open-seating.png`, `floor8-offices.png` and `floor8-elevator-entry.png`: wood slat ceiling sections with
+linear lights between the slats (straight and curved), and wood beam grid sections. Sections tile edge to edge.
+
+## 79. `kit89_stage_desk` (whoever is free)
+From `floor8-stairs-view.png` and `floor8-elevator-entry.png`: the low wood stage under the moss arch, the curved
+reception counter with a fluted wood front and a dark top, and the stone stools by the planter bench. Leave a flat
+spot on the counter front for our Wurkit logo, which the PC places.
+
+## 80. `f89_place` (PC Claude session only, held until 72-79 are merged)
+**Not a worker job.** Import the merged glb pieces and place them to match the five pictures, per `BRIEF.md`. Build
+no furniture or props in Unreal; walls, floors, glass panes, the atrium and lights only.
