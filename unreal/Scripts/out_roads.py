@@ -18,7 +18,7 @@ own oroadx_ actors, it hides, moves and deletes nothing else, and it makes no ne
   asphalt instances, junction asphalt in the junctions), granite kerbs with their gutter, 5 m sidewalks (concrete
   25..470, granite base course 470..500), kerb returns (r 5 m) at every corner between two legs, straight kerbs across
   a closed side, concave fillets (r 6 m) at the outer corners, double yellow centre lines, dashed lane lines, parking
-  edge lines and bay ticks, zebra crossings (17 bars) and stop bars on the same side as downtown at every junction leg,
+  edge lines and bay ticks, zebra crossings (17 bars) and stop bars on the approaching lanes at every junction leg,
   dropped kerbs with tactile paving at both ends of every zebra, gutter drains and manholes.
 - The four roads the tram loop runs down (north and south edge roads, outer avenue, Paseo north) get a 2 m raised,
   planted median on the centre line for its columns (district_plan: "never into a lane"); the Paseo north's median
@@ -775,9 +775,9 @@ def build_run(B, M, S_, run, rng):
         for k in range(17):
             v0 = -825.0 + 100.0 * k
             paint(B, M["white"], run, za0, za1, v0, v0 + 50.0, "paint_white")
-        # same side as downtown (city_grid.py's legs: E +1, W -1, N -1, S +1), so a bar never changes side where
-        # an outskirts street meets a downtown one
-        sgn = -SIG(st) if end == "A" else SIG(st)
+        # across the approaching lanes, as street_traffic drives (DRIVE_RIGHT: +y is right of +x), e.g. an east
+        # leg's westbound cars drive at -y, so its bar is at -y
+        sgn = SIG(st) if end == "A" else -SIG(st)
         lo, hi = (MED_HALF + 30.0, hc - GUT_W - 10.0) if st["median"] else (30.0, 735.0)
         s_a, s_b = sorted((sb_ + d * STOP0, sb_ + d * STOP1))
         paint(B, M["white"], run, s_a, s_b, sgn * lo, sgn * hi, "paint_white")
