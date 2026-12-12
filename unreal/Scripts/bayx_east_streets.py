@@ -432,22 +432,24 @@ def crossings(with_tie):
                     "drops": [("v", AVE_C[0], (b0 + b1) / 2), ("v", AVE_C[1], (b0 + b1) / 2)], "stops": stops})
 
     for cyy, tag in ((cy_s, "South Quay"), (cy_n, "Harbour Light")):
-        # driving on the right (+y is left of +x): eastbound traffic keeps to the south half, westbound to the north
+        # driving on the right, as street_traffic.py (DRIVE_RIGHT; in Unreal +y is to the RIGHT of +x): eastbound
+        # traffic keeps to the north half, westbound to the south half. Each stop bar is on the approaching lane.
         across_x("%s west of Lumen" % tag, AVE[0] - XW1, AVE[0] - XW0, cyy,
-                 (AVE[0] - STOP1, AVE[0] - STOP0, cyy - lane_hi, cyy - lane_lo))
+                 (AVE[0] - STOP1, AVE[0] - STOP0, cyy + lane_lo, cyy + lane_hi))     # eastbound, north half
         across_x("%s east of Lumen" % tag, AVE[1] + XW0, AVE[1] + XW1, cyy,
-                 (AVE[1] + STOP0, AVE[1] + STOP1, cyy + lane_lo, cyy + lane_hi))
-    # Lumen Avenue's legs at the two T junctions: southbound keeps to the west half, northbound to the east half
+                 (AVE[1] + STOP0, AVE[1] + STOP1, cyy - lane_hi, cyy - lane_lo))     # westbound, south half
+    # Lumen Avenue's legs at the two T junctions: northbound keeps to the west half, southbound to the east half
+    # (street_traffic.py's place_paseo: the west half of a north-south road carries +y traffic)
     across_y("Lumen north of South Quay", S_ST[1] + XW0, S_ST[1] + XW1,
-             [(cx - lane_hi, cx - lane_lo, S_ST[1] + STOP0, S_ST[1] + STOP1)])
+             [(cx + lane_lo, cx + lane_hi, S_ST[1] + STOP0, S_ST[1] + STOP1)])      # southbound, east half
     across_y("Lumen south of Harbour Light", N_ST[0] - XW1, N_ST[0] - XW0,
-             [(cx + lane_lo, cx + lane_hi, N_ST[0] - STOP1, N_ST[0] - STOP0)])
+             [(cx - lane_hi, cx - lane_lo, N_ST[0] - STOP1, N_ST[0] - STOP0)])      # northbound, west half
     # the two canal promenades crossing Lumen Avenue, with a stop bar 1.5 m before each from both sides
     for c, tag in ((-1500.0, "south"), (1500.0, "north")):
         b0, b1 = c - 200.0, c + 200.0
         across_y("canal %s promenade" % tag, b0, b1,
-                 [(cx + lane_lo, cx + lane_hi, b0 - 190.0, b0 - 150.0),     # northbound, east half
-                  (cx - lane_hi, cx - lane_lo, b1 + 150.0, b1 + 190.0)])    # southbound, west half
+                 [(cx - lane_hi, cx - lane_lo, b0 - 190.0, b0 - 150.0),     # northbound, west half
+                  (cx + lane_lo, cx + lane_hi, b1 + 150.0, b1 + 190.0)])    # southbound, east half
     if with_tie:                                    # raised zebra on the Gate Avenue table (bars along y)
         tcx = (TIE_C[0] + TIE_C[1]) / 2
         b0, b1 = TABLE_Y[0] + 50.0, TABLE_Y[1] - 20.0
