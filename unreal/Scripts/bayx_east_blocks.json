@@ -777,6 +777,17 @@
    "street"
   ]
  ],
+ "driveways": [
+  {
+   "block": "NW",
+   "street": "Harbour Light Drive",
+   "x0": 26900.0,
+   "x1": 27700.0,
+   "kerb_y": 10500.0,
+   "for": "job 43's garage entry (NW north face)"
+  }
+ ],
+ "driveways_note": "vehicle crossovers in the kerb (laid kerb, ramped footway); job 43 puts its garage barrier lane over this span, job 44 keeps parked cars, trees and furniture off it",
  "lamps_note": "street lamps stand 70 cm in from the kerb face with the head over the road; promenade lanterns are 4.5 m posts. Street trees and palms go between them (job 44).",
  "gate_avenue_ground_asphalt_top": -3798.6000000000004
 }
