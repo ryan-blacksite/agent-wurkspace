@@ -33,14 +33,18 @@ What it builds (label prefix upbx_, folder City/Uptown/Boulevard, new assets onl
   kerb, each in a stone-framed grate with an in-grade uplight and a narrow spot washing its trunk. Between the palms,
   black classical lantern posts with warm glass lanterns, and low clipped box hedges in stone-edged beds.
 - Cafe terraces on the back strip of each sidewalk (about 1.4 m, leaving 1.7 m clear to walk): white marble bistro
-  tables, cream and black chairs, square cream umbrellas, a cream canvas windscreen with the cafe's invented name, and
-  a carved stone planter with topiary at each end.
+  tables, cream and black chairs, square cream umbrellas through the end tables, a cream canvas windscreen with the
+  cafe's invented name, a carved stone planter with topiary at each end and, where the air above is clear, string
+  lights (warm bulbs every 40 cm on four slim black corner posts, hanging to about 2.85 m, above the umbrellas).
+  The buildings stand 15 m inside the block line (job 35's EDGE_KEEP), so no terrace sits in front of a door.
 - A raised planted median on the carriageway's centre line, 3 m wide with granite edging and rounded ends, stopping
   short of the crossings and stop bars: a clipped box hedge, cone and ball topiary, white and lavender flowers, uplights.
 - Cobble-look crossings: a granite setts band with white stone stripes laid over job 34's zebra at each junction leg
   it built, edged in granite.
-- The plaza at the water end: pale limestone paving with granite bands, a tiered white marble fountain (basin, two
-  bowls with falling water, a centre jet, lit from below) inside a granite compass ring, carved planters with spiral
+- The plaza at the water end: pale limestone paving with granite bands, granite steps (16 cm risers at most) up from
+  the boulevard's sidewalk ends where the deck stands higher, a tiered white marble fountain (basin, two bowls with a
+  raised lip and water filling them, sheets falling off their lips, a centre jet, lit from below) inside a granite
+  compass ring, carved planters with spiral
   topiary, candelabra lanterns, stone benches and a stone balustrade along the east edge looking out over the Paseo to
   the Marina pad and the bay, two coin viewers at its opening, black bollards closing the carriageway end, name stones
   ("HALCYON PLAZA") and boulevard signs ("HALCYON BOULEVARD"). All names are invented.
@@ -98,7 +102,8 @@ D_WALK0 = HALF_ROAD + KERB_W      # 1025: sidewalk from here ...
 D_WALK1 = D_WALK0 + WALK_W        # 1525: ... to here (distance from the street's centre line)
 D_PROBE = 1275.0                  # where the sidewalk is read (its middle, clear of job 34's lamp and tree line at 1085)
 ZEBRA_IN = 450.0                  # job 34's zebra centre from a built junction's edge
-ZEBRA_BARS = [-880.0 + i * 220.0 for i in range(9)]
+ZEBRA_BARS = [-880.0 + i * 220.0 for i in range(9)]   # our stone stripes; job 34's 17 painted bars (v -825..825,
+#                                                       band 250..650 from the block line) lie under the setts
 
 # ------------------------------------------------------------------ the boulevard's own section
 D_TREE = 1150.0                   # palm / lantern / hedge line: the furniture strip by the kerb
@@ -718,9 +723,11 @@ def bistro_table(B, M, x, y, wt):
 
 
 def umbrella(B, M, x, y, wt):
-    """A square cream market umbrella, 2.3 m, its apex 2.55 m up."""
+    """A square cream market umbrella, 2.3 m, its apex 2.55 m up, its pole through a table (the weighted base under
+    the table's foot)."""
     apex = wt + 255.0
     B.rect("umbrella_base", M["black"], x - 22.0, x + 22.0, y - 22.0, y + 22.0, wt, wt + 8.0)
+    B.cyl("umbrella_base_cap", M["black"], x, y, wt + 8.0, wt + 11.0, 9.0, shadow=False)
     B.cyl("umbrella_pole", M["black"], x, y, wt + 8.0, apex + 4.0, 2.4, shadow=False)
     t = math.tan(math.radians(14.0))
     for k in range(4):
@@ -854,9 +861,15 @@ def dress_side(S, B, M, sm, rng, run, sg, names, stats):
             t += 100.0
             continue
         name = names.pop(0) if names else "CAFE"
-        terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt, stats)
+        lights = S.free(x0, x1, ty0, ty1, wt + 200.0, wt + 345.0)     # string lights only under open air
+        terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt, stats, lights)
         S.claim(x0, x1, ty0, ty1, wt + 2.0, wt + 200.0)
         S.claim(x0 + 50.0, x1 - 50.0, uy0, uy1, wt + 200.0, wt + 275.0)
+        if lights:
+            S.claim(x0, x1, ty0, ty1, wt + 275.0, wt + 345.0)
+        else:
+            log(f"  {run['name']} {'north' if sg > 0 else 'south'} side: terrace {name}: no room overhead for string "
+                f"lights ({S.why(x0, x1, ty0, ty1, wt + 200.0, wt + 345.0)})")
         log(f"  {run['name']} {'north' if sg > 0 else 'south'} side: terrace {name} at x {x0:.0f}..{x1:.0f}")
         made += 1
         last_end = x1
@@ -865,7 +878,54 @@ def dress_side(S, B, M, sm, rng, run, sg, names, stats):
     return palms
 
 
-def terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt0, stats):
+def festoon(B, M, p0, p1, sag, stats):
+    """One run of string lights from p0 to p1 (x, y, z), hanging sag cm at its middle: a thin black cable in short
+    straight pieces along the curve, a warm bulb in a black holder every ~40 cm."""
+    n = 12
+    pts = []
+    for i in range(n + 1):
+        t = i / float(n)
+        pts.append((p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t,
+                    p0[2] + (p1[2] - p0[2]) * t - 4.0 * sag * t * (1.0 - t)))
+    for a, b in zip(pts, pts[1:]):
+        B.seg("festoon_cable", CYL, M["black"], a, b, 0.45)
+    ln = math.dist(p0[:2], p1[:2])
+    nb = max(2, int(ln / 40.0))
+    for i in range(1, nb):
+        t = i / float(nb)
+        x = p0[0] + (p1[0] - p0[0]) * t
+        y = p0[1] + (p1[1] - p0[1]) * t
+        z = p0[2] + (p1[2] - p0[2]) * t - 4.0 * sag * t * (1.0 - t)
+        B.cyl("festoon_holder", M["black"], x, y, z - 4.0, z, 1.1, shadow=False)
+        B.ell("festoon_bulb", M["glow"], x, y, z - 7.5, 2.6, 2.6, 3.4)
+        stats["festoon_bulbs"] += 1
+
+
+def festoon_post(B, M, x, y, wt):
+    """A slim black steel post for string lights, 3.35 m: base plate, square shaft, ball finial, a hook ring."""
+    B.rect("festoon_post_plate", M["black"], x - 11.0, x + 11.0, y - 11.0, y + 11.0, wt, wt + 1.5, shadow=False)
+    B.rect("festoon_post", M["black"], x - 3.5, x + 3.5, y - 3.5, y + 3.5, wt + 1.5, wt + 330.0)
+    B.cyl("festoon_post_ring", M["black"], x, y, wt + 318.0, wt + 321.0, 5.0, shadow=False)
+    B.ell("festoon_post_finial", M["black"], x, y, wt + 334.0, 5.0, 5.0, 5.0)
+
+
+def terrace_lights(B, M, x0, x1, yf, yb, w, stats):
+    """String lights over a terrace: four posts at its corners, a run along the front and the back and two
+    crossing over the middle, hanging to about 2.85 m (the umbrellas' finials stop at 2.66 m)."""
+    xa, xb = x0 + 12.0, x1 - 12.0
+    zs = {}
+    for px in (xa, xb):
+        for py in (yf, yb):
+            wt = w(px)
+            festoon_post(B, M, px, py, wt)
+            zs[(px, py)] = wt + 319.0
+    sag = 34.0
+    for a, b in (((xa, yf), (xb, yf)), ((xa, yb), (xb, yb)), ((xa, yf), (xb, yb)), ((xa, yb), (xb, yf))):
+        festoon(B, M, (a[0], a[1], zs[a]), (b[0], b[1], zs[b]), sag, stats)
+    stats["festoon_terraces"] += 1
+
+
+def terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt0, stats, lights=False):
     vc = S.vc
 
     def w(x):
@@ -883,8 +943,7 @@ def terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt0, stats):
             cx = x - f * 52.0
             bistro_chair(B, M, cx, ymid + rng.uniform(-4.0, 4.0), w(cx), f)
         stats["tables"] += 1
-    for i in range(0, TER_TABLES - 1, 2):
-        ux = (tx[i] + tx[i + 1]) / 2.0
+    for ux in (tx[0], tx[-1]):                      # through the end tables: a base between tables hit the chairs
         umbrella(B, M, ux, ymid, w(ux))
         stats["umbrellas"] += 1
     # cream canvas windscreen on the street edge, open in the middle, the cafe's name on the left panel
@@ -900,6 +959,8 @@ def terrace(S, B, M, rng, x0, x1, sg, ymid, face, name, wt0, stats):
     wt = w((xa + xm) / 2.0)
     nx = math.sin(math.radians(face))
     text("cafe_name", name, (xa + xm - 35.0) / 2.0, ye + nx * 1.2, wt + 60.0, face, 13.0, rgb=(40, 38, 34))
+    if lights:
+        terrace_lights(B, M, x0, x1, vc + sg * (D_TER0 + 12.0), vc + sg * (D_WALK1 - 12.0), w, stats)
 
 
 # ------------------------------------------------------------------ the median
@@ -946,8 +1007,8 @@ def median(S, B, M, rng, run, stats):
                        shadow=False)
             S.claim(a, b, vc - hw, vc + hw, top - 2.0, top + 160.0)
         for (xe, top) in ((s0 + hw, isl[0][2]), (s1 - hw, isl[-1][2])):
-            B.cyl("median_nose", M["kerb"], xe, vc, top - 2.0, top + 15.0, hw)
-            B.cyl("median_nose_soil", M["soil"], xe, vc, top + 15.0, top + 16.0, hw - 14.0, shadow=False)
+            B.cyl("median_nose", M["kerb"], xe, vc, top - 2.0, top + 15.3, hw)        # a hair above the kerb run it
+            B.cyl("median_nose_soil", M["soil"], xe, vc, top + 15.3, top + 16.3, hw - 14.0, shadow=False)  # overlaps
         # planting: topiary every 6 m (cone, ball alternating), clipped hedge between, flowers along both edges
         feats = []
         x = s0 + hw + 120.0
@@ -1010,7 +1071,7 @@ def crossing(S, B, M, xc, run, stats):
     for i, v in enumerate((-750.0, -250.0, 250.0, 750.0)):
         tp = tops[i]
         B.rect("crossing_setts", M["setts"], xc - 195.0, xc + 195.0, vc + v - 251.0, vc + v + 251.0, tp - 1.0,
-               tp + 1.2, shadow=False)
+               tp + 1.2 + 0.1 * (i % 2), shadow=False)                  # neighbours overlap 2 cm: tops differ
         for k in (-1.0, 1.0):
             B.rect("crossing_edge", M["kerb"], xc + k * 205.0 - 10.0, xc + k * 205.0 + 10.0, vc + v - 251.0,
                    vc + v + 251.0, tp - 1.0, tp + 1.4, shadow=False)
@@ -1065,16 +1126,57 @@ def plaza(S, B, M, rng, street, walk_end, stats):
         + (f"level with the boulevard's sidewalk ({walk_end:.1f})" if walk_end is not None and abs(top - walk_end) < 0.5
            else f"boulevard sidewalk {'not found' if walk_end is None else f'at {walk_end:.1f}'}"))
     S.claim(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR)
-    # deck and paving pattern
-    B.rect("plaza_deck", M["pavers"], px0, px1, y0, y1, gmin - 15.0, top)
-    for (a0, a1, b0, b1) in ((px0, px1, y0, y0 + 40.0), (px0, px1, y1 - 40.0, y1), (px0, px0 + 40.0, y0, y1),
-                             (px1 - 40.0, px1, y0, y1)):
+    # where the deck stands above the boulevard's sidewalk ends, granite steps down to them across the boulevard's
+    # width at the deck's west edge, but only when every tread stands clear of the ground under it (a tread the ground
+    # covers would leave the bank showing anyway): else no steps, logged. Beyond the steps (or everywhere without them)
+    # a granite course faces the deck's west edge.
+    step = (top - walk_end) if walk_end is not None else 0.0
+    nst = int(math.ceil(step / 16.0)) if step > 3.0 else 0
+    ys0, ys1 = max(y0 + 40.0, vc - D_WALK1), min(y1 - 40.0, vc + D_WALK1)
+    treads = [(px0 + i * 35.0, px0 + (i + 1) * 35.0, walk_end + step * (i + 1) / nst) for i in range(nst - 1)]
+    for ta, tb, tz in treads:
+        worst = None
+        for tx in (ta + 2.0, (ta + tb) / 2.0, tb - 2.0):
+            ty = ys0
+            while ty <= ys1 + 1.0:
+                g = S.ground(tx, min(ty, ys1))
+                if g is not None and (worst is None or g > worst[0]):
+                    worst = (g, tx, min(ty, ys1))
+                ty += 100.0
+        if worst is not None and worst[0] > tz - 1.0:
+            log(f"plaza: no steps: the ground at ({worst[1]:.0f}, {worst[2]:.0f}) is at {worst[0]:.1f}, over the "
+                f"{tz:.1f} tread a {nst}-step flight from the sidewalk ({walk_end:.1f}) needs there; the deck's edge "
+                "meets the ground with a granite course instead")
+            nst = 0
+            treads = []
+            break
+    pd0 = px0 + max(0, nst - 1) * 35.0                        # the deck proper starts behind the treads
+    for ta, tb, tz in treads:
+        B.rect("plaza_step", M["kerb"], ta, tb + 1.0, ys0, ys1, gmin - 15.0, tz)
+        B.rect("plaza_step_nosing", M["granite_dark"], ta - 0.5, ta + 5.0, ys0, ys1, tz - 3.0, tz + 0.4, shadow=False)
+    if nst:
+        B.rect("plaza_step_nosing", M["granite_dark"], pd0 - 0.5, pd0 + 5.0, ys0, ys1, top - 3.0, top + 0.4,
+               shadow=False)
+        for yc in (ys0, ys1) if nst > 1 else ():               # cheek walls closing the flight's ends
+            B.rect("plaza_step_cheek", M["kerb"], px0 - 0.5, pd0 + 0.5, yc - 12.0, yc + 12.0, gmin - 15.0, top + 0.6)
+        log(f"plaza: {nst} step{'s' if nst > 1 else ''} of {step / nst:.1f} cm up from the boulevard's sidewalk, "
+            f"y {ys0:.0f}..{ys1:.0f} (every tread clear of the ground under it)")
+    stats["plaza_steps"] = nst
+    # deck and paving pattern (beside the steps the deck runs out to the west edge)
+    B.rect("plaza_deck", M["pavers"], pd0, px1, y0, y1, gmin - 15.0, top)
+    for b0, b1 in ((y0, ys0 - 12.0), (ys1 + 12.0, y1)) if nst > 1 else ():
+        B.rect("plaza_deck", M["pavers"], px0, pd0 + 1.0, b0, b1, gmin - 15.0, top - 0.3)
+    for b0, b1 in ((y0, ys0 - 12.0), (ys1 + 12.0, y1)) if nst else ((y0, y1),):
+        B.rect("plaza_edge", M["kerb"], px0 - 2.0, px0 + 3.0, b0, b1, gmin - 15.0, top + 0.6)
+    w0 = pd0 + (5.0 if nst else 3.0)                          # clear of the top step's nosing or the edge course
+    for (a0, a1, b0, b1) in ((pd0, px1, y0, y0 + 40.0), (pd0, px1, y1 - 40.0, y1),     # butted at the corners
+                             (w0, pd0 + 40.0, y0 + 40.0, y1 - 40.0), (px1 - 40.0, px1, y0 + 40.0, y1 - 40.0)):
         B.rect("plaza_band", M["granite_dark"], a0, a1, b0, b1, top - 0.5, top + 0.6, shadow=False)
     fx, fy = (px0 + px1) / 2.0, vc
     yb = y0 + 600.0
     while yb < y1 - 300.0:
         if abs(yb - fy) > 600.0:
-            B.rect("plaza_band", M["granite_dark"], px0 + 40.0, px1 - 40.0, yb - 10.0, yb + 10.0, top - 0.5, top + 0.6,
+            B.rect("plaza_band", M["granite_dark"], pd0 + 40.0, px1 - 40.0, yb - 10.0, yb + 10.0, top - 0.5, top + 0.6,
                    shadow=False)
         yb += 600.0
     B.cyl("plaza_ring", M["granite_dark"], fx, fy, top - 0.5, top + 0.7, 590.0, shadow=False)
@@ -1091,12 +1193,12 @@ def plaza(S, B, M, rng, street, walk_end, stats):
         a = math.radians(45.0 + 90.0 * k)
         carved_planter(B, M, fx + 500.0 * math.cos(a), fy + 500.0 * math.sin(a), top, "spiral", 1.15)
         stats["planters"] += 1
-    for cx in (px0 + 190.0, px1 - 190.0):
+    for cx in (pd0 + 190.0, px1 - 190.0):
         for cy in (y0 + 240.0, y1 - 240.0):
             candelabra(B, M, cx, cy, top, True)
             stats["lanterns"] += 3
     for cy in (fy - 1150.0, fy + 1150.0):
-        lantern_post(B, M, px0 + 190.0, cy, top)
+        lantern_post(B, M, pd0 + 190.0, cy, top)
         stats["lanterns"] += 1
     # stone benches facing the water along the east side, and round the fountain
     for dy in (1100.0, 2300.0):
@@ -1113,17 +1215,17 @@ def plaza(S, B, M, rng, street, walk_end, stats):
     # bollards closing the carriageway end; boulevard signs and name stones by the sidewalk ends
     by = vc - 900.0
     while by <= vc + 900.0 + 1.0:
-        bollard(B, M, px0 + 35.0, by, top)
+        bollard(B, M, pd0 + 35.0, by, top)
         by += 150.0
         stats["bollards"] += 1
     for k in (-1.0, 1.0):
         sy = fy + k * 1950.0
         if y0 + 100.0 < sy - 130.0 and sy + 130.0 < y1 - 100.0:
-            B.rect("name_stone", M["lime"], px0 + 150.0, px0 + 195.0, sy - 125.0, sy + 125.0, top, top + 62.0)
-            B.rect("name_stone_cap", M["lime"], px0 + 146.0, px0 + 199.0, sy - 129.0, sy + 129.0, top + 62.0,
+            B.rect("name_stone", M["lime"], pd0 + 150.0, pd0 + 195.0, sy - 125.0, sy + 125.0, top, top + 62.0)
+            B.rect("name_stone_cap", M["lime"], pd0 + 146.0, pd0 + 199.0, sy - 129.0, sy + 129.0, top + 62.0,
                    top + 68.0)
-            text("plaza_name", PLAZA_NAME, px0 + 149.0, sy, top + 34.0, 180.0, 15.0, rgb=(176, 138, 82))
-        street_sign(B, M, px0 + 95.0, fy + k * 1700.0, top, 90.0)
+            text("plaza_name", PLAZA_NAME, pd0 + 149.0, sy, top + 34.0, 180.0, 15.0, rgb=(176, 138, 82))
+        street_sign(B, M, pd0 + 95.0, fy + k * 1700.0, top, 90.0)
     stats["plaza"] = 1
 
 
@@ -1134,8 +1236,11 @@ def fountain(B, M, fx, fy, top, stats):
         a = 360.0 * i / n
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         seg = 2.0 * math.pi * 380.0 / n * 1.06
-        B.box("fountain_wall", M["marble"], fx + 365.0 * ca, fy + 365.0 * sa, top + 22.5, 30.0, seg, 45.0, a)
-        B.box("fountain_coping", M["marble"], fx + 372.0 * ca, fy + 372.0 * sa, top + 48.5, 46.0, seg * 1.02, 7.0, a)
+        dz = 0.4 if i % 2 else 0.0                  # neighbours overlap: never two tops in one plane
+        B.box("fountain_wall", M["marble"], fx + 365.0 * ca, fy + 365.0 * sa, top + (45.0 + dz) / 2.0, 30.0, seg,
+              45.0 + dz, a)
+        B.box("fountain_coping", M["marble"], fx + 372.0 * ca, fy + 372.0 * sa, top + 48.5 + dz, 46.0, seg * 1.02,
+              7.0, a)
     B.cyl("fountain_floor", M["pool"], fx, fy, top, top + 4.0, 352.0, shadow=False)
     B.cyl("fountain_water", M["water"], fx, fy, top + 34.0, top + 35.5, 351.0, shadow=False)
     for i in range(12):
@@ -1147,21 +1252,21 @@ def fountain(B, M, fx, fy, top, stats):
     B.ell("fountain_foot", M["marble"], fx, fy, top + 38.0, 46.0, 46.0, 18.0)
     B.cyl("fountain_column", M["marble"], fx, fy, top + 30.0, top + 125.0, 24.0)
     B.ell("fountain_knop", M["marble"], fx, fy, top + 85.0, 33.0, 33.0, 12.0)
-    B.ell("fountain_bowl", M["marble"], fx, fy, top + 128.0, 172.0, 172.0, 24.0)
-    B.cyl("fountain_bowl_water", M["water"], fx, fy, top + 139.0, top + 140.5, 152.0, shadow=False)
-    for i in range(20):
+    w1 = tazza(B, M, fx, fy, top + 124.0, 172.0, 22.0, 6.0, 24)
+    for i in range(20):                             # the sheet falling off the lip into the basin
         a = 2.0 * math.pi * i / 20.0
-        B.box("fountain_fall", M["jet"], fx + 171.0 * math.cos(a), fy + 171.0 * math.sin(a), top + 85.5, 1.2, 9.0,
-              102.0, math.degrees(a), shadow=False)
+        z0, z1 = top + 36.0, w1 + 4.0
+        B.box("fountain_fall", M["jet"], fx + 178.0 * math.cos(a), fy + 178.0 * math.sin(a), (z0 + z1) / 2.0, 1.2,
+              9.0, z1 - z0, math.degrees(a), shadow=False)
     # upper column, bowl and finial with the centre jet
     B.cyl("fountain_column", M["marble"], fx, fy, top + 140.0, top + 212.0, 14.0)
     B.ell("fountain_knop", M["marble"], fx, fy, top + 176.0, 21.0, 21.0, 9.0)
-    B.ell("fountain_bowl", M["marble"], fx, fy, top + 216.0, 86.0, 86.0, 13.0)
-    B.cyl("fountain_bowl_water", M["water"], fx, fy, top + 222.0, top + 223.5, 76.0, shadow=False)
-    for i in range(12):
+    w2 = tazza(B, M, fx, fy, top + 210.0, 86.0, 12.0, 5.0, 16)
+    for i in range(12):                             # falling into the lower bowl's water
         a = 2.0 * math.pi * i / 12.0
-        B.box("fountain_fall", M["jet"], fx + 85.0 * math.cos(a), fy + 85.0 * math.sin(a), top + 181.0, 1.2, 7.0,
-              78.0, math.degrees(a), shadow=False)
+        z0, z1 = w1 + 0.5, w2 + 3.0
+        B.box("fountain_fall", M["jet"], fx + 91.0 * math.cos(a), fy + 91.0 * math.sin(a), (z0 + z1) / 2.0, 1.2,
+              7.0, z1 - z0, math.degrees(a), shadow=False)
     B.ell("fountain_finial", M["marble"], fx, fy, top + 238.0, 15.0, 15.0, 22.0)
     B.cyl("fountain_jet", M["jet"], fx, fy, top + 255.0, top + 335.0, 2.6, shadow=False)
     B.ell("fountain_spray", M["jet"], fx, fy, top + 338.0, 14.0, 14.0, 9.0, 0.0)
@@ -1170,6 +1275,23 @@ def fountain(B, M, fx, fy, top, stats):
         spot_up(f"fountain_{k + 1}", fx + 255.0 * math.cos(a), fy + 255.0 * math.sin(a), top + 8.0, 220.0, 800.0,
                 cone=28.0, color=(255, 214, 170))
     stats["fountain"] = 1
+
+
+def tazza(B, M, fx, fy, e, r, depth, lip, n):
+    """A fountain bowl, its widest point at height e: a marble underside (the lower half of a flattened sphere), the
+    water filling the bowl to just under the rim (it also hides the sphere's upper half), and a raised marble lip
+    round the water. Returns the water's top."""
+    B.ell("fountain_bowl", M["marble"], fx, fy, e, r - 2.0, r - 2.0, depth)
+    w = e + depth + 0.5
+    B.cyl("fountain_bowl_water", M["water"], fx, fy, e, w, r - 3.0, shadow=False)
+    for i in range(n):
+        a = 360.0 * i / n
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        dz = 0.3 if i % 2 else 0.0
+        z0, z1 = e - 3.0, w + 5.0 + dz
+        B.box("fountain_bowl_lip", M["marble"], fx + (r - 3.0 + lip / 2.0) * ca, fy + (r - 3.0 + lip / 2.0) * sa,
+              (z0 + z1) / 2.0, lip, 2.0 * math.pi * r / n * 1.08, z1 - z0, a)
+    return w
 
 
 def balustrade(B, M, x, ya, yb, top):
@@ -1181,8 +1303,8 @@ def balustrade(B, M, x, ya, yb, top):
     npil = max(1, int(round((yb - ya) / 300.0)))
     pil = [ya + (yb - ya) * i / npil for i in range(npil + 1)]
     for py in pil:
-        B.rect("balustrade_pillar", M["lime"], x - 18.0, x + 18.0, py - 18.0, py + 18.0, top, top + 108.0)
-        B.rect("balustrade_cap", M["lime"], x - 22.0, x + 22.0, py - 22.0, py + 22.0, top + 108.0, top + 115.0)
+        B.rect("balustrade_pillar", M["lime"], x - 19.5, x + 19.5, py - 19.5, py + 19.5, top, top + 108.0)
+        B.rect("balustrade_cap", M["lime"], x - 23.0, x + 23.0, py - 23.0, py + 23.0, top + 108.0, top + 115.0)
     for p0, p1 in zip(pil, pil[1:]):
         nb = max(1, int((p1 - p0 - 36.0) / 28.0))
         for i in range(nb):
@@ -1225,7 +1347,7 @@ def run():
     names = list(CAFES)
     stats = {k: 0 for k in ("palm_n", "lanterns", "hedge_beds", "terraces", "tables", "umbrellas", "planters",
                             "median_topiary", "median_lights", "median_m", "crossings", "benches", "bollards",
-                            "furniture_skipped", "plaza", "fountain")}
+                            "furniture_skipped", "plaza", "fountain", "festoon_terraces", "festoon_bulbs")}
     B = Batch()
     avenues = [a for a in OP.NEW_AVENUES if a[2] <= vc <= a[3]]
     runs = runs_of(street, span)

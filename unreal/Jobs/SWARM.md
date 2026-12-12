@@ -752,6 +752,10 @@ coffee shops, a gelato bar, small shops and two more walk-in lounges, glass fron
 job 56. At street level, inside `island_ring`: the island plaza, a garden with trees and lawns, seating, a large fountain or
 water feature, and at `ISLAND_LANDMARK` the River Walk's landmark (a tall, lit, modern sculpture people would meet under;
 job 67 puts the spawn point beside it).
+- **PC, before running `rw_island.py`:** job 54 leaves the island at street level, so dig the unit footprints first:
+  in each `ISLAND_PLOTS` arc, lower the landscape (edit layer) between `inner_walk` and `island_ring` to `RW_WALK_Z` and
+  cut any street ground plane there (hide and re-lay). The script's street terrace roofs them at street level; it skips
+  any unit whose footprint isn't dug and refuses the whole run if either walk-in lounge can't be built.
 
 ## 58. `rw_life` (needs 55, 56, 57)
 **Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
