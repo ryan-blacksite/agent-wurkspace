@@ -88,6 +88,8 @@ def add(key, bounds, mat, yaw=0.0):
         raise ValueError(f"Degenerate part {key}: {bounds}")
     if not CLEAR.is_clear(*bounds, what=key):
         return False
+    if not CLEAR.commit():    # this piece is built: trees and shrubs in its box go first
+        return False
     QUEUES.setdefault(mat, []).append((bounds, yaw))
     return True
 

@@ -306,8 +306,7 @@ def clear_box(clear, what, x, y, yaw, depth, width, z0, z1, margin=50.0):
     x0, x1, y0, y1 = aabb(x, y, yaw, depth, width)
     if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what):
         return False
-    clear.claim(x0, x1, y0, y1, z0, z1)
-    return True
+    return clear.claim(x0, x1, y0, y1, z0, z1)
 
 
 def skip(what, x, y, why):
@@ -406,10 +405,15 @@ def place_pylon(clear, M, place, x, y, yaw, banner=False, wide=False):
     if hi is None:
         return skip(f"{place} tower-top", x, y, why)
     base = hi + 10.0
-    if not clear_box(clear, f"{place} tower-top mast", x, y, yaw, 620.0, 620.0, lo - 100.0, base + 1450.0):
+    mast = aabb(x, y, yaw, 620.0, 620.0) + (lo - 100.0, base + 1450.0)
+    screen = aabb(x, y, yaw, 320.0, 2100.0) + (base + 1600.0, base + 2700.0)
+    # check both before claiming either, so a refused screen leaves the mast spot (and its trees) alone
+    if not clear.is_clear(*mast, margin=50.0, what=f"{place} tower-top mast"):
         return False
-    if not clear_box(clear, f"{place} tower-top screen", x, y, yaw, 320.0, 2100.0, base + 1600.0,
-                     base + 2700.0):
+    if not clear.is_clear(*screen, margin=50.0, what=f"{place} tower-top screen"):
+        clear.rollback()
+        return False
+    if not (clear.claim(*mast) and clear.claim(*screen)):
         return False
     fr = Frame(place, "TOWERTOP", x, y, yaw)
     build_pylon(fr, M, next_ad(), base, lo, next_ad() if banner else None, wide)
