@@ -36,8 +36,11 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "
   } else {
     const base = process.env.GITHUB_BASE_REF || "main";
     const git = (args) => execFileSync("git", args, { encoding: "utf8" });
+    // On pull_request, HEAD is GitHub's synthetic merge with main, which always has the new text.
+    // Ask about the worker's own head commit instead.
+    const head = process.env.PR_HEAD_SHA || "HEAD";
     let hasDec12Text = true;
-    try { git(["merge-base", "--is-ancestor", DEC12_TEXT, "HEAD"]); } catch { hasDec12Text = false; }
+    try { git(["merge-base", "--is-ancestor", DEC12_TEXT, head]); } catch { hasDec12Text = false; }
     const scripts = git(["diff", "--name-only", "--diff-filter=AM", `origin/${base}...HEAD`]).split("\n")
       .filter((f) => f.startsWith("unreal/Scripts/") && f.endsWith(".py"))
       .map((f) => ({ file: f, text: git(["show", `HEAD:${f}`]) }));
