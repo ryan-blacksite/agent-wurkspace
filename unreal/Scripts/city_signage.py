@@ -106,6 +106,7 @@ def ism_actor(label, sm, mat_list, transforms):
     for i, m_ in enumerate(mat_list):
         if m_ is not None:
             comp.set_material(i, m_)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -282,6 +283,27 @@ def wall_pos(face, run, a, out):
     return wx, wy
 
 
+CLEAR = [None]      # the run's city_clear.Clearance, set in run()
+
+
+def fits(face, run, a_c, along, d1, z0, z1, what):
+    """True (and claimed) if the whole piece group's volume in front of the wall is free.
+
+    The two facade traces only sample two heights every STATION, so this checks the actual group bounds against
+    everything already in the level (and this run's own earlier pieces) before anything is queued. The check starts
+    5 cm off the traced face so the mounting wall itself never counts; a fixture sticking out further than that does."""
+    x0, y0 = wall_pos(face, run, a_c - along / 2.0, 5.0)
+    x1, y1 = wall_pos(face, run, a_c + along / 2.0, max(d1, 30.0))
+    clear = CLEAR[0]
+    why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+    if why is not None:
+        clear.skipped += 1
+        log(f"skip {what} on {face.block} {face.side} at {a_c:.0f}: blocked by {why}")
+        return False
+    clear.claim(x0, x1, y0, y1, z0, z1)
+    return True
+
+
 def place_wall_box(b, face, run, key, mat, a_c, z_c, out, along, height, shift=0.0):
     cx, cy = wall_pos(face, run, a_c, shift + out / 2.0)
     if face.side in ("E", "W"):
@@ -356,6 +378,8 @@ def blade(b, face, run, M, idx):
     mid = run[len(run) // 2]
     a_c = mid[0]
     mat = M[BLADES[idx % len(BLADES)]]
+    if not fits(face, run, a_c, 22.0, OFFSET + 20.0 + 92.0, CP.G + 329.0, CP.G + 399.0, "blade sign"):
+        return
     place_wall_box(b, face, run, "blade_frame", M["panel"], a_c, CP.G + 362.0, 92.0, 8.0, 66.0, shift=OFFSET + 20.0)
     place_wall_box(b, face, run, "blade_glow", mat, a_c, CP.G + 362.0, 84.0, 10.0, 58.0, shift=OFFSET + 20.0)
     place_wall_box(b, face, run, "blade_arm", M["metal"], a_c, CP.G + 396.0, 22.0, 6.0, 6.0, shift=OFFSET)
@@ -367,6 +391,8 @@ def awning(b, face, run, M, rng, bands):
     a_c = (a0 + a1) / 2.0
     w = min(600.0, max(260.0, (a1 - a0) * 0.7))
     if any(a_c - w / 2.0 < c + half and c - half < a_c + w / 2.0 for (c, half) in bands):
+        return
+    if not fits(face, run, a_c, w, OFFSET + 112.0, CP.G + 296.0, CP.G + 306.0, "awning"):
         return
     am = M["awning"] if rng.random() < 0.55 else M["awning2"]
     place_wall_box(b, face, run, "awning", am, a_c, CP.G + 301.0, 110.0, w, 9.0, shift=OFFSET)
@@ -389,6 +415,8 @@ def label(b, face, run, M, block, text_budget):
         h = (sum(ord(c) for c in block) + int(face.yaw) + int(a_c)) % len(SHOP_NAMES)
         name = SHOP_NAMES[h]
         zc, zh, size = CP.G + 360.0, 50.0, 24.0
+    if not fits(face, run, a_c, w, OFFSET + 30.0, zc - zh / 2.0, zc + zh / 2.0, "name plate"):
+        return False
     place_wall_box(b, face, run, "sign_plate", M["panel"], a_c, zc, 4.0, w, zh, shift=OFFSET)
     wx, wy = wall_pos(face, run, a_c, OFFSET + 7.0)
     col = unreal.Color(r=255, g=242, b=220, a=255)
@@ -403,6 +431,8 @@ def address(b, face, run, M, block, text_budget):
         return
     a0, a1 = run_span(run)
     u = a0 + 55.0 if a0 < face.L / 2.0 else a1 - 55.0
+    if not fits(face, run, u, 74.0, OFFSET + 30.0, CP.G + 269.0, CP.G + 295.0, "address plaque"):
+        return
     place_wall_box(b, face, run, "addr_plate", M["panel_white"], u, CP.G + 282.0, 3.0, 74.0, 26.0, shift=OFFSET)
     wx, wy = wall_pos(face, run, u, OFFSET + 6.0)
     c = ord(block[0]) - ord("A") + 1
@@ -423,6 +453,7 @@ def run():
     log(f"removed {len(gone)} old {P}* actors")
 
     clear = CC.Clearance(own_prefix=P, log=log)
+    CLEAR[0] = clear
     M = build_materials()
     b = Batch()
     text_budget = [0]
