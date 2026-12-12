@@ -42,7 +42,8 @@ time from job 45's bayx_north_blocks.json and from what jobs 45 and 46 put in th
   panel with an invented abstract graphic, a route totem with an invented stop name) in place of a palm.
 - Cafe seating outside job 46's lit food and drink shops (found by their invented names): a navy awning with a white
   valance over the shop glass, two bistro tables with chairs, candles and white or sage parasols on the forecourt, and
-  one warm shadowless light under the awning.
+  one warm shadowless light under the awning. Where job 46's forecourt palm stands in front of the shop, the awning
+  is left out and the tables sit either side of its planter under the fronds, with no parasols.
 - Cars: parked along both kerbs and moving in both lanes (driving on the right, as street_traffic.py: +y is right of
   +x) on the avenues and cross streets between the junctions, half of them luxury models (coupes, grand tourers, big
   SUVs) for the Marina; built from street_traffic.py's car meshes and paints on main. No car within 8 m (moving) or
@@ -1352,7 +1353,7 @@ def cafe(B, clear, W, shop, rng, idx):
     gz = g - 2.0                                               # job 46's forecourt pavers are 2 cm on the lot
     # awning: as wide as fits between the shop's piers, out 8..165 cm, falling from 340 to 300 over the forecourt
     half = None
-    for h in (250.0, 215.0, 180.0):
+    for h in (250.0, 215.0, 180.0, 145.0, 110.0):          # down to one bay where a forecourt palm stands close
         r = _rect(f0.pt(8.0, -h), f0.pt(172.0, h))
         if clear.is_clear(r[0], r[1], r[2], r[3], gz + 290.0, gz + 350.0, margin=1.0, what="awning %s" % words):
             half = h
@@ -1378,22 +1379,43 @@ def cafe(B, clear, W, shop, rng, idx):
         lxw, lyw = f0.pt(110.0, 0.0)
         point_light("cafelight_%d" % idx, lxw, lyw, gz + 282.0, 220.0, 900.0)
         stat("awnings")
-    # two tables 3 m apart along the glass, 2.35 m out, each with its chairs facing it and a parasol
+    # two tables 3 m apart along the glass, 2.35 m out, each with its chairs facing it and a parasol. Where job 46's
+    # palm planter stands in front of the shop, a table moves along the glass, or sits just past the planter under
+    # the palm's fronds with no parasol (the palm shades it): the palm's bounding box fills its whole 5 m crown down
+    # to the soil, so that one check leaves the palm out and keeps its planter and shrubs.
     placed = 0
+    used = []
     for side in (-1.0, 1.0):
-        ly = side * 150.0
-        cx, cy = f0.pt(235.0, ly)
-        if not is_clear_box(clear, W, cx, cy, 112.0, 112.0, gz + 3.0, gz + 258.0, "cafe table at %s" % words, 10.0):
+        spot = None
+        for ly, shaded in ((side * 150.0, False), (side * 260.0, False), (side * 360.0, False),
+                           (side * 190.0, True)):
+            if any(abs(ly - u) < 170.0 for u in used):          # a table and its chairs need 1.7 m
+                continue
+            cx, cy = f0.pt(235.0, ly)
+            hx, top = (95.0, gz + 100.0) if shaded else (112.0, gz + 258.0)
+            skip = None
+            if shaded:
+                skip = ("bxnt_plant_palm",) + (RIPRAP if on_slab(W, cx - hx, cx + hx, cy - hx, cy + hx, 10.0) else ())
+            if clear_ok(clear, W, cx - hx, cx + hx, cy - hx, cy + hx, gz + 3.0, top, margin=10.0,
+                        what="cafe table at %s" % words, skip=skip):
+                spot = (ly, shaded, hx, top)
+                break
+        if spot is None:
             continue
+        ly, shaded, hx, top = spot
+        used.append(ly)
+        cx, cy = f0.pt(235.0, ly)
+        # a shaded table draws its chairs from its own seed, so the cafes and cars after it come out as before
+        trng = random.Random(SEED * 1000 + idx * 2 + int(side > 0)) if shaded else rng
         B.cyl("cafe_table_base", M["darkmetal"], cx, cy, gz + 2.0, gz + 4.0, 23.0)
         B.cyl("cafe_table_stem", M["darkmetal"], cx, cy, gz + 4.0, gz + 72.0, 3.0)
         B.cyl("cafe_table_top", M["tabletop"], cx, cy, gz + 72.0, gz + 75.0, 37.0)
         kx, ky = to_world(cx, cy, yaw, 0.0, 16.0)                # the candle beside the parasol pole
         B.cyl("cafe_candle_cup", M["shelter_glass"], kx, ky, gz + 75.0, gz + 81.0, 3.2, shadow=False)
         B.sphere("cafe_candle", M["candle"], kx, ky, gz + 78.5, 1.8, shadow=False)
-        a0 = rng.uniform(0.0, 90.0)
-        for j in range(rng.choice((2, 3, 3, 4))):
-            a = a0 + j * 90.0 + rng.uniform(-10.0, 10.0)
+        a0 = trng.uniform(0.0, 90.0)
+        for j in range(trng.choice((2, 3, 3, 4))):
+            a = a0 + j * 90.0 + trng.uniform(-10.0, 10.0)
             px = cx + 60.0 * math.cos(math.radians(a))
             py = cy + 60.0 * math.sin(math.radians(a))
             cf = Frame(B, px, py, gz + 2.0, a + 180.0)          # chair front (+x) faces the table
@@ -1405,6 +1427,11 @@ def cafe(B, clear, W, shop, rng, idx):
             for sy in (-18.5, 18.5):
                 cf.box("cafe_chair_back_post", M["black"], -19.0, sy, 66.0, 2.4, 2.4, 40.0, pitch=8.0)
             stat("cafe_chairs")
+        if shaded:
+            claim_box(clear, cx, cy, hx, hx, gz, top)
+            stat("cafe_tables")
+            placed += 1
+            continue
         # parasol: a pole and twelve pitched panels round it, a finial on top
         B.cyl("parasol_base", M["darkmetal"], cx + 0.0, cy, gz + 75.0, gz + 77.0, 6.0)
         B.cyl("parasol_pole", M["darkmetal"], cx, cy, gz + 77.0, gz + 252.0, 2.2)
@@ -1418,9 +1445,10 @@ def cafe(B, clear, W, shop, rng, idx):
         claim_box(clear, cx, cy, 112.0, 112.0, gz, gz + 258.0)
         stat("cafe_tables")
         placed += 1
-    stat("cafes")
+    if half is not None or placed:
+        stat("cafes")
     log("  cafe at %s (%s): %s awning, %d tables" % (words, label, "an" if half else "no", placed))
-    return True
+    return half is not None or placed > 0
 
 
 # ------------------------------------------------------------------ cars (street_traffic.py's meshes and paints)

@@ -16,35 +16,45 @@ Needs job 42 (bayx_east_blocks.json: the blocks, the levels and the canal corrid
 is chosen here from that file, nearest the district centre, and logged (a NOTE if the file's globe_block differs).
 
 What it builds (label prefix nglx_, folder Bay/East/Globe, assets only under /Game/Bay/East/Globe):
-- The venue, "LUMEN ORB" (an invented name), a 50 m glass sphere whose centre stands 17 m over its plinth, so the
+- The venue, "THE ORRERY" (an invented name), a 50 m glass sphere whose centre stands 17 m over its plinth, so the
   sphere meets the plinth in a circle 36.7 m across and rises 42 m. The skin is a generated mesh of flat glass panels that
   meet exactly on a grid of 48 meridians and latitude rings every 7.5 degrees (every 3.75 degrees above 45, where the
   cells narrow), closed by a flat glass oculus at 78.75 degrees. A white steel rib runs on every grid line with a
-  glowing teal LED strip on its outer face; a white ring beam stands where the sphere meets the plinth. The teal is
-  job 43's neon hue; the rib and oculus strips glow at `RIB_GLOW` (20), a touch under the towers' neon edges (26),
-  so the globe reads as part of the district without out-glowing it. The other teal lines stay softer (9 and 3).
+  glowing teal LED strip on its outer face, centred on the panels' shared edge so the glass edges sit inside it (the
+  latitude ribs 0.5 cm proud of the meridians at the nodes); a white ring beam stands where the sphere meets the
+  plinth. The teal is job 43's neon hue; the rib and oculus strips glow at `RIB_GLOW` (20), a touch under the
+  towers' neon edges (26), so the globe reads as part of the district without out-glowing it. The other teal lines
+  stay softer (9 and 3).
 - A round lit plinth: three 15 cm granite steps, each with a teal LED line under its nosing, and teal uplights on
   the top step washing the glass.
 - The grand entrance at plaza level, on the side facing the canal: an opening four grid cells wide cut in the
-  glass, a glass vestibule pushed out through it, four 3.8 m glass doors with brass pulls, steps down to the plaza,
+  glass, a glass vestibule pushed out through it (the cut cells keep their glass outside the vestibule's side walls,
+  so the skin closes on the vestibule, with a white jamb where they meet and the ring and base ring carried on to
+  it), four 3.8 m glass doors with brass pulls, steps down to the plaza,
   a white cantilever canopy with a teal edge line, downlights and the venue name. Inside: the lobby on the plinth
   top, a host desk, rope stanchions, a lit directory of the five floors.
-- The core: an open light well with a glass balustrade round each floor's opening, a teak helical stair round a
-  white newel (36 treads a floor, a landing at every floor) and two glass lift shafts with lit cars.
+- The core: an open light well with a glass balustrade round each floor's opening, a helical stair of honed black
+  stone treads round a white newel (36 treads a floor, a landing at every floor) and two glass lift shafts with lit
+  cars.
 - Five club floors at 6.5 m (NEON_GLOBE_FLOORS), each a generated ring slab inset from the glass with a glowing edge
   line in its own colour, and its own look, seen through the glass:
     1 PERIGEE, deep house: magenta. LED tile dance floor, laser fan.
-    2 COBALT DRIFT, nu-disco and funk: cobalt blue. LED tile dance floor, three mirror balls.
-    3 AMBERFALL, afro and latin house: amber. A teak floor under a canopy of hanging warm bulbs.
+    2 MIDNIGHT SATIN, nu-disco and funk: cobalt blue. LED tile dance floor, three mirror balls.
+    3 AMBERFALL, afro and latin house: amber light, crimson velvet. A polished grey stone floor under a canopy of
+      hanging warm bulbs.
     4 VERDANT STATIC, techno: green. A forest of vertical green LED tubes, laser fan.
-    5 APOGEE, trance and progressive: violet and white. A great halo of light hung under the dome.
+    5 VIOLET ASCENT, trance and progressive: violet and white. A great halo of light hung under the dome.
+  The names are invented and used nowhere else in the city (the venue's and job 43's included); no real names or
+  brands. No browns anywhere (the city look): white steel, glass, greys, black, the club colours and brass-gold
+  accents; no wood, no brown glass, no soil showing (the planters hold black gravel).
   Every floor also has a DJ riser (desk, decks, speaker stacks, LED wall), a curved bar with lit back bar, bottles
   and stools, four U-shaped booths with tables, a ring truss with moving-head lights (the halo on floor 5), downlights,
   coloured lights and two glowing labels (club name and music) facing the canal and Lumen Avenue.
 - The plaza: the whole block in pavers, a round plaza of granite with charcoal bands and two teal rings and radial
-  light lines set in the paving; twelve palms in square stone planters with a teal LED lip and a warm uplight each,
-  eleven teak benches, eleven slim lanterns at the plaza edge (the entrance axis kept clear), and a row of four
-  palms and three benches on the forecourt by Harbour Light Drive.
+  light lines set in the paving; twelve palms in square stone planters (a stone rim round black gravel) with a teal
+  LED lip and a warm uplight each, eleven benches with white solid-surface slats, eleven slim lanterns at the plaza
+  edge (the entrance axis kept clear), and a row of four palms and three benches on the forecourt by Harbour Light
+  Drive.
 
 Heights: off the block's lot top, measured by nine traces on the block (they must agree within 6 cm, and sit within
 50 cm of bayx_east_blocks.json's lot top; a NOTE is logged past 3 cm). Block paving +1 cm over the lot (0.5 over the
@@ -56,8 +66,8 @@ bay rectangle). The plaza circle must be clear or nothing is built; the block's 
 block is clear; the globe and its floors are built only when the globe's footprint is clear: the plinth's disc from
 the lot up, the sphere's own disc in 3 m height bands out to its widest radius in each band plus the ribs (25.3 m at
 the equator) and the entrance. Those are claimed before the plaza's palms, benches and lanterns, each checked before
-it is placed (a palm's crown too). Nothing goes in the
-canal corridor.
+it is placed: a palm's crown at the palm mesh's own radius, against everything but the globe's claim boxes (they cover
+its disc a little over), and held off the ribs exactly instead. Nothing goes in the canal corridor.
 Re-run: destroys only nglx_* actors, then rebuilds. No save step.
 
 Run in the live editor (the PC session, after jobs 42 and 71):
@@ -93,7 +103,7 @@ PALM = "/Game/Exterior/Props/SM_ext_palm"           # ~9.5 m palm, pivot at the 
 POLE = "/Game/City/Traffic/SM_Traf_Pole"
 FLIP = True                                          # triangle winding of generated meshes (city_grid.py's)
 
-VENUE = "LUMEN ORB"
+VENUE = "THE ORRERY"
 R = DP.NEON_GLOBE_D / 2.0                            # 2500
 ZC = 1700.0                                          # sphere centre over the plinth top
 NFLOORS = DP.NEON_GLOBE_FLOORS                       # 5
@@ -113,6 +123,7 @@ RING_LEDS = (2800.0, 2400.0)                         # teal rings in the paving
 TEAL = (0.0, 0.95, 0.85)                             # job 43's neon_teal hue, so the globe and the towers match
 RIB_GLOW = 20.0                                      # rib strips: a touch under job 43's neon edges (26)
 PALM_R, BENCH_R, LANTERN_R = 3000.0, 2600.0, 3080.0      # palms far enough out that their crowns clear the glass
+PALM_CROWN, PALM_H = 475.0, 950.0                    # SM_ext_palm at scale 1 when its bounds can't be read
 ENTRY_U0, ENTRY_U1 = 1500.0, 2460.0                  # the vestibule, out from the globe's axis
 ENTRY_HW, ENTRY_CW = 420.0, 540.0                    # half widths: vestibule, canopy and steps
 SIDE_AZ = {"S": -90.0, "N": 90.0, "E": 0.0, "W": 180.0}
@@ -121,13 +132,13 @@ SIDE_AZ = {"S": -90.0, "N": 90.0, "E": 0.0, "W": 180.0}
 CLUBS = [
     {"name": "PERIGEE", "music": "DEEP HOUSE", "rgb": (1.0, 0.08, 0.55), "velvet": (0.30, 0.03, 0.14),
      "floor": "dark", "feature": "tiles", "lasers": True, "bar_top": "black"},
-    {"name": "COBALT DRIFT", "music": "NU-DISCO & FUNK", "rgb": (0.10, 0.35, 1.0), "velvet": (0.03, 0.06, 0.24),
+    {"name": "MIDNIGHT SATIN", "music": "NU-DISCO & FUNK", "rgb": (0.10, 0.35, 1.0), "velvet": (0.03, 0.06, 0.24),
      "floor": "dark", "feature": "tiles", "mirror": True, "bar_top": "white"},
-    {"name": "AMBERFALL", "music": "AFRO & LATIN HOUSE", "rgb": (1.0, 0.52, 0.10), "velvet": (0.32, 0.15, 0.06),
-     "floor": "teak", "feature": "bulbs", "bar_top": "brass"},
+    {"name": "AMBERFALL", "music": "AFRO & LATIN HOUSE", "rgb": (1.0, 0.52, 0.10), "velvet": (0.42, 0.02, 0.03),
+     "floor": "stone", "feature": "bulbs", "bar_top": "brass"},
     {"name": "VERDANT STATIC", "music": "TECHNO", "rgb": (0.15, 1.0, 0.35), "velvet": (0.06, 0.06, 0.065),
      "floor": "dark", "feature": "tubes", "lasers": True, "bar_top": "black"},
-    {"name": "APOGEE", "music": "TRANCE & PROGRESSIVE", "rgb": (0.62, 0.28, 1.0), "velvet": (0.80, 0.78, 0.74),
+    {"name": "VIOLET ASCENT", "music": "TRANCE & PROGRESSIVE", "rgb": (0.62, 0.28, 1.0), "velvet": (0.80, 0.78, 0.74),
      "floor": "white", "feature": "halo", "bar_top": "white"},
 ]
 
@@ -215,6 +226,62 @@ def entrance_cells(face_az):
     i = int(round((face_az % 360.0) / (360.0 / MER)))
     cells = {((i + d) % MER, b) for d in (-2, -1, 0, 1) for b in (0, 1)}
     return cells, {(i + d) % MER for d in (-1, 0, 1)}
+
+
+def _across(face_az, p):
+    """How far a point (round the globe's centre) stands across the entrance axis (+ to the left going out)."""
+    f = math.radians(face_az)
+    return -math.sin(f) * p[0] + math.cos(f) * p[1]
+
+
+def _lerp(a, b, t):
+    return tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
+
+
+def clip_out(pts, face_az, s, closed=True):
+    """The part of a convex polygon (or, not closed, a segment) at least ENTRY_HW across the entrance axis on side s,
+    and the points where it was cut (on the vestibule's side plane)."""
+    def d(p):
+        return s * _across(face_az, p) - ENTRY_HW
+    out, cut = [], []
+    n = len(pts)
+    for k in range(n if closed else n - 1):
+        a, b = pts[k], pts[(k + 1) % n]
+        if d(a) >= 0.0:
+            out.append(a)
+        if (d(a) >= 0.0) != (d(b) >= 0.0):
+            q = _lerp(a, b, d(a) / (d(a) - d(b)))
+            out.append(q)
+            cut.append(q)
+    if not closed and d(pts[-1]) >= 0.0:
+        out.append(pts[-1])
+    return out, cut
+
+
+def entrance_infill(face_az):
+    """The glass that closes the skin on the vestibule: each cut cell's part more than ENTRY_HW across the entrance
+    axis (where the vestibule's side glass stands), as flat polygons round the globe's centre with the cell's centre
+    point; the jambs, where the side planes cut those panels (one segment a band, end to end); and the cells' foot
+    chords where they fall in the infill (band 0's on the plinth, band 1's on the -37.5 degree ring), as
+    (band, cell index, start, end)."""
+    skip, _ = entrance_cells(face_az)
+    es = elevations()
+    da = 360.0 / MER
+    panels, jambs, feet = [], [], []
+    for i, b in sorted(skip):
+        a0, a1 = i * da, (i + 1) * da
+        mid = sph((es[b] + es[b + 1]) / 2, (a0 + a1) / 2)
+        s = 1.0 if _across(face_az, mid) > 0.0 else -1.0
+        poly, cut = clip_out([sph(es[b], a0), sph(es[b], a1), sph(es[b + 1], a1), sph(es[b + 1], a0)], face_az, s)
+        if len(poly) < 3:
+            continue
+        panels.append((poly, mid))
+        if len(cut) == 2:
+            jambs.append(tuple(sorted(cut, key=lambda p: p[2])))
+        foot, _c = clip_out([sph(es[b], a0), sph(es[b], a1)], face_az, s, closed=False)
+        if len(foot) == 2:
+            feet.append((b, i, foot[0], foot[1]))
+    return panels, jambs, feet
 
 
 def floors():
@@ -320,9 +387,10 @@ class Geo:
         return build_mesh(name, self.v, self.uv, list(self.g.items()))
 
 
-def mesh_glass(skip):
+def mesh_glass(skip, face_az):
     """The sphere's glass skin around its centre: flat panels on the rib grid (each an isosceles trapezoid, so flat),
-    hard-edged, minus the entrance cells; the oculus a flat polygon."""
+    hard-edged, minus the entrance cells but for their parts outside the vestibule (entrance_infill); the oculus a flat
+    polygon."""
     g = Geo()
     es = elevations()
     da = 360.0 / MER
@@ -337,12 +405,18 @@ def mesh_glass(skip):
             c = sph((es[b] + es[b + 1]) / 2, (a0 + a1) / 2)
             g.quad(*ids, want=c, slot="glass")
             n += 1
+    nin = 0
+    for poly, mid in entrance_infill(face_az)[0]:
+        ids = [g.vert(p, (p[0] / 100, p[2] / 100)) for p in poly]
+        for k in range(1, len(ids) - 1):
+            g.tri(ids[0], ids[k], ids[k + 1], mid, "glass")
+        nin += 1
     top = sph(E_CAP, 0.0)[2]
     hub = g.vert((0.0, 0.0, top))
     rim = [g.vert(sph(E_CAP, i * da)) for i in range(MER)]
     for i in range(MER):
         g.tri(hub, rim[i], rim[(i + 1) % MER], (0.0, 0.0, 1.0), "glass")
-    log("glass skin: %d panels and the oculus" % n)
+    log("glass skin: %d panels, %d round the vestibule, and the oculus" % (n, nin))
     return g.build("SM_Nglx_GlassSkin")
 
 
@@ -391,6 +465,12 @@ def _nm(o):
     if o is None or isinstance(o, str):
         return o
     return o.get_name() if hasattr(o, "get_name") else str(o)
+
+
+# translucent parts drawn in a fixed order, so the glass doesn't pop as the camera moves (each glass actor is sorted
+# by its own bounds' centre, and the skin's centre is the globe's): the skin over everything inside it, the vestibule's
+# glass (mostly outside the skin) over the skin; the rest stays at 0
+SORT_PRIORITY = {"glass_skin": 1, "entry_glass": 2, "entry_door": 2}
 
 
 class Batch:
@@ -470,6 +550,11 @@ class Batch:
                 for i, m in enumerate(mats if isinstance(mats, (list, tuple)) else [mats]):
                     comp.set_material(i, m)
             comp.set_editor_property("cast_shadow", bool(shadow))
+            if label in SORT_PRIORITY:
+                try:
+                    comp.set_editor_property("translucency_sort_priority", SORT_PRIORITY[label])
+                except Exception as e:  # noqa: BLE001
+                    log("%s: translucency sort priority not set (%s)" % (label, e))
             a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts
             for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
                 if _m is not None:
@@ -578,8 +663,8 @@ def text_material():
 
 
 EXISTING = {"granite": "/Game/City/Grid/MI_Grid_Granite", "pavers": "/Game/City/Grid/MI_Grid_Pavers",
-            "border": "/Game/City/StreetLife/M_Lifex_PaverBorder", "soil": "/Game/City/Grid/MI_Grid_Soil",
-            "planter": "/Game/City/StreetLife/M_Lifex_PlanterStone", "teak": "/Game/City/StreetLife/M_Lifex_Teak",
+            "border": "/Game/City/StreetLife/M_Lifex_PaverBorder",
+            "planter": "/Game/City/StreetLife/M_Lifex_PlanterStone",
             "concrete": "/Game/City/StreetLife/M_Lifex_PlanterConcrete",
             "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
             "black": "/Game/City/StreetLife/M_Lifex_Black", "pole": "/Game/City/Traffic/M_Traf_Pole",
@@ -593,10 +678,13 @@ NEW = {  # key: (asset, base colour, roughness, metallic, emissive)
     "warm": ("M_Nglx_LedWarm", (1.0, 0.80, 0.58), 0.4, 0.0, 6.0),
     "dark_floor": ("M_Nglx_FloorDark", (0.025, 0.025, 0.03), 0.10, 0.0, None),
     "white_floor": ("M_Nglx_FloorWhite", (0.80, 0.80, 0.78), 0.12, 0.0, None),
+    "stone_floor": ("M_Nglx_FloorStone", (0.42, 0.42, 0.43), 0.18, 0.0, None),    # polished grey stone
+    "seat": ("M_Nglx_SeatWhite", (0.80, 0.81, 0.82), 0.30, 0.0, None),          # solid-surface bench slats
+    "gravel": ("M_Nglx_Gravel", (0.035, 0.035, 0.037), 0.95, 0.0, None),        # black gravel in the planters
     "dark_stone": ("M_Nglx_DarkStone", (0.04, 0.04, 0.045), 0.25, 0.0, None),
-    "brass": ("M_Nglx_Brass", (0.75, 0.56, 0.30), 0.28, 1.0, None),
+    "brass": ("M_Nglx_Brass", (0.92, 0.77, 0.45), 0.25, 1.0, None),            # polished brass-gold, not bronze
     "chrome": ("M_Nglx_Chrome", (0.95, 0.95, 0.95), 0.04, 1.0, None),
-    "amber_glass": ("M_Nglx_BottleAmber", (0.55, 0.24, 0.05), 0.15, 0.0, 0.9),
+    "green_glass": ("M_Nglx_BottleGreen", (0.08, 0.38, 0.14), 0.15, 0.0, 0.9),
     "clear_glass": ("M_Nglx_BottleClear", (0.62, 0.70, 0.66), 0.10, 0.0, 0.6),
     "screen": ("M_Nglx_ScreenWhite", (0.95, 0.93, 1.0), 0.4, 0.0, 5.0),
     "rope": ("M_Nglx_RopeVelvet", (0.28, 0.02, 0.10), 0.85, 0.0, None),
@@ -641,6 +729,8 @@ class Ctx:
         self.lights = []                 # (kind, label, x, y, z, rgb, cd, radius, pitch, yaw)
         self.face2 = face_az + 90.0      # the second label side (set from the block's avenue side in run())
         self.texts = []                  # (label, text, x, y, z, yaw, size, rgb)
+        self.globe = False               # the globe is built (its claims are in)
+        self.crown, self.palm_h = palm_size()
 
     def at(self, r, az, z=0.0):
         a = math.radians(az)
@@ -648,6 +738,18 @@ class Ctx:
 
     def ok(self, x0, x1, y0, y1, z0, z1, what, margin=5.0):
         return self.clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what)
+
+
+def palm_size():
+    """SM_ext_palm's crown radius and height at scale 1, from its bounds (a fixed guess if they can't be read)."""
+    try:
+        bb = unreal.load_asset(PALM).get_bounding_box()
+        r = max(abs(bb.min.x), abs(bb.max.x), abs(bb.min.y), abs(bb.max.y))
+        if r > 50.0 and bb.max.z > 300.0:
+            return r, bb.max.z
+    except Exception as e:  # noqa: BLE001
+        log("palm bounds not read (%s): crown %.0f, height %.0f assumed" % (e, PALM_CROWN, PALM_H))
+    return PALM_CROWN, PALM_H
 
 
 def plaza_rings(z):
@@ -716,10 +818,16 @@ def build_globe(c, skip, door_m):
     da = 360.0 / MER
     ribs = 0
 
-    def put(key, mat, e, a, off, lx, ly, lz, shadow=True):
+    def put(key, mat, e, a, off, lx, ly, lz, shadow=True, dz=0.0):
         p = sph(e, a)
         n = sph(e, a, 1.0)
-        B.add(key, CUBE, mat, xform(c.gx + p[0] + n[0] * off, c.gy + p[1] + n[1] * off, zc + p[2] + n[2] * off,
+        B.add(key, CUBE, mat, xform(c.gx + p[0] + n[0] * off, c.gy + p[1] + n[1] * off, zc + p[2] + n[2] * off + dz,
+                                    a, lx / 100.0, ly / 100.0, lz / 100.0, pitch=e), shadow)
+
+    def put_at(key, mat, m, e, a, off, lx, ly, lz, shadow=True):
+        """A rib piece centred off out from the point m (round the globe's centre), turned like put's."""
+        n = sph(e, a, 1.0)
+        B.add(key, CUBE, mat, xform(c.gx + m[0] + n[0] * off, c.gy + m[1] + n[1] * off, zc + m[2] + n[2] * off,
                                     a, lx / 100.0, ly / 100.0, lz / 100.0, pitch=e), shadow)
 
     for i in range(MER):                                 # meridian ribs, one per band
@@ -743,9 +851,10 @@ def build_globe(c, skip, door_m):
             rr = R * math.cos(math.radians(e))
             ln = 2 * rr * math.sin(math.radians(da) / 2)
             off = R * (math.cos(math.radians(da) / 2) - 1.0)    # the chord's midpoint, horizontally
-            put("rib", c.mat["white"], e, am, off + 4.5, 24.0, ln + 6.0, 12.0)     # 0.5 cm proud of the
-            put("rib_led", c.mat["teal_rib"], e, am, off + 18.0, 3.0, ln + 6.0, 4.0, False)  # meridians at the nodes
-            ribs += 1
+            dz = R * math.sin(math.radians(e)) * (1.0 - math.cos(math.radians(da) / 2))   # and its height: the
+            put("rib", c.mat["white"], e, am, off + 4.5, 24.0, ln + 6.0, 12.0, dz=dz)    # chord keeps the ring's,
+            put("rib_led", c.mat["teal_rib"], e, am, off + 18.0, 3.0, ln + 6.0, 4.0, False, dz=dz)  # so the glass
+            ribs += 1                                    # edge sits mid-rib; 0.5 cm proud of the meridians at nodes
     # base ring beam where the sphere meets the plinth (the doorway left open)
     r0 = glass_r(0.0)
     for i in range(MER):
@@ -756,6 +865,28 @@ def build_globe(c, skip, door_m):
         x, y, _ = c.at(r0 * math.cos(math.radians(da) / 2), am)
         lift = 0.5 * (i % 2)                             # neighbours overlap at their ends: tops 0.5 apart
         B.obox("base_ring", c.mat["white"], x, y, z["pt"] + 14.5 + lift / 2, am + 90.0, ln + 4.0, 40.0, 31.0 + lift)
+    # the glass round the vestibule (part of the skin mesh): a white jamb where it meets the vestibule's side glass,
+    # and the -37.5 degree ring and the base ring carried on to the jamb
+    _panels, jambs, feet = entrance_infill(c.face)
+    for p0, p1 in jambs:
+        d = [p1[k] - p0[k] for k in range(3)]
+        ln = math.sqrt(sum(v * v for v in d))
+        q0 = [c.gx + p0[0] - d[0] / ln * 4.0, c.gy + p0[1] - d[1] / ln * 4.0, zc + p0[2] - d[2] / ln * 4.0]
+        q1 = [c.gx + p1[0] + d[0] / ln * 4.0, c.gy + p1[1] + d[1] / ln * 4.0, zc + p1[2] + d[2] / ln * 4.0]
+        B.beam("entry_jamb", c.mat["white"], q0, q1, 12.0, 24.0)
+    for b, i, p0, p1 in feet:
+        am = (i + 0.5) * da
+        m = _lerp(p0, p1, 0.5)
+        ln = math.dist(p0, p1)
+        if b == 0:
+            lift = 0.5 * (i % 2)
+            B.obox("base_ring", c.mat["white"], c.gx + m[0], c.gy + m[1], z["pt"] + 14.5 + lift / 2, am + 90.0,
+                   ln + 4.0, 40.0, 31.0 + lift)
+        else:
+            e = es[b]
+            put_at("rib", c.mat["white"], m, e, am, 4.5, 24.0, ln + 6.0, 12.0)
+            put_at("rib_led", c.mat["teal_rib"], m, e, am, 18.0, 3.0, ln + 6.0, 4.0, False)
+            ribs += 1
     # the oculus: a white ring with a teal line, a little lantern over it
     top = zc + sph(E_CAP, 0.0)[2]
     ro = R * math.cos(math.radians(E_CAP))
@@ -789,7 +920,7 @@ def build_entrance(c):
         ob("entry_step_led", c.mat["teal"], U1 + 45.0 * (i + 1) - 2.0, U1 + 45.0 * (i + 1) + 1.0, -CW, CW,
            pt - 15.0 * (i + 1) - 6.0, pt - 15.0 * (i + 1) - 3.0, False)
     for s in (-1.0, 1.0):                                # side glass with white posts
-        ob("entry_glass", c.mat["glass"], U0, U1, s * HW - 1.0, s * HW + 1.0, pt + 0.5, pt + 408.0, False)
+        ob("entry_glass", c.mat["glass"], U0, U1, s * HW - 1.0, s * HW + 1.0, pt + 0.5, pt + 410.0, False)  # canopy
         for u in (U0 + 300.0, U0 + 640.0, U1 - 6.0):
             ob("entry_post", c.mat["white"], u - 6.0, u + 6.0, s * HW - 6.0, s * HW + 6.0, pt, pt + 410.0)
     ob("canopy", c.mat["white"], U0, U1 + 440.0, -CW, CW, pt + 410.0, pt + 440.0)
@@ -885,11 +1016,12 @@ def build_core(c, fl):
         zt = pt + rise * (k + 1)
         if (k + 1) % TREADS_PER_FLOOR == 0:              # a landing at the floor, out to the slab
             x, y, _ = c.at((TREAD_R0 + CORE_HOLE) / 2, th)
-            B.obox("stair_landing", c.mat["dark_floor"], x, y, zt - 15.0, th, CORE_HOLE - TREAD_R0, 170.0, 30.0)
+            B.obox("stair_landing", c.mat["dark_floor"], x, y, zt - 15.25, th, CORE_HOLE - TREAD_R0, 170.0, 29.5)
+            # (its top 0.5 under the slab's: its outer corners reach under the slab edge, no shared face to flicker)
             landings += 1
         else:
             x, y, _ = c.at((TREAD_R0 + TREAD_R1) / 2, th)
-            B.obox("stair_tread", c.mat["teak"], x, y, zt - 3.0, th, TREAD_R1 - TREAD_R0, 62.0, 6.0)
+            B.obox("stair_tread", c.mat["dark_stone"], x, y, zt - 3.0, th, TREAD_R1 - TREAD_R0, 62.0, 6.0)
         o = c.at(TREAD_R1 + 6.0, th, zt - 14.0)
         if prev:
             B.beam("stair_stringer", c.mat["white"], prev, o, 8.0, 24.0)
@@ -920,7 +1052,7 @@ def build_club(c, k, h, rf, plate, rf_next):
     n = k + 1
     B, ft = c.B, c.z["pt"] + h
     led, dim, velvet = c.mat["c%d" % n], c.mat["c%d_dim" % n], c.mat["c%d_velvet" % n]
-    top_mat = {"dark": c.mat["dark_floor"], "teak": c.mat["teak"], "white": c.mat["white_floor"]}[cl["floor"]]
+    top_mat = {"dark": c.mat["dark_floor"], "stone": c.mat["stone_floor"], "white": c.mat["white_floor"]}[cl["floor"]]
     B.add("floor%d" % n, plate, [top_mat, c.mat["white"], led], xform(c.gx, c.gy, ft))
     back = c.face + 180.0                                # the DJ faces the canal, at the back
     d0, d1 = dance_ring(rf)
@@ -980,7 +1112,7 @@ def build_club(c, k, h, rf, plate, rf_next):
                 along = (b - 2) * segb / 5.5
                 bx = xs + along * -math.sin(math.radians(az))
                 by = ys + along * math.cos(math.radians(az))
-                bm = c.mat["amber_glass"] if rng.random() < 0.55 else c.mat["clear_glass"]
+                bm = c.mat["green_glass"] if rng.random() < 0.55 else c.mat["clear_glass"]
                 B.cyl("bottle", c.m["disc"], bm, bx, by, ft + zz + 1.0, ft + zz + 27.0 + rng.uniform(0, 6), 3.6)
         x, y, _ = c.at(rb - 85.0, az)
         B.cyl("stool_seat", c.m["disc"], velvet, x, y, ft + 72.0, ft + 78.0, 19.0)
@@ -1111,20 +1243,46 @@ def build_plaza_life(c, block, side):
     rng = random.Random(6969)
     placed = {"palms": 0, "benches": 0, "lanterns": 0}
 
+    def crown_ok(x, y, rc, z0, z1, what):
+        """A palm's crown: a box rc either side against everything but this run's own claims (the globe's boxes
+        cover its disc a little over), and held 10 cm off the ribs exactly when the globe is built. Another tree or
+        palm counts crown to crown (a turned palm's bounding box is up to 1.4 times its crown): its crown radius is
+        taken as the least its box allows, so crowns may touch but never grow into each other."""
+        if c.globe:
+            hz = min(z1 - z["pt"], ZC)
+            if math.hypot(x - c.gx, y - c.gy) - rc < glass_r(hz) + GLOBE_OUT + 10.0:
+                c.clear.skipped += 1
+                log("skip %s (crown): within 10 cm of the globe's ribs" % what)
+                return False
+        for i in c.clear._hits((x - rc, x + rc, y - rc, y + rc, z0, z1), 10.0):
+            bx, who = c.clear.boxes[i]
+            if who == P + "(this run)":
+                continue
+            if c.clear._is_veg(i):
+                ro = min(bx[1] - bx[0], bx[3] - bx[2]) / 2.0 / math.sqrt(2.0)
+                if math.hypot(x - (bx[0] + bx[1]) / 2.0, y - (bx[2] + bx[3]) / 2.0) >= rc + ro:
+                    continue
+            c.clear.skipped += 1
+            log("skip %s (crown): blocked by %s" % (what, who))
+            return False
+        return True
+
     def palm_in_planter(x, y, yaw, base, what):
         half = 105.0                                     # the planter's footprint, turned to any yaw
+        turn, sc = rng.uniform(0, 360), rng.uniform(0.95, 1.1)
         if not (c.ok(x - half, x + half, y - half, y + half, base + 0.5, base + 500.0, what, margin=10.0)
-                and c.ok(x - 250.0, x + 250.0, y - 250.0, y + 250.0, base + 600.0, base + 1050.0, what + " (crown)",
-                         margin=10.0)):
+                and crown_ok(x, y, c.crown * sc, base + 500.0, base + 48.0 + c.palm_h * sc, what)):
             return False
         ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-        B.obox("planter", c.mat["planter"], x, y, base + 26.5, yaw, 170.0, 170.0, 57.0)
-        B.obox("planter_soil", c.mat["soil"], x, y, base + 50.0, yaw, 150.0, 150.0, 2.0)
+        for sx, sy, lx, ly in ((1, 0, 10.0, 170.0), (-1, 0, 10.0, 170.0), (0, 1, 150.0, 10.0), (0, -1, 150.0, 10.0)):
+            ox, oy = 80.0 * (sx * ca - sy * sa), 80.0 * (sx * sa + sy * ca)     # a stone rim 10 cm thick
+            B.obox("planter", c.mat["planter"], x + ox, y + oy, base + 26.5, yaw, lx, ly, 57.0)
+        B.obox("planter_gravel", c.mat["gravel"], x, y, base + 24.0, yaw, 149.0, 149.0, 52.0)   # top 5 cm under the rim
         for sx, sy, lx, ly in ((1, 0, 2.0, 172.0), (-1, 0, 2.0, 172.0), (0, 1, 168.0, 2.0), (0, -1, 168.0, 2.0)):
             ox, oy = 86.0 * (sx * ca - sy * sa), 86.0 * (sx * sa + sy * ca)
             B.obox("planter_led", c.mat["teal"], x + ox, y + oy, base + 47.0, yaw, lx, ly, 3.0, False)
-        B.obox("planter_uplight", c.mat["warm"], x + 40.0 * ca, y + 40.0 * sa, base + 51.5, yaw, 14.0, 14.0, 1.0, False)
-        B.add("palm", PALM, None, xform(x, y, base + 48.0, rng.uniform(0, 360), rng.uniform(0.95, 1.1)))
+        B.obox("planter_uplight", c.mat["warm"], x + 40.0 * ca, y + 40.0 * sa, base + 50.5, yaw, 14.0, 14.0, 1.0, False)
+        B.add("palm", PALM, None, xform(x, y, base + 48.0, turn, sc))
         c.lights.append(("spot", "palm_%d" % len(c.lights), x + 40.0 * ca, y + 40.0 * sa, base + 55.0, (1.0, 0.86, 0.68),
                          150.0, 1300.0, 85.0, yaw))
         placed["palms"] += 1
@@ -1139,7 +1297,7 @@ def build_plaza_life(c, block, side):
                    41.0)
         for j in range(5):
             o = (j - 2) * 10.0
-            B.obox("bench_slat", c.mat["teak"], x - o * sa, y + o * ca, base + 42.5, yaw, 240.0, 8.0, 4.0)
+            B.obox("bench_slat", c.mat["seat"], x - o * sa, y + o * ca, base + 42.5, yaw, 240.0, 8.0, 4.0)
         placed["benches"] += 1
 
     def lantern(x, y, base, what):
@@ -1349,8 +1507,14 @@ def run():
     for i, (x0, x1, y0, y1) in enumerate(disc_strips(gx, gy, PLAZA_R)):
         if not clear.is_clear(x0, x1, y0, y1, lot + 0.5, lot + 400.0, margin=0.0, what="plaza strip %d" % i):
             raise RuntimeError("the plaza circle is not clear (see the skip line): nothing built")
-    field_ok = clear.is_clear(block["x0"], block["x1"], block["y0"], block["y1"], lot + 0.5, lot + 40.0, margin=0.0,
-                              what="block paving (only the plaza is paved)")
+    # the block's paving is a 1 cm layer: a tree or palm by the block line (its crown's box reaching over it, down to
+    # the ground) doesn't stop it, so a re-run after the street life still paves the block
+    why = clear.blocked_by(block["x0"], block["x1"], block["y0"], block["y1"], lot + 0.5, lot + 40.0, margin=0.0,
+                           veg_ok=True)
+    field_ok = why is None
+    if not field_ok:
+        clear.skipped += 1
+        log("skip block paving (only the plaza is paved): blocked by %s" % why)
     z["base"] = z["field"] if field_ok else lot          # what the forecourt pieces stand on
     boxes = globe_boxes(gx, gy, face, lot, z["pt"])
     globe_ok = all(clear.is_clear(*b, margin=20.0, what="the globe") for b in boxes)
@@ -1364,10 +1528,11 @@ def run():
     if globe_ok:                                         # claimed first, so the plaza's palms keep off it
         for b in boxes:
             clear.claim(*b)
+        c.globe = True
     build_paving(c, block, field_ok)
     build_plaza_life(c, block, side)
     if globe_ok:
-        meshes["glass"] = mesh_glass(skip)
+        meshes["glass"] = mesh_glass(skip, face)
         fl = floors()
         build_plinth(c)
         build_globe(c, skip, door_m)
