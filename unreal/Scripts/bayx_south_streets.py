@@ -21,8 +21,8 @@ job 41 lowers the landscape by hand in the editor and leaves no route file), so 
 time:
 - It traces the whole lot on a 2.5 m grid (traces start 50 m above the ground, never from the sky) and reads each
   sample as dry ground (within 15 cm of the ground plane), wet (a water surface: an actor named water, or a hit at
-  the water height; no ground at all, where the plane was cut; or ground more than 40 cm below the plane: the
-  channel's lowered banks and bed) or high (hills, or something standing there).
+  the water height; no ground at all, where the plane was cut; or ground more than 15 cm below the plane: the
+  channel's lowered banks and bed, right up to the bank's top edge) or high (hills, or something standing there).
 - The channel is the biggest connected wet area, at least 30 x 60 m. If there is none and job 41 has not run (no
   inletx_ actors, no bay_inlet.txt next to this script), it REFUSES: one clear log line, nothing destroyed, built or
   written. If job 41 has run but routed its inlet off this lot, the grid is built with no bridges (logged), unless an
@@ -83,6 +83,11 @@ What this script does (label prefix bxss_, folder Bay/South/Streets, assets only
 Heights, off the measured ground (nominal -3799.3): asphalt = job 42's Gate Avenue asphalt (ground + 0.7, -3798.6;
 read from its JSON when the PC's run wrote it), kerbs and sidewalks +15 over the asphalt, lot pads 0.5 cm under the
 sidewalk, paint 0.5 cm over whatever it lies on. Every solid runs 10 cm under the ground plane, so no edge floats.
+The water level is measured from the scan's water hits (the plan's -3750 when it hits none) and the bridges are sized
+from it. Job 41's water stands about 34 cm over these sidewalks (-3783.6), so wherever a promenade or a raised street
+end meets the channel its granite edge is a quay wall 15 cm over the water (levels.quay_top in the JSON). Job 41's
+banks must still rise over the water, or it shows over the open ground between the bank and the quay: that is for the
+PC run of 41 to settle.
 
 Clearance: one city_clear.Clearance(own_prefix="bxss_", allow_water=True) for the run. city_clear's bay rectangle
 covers every x over 6500, the whole lot included, so its water guard can't tell this lot from the bay; the scan's
@@ -147,10 +152,10 @@ LOT = (21000.0, 30000.0, -40000.0, -10700.0)
 GZ = -3799.3                            # tower_city_bay's ground planes (bay_ground_south)
 GZ_TOL = 12.0                           # the measured ground must be this close to GZ, or nothing is built
 GROUND_ASPH = 0.7                       # job 42's Gate Avenue asphalt over that ground (road_bay_drive's -3798.6)
-WATER_Z = DP.WATER_Z                    # -3750
+WATER_Z = DP.WATER_Z                    # -3750 (the plan's level; run() replaces it with the level it measures)
+QUAY_FREE = 15.0                        # quay copings stand this far over the water
 STEP = 250.0                            # scan pitch
 DRY_TOL = 15.0                          # a hit this close to the ground plane is dry ground
-LOW_TOL = 40.0                          # this far under it is the channel's lowered bank or bed
 WATER_TOL = 6.0                         # a hit this close to the water height is a water surface
 TRACE_UP = 5000.0                       # traces start 50 m over the ground
 TRACE_DOWN = 3000.0
@@ -259,9 +264,13 @@ def wrect(axis, s0, s1, u0, u1):
     return (s0, s1, u0, u1) if axis == "x" else (u0, u1, s0, s1)
 
 
-def levels(gz, asph):
+def levels(gz, asph, water=None):
+    """quay: the top of the granite quay walls on promenades and raised street ends at the channel, QUAY_FREE over
+    the water when the water stands over the paving (job 41's level is over the ground plane), else flush."""
     sw = asph + 15.0
-    return {"ground": gz, "bot": gz - 10.0, "asph": asph, "sw": sw, "lot": sw - 0.5, "q0": gz + 0.5}
+    w = WATER_Z if water is None else water
+    return {"ground": gz, "bot": gz - 10.0, "asph": asph, "sw": sw, "lot": sw - 0.5, "q0": gz + 0.5,
+            "water": w, "quay": max(sw, w + QUAY_FREE)}
 
 
 # ------------------------------------------------------------------ instancing
@@ -471,8 +480,8 @@ def classify(z, label, cls):
         return "void"
     if "water" in (label + " " + cls).lower():
         return "water"
-    if z < GZ - LOW_TOL:
-        return "low"
+    if z < GZ - DRY_TOL:          # the lowered bank or bed: up to Dec 12 a bank top 15..40 cm down read as a hill,
+        return "low"              # which hid the wet run behind it and stopped every bridge
     if abs(z - GZ) <= DRY_TOL:
         return "dry"
     if abs(z - WATER_Z) <= WATER_TOL:
@@ -541,6 +550,13 @@ def scan_lot(clear):
     if top:
         log("scan: most hit by wet or high samples: %s" % ", ".join("%s (%d)" % kv for kv in top))
     return m
+
+
+def water_level(m):
+    """(level, samples): the water surface the scan hit (the median of its water samples), or the plan's
+    DP.WATER_Z with none."""
+    zs = sorted(m.z[ij] for ij, k in m.kind.items() if k == "water" and m.z.get(ij) is not None)
+    return (zs[len(zs) // 2], len(zs)) if zs else (DP.WATER_Z, 0)
 
 
 def ground_height(m):
@@ -1060,6 +1076,7 @@ class Ctx:
         self.xos = {}              # (orient, F) -> [(a0, a1)]
         self.cross = []            # zebra dicts
         self.asph_ok = []
+        self.mask = None           # the lot scan (raised ends look for the channel beyond them)
 
     def count(self, k, n=1):
         self.st[k] = self.st.get(k, 0) + n
@@ -1231,7 +1248,12 @@ def build_piece(c, juncs, p):
               fr[0], fr[1], fr[2], fr[3], lv["bot"], sw)
         if edge:
             er = wrect(ax, s_stop, s_end, cc - HALF, cc + HALF)
-            B.box("end_edge", c.mat["granite"], er[0], er[1], er[2], er[3], lv["bot"], sw)
+            at_water = c.mask is not None and any(c.mask.wet(ij) for ij in c.mask.cells(
+                *wrect(ax, s_end, s_end + dirn * 3.0 * STEP, cc - HALF, cc + HALF)))
+            top = lv["quay"] if at_water else sw
+            B.box("end_edge", c.mat["granite"], er[0], er[1], er[2], er[3], lv["bot"], top)
+            if top > sw + 1.0:
+                c.count("quay walls")
         # a row of steel bollards across the carriageway where the footway starts
         sb = foot0 + dirn * 60.0
         for u in spread(cc - ROAD_HALF + 110.0, cc + ROAD_HALF - 110.0, 160.0):
@@ -1324,7 +1346,7 @@ def build_junction(c, j):
     x1 = net.ave[1] if "E" in legs else X + ROAD_HALF + g
     sq = (x0, x1, Y - ROAD_HALF - g, Y + ROAD_HALF + g)
     if not c.ok(sq, lv["q0"], lv["asph"], "junction %s" % j["name"]):
-        return
+        return False
     B.box("asphalt", c.mat["asph"], sq[0], sq[1], sq[2], sq[3], lv["bot"], lv["asph"])
     c.asph_ok.append(sq)
     sw = lv["sw"]
@@ -1408,6 +1430,7 @@ def build_junction(c, j):
           shadow=False)
     c.count("junctions")
     c.count("kerb returns and sides", n)
+    return True
 
 
 def build_markings(c, pieces):
@@ -1714,10 +1737,18 @@ def plan_blocks(net, m, pieces):
                 f[s] = "open ground (trimmed for a hill)"
         kind = "strip" if name in ("WN", "EN", "S") else ("narrow" if min(r[1] - r[0], r[3] - r[2]) < 2500.0 else "block")
         blocks.append({"name": name, "rect": r, "faces": f, "kind": kind, "water_sides": sorted(sides)})
-    # what each block side actually adjoins once the streets are known
+    return blocks, notes
+
+
+def block_cover(net, blocks, pieces, juncs, walks):
+    """What each block side actually adjoins, once the streets, junctions and west walk are laid: b["open"][side]
+    is the stretches with no sidewalk, junction corner, job 42's stub sidewalk, walk or promenade beside them
+    (they get the granite lot edge). Before Dec 12 this was one yes/no per side and took the whole x 21500 line as
+    walk, so strip S had a raw side under the walk's end and E1 had a granite edge all along Gate Avenue's
+    sidewalk."""
     for b in blocks:
         x0, x1, y0, y1 = b["rect"]
-        cover = {}
+        opn = {}
         for s, (o, F, a0, a1) in {"N": ("h", y1, x0, x1), "S": ("h", y0, x0, x1), "E": ("v", x1, y0, y1),
                                   "W": ("v", x0, y0, y1)}.items():
             got = []
@@ -1727,13 +1758,26 @@ def plan_blocks(net, m, pieces):
                 for sg in (-1, 1):
                     if abs(p["c"] + sg * HALF - F) < 0.5:
                         got.append((p["s0"], p["s1"]))
+            for j in juncs:                              # a junction's corner sidewalks reach its square's edges
+                jx0, jx1, jy0, jy1 = net.junction_square(j["k"])
+                if o == "v" and (abs(F - jx0) < 0.5 or abs(F - jx1) < 0.5):
+                    got.append((jy0, jy1))
+                if o == "h" and (abs(F - jy0) < 0.5 or abs(F - jy1) < 0.5):
+                    got.append((jx0, jx1))
+            if o == "v" and net.tie:                     # job 42's stub: its sidewalks run up WN's and EN's sides
+                for tx in (net.ave_x - net.tie_rh - SIDEWALK, net.ave_x + net.tie_rh + SIDEWALK):
+                    if abs(F - tx) < 0.5:
+                        got.append((net.end_y, LOT[3]))
             if o == "v" and abs(F - net.xw) < 0.5:
-                got.append((a0, a1))                     # the west walk (laid where dry)
+                got += list(walks)                       # the west walk, where it was laid
             if s in b["water_sides"]:
                 got.append((a0, a1))                     # the promenade
-            cover[s] = not cut(a0, a1, got)
-        b["covered"] = cover
-    return blocks, notes
+            opn[s] = cut(a0, a1, got)
+        b["open"] = opn
+        b["covered"] = {s: not v for s, v in opn.items()}
+        if b["faces"].get("W") == "west walk" and opn["W"]:
+            b["faces"]["W"] = "open ground (no west walk here)" if opn["W"] == [(y0, y1)] else \
+                "west walk, open ground at y %s" % ", ".join("%.0f..%.0f" % iv for iv in opn["W"])
 
 
 def promenades(blocks):
@@ -1754,17 +1798,22 @@ def build_blocks(c, blocks):
         x0, x1, y0, y1 = b["rect"]
         if not c.ok(b["rect"], lv["q0"], lv["lot"], "lot %s" % b["name"]):
             continue
-        cov = b["covered"]
-        ix0 = x0 + (0.0 if cov["W"] else EDGE_W)
-        ix1 = x1 - (0.0 if cov["E"] else EDGE_W)
-        iy0 = y0 + (0.0 if cov["S"] else EDGE_W)
-        iy1 = y1 - (0.0 if cov["N"] else EDGE_W)
+        opn = b["open"]
+        ix0 = x0 + (EDGE_W if opn["W"] else 0.0)
+        ix1 = x1 - (EDGE_W if opn["E"] else 0.0)
+        iy0 = y0 + (EDGE_W if opn["S"] else 0.0)
+        iy1 = y1 - (EDGE_W if opn["N"] else 0.0)
         B.box("lot", c.mat["lot"], ix0, ix1, iy0, iy1, lv["bot"], lv["lot"])
-        # granite edges where the lot meets open ground (sides with no sidewalk, walk or promenade)
-        for s, r in (("W", (x0, ix0, y0, y1)), ("E", (ix1, x1, y0, y1)), ("S", (ix0, ix1, y0, iy0)),
-                     ("N", (ix0, ix1, iy1, y1))):
-            if not cov[s]:
-                B.box("lot_edge", c.mat["granite"], r[0], r[1], r[2], r[3], lv["bot"], lv["lot"])
+        # granite edges only along the stretches that meet open ground; the rest of that side's edge strip is lot
+        for s, (o, u0, u1, a0, a1) in (("W", ("v", x0, ix0, y0, y1)), ("E", ("v", ix1, x1, y0, y1)),
+                                       ("S", ("h", y0, iy0, ix0, ix1)), ("N", ("h", iy1, y1, ix0, ix1))):
+            if not opn[s] or u1 - u0 < 0.5:
+                continue
+            ivs = [(max(a0, p), min(a1, q)) for p, q in opn[s] if min(a1, q) - max(a0, p) > 0.5]
+            for (p, q), mk, key in [(iv, "granite", "lot_edge") for iv in ivs] + \
+                                   [(iv, "lot", "lot") for iv in cut(a0, a1, ivs)]:
+                r = (u0, u1, p, q) if o == "v" else (p, q, u0, u1)
+                B.box(key, c.mat[mk], r[0], r[1], r[2], r[3], lv["bot"], lv["lot"])
         n += 1
     log("lots: %d of %d laid" % (n, len(blocks)))
 
@@ -1783,7 +1832,9 @@ def build_promenades(c, proms):
         inner = {"N": (x0, x1, y0, y1 - EDGE_W), "S": (x0, x1, y0 + EDGE_W, y1),
                  "E": (x0, x1 - EDGE_W, y0, y1), "W": (x0 + EDGE_W, x1, y0, y1)}[s]
         B.box("pavers", c.mat["pavers"], inner[0], inner[1], inner[2], inner[3], lv["bot"], sw)
-        B.box("prom_edge", c.mat["granite"], out[0], out[1], out[2], out[3], lv["bot"], sw)
+        B.box("prom_edge", c.mat["granite"], out[0], out[1], out[2], out[3], lv["bot"], lv["quay"])
+        if lv["quay"] > sw + 1.0:
+            c.count("quay walls")
         if s in ("N", "S"):
             y = out[2] - 110.0 if s == "N" else out[3] + 110.0
             for x in spread(x0 + 400.0, x1 - 400.0):
@@ -1796,9 +1847,10 @@ def build_promenades(c, proms):
     log("promenades: %d of %d" % (n, len(proms)))
 
 
-def plan_west_walk(net, m, pieces):
-    """Dry stretches of the west walk (x 21000..21500), from the north lot edge down to the southern-most street."""
-    y_lo = min([p["c"] - HALF for p in pieces if p["axis"] == "x"] or [net.end_y])
+def plan_west_walk(net, m):
+    """Dry stretches of the west walk (x 21000..21500), the whole River Walk side of the lot (strip S's west face
+    is the walk too: up to Dec 12 it stopped at the southern-most street and left that face raw)."""
+    y_lo = LOT[2]
     prof = m.band("y", (LOT[0] + net.xw) / 2.0, (net.xw - LOT[0]) / 2.0, y_lo, LOT[3])
     runs, cur = [], None
     for s, st, _d, _g in prof:
@@ -1822,17 +1874,20 @@ def plan_west_walk(net, m, pieces):
 def build_west_walk(c, runs):
     lv, B, net = c.lv, c.B, c.net
     sw = lv["sw"]
+    laid = []
     for a, b in runs:
         r = (LOT[0], net.xw, a, b)
         if not c.ok(r, lv["q0"], sw, "west walk %.0f..%.0f" % (a, b)):
             continue
+        laid.append((a, b))
         B.box("pavers", c.mat["pavers"], LOT[0] + EDGE_W, net.xw, a + EDGE_W, b - EDGE_W, lv["bot"], sw)
         B.box("walk_edge", c.mat["granite"], LOT[0], LOT[0] + EDGE_W, a, b, lv["bot"], sw)
         B.box("walk_edge", c.mat["granite"], LOT[0] + EDGE_W, net.xw, a, a + EDGE_W, lv["bot"], sw)
         B.box("walk_edge", c.mat["granite"], LOT[0] + EDGE_W, net.xw, b - EDGE_W, b, lv["bot"], sw)
         for y in spread(a + 400.0, b - 400.0):
             place_lamp(c, "promenade", LOT[0] + 110.0, y)
-    log("west walk: %d stretches" % len(runs))
+    log("west walk: %d of %d stretches" % (len(laid), len(runs)))
+    return laid
 
 
 # ------------------------------------------------------------------ the JSON for job 49
@@ -1844,7 +1899,11 @@ def plan_json(net, lv, tie, channel, pieces, bridges, juncs, blocks, proms, walk
         "lot": {"x0": LOT[0], "x1": LOT[1], "y0": LOT[2], "y1": LOT[3],
                 "note": "bay_ground_south east of x 21000; the River Walk (district_plan.RW_SITE) ends at x 20000"},
         "levels": {"ground": round(lv["ground"], 2), "asphalt_top": round(lv["asph"], 2),
-                   "sidewalk_top": round(lv["sw"], 2), "lot_top": round(lv["lot"], 2), "water": WATER_Z},
+                   "sidewalk_top": round(lv["sw"], 2), "lot_top": round(lv["lot"], 2), "water": round(WATER_Z, 2),
+                   "quay_top": round(lv["quay"], 2),
+                   "note": "water measured by the scan; over the sidewalks the promenades and the raised ends at "
+                           "the channel get granite quay walls QUAY_FREE over it. Job 41's banks must still stand "
+                           "over the water, or the water shows over the open ground between bank and quay."},
         "blocks": [{"name": b["name"], "x0": b["rect"][0], "x1": b["rect"][1], "y0": b["rect"][2], "y1": b["rect"][3],
                     "z": round(lv["lot"], 2), "kind": b["kind"], "faces": b["faces"]} for b in blocks],
         "blocks_note": "kind block: a full block; narrow: under 25 m deep (the plots east of Gate Avenue); strip: "
@@ -1891,6 +1950,7 @@ def write_json(data):
 
 # ------------------------------------------------------------------ run
 def run():
+    global WATER_Z
     import city_clear as CC
     acts = EAS.get_all_level_actors()
     mine = [a for a in acts if a.get_actor_label().startswith(P)]
@@ -1917,6 +1977,9 @@ def run():
         log("REFUSED: the lot's dry ground is at %s, not the ground plane's %.1f; nothing destroyed, built or "
             "written" % ("nothing" if gz is None else "%.1f" % gz, GZ))
         return
+    WATER_Z, n_w = water_level(m)
+    log("water level %.1f (%s)" % (WATER_Z, "the median of %d water samples" % n_w if n_w else
+                                   "the plan's: the scan hit no water"))
     lot_cells = list(m.cells(*LOT))
     wet_frac = sum(1 for ij in lot_cells if m.wet(ij)) / float(max(1, len(lot_cells)))
     channel = find_channel(m)
@@ -1953,8 +2016,13 @@ def run():
     log("destroyed %d old %s* actors (only my own; the clear-spot scan left them out already)" % (len(mine), P))
 
     asph = tie["asph"] if abs(tie["asph"] - (gz + GROUND_ASPH)) <= 3.0 else gz + GROUND_ASPH
-    lv = levels(gz, asph)
-    log("levels: ground %.2f, asphalt %.2f, sidewalk %.2f, lot %.2f" % (gz, lv["asph"], lv["sw"], lv["lot"]))
+    lv = levels(gz, asph, WATER_Z)
+    log("levels: ground %.2f, asphalt %.2f, sidewalk %.2f, lot %.2f, water %.2f, quay top %.2f" % (
+        gz, lv["asph"], lv["sw"], lv["lot"], lv["water"], lv["quay"]))
+    if channel is not None and lv["water"] > lv["sw"]:
+        log("NOTE: the water stands %.0f cm over the sidewalks: quay walls on the promenades and the raised ends at "
+            "the channel; job 41's banks must stand over the water too, or it shows over the open ground by the "
+            "bank" % (lv["water"] - lv["sw"]))
     meshes, mats = load_assets()
     net = Net(tie_use)
     log("rows: %s; Gate Avenue on x %.0f" % (", ".join("%s y %.0f" % r for r in net.rows), net.ave_x))
@@ -1964,6 +2032,7 @@ def run():
         log(n_)
     log("plan: %d street pieces, %d junctions, %d bridges" % (len(pieces), len(juncs), len(bridges)))
     c = Ctx(Batch(), clear, meshes, mats, lv, net)
+    c.mask = m
     c.cross = plan_crossings(net, juncs)
     for cr in c.cross:
         for o, F, along in cr["drops"]:
@@ -1980,12 +2049,11 @@ def run():
     for p in pieces:
         if build_piece(c, juncs, p):
             built.append(p)
-    for j in juncs:
-        build_junction(c, j)
+    juncs_built = [j for j in juncs if build_junction(c, j)]
     build_markings(c, built)
     build_street_lamps(c, built)
-    walks = plan_west_walk(net, m, built)
-    build_west_walk(c, walks)
+    walks = build_west_walk(c, plan_west_walk(net, m))
+    block_cover(net, blocks, built, juncs_built, walks)
     proms = promenades(blocks)
     build_promenades(c, proms)
     build_blocks(c, blocks)
