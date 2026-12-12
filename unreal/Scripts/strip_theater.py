@@ -593,19 +593,30 @@ def build_forecourt(f, M, rng):
             planter(f, M, rng, sx * 2900.0, py, 0.0, size=380.0)
 
 
+MAX_FRONT_STEPS = 6     # the 200 cm from the terrace front to the block edge holds six 30 cm treads
+MAX_RISE = 18.0
+
+
+def front_step_count(drop):
+    """Risers needed to get from the terrace down a drop of this many cm (none under 21 cm)."""
+    return 0 if drop < 21.0 else int(math.ceil(drop / MAX_RISE))
+
+
 def build_front_steps(f, M, g_edge, g_low, base_z):
-    """Grand steps from the terrace front down to the block edge, on the measured ground (local z here)."""
+    """Grand steps from the terrace front down to the block edge, on the measured ground (local z here).
+    The risers split the whole drop evenly, so the last tread lands on the ground."""
     drop = base_z - g_edge
-    n = max(0, min(6, int((drop - 5.0) / 16.0)))
+    n = front_step_count(drop)
     if n <= 0:
         log(f"front steps: ground at the front edge is {drop:.0f} cm below the terrace, no step needed")
         return 0
+    rise = drop / n
     bot = g_low - base_z - 80.0        # local z of the steps' foot, below the lowest ground they span
     for k in range(n):
-        top = -16.0 * (k + 1)
+        top = -rise * (k + 1)
         f.box("front_step", M["stone"], 0.0, PLINTH[3] + 15.0 + 30.0 * k, (top + bot) / 2.0,
               3000.0, 30.0, top - bot)
-    log(f"front steps: {n} steps down {drop:.0f} cm to the ground at the block edge")
+    log(f"front steps: {n} steps of {rise:.0f} cm down {drop:.0f} cm to the ground at the block edge")
     return n
 
 
@@ -712,6 +723,14 @@ def run():
     bot = g_min - FOUND
     log(f"ground under the terrace {g_min:.0f}..{g_max:.0f} (plan ground {G:.0f}); terrace deck z {base:.0f}")
 
+    # ----- can the front steps reach the ground at the Strip edge?
+    edge_samples = [clear.ground(ox + dx, oy + PLINTH[3] + 150.0) for dx in (-1400.0, 0.0, 1400.0)]
+    known_edge = [g for g in edge_samples if g is not None]
+    if known_edge and front_step_count(base - min(known_edge)) > MAX_FRONT_STEPS:
+        log(f"skip: the Strip edge is {base - min(known_edge):.0f} cm below the terrace, more than "
+            f"{MAX_FRONT_STEPS} steps can climb in the room to the block edge; nothing built")
+        return
+
     # ----- is the site clear?
     if not clear.is_clear(ox + PLINTH[0], ox + PLINTH[1], oy + PLINTH[2], oy + PLINTH[3], bot,
                           base + 1900.0, what="theater terrace"):
@@ -751,9 +770,7 @@ def run():
     for sx in (-1.0, 1.0):
         light_mast(f, MATS, sx * 1750.0, 700.0, 6.0, 950.0)
 
-    # grand steps at the Strip edge, on the measured ground
-    edge_samples = [clear.ground(ox + dx, oy + PLINTH[3] + 150.0) for dx in (-1400.0, 0.0, 1400.0)]
-    known_edge = [g for g in edge_samples if g is not None]
+    # grand steps at the Strip edge, on the ground measured before the build
     if not known_edge:
         log("front steps: no ground at the block edge; none built")
     else:
