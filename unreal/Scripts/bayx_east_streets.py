@@ -1043,7 +1043,7 @@ def build_tie(c, gz):
     r = tr["table_road"]
     B.box("gate_table", asph, r[0], r[1], r[2], r[3], APRON_TOP - 1.0, top)
     for r in tr["table_walks"]:
-        B.box("gate_table_walk", walk, r[0], r[1], r[2], r[3], APRON_TOP - 1.0, top)
+        B.box("gate_table_walk", c.mat["walk_h"], r[0], r[1], r[2], r[3], APRON_TOP - 1.0, top)   # runs along x
     # off the pad: road, kerbs (reveal growing from 0 at the table to 15 cm at the foot), footways, granite edges
     zr0, zr1 = top, gz
     zw0, zw1 = top, gz + 15.0
@@ -1066,7 +1066,7 @@ def build_tie(c, gz):
         ln.run(B, "base_course", c.m["base_course"], c.mat["base"], y_end, y_foot, swz, back - 30.0)
     B.add("manhole", c.m["disc"], c.mat["iron"], xform(cx + 175.0, (y_end + y_foot) / 2, gz + 0.35, 31.0, 0.7, 0.7, 3.0),
           False)
-    # centre and edge lines on the stub
+    # the double yellow centre line on the stub
     for d in (-20.0, 20.0):
         B.box("paint_yellow", c.mat["yellow"], cx + d - 6.0, cx + d + 6.0, y_end + 100.0, y_foot - 100.0, gz - 0.2,
               gz + 0.5, shadow=False)
