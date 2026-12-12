@@ -48,8 +48,9 @@ windows or curtain walls above, roof gardens), all on stone plinths.
   park: a pond with a fountain in the middle, lawns, paved walks lined with trees, benches, sculptures, a playground,
       trees round the edge.
   parking: a 4-6 deck garage (job 24's look), trees round it.
-Every block's ring to the block line is paved, with street trees (grates, uplights) and lamps along the block lines,
-benches, and public art. Whites, greys, glass, brushed and black metal; colour only in art, fabric, awnings and goods.
+Every block's ring is paved out to job 34's sidewalk, with street trees (grates, uplights) along the block lines (job
+34's kerb lamps light them), benches, and public art. Whites, greys, glass, brushed and black metal; colour only in
+art, fabric, awnings and goods.
 
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with owesx_, and nothing else. It never
@@ -61,7 +62,8 @@ Rules this script keeps:
 - Every building sits on a stone plinth from under the lowest ground of its footprint and rim to a base above the
   highest, so nothing floats or sinks; every small part stands on the ground traced under it.
 - Buildings stay EDGE_KEEP inside the block line. Forecourt pieces stay LINE_KEEP inside it, so the street, job 34's
-  sidewalks and its lamps stay clear.
+  sidewalks (their base course ends on the block line) and its lamps stay clear. The ring paving and the park walks
+  run on to PAVE_KEEP (3 cm) inside the line, so they meet job 34's sidewalk with no bare strip between.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
 
@@ -235,7 +237,8 @@ CONE = "/Engine/BasicShapes/Cone"
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
 PLINTH_BELOW = 100.0   # a plinth starts this far under the lowest ground, so nothing floats (cm)
-LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's sidewalk ends 25 cm in)
+LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's base course ends on the line)
+PAVE_KEEP = 3.0        # the ring paving's outer edge stays this far inside the block line, meeting job 34's sidewalk
 
 
 def log(msg):
@@ -955,6 +958,7 @@ INNER = 6000.0         # a block's buildable square: 90 m less EDGE_KEEP each si
 HALF = INNER / 2.0
 FACE = HALF + RIM + 50.0
 LINE = HALF + OP.EDGE_KEEP - LINE_KEEP      # local x of the block line, less LINE_KEEP
+PAVE_LINE = HALF + OP.EDGE_KEEP - PAVE_KEEP - 2.0   # pave_strip edge for the ring: its tiles overrun their cell by 2 cm
 MAIN_X = (50.0, HALF - RIM)                 # the main building's front zone (local x), its plinth inside HALF
 LOFT_X = (-HALF + RIM, -1150.0)             # the two back lofts (local x)
 SOFA = ("linen_chalk", "linen_navy", "linen_sage", "linen_teal", "linen_blush")
@@ -1256,15 +1260,14 @@ def bench_at(b, clear, f, lx, ly, yaw, block):
 
 
 def street_front(b, clear, rng, f, block, x0, art=True, cafe=False):
-    """The block's front from local x0 to the block line: paving, a row of street trees with uplit grates, lamps
-    between them, benches facing the building, public art, and (cafe) bistro tables with umbrellas."""
-    pave_strip(b, clear, f, x0, LINE, -LINE, LINE, mk="pavers")
+    """The block's front from local x0 to the block line: paving out to job 34's sidewalk, a row of street trees
+    with uplit grates, benches facing the building, public art, and (cafe) bistro tables with umbrellas. No lamp posts
+    between the trees: job 34's kerb lamps stand 6.5 m out every 25 m, and a second lamp line only doubled them."""
+    pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE, PAVE_LINE, mk="pavers")
     u = -LINE + 450.0
     k = 0
     while u < LINE - 300.0:
         tree_at(b, clear, rng, f, LINE - 260.0, u, block, light=(k % 4 == 1))
-        if k % 2 == 1:
-            lamp_at(b, clear, f, LINE - 260.0, u + 400.0, block)
         u += 800.0
         k += 1
     if art:
@@ -1286,22 +1289,19 @@ def street_front(b, clear, rng, f, block, x0, art=True, cafe=False):
 
 
 def ring(b, clear, rng, f, block, x0, front=True):
-    """The rest of the block's ring to the block line: side and back bands paved, with trees along the lines."""
-    pave_strip(b, clear, f, -LINE, x0, FACE, LINE)
-    pave_strip(b, clear, f, -LINE, x0, -LINE, -FACE)
-    pave_strip(b, clear, f, -LINE, -FACE, -FACE, FACE)
+    """The rest of the block's ring to the block line: side and back bands paved out to job 34's sidewalk, with
+    trees along the lines (no lamp posts: job 34's kerb lamps light the bands)."""
+    pave_strip(b, clear, f, -PAVE_LINE, x0, FACE, PAVE_LINE)
+    pave_strip(b, clear, f, -PAVE_LINE, x0, -PAVE_LINE, -FACE)
+    pave_strip(b, clear, f, -PAVE_LINE, -FACE, -FACE, FACE)
     for yaw in (90.0, -90.0, 180.0):
         sf = Frame(b, f.ox, f.oy, 0.0, f.yaw + yaw)
         # along each band's frame y: the left band (yaw +90) runs from -x0 to HALF, the right one from -HALF to x0
         u, u1 = {90.0: (-x0 + 250.0, HALF - 200.0), -90.0: (-HALF + 200.0, x0 - 250.0),
                  180.0: (-HALF + 400.0, HALF - 300.0)}[yaw]
-        k = 0
         while u < u1:
             tree_at(b, clear, rng, sf, LINE - 260.0, u, block)
-            if k % 2:
-                lamp_at(b, clear, sf, LINE - 260.0, u + 400.0, block)
             u += 850.0
-            k += 1
     if front:
         street_front(b, clear, rng, f, block, x0)
 
@@ -1989,7 +1989,7 @@ def build_park(b, clear, rng, block):
             pave_strip(b, clear, gf, xa[0], xa[1], yc[0], yc[1], mk="lawn")
     for i, a in enumerate((0.0, 90.0, 180.0, 270.0)):
         wf = Frame(b, cx, cy, 0.0, fy + a)
-        pave_strip(b, clear, wf, R + RIM + 20.0, edge, -350.0, 350.0, mk="pavers_light")
+        pave_strip(b, clear, wf, R + RIM + 20.0, PAVE_LINE, -350.0, 350.0, mk="pavers_light")   # on to the sidewalk
         dd = R + 650.0
         k = 0
         while dd < edge - 300.0:
