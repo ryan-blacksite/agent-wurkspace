@@ -467,11 +467,12 @@ def deck_pass(B, clear, poly, cum, total, stations):
             continue
         fr = Fr(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0), (q[0] - p[0], q[1] - p[1]))
         hs = ln / 2.0
-        if not ok_box(clear, fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), ""):
-            gaps.append(cum[i])
-            continue
         # run each piece past its ends by the miter, so the offset rails and edges close up on the corners
         s0, s1 = -hs - miter_ext(poly, i), hs + miter_ext(poly, (i + 1) % n)
+        # the check is the piece as built: miter ends, the fascia and parapet cap out to HW + 5, the fascia's foot
+        if not ok_box(clear, fr.aabb(s0, s1, -HW - 5.0, HW + 5.0, DECK_BOT - 2.5, PARAPET_TOP + 6.0), ""):
+            gaps.append(cum[i])
+            continue
         fr.box(B, "deck", s0, s1, -HW, HW, DECK_BOT, DECK_TOP)
         for u in (-TRACK_U - RAIL_U, -TRACK_U + RAIL_U, TRACK_U - RAIL_U, TRACK_U + RAIL_U):
             # direct fixation: a 40 cm concrete plinth, then the rail's foot, web and head (UIC-60 proportions)
@@ -507,9 +508,9 @@ def catenary_pass(B, clear, poly, cum, total, stations, placed):
         p, q = poly[i], poly[(i + 1) % n]
         fr = Fr(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0), (q[0] - p[0], q[1] - p[1]))
         hs = dist(p, q) / 2.0
-        if not ok_box(clear, fr.aabb(-hs, hs, -TRACK_U - 20.0, TRACK_U + 20.0, CW_Z - 5.0, MW_Z + 5.0), ""):
-            continue
         s0, s1 = -hs - miter_ext(poly, i), hs + miter_ext(poly, (i + 1) % n)
+        if not ok_box(clear, fr.aabb(s0, s1, -TRACK_U - 20.0, TRACK_U + 20.0, CW_Z - 5.0, MW_Z + 5.0), ""):
+            continue
         for u in (-TRACK_U, TRACK_U):
             fr.box(B, "wire", s0, s1, u - 0.75, u + 0.75, CW_Z, CW_Z + 1.5)
             fr.box(B, "wire", s0, s1, u - 0.6, u + 0.6, MW_Z - 0.6, MW_Z + 0.6)
@@ -548,7 +549,7 @@ def column_at(B, clear, x, y, t):
         return False
     if not clear.is_clear(x - COL_R, x + COL_R, y - COL_R, y + COL_R, z, CAP_BOT, margin=10.0, what=""):
         return False
-    if not clear.is_clear(x - 250.0, x + 250.0, y - 250.0, y + 250.0, CAP_BOT, CAP_TOP, margin=10.0, what=""):
+    if not clear.is_clear(*Fr((x, y), t).aabb(-120.0, 120.0, -250.0, 250.0, CAP_BOT, CAP_TOP), margin=10.0, what=""):
         clear.rollback()      # the shaft passed but the cap didn't: keep the shaft spot's trees
         return False
     if not clear.commit():
@@ -585,7 +586,8 @@ def column_pass(B, clear, poly, cum, total, stations):
 
 # ------------------------------------------------------------------ stations
 def plan_station(clear, st):
-    """Checks the station's structure (columns and caps, the two platforms, the canopy). Returns a reason, or None if OK.
+    """Checks the station's structure (columns and caps, then one envelope from the platforms' underside to the top of
+    the canopy, which holds everything hung under it). Returns a reason, or None if OK.
     Trees and shrubs in its spots go only when every check passes (an OK station is always built)."""
     why = _check_station(clear, st)
     if why is None:
@@ -612,13 +614,12 @@ def _check_station(clear, st):
                               what=f"{name} cap"):
             return "a station cross beam is blocked"
         zs.append(z)
-    for side in (-1.0, 1.0):
-        if not clear.is_clear(*fr.aabb(-STATION_HALF, STATION_HALF, side * PLAT_IN, side * PLAT_OUT, PLAT_BOT,
-                                       PLAT_TOP), margin=10.0, what=f"{name} platform"):
-            return "a platform is blocked"
-    if not clear.is_clear(*fr.aabb(-STATION_HALF, STATION_HALF, -PLAT_OUT, PLAT_OUT, CANOPY_BOT, CANOPY_TOP),
-                          margin=10.0, what=f"{name} canopy"):
-        return "the canopy is blocked"
+    # One envelope for everything the station holds between its platforms' underside and the top of the canopy's
+    # edge beams, across both platforms and the tracks: the platforms, copings, balustrades, posts, benches, the route
+    # board, the ribs, downlights, hangers and hung signs under the canopy, the canopy, the trains and the wires.
+    if not clear.is_clear(*fr.aabb(-STATION_HALF - 2.0, STATION_HALF + 2.0, -PLAT_OUT - 1.5, PLAT_OUT + 1.5, PLAT_BOT,
+                                   CANOPY_TOP + 2.5), margin=10.0, what=f"{name} platforms and canopy"):
+        return "the platforms or the canopy are blocked"
     st["zs"] = zs
     return None
 
@@ -680,7 +681,9 @@ def build_cores(B, clear, st):
             log(f"{name}: the east side is RW_SITE (River Walk, jobs 54-59): no stair or lift there")
             continue
         su0, su1 = side * PLAT_OUT, side * (PLAT_OUT + STAIR_W)
-        if ok_box(clear, fr.aabb(STAIR_S0, LAND_S1, su0, su1, G, PLAT_TOP + BAL_H + 10.0),
+        # the box is the flight as built: the pitched glass and handrail run about 30 cm past the foot of the flight
+        # and reach about 1.25 m over the platform at its head
+        if ok_box(clear, fr.aabb(STAIR_S0 - 40.0, LAND_S1, su0, su1, G, PLAT_TOP + BAL_H + 30.0),
                   f"{name} stair side {side:+d}"):
             build_stair(B, fr, side)
             count("stairs")
