@@ -793,7 +793,8 @@ def build_quay(P, mats):
         for hz in (95.0, 55.0):
             wbox(P, "rail", steel, x0, x1, QUAY_Y1 - 8.5, QUAY_Y1 - 3.5, DECK + hz, DECK + hz + 4)
     for x0, x1 in built:
-        wbox(P, "rub_strip", mats["rubber"], x0 + 10.0, x1 - 10.0, QUAY_Y0 - 4.0, QUAY_Y0, DECK - 28.0, DECK - 8.0)
+        rx0 = max(x0, LINK_X1) + 10.0                    # not across the link's landing at the west end
+        wbox(P, "rub_strip", mats["rubber"], rx0, x1 - 10.0, QUAY_Y0 - 4.0, QUAY_Y0, DECK - 28.0, DECK - 8.0)
         lamp_post(P, mats, (x0 + x1) / 2 + 50.0, QUAY_Y1 - 40.0, DECK)
     for cx, length, _colour in SUPER:                     # cleats at the berth quarters, pedestal mid-berth
         for px in (cx - length / 2.0 + 300.0, cx + length / 2.0 - 300.0):
@@ -827,6 +828,7 @@ def build_link(P, mats):
         built += 1
     log(f"quay link: {built} of 2 segments built, x {LINK_X0:.0f}..{LINK_X1:.0f}, "
         f"y {LINK_Y0:.0f}..{LINK_Y1:.0f}, railings both sides")
+    return built == 2
 
 
 def fender(P, mats, x, y, r=11.0, h=55.0):
@@ -972,7 +974,14 @@ def main():
     build_fingers(P, mats)
     build_fuel(P, mats)
     build_quay(P, mats)
-    build_link(P, mats)
+    if build_link(P, mats) and landing:
+        # the same steel plate where the link leaves the landing's north edge, sloping in y this time
+        y0, y1, z0, z1 = LAND_Y1 - 12.0, LINK_Y0 + 12.0, FIXED, DECK
+        P.add("gangway", CUBE, mats["msteel"], xform((LINK_X0 + LINK_X1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 90.0,
+                                                     (math.hypot(y1 - y0, z1 - z0) + 4.0) / 100,
+                                                     (LINK_X1 - LINK_X0 - 20.0) / 100, 0.04,
+                                                     math.degrees(math.atan2(z1 - z0, y1 - y0))))
+        log(f"link plate: steel plate over the gap at y {LAND_Y1:.0f}, landing top {FIXED:.0f} down to {DECK:.0f}")
     build_boats(P, mats, bmats, G)
     build_supers(P, mats, bmats, G)
     counts = P.flush()
