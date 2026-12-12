@@ -316,12 +316,12 @@ it needs a change, ask Bridget.
 
 # City build-out (Dec 11): jobs 24-33
 
-**Which models (Ryan, Dec 11):** "Use all my army outside of Claude, Grok, Muse and ChatGPT. We need to use those fuckers more
-and stop burning my tokens." **Update (Ryan, Dec 12): "We need to use MuseSpark."** Muse Spark is allowed again (Alex and
-Katrina run on it); Claude, Grok and ChatGPT/Codex are still out. Workers on jobs 24-40 use **no Claude (Haiku included), Grok, Muse (Muse CLI, Muse Spark) or
-ChatGPT/Codex models**. Use Luna, Gemini, OpenCode with a non-Muse model (Inkling 2 Mini, DeepSeek and the like), Hermes,
-Zed or Cursor on a non-Claude model, and local models on the Mac (none on the PC while Unreal is open). Bridget only
-reviews and merges.
+**Which models (Ryan, Dec 12, 12:33 AM, replaces the Dec 11 rule):** bulk city work runs on **Claude Haiku** (3-4 worker
+sessions), **ChatGPT Luna** (Codex), **OpenCode Go on the free model**, **Muse Spark** ("We need to use MuseSpark") and the
+**local Qwen4 35B A3B on the Mac**. Each worker does its own second pass before handing in (the self-review rule in `RULES.md`).
+No Grok, no larger Claude models on worker jobs, and no local models on the PC while Unreal is open. **Astra** (Kori) is only
+for faces and office interiors ("Astra is only supposed to be used for critical features"), never city, outside or props.
+Grady reviews and merges.
 
 Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want it to start building out empty areas.
 Also... there are no parking structures in this city!" and "There is a fuck ton that we could do. We have the army of
@@ -409,8 +409,8 @@ Ryan (Dec 11): "Get all those agents working on shit in the city. I want to blas
 Don't tear anything down. Just add new shit where needed. Outskirts of the city to expand the city."
 
 Same rules as jobs 24-33 (the City build-out rules in `RULES.md`): additions only, every spot checked with
-`Scripts/city_clear.py`, scripts only, one shared checkout, no big files. Workers on these follow the model rule above (no Claude, Grok,
-Muse or ChatGPT; local models only on the Mac while Unreal is open on the PC). **Removes: nothing.**
+`Scripts/city_clear.py`, scripts only, one shared checkout, no big files. Workers on these follow the model rule above (Haiku, Luna, OpenCode Go free,
+Muse Spark, local Qwen4 on the Mac; no local models on the PC while Unreal is open). **Removes: nothing.**
 
 The plan is `unreal/Scripts/outskirts_plan.py`: the downtown grid carried outward at the same pitch (90 m blocks,
 30 m streets), so every new street lines up with an existing one. Each district job owns its own blocks
