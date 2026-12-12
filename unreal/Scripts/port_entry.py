@@ -24,9 +24,9 @@ What it builds:
   - the landing plaza: pale 1.5 m pavers with real joints in a grid of dark granite bands, a tiered central fountain
     and two smaller ones, palms in stone planters, hedge beds, stone benches and lantern posts.
 - The arrivals hall, 44 m x 26 m and 19 m to the cornice, on a granite podium 60 cm over the plaza:
-  - six tall arched windows on each long front (5 m wide, 14.5 m to the crown): 2.4 cm glass with black glazing bars,
-    radial bars in the arch, stone arch mouldings with keystones, sills; pilasters with bases and capitals between them,
-    an architrave and a deep cornice, a parapet with coping;
+  - six tall arched windows on each long front (5 m wide, 14.5 m to the crown): 2.4 cm clear (translucent) glass
+    with black glazing bars, radial bars in the arch, stone arch mouldings with keystones, sills; pilasters with
+    bases and capitals between them, an architrave and a deep cornice, a parapet with coping;
   - a portico of five 1.2 m stone columns (bases and capitals) over the two central bays, with granite steps, a stone
     entablature lettered "PORT OF ENTRY" and lit soffit; two big doorways, each with four tall glass doors held open;
   - glass side walls between stone fins; two glass roof lanterns and a clock tower on the roof (string courses, a lit
@@ -81,7 +81,9 @@ OLD_MATS = {
     "stone": "/Game/Bay/MI_Bay_StoneWhite",
     "concrete": "/Game/Bay/MI_Bay_ConcreteWhite",
     "pave": "/Game/Bay/MI_Bay_PaveLight",
-    "glass": "/Game/Bay/MI_Bay_GlassSilver",
+    # every "glass" pane here is meant to be seen through (hall windows, door leaves, the tower lantern stage, the
+    # roof lanterns): building_kit.py's two-sided translucent lobby glass, not the opaque facade glass
+    "glass": "/Game/City/RealBuildings/M_RB_LobbyGlass",
     "ashlar": "/Game/Bay/SeawallDetail/M_Wallx_Ashlar",
     "steel": "/Game/Bay/M_Bay_Steel",
     "black": "/Game/Bay/ParkDetail/M_ParkX_BlackMetal",
