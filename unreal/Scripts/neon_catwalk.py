@@ -49,12 +49,14 @@ What it builds (label prefix ncwx_, folder Bay/East/Catwalk, new materials only 
    "catwalk landings for job 70" line) when it is next to this script, else from the six above. A stub whose terrace
    is there (a bxet_ surface at terrace height at the landing) gets an open end: its structure stops 2 cm short of
    job 43's terrace fascia (23 cm proud of the terrace line) and its floor runs on over the fascia, 30 cm onto the
-   terrace. Otherwise it stops at the same place behind a glass end screen (ncwx_stub_<name>_screen*, delete it once
-   lined up). One more
-   stub points at the globe's entrance from the north promenade leg and stops at the globe block's setback, 30 m from
-   the globe's centre (never nearer than 28.3 m): the PC's tie-in spot. Every stub's end point is logged.
-4. Benches on every bend (white, backless, on the outer side, facing the inside of the curve), people walking and
-   sitting (built from primitives; NCWX_PEOPLE=0 leaves them out), and a few shadowless lights.
+   terrace. Otherwise it stops at the same place behind a glass end screen (ncwx_stub_<name>_screen*; a re-run once
+   job 43's terrace is there opens it). One more stub, the globe viewing bay, points at the globe's entrance from the north
+   promenade leg and stops at the globe block's setback, 30 m from the globe's centre (never nearer than 28.3 m): a
+   short bay with a glazed end, a steel handrail with its warm LED across it, and two backless benches facing the
+   globe. It is finished as it stands, with nothing for the PC to line up. Every stub's end point is logged.
+4. Benches on every bend (white, backless, on the outer side, facing the inside of the curve) and a few shadowless
+   lights. No people: primitive figures read as toys and fail the photoreal bar; people come later from proper
+   character assets.
 
 Clearance: one city_clear.Clearance(own_prefix="ncwx_", allow_water=True) (the pad stands in the bay). Every tube
 piece, stub and column is checked before it is placed; a blocked tube piece is left out behind end screens and logged,
@@ -69,7 +71,6 @@ Log: neon_catwalk.txt next to this script.
 import json
 import math
 import os
-import random
 import re
 import sys
 import traceback
@@ -89,8 +90,6 @@ ASSETS = "/Game/Bay/East/Catwalk"
 LOG_PATH = os.path.splitext(os.path.abspath(__file__))[0] + ".txt"
 BLOCKS_JSON = os.path.join(HERE, "bayx_east_blocks.json")
 TOWERS_LOG = os.path.join(HERE, "bayx_east_towers.txt")   # job 43's log
-SEED = 7070
-PEOPLE = os.environ.get("NCWX_PEOPLE", "1") != "0"
 
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
@@ -156,6 +155,8 @@ LANDINGS_MERGED = [("NW", "landing 1", "S", 28200.0, 2340.0, -2240.0),
 GLOBE_PLAN = (36100.0, 5300.0)          # job 69's globe centre, when it is not in the level
 GLOBE_R = 2530.0                        # its widest radius with the ribs
 GLOBE_KEEP = GLOBE_R + 300.0            # nothing of ours nearer its centre than this
+BAY_DEPTH = 400.0                       # the globe viewing bay: its glazed end this far out past the loop's wall glass
+BAY_BENCH = (150.0, 105.0, 170.0)       # its two benches: length, centre either side of its axis, back from the end
 
 # columns
 COL_TARGET, COL_HARD, COL_MIN = 2800.0, 4500.0, 1200.0
@@ -172,12 +173,7 @@ ARM_V = 165.0
 ARM_R = (21.0, 16.0)
 WALK_TOL = 25.0
 
-# people
-SKIN = [(0.80, 0.62, 0.52), (0.66, 0.47, 0.36), (0.47, 0.32, 0.23), (0.30, 0.20, 0.14), (0.88, 0.72, 0.62)]
-TOPS = [(0.025, 0.025, 0.028), (0.09, 0.09, 0.10), (0.82, 0.82, 0.80), (0.70, 0.70, 0.67), (0.03, 0.05, 0.12),
-        (0.02, 0.22, 0.24), (0.28, 0.03, 0.07)]
-BOTTOMS = [(0.025, 0.025, 0.028), (0.05, 0.08, 0.15), (0.10, 0.10, 0.11), (0.42, 0.42, 0.43), (0.78, 0.78, 0.76)]
-HAIR = [(0.02, 0.02, 0.02), (0.05, 0.04, 0.035), (0.45, 0.45, 0.46), (0.62, 0.53, 0.36)]
+# benches
 SEAT_Z = 45.0
 
 EAS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -213,7 +209,7 @@ def to_world(x, y, yaw, lx, ly):
 def folder_of(key):
     if key.startswith("stub_"):
         return FOLDER + "/Stubs/" + key.split("_")[1]
-    for pre, sub in (("col_", "Columns"), ("bench_", "Benches"), ("people_", "People")):
+    for pre, sub in (("col_", "Columns"), ("bench_", "Benches")):
         if key.startswith(pre):
             return FOLDER + "/" + sub
     return FOLDER + "/Tube"
@@ -368,14 +364,6 @@ def load_materials():
     M["warm"] = make_flat("M_Ncwx_WarmLed", (1.0, 0.86, 0.68), 0.4, glow=6.0)  # handrail and spine lines
     M["seat"] = make_flat("M_Ncwx_SeatWhite", (0.80, 0.81, 0.82), 0.30)       # solid-surface bench tops
     made = 5
-    if PEOPLE:
-        for name, table in (("Skin", SKIN), ("Top", TOPS), ("Bottom", BOTTOMS), ("Hair", HAIR)):
-            for i, rgb in enumerate(table):
-                M["%s%d" % (name.lower(), i)] = make_flat("M_Ncwx_%s%d" % (name, i), rgb,
-                                                          0.55 if name == "Skin" else (0.45 if name == "Hair" else 0.8))
-                made += 1
-        M["shoe"] = make_flat("M_Ncwx_Shoe", (0.03, 0.03, 0.035), 0.35)
-        made += 1
     log("materials: %d existing loaded, %d made in %s" % (len(EXISTING), made, ASSETS))
     return M
 
@@ -823,6 +811,9 @@ def plan_stubs(W, segs, lines, CL, globe):
         st = {"name": name, "kind": kind, "what": what, "s": s, "x": px, "y": py, "yaw": yaw + 90.0 * side,
               "side": side, "u_edge": u_edge, "u_end": u_edge - FASCIA_OUT - JOINT, "floor_end": u_edge - FASCIA_OUT - JOINT - 1.0, "screen": True,
               "note": "", "land": (x, y)}
+        if kind == "globe":            # a short viewing bay, finished as it stands
+            st["u_end"] = min(st["u_end"], GLASS_V + BAY_DEPTH)
+            st["floor_end"], st["screen"], st["bay"] = st["u_end"] - 1.0, False, True
         if not stub_clear(CL, st):
             continue
         if kind == "tower":
@@ -838,8 +829,9 @@ def plan_stubs(W, segs, lines, CL, globe):
         else:
             ex, ey = to_world(px, py, st["yaw"], st["u_end"], 0.0)
             gd = math.hypot(ex - gx, ey - gy)
-            st["note"] = "the globe's tie-in, its end %.1f m from the globe's centre (%.1f m outside its widest ribs): " \
-                         "glass end screen" % (gd / 100.0, (gd - GLOBE_R) / 100.0)
+            st["note"] = "viewing bay facing the globe, its glazed end %.1f m from the globe's centre (%.1f m outside " \
+                         "its widest ribs), an end handrail and two benches facing the globe" \
+                         % (gd / 100.0, (gd - GLOBE_R) / 100.0)
         stubs.append(st)
     return stubs
 
@@ -1051,12 +1043,30 @@ def build_stub(B, M, st):
     for k in range(1, n):
         u = UP_V[1] + (ue - 12.0 - UP_V[1]) * k / n
         rib(B, M, pre + "_rib", *to_world(ox, oy, yaw, u, 0.0), yaw)
-    end_screen(B, M, pre + ("_screen" if st["screen"] else "_end"), ox, oy, yaw, ue, glass=st["screen"])
+    bay = st.get("bay", False)
+    end_screen(B, M, pre + ("_screen" if st["screen"] else "_end"), ox, oy, yaw, ue, glass=st["screen"] or bay)
+    if bay:
+        # a handrail with its warm LED across the glazed end, in line with the side walls' rails (25 cm in from the
+        # glass), and two backless benches across the bay facing the globe
+        ur = ue - 2.2 - (GLASS_V - RAIL_V)
+        bar(B, pre + "_rail", M["steel"], ox, oy, yaw, ur - 2.0, ur + 2.0, 0.0, sum(RAIL_Z) / 2, 2 * RAIL_V + 4.0,
+            RAIL_Z[1] - RAIL_Z[0])
+        bar(B, pre + "_led", M["warm"], ox, oy, yaw, ur - 1.25, ur + 1.25, 0.0, sum(RAIL_LED_Z) / 2, 2 * RAIL_V,
+            RAIL_LED_Z[1] - RAIL_LED_Z[0], shadow=False)
+        ln, vc, back = BAY_BENCH
+        ub = ue - back
+        for sgn in (1, -1):
+            bar(B, pre + "_bench_seat", M["seat"], ox, oy, yaw, ub - 27.0, ub + 27.0, sgn * vc, SEAT_Z - 3.5, ln, 7.0)
+            bar(B, pre + "_bench_base", M["darkmetal"], ox, oy, yaw, ub - 20.0, ub + 20.0, sgn * vc,
+                (SEAT_Z - 7.0) / 2, ln - 20.0, SEAT_Z - 7.0)
+            bar(B, pre + "_bench_led", M["warm"], ox, oy, yaw, ub + 19.0, ub + 21.0, sgn * vc, SEAT_Z - 8.0,
+                ln - 10.0, 2.0, shadow=False)
+        stat("benches", 2)
     stat("stubs")
 
 
-# ------------------------------------------------------------------ benches and people
-def benches(B, M, segs, blocked, rng, people_on):
+# ------------------------------------------------------------------ benches
+def benches(B, M, segs, blocked):
     """A curved backless bench along the outside of each bend, in two runs, facing into the curve."""
     lights = []
     legs = []
@@ -1075,10 +1085,6 @@ def benches(B, M, segs, blocked, rng, people_on):
                 seg_piece(B, "bench_seat", M["seat"], sg, v, SEAT_Z - 3.5, 54.0, 7.0)
                 seg_piece(B, "bench_base", M["darkmetal"], sg, v + turn * 2.0, (SEAT_Z - 7.0) / 2, 40.0, SEAT_Z - 7.0)
                 seg_piece(B, "bench_led", M["warm"], sg, v - turn * 20.0, SEAT_Z - 8.0, 2.0, 2.0, shadow=False)
-                if people_on and rng.random() < 0.32:
-                    x, y, yaw, _ = point_at(segs, segs[-1]["s1"], (sg["s0"] + sg["s1"]) / 2.0)
-                    px, py = to_world(x, y, yaw, 0.0, v - turn * 8.0)
-                    person(B, M, px, py, F + (0.5 if sg["odd"] else 0.0), yaw + 90.0 * turn, "sit", rng)
             stat("benches")
         mid = arc[ARC_N // 2]
         if mid["i"] not in blocked:
@@ -1086,108 +1092,6 @@ def benches(B, M, segs, blocked, rng, people_on):
             lights.append((leg, to_world(x, y, yaw, 0.0, -turn * 60.0)))
     for leg, (x, y) in lights:
         point_light("bend_%s" % leg, x, y, F + 250.0, 150.0, 700.0)
-
-
-def person(B, M, x, y, z0, yaw, pose, rng):
-    """A figure in evening clothes from smooth primitives, z0 the floor under its feet, facing yaw."""
-    k = rng.uniform(0.92, 1.06)
-    ids = {"skin": rng.randrange(len(SKIN)), "top": rng.randrange(len(TOPS)), "bottom": rng.randrange(len(BOTTOMS)),
-           "hair": rng.randrange(len(HAIR))}
-    skin, top, bottom, hair = (M["%s%d" % (n, ids[n])] for n in ("skin", "top", "bottom", "hair"))
-    long_hair = rng.random() < 0.4
-
-    def w(lx, ly, lz):
-        px, py = to_world(x, y, yaw, lx * k, ly * k)
-        return px, py, z0 + lz
-
-    def sk(part):
-        """One ISM per material: the part's colour family and shade name the key."""
-        fam = {"leg": "bottom", "pelvis": "bottom", "arm": "top", "torso": "top", "hand": "skin", "neck": "skin",
-               "head": "skin", "hair": "hair"}.get(part)
-        return "people_shoe" if fam is None else "people_%s%d" % (fam, ids[fam])
-
-    if pose == "sit":
-        base = SEAT_Z + 0.2
-        for side in (1, -1):
-            hip, knee, ankle = w(-2.0, side * 9.5, base + 8.0), w(40.0, side * 10.5, base + 8.0), w(44.0, side * 11.0,
-                                                                                                   7.5)
-            rod(B, sk("leg"), bottom, hip, knee, 7.4 * k)
-            rod(B, sk("leg"), bottom, knee, ankle, 5.3 * k)
-            fx, fy, _ = w(48.0, side * 11.0, 0.0)
-            B.add(sk("shoe"), CUBE, M["shoe"], xform(fx, fy, z0 + 4.2, yaw, 0.25 * k, 0.095 * k, 0.08))
-            sh, el, ha = w(-3.0, side * 19.0, base + 55.0), w(6.0, side * 22.0, base + 33.0), w(24.0, side * 15.0,
-                                                                                               base + 19.0)
-            rod(B, sk("arm"), top, sh, el, 4.6 * k)
-            rod(B, sk("arm"), top, el, ha, 3.9 * k)
-            blob(B, sk("hand"), skin, ha[0], ha[1], ha[2], 4.3 * k, 4.3 * k, 4.3 * k)
-        p = w(-4.0, 0.0, base + 10.0)
-        blob(B, sk("pelvis"), bottom, p[0], p[1], p[2], 12.0 * k, 17.0 * k, 11.0 * k, yaw)
-        t = w(-3.0, 0.0, base + 10.0 + 30.0 * k)
-        blob(B, sk("torso"), top, t[0], t[1], t[2], 11.5 * k, 18.5 * k, 28.0 * k, yaw)
-        neck_lo, head_z = base + 10.0 + 54.0 * k, base + 10.0 + 72.0 * k
-        hx = -2.0
-    else:
-        stride = rng.uniform(-13.0, 13.0) if pose == "walk" else rng.uniform(-3.0, 3.0)
-        for side in (1, -1):
-            fx = side * stride
-            hip, ankle = w(0.0, side * 9.0, 88.0 * k), w(fx, side * 10.0, 7.5)
-            knee = ((hip[0] + ankle[0]) / 2, (hip[1] + ankle[1]) / 2, z0 + 48.0 * k)
-            kx, ky = to_world(knee[0], knee[1], yaw, 2.0, 0.0)
-            knee = (kx, ky, knee[2])
-            rod(B, sk("leg"), bottom, hip, knee, 7.2 * k)
-            rod(B, sk("leg"), bottom, knee, ankle, 5.2 * k)
-            sx, sy, _ = w(fx + 5.0, side * 10.0, 0.0)
-            B.add(sk("shoe"), CUBE, M["shoe"], xform(sx, sy, z0 + 4.2, yaw, 0.25 * k, 0.095 * k, 0.08))
-            swing = -fx * 0.8
-            sh, el, ha = w(0.0, side * 19.0, 139.0 * k), w(swing * 0.5, side * 21.0, 112.0 * k), w(swing, side * 21.5,
-                                                                                                  86.0 * k)
-            rod(B, sk("arm"), top, sh, el, 4.6 * k)
-            rod(B, sk("arm"), top, el, ha, 3.9 * k)
-            blob(B, sk("hand"), skin, ha[0], ha[1], ha[2], 4.3 * k, 4.3 * k, 4.3 * k)
-        p = w(0.0, 0.0, 92.0 * k)
-        blob(B, sk("pelvis"), bottom, p[0], p[1], p[2], 11.0 * k, 17.0 * k, 11.0 * k, yaw)
-        t = w(0.0, 0.0, 118.0 * k)
-        blob(B, sk("torso"), top, t[0], t[1], t[2], 11.5 * k, 18.5 * k, 29.0 * k, yaw)
-        neck_lo, head_z = 144.0 * k, 163.0 * k
-        hx = 0.0
-    n0, n1 = w(hx, 0.0, neck_lo), w(hx, 0.0, neck_lo + 9.0 * k)
-    rod(B, sk("neck"), skin, n0, n1, 5.0 * k)
-    h = w(hx + 1.0, 0.0, head_z)
-    blob(B, sk("head"), skin, h[0], h[1], h[2], 10.0 * k, 8.6 * k, 11.5 * k, yaw)
-    hh = w(hx - 1.2, 0.0, head_z + 5.0 * k)
-    blob(B, sk("hair"), hair, hh[0], hh[1], hh[2], 10.4 * k, 9.2 * k, 7.6 * k, yaw)
-    if long_hair:
-        hb = w(hx - 6.0, 0.0, head_z - 7.0 * k)
-        blob(B, sk("hair"), hair, hb[0], hb[1], hb[2], 5.5 * k, 9.0 * k, 11.0 * k, yaw)
-    stat("people")
-
-
-def walkers(B, M, segs, lines, blocked, openings, stubs, rng):
-    """People strolling the straight legs, a few in pairs, and one or two at the stubs' ends looking out."""
-    total = segs[-1]["s1"]
-    for ln in lines:
-        if ln["len"] < 900.0:
-            continue
-        s, s_end = ln["s0"] + 300.0, ln["s0"] + ln["len"] - 300.0
-        while s < s_end:
-            x, y, yaw, sg = point_at(segs, total, s)
-            near_open = any(abs(s - s_c) < OPEN_HW + 150.0 for _side, s_c in openings)
-            if sg["i"] not in blocked and not near_open and rng.random() < 0.6:
-                facing = yaw if rng.random() < 0.5 else yaw + 180.0
-                v = rng.uniform(-120.0, 120.0)
-                pose = "walk" if rng.random() < 0.75 else "stand"
-                if rng.random() < 0.3 and abs(v) < 85.0:
-                    for dv in (-34.0, 34.0):
-                        px, py = to_world(x, y, yaw, 0.0, v + dv)
-                        person(B, M, px, py, F, facing, pose, rng)
-                else:
-                    px, py = to_world(x, y, yaw, 0.0, v)
-                    person(B, M, px, py, F, facing, pose, rng)
-            s += rng.uniform(550.0, 1000.0)
-    for st in stubs:
-        if rng.random() < 0.6 and st["u_end"] - FLOOR_V > 260.0:
-            px, py = to_world(st["x"], st["y"], st["yaw"], st["u_end"] - 110.0, rng.uniform(-80.0, 80.0))
-            person(B, M, px, py, F, st["yaw"], "stand", rng)
 
 
 # ------------------------------------------------------------------ run
@@ -1200,7 +1104,6 @@ def run():
     M = load_materials()
     CL = CC.Clearance(P, log=log, allow_water=True)
     _IGNORE[:] = own_and_hidden()
-    rng = random.Random(SEED)
     B = Batch()
 
     segs, total, lines = loop_path()
@@ -1271,8 +1174,8 @@ def run():
         log("STUB %s (%s): leaves the loop at (%.0f, %.0f) heading %.0f deg; ends at (%.0f, %.0f) (landing %.0f, %.0f), "
             "floor top z %.1f; %s%s" % (st["name"], st["what"], st["x"], st["y"], st["yaw"] % 360.0, ex, ey,
                                         st["land"][0], st["land"][1], F, st["note"],
-                                        "; PC: line the terrace (or the globe's bridge) up with this end, then delete "
-                                        "ncwx_stub_%s_screen*" % st["name"] if st["screen"] else ""))
+                                        "; PC: re-run once job 43's terrace is there (the stub then opens onto it)"
+                                        if st["screen"] else ""))
 
     # 4. columns
     cols = plan_columns(W, CL, segs, total, blocked)
@@ -1280,12 +1183,9 @@ def run():
         column(B, M, c, "loop%02d" % i)
         CL.claim(c[0] - BOW - 50.0, c[0] + BOW + 50.0, c[1] - BOW - 50.0, c[1] + BOW + 50.0, c[3], F + BOTTOM)
 
-    # 5. benches, people, lights
-    benches(B, M, segs, blocked, rng, PEOPLE)
-    if PEOPLE:
-        walkers(B, M, segs, lines, blocked, openings, stubs, rng)
-    else:
-        log("people left out (NCWX_PEOPLE=0)")
+    # 5. benches and lights (no people: they come later from proper character assets)
+    benches(B, M, segs, blocked)
+    log("people: left for character assets")
 
     # claim what we built, so a later piece in this run never lands in it
     for sg in segs:
