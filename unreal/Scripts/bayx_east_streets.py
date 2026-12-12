@@ -47,6 +47,7 @@ What this script does (label prefix bxes_, folder Bay/East/Streets):
 3. Lays the grid with the downtown grid's own parts (city_grid.py's meshes and materials, all on main): granite kerb
    with its gutter channel, convex kerb returns at the junction corners, broom-finished concrete sidewalks with a
    granite base course at the back, dropped kerbs with ramps, flares and tactile paving at both ends of every zebra,
+   a vehicle crossover (laid kerb, ramped footway) where job 43's garage on NW meets Harbour Light Drive,
    cast-iron drain grates and manhole covers; white and yellow paint (double yellow centre, solid edge lines, 9-bar
    zebras across the 10 m roads, stop bars). Waterfront walks and canal promenades in the Paseo's herringbone pavers.
    A row of steel bollards (teal reflector band) across each raised street end.
@@ -169,6 +170,11 @@ KERB_W = 25.0
 WALK1 = 470.0                           # concrete ends here, the granite base course runs 470..500
 GUT_W = 40.0
 DROP_SPAN = 350.0                       # half length of a dropped-kerb module
+# vehicle crossovers (sidewalk run, x0, x1): the kerb laid flat and the footway ramped up behind it, where a car turns
+# in off the street. NW's north face holds job 43's district garage; its barrier post stands at x 27700.
+DRIVEWAYS = [("N south NW", 26900.0, 27700.0, "NW", "Harbour Light Drive", "job 43's garage entry (NW north face)")]
+XO_KERB = 2.5                           # a crossover's laid kerb stands this far over the asphalt
+XO_RAMP = 100.0                         # and the footway climbs back to the sidewalk top over this much
 XW0, XW1 = 250.0, 650.0                 # zebra band from the block line
 STOP0, STOP1 = 750.0, 790.0             # stop bar from the block line
 LINE_GAP = 900.0                        # centre and edge lines stop this far from a junction's block line
@@ -581,6 +587,10 @@ def plan_json(lv, with_tie, tie_ground=None, lamps=None):
         "canal": canal_info(),
         "lamps": [[round(x, 1), round(y, 1), k] for x, y, k, _dx, _dy in
                   (lamps if lamps is not None else lamp_plan(with_tie) + (tie_lamp_spots() if with_tie else []))],
+        "driveways": [{"block": blk, "street": st, "x0": a, "x1": b, "kerb_y": N_C[0], "for": why}
+                      for _n, a, b, blk, st, why in DRIVEWAYS],
+        "driveways_note": "vehicle crossovers in the kerb (laid kerb, ramped footway); job 43 puts its garage barrier "
+                          "lane over this span, job 44 keeps parked cars, trees and furniture off it",
         "lamps_note": "street lamps stand 70 cm in from the kerb face with the head over the road; promenade "
                       "lanterns are 4.5 m posts. Street trees and palms go between them (job 44).",
     }
@@ -810,6 +820,7 @@ def build_runs(c, with_tie, drops):
     used = set()
     for name, ln, krng, srng, depth, surf, base in runs(with_tie):
         ds = []
+        xos = [(a, b) for n, a, b, *_ in DRIVEWAYS if n == name] if krng else []
         if krng:
             for d in sorted(set(round(v, 1) for v in drops.get((ln.o, round(ln.F, 1)), []))):
                 if krng[0] + DROP_SPAN <= d <= krng[1] - DROP_SPAN:
@@ -821,9 +832,9 @@ def build_runs(c, with_tie, drops):
         whole = ln.rect(srng[0], srng[1], 0.0, depth)
         if not c.ok(whole, lv["q0"], sw, "sidewalk %s" % name):
             continue
-        # kerb, split round the dropped kerbs
+        # kerb, split round the dropped kerbs and the vehicle crossovers
         if krng:
-            holes = [(d - DROP_SPAN, d + DROP_SPAN) for d in ds]
+            holes = sorted([(d - DROP_SPAN, d + DROP_SPAN) for d in ds] + xos)
             for a, b in cut(krng[0], krng[1], holes):
                 c.count("kerb runs", ln.run(c.B, "kerb", c.m["kerb"], c.mat["granite"], a, b, sw))
             for a, b in cut(krng[0], krng[1], holes):        # surface behind the kerb, outside the dropped kerbs
@@ -837,6 +848,15 @@ def build_runs(c, with_tie, drops):
                 ln.put(c.B, "drop_ramp", c.m["drop_ramp"], mat, d, 0.0, sw)
                 ln.put(c.B, "drop_tactile", c.m["drop_tactile"], c.mat["tactile"], d, 0.0, sw)
                 c.count("dropped kerbs")
+            for a, b in xos:                                 # vehicle crossover: laid kerb, ramp, then level footway
+                zk = lv["asph"] + XO_KERB
+                r = ln.rect(a, b, 0.0, KERB_W)
+                c.B.box("xo_kerb", c.mat["granite"], r[0], r[1], r[2], r[3], lv["bot"], zk)
+                (ax, ay), (bx, by) = ln.at((a + b) / 2, KERB_W), ln.at((a + b) / 2, KERB_W + XO_RAMP)
+                c.B.wedge("xo_ramp", mat, ax, ay, zk, bx, by, sw - 0.3, b - a, 20.0)
+                r = ln.rect(a, b, KERB_W + XO_RAMP, back)
+                c.B.box(key, mat, r[0], r[1], r[2], r[3], lv["bot"], sw)
+                c.count("vehicle crossovers")
             flush = cut(srng[0], srng[1], [krng])
         else:
             flush = [srng]
@@ -851,16 +871,16 @@ def build_runs(c, with_tie, drops):
             d0 = max(krng[0], FLAT_X[0]) if ln.o == "h" else krng[0]
             d1 = min(krng[1], FLAT_X[1]) if ln.o == "h" else krng[1]
             for p in drain_spots(d0, d1):
-                if all(abs(p - d) > DROP_SPAN + 60.0 for d in ds):
+                if all(abs(p - d) > DROP_SPAN + 60.0 for d in ds) and all(not (a - 60.0 < p < b + 60.0) for a, b in xos):
                     ln.put(c.B, "drain", c.m["plate"], c.mat["grate"], p, -GUT_W / 2, lv["asph"] + 0.5,
                            0.36, 0.70, 3.0, shadow=False)
                     c.count("drains")
         c.count("sidewalks")
     wanted = {(o, F, round(d, 1)) for (o, F), ds in drops.items() for d in ds}
     left = sorted(wanted - used)
-    log("sidewalks: %d straight runs, %d kerb pieces, %d dropped kerbs, %d base course runs, %d drains"
-        % (c.st.get("sidewalks", 0), c.st.get("kerb runs", 0), c.st.get("dropped kerbs", 0), c.st.get("base runs", 0),
-           c.st.get("drains", 0)))
+    log("sidewalks: %d straight runs, %d kerb pieces, %d dropped kerbs, %d vehicle crossovers, %d base course runs, "
+        "%d drains" % (c.st.get("sidewalks", 0), c.st.get("kerb runs", 0), c.st.get("dropped kerbs", 0),
+                       c.st.get("vehicle crossovers", 0), c.st.get("base runs", 0), c.st.get("drains", 0)))
     if left:
         log("crossing ends with no kerb long enough for a dropped kerb: %s" % "; ".join("%s %s @ %s" % t for t in left))
 
