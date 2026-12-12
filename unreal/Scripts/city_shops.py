@@ -10,7 +10,7 @@ What it does (prefix cafx_, folder City/Shops, materials in /Game/City/Shops):
 - Additions only. Destroys only its own cafx_ actors at the start. Removes: nothing.
 - Walks every block and every face except the Paseo frontage of column A (job 18); growth blocks are job 30's and are
   skipped. For each face it tries the mid-stretch (0.5, 0.3 then 0.7 of the frontage) and places up to two pavilions
-  9-19 m long, set back to the block line: a two-step stone plinth, warm lit glass on three sides, a dark frame grid, a
+  9-19 m long, set back to the block line: a two-step stone plinth, see-through glass on three sides with a warm lit interior, a dark frame grid, a
   flat overhanging roof, a fascia sign band, a projecting awning, two cafe tables with chairs, and a planter line along
   the block line with low shrubs and a small tree at each end. A central 1.6 m gap in the planter line is the way in.
 - It keeps a 14 m band clear in front of every known entrance (the real buildings' entrance side, the paseo towers'
@@ -166,6 +166,45 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     return m
 
 
+def glass_mat(name):
+    """See-through shop glazing (the city_enterable lobby_glass recipe, a little clearer): two-sided translucent,
+    clearer face-on and more opaque at grazing angles, so the warm lit interior reads from the street."""
+    path = f"{ASSETS}/{name}"
+    m = unreal.load_asset(path) or tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
+    if m is None:
+        raise RuntimeError(f"could not create material {path}")
+    mel.delete_all_material_expressions(m)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("two_sided", True)
+    for prop, val in (("used_with_instanced_static_meshes", True),
+                      ("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING),
+                      ("screen_space_reflections", False), ("allow_front_layer_translucency", False)):
+        try:
+            m.set_editor_property(prop, val)
+        except Exception as e:  # noqa: BLE001
+            log(f"  note: {name}: {prop} not set ({e})")
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -700, 0)
+    c.set_editor_property("constant", unreal.LinearColor(0.045, 0.06, 0.065, 1.0))
+    mel.connect_material_property(c, "", MP.MP_BASE_COLOR)
+    fr = mel.create_material_expression(m, unreal.MaterialExpressionFresnel, -700, 300)
+    fr.set_editor_property("exponent", 3.0)
+    lo = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -700, 450)
+    lo.set_editor_property("r", 0.22)                                  # opacity face-on
+    hi = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -700, 520)
+    hi.set_editor_property("r", 0.85)                                  # opacity at grazing angles
+    lerp = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -450, 400)
+    mel.connect_material_expressions(lo, "", lerp, "A")
+    mel.connect_material_expressions(hi, "", lerp, "B")
+    mel.connect_material_expressions(fr, "", lerp, "Alpha")
+    mel.connect_material_property(lerp, "", MP.MP_OPACITY)
+    for val, prop, y in ((0.02, MP.MP_ROUGHNESS, 200), (0.30, MP.MP_METALLIC, 300), (1.0, MP.MP_SPECULAR, 100)):
+        k = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -450, y)
+        k.set_editor_property("r", val)
+        mel.connect_material_property(k, "", prop)
+    mel.recompile_material(m)
+    return m
+
+
 def build_materials():
     return {
         "stone": make_mat("M_SHOP_Stone", (0.70, 0.70, 0.68), 0.70, 0.0),
@@ -176,7 +215,7 @@ def build_materials():
         "black": make_mat("M_SHOP_Black", (0.012, 0.012, 0.014), 0.50, 0.30),
         "white": make_mat("M_SHOP_White", (0.82, 0.82, 0.80), 0.55, 0.0),
         "warmglass": make_mat("M_SHOP_WarmGlass", (1.00, 0.87, 0.68), 0.28, 0.0, emit=0.95),
-        "glass": make_mat("M_SHOP_Glass", (0.055, 0.085, 0.095), 0.08, 0.30),
+        "glass": glass_mat("M_SHOP_Glass"),
         "glow": make_mat("M_SHOP_Glow", (1.00, 0.90, 0.70), 0.40, 0.0, emit=1.6),
         "awning": make_mat("M_SHOP_AwningLight", (0.76, 0.77, 0.77), 0.70, 0.0),
         "awning2": make_mat("M_SHOP_AwningDark", (0.14, 0.15, 0.16), 0.60, 0.20),
@@ -288,11 +327,14 @@ def shop(face, ac, ln, clear, b, M, rng):
     # plinth, floor
     face.box(b, "plinth", M["concrete"], a0 - 18.0, a1 + 18.0, D0 - 18.0, D1 + 18.0, g - 5.0, g + 18.0)
     face.box(b, "floor", M["stone"], a0, a1, D0, D1, g + 18.0, floor_top)
-    # warm lit glass: front, both ends, and a dark back wall
-    face.box(b, "glass_front", M["warmglass"], a0 + 8.0, a1 - 8.0, D0, D0 + 6.0, floor_top, glass_top)
-    face.box(b, "glass_w", M["warmglass"], a0, a0 + 6.0, D0, D1, floor_top, glass_top)
-    face.box(b, "glass_e", M["warmglass"], a1 - 6.0, a1, D0, D1, floor_top, glass_top)
-    face.box(b, "backwall", M["white"], a0, a1, D1 - 10.0, D1, floor_top, glass_top)
+    # see-through glass on the front and both ends; inside, a warm lit back wall and a lit ceiling panel
+    face.box(b, "glass_front", M["glass"], a0 + 8.0, a1 - 8.0, D0, D0 + 6.0, floor_top, glass_top)
+    face.box(b, "glass_w", M["glass"], a0, a0 + 6.0, D0, D1, floor_top, glass_top)
+    face.box(b, "glass_e", M["glass"], a1 - 6.0, a1, D0, D1, floor_top, glass_top)
+    face.box(b, "backwall", M["warmglass"], a0 + 6.0, a1 - 6.0, D1 - 10.0, D1, floor_top, glass_top)
+    face.box(b, "ceiling", M["white"], a0 + 6.0, a1 - 6.0, D0 + 6.0, D1 - 10.0, glass_top - 6.0, glass_top)
+    face.box(b, "ceil_light", M["glow"], a0 + ln * 0.2, a1 - ln * 0.2, D0 + depth * 0.3, D0 + depth * 0.7,
+             glass_top - 9.0, glass_top - 6.0)
     # a dark interior counter seen behind the glass
     face.box(b, "counter", M["dark"], a0 + ln * 0.18, a0 + ln * 0.48, D1 - 120.0, D1 - 70.0,
              floor_top, g + 115.0)
