@@ -192,6 +192,24 @@ NAMES = {
     "tower": ["The Aurelian", "One Vellmont Park", "The Serelle", "Ostrander House", "The Corvina Residences",
               "Wrenfield Tower"],
 }
+# When a kind's list above runs out, more names are made from invented surnames and that kind's patterns, so every
+# shop, lounge, venue and tower still gets a sign, and no name repeats anywhere in the district (all made up).
+NAME_STEMS = ["Marbeck", "Rosmund", "Haverly", "Deverell", "Brackwell", "Elsmere", "Garrow", "Ivesby", "Jessamy",
+              "Lorimer", "Merrow", "Nettlefold", "Oakhurst", "Quenby", "Talmadge", "Wendle", "Ashdown", "Carrick",
+              "Dunmore", "Fairleigh", "Halvering", "Pellow", "Seveland", "Tamsin", "Ulvane", "Vossberg", "Westerly",
+              "Albrecht", "Brisenden", "Calvane", "Delacourt", "Emberly", "Fenmore", "Gilroyd", "Hesketh", "Ilsley",
+              "Kestrel", "Lavalliere", "Mordaunt", "Orrin", "Pemberton-Hale", "Rathmore", "Sinclaire", "Trevane"]
+NAME_PATTERNS = {
+    "boutique": ["Maison {s}", "Atelier {s}", "{s} & {t}", "{s} Couture", "{s} Tailors", "{s} Leather"],
+    "cafe": ["Cafe {s}", "The {s} Terrace", "{s} Patisserie", "{s} & {t} Coffee", "The {s} Parlour"],
+    "jeweller": ["{s} Fine Jewels", "Maison {s} Joaillier", "{s} & {t} Watches", "{s} Diamonds"],
+    "lounge": ["The {s} Room", "{s} Lounge", "{s} & {t}", "{s} Supper Club", "The {s} Bar"],
+    "cigar": ["{s} Cigar Room", "The {s} Smoking Room"],
+    "jazz": ["The {s} Jazz House", "{s} Keys"],
+    "pub": ["The {s} Arms", "{s} & {t} Public House"],
+    "wine": ["{s} Wine Rooms", "The {s} Cellar"],
+    "tower": ["The {s} Residences", "{s} Tower", "One {s} Park"],
+}
 
 # ================================================================== shared district kit (same in out_north/out_south/out_west)
 LOG = []
@@ -1635,12 +1653,43 @@ def assign_uses(blocks):
     return dict(zip(sorted(blocks, key=OP.seed), uses)), counts
 
 
+class NamePool(list):
+    """A kind's shuffled names that never run dry: once the hand-written list is used up, pop() makes a new name from
+    NAME_STEMS and the kind's NAME_PATTERNS (seeded, so a re-run names the same). `used` is shared by every pool, so no
+    name repeats anywhere in the district. Always truthy, so `pool.pop() if pool else ...` always gets a name."""
+
+    def __init__(self, kind, names, used):
+        super().__init__(names)
+        self.kind, self.used = kind, used
+        self.rng = random.Random(OP.seed(kind + "-more-names"))
+
+    def __bool__(self):
+        return True
+
+    def pop(self, *a):
+        while list.__len__(self):
+            n = list.pop(self, *a)
+            if n not in self.used:
+                self.used.add(n)
+                return n
+        pats = NAME_PATTERNS.get(self.kind, ["{s} & {t}"])
+        for k in range(1000):
+            s, t = self.rng.sample(NAME_STEMS, 2)
+            n = self.rng.choice(pats).format(s=s, t=t)
+            if k >= 500:                     # (only once the stems are nearly all used) a numbered house
+                n = f"{n} No. {k - 498}"
+            if n not in self.used:
+                self.used.add(n)
+                return n
+        raise RuntimeError(f"no free {self.kind} name")
+
+
 def name_pools():
-    pools = {}
+    pools, used = {}, set()
     for kind, names in NAMES.items():
         lst = list(names)
         random.Random(OP.seed(kind + "-names")).shuffle(lst)
-        pools[kind] = lst
+        pools[kind] = NamePool(kind, lst, used)
     return pools
 
 
@@ -1675,13 +1724,13 @@ def run():
                          "lounge": pools["lounge"]}
                 if use == "fine_pub":
                     kinds = [venue_kinds.pop(0), venue_kinds.pop(0)] if len(venue_kinds) >= 2 else ["pub"]
-                    names["venue"] = [pools[k].pop() for k in kinds if pools[k]]
+                    names["venue"] = [pools[k].pop() for k in kinds]
                     log(f"  {block} venues: {', '.join(names['venue'])} ({', '.join(kinds)})")
                 dome_corner = ("front", 0) if block == dome_block else None
                 built = build_street_wall(local, clear, rng, block, use, names, dome_corner)
                 core = None
                 if use == "lux_tower":
-                    core = build_tower(local, clear, rng, block, pools["tower"].pop() if pools["tower"] else "")
+                    core = build_tower(local, clear, rng, block, pools["tower"].pop())
                 elif use == "parking":
                     core = build_garage(local, clear, rng, block)
                 else:
