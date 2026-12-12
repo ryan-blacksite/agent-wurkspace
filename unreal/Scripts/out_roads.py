@@ -18,7 +18,7 @@ own oroadx_ actors, it hides, moves and deletes nothing else, and it makes no ne
   asphalt instances, junction asphalt in the junctions), granite kerbs with their gutter, 5 m sidewalks (concrete
   25..470, granite base course 470..500), kerb returns (r 5 m) at every corner between two legs, straight kerbs across
   a closed side, concave fillets (r 6 m) at the outer corners, double yellow centre lines, dashed lane lines, parking
-  edge lines and bay ticks, zebra crossings (17 bars) and stop bars on the approaching lanes at every junction leg,
+  edge lines and bay ticks, zebra crossings (17 bars) and stop bars on the same side as downtown at every junction leg,
   dropped kerbs with tactile paving at both ends of every zebra, gutter drains and manholes.
 - The four roads the tram loop runs down (north and south edge roads, outer avenue, Paseo north) get a 2 m raised,
   planted median on the centre line for its columns (district_plan: "never into a lane"); the Paseo north's median
@@ -122,10 +122,12 @@ PASEO_C = (OP.PASEO_NORTH[0] + OP.PASEO_NORTH[1]) / 2.0          # -4330
 PASEO_HC = (OP.PASEO_NORTH[1] - OP.PASEO_NORTH[0]) / 2.0 - KERB_W  # 975: kerb faces at -5305 / -3355, like downtown
 PASEO_EAST = PASEO_C + PASEO_HC + SIDEWALK                        # -2855: east edge of the Paseo north's sidewalk
 TRAM_ROADS = {("x", 60000.0), ("x", -72000.0), ("y", -89830.0), ("y", PASEO_C)}
+TRAM_P = "tramx_"            # tram_line.py's prefix: its ground-level columns stand in the tram roads' median
 
 L = []
 counts = {}
 stops = []
+tram_cols = []               # (x, y, r) of tram columns already standing in a median strip (tram built first)
 
 
 def log(msg):
@@ -773,7 +775,9 @@ def build_run(B, M, S_, run, rng):
         for k in range(17):
             v0 = -825.0 + 100.0 * k
             paint(B, M["white"], run, za0, za1, v0, v0 + 50.0, "paint_white")
-        sgn = SIG(st) if end == "A" else -SIG(st)
+        # same side as downtown (city_grid.py's legs: E +1, W -1, N -1, S +1), so a bar never changes side where
+        # an outskirts street meets a downtown one
+        sgn = -SIG(st) if end == "A" else SIG(st)
         lo, hi = (MED_HALF + 30.0, hc - GUT_W - 10.0) if st["median"] else (30.0, 735.0)
         s_a, s_b = sorted((sb_ + d * STOP0, sb_ + d * STOP1))
         paint(B, M["white"], run, s_a, s_b, sgn * lo, sgn * hi, "paint_white")
@@ -896,6 +900,9 @@ def median(B, M, S_, run, m0, m1, rng, cap0=True, cap1=True):
     while s < m1 - 80.0:
         r = rng.uniform(40.0, 52.0)
         x, y = XY(st, s, rng.uniform(-10.0, 10.0))
+        if any(math.hypot(x - cx, y - cy) < r + cr + 10.0 for cx, cy, cr in tram_cols):
+            s += rng.uniform(120.0, 150.0)
+            continue
         B.ell("median_shrub", x, y, run.z(s) + REVEAL + 6.0, r, r * rng.uniform(0.9, 1.1), rng.uniform(30.0, 40.0),
               M["shrub"], rng.uniform(0, 360))
         s += rng.uniform(120.0, 150.0)
@@ -1195,6 +1202,39 @@ def junction_ground(clear, j):
     return max(max(inner) + 2.0, max(gs) - 13.0), min(gs)
 
 
+def in_median(b):
+    """True when the plan box b lies inside a tram road's median strip (centre line +- MED_HALF)."""
+    for ax, c in TRAM_ROADS:
+        lo, hi = (b[2], b[3]) if ax == "x" else (b[0], b[1])
+        if c - MED_HALF - 1.0 <= lo and hi <= c + MED_HALF + 1.0:
+            return True
+    return False
+
+
+def blocked_ex(clear, x0, x1, y0, y1, z0, z1):
+    """clear.blocked_by (margin 0), except that tram_line's columns standing inside a tram road's median are the
+    intended supports, not obstacles; everything else (the traffic lanes included) is still checked."""
+    why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+    if why is None or not str(why).startswith(TRAM_P):
+        return why
+    q = (x0, x1, y0, y1, z0, z1)
+    for i in clear._hits(q, 0.0):
+        b, who = clear.boxes[i]
+        if str(who).startswith(TRAM_P) and in_median(b):
+            continue
+        return who
+    return None
+
+
+def find_tram_cols(clear):
+    """Tram columns (tramx_ boxes inside a median strip) already in the level, so median shrubs keep clear of them."""
+    out = []
+    for b, who in clear.boxes:
+        if b is not None and str(who).startswith(TRAM_P) and in_median(b) and b[4] < CP.G + 300.0:
+            out.append(((b[0] + b[1]) / 2.0, (b[2] + b[3]) / 2.0, max(b[1] - b[0], b[3] - b[2]) / 2.0))
+    return out
+
+
 def check_chunks(clear, lk, runs):
     """Clearance of the carriageway, 10 m at a time, over what was solved; marks blocked samples. True if any."""
     st = lk["st"]
@@ -1214,8 +1254,8 @@ def check_chunks(clear, lk, runs):
             zs = [Z[j - j0] for j in idx]
             gl = min(lk["GMIN"][j] for j in idx)
             p0, p1 = XY(st, ca, -hc), XY(st, cb, hc)
-            why = clear.blocked_by(min(p0[0], p1[0]), max(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[1], p1[1]),
-                                   gl + 1.0, max(zs) + 230.0, margin=0.0)
+            why = blocked_ex(clear, min(p0[0], p1[0]), max(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[1], p1[1]),
+                             gl + 1.0, max(zs) + 230.0)
             lk["blocked"][k] = why
             if why:
                 hit = True
@@ -1274,6 +1314,8 @@ def run():
     log(f"removed {len(gone)} old {P} actors")
     M, S_ = load_assets()
     clear = CC.Clearance(P, log=log, allow_water=False, clear_vegetation=False)
+    tram_cols[:] = find_tram_cols(clear)
+    log(f"tram columns already standing in a median: {len(tram_cols)} (kept, the median is built round them)")
     streets = make_streets()
     junctions = make_junctions(streets)
     links = make_links(streets, junctions)
@@ -1291,8 +1333,8 @@ def run():
         if j["z"] - j["gmin"] > MAX_FILL:
             log(f"junction {j['name']}: needs {j['z'] - j['gmin']:.0f} cm of fill, skipped")
             continue
-        why = clear.blocked_by(j["x"] - j["bx"] + 1, j["x"] + j["bx"] - 1, j["y"] - j["by"] + 1, j["y"] + j["by"] - 1,
-                               j["gmin"] + 1.0, j["z"] + 230.0, margin=0.0)
+        why = blocked_ex(clear, j["x"] - j["bx"] + 1, j["x"] + j["bx"] - 1, j["y"] - j["by"] + 1, j["y"] + j["by"] - 1,
+                         j["gmin"] + 1.0, j["z"] + 230.0)
         if why:
             log(f"junction {j['name']} ({j['x']:.0f}, {j['y']:.0f}): blocked by {why}, skipped")
             continue
