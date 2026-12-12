@@ -23,12 +23,13 @@ On every block in bayx_north_blocks.json (read at run time, never copied), one w
   residents' club level set back 2.5 m behind planted troughs, with white fins on a silver curtain wall. Its roof is
   the amenity deck: pale pavers, a raised pool with white coping, loungers, umbrellas, palms in stone planters and a
   frameless glass balustrade round the edge.
-- On the water end, a slender condo tower (38 or 46 storeys of 3.15 m, about 130-155 m): a rounded-rectangle glass
-  body (job 12's curtain wall with lit windows at night), a wraparound balcony on every floor with a white slab edge,
-  a frameless glass balustrade with a steel cap, frosted privacy screens between the flats and a warm light strip in
-  every balcony soffit, so the tower reads as stacked glowing bands at night. The second tower's balconies swell and
-  recede floor by floor, so its outline ripples like a sail. A white roof plate, a roof terrace with a glass parapet,
-  a white plant room with louvres, a cleaning gantry, an aviation light, and a lit white crown ring on four blades.
+- On the water end, a slender condo tower (38 or 46 storeys of 3.15 m, about 130-155 m): a rounded-rectangle glass body
+  (job 12's curtain wall, coated toward mirror glass, with lit windows at night), a wraparound balcony on every floor
+  with a white slab edge, a frameless glass balustrade with a steel cap, frosted privacy screens between the flats and a
+  warm light strip in every balcony soffit, so the tower reads as stacked glowing bands at night. The second tower's
+  balconies swell and recede floor by floor, so its outline ripples like a sail. A white roof plate, a roof terrace with
+  a glass parapet, a white plant room with louvres, a cleaning gantry, an aviation light, and a lit white crown ring on
+  four blades.
 - On the other end, a white-and-glass mid-rise (9 or 11 storeys): white floor plates, recessed white fins, a full
   width balcony with glass rails and privacy screens on its water face, the top two floors stepped back as terraces,
   and a roof terrace with a pergola and planters.
@@ -139,9 +140,22 @@ CONFIGS = [   # per block, in name order (cycled if job 45 makes more)
     {"tower_floors": 46, "wave": True, "mid_floors": 11, "tower": "CORAL REACH", "mid": "TIDEMARK"},
     {"tower_floors": 42, "wave": True, "mid_floors": 10, "tower": "LANTERN QUAY", "mid": "SEAGRASS HOUSE"},
 ]
-SHOP_NAMES = ["SALT & LINEN", "BRINE OYSTER BAR", "HARBOUR GELATO", "KEEL & COMPASS", "MOORING MARKET",
-              "SEAGLASS GALLERY", "GULL & ANCHOR", "DRIFT FLORIST", "TIDEPOOL SWIM", "BOWLINE CYCLES",
-              "PIER NINE WINE", "SUNDAY BAKERY", "SPINNAKER OPTICS", "OYSTERSHELL HOME"]
+# One invented name per shop, none repeated on the pad (56 names; the list cycles only past 56 shops). The food and
+# drink names (job 47's CAFE_WORDS) sit at the same places in every run of 14 as before, so job 47's cafes stay at
+# the same shop fronts.
+SHOP_NAMES = [
+    "SALT & LINEN", "BRINE OYSTER BAR", "HARBOUR GELATO", "KEEL & COMPASS", "MOORING MARKET", "SEAGLASS GALLERY",
+    "GULL & ANCHOR", "DRIFT FLORIST", "TIDEPOOL SWIM", "BOWLINE CYCLES", "PIER NINE WINE", "SUNDAY BAKERY",
+    "SPINNAKER OPTICS", "OYSTERSHELL HOME", "SAILMAKER LINENS", "LOW TIDE COFFEE", "MERIDIAN BISTRO",
+    "TERN & TIDE STUDIO", "ATOLL SWIMWEAR", "HELMSMAN WATCHES", "COVE CERAMICS", "LANTERN ROCK BOOKS",
+    "PORTSIDE PHARMACY", "MARLIN TAILORS", "TRAMONTANA TRATTORIA", "SEA SPRAY CAFE", "CAPE PRIMROSE FLOWERS",
+    "SEAWARD SPORT", "ANCHORAGE INTERIORS", "HALYARD RAW BAR", "SCIROCCO GELATO", "SALTMARSH SPA",
+    "BEACON PRINT ROOM", "QUAYSIDE JEWELLERS", "NAUTILUS KIDS", "GALLEY HOMEWARE", "WINDWARD YOGA",
+    "SOUNDING LINE RECORDS", "SLACK WATER WINE", "FERRYMAN BAKERY", "TRIDENT TECH", "CORAL & COTTON",
+    "MOONRAKER EYEWEAR", "NORTH LIGHT COFFEE", "JIB & JETTY KITCHEN", "LEEWARD SHOES", "BRIGHTWATER BEAUTY",
+    "ROPEWALK HARDWARE", "CABIN STATIONERY", "SEAFOAM PILATES", "OUTRIGGER SURF", "MARINER TIMEPIECES",
+    "OSPREY BISTRO", "WHITECAP CAFE", "PEARL & PIER", "SUNDECK RESORTWEAR"
+]
 SIGN_COLOR = (255, 238, 212)
 
 EAS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -424,8 +438,12 @@ def make_materials():
         raise RuntimeError("missing assets (should be on main): " + ", ".join(missing))
     # residential glass: floor-to-ceiling, no spandrel, transom on every 3.15 m floor, lit flats at night
     res = {"FloorH": FH, "PanelW": 150.0, "SpandH": 0.0, "LitWindows": 0.75, "LitDens": 0.22, "BlindFrac": 0.18}
-    m["skin"] = make_skin("MI_Bxnt_Skin_Tower", SKY_FLAT, res)
-    m["skin_round"] = make_skin("MI_Bxnt_Skin_TowerRound", SKY_ROUND, res)
+    # the condo towers: job 12's blue-grey glass pushed toward a mirror coating (between its BlueGrey and Silver
+    # styles: more metal, a higher Fresnel floor, a stronger and less blue sky reflection), so in daylight the towers
+    # read as mirror glass that carries the sky and the bay, as the Marina's waterfront towers should
+    mirror = dict(res, GlassMetal=0.70, Refl=0.36, SkyGain=1.30, SkySat=0.50)
+    m["skin"] = make_skin("MI_Bxnt_Skin_Tower", SKY_FLAT, mirror)
+    m["skin_round"] = make_skin("MI_Bxnt_Skin_TowerRound", SKY_ROUND, mirror)
     m["skin_mid"] = make_skin("MI_Bxnt_Skin_Mid", SKY_SILVER, dict(res, PanelW=135.0))
     m["skin_club"] = make_skin("MI_Bxnt_Skin_Club", SKY_SILVER, {"FloorH": H2, "PanelW": 180.0, "SpandH": 0.0,
                                                                "LitWindows": 0.9, "LitDens": 0.45, "BlindFrac": 0.0})
@@ -752,7 +770,10 @@ def build_podium(B, M, r1, gz, name, lobbies, shop_i):
                 shop_i += 1
                 shops += 1
                 tx, ty = face.pt((s0 + s1) / 2.0, 30.6)
-                text("%s_shop%02d" % (name, shops), nm, tx, ty, top + PLATE_T / 2.0, face.yaw, 34.0)
+                # 34 cm capitals, smaller for a long name in a narrow bay (the engine font's capitals run about
+                # 0.66 of the size wide), so no name runs past its shop's glass
+                size = max(22.0, min(34.0, (g1 - g0 - 60.0) / (0.66 * len(nm))))
+                text("%s_shop%02d" % (name, shops), nm, tx, ty, top + PLATE_T / 2.0, face.yaw, size)
                 B.rbox("pod_shopfront_glow", M["warm"], face.rect(g0 + 10.0, g1 - 10.0, 8.0, 16.0), top - 1.5, top,
                        shadow=False)
     # the roof plate over the shops: limestone, 30 cm proud of the glass (the fascia the names sit on)
