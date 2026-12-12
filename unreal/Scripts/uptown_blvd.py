@@ -498,7 +498,7 @@ def runs_of(street, span):
 
 # ------------------------------------------------------------------ ground and clearance
 class Site:
-    """Reads job 34's street (what a downward trace stands on) and wraps city_clear for this run."""
+    """Reads job 34's street (the actor a downward trace stands on) and wraps city_clear for this run."""
 
     def __init__(self, C, vc):
         self.C = C
@@ -506,6 +506,8 @@ class Site:
         self._g = {}
         self._w = {}
         self._a = {}
+        self._ign = None
+        self.world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 
     def ground(self, x, y):
         k = (int(round(x / 5.0)), int(round(y / 5.0)))
@@ -514,8 +516,35 @@ class Site:
         return self._g[k]
 
     def under(self, x, y, top):
-        """What the surface at x, y (top z) belongs to: the label of the box just under it, or None."""
-        return self.C.blocked_by(x - 30.0, x + 30.0, y - 30.0, y + 30.0, top - 40.0, top - 10.0, margin=0.0)
+        """The label of the actor whose top face is the surface at x, y (top z), or None.
+
+        Read from the hit of a short downward trace through that surface (20 cm above to 20 cm below), never from
+        city_clear's obstacle index: city_clear counts every box under SURFACE_H (40 cm) as ground and leaves it out
+        of the index, so job 34's 20 cm carriageway and 15 cm sidewalk slabs are never in it. Our own upbx_ actors,
+        HLOD stand-ins and landscape proxies are traced through, as city_clear's ground() does."""
+        if self._ign is None:
+            self._ign = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
+        ignore = list(self._ign)
+        for _ in range(6):
+            r = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, top + 20.0),
+                                                       unreal.Vector(x, y, top - 20.0),
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                       unreal.DrawDebugTrace.NONE, True)
+            h = CC.hit_of(r)
+            if h is None:
+                return None
+            t = h.to_tuple()
+            if not t[0]:
+                return None
+            a = t[9] if len(t) > 9 else None
+            if a is None:
+                return None
+            lab = a.get_actor_label()
+            if "HLOD" in lab or a.get_class().get_name().startswith("Landscape"):
+                ignore.append(a)
+                continue
+            return lab
+        return None
 
     def walk(self, x, sg):
         """Top of job 34's sidewalk on side sg (-1 south, +1 north) at x, or None where it isn't there."""
