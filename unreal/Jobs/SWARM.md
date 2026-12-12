@@ -370,6 +370,7 @@ builders (`bay_cars_detail.py`) and add new bodies only where needed, in the sam
 leave intersections clear. Gaps only: check each car against `trafx_` / `carx_` with the clear check.
 
 ## 29. `city_marina`
+**Picture to match:** blacksite-comms `references/city/port-of-entry.png`. Falling short of it gets the hand-in sent back.
 A marina in the bay: floating pontoons with cleats and power pedestals, finger piers, a fuel dock, a harbourmaster kiosk in
 white and glass, a harbour walk with railings, and moored yachts (reuse the boat builders in `bay_boats_detail.py`).
 **Where:** on the water along the bay shore, clear of the existing boats (`boatd_`), the ship (`shipx_`), the quay
@@ -613,6 +614,13 @@ spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
 
 # The city direction (Dec 12): jobs 54-67
 
+**Reference pictures (Ryan, Dec 12): "this is the kind of shit that I want don't fall short of it."** Four pictures in
+blacksite-comms `references/city/` set the bar for these jobs: `river-walk.png` (54-59), `arena-theater-district.png` (36, 63-66),
+`elevated-tram.png` (60) and `port-of-entry.png` (61, 29). Match each picture's fidelity, night lighting, density and life (people,
+boats, cars, cafe tables, string lights, fountains). Layout still comes from this file and `district_plan.py`. Bridget sends back
+any hand-in that falls short of its picture, and the PC checks its shots against the picture when it runs the script in.
+
+
 Ryan's city planning session (Dec 11-12), written up by Taylor in blacksite-comms PR #36
 (`references/city-planning/city-planning-direction-2026-12-11.md`) and tracked in Wurkit as AWK-32. Read it once before
 you take one of these jobs. The short version: an island city you reach only by boat; "everyone lives like a rock star",
@@ -650,6 +658,7 @@ is an ellipse round an island (`LOOP_C`, `LOOP_A`, `LOOP_B`); the rings (`RING`,
 water, walkway, bank. River level is `RW_WATER_Z` (-4360), walkways `RW_WALK_Z` (-4260), the street -3800.
 
 ## 54. `rw_river` (PC Claude session only)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 **Not a worker job**: it lowers the landscape, so the PC Claude session does it in the editor. The ground there is the
 landscape plus the flat `bay_ground_mid` and `bay_ground_south` planes at -3799.3, so the river can only show once both
 are opened up. First take one top-down shot of `RW_SITE` and check it really is empty ground south of the bayfront park;
@@ -669,6 +678,7 @@ if anything built is in the way, stop and tell Bridget.
 - Push what you used as `unreal/Scripts/rw_river.py` and log in `unreal/Scripts/rw_river.txt`.
 
 ## 55. `rw_banks` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 The hard edges and the ways down, all from `district_plan`:
 - **Walls:** retaining walls from river level to the street on the outer side of the outer walkway and round the island,
   light limestone or pale grey stone with a dark coping, set back in short steps where planters go.
@@ -681,6 +691,7 @@ The hard edges and the ways down, all from `district_plan`:
   `road_bay_drive` over the inlet (same lanes and kerbs as the road, the job 41 look).
 
 ## 56. `rw_lounges` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 The outer bank, `OUTER_PLOTS` between the `outer_walk` and `outer_bank` rings: a continuous ring of buildings built into
 the bank, so their lowest floor opens onto the river walkway and their upper floors (one to three) face the street above.
 - Mix along the ring: about half **lounges and bars** (each a different vibe: cocktail lounge, wine bar, whisky room,
@@ -692,6 +703,7 @@ the bank, so their lowest floor opens onto the river walkway and their upper flo
 - Upper floors: terraces and roof decks looking over the river, string lights, planters.
 
 ## 57. `rw_island` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 The island inside the loop. At river level, `ISLAND_PLOTS` between the `inner_walk` and `island_ring` rings: a ring of
 coffee shops, a gelato bar, small shops and two more walk-in lounges, glass fronts and patios on the island walkway like
 job 56. At street level, inside `island_ring`: the island plaza, a garden with trees and lawns, seating, a large fountain or
@@ -699,6 +711,7 @@ water feature, and at `ISLAND_LANDMARK` the River Walk's landmark (a tall, lit, 
 job 67 puts the spawn point beside it).
 
 ## 58. `rw_life` (needs 55, 56, 57)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 Everything that makes it lively: patio tables, chairs and umbrellas at every river-level front; string lights zigzagging
 over the river between the banks; planters and climbing green on the walls; uplights on the walls and trees; lights under
 the bridges reflecting on the water; three or four slow open river boats (tour barges with bench seating and canopies) on
@@ -706,12 +719,14 @@ the loop; buskers' spots (an empty small stage or a piano on a landing); benches
 lane clear on every walkway.
 
 ## 59. `rw_streets` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
 The street level round the River Walk: a promenade along the top of the outer wall with railings to look down, trees in
 grates, lamps every 25 m, benches; the street fronts of job 56's upper floors; a plaza where the tram station's stairs
 land on the west side (job 60, station "River Walk", at the Paseo); paths tying into the bayfront park to the north and
 into `road_bay_drive`. Signs at the street entrances with the River Walk's name and a map.
 
 ## 60. `tram_line` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/elevated-tram.png`. Falling short of it gets the hand-in sent back.
 Ryan: "The tram is elevated. You go up to a station and it runs throughout the city above the streets ... you see the city
 as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two tracks, rail top at `TRAM_RAIL_Z` (9 m up).
 - **Guideway:** a slim white or pale grey concrete box deck `TRAM_GAUGE_W` wide with glass parapets, on single columns every
@@ -725,6 +740,7 @@ as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two trac
   directions. They don't move yet.
 
 ## 61. `port_entry` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/port-of-entry.png`. Falling short of it gets the hand-in sent back.
 "The only way in is by boat. The port of entry is Ellis Island: you arrive, fill out your information, then enter the
 world." Find a clear spot of open bay water inside `PORT_SEARCH` (water all round, at least 80 m from any shore, pad or
 pier; log it) and build an island of `PORT_ISLAND` size there: a stone seawall edge, a landing plaza with palms, and the
@@ -741,6 +757,7 @@ tall glass wall), and a lit spire above. Enterable at the top. Don't move or reb
 roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
 
 ## 63. `conf_center` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 On the front two thirds of `CONF_CENTER_BLOCK` (a downtown growth pad; job 24's garage takes its back third and
 serves the venue): a conference center for real summits. A long low glass hall with a deep
 canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
@@ -748,6 +765,7 @@ pre-function foyer with a café, and banner frames on the facade for whatever ev
 fully detailed; the main hall and foyer enterable.
 
 ## 36. The Strip (theme for job 36, plus 64 and 65)
+**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 The boulevard is the cross street between rows S4 and S5 (y -49500..-46500), from the Paseo west to the west edge avenue.
 Hotels on the S4 and S5 blocks face it, set back behind **fountain lakes** (a long pool between the hotel and the sidewalk,
 with fountain heads in rows; they don't need to dance yet), lit porte-cocheres, marquee signs, a few low lit malls and
@@ -772,16 +790,19 @@ clubs between. The towers are tall, curved or stepped glass in white, silver and
   office towers; job 47 adds yacht berths and a harbour walk with cafés along its water edge, matched to job 29's marina.
 
 ## 64. `strip_arena` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_ARENA_BLOCKS` at the west end of the Strip: an arena for game nights and concerts. An oval glass and white
 panel bowl with a lit LED band round the top (showing a generic event graphic), a big forecourt plaza facing the
 boulevard, and a row of sports bars and pubs with patios along the forecourt. Exterior only, plus the main entrance hall.
 
 ## 65. `strip_theater` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_THEATER_BLOCK`: Ryan's Greek theater, a rentable stage for lectures and performances. A modern open-air
 amphitheatre: a semicircle of pale stone tiers (real seat height and depth, aisles and handrails), a stage with a slim
 white canopy and a back wall, lighting towers, and a garden round it with olive trees. Seats about 2,000.
 
 ## 66. `city_ads` (needs nothing)
+**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 Ryan loves this: billboards and ad space all over the city, rentable later. Build empty, well-made ad frames (lit LED
 screens and backlit poster frames, in sizes: tower-top screens, building-wrap screens, street-level poster frames, bus
 shelter panels) on the Strip first (most of them, big and glowing), then a few in the Neon District, downtown and at the
