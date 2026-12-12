@@ -43,9 +43,11 @@ What each block gets (label prefix bxet_, folder Bay/East/Towers, new assets onl
   with rows of small lamps (THE LANTERN), glass glowing in bands from teal to violet (SPECTRA). Lounges are graphite
   with warm light, banquettes and pendant glows; the spa (NOCTILUCA) is frosted glass glowing soft violet between
   white stone fins; lobbies are double height, lit, with a reception desk and a light wall. The north face of NW
-  holds the district garage (open decks with lit soffits, a barrier entry). Between the block line and the glass:
-  pavers, and low stone planters with shrubs beside each lobby canopy. Only canopies (2 m at most), the marquee
-  (1.6 m), signs and facade fins reach into that 3 m forecourt; nothing crosses the block line.
+  holds the district garage (open decks with lit soffits, a barrier entry whose lane lies over job 42's kerb
+  crossover, read from the json's "driveways"; with none listed, the barrier arm turns west, clear of the lamps).
+  Between the block line and the glass: pavers, and low stone planters with shrubs beside each lobby canopy. Only
+  canopies (2 m at most), the marquee (1.6 m), signs and facade fins reach into that 3 m forecourt; nothing crosses
+  the block line.
   The terrace: pale pavers with teal light lines, stone planters with palms and shrubs, benches, a frameless glass
   balustrade round the edge, and one 6 m landing gap per tower (bollards, a glowing threshold) where job 70's catwalk
   lands, logged with its x, y, z and the side it faces. Each gap sits as near its tower as keeps an 8 m x 8 m
@@ -266,6 +268,7 @@ L = []
 STATS = {}
 MADE = {"texts": 0}
 LANDINGS = []
+DRIVEWAYS = []        # job 42's kerb crossovers, from bayx_east_blocks.json ("driveways")
 
 
 def log(msg):
@@ -1466,8 +1469,11 @@ def bay_lobby(B, M, f, s0, s1, gz, name, style):
     return mid - half, mid + half
 
 
-def bay_garage(B, M, f, s0, s1, gz, name):
-    """The garage entry: a dark opening with a lit ceiling, a barrier arm, a P sign."""
+def bay_garage(B, M, f, s0, s1, gz, name, lane=None):
+    """The garage entry: a dark opening with a lit ceiling, a P sign and the barrier. With `lane` (a0, a1 along the
+    face: job 42's kerb crossover) the barrier stands on that lane: an island post at its middle, the entry arm
+    over its west half and the exit arm over its east half, with painted lane edges on the garage floor. Without
+    one, a single arm turns west from a post at the middle of the opening."""
     top = gz + H1 - FASCIA
     g0, g1 = s0 + PIER / 2, s1 - PIER / 2
     B.rbox("pod_fascia", M["white"], f.rect(s0, s1, -4.0, 8.0), top, gz + H1)
@@ -1480,14 +1486,29 @@ def bay_garage(B, M, f, s0, s1, gz, name):
         s = g0 + (g1 - g0) * (i + 0.5) / n
         B.rbox("pod_garage_light", M["neon_ice"], f.rect(s - 60.0, s + 60.0, -ROOM_D + 20.0, -20.0), top - 6.0,
                top - 2.0, shadow=False)
-    mid = (g0 + g1) / 2
-    B.rbox("pod_barrier_post", M["white"], f.rect(mid - 20.0, mid + 20.0, -140.0, -100.0), gz + 6.0, gz + 110.0)
-    B.rbox("pod_barrier_arm", M["white"], f.rect(mid + 20.0, mid + 320.0, -125.0, -115.0), gz + 95.0, gz + 105.0)
+    if lane is not None:
+        l0, l1 = max(g0 + 20.0, lane[0]), min(g1 - 20.0, lane[1])
+        lc, reach = (l0 + l1) / 2, min(360.0, (l1 - l0) / 2 - 40.0)
+        B.rbox("pod_barrier_post", M["white"], f.rect(lc - 20.0, lc + 20.0, -140.0, -100.0), gz + 6.0, gz + 110.0)
+        B.rbox("pod_barrier_arm", M["white"], f.rect(lc - 20.0 - reach, lc - 20.0, -125.0, -115.0), gz + 95.0,
+               gz + 105.0)
+        B.rbox("pod_barrier_arm", M["white"], f.rect(lc + 20.0, lc + 20.0 + reach, -125.0, -115.0), gz + 95.0,
+               gz + 105.0)
+        for a in (l0, l1 - 12.0):
+            B.rbox("pod_lane_paint", M["white"], f.rect(a, a + 12.0, -ROOM_D + 40.0, -20.0), gz + 6.0, gz + 6.4,
+                   shadow=False)
+        log("  garage barrier on job 42's crossover lane, %.0f..%.0f along the %s face (post at %.0f)" % (
+            l0, l1, f.name, lc))
+    else:
+        mid = (g0 + g1) / 2
+        B.rbox("pod_barrier_post", M["white"], f.rect(mid - 20.0, mid + 20.0, -140.0, -100.0), gz + 6.0, gz + 110.0)
+        B.rbox("pod_barrier_arm", M["white"], f.rect(mid - 320.0, mid - 20.0, -125.0, -115.0), gz + 95.0, gz + 105.0)
+        log("  garage barrier: no crossover in the json for this face; the arm turns west from %.0f" % mid)
     sign(B, M, f, s0, s1, gz, "P  " + name, "ice", "neon_ice", "sign_parking")
     stat("garage_entry")
 
 
-def build_podium(B, M, r1, gz, name, faces, garage_face):
+def build_podium(B, M, r1, gz, name, faces, garage_face, lane=None):
     """The ground floor (bays per face) and the two upper levels. Returns the frontage by use (cm) and the lobby
     canopies as (face, start, end)."""
     frontage, lobbies = {}, []
@@ -1512,7 +1533,7 @@ def build_podium(B, M, r1, gz, name, faces, garage_face):
             elif use in ("hotel", "lobby"):
                 lobbies.append((fname,) + bay_lobby(B, M, f, s, e, gz, label, style))
             elif use == "parking":
-                bay_garage(B, M, f, s, e, gz, label)
+                bay_garage(B, M, f, s, e, gz, label, lane if fname == garage_face else None)
             B.rbox("pod_pier", M["white"], f.rect(s - PIER / 2, s + PIER / 2, -6.0, 14.0), gz, z2)
             frontage[USE_OF[use]] = frontage.get(USE_OF[use], 0.0) + (e - s)
             s = e
@@ -1695,19 +1716,61 @@ def build_forecourt(B, M, block, r1, gz, lobbies):
 
 
 # ------------------------------------------------------------------ the blocks
+def _num(v):
+    """v as a finite float, or None (for null, text, booleans, NaN and the like)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    v = float(v)
+    return v if math.isfinite(v) else None
+
+
 def read_blocks(path):
+    """Read and check job 42's blocks json. Everything that could be wrong with it is found here, before run()
+    destroys the old bxet_ actors: a missing file, bad JSON, a block or the canal corridor without four numbers
+    stops the run with the old district still standing; a bad driveway entry is logged as it stands and dropped."""
     if not os.path.exists(path):
         raise RuntimeError("bayx_east_blocks.json not found next to this script: job 42 (bayx_east_streets) must "
                            "run first and write it")
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    blocks = sorted(data.get("blocks") or [], key=lambda b: str(b.get("name")))
-    if not blocks:
+    if not isinstance(data, dict):
+        raise RuntimeError("bayx_east_blocks.json is not a JSON object")
+    raw = data.get("blocks")
+    if not isinstance(raw, list) or not raw:
         raise RuntimeError("bayx_east_blocks.json holds no blocks")
+    blocks = []
+    for b in raw:
+        if not isinstance(b, dict) or not isinstance(b.get("name"), str) \
+                or any(_num(b.get(k)) is None for k in ("x0", "x1", "y0", "y1")):
+            raise RuntimeError("bayx_east_blocks.json has a block without a name and four numbers: %r" % (b,))
+        if b.get("z") is not None and _num(b.get("z")) is None:
+            raise RuntimeError("bayx_east_blocks.json block %s has a lot top that is not a number: %r"
+                               % (b["name"], b.get("z")))
+        blocks.append(b)
+    blocks.sort(key=lambda b: b["name"])
     globe = data.get("globe_block")
-    canal = (data.get("canal") or {}).get("corridor")
-    log("blocks json: %d blocks %s; globe block %s (job 69); canal corridor %s (job 71)" % (
-        len(blocks), [b.get("name") for b in blocks], globe, canal))
+    canal = data.get("canal")
+    canal = canal.get("corridor") if isinstance(canal, dict) else None
+    if canal is not None:
+        if not isinstance(canal, list) or len(canal) != 4 or any(_num(v) is None for v in canal):
+            raise RuntimeError("bayx_east_blocks.json canal corridor is not four numbers: %r" % (canal,))
+        canal = [float(v) for v in canal]
+    DRIVEWAYS[:] = []
+    drives = data.get("driveways")
+    if drives is not None and not isinstance(drives, list):
+        log("the json's driveways is not a list and is ignored: %r" % (drives,))
+        drives = None
+    for d in drives or []:
+        ok = isinstance(d, dict) and isinstance(d.get("block"), str)
+        vals = [_num(d.get(k)) for k in ("x0", "x1", "kerb_y")] if ok else [None]
+        if ok and None not in vals and vals[1] > vals[0]:
+            DRIVEWAYS.append({"block": d["block"], "street": d.get("street"), "x0": vals[0], "x1": vals[1],
+                              "kerb_y": vals[2]})
+        else:
+            log("a driveway entry in the json is malformed and is ignored: %r" % (d,))
+    log("blocks json: %d blocks %s; globe block %s (job 69); canal corridor %s (job 71); driveways %s" % (
+        len(blocks), [b["name"] for b in blocks], globe, canal,
+        ["%s %s x %.0f..%.0f" % (d["block"], d["street"], d["x0"], d["x1"]) for d in DRIVEWAYS] or "none"))
     return blocks, globe, canal
 
 
@@ -1789,6 +1852,19 @@ class PlanClear:
         self.claims.append(a)
 
 
+def garage_lane(name, block, face):
+    """Job 42's kerb crossover for this block's garage face, as (x0, x1) along it, or None. A crossover belongs to
+    the N face when its kerb lies north of the block, to the S face when south (job 42's driveways are on the
+    east-west streets)."""
+    for d in DRIVEWAYS:                                  # checked in read_blocks: block, x0 < x1, kerb_y all valid
+        if d["block"] != name:
+            continue
+        side = "N" if d["kerb_y"] >= block[3] else ("S" if d["kerb_y"] <= block[2] else None)
+        if side == face:
+            return d["x0"], d["x1"]
+    return None
+
+
 def place_tower(t, r1):
     cx = r1[0] + (r1[1] - r1[0]) * t["fx"]
     cy = r1[2] + (r1[3] - r1[2]) * t["fy"]
@@ -1857,7 +1933,8 @@ def build_block(B, clear, M, blk, globe, canal):
                               what="%s tower %s" % (name, t["name"])):
             continue
         built.append((t, cx, cy, outer, bb, top))
-    frontage, lobbies = build_podium(B, M, r1, gz, name, cfg["faces"], cfg.get("garage_face"))
+    frontage, lobbies = build_podium(B, M, r1, gz, name, cfg["faces"], cfg.get("garage_face"),
+                                     garage_lane(name, block, cfg.get("garage_face")))
     build_forecourt(B, M, block, r1, gz, lobbies)
     clear.claim(lot[0], lot[1], lot[2], lot[3], gz, ZT + 300.0)
     stat("podiums")
@@ -1904,6 +1981,10 @@ def run():
     blocks_path = BLOCKS_JSON
     if PLAN_ONLY and len(sys.argv) > 1 and sys.argv[1].endswith(".json"):
         blocks_path = sys.argv[1]
+    # read and check the json, and load or make the materials, before anything is destroyed: if either fails, the
+    # run stops here with the old district still standing
+    blocks, globe, canal = read_blocks(blocks_path)
+    M = make_materials()
     if not PLAN_ONLY:
         eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
@@ -1911,7 +1992,6 @@ def run():
         for a in gone:
             eas.destroy_actor(a)
         log("destroyed %d old %s* actors (only my own)" % (len(gone), P))
-    blocks, globe, canal = read_blocks(blocks_path)
     if PLAN_ONLY:
         clear = PlanClear()
     else:
@@ -1919,7 +1999,6 @@ def run():
         _IGNORE[:] = hidden_actors()
         log("ground traces skip %d actors (own and hidden)" % len(_IGNORE))
     log("terrace (catwalk) height: z %.1f = NEON_SLAB_Z %.1f + 1500" % (ZT, DP.NEON_SLAB_Z))
-    M = make_materials()
     B = Batch()
     for blk in blocks:
         try:
