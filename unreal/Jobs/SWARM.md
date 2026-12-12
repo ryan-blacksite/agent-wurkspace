@@ -49,7 +49,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
-| 38 | `out_northwest` | The northwest district (the Neon District moved across the bay to 43, 44, 69-71) | `onwx_` | `City/Outskirts/Northwest` | a new theme | held: waits on a new theme |
+| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | open |
 | 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
@@ -784,7 +784,7 @@ with fountain heads in rows; they don't need to dance yet), lit porte-cocheres, 
 clubs between. The towers are tall, curved or stepped glass in white, silver and pale grey (no gold, no brown), lit at night.
 `STRIP_ARENA_BLOCKS` and `STRIP_THEATER_BLOCK` are kept for 64 and 65.
 
-## Themes for 35, 37, 38 and 39, and the Marina (45-47, 29)
+## Themes for 35, 37, 38 and 39, the Neon District, and the Marina (45-47, 29)
 - **35 Uptown:** luxury residential towers (slim, tall, glass and white stone, big terraces, a lit crown) over a base of
   lounges, a cigar lounge, a jazz club and fine pubs with dark glass fronts and warm light. Quieter streets, wide planted
   sidewalks, valet drop-offs. **Picture to match (Dec 12): `references/city/uptown.png`**, "bougie and gangster",
@@ -804,7 +804,12 @@ clubs between. The towers are tall, curved or stepped glass in white, silver and
   that runs through it ... apartments on the left ... and on the right." Picture: `references/city/neon-district.png`.
   Clubs (each a different look, glowing signs and light strips on the facades), a hotel with a rooftop pool club, a
   late-night spa, lounges. It should glow the most of any district after the Strip. Upscale, never seedy: no strip
-  clubs, no red light. Reached across the bay by boat for now. Job 38's northwest blocks wait on a new theme.
+  clubs, no red light. Reached across the bay by boat for now.
+- **38 Northwest (Dec 12, Eli):** the bridge between downtown and the outskirts. Build on
+  `district_plan.theme_blocks("northwest")` with `THEMES["northwest"]`: 6-12 storey apartment buildings (glass, white and
+  grey panel, balconies, lit lobbies) over ground-floor shops and cafes with lit glass fronts and awnings, wide sidewalks
+  with street trees, and one small park (lawn, trees, paths, benches, a fountain). **Picture to match:** the street
+  photos in blacksite-comms `references/street/`; falling short of them gets the hand-in sent back.
 - **39 The neighborhoods:** rows of modern townhomes with small gardens and roof terraces, and resort apartment blocks
   round a big courtyard with a "mini-beach" pool (sand edge, palms, cabanas), gyms and lounges on the ground floor.
   Quiet, gorgeous streets.

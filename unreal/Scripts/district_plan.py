@@ -104,6 +104,8 @@ DISTRICTS = {
              "centre": (-72000.0, -6000.0)},
     "neon": {"name": "The Neon District", "where": "the east pad across the bay (NEON_PAD, bay_slab_e)",
              "jobs": [42, 43, 44, 69, 70, 71], "centre": (32000.0, 1000.0)},
+    "northwest": {"name": "Northwest", "where": "northwest district (outskirts_plan 'northwest')", "jobs": [38],
+                  "centre": (-72000.0, 42000.0)},
     "uptown": {"name": "Uptown", "where": "north district (outskirts_plan 'north')", "jobs": [35],
                "centre": (-30000.0, 42000.0)},
     "marina": {"name": "The Marina", "where": "north pad in the bay (jobs 45-47) and the harbour walk (job 29)",
@@ -122,6 +124,7 @@ THEMES = {
              "cafe_row": 0.15, "park": 0.10, "parking": 0.05},
     "strip": {"hotel_fountain": 0.45, "club": 0.10, "marquee_mall": 0.15, "park": 0.05, "parking": 0.10,
               "arena": 0.0, "theater": 0.0},       # arena and theatre are jobs 64 and 65 on their own blocks
+    "northwest": {"midrise_apartments": 0.55, "shops": 0.20, "park": 0.15, "parking": 0.10},
     "neighborhoods": {"townhomes": 0.35, "resort_apartments": 0.35, "shops": 0.10, "park": 0.15, "parking": 0.05},
 }
 # The Neon District (Ryan, Dec 12: "a city across the bay"): the old east pad, rebuilt. Job 42 lays its streets and
@@ -175,6 +178,6 @@ def theme_blocks(district):
     import outskirts_plan as OP
     if district == "neon":
         raise ValueError("The Neon District is the east pad across the bay now: build on bayx_east_blocks.json")
-    key = {"uptown": "north", "arts": "west", "strip": "south", "neighborhoods": "southwest"}[district]
+    key = {"uptown": "north", "northwest": "northwest", "arts": "west", "strip": "south", "neighborhoods": "southwest"}[district]
     keep = set(STRIP_ARENA_BLOCKS + [STRIP_THEATER_BLOCK])
     return [b for b in OP.district_blocks(key) if b not in keep]
