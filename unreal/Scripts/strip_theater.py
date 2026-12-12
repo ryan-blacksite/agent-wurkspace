@@ -367,14 +367,15 @@ def arc_steps(a0, a1, r_mid, seg_len=SEG_LEN):
     return out
 
 
-def arc_ring(f, key, mat, r_mid, a0, a1, depth, z0, z1, jitter=Z_JIT):
-    """A curved band of short boxes: one ring at radius r_mid, depth thick, z0 to z1 (the top alternates by jitter
-    between neighbours so no two tops are coplanar)."""
+def arc_ring(f, key, mat, r_mid, a0, a1, depth, z0, z1, jitter=Z_JIT, cx=0.0, cy=0.0):
+    """A curved band of short boxes: one ring at radius r_mid round (cx, cy) in the frame (the frame's origin, the
+    orchestra centre, unless given), depth thick, z0 to z1 (the top alternates by jitter between neighbours so no two
+    tops are coplanar)."""
     n = 0
     for th, chord, k in arc_steps(a0, a1, r_mid):
         dz = jitter if k % 2 else 0.0
         t = math.radians(th)
-        f.box(key, mat, r_mid * math.cos(t), r_mid * math.sin(t), (z0 + z1 + dz) / 2.0,
+        f.box(key, mat, cx + r_mid * math.cos(t), cy + r_mid * math.sin(t), (z0 + z1 + dz) / 2.0,
               chord, depth, (z1 - z0) + dz, yaw=th + 90.0)
         n += 1
     return n
@@ -735,9 +736,11 @@ def build_forecourt(f, M, rng):
     fy = 3520.0
     fr = 380.0
     f.cyl("fount_floor", M["polished"], 0.0, fy, 0.0, 6.0, fr)
-    f.cyl("fount_water", M["water"], 0.0, fy, 6.0, 30.0, fr - 4.0)
-    arc_ring(f, "fount_rim", M["marble"], fr + 12.0, 0.0, 360.0, 30.0, 0.0, 46.0, jitter=0.4)
-    arc_ring(f, "fount_coping", M["stone2"], fr + 12.0, 0.0, 360.0, 40.0, 46.0, 52.0, jitter=0.3)
+    f.cyl("fount_water", M["water"], 0.0, fy, 6.0, 30.0, fr - 2.0)   # its edge tucks under the rim
+    arc_ring(f, "fount_rim", M["marble"], fr + 12.0, 0.0, 360.0, 30.0, 0.0, 46.0, jitter=0.4,
+             cy=fy)
+    arc_ring(f, "fount_coping", M["stone2"], fr + 12.0, 0.0, 360.0, 40.0, 46.0, 52.0, jitter=0.3,
+             cy=fy)
     f.cyl("fount_pedestal", M["marble"], 0.0, fy, 30.0, 95.0, 40.0)
     f.cyl("fount_bowl", M["marble"], 0.0, fy, 95.0, 112.0, 120.0)
     f.cyl("fount_bowl_water", M["water"], 0.0, fy, 112.0, 113.0, 112.0)
