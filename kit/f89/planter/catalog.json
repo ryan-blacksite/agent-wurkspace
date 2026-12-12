@@ -1,0 +1,33 @@
+[
+  {
+    "id": "f89.decor.planter.round_260",
+    "file": "f89.decor.planter.round_260.glb",
+    "size_m": [
+      2.624,
+      2.624,
+      0.732
+    ],
+    "size_note": "x, y = the tub's footprint; z = to the top of the tallest fronds. Trailing strands hang up to 4.5 cm outside the footprint on the -Y/+X side.",
+    "material_slots": [
+      "oak",
+      "soil",
+      "fern"
+    ],
+    "picture": "floor8-stairs-view.png",
+    "outer_diameter_m": 2.624,
+    "wall_height_m": 0.45,
+    "opening_diameter_m": 2.08,
+    "soil_top_z_m": 0.382,
+    "tree_spot": {
+      "centre_xy_m": [
+        0,
+        0
+      ],
+      "soil_z_m": 0.404,
+      "clear_radius_m": 0.26,
+      "note": "No plant crowns inside clear_radius; no leaf inside 0.13 m below 0.65 m above the soil. Set the library tree's trunk base at the centre."
+    },
+    "placement": "Floor piece: sits on Z=0, centred on its footprint. Round, so facing only sets which side the main trailing spill faces (-Y, a little to +X, as in the picture).",
+    "tris": 106036
+  }
+]
