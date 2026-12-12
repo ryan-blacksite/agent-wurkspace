@@ -357,22 +357,39 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     return a
 
 
+def mat_name(mat):
+    """A material's short name for queue keys and labels: the asset name without its M_/MI_ and Bxet_ prefixes (in plan
+    mode the material is already its key in M)."""
+    if mat is None:
+        return "own"
+    if isinstance(mat, str):
+        return mat
+    n = mat.get_name()
+    for pre in ("MI_", "M_", "Bxet_"):
+        if n.startswith(pre):
+            n = n[len(pre):]
+    return n
+
+
 class Batch:
-    """Instances queued by (part key, mesh); each pair becomes one ISM actor, labelled bxet_<key>. In plan mode it
-    only records the boxes (for the layout checks) and counts."""
+    """Instances queued by (part key, mesh, material); each triple becomes one ISM actor, labelled bxet_<key>, or
+    bxet_<key>_<material> when one part key carries more than one material on the same mesh. In plan mode it also
+    records the boxes (for the layout checks) and keeps the queue, so the harness can read which material each
+    piece got."""
 
     def __init__(self):
         self.q = {}
         self.boxes = []          # plan mode: (key, x0, x1, y0, y1, z0, z1) of every piece, rotation ignored
+        self.done = {}           # plan mode: (key, material) -> instances, kept after flush for the checks
 
     def add(self, key, mesh, mat, t, shadow=True):
-        self.q.setdefault((key, mesh), (mat, [], shadow))[1].append(t)
+        self.q.setdefault((key, mesh, mat_name(mat)), (mat, [], shadow))[1].append(t)
 
     def _put(self, key, mesh, mat, x, y, z, yaw, sx, sy, sz, shadow, bounds=None):
         if PLAN_ONLY:
             r = 50.0 * math.hypot(sx, sy)            # any yaw stays inside this square
             self.boxes.append((key,) + (bounds or (x - r, x + r, y - r, y + r, z - 50.0 * sz, z + 50.0 * sz)))
-            self.q.setdefault((key, mesh), (mat, [], shadow))[1].append(None)
+            self.add(key, mesh, mat, None, shadow)
             return
         self.add(key, mesh, mat, xform(x, y, z, yaw, sx, sy, sz), shadow)
 
@@ -444,9 +461,15 @@ class Batch:
 
     def flush(self):
         n = sum(len(v[1]) for v in self.q.values())
-        if not PLAN_ONLY:
-            for (key, mesh), (mat, ts, shadow) in self.q.items():
-                ism_actor(key, mesh, mat, ts, shadow)
+        mats_of = {}
+        for key, mesh, mn in self.q:
+            mats_of.setdefault((key, mesh), []).append(mn)
+        for (key, mesh, mn), (mat, ts, shadow) in self.q.items():
+            label = key if len(mats_of[(key, mesh)]) == 1 else "%s_%s" % (key, mn.lower())
+            if PLAN_ONLY:
+                self.done[(label, mn)] = self.done.get((label, mn), 0) + len(ts)
+            else:
+                ism_actor(label, mesh, mat, ts, shadow)
         log("instanced %d pieces in %d actors" % (n, len(self.q)))
         self.q = {}
         return n
