@@ -102,8 +102,8 @@ DISTRICTS = {
               "jobs": [36, 64, 65], "centre": (-30000.0, -48000.0)},
     "arts": {"name": "The Arts District", "where": "west district (outskirts_plan 'west')", "jobs": [37],
              "centre": (-72000.0, -6000.0)},
-    "neon": {"name": "The Neon District", "where": "northwest district (outskirts_plan 'northwest')", "jobs": [38],
-             "centre": (-72000.0, 42000.0)},
+    "neon": {"name": "The Neon District", "where": "the east pad across the bay (NEON_PAD, bay_slab_e)",
+             "jobs": [42, 43, 44, 69, 70, 71], "centre": (32000.0, 1000.0)},
     "uptown": {"name": "Uptown", "where": "north district (outskirts_plan 'north')", "jobs": [35],
                "centre": (-30000.0, 42000.0)},
     "marina": {"name": "The Marina", "where": "north pad in the bay (jobs 45-47) and the harbour walk (job 29)",
@@ -124,6 +124,13 @@ THEMES = {
               "arena": 0.0, "theater": 0.0},       # arena and theatre are jobs 64 and 65 on their own blocks
     "neighborhoods": {"townhomes": 0.35, "resort_apartments": 0.35, "shops": 0.10, "park": 0.15, "parking": 0.05},
 }
+# The Neon District (Ryan, Dec 12: "a city across the bay"): the old east pad, rebuilt. Job 42 lays its streets and
+# writes the blocks to bayx_east_blocks.json; 43, 44 and 69-71 build on those blocks, not on outskirts blocks.
+NEON_PAD = (24000.0, 40000.0, -10000.0, 12000.0)     # bay_slab_e
+NEON_SLAB_Z = -3740.0                                # slab top
+NEON_GLOBE_D = 5000.0                                # the glass club globe, 50 m across (job 69)
+NEON_GLOBE_FLOORS = 5                                # club floors inside it, each its own look and music
+
 # Blocks kept for single landmark jobs (nobody else builds on them).
 STRIP_ARENA_BLOCKS = ["D-S4", "D-S5"]       # job 64, the far west end of the Strip
 STRIP_THEATER_BLOCK = "B-S5"                 # job 65, mid-Strip
@@ -151,7 +158,7 @@ TRAM_STATIONS = {                # name: (x, y) on the loop; island platform, gl
     "The Strip": (-4330.0, -48000.0),
     "Neighborhoods": (-72000.0, -72000.0),
     "Arts District": (-89830.0, -6000.0),
-    "Neon District": (-89830.0, 42000.0),
+    "Northwest": (-89830.0, 42000.0),        # was "Neon District"; the Neon District moved across the bay (Dec 12)
     "Uptown": (-30000.0, 60000.0),
 }
 TRAM_STATION_LEN = 6000.0        # platform length, 60 m
@@ -166,7 +173,8 @@ PORT_FERRY_MAINLAND = (6500.0, 2000.0)               # the mainland ferry pier, 
 def theme_blocks(district):
     """The blocks a themed district builds on (outskirts districts), minus single-landmark blocks."""
     import outskirts_plan as OP
-    key = {"uptown": "north", "neon": "northwest", "arts": "west", "strip": "south",
-           "neighborhoods": "southwest"}[district]
+    if district == "neon":
+        raise ValueError("The Neon District is the east pad across the bay now: build on bayx_east_blocks.json")
+    key = {"uptown": "north", "arts": "west", "strip": "south", "neighborhoods": "southwest"}[district]
     keep = set(STRIP_ARENA_BLOCKS + [STRIP_THEATER_BLOCK])
     return [b for b in OP.district_blocks(key) if b not in keep]

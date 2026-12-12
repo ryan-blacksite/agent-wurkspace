@@ -49,13 +49,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
-| 38 | `out_northwest` | The Neon District: clubs, rooftop pool club, late spa (northwest district) | `onwx_` | `City/Outskirts/Northwest` | | open |
+| 38 | `out_northwest` | The northwest district (the Neon District moved across the bay to 43, 44, 69-71) | `onwx_` | `City/Outskirts/Northwest` | a new theme | held: waits on a new theme |
 | 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
 | 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (Mac, Dec 12) |
-| 43 | `bayx_east_towers` | East pad: real towers and mid-rises on the new blocks | `bxet_` | `Bay/East/Towers` | 42 | open |
-| 44 | `bayx_east_life` | East pad: cars, palms, lamps, lit shops, waterfront walk | `bxel_` | `Bay/East/Life` | 42, 43 | open |
+| 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | open |
+| 44 | `bayx_east_life` | The Neon District: invented holographic signs, sports cars, lit palms, people, boats | `bxel_` | `Bay/East/Life` | 43, 69, 70, 71 | open |
 | 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | claimed (Mac, Dec 12) |
 | 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | open |
 | 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
@@ -79,6 +79,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | | open |
 | 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | | open |
 | 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged | held |
+| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 34 | open |
+| 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
+| 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
+| 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -557,14 +561,23 @@ avenue into `bay_ground_south` where the pad meets it (x 24000..30000, y about -
 the same height. Write the block rectangles you made to `unreal/Scripts/bayx_east_blocks.json` (x0, x1, y0, y1, ground z)
 so jobs 43 and 44 build to them.
 
-## 43. `bayx_east_towers` (needs 42)
-On the blocks in `bayx_east_blocks.json`: a waterfront downtown that matches the good side. A mix of glass towers
-(30-60 storeys, curtain walls with mullions and spandrels, set-backs, rooftop plant), 8-15 storey mid-rise offices and
-residences, and podiums with lit, glass ground-floor shops and lobbies. One or two landmark towers. Real floor-to-floor
-heights (3.6-4 m office, 3.1 m residential). Exteriors only. Keep 3 m inside each block line.
+## 43. `bayx_east_towers` (needs 42, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+**Dec 12: the east pad is the Neon District now** (Ryan: "a city across the bay ... a little bit sci-fi, but also still
+realistic"; see the theme under "The city direction"). On the blocks in `bayx_east_blocks.json`, minus the globe block
+(job 69) and the canal (job 71), with the uses in `district_plan.THEMES["neon"]`: sculpted towers that curve and taper
+like sails (white panels and glass, 15-45 storeys, teal and pink light strips running up the edges and round each floor
+plate), one spiral landmark tower wrapped in a pink-lit ribbon, apartment towers with curved balconies on both banks of
+the canal, clubs at the foot of the towers (each a different look, glowing invented signs), a hotel with a rooftop pool
+club, a late-night spa, lounges. Leave a podium terrace on each tower at catwalk height (`district_plan.NEON_SLAB_Z` +
+1500) for job 70 to land on, and log where. Real floor-to-floor heights (3.6-4 m, 3.1 m residential). Exteriors only,
+plus lit lobbies. Keep 3 m inside each block line.
 
-## 44. `bayx_east_life` (needs 42, 43)
-On the east pad's streets and sidewalks: parked and moving cars in the lanes, palms and street trees in grates between the
+## 44. `bayx_east_life` (needs 43, 69, 70, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+Holographic-looking signs over the streets and plazas (glowing glass panels with invented abstract graphics, no
+brands), sports cars on the curving roads and at the club doors, palms with uplit trunks in planters, people, small lit
+boats on the canal, light pooled on the wet-look paving. Then, on the east pad's streets and sidewalks: parked and moving cars in the lanes, palms and street trees in grates between the
 lamps, benches, bins, bus stops, cafe seating outside the lit shops, string lights along the waterfront walk, railings at
 the water edge. Never on crossings or junctions; keep a 2 m walking lane clear.
 
@@ -614,9 +627,9 @@ spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
 
 # The city direction (Dec 12): jobs 54-67
 
-**Reference pictures (Ryan, Dec 12): "this is the kind of shit that I want don't fall short of it."** Four pictures in
+**Reference pictures (Ryan, Dec 12): "this is the kind of shit that I want don't fall short of it."** Six pictures in
 blacksite-comms `references/city/` set the bar for these jobs: `river-walk.png` (54-59), `strip-at-night.png` (the Strip at night: Bellagio-style fountains and marquees; 36, 64-66),
-`elevated-tram.png` (60; a loose guide, "something like that, but maybe not exactly", so the quality bar, not the layout) and `port-of-entry.png` (61, 29). Match each picture's fidelity, night lighting, density and life (people,
+`elevated-tram.png` (60; a loose guide, "something like that, but maybe not exactly", so the quality bar, not the layout) `port-of-entry.png` (61, 29), `neon-district.png` (43, 44, 69-71) and `uptown.png` (35, 68). Match each picture's fidelity, night lighting, density and life (people,
 boats, cars, cafe tables, string lights, fountains). Layout still comes from this file and `district_plan.py`. Bridget sends back
 any hand-in that falls short of its picture, and the PC checks its shots against the picture when it runs the script in.
 
@@ -640,9 +653,9 @@ trees and facades, light on the water.
 - **The Strip**: the Bellagio end of Las Vegas, never the trashy end. The south district (36), arena (64), theater (65).
 - **The Arts District**: galleries, showrooms, market hall, classrooms, daytime energy. The west district (37).
 - **The Neon District**: where the night ends. Clubs, rooftop pool club, late spa, signs glowing. Not a red light district,
-  no strip clubs. The northwest district (38).
+  no strip clubs. The city across the bay, on the east pad (42-44, 69-71).
 - **Uptown**: the classy end of nightlife, an older and richer crowd. Lounges, cigar and jazz, fine pubs, luxury
-  residential towers above. The north district (35).
+  residential towers above, a Rodeo Drive feel by the Marina. The north district (35) and its boulevard (68).
 - **The Marina**: yachts, waterfront condos, Sunday afternoon. The north pad (45-47) and the harbour walk (29).
 - **The neighborhoods**: townhomes and resort apartments, quieter streets, still gorgeous. The southwest district (39).
 
@@ -774,14 +787,24 @@ clubs between. The towers are tall, curved or stepped glass in white, silver and
 ## Themes for 35, 37, 38 and 39, and the Marina (45-47, 29)
 - **35 Uptown:** luxury residential towers (slim, tall, glass and white stone, big terraces, a lit crown) over a base of
   lounges, a cigar lounge, a jazz club and fine pubs with dark glass fronts and warm light. Quieter streets, wide planted
-  sidewalks, valet drop-offs.
+  sidewalks, valet drop-offs. **Picture to match (Dec 12): `references/city/uptown.png`**, "bougie and gangster",
+  Rodeo Drive / Sunset Boulevard by the Marina. Along every Uptown street, a street wall of 4-7 storey white and cream
+  classical stone buildings (carved cornices, balustraded balconies, tall arched windows, striped awnings over lit
+  boutiques and cafes) with the towers set back behind it; one corner building with a copper-and-verdigris dome (it's in
+  Ryan's picture, so it's the one exception to no browns); red carpets, gold stanchions and a canopy at each hotel and
+  apartment entrance with a luxury car at the kerb; sidewalk cafe seating; topiary in stone planters; and a marble
+  fountain plaza with cherub statues in Uptown's park block. Job 68 does the boulevard down to the Marina.
 - **37 The Arts District:** galleries with big white rooms behind tall glass, furniture and design showrooms (Ryan: walk
   round a couch instead of looking at website pictures; the ground floor is one big lit showroom with sofas, tables and
   lamps set out), a market hall with rows of small stalls for trinkets and small sellers, classrooms, two small theaters,
   and coffee shops. Mostly 3-8 storeys, lots of trees and public art.
-- **38 The Neon District:** clubs (each a different look, glowing signs and light strips on the facades), a hotel with a
-  rooftop pool club (pool, cabanas, a bar, lit at night), a late-night spa, lounges. It should glow the most of any
-  district after the Strip. Upscale, never seedy: no strip clubs, no red light.
+- **The Neon District (Dec 12: moved across the bay to the east pad, jobs 42-44 and 69-71):** Ryan: "a little bit
+  sci-fi, but also still realistic ... neon lights everywhere ... the badass catwalk that runs over the city ... globe in
+  the middle with multiple layers of like clubs where you hang out and hear different kinds of music ... the little river
+  that runs through it ... apartments on the left ... and on the right." Picture: `references/city/neon-district.png`.
+  Clubs (each a different look, glowing signs and light strips on the facades), a hotel with a rooftop pool club, a
+  late-night spa, lounges. It should glow the most of any district after the Strip. Upscale, never seedy: no strip
+  clubs, no red light. Reached across the bay by boat for now. Job 38's northwest blocks wait on a new theme.
 - **39 The neighborhoods:** rows of modern townhomes with small gardens and roof terraces, and resort apartment blocks
   round a big courtyard with a "mini-beach" pool (sand edge, palms, cabanas), gyms and lounges on the ground floor.
   Quiet, gorgeous streets.
@@ -814,3 +837,37 @@ landmark people meet at (a sculpture, a clock, a fountain, each different), the 
 spawn point beside it named after the district, made with `launch_spawn_points.py` (the helper the CEO desk spot uses,
 which lands with PR #180). Check every spot with `city_clear.py`; on a district that isn't built yet, put the landmark on
 its centre block's corner and log it.
+
+## 68. `uptown_blvd` (needs 34)
+**Picture to match:** blacksite-comms `references/city/uptown.png`. Falling short of it gets the hand-in sent back.
+Ryan (Dec 12): Uptown is "where all of the rich, bougie, expensive people live ... close to the marina ... a Rodeo Drive
+Sunset Boulevard type feel. Eateries out on the streets ... red fucking carpet into some of the hotels or the apartments."
+Pick the street from `outskirts_plan` that runs from Uptown's blocks east to the bay edge facing the Marina pad (log
+which), and make it the boulevard: a double row of tall palms with uplit trunks, a planted median, warm lanterns on
+black posts, cobble-look crossings, topiary in carved stone planters, sidewalk cafe seating with cream umbrellas, and at
+the water end a fountain plaza looking out over the yachts. Dress the sidewalks and median only; job 34 owns the asphalt
+and kerbs and job 35 the buildings. Every spot checked with `city_clear.py`.
+
+## 69. `neon_globe` (needs 42, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+On the pad block nearest `district_plan.DISTRICTS["neon"]["centre"]` (log which): a glass globe about
+`NEON_GLOBE_D` (50 m) across, on a lit plinth in a round palm plaza beside the canal. A fine grid of glowing teal ribs
+over clear glass, and `NEON_GLOBE_FLOORS` club floors stacked inside, each with its own look (colour, bar, booths, a DJ
+riser, light rig) so you can see them from outside, and a label per floor naming its music (invented club names). A
+grand entrance at plaza level, lifts and a stair in the core. The plaza: palms in lit planters, benches, light in the
+paving.
+
+## 70. `neon_catwalk` (needs 43, 69)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+An elevated glass skywalk that loops over the district at about 15 m: an enclosed glass tube with a white
+structure, teal light strips along both edges, landing on the podium terraces job 43 logged and passing beside the globe.
+Slim curved columns down to the streets where it has to; never on a crossing, junction or the canal's water. People on
+it, benches at the bends.
+
+## 71. `neon_canal` (PC Claude session only, needs 42)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+**Not a worker job.** It cuts through the pad's slab, so the PC Claude session does it. A canal about 15-20 m wide running
+through the pad from one bay edge to another in a gentle curve, past the globe block, on one of job 42's interior
+streets (that street becomes canal-side promenades on both banks, cars off it). Water at the bay's height, lit teal from
+below; stone banks with railings, steps down to small boat landings, footbridges and one road bridge where streets cross.
+Hide the slab under the channel (hide, never delete) and log it in `unreal/Scripts/neon_canal.txt`.
