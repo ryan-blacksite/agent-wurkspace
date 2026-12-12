@@ -61,7 +61,9 @@ on the visible ground west of it (traced), never on open water.
 Clearance: one city_clear.Clearance(own_prefix="bxns_") for the run, made after the hiding. Street surfaces are
 checked 10 m at a time, lamps one by one; anything not clear is skipped and logged. The Marina jobs that build on
 these streets (bxnt_ towers, bxnl_ street life) are left out of those checks, so a re-run after them rebuilds the same
-streets under their cars and benches.
+streets under their cars and benches. On the pad, paving and its checks stop at the coping's inner face (38 cm in
+from the slab edge): out_seawall's railing posts stand 8 cm in and are 104 cm tall, so a footprint reaching the slab
+edge would be blocked by them and the waterfront junctions and streets would never build.
 
 No save step: whoever reviews the result saves it.
 Run in the live editor (the PC session only, as RULES.md says), after city_grid.py and street_traffic.py (their
@@ -105,6 +107,7 @@ PAD_TOL = 8.0
 WATER_Z = -3750.0
 COPING = 38.0                                 # out_seawall's coping: inner face 38 cm inside the slab edge
 EDGE_W = PAD[0] + COPING                      # -3962: west end of the plaza and the north cross street on the pad
+INNER = (PAD[0] + COPING, PAD[1] - COPING, PAD[2] + COPING, PAD[3] - COPING)   # inside the coping (and its railing)
 DECK = (-3290.0, -2500.0, 6500.0, 30000.0)    # tower_city_bay's boardwalk on the pad's west part (never touched)
 
 # ---- downtown cross-section (city_grid.py), relative to the asphalt top
@@ -499,14 +502,47 @@ def flat_run(st, s0, s1, pad, endA, endB):
     return Run(st, [s0, s1], [z, z], [pad, pad], [pad, pad], [pad, pad], endA, endB)
 
 
+def clip_in(x0, x1, y0, y1):
+    """A plan box cut back to the coping's inner face. out_seawall's coping and its railing posts (8 cm in from the
+    slab face, 104 cm tall: obstacles to the Clearance) are the pad's edge, so nothing here is checked or laid on them.
+    """
+    return max(x0, INNER[0]), min(x1, INNER[1]), max(y0, INNER[2]), min(y1, INNER[3])
+
+
+def water_side(st, sg, s):
+    """True when the sidewalk on side sg of street st, at along s, runs out to the pad's edge (its block line is a slab
+    edge and s is inside the coping's along range): that sidewalk stops at the coping's inner face, which is its edge
+    instead of the base course."""
+    x, y = XY(st, s, sg * st["hb"])
+    if st["ax"] == "y":
+        return min(abs(x - PAD[0]), abs(x - PAD[1])) < 1.0 and INNER[2] - 0.5 <= y <= INNER[3] + 0.5
+    return min(abs(y - PAD[2]), abs(y - PAD[3])) < 1.0 and INNER[0] - 0.5 <= x <= INNER[1] + 0.5
+
+
+def coping_cuts(st):
+    """Along coordinates where a street's sidewalk passes the coping's inner face lines (water_side may change)."""
+    return [INNER[0], INNER[1]] if st["ax"] == "x" else [INNER[2], INNER[3]]
+
+
+def split_at(a, b, cuts):
+    """a..b split at every cut strictly inside it."""
+    pts = [a] + sorted(c for c in cuts if a + 0.5 < c < b - 0.5) + [b]
+    return [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+
+
 def street_clear(clear, st, s0, s1, z0, z1, hb=None):
-    """Clearance of a street stretch (carriageway and sidewalks), 10 m at a time. Returns (ok, reason)."""
+    """Clearance of a street stretch (carriageway and sidewalks) inside the coping, 10 m at a time. Returns (ok,
+    reason)."""
     hb = st["hb"] if hb is None else hb
     p = s0
     while p < s1 - 0.5:
         q = min(s1, p + CHUNK)
         pa, pb = XY(st, p + 0.5, -hb + 1.0), XY(st, q - 0.5, hb - 1.0)
-        why = blocked(clear, min(pa[0], pb[0]), max(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[1], pb[1]), z0, z1)
+        x0, x1, y0, y1 = clip_in(min(pa[0], pb[0]), max(pa[0], pb[0]), min(pa[1], pb[1]), max(pa[1], pb[1]))
+        if x1 - x0 < 1.0 or y1 - y0 < 1.0:
+            p = q
+            continue
+        why = blocked(clear, x0, x1, y0, y1, z0, z1)
         if why:
             return False, f"s {p:.0f}..{q:.0f}: {why}"
         p = q
@@ -666,31 +702,39 @@ def build_junction(B, M, S_, j, gmin):
     for side in "WESN":
         if legs[side]:
             continue
+        # a side whose block line is the slab edge stops at the coping's inner face, which is its edge (no base course);
+        # every strip's ends are cut back to the coping's inner face too
         if side in "WE":                           # kerb along y at x = x -+ hx; this strip owns the corner squares
             q = -1 if side == "W" else 1
             n = (float(q), 0.0)
             F = x + q * hx
-            ka = y - by if legs["S"] else y - (hy - RF)
-            kb = y + by if legs["N"] else y + (hy - RF)
-            wa, wb = y - by, y + by
+            wf = min(abs(x + q * bx - PAD[0]), abs(x + q * bx - PAD[1])) < 1.0
+            ka = max(y - by if legs["S"] else y - (hy - RF), INNER[2])
+            kb = min(y + by if legs["N"] else y + (hy - RF), INNER[3])
+            wa, wb = max(y - by, INNER[2]), min(y + by, INNER[3])
             flat_line(B, "kerb", S_["kerb"], GR, (F, ka), (F, kb), n, zs)
-            B.box("walk_y", F + q * KERB_W, F + q * WALK1, wa, wb, gmin - 20.0, zs, M["walk_y"])
+            B.box("walk_y", F + q * KERB_W, F + q * ((SIDEWALK - COPING) if wf else WALK1), wa, wb, gmin - 20.0, zs,
+                  M["walk_y"])
             B.box("kerb_back", F, F + q * KERB_W, wa, wb, gmin - 20.0, z - 3.0, M["base"])
-            flat_line(B, "base_course", S_["base_course"], M["base"], (F, wa), (F, wb), n, zs, WALK1)
+            if not wf:
+                flat_line(B, "base_course", S_["base_course"], M["base"], (F, wa), (F, wb), n, zs, WALK1)
         else:                                      # kerb along x at y = y -+ hy; stops short of an owning strip
             q = -1 if side == "S" else 1
             n = (0.0, float(q))
             F = y + q * hy
-            ka = x - bx if legs["W"] else x - (hx - RF)
-            kb = x + bx if legs["E"] else x + (hx - RF)
-            wa = x - bx if legs["W"] else x - (hx + KERB_W)
-            wb = x + bx if legs["E"] else x + (hx + KERB_W)
-            ba = x - bx if legs["W"] else x - (hx + WALK1)
-            bb = x + bx if legs["E"] else x + (hx + WALK1)
+            wf = min(abs(y + q * by - PAD[2]), abs(y + q * by - PAD[3])) < 1.0
+            ka = max(x - bx if legs["W"] else x - (hx - RF), INNER[0])
+            kb = min(x + bx if legs["E"] else x + (hx - RF), INNER[1])
+            wa = max(x - bx if legs["W"] else x - (hx + KERB_W), INNER[0])
+            wb = min(x + bx if legs["E"] else x + (hx + KERB_W), INNER[1])
+            ba = max(x - bx if legs["W"] else x - (hx + WALK1), INNER[0])
+            bb = min(x + bx if legs["E"] else x + (hx + WALK1), INNER[1])
             flat_line(B, "kerb", S_["kerb"], GR, (ka, F), (kb, F), n, zs)
-            B.box("walk_x", wa, wb, F + q * KERB_W, F + q * WALK1, gmin - 20.0, zs, M["walk_x"])
+            B.box("walk_x", wa, wb, F + q * KERB_W, F + q * ((SIDEWALK - COPING) if wf else WALK1), gmin - 20.0, zs,
+                  M["walk_x"])
             B.box("kerb_back", wa, wb, F, F + q * KERB_W, gmin - 20.0, z - 3.0, M["base"])
-            flat_line(B, "base_course", S_["base_course"], M["base"], (ba, F), (bb, F), n, zs, WALK1)
+            if not wf:
+                flat_line(B, "base_course", S_["base_course"], M["base"], (ba, F), (bb, F), n, zs, WALK1)
         bump("closed_sides")
 
 
@@ -750,7 +794,10 @@ def build_run(B, M, S_, run):
             pieces.append((cur, c - DROP_SPAN))
             cur = c + DROP_SPAN
         pieces.append((cur, rb))
-        for pa, pb in pieces:
+        kerb_pieces = list(pieces)
+        # split where the sidewalk passes the coping's inner face line, so each piece is all waterfront or none
+        pieces = [q for pa, pb in pieces for q in split_at(pa, pb, coping_cuts(st))]
+        for pa, pb in kerb_pieces:
             strip_mesh(B, "kerb", S_["kerb"], M["granite"], run, pa, pb, face, sg)
         for c in cuts:
             for key, mat in (("drop_kerb", M["granite"]), ("drop_ramp", walk), ("drop_tactile", M["tactile"])):
@@ -758,10 +805,12 @@ def build_run(B, M, S_, run):
             bump("dropped_kerbs")
         # concrete (split round the drops), the kerb's backing, base course, retaining edge and railing on a ramp
         for pa, pb in pieces:
+            # a waterfront sidewalk runs on to the coping's inner face (the coping is its edge, no base course)
+            outer = (SIDEWALK - COPING) if water_side(st, sg, (pa + pb) / 2.0) else WALK1
             for sa, sb in run.subsegs(pa, pb):
                 za, zb = run.z(sa) + REVEAL, run.z(sb) + REVEAL
                 gl = run.g(gkey[sg], sa, sb)
-                pbox(B, "walk_" + st["ax"], walk, st, sa, sb, za, zb, face + sg * KERB_W, face + sg * WALK1,
+                pbox(B, "walk_" + st["ax"], walk, st, sa, sb, za, zb, face + sg * KERB_W, face + sg * outer,
                      max(min(za, zb) - gl + 20.0, 15.0))
         for sa, sb in run.subsegs(ra, rb):
             za, zb = run.z(sa), run.z(sb)
@@ -769,11 +818,13 @@ def build_run(B, M, S_, run):
             pbox(B, "kerb_back", M["base"], st, sa, sb, za - 3.0, zb - 3.0, face, face + sg * KERB_W,
                  max(min(za, zb) - 3.0 - gl + 20.0, 1.0))
             ge = run.g(gkey[sg], sa, sb)
-            if min(za, zb) - 12.0 - ge > 3.0:
+            if min(za, zb) - 12.0 - ge > 3.0 and not water_side(st, sg, (sa + sb) / 2.0):
                 pbox(B, "retaining", M["base"], st, sa, sb, za - 11.0, zb - 11.0, face + sg * WALK1,
                      face + sg * (SIDEWALK - 0.5), min(za, zb) - 11.0 - ge + 20.0)
                 bump("retaining_m", (sb - sa) / 100.0)
-        strip_mesh(B, "base_course", S_["base_course"], M["base"], run, ra, rb, face, sg, inward=WALK1)
+        for pa, pb in split_at(ra, rb, coping_cuts(st)):
+            if not water_side(st, sg, (pa + pb) / 2.0):
+                strip_mesh(B, "base_course", S_["base_course"], M["base"], run, pa, pb, face, sg, inward=WALK1)
         railing(B, M, run, ra, rb, sg, gkey[sg])
         bump("sidewalk_m", (rb - ra) / 100.0)
         # drains in the gutter, every 30 m, clear of the drops and the ends
@@ -830,7 +881,9 @@ def build_run(B, M, S_, run):
             s_w = s_e + d * END_WALL
             z_e = run.z(s_w)
             lo_s, hi_s = sorted((s_e, s_w))
-            pbox(B, "end_wall", M["base"], st, lo_s, hi_s, z_e + REVEAL, z_e + REVEAL, -hb, hb,
+            # across both sidewalks, stopping at the coping's inner face on a waterfront side
+            v0, v1 = (sg * (hb - (COPING if water_side(st, sg, (lo_s + hi_s) / 2.0) else 0.0)) for sg in (-1, 1))
+            pbox(B, "end_wall", M["base"], st, lo_s, hi_s, z_e + REVEAL, z_e + REVEAL, v0, v1,
                  z_e + REVEAL - run.g("G", lo_s, hi_s) + 20.0)
             n = (-d * u[0], -d * u[1])          # from the kerb face toward the wall
             p_a, p_b = XY(st, s_w + d * KERB_W, -(hc - GUT_W)), XY(st, s_w + d * KERB_W, hc - GUT_W)
@@ -1082,8 +1135,8 @@ def run():
     nj = 0
     for j in junctions:
         j["z"] = z_pad
-        why = blocked(clear, j["x"] - j["bx"] + 1, j["x"] + j["bx"] - 1, j["y"] - j["by"] + 1, j["y"] + j["by"] - 1,
-                      pad + 1.0, zs_top)
+        why = blocked(clear, *clip_in(j["x"] - j["bx"] + 1, j["x"] + j["bx"] - 1, j["y"] - j["by"] + 1,
+                                      j["y"] + j["by"] - 1), pad + 1.0, zs_top)
         if why:
             log(f"junction {j['name']} ({j['x']:.0f}, {j['y']:.0f}): blocked by {why}, left out")
             continue
@@ -1125,7 +1178,13 @@ def run():
         if j.get("built"):
             junction_lamps(B, M, S_, clear, j, why_skip)
     B.flush()
-    write_blocks_json(pad, streets, blocks, plaza, tie)
+    # job 47 puts cars and street life on every street in the json: a street with nothing built is left out of it
+    built = [st for st in streets if any(r.st is st for r in runs)
+             or any(j.get("built") and st in (j["av"], j["cr"]) for j in junctions)]
+    for st in streets:
+        if st not in built:
+            log(f"{st['name']}: nothing built, left out of the json")
+    write_blocks_json(pad, built, blocks, plaza, tie)
 
     for st in streets:
         length = sum(r.s1 - r.s0 for r in runs if r.st is st)
