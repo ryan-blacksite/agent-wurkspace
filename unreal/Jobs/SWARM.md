@@ -40,29 +40,29 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
-| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | open |
-| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
+| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | claimed (Mac, Dec 12) |
+| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
-| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | open |
-| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | open |
-| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | open |
-| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | open |
+| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | claimed (Mac, Dec 12) |
+| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 38 | `out_northwest` | The Neon District: clubs, rooftop pool club, late spa (northwest district) | `onwx_` | `City/Outskirts/Northwest` | | open |
 | 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
-| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | open |
+| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (Mac, Dec 12) |
 | 43 | `bayx_east_towers` | East pad: real towers and mid-rises on the new blocks | `bxet_` | `Bay/East/Towers` | 42 | open |
 | 44 | `bayx_east_life` | East pad: cars, palms, lamps, lit shops, waterfront walk | `bxel_` | `Bay/East/Life` | 42, 43 | open |
-| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | open |
+| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | claimed (Mac, Dec 12) |
 | 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | open |
 | 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
 | 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
 | 49 | `bayx_south_blocks` | The big empty lot, east of the River Walk: buildings and a park | `bxsb_` | `Bay/South/Blocks` | 48 | held |
-| 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59 |
-| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | open |
+| 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59: stop, do not build on the River Walk ground (x -3290..20000, y -40000..-12400) |
+| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | claimed (Mac, Dec 12) |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
 | 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
@@ -607,6 +607,8 @@ Find what draws the thin magenta line hanging in the air near the tower in Ryan'
 spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
 
 ---
+
+**Claimed before the Dec 12 rewrite:** workers on 30, 35, 36 and 37 read the job text again before building. Job 30 skips `D-S2` (job 63's). 35, 36 and 37 build the Uptown, Strip and Arts themes from `district_plan.THEMES` and `theme_blocks()`, and leave `D-S4`, `D-S5` and `B-S5` to jobs 64 and 65. Job 50 is gone; take another open job.
 
 # The city direction (Dec 12): jobs 54-67
 
