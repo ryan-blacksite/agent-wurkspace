@@ -334,7 +334,8 @@ def step0():
         for kind, f in FALLBACK.items():
             if kind not in DIMS:
                 DIMS[kind] = (*f[:6], None, "hard-coded probe fallback after error")
-    old = [a for k, a in acts.items() if k.startswith("f9b_") or k.startswith("f8b_")]
+    # walk every actor, not the label dict: two actors with one label (a stray copy) would leave one behind
+    old = [a for a in eas.get_all_level_actors() if label_of(a).startswith(("f9b_", "f8b_"))]
     for a in old:
         log(f"destroyed (earlier run) {label_of(a)}")
         eas.destroy_actor(a)
