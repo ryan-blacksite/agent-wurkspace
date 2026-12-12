@@ -42,12 +42,23 @@ Rules kept:
   claimed). The River Walk lies inside city_clear's coarse "bay water" rectangle (x > 6500), which would block every
   spot, so it passes allow_water=True and keeps its own guard: everything stays inside district_plan.RW_SITE, south of
   the real bay shore (y < -9000).
-- Ground-following: the walkway in front of each unit must trace at river level (job 54 has carved it) and the bank
-  behind it at street level; a unit whose ground doesn't match is skipped and logged. Upper floors stand on the traced
-  ground and are skipped on uneven or blocked ground.
+- Ground-following: the walkway in front of each unit must trace at river level (job 54 has carved it), the landscape
+  under its room footprint at the shop floor (dug, see below) and the bank behind it at street level; a unit whose
+  ground doesn't match is skipped and logged ("rw_lounges: unit <n> footprint not excavated, skipped"). Upper floors
+  stand on the traced ground and are skipped on uneven or blocked ground. The traces count the landscape, which
+  city_clear's ground() traces past.
 - Repeated parts are instanced: one actor per part and material carries every instance along the ring.
 
-Run in the live editor (PC session only, after job 54 rw_river; best before job 55 rw_banks, see the PR):
+Before you run it (PC): job 54 lowers the landscape only between outer_walk and inner_walk, so the outer bank is still
+at street level and every room here would sit 4.6 m inside it. city_clear skips the landscape as an obstacle, so only
+the footprint trace above catches that. In each OUTER_PLOTS arc, lower the landscape (edit layer) between the
+outer_walk (1500) and offset 3000 rings to RW_WALK_Z (the lounges' back walls reach 2995; outer_bank, 3100, stays at
+street level). Keep job 54's street planes at -3799.3 over that band: they are the street over the rooms (job 59 paves
+on them, the upper floors stand on them), so a dug plot with no plane over it is skipped too. Leave the plot gaps
+(stairs, bridges, falls) at street level. This script never edits the terrain itself.
+
+Run in the live editor (PC session only, after job 54 rw_river and the dig above; best before job 55 rw_banks, see the
+PR):
     py "Scripts/rw_lounges.py"
 Log: rw_lounges.txt next to this script.
 """
@@ -911,8 +922,74 @@ def first_blocker(clear, boxes, margin=5.0):
     return None
 
 
+DIG_TOL = 30.0           # the landscape under a room may sit at most this far over the shop floor top
+_WORLD = []
+
+
+def _trace_z(x, y, top, bottom, keep):
+    """z of the first trace hit between `top` and `bottom` whose actor keep(actor) accepts; the others are traced past.
+    None when nothing accepted is there."""
+    if not _WORLD:
+        _WORLD.append(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world())
+    ignore = []
+    for _ in range(16):
+        r = unreal.SystemLibrary.line_trace_single(_WORLD[0], unreal.Vector(x, y, top), unreal.Vector(x, y, bottom),
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                   unreal.DrawDebugTrace.NONE, True)
+        h = CC.hit_of(r)
+        if h is None:
+            return None
+        t = h.to_tuple()
+        if not t[0]:
+            return None
+        a = t[9] if len(t) > 9 else None
+        if a is not None and not keep(a):
+            ignore.append(a)
+            continue
+        return t[5].z
+    return None
+
+
+def _not_hlod(a):
+    return "HLOD" not in a.get_class().get_name() and "HLOD" not in a.get_actor_label()
+
+
+def _is_landscape(a):
+    return a.get_class().get_name().startswith("Landscape")
+
+
+def land_z(x, y, top, bottom):
+    """Top of whatever is solid at x, y between top and bottom, the landscape included (only World Partition's HLOD
+    stand-ins are traced past). city_clear's ground() traces past Landscape actors, so on landscape-only ground (job
+    54's lowered walkway before job 55 paves it, a street with no ground plane) it finds nothing."""
+    return _trace_z(x, y, top, bottom, _not_hlod)
+
+
+def landscape_z(x, y, top, bottom):
+    """Height of the landscape alone at x, y between top and bottom: everything else (job 54's street planes over the
+    bank, paving, props) is traced past. None when no landscape is there."""
+    return _trace_z(x, y, top, bottom, _is_landscape)
+
+
+def traced_ground(clear, x, y, want, tol):
+    """Ground at x, y: city_clear's ground() when it finds something within tol of want (it also sees past leaves
+    and other tall obstacles), else land_z, which counts the landscape it skips."""
+    g = clear.ground(x, y)
+    if g is not None and abs(g - want) <= tol:
+        return g
+    return land_z(x, y, G + 300.0, want - 500.0)
+
+
+def footprint_points(u, xb):
+    """Plan points over the room's footprint (local x 0..xb, the lining faces at +-yi): the four corners, 40-60 cm
+    in, and the middle."""
+    return [u.f.w(lx, ly) for lx in (60.0, xb - 40.0) for ly in (-u.yi + 40.0, u.yi - 40.0)] + [u.f.w(xb / 2.0, 0.0)]
+
+
 def check_unit(clear, u):
-    """Fills u.ok, u.patio_ok, u.upper_ok and u.zb (upper floors' base). Logs every refusal."""
+    """Fills u.ok, u.patio_ok, u.upper_ok and u.zb (upper floors' base). Logs every refusal. The room needs the
+    landscape under its footprint dug down to the walkway (job 54 lowers only the river and the walkways; the PC digs
+    the outer plots, see the header), so a unit whose footprint isn't dug is skipped."""
     u.ok = u.patio_ok = u.upper_ok = False
     u.zb = None
     tag = f"unit {u.idx} {u.name} ({u.th0:.1f}..{u.th1:.1f} deg)"
@@ -921,15 +998,28 @@ def check_unit(clear, u):
         log(f"skip {tag}: outside RW_SITE")
         return
     wx, wy = rp(u.thm, off(-200.0))
-    gw = clear.ground(wx, wy)
+    gw = traced_ground(clear, wx, wy, WALK_Z, 60.0)      # job 54's lowered landscape, or job 55's walkway on it
     if gw is None or abs(gw - WALK_Z) > 60.0:
         log(f"skip {tag}: walkway in front traces at {gw if gw is None else round(gw)} (want about {WALK_Z:.0f}): "
             f"the river isn't carved here yet (job 54)")
         return
+    # city_clear skips the landscape (as an obstacle and in ground()), so a room inside undug ground would pass every
+    # box check: trace the landscape alone over its footprint (job 54's street planes stay over it as the street).
+    # From over the street down to below the walkway it must sit at or under the shop floor + DIG_TOL; no landscape
+    # at all counts as not dug too (the trace can't tell a hole from ground it didn't load).
+    xb = XB_LOUNGE if u.kind == "lounge" else (XB_SHALLOW if u.kind in ("pub", "coffee") else XB_SHOP)
+    gs = [landscape_z(x, y, G + 300.0, WALK_Z - 500.0) for x, y in footprint_points(u, xb)]
+    if any(g is None or g > FZ + DIG_TOL for g in gs):
+        log(f"rw_lounges: unit {u.idx} footprint not excavated, skipped ({u.name}, {u.th0:.1f}..{u.th1:.1f} deg, "
+            f"offsets {FRONT:.0f}..{off(xb + 15.0):.0f}: landscape traces at "
+            + ", ".join("nothing" if g is None else f"{g:.0f}" for g in gs)
+            + f"; want {FZ + DIG_TOL:.0f} or lower)")
+        return
     bx, by = rp(u.thm, off(1100.0))
-    gb = clear.ground(bx, by)
+    gb = traced_ground(clear, bx, by, G, 80.0)
     if gb is None or abs(gb - G) > 80.0:
-        log(f"skip {tag}: bank behind traces at {gb if gb is None else round(gb)} (want about {G:.0f})")
+        log(f"skip {tag}: bank behind traces at {gb if gb is None else round(gb)} (want about {G:.0f}): nothing "
+            f"covers the room at street level? (on a dug plot, keep job 54's street plane over it)")
         return
     front = ring_aabbs(u.th0, u.th1, off(0.0), off(80.0), FZ + 20.0, CORN0)
     why = first_blocker(clear, front)
@@ -941,7 +1031,7 @@ def check_unit(clear, u):
             f"the same line, so they overlap. PC: hide that wall span, or rerun rw_banks after rw_lounges so it leaves "
             f"the fronts open.")
         u.wall_warning = True
-    xb = XB_LOUNGE if u.kind == "lounge" else (XB_SHALLOW if u.kind in ("pub", "coffee") else XB_SHOP)
+    u.xb = xb
     body = u.f.aabbs(90.0, xb + 15.0, -u.yi - 15.0, u.yi + 15.0, FZ + 20.0, CEIL - 10.0)
     why = first_blocker(clear, body)
     if why:
@@ -960,7 +1050,7 @@ def check_unit(clear, u):
     for lx in (UP_X0, (UP_X0 + UP_X1) / 2.0, UP_X1):
         for ly in (-hw, 0.0, hw):
             x, y = u.f.w(lx, ly)
-            hs.append(clear.ground(x, y))
+            hs.append(traced_ground(clear, x, y, G, 80.0))
     if any(h is None for h in hs):
         log(f"no upper floors for {tag}: no ground under part of the footprint")
         return
@@ -1593,8 +1683,7 @@ def run():
                 patio(u)
             if u.upper_ok:
                 upper_floors(u)
-            for bx in u.f.aabbs(0.0, (XB_LOUNGE if u.kind == "lounge" else XB_SHALLOW) + 15.0, -u.yi - 15.0,
-                                u.yi + 15.0, FZ, CEIL + 25.0):
+            for bx in u.f.aabbs(0.0, u.xb + 15.0, -u.yi - 15.0, u.yi + 15.0, FZ, CEIL + 25.0):
                 clear.claim(*bx)
             if u.upper_ok:
                 for bx in u.f.aabbs(UP_X0, UP_X1 + 150.0, -u.wf / 2.0 + 110.0, u.wf / 2.0 - 110.0, u.zb,
