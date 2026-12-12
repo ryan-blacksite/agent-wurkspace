@@ -663,9 +663,26 @@ class Site:
                 hs.append(z)
         return min(hs), max(hs)
 
+    def ground_free(self, x0, x1, y0, y1, zlo, zhi, what):
+        """Clearance for a piece on the ground: the volume from 3 m under the lowest ground sample to its own height
+        over the highest, margin 0. Reaching down means a "ground" that is really a roof or a deck (whose box hangs
+        below it) blocks, and so does anything standing on the spot. Pieces butt my own buildings' claims edge to
+        edge (touching boxes don't overlap)."""
+        return self.fits(x0, x1, y0, y1, zlo - 300.0, zhi, what, margin=0.0)
+
+    def spot(self, x0, x1, y0, y1, h, what):
+        """Ground z for a small piece of furniture (bench, bollard, letterbox, wall) h cm tall, or None when there is
+        no ground or the spot isn't clear (logged)."""
+        g = self.clear.ground((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+        if g is None:
+            log(f"skip {self.name} {what}: no ground")
+            return None
+        return g if self.ground_free(x0, x1, y0, y1, g, g + h, what) else None
+
     def gpiece(self, B, key, mat, x0, x1, y0, y1, top, what):
         """A ground piece (lawn, path, drive, bed): solid from 20 cm under its lowest sample to `top` cm over its
-        highest, so it never floats. Returns its top z, or None (skipped: no ground or too uneven, logged)."""
+        highest, so it never floats. Checked against Clearance (ground_free, 1.5 m of headroom) before it is queued.
+        Returns its top z, or None (skipped: no ground, too uneven or not clear, logged)."""
         k = self.kept(x0, x1, y0, y1)
         if k:
             log(f"skip {self.name} {what}: inside the 10 m keep-out round the growth sign {k}")
@@ -676,6 +693,8 @@ class Site:
             return None
         if hs[1] - hs[0] > GROUND_VAR:
             log(f"skip {self.name} {what}: ground varies {hs[1] - hs[0]:.0f} cm")
+            return None
+        if not self.ground_free(x0, x1, y0, y1, hs[0], hs[1] + 150.0, what):
             return None
         zt = hs[1] + top
         B.rect(key, mat, x0, x1, y0, y1, hs[0] - 20.0, zt)
@@ -916,8 +935,9 @@ def build_apartments(S, B, M, K, rng, name):
                   "apartment block"):
         return False
     # plinth (10 cm lip on every face), bodies (inset REC behind every facade), roof membrane
-    for (a, b, c, d) in ((ax0 - 10, cx0 + 10, ay0 - 10, cy1 - 10), (cx1 - 10, ax1 + 10, ay0 - 10, cy1 - 10),
-                         (ax0 - 10, ax1 + 10, cy1 - 10, ay1 + 10)):
+    plinths = ((ax0 - 10, cx0 + 10, ay0 - 10, cy1 - 10), (cx1 - 10, ax1 + 10, ay0 - 10, cy1 - 10),
+               (ax0 - 10, ax1 + 10, cy1 - 10, ay1 + 10))
+    for (a, b, c, d) in plinths:
         B.rect("apt_plinth", M["granite_dark"], X(a), X(b), Y(c), Y(d), gmin - 30.0, z0)
     ztop = z0 + GF_H + (floors - 1) * FH
     bodies = ((ax0 + REC, cx0 - REC, ay0 + REC, cy1 + REC), (cx1 + REC, ax1 - REC, ay0 + REC, cy1 + REC),
@@ -945,8 +965,14 @@ def build_apartments(S, B, M, K, rng, name):
                  name)
         walls.append((w, lobby, nb))
     count("apartment block")
+    # claims: the plinths, full height; balconies and lobby canopies only above the ground floor, so the paths and
+    # beds laid against the plinth (edge to edge) still pass their own clearance check
+    for (a, b, c, d) in plinths:
+        S.clear.claim(X(a), X(b), Y(c), Y(d), gmin - 30.0, ztop + PARAPET + 320.0)
     for (a, b, c, d) in bodies:
-        S.clear.claim(X(a) - 170.0, X(b) + 170.0, Y(c) - 170.0, Y(d) + 170.0, gmin - 30.0, ztop + PARAPET + 320.0)
+        # balconies reach 165 cm out; the lobby canopies (east and north faces) 280
+        S.clear.claim(X(a) - 170.0, X(b) + 300.0, Y(c) - 170.0, Y(d) + 300.0, z0 + GF_H - 60.0,
+                      ztop + PARAPET + 320.0)
     roof(B, M, rng, S, ztop)
     courtyard(S, B, M, K, rng, gmin)
     log(f"{S.name}: apartment block {name}, {floors} storeys, roof {ztop - z0 + PARAPET:.0f} cm over its plinth "
@@ -1066,12 +1092,12 @@ def courtyard(S, B, M, K, rng, gmin):
         bxu = (b - 70.0) if side > 0 else (a + 70.0)
         for frac in (0.18, 0.5, 0.82):
             by = Y(c + (d - c) * frac)
-            g = S.clear.ground(X(bxu), by)
+            g = S.spot(X(bxu) - 30.0, X(bxu) + 30.0, by - 90.0, by + 90.0, 95.0, "courtyard bench")
             if g is not None:
                 bench(B, M, X(bxu), by, g, 0.0 if side > 0 else 180.0)
     for v in (iy0 + 400.0, (iy0 + py1) / 2.0, py1 - path - 300.0):
         for u in (GATE[0] - 30.0, GATE[1] + 30.0):
-            g = S.clear.ground(X(u), Y(v))
+            g = S.spot(X(u) - 9.0, X(u) + 9.0, Y(v) - 9.0, Y(v) + 9.0, 82.0, "courtyard bollard")
             if g is not None:
                 bollard(B, M, X(u), Y(v), g)
     count("courtyard")
@@ -1153,13 +1179,19 @@ def build_townhouses(S, B, M, K, CK, rng):
         look = {"render": M["render"] if i % 2 == 0 else M["render_grey"],
                 "frame": M["metal_dark"] if (i + rng.randint(0, 1)) % 2 == 0 else M["metal_light"]}
         townhouse(B, M, rng, hx0, yf, z0, gmin, look, left_end, right_end, 2 + 2 * i, i)
-        front_garden(S, B, M, K, CK, rng, hx0, Y(GARDEN_EDGE_V), yf, i, i == built[0])
-        rear_garden(S, B, M, K, rng, hx0, yb, Y(REAR_V), i, i == built[0])
+        front_garden(S, B, M, K, CK, rng, hx0, Y(GARDEN_EDGE_V), yf, i, left_end)
+        rear_garden(S, B, M, K, rng, hx0, yb, Y(REAR_V), i, left_end)
         S.clear.claim(hx0, hx0 + TH_W, yf - 10.0, yb + 10.0, gmin - 30.0, z0 + TH_GF + 2 * TH_FH + 400.0)
-    if built:
-        # back fence along the whole run of rear gardens
-        fence(B, M, S, X(u_row0 + built[0] * TH_W) - 5.0, X(u_row0 + (built[-1] + 1) * TH_W) + 5.0,
-              Y(REAR_V) - 12.0, Y(REAR_V) - 6.0)
+    # one back fence per run of neighbouring houses, never across a plot that was skipped
+    runs = []
+    for i in built:
+        if runs and runs[-1][1] == i - 1:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i])
+    for a, b in runs:
+        fence(B, M, S, X(u_row0 + a * TH_W) - 5.0, X(u_row0 + (b + 1) * TH_W) + 5.0, Y(REAR_V) - 12.0,
+              Y(REAR_V) - 6.0)
     log(f"{S.name}: {len(built)} townhouses (ground {gmin:.0f}..{gmax:.0f})")
     return len(built)
 
@@ -1280,7 +1312,7 @@ def townhouse(B, M, rng, hx0, yf, z0, gmin, look, left_end, right_end, number, i
     count("townhouse")
 
 
-def front_garden(S, B, M, K, CK, rng, hx0, y_edge, yf, idx, first):
+def front_garden(S, B, M, K, CK, rng, hx0, y_edge, yf, idx, left_end):
     """Concrete drive with granite kerb edging, a paver path to the door, a lawn behind a clipped hedge, a planted
     bed along the house, render boundary walls, a letterbox, a path light, a small tree, and sometimes a car."""
     X = lambda u: hx0 + u          # noqa: E731
@@ -1302,18 +1334,20 @@ def front_garden(S, B, M, K, CK, rng, hx0, y_edge, yf, idx, first):
     zb = S.gpiece(B, "bed", M["soil"], X(545.0), X(740.0), y_in - 70.0, y_in, 1.5, "house bed")
     if zb is not None:
         shrub_row(B, M, rng, X(545.0), X(740.0), y_in - 70.0, y_in, zb)
-    walls = [(740.0, 780.0)] + ([(-20.0, 20.0)] if first else [])
+    walls = [(740.0, 780.0)] + ([(-20.0, 20.0)] if left_end else [])
     for (a, b) in walls:
-        g = S.clear.ground(X((a + b) / 2.0), (y_edge + y_in) / 2.0)
+        g = S.spot(X(a) - 2.0, X(b) + 2.0, y_edge - 2.0, y_in, 65.0, "garden wall")
         if g is None:
             continue
         B.rect("garden_wall", M["render_grey"], X(a), X(b), y_edge, y_in, g - 20.0, g + 60.0)
         B.rect("garden_wall_cap", M["precast"], X(a) - 2.0, X(b) + 2.0, y_edge - 2.0, y_in, g + 60.0, g + 65.0)
-    g = S.clear.ground(X(560.0), y_edge + 120.0)
-    if g is not None and zl is not None:
+    g = S.spot(X(545.0), X(575.0), y_edge + 110.0, y_edge + 130.0, 135.0, "letterbox") if zl is not None else None
+    if g is not None:
         B.rect("letterbox_post", M["metal_dark"], X(553.0), X(559.0), y_edge + 117.0, y_edge + 123.0, g, g + 100.0)
         B.rect("letterbox", M["metal_dark"], X(545.0), X(575.0), y_edge + 110.0, y_edge + 130.0, g + 100.0, g + 135.0)
-        bollard(B, M, X(560.0), y_in - 110.0, g)
+        gb = S.spot(X(551.0), X(569.0), y_in - 119.0, y_in - 101.0, 82.0, "garden path light")
+        if gb is not None:
+            bollard(B, M, X(560.0), y_in - 110.0, gb)
     if idx % 2 == 0 and zl is not None:
         tx, ty = X(660.0), (y_edge + y_in) / 2.0
         if S.fits(tx - 30.0, tx + 30.0, ty - 30.0, ty + 30.0, zl, zl + 250.0, "front garden tree"):
@@ -1321,7 +1355,7 @@ def front_garden(S, B, M, K, CK, rng, hx0, y_edge, yf, idx, first):
             S.clear.claim(tx - 30.0, tx + 30.0, ty - 30.0, ty + 30.0, zl, zl + 250.0)
 
 
-def rear_garden(S, B, M, K, rng, hx0, yb, y_back, idx, first):
+def rear_garden(S, B, M, K, rng, hx0, yb, y_back, idx, left_end):
     X = lambda u: hx0 + u          # noqa: E731
     y0 = yb + 10.0
     S.gpiece(B, "patio", M["pavers"], X(30.0), X(730.0), y0, y0 + 300.0, 4.0, "patio")
@@ -1329,7 +1363,7 @@ def rear_garden(S, B, M, K, rng, hx0, yb, y_back, idx, first):
     zb = S.gpiece(B, "bed", M["soil"], X(30.0), X(730.0), y_back - 70.0, y_back - 12.0, 1.5, "rear bed")
     if zb is not None:
         shrub_row(B, M, rng, X(30.0), X(730.0), y_back - 70.0, y_back - 12.0, zb, tall=True)
-    xs = [X(TH_W) - 5.0] + ([X(0.0) - 5.0] if first else [])
+    xs = [X(TH_W) - 5.0] + ([X(0.0) - 5.0] if left_end else [])
     for x in xs:
         fence(B, M, S, x, x + 10.0, y0, y_back - 12.0, along_y=True)
     if idx % 2 == 1 and zl is not None:
@@ -1337,14 +1371,20 @@ def rear_garden(S, B, M, K, rng, hx0, yb, y_back, idx, first):
         if S.fits(tx - 30.0, tx + 30.0, ty - 30.0, ty + 30.0, zl, zl + 250.0, "rear garden tree"):
             tree(B, K, M, rng, tx, ty, zl, rng.uniform(520.0, 680.0), SP_SMALL)
             S.clear.claim(tx - 30.0, tx + 30.0, ty - 30.0, ty + 30.0, zl, zl + 250.0)
-    g = S.clear.ground(X(250.0), y0 + 150.0)
-    if g is not None and idx % 2 == 0:
+    g = S.spot(X(205.0), X(295.0), y0 + 105.0, y0 + 195.0, 75.0, "garden table") if idx % 2 == 0 else None
+    if g is not None:
         B.cyl("th_table", M["metal_dark"], X(250.0), y0 + 150.0, g + 4.0, g + 72.0, 4.0)
         B.cyl("th_table_top", M["precast"], X(250.0), y0 + 150.0, g + 72.0, g + 75.0, 45.0)
 
 
 def fence(B, M, S, x0, x1, y0, y1, along_y=False):
-    """A dark metal slatted fence, 1.8 m: posts every 1.8 m and six horizontal slats, on the ground at each post."""
+    """A dark metal slatted fence, 1.8 m: posts every 1.8 m and six horizontal slats, on the ground at each post.
+    The whole footprint is checked against Clearance first; a fence that isn't clear is skipped (logged)."""
+    hs = S.samples(x0, x1, y0, y1, 3)
+    if hs is None or not S.ground_free(x0, x1, y0, y1, hs[0], hs[1] + 185.0, "fence"):
+        if hs is None:
+            log(f"skip {S.name} fence at ({x0:.0f}..{x1:.0f}, {y0:.0f}..{y1:.0f}): no ground")
+        return
     length = (y1 - y0) if along_y else (x1 - x0)
     n = max(1, int(math.ceil(length / 180.0)))
     gs = []
@@ -1454,7 +1494,8 @@ def build_shop(S, B, M, rng, name):
                z0 + 300.0, False)
     text(f"shop_{len(TEXT_Q)}", name, (sx0 + sx1) / 2.0, sy0 - 1.0, z0 + 395.0, 270.0, 34.0)
     text(f"shop_{len(TEXT_Q)}", name, sx1 + 1.0, (sy0 + sy1) / 2.0, z0 + 395.0, 0.0, 34.0)
-    S.clear.claim(sx0 - 10.0, sx1 + 10.0, sy0 - 170.0, sy1 + 10.0, gmin - 30.0, zt + 30.0)
+    S.clear.claim(sx0 - 10.0, sx1 + 10.0, sy0 - 10.0, sy1 + 10.0, gmin - 30.0, zt + 30.0)     # the shop itself
+    S.clear.claim(sx0 + 60.0, sx1 - 20.0, sy0 - 170.0, sy0 - 10.0, z0 + 290.0, z0 + 320.0)    # its canopy
     count("shop")
     log(f"{S.name}: corner shop {name} at ({sx0:.0f}..{sx1:.0f}, {sy0:.0f}..{sy1:.0f}), floor {z0:.0f}")
     return True
@@ -1471,7 +1512,7 @@ def surrounds(S, B, M, K, rng, walls, have_shop, have_row):
                  "shop forecourt")
         S.gpiece(B, "forecourt", M["pavers"], X(SHOP[1] + 10.0), X(edge), Y(SHOP[2] - 10.0), Y(SHOP[3] + 10.0), 4.0,
                  "shop side")
-        g = S.clear.ground(X(SHOP[0] + 200.0), Y(200.0))
+        g = S.spot(X(SHOP[0] + 100.0), X(SHOP[1] + 10.0), Y(140.0), Y(250.0), 95.0, "shop forecourt furniture")
         if g is not None:
             bench(B, M, X(SHOP[0] + 200.0), Y(200.0), g + 4.0, 270.0)
             for k in range(3):                       # bike hoops, clear of the door (shop centre +-90)
@@ -1493,17 +1534,16 @@ def surrounds(S, B, M, K, rng, walls, have_shop, have_row):
         u_end = TH_ROW_U0 + TH_N * TH_W
         S.gpiece(B, "side_path", M["walk_y"], X(u_end + 20.0), X(SHOP[0] - 10.0), Y(GARDEN_EDGE_V), Y(FOOTPATH[0]),
                  3.0, "side path")
-    # the lit footpath between the gardens and the courtyard block, out to the east street
-    S.gpiece(B, "footpath", M["walk_x"], X(TH_ROW_U0), X(edge), Y(FOOTPATH[0]), Y(FOOTPATH[1] - 10.0), 3.0,
-             "footpath")
-    u = TH_ROW_U0 + 400.0
-    while u < edge - 200.0:
-        g = S.clear.ground(X(u), Y(FOOTPATH[0] + 40.0))
-        if g is not None and not (GATE[0] - 100.0 < u < GATE[1] + 100.0):
-            bollard(B, M, X(u), Y(FOOTPATH[0] + 40.0), g + 3.0)
-        u += 800.0
     if not walls:
-        return
+        return                  # no apartment block here (skipped): no footpath to its gate, no grounds round it
+    # the lit footpath between the gardens and the courtyard block, out to the east street
+    zf = S.gpiece(B, "footpath", M["walk_x"], X(TH_ROW_U0), X(edge), Y(FOOTPATH[0]), Y(FOOTPATH[1] - 10.0), 3.0,
+                  "footpath")
+    u = TH_ROW_U0 + 400.0
+    while zf is not None and u < edge - 200.0:
+        if not (GATE[0] - 100.0 < u < GATE[1] + 100.0):
+            bollard(B, M, X(u), Y(FOOTPATH[0] + 40.0), zf)   # on the footpath, inside its checked volume
+        u += 800.0
     ax0, ax1, ay0, ay1 = APT
     # forecourts at the two lobbies (walls 5 and 6)
     fore = []                                         # (side, x0, x1, y0, y1)
