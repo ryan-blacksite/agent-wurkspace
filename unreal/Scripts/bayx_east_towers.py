@@ -1813,10 +1813,12 @@ def build_terrace(B, M, r1, name, towers, landings):
 
 
 def build_forecourt(B, M, block, r1, gz, lobbies):
-    """Pavers between the block line (5 cm in) and the glass, and low grey planters with shrubs either side of each
-    lobby canopy (no palms: the forecourt is 3 m deep and fronds would reach the glass)."""
-    bx = grow(block, -5.0)
-    z0, z1 = gz, gz + 2.0
+    """Pavers between the block line and the glass, and low grey planters with shrubs either side of each lobby
+    canopy (no palms: the forecourt is 3 m deep and fronds would reach the glass). The pavers run right to the block
+    line, where job 42's sidewalk, base course or promenade ends, and their top is flush with that paving (job 42's
+    sidewalk top is its lot top + 0.5), so no groove or lip shows along the seam."""
+    bx = block
+    z0, z1 = gz, gz + 0.5
     B.box("court_pavers", M["pavers"], bx[0], bx[1], bx[2], r1[2], z0, z1)                 # S strip
     B.box("court_pavers", M["pavers"], bx[0], bx[1], r1[3], bx[3], z0, z1)                 # N strip
     B.box("court_pavers", M["pavers"], bx[0], r1[0], r1[2], r1[3], z0, z1)                 # W strip
