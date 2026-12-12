@@ -27,7 +27,8 @@ What it does (prefix sgnx_, folder City/Signage, materials and generated meshes 
   - Transit: a tram stop sign (a roundel and a flag plate with the station's name) at the foot of each tram station
     stair that lands on a job 34 sidewalk.
   - Parking: one kerbside parking sign (white reflective plate, green border and type) on every block-long link of a
-    street without a tram median, on alternate sides, between the lamps and trees, facing the oncoming cars.
+    street without a tram median (the stretches from a street's end to its first junction included), on alternate
+    sides, between the lamps and trees, facing the oncoming cars.
   - Every pole stands only where a downward trace finds job 34's own sidewalk concrete or corner pad under it and all
     round it (so never in a dropped-kerb ramp, on a crossing, on a kerb or on the road), nothing is over it up to 6 m
     (no canopy, deck or marquee), the walk between it and the block line is job 34's bare sidewalk (no entrance steps,
@@ -1152,7 +1153,9 @@ def transit(clear, gr, B, M, streets, stns):
 
 # ---- parking
 def links(streets, junctions):
-    """Block-long stretches of each street between two junction boxes: (street, s0, s1)."""
+    """Block-long stretches of each street, as out_roads.make_links lays them: between two junction boxes, and from
+    the street's end to its first box and from its last box to its other end (where the outskirts streets meet
+    downtown). Only stretches over 60 m: (street, s0, s1)."""
     out = []
     for st in streets:
         boxes = []
@@ -1162,9 +1165,11 @@ def links(streets, junctions):
             elif j["cr"] is st:
                 boxes.append((j["x"] - j["bx"], j["x"] + j["bx"]))
         boxes.sort()
-        for (lo0, hi0), (lo1, hi1) in zip(boxes, boxes[1:]):
-            if lo1 - hi0 > 6000.0:
-                out.append((st, hi0, lo1))
+        cur = st["a0"]
+        for lo, hi in boxes + [(st["a1"], st["a1"])]:
+            if lo - cur > 6000.0:
+                out.append((st, cur, lo))
+            cur = max(cur, hi)
     return out
 
 
