@@ -11,7 +11,7 @@ streets and avenues only, never on sidewalks, crossings or the Paseo; leave inte
 each car against trafx_ / carx_ with the clear check.
 
 Builds (additions only): instanced sedans/SUVs driving in lanes and parked at kerbs, white taxis with lit roof
-signs, delivery vans, 12 m city buses at ~250 m avenue stops (standalone until job 27 shelters land), and a few
+signs, delivery vans, 12 m city buses pulled in beside every job 27 shelter, and a few
 motorbikes with riders -- all on grid carriageways, clear-checked and claimed so trafx_/carx_ gaps are respected.
 
 Run: py "Scripts/city_vehicles.py"
@@ -374,21 +374,49 @@ def build_driving():
                 drop(pick_driving(outer), x, ly + (rng.random() - 0.5) * 120.0, yaw)
 
 
+def shelter_stops():
+    """Where job 27 (city_furniture.shelter_pass) puts its bus shelters: mid-block between the cross streets,
+    the even gaps on each avenue's west sidewalk and the odd gaps on its east sidewalk."""
+    cuts = sorted((c[2], c[3]) for c in city_plan.CROSS_STREETS)
+    mids = [(cuts[i][1] + cuts[i + 1][0]) / 2.0 for i in range(len(cuts) - 1)]
+    for (ax0, ax1, ay0, ay1) in city_plan.AVENUES:
+        for k, y in enumerate(mids):
+            if ay0 < y < ay1:
+                yield ax0, ax1, y, k % 2 == 0
+
+
 def build_bus_stops():
-    # One stop about every 250 m per avenue, alternating kerbs; standalone until job 27 shelters land.
-    for ai, (ax0, ax1, _ay0, _ay1) in enumerate(city_plan.AVENUES):
-        xc0 = ax0 + city_plan.SIDEWALK
-        xc1 = ax1 - city_plan.SIDEWALK
-        y = -35000.0 + ((ai * 8000.0) % 25000.0)
-        side = ai % 2
-        while y < 25000.0:
-            if not blocked_span(y, CROSS_Y, 1500.0):
-                if side == 0:
-                    place_bus(xc1 - 160.0, y, 270.0)
-                else:
-                    place_bus(xc0 + 160.0, y, 90.0)
-                side = 1 - side
-            y += 25000.0
+    # A bus pulled in at the kerb beside every job 27 shelter, heading with the traffic on that side.
+    for ax0, ax1, y, west in shelter_stops():
+        if west:
+            place_bus(ax0 + city_plan.SIDEWALK + 160.0, y, 90.0)
+        else:
+            place_bus(ax1 - city_plan.SIDEWALK - 160.0, y, 270.0)
+
+
+def build_bikes(target=10, max_tries=400):
+    # A few motorbikes in the moving lanes. The 2.5% share in pick_driving landed none on the PC run, so place a
+    # fixed number here, with their own seed so the rest of the layout doesn't depend on how many tries it took.
+    brng = random.Random(28029)
+    tries = 0
+    while COUNTS["bike"] < target and tries < max_tries:
+        tries += 1
+        li = brng.randrange(4)
+        if brng.random() < 0.5:
+            ax0, _ax1, _ay0, _ay1 = brng.choice(city_plan.AVENUES)
+            x = ax0 + city_plan.SIDEWALK + 250.0 + 187.5 + 375.0 * li
+            y = brng.uniform(-36000.0, 24000.0)
+            if blocked_span(y, CROSS_Y, 1100.0):
+                continue
+            place_bike(x, y, 90.0 if li < 2 else 270.0)
+        else:
+            _cx0, _cx1, cy0, _cy1 = brng.choice(city_plan.CROSS_STREETS)
+            x = brng.uniform(-54000.0, -8000.0)
+            y = cy0 + city_plan.SIDEWALK + 250.0 + 187.5 + 375.0 * li
+            if blocked_span(x, AVE_X, 1100.0):
+                continue
+            place_bike(x, y, 180.0 if li < 2 else 0.0)
+    log("city_vehicles: %d motorbikes in %d tries" % (COUNTS["bike"], tries))
 
 
 def build_parked():
@@ -454,13 +482,13 @@ def main():
     CLEAR = city_clear.Clearance(own_prefix=PREFIX, log=log)
 
     load_assets()
-    build_driving()
     build_bus_stops()
+    build_driving()
+    build_bikes()
     build_parked()
     spawn_isms(PARTS, MESH_MAT)
     n_inst = sum(len(v) for v in PARTS.values())
     log("city_vehicles: done: %d part actors, %d instances, counts %s" % (len(PARTS), n_inst, dict(COUNTS)))
-    log("city_vehicles: bus stops are standalone until job 27 shelters land; match them then.")
 
 
 try:
