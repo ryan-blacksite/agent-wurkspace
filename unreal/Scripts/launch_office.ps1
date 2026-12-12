@@ -13,11 +13,14 @@ $cfg = Get-Content -Raw (Join-Path $PSScriptRoot 'launch.json') | ConvertFrom-Js
 $spot = ''
 if ($Link -match '[?&]spawn=([A-Za-z0-9-]{1,40})') { $spot = $Matches[1].ToLower() }
 
-$running = Get-Process -ErrorAction SilentlyContinue | Where-Object {
-    $_.Path -and ($_.Path -ieq $cfg.exe) -and ($cfg.mode -eq 'packaged' -or $_.MainWindowTitle -match 'WurkitOffice')
+# In editor mode only a -game copy counts as the open office: the editor itself (often open on this PC, with
+# WurkitOffice in its title) must not swallow the click.
+$running = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+    $_.ExecutablePath -and ($_.ExecutablePath -ieq $cfg.exe) -and
+    ($cfg.mode -eq 'packaged' -or ($_.CommandLine -match '\s-game(\s|$)' -and $_.CommandLine -match 'WurkitOffice'))
 } | Select-Object -First 1
 if ($running) {
-    (New-Object -ComObject WScript.Shell).AppActivate($running.Id) | Out-Null
+    (New-Object -ComObject WScript.Shell).AppActivate([int]$running.ProcessId) | Out-Null
     return
 }
 
