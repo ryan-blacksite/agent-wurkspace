@@ -54,9 +54,10 @@ district_plan.THEMES["uptown"] (whole blocks by share, every use at least one, p
       pouring into the basin, a black marble ring, benches and lanterns round it), walks to the four streets with an
       allee, benches and lanterns, four lawns edged with clipped hedges, specimen trees, a small playground, gate
       topiary and street trees round the edge.
-  every block's 15 m band to the block line: herringbone paving tilted to the ground, street trees and black lantern
-      posts by the sidewalk, topiary in carved stone planters along the shopfronts, cafe tables with cream umbrellas in
-      front of the cafes, planter beds, paved corners with a specimen tree. Job 68 dresses the boulevard itself.
+  every block's 15 m band to the block line: herringbone paving tilted to the ground out to job 34's sidewalk, street
+      trees by the sidewalk (job 34's kerb lamps light the band), topiary in carved stone planters along the
+      shopfronts, cafe tables with cream umbrellas in front of the cafes, planter beds, paved corners with a specimen
+      tree. Job 68 dresses the boulevard itself.
 Every shop, lounge, venue and tower gets an invented name (lit TextRender signs). Whites, creams, greys, glass, black
 and brass, warm light in windows, shops and signs; copper only on the dome.
 
@@ -70,7 +71,8 @@ Rules this script keeps:
 - Every building sits on a stone plinth from under the lowest ground of its footprint and rim to a base above the
   highest, so nothing floats or sinks; every small part stands on the ground traced under it.
 - Buildings stay EDGE_KEEP inside the block line. Forecourt pieces stay LINE_KEEP inside it, so the street, job 34's
-  sidewalks (they reach 25 cm into the block) and its lamps stay clear.
+  sidewalks (their base course ends on the block line) and its lamps stay clear. The ring paving and the park walks
+  run on to PAVE_KEEP (3 cm) inside the line, so they meet job 34's sidewalk with no bare strip between.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
 
@@ -228,7 +230,8 @@ CONE = "/Engine/BasicShapes/Cone"
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
 PLINTH_BELOW = 100.0   # a plinth starts this far under the lowest ground, so nothing floats (cm)
-LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's sidewalk ends 25 cm in)
+LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's base course ends on the line)
+PAVE_KEEP = 3.0        # the ring paving's outer edge stays this far inside the block line, meeting job 34's sidewalk
 
 
 def log(msg):
@@ -1208,6 +1211,7 @@ SIDE_RUNS = {          # building widths along each side; None is the passage
 }
 LOOK_CYCLE = ["boutique", "cafe", "jeweller", "boutique", "cafe"]
 FACE = HALF + RIM + 50.0   # forecourt paving starts here: past the wall's plinth rim and its 40 cm claim margin
+PAVE_LINE = HALF + OP.EDGE_KEEP - PAVE_KEEP - 2.0   # pave_strip edge for the ring: its tiles overrun their cell by 2 cm
 
 
 def block_inner(block):
@@ -1400,30 +1404,27 @@ def build_court_garden(b, clear, rng, block):
 
 # ------------------------------------------------------------------ the forecourts: the planted 15 m band
 def forecourt(b, clear, rng, block, side, yaw, use, entrance):
-    """One side's 15 m band between the street wall and the block line: herringbone paving, a row of street trees
-    and lantern posts by the sidewalk, topiary in stone planters along the shopfronts, cafe tables with cream
-    umbrellas in front of the cafes, and at the entrance a canopy, red carpet, valet stand and a car at the kerb."""
+    """One side's 15 m band between the street wall and the block line: herringbone paving out to job 34's sidewalk,
+    a row of street trees by the sidewalk (job 34's kerb lamps light it), topiary in stone planters along the
+    shopfronts, cafe tables with cream umbrellas in front of the cafes, and at the entrance a canopy, red carpet, valet
+    stand and a car at the kerb."""
     cx, cy = block_inner(block)
     f = Frame(b, cx, cy, 0.0, yaw)
     line = OP.EDGE_KEEP + HALF - LINE_KEEP        # local x of the block line, less LINE_KEEP
     face = FACE                                   # just past the street wall's claimed plinth rim
-    pave_strip(b, clear, f, face, line, -FACE, FACE)
+    pave_strip(b, clear, f, face, PAVE_LINE, -FACE, FACE)
     gap_u = 0.0 if entrance else None
-    # street trees and lanterns, 9 m apart, a metre and a half in from the line
+    # street trees 9 m apart, a metre and a half in from the line. No lantern posts between them: job 34's kerb lamps
+    # stand 6.5 m out from here every 25 m, and a second lamp line beside them only doubled them.
     u = -HALF + 450.0
     k = 0
     while u < HALF - 300.0:
-        if gap_u is None or abs(u - gap_u) > 800.0:
+        if (gap_u is None or abs(u - gap_u) > 800.0) and k % 2 == 0:
             lx = line - 150.0
-            if k % 2 == 0:
-                z = spot_ok(clear, f, lx, u, 120.0, 120.0, 1100.0, f"street tree {block}")
-                if z is not None:
-                    tree(Frame(b, *f.world(lx, u), z, yaw), rng, 0.0, 0.0, 0.0, rng.uniform(850.0, 1050.0),
-                         leaf="leaf")
-            else:
-                z = spot_ok(clear, f, lx, u, 30.0, 30.0, 470.0, f"lantern {block}")
-                if z is not None:
-                    lamp_post(Frame(b, *f.world(lx, u), z, yaw), 0.0, 0.0, 0.0)
+            z = spot_ok(clear, f, lx, u, 120.0, 120.0, 1100.0, f"street tree {block}")
+            if z is not None:
+                tree(Frame(b, *f.world(lx, u), z, yaw), rng, 0.0, 0.0, 0.0, rng.uniform(850.0, 1050.0),
+                     leaf="leaf")
         u += 450.0
         k += 1
     # topiary pairs and cafe tables along the shopfronts
@@ -1484,8 +1485,8 @@ def corner_piece(b, clear, rng, block, k):
     f = Frame(b, cx, cy, 0.0, 0.0)
     a0 = FACE
     a1 = HALF + OP.EDGE_KEEP - LINE_KEEP
-    xs = sorted((sx * a0, sx * a1))
-    ys = sorted((sy * a0, sy * a1))
+    xs = sorted((sx * a0, sx * PAVE_LINE))
+    ys = sorted((sy * a0, sy * PAVE_LINE))
     pave_strip(b, clear, f, xs[0], xs[1], ys[0], ys[1])
     lx, ly = sx * (a0 + a1) / 2.0, sy * (a0 + a1) / 2.0
     z = spot_ok(clear, f, lx, ly, 140.0, 140.0, 1200.0, f"corner tree {block}")
@@ -1583,7 +1584,7 @@ def build_park(b, clear, rng, block):
             pave_strip(b, clear, gf, xa, xb, yc, yd, mk="lawn", tile=300.0)
     for a in (0.0, 90.0, 180.0, 270.0):
         wf = Frame(b, cx, cy, 0.0, a)
-        pave_strip(b, clear, wf, R + RIM + 20.0, edge, -WALK, WALK, mk="pavers_light")
+        pave_strip(b, clear, wf, R + RIM + 20.0, PAVE_LINE, -WALK, WALK, mk="pavers_light")   # on to the sidewalk
         for d in range(int(R + 900.0), int(edge - 200.0), 900):
             for sgn in (-1.0, 1.0):
                 z = spot_ok(clear, wf, float(d), sgn * 420.0, 90.0, 90.0, 1100.0, f"allee tree {block}")
