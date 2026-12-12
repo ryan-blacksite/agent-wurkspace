@@ -1851,7 +1851,12 @@ def build_theater(b, clear, rng, block, name, show, dark, studios):
                 continue
             ff.box("th_pilaster", trim, 6.0, -L / 2.0 + L * i / m, 0.0, H, 12.0, 60.0)
         ff.box("th_cornice", trim, 12.0, 0.0, H - 60.0, H, 24.0, L + 24.0)
-        ff.box("th_base", trim, 6.0, 0.0, 0.0, 50.0, 12.0, L + 12.0)
+        if key == "front":                     # the base trim stops either side of the lobby's open door bay
+            seg = (L + 12.0) / 2.0 - LB
+            for sy in (-1.0, 1.0):
+                ff.box("th_base", trim, 6.0, sy * (LB + seg / 2.0), 0.0, 50.0, 12.0, seg)
+        else:
+            ff.box("th_base", trim, 6.0, 0.0, 0.0, 50.0, 12.0, L + 12.0)
     ff, L = faces["front"]
     ff.text("th_name", name.upper(), 14.0, 0.0, 860.0, 110.0, (250, 248, 242) if dark else (36, 36, 36))
     ff.box("th_name_light", "uplight", 30.0, 0.0, 760.0, 764.0, 8.0, 2400.0)
