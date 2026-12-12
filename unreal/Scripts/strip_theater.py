@@ -31,7 +31,8 @@ What it builds and where:
   - the forecourt on the Strip side: paving bands, a marble-rimmed fountain with a bowl, a ring of 16 arching jets
     and a centre plume, lit from under the water, olive trees in stone planters, benches, bollard lights, two sign
     monoliths with the theatre's invented name (also over the entrance), and grand steps with nosings and cheek
-    walls down to the block edge on the measured ground;
+    walls down to the block edge on the measured ground, the treads dying into job 34's sloping sidewalk and a
+    landing that meets that sidewalk flush where it stands above the block's ground;
   - the terrace edges: ashlar coursing on the podium's faces and a glass balustrade wherever the deck stands more
     than 50 cm over the ground outside;
   - a garden round the south and sides with olive trees, a gravel walk with stone edges and hedges (both laid to
@@ -790,6 +791,8 @@ def build_forecourt(f, M, rng):
 
 STEPS_W = 3000.0        # the grand steps' width, centred on the axis
 MAX_FRONT_STEPS = 6     # the 200 cm from the terrace front to the block edge holds six 30 cm treads
+STEP_RUN = 250.0        # the flight is cut in stone runs this wide, each fitted to the sidewalk in front of it
+EDGE_Y = 4500.0         # local y of the block line on the Strip; job 34's sidewalk starts just past it
 MAX_RISE = 18.0
 
 
@@ -798,25 +801,89 @@ def front_step_count(drop):
     return 0 if drop < 21.0 else int(math.ceil(drop / MAX_RISE))
 
 
-def build_front_steps(f, M, g_edge, g_low, base_z):
-    """Grand steps from the terrace front down to the block edge, on the measured ground (local z here).
-    The risers split the whole drop evenly, so the last tread lands on the ground."""
-    drop = base_z - g_edge
-    n = front_step_count(drop)
-    if n <= 0:
-        log(f"front steps: ground at the front edge is {drop:.0f} cm below the terrace, no step needed")
+def front_runs(clear, ox, oy, base):
+    """Measure the Strip edge in front of the flight, one stone run at a time: for each run, its x centre (local),
+    the ground at the foot of the steps (50 cm inside the block line) and job 34's sidewalk level just outside the
+    block line at the run's west and east ends (None where no sidewalk is found). The sidewalk is sampled at two
+    depths and the lower reading kept, so a hit on a street tree's crown doesn't count; a reading over the terrace
+    deck is ignored too."""
+    def walk_at(lx):
+        w = [clear.ground(ox + lx, oy + EDGE_Y + d) for d in (60.0, 250.0)]
+        w = [z for z in w if z is not None and z < base]
+        return min(w) if w else None
+    n_runs = int(round(STEPS_W / STEP_RUN))
+    ends = [walk_at(-STEPS_W / 2.0 + STEP_RUN * i) for i in range(n_runs + 1)]
+    runs = []
+    for i in range(n_runs):
+        xc = -STEPS_W / 2.0 + STEP_RUN * (i + 0.5)
+        g_in = clear.ground(ox + xc, oy + PLINTH[3] + 150.0)
+        wl, wr = ends[i], ends[i + 1]
+        if (wl is None) != (wr is None):
+            wl = wr = wl if wr is None else wr
+        runs.append((xc, g_in, wl, wr))
+    return runs
+
+
+def run_walk(wl, wr):
+    return None if wl is None else (wl + wr) / 2.0
+
+
+def run_target(g_in, wl, wr):
+    """Where a run of the flight has to land: on the sidewalk where job 34 filled it above the block's ground
+    (else the flight would end in a pit behind the sidewalk's edge), otherwise on the ground."""
+    walk = run_walk(wl, wr)
+    if walk is None:
+        return g_in
+    return walk if g_in is None else max(g_in, walk)
+
+
+def build_front_steps(f, M, runs, g_low, base_z):
+    """Grand steps from the terrace front down to the Strip (local z here). The treads keep one rise and run
+    level across the whole flight; the flight is cut in runs STEP_RUN wide, and each run drops the treads that
+    would sit within 4 cm of, or below, the sidewalk in front of it, the way steps die into a sloping street. Where
+    job 34's sidewalk stands above the block's ground, the rest of the room to the block line is a landing that
+    follows the sidewalk's slope, so the flight meets the sidewalk flush instead of ending in a pit."""
+    tgt = [run_target(g, wl, wr) for _, g, wl, wr in runs]
+    known = [min(t, base_z) for t in tgt if t is not None]
+    if not known:
+        log("front steps: no ground at the block edge; none built")
         return 0
-    rise = drop / n
+    max_drop = base_z - min(known)
+    n = front_step_count(max_drop)
+    rise = max_drop / n if n else 0.0
     bot = g_low - base_z - 80.0        # local z of the steps' foot, below the lowest ground they span
-    for k in range(n):
-        top = -rise * (k + 1)
-        f.box("front_step", M["stone"], 0.0, PLINTH[3] + 15.0 + 30.0 * k, (top + bot) / 2.0,
-              STEPS_W, 30.0, top - bot)
-        f.box("front_step_nosing", M["stone2"], 0.0, PLINTH[3] + 2.0 + 30.0 * k, top - 2.0, STEPS_W, 4.0, 4.6)
-        for sx in (-1.0, 1.0):              # cheek walls either side of the flight, stepping down with it
-            f.box("front_step_cheek", M["stone2"], sx * (STEPS_W / 2.0 + 20.0), PLINTH[3] + 15.0 + 30.0 * k,
-                  (bot + top + 12.0) / 2.0, 40.0, 30.0, top + 12.0 - bot)
-    log(f"front steps: {n} steps of {rise:.0f} cm down {drop:.0f} cm to the ground at the block edge")
+    landings, kept_all = 0, []
+    for i, (xc, g_in, wl, wr) in enumerate(runs):
+        t = min(known) if tgt[i] is None else min(tgt[i], base_z)
+        floor = t - base_z                # local z the run comes down to
+        tops = [-rise * (k + 1) for k in range(n) if -rise * (k + 1) > floor + 4.0]
+        kept_all.append(len(tops))
+        for k, top in enumerate(tops):
+            f.box("front_step", M["stone"], xc, PLINTH[3] + 15.0 + 30.0 * k, (top + bot) / 2.0,
+                  STEP_RUN, 30.0, top - bot)
+            f.box("front_step_nosing", M["stone2"], xc, PLINTH[3] + 2.0 + 30.0 * k, top - 2.0, STEP_RUN, 4.0, 4.6)
+        foot = PLINTH[3] + 30.0 * len(tops)
+        land = None
+        walk = run_walk(wl, wr)
+        if walk is not None and walk == tgt[i] and foot < EDGE_Y - 1.0:
+            zl, zr = min(wl, base_z) - base_z, min(wr, base_z) - base_z
+            pit = math.degrees(math.atan2(zr - zl, STEP_RUN))
+            th = (zl + zr) / 2.0 - bot
+            c, sn = math.cos(math.radians(pit)), math.sin(math.radians(pit))
+            f.box("front_landing", M["stone"], xc + sn * th / 2.0, (foot + EDGE_Y) / 2.0,
+                  (zl + zr) / 2.0 - c * th / 2.0, STEP_RUN / c, EDGE_Y - foot, th, 0.0, pit)
+            land = max(zl, zr)
+            landings += 1
+        if i in (0, len(runs) - 1):        # cheek walls either side of the flight, stepping down with it
+            cx = (-1.0 if i == 0 else 1.0) * (STEPS_W / 2.0 + 20.0)
+            for k, top in enumerate(tops):
+                f.box("front_step_cheek", M["stone2"], cx, PLINTH[3] + 15.0 + 30.0 * k,
+                      (bot + top + 12.0) / 2.0, 40.0, 30.0, top + 12.0 - bot)
+            if land is not None:
+                f.slab("front_step_cheek", M["stone2"], cx - 20.0, cx + 20.0, foot, EDGE_Y, bot, land + 12.0)
+    log(f"front steps: {n} steps of {rise:.0f} cm down {base_z - max(known):.0f}..{max_drop:.0f} cm to the Strip, "
+        f"{min(kept_all)}..{max(kept_all)} kept per run as the sidewalk slopes; {landings} of {len(runs)} runs end "
+        f"on a landing that meets the sidewalk")
     return n
 
 
@@ -974,8 +1041,10 @@ def run():
     log(f"ground under the terrace {g_min:.0f}..{g_max:.0f} (plan ground {G:.0f}); terrace deck z {base:.0f}")
 
     # ----- can the front steps reach the ground at the Strip edge?
-    edge_samples = [clear.ground(ox + dx, oy + PLINTH[3] + 150.0) for dx in (-1400.0, 0.0, 1400.0)]
-    known_edge = [g for g in edge_samples if g is not None]
+    # (job 34's sidewalk is filled above the block's ground in places, so each run lands on whichever is higher)
+    runs = front_runs(clear, ox, oy, base)
+    known_edge = [min(run_target(g, wl, wr), base) for _, g, wl, wr in runs if run_target(g, wl, wr) is not None]
+    edge_ground = [g for _, g, _, _ in runs if g is not None]
     if known_edge and front_step_count(base - min(known_edge)) > MAX_FRONT_STEPS:
         log(f"skip: the Strip edge is {base - min(known_edge):.0f} cm below the terrace, more than "
             f"{MAX_FRONT_STEPS} steps can climb in the room to the block edge; nothing built")
@@ -1027,11 +1096,11 @@ def run():
     for sx in (-1.0, 1.0):
         truss_tower(f, MATS, sx * 2400.0, 700.0, 6.0, 1150.0, aim)
 
-    # grand steps at the Strip edge, on the ground measured before the build
+    # grand steps at the Strip edge, on the ground and sidewalk measured before the build
     if not known_edge:
         log("front steps: no ground at the block edge; none built")
     else:
-        build_front_steps(f, MATS, min(known_edge), min(known_edge), base)
+        build_front_steps(f, MATS, runs, min(edge_ground + known_edge), base)
 
     batch.flush()
     spawn_signs_and_lights()
