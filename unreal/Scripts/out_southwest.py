@@ -50,7 +50,8 @@ hills (column G, 5-6).
       perimeter walk with street trees.
   parking: a 4-6 deck garage (job 24's look) with the block ring round it.
 Quiet, gorgeous streets: every block's ring is paved and planted out to the block line, where it meets job 34's
-sidewalk: palms and street trees in grates with uplights, lamps between them, benches, bike racks and litter bins.
+sidewalk: palms and street trees in grates with uplights, benches, bike racks and litter bins, lit by job 34's
+kerb lamps.
 Whites, greys, glass, brushed and black metal; colour only in fabric, cushions, flowers and goods, and the beach's
 sand.
 
@@ -67,6 +68,9 @@ Rules this script keeps:
 - Buildings stay EDGE_KEEP inside the block line. Forecourt pieces (trees, lamps, furniture) stay LINE_KEEP (60 cm)
   inside it, so the street, job 34's sidewalks and its lamps stay clear; the paving runs to PAVE_KEEP (3 cm) inside
   it, so it meets job 34's sidewalk, whose base course ends on the line, with no strip of bare ground between.
+- A face that job 34's kerb lamps already light (one of its oroadx_lamp_pole poles in the 5 m outside the line)
+  gets no lamps of its own, so there are never two lamp lines 6.5 m apart; the district's own lamps stand on
+  interior paths, plazas and car parks, and on any face job 34 left unlit.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material). Lights cast no
   shadows.
@@ -854,6 +858,23 @@ def pave_tile(b, clear, f, lx, ly, tx, ty, mk, splits):
     return 1
 
 
+JOB34_LAMP = "oroadx_lamp_pole"   # job 34's kerb lamp poles (its actor label for them)
+
+
+def kerb_lit(clear, f, x_line, u0, u1):
+    """True when job 34's kerb lamps already light this face: one of its lamp poles stands in the 5 m outside the
+    block line (local x_line, frame f's +x pointing out to the street) between u0 and u1, widened by half job 34's
+    25 m lamp spacing so a short face still sees its nearest pole. The district's own edge lamps are then left out,
+    so there are not two lamp lines 6.5 m apart."""
+    pts = [f.world(x_line + d, u) for d in (150.0, 520.0) for u in (u0 - 1250.0, u1 + 1250.0)]
+    q = (min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts),
+         -1.0e6, 1.0e6)
+    for i in clear._hits(q, 0.0):
+        if clear.boxes[i][1].startswith(JOB34_LAMP):
+            return True
+    return False
+
+
 def spot_ok(clear, f, lx, ly, hx, hy, h, what):
     """Ground z at a local spot when a box of half sizes hx, hy and height h is clear there (then claimed), else None."""
     wx, wy = f.world(lx, ly)
@@ -1250,10 +1271,13 @@ def furniture_at(b, clear, f, lx, ly, kind, block):
 
 def sidewalk_band(b, clear, rng, f, block, x0, u0, u1, cafe=False):
     """One face of the block from local x0 to the block line, u0..u1 along it: paving, street trees in grates with
-    uplights at the line, lamps between, and furniture (benches, bike racks, bins), or cafe tables under the
-    awnings when cafe."""
+    uplights at the line, lamps between (only where job 34's kerb lamps don't already light the face), and
+    furniture (benches, bike racks, bins), or cafe tables under the awnings when cafe."""
     pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE if u0 <= -LINE else u0, PAVE_LINE if u1 >= LINE else u1,
                mk="pavers")                      # out to job 34's sidewalk, which runs to the block line
+    lit = kerb_lit(clear, f, LINE + LINE_KEEP, u0, u1)
+    if lit:
+        bump("faces lit by job 34's lamps")
     u = u0 + 450.0
     k = 0
     while u < u1 - 300.0:
@@ -1264,7 +1288,8 @@ def sidewalk_band(b, clear, rng, f, block, x0, u0, u1, cafe=False):
         if u + 400.0 > u1 - 200.0:                   # nothing between the last tree and the band's end
             pass
         elif k % 2 == 1:
-            lamp_at(b, clear, f, LINE - 260.0, u + 400.0, block)
+            if not lit:
+                lamp_at(b, clear, f, LINE - 260.0, u + 400.0, block)
         elif k % 4 == 0:
             furniture_at(b, clear, f, LINE - 260.0, u + 400.0, "bin", block)
         else:
@@ -2121,11 +2146,14 @@ def build_park(b, clear, rng, block):
             art_at(b, clear, rng, wf, R + 1075.0, -560.0, block, kind=i % 4, scale=0.9)
         u = 900.0
         k = 0
+        lit = kerb_lit(clear, wf, LINE + LINE_KEEP, -BAND, BAND)
+        if lit:
+            bump("faces lit by job 34's lamps")
         while u < BAND - 300.0:                      # street trees in grates along the perimeter walk, lamps between
-            for sgn in (-1.0, 1.0):
+            for sgn in (-1.0, 1.0):                  # where job 34's kerb lamps don't already light the face
                 tree_at(b, clear, rng, wf, LINE - 200.0, sgn * u, block, half=150.0, what="edge tree",
                         light=(k == 1))
-                if k % 2 == 0:
+                if k % 2 == 0 and not lit:
                     lamp_at(b, clear, wf, LINE - 200.0, sgn * (u + 450.0), block)
             u += 900.0
             k += 1
