@@ -1,4 +1,9 @@
-"""Job 22, city_hq_kit: our HQ tower copied to a few places in the city, as real, walk-in, empty office towers
+"""Job 100, pass_city_hq_kit: photoreal pass on city_hq_kit.py (job 22), edits that script.
+
+Ryan's request (SWARM.md): "Photoreal pass on city_hq_kit.py (job 22), edits that script". Preserve its hqk_ labels,
+City/RealBuildings folder, tower locations, and the building kit; add clearance checks and measured ground placement.
+
+Job 22, city_hq_kit: our HQ tower copied to a few places in the city, as real, walk-in, empty office towers
 (label prefix hqk_, folder City/RealBuildings, new assets in /Game/City/RealBuildings).
 
 Ryan (Dec 10): "I feel like we need to copy our building in a few places, but change the exterior look slightly, and
@@ -33,6 +38,7 @@ Log: city_hq_kit.txt next to this script.
 """
 import importlib
 import json
+import math
 import os
 import sys
 import traceback
@@ -46,13 +52,14 @@ import city_plan as CP  # noqa: E402
 importlib.reload(CP)
 import building_kit as BK  # noqa: E402
 importlib.reload(BK)
+import city_clear as CC  # noqa: E402
+importlib.reload(CC)
 
 P = "hqk_"
 FOLDER = "City/RealBuildings"
 ASSETS = BK.ASSETS
 G = CP.G
 LOG = []
-IGNORE_PREFIXES = ("hqk_", "towx_")      # our own pieces, and the generated tower that stood on the block
 
 
 def log(s):
@@ -89,40 +96,27 @@ def needs_grading():
     return skip
 
 
-def hit_of(r):
-    """The HitResult inside a line_trace_single result (a HitResult, or a tuple holding one)."""
-    if isinstance(r, unreal.HitResult):
-        return r
-    if isinstance(r, (tuple, list)):
-        for x in r:
-            h = hit_of(x)
-            if h is not None:
-                return h
-    return None
-
-
-def ground_top(x, y):
-    """Top of the ground at x, y: a downward complex line trace from 60 m above the plaza level. Our own hqk_ and the
-    generated towx_ actors are ignored (they are replaced); returns (z, what) with what = the actor hit."""
-    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    ignore = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
-              if a.get_actor_label().startswith(IGNORE_PREFIXES)
-              or "HLOD" in a.get_actor_label() or "HLOD" in a.get_class().get_name()]   # HLOD proxies are not ground
-    r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, G + 6000.0), unreal.Vector(x, y, G - 600.0),
-                                               unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
-                                               unreal.DrawDebugTrace.NONE, True)
-    h = hit_of(r)
-    if h is None:
-        return None, "no hit result"
-    t = h.to_tuple()
-    if not t[0]:
-        return None, "no hit"
-    act = t[9]
-    return t[5].z, (act.get_actor_label() if act else "?")
+def footprint(block, facing):
+    """Axis-aligned bounds of the HQ kit footprint and forecourt, rotated to the block street."""
+    x0, x1, y0, y1 = CP.block(block)
+    origin, yaw = BK.block_origin(block, facing)
+    radians = math.radians(yaw)
+    c, s = math.cos(radians), math.sin(radians)
+    # u spans the full forecourt and building; v spans its forecourt and rear wall.
+    pts = []
+    for u in (-3800.0, 3800.0):
+        for v in (-BK.FORECOURT, 3000.0):
+            pts.append((origin[0] + c * u - s * v, origin[1] + s * u + c * v))
+    bounds = (min(p[0] for p in pts), max(p[0] for p in pts),
+              min(p[1] for p in pts), max(p[1] for p in pts))
+    if bounds[0] < x0 or bounds[1] > x1 or bounds[2] < y0 or bounds[3] > y1:
+        raise ValueError(f"{block}: footprint {bounds} escapes its plan block {(x0, x1, y0, y1)}")
+    return bounds, origin, yaw
 
 
 def run():
     log(f"cleared {BK.clear_prefix(P)} {P} actors")
+    clear = CC.Clearance(own_prefix=P, log=log)
     entries = [(b, e) for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") == "hq"]
     others = [b for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") != "hq"]
     if others:
@@ -131,7 +125,6 @@ def run():
     skip = needs_grading()
     BK.begin(P, FOLDER, log)
     built = failed = 0
-    reports = {}
     for block, e in entries:
         try:
             zone = CP.ZONE.get(block)
@@ -147,21 +140,26 @@ def run():
             if not 8 <= floors <= 40:
                 raise ValueError(f"{block}: floors {floors} outside 8..40")
             facing = e.get("facing") or BK.facing_toward(block)
-            origin, yaw = BK.block_origin(block, facing)
-            x0, x1, y0, y1 = CP.block(block)
-            z, what = ground_top((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+            bounds, origin, yaw = footprint(block, facing)
+            cx, cy = (bounds[0] + bounds[1]) / 2.0, (bounds[2] + bounds[3]) / 2.0
+            z = clear.ground(cx, cy)
             if z is None or not (G - 100.0 <= z <= G + 300.0):
-                log(f"{block}: ground trace gave {z} ({what}); using the plan ground z {G:.0f}")
-                z = G
+                log(f"{block}: city_clear ground trace gave {z}; skip rather than build on a guessed height")
+                clear.rollback()
+                continue
+            if not clear.is_clear(*bounds, z, z + floors * CP.STOREY + 500.0, what=f"{block} HQ tower and forecourt"):
+                clear.rollback()
+                continue
             else:
-                log(f"{block}: ground top z {z:.1f} ({z - G:+.1f} cm from plan ground) from a trace that hit {what}")
+                log(f"{block}: ground top z {z:.1f} ({z - G:+.1f} cm from plan ground)")
             log(f"{block}: entrance faces {facing} (yaw {yaw:.0f}), origin {origin[0]:.0f}, {origin[1]:.0f}")
             rep = BK.build_hq_tower(P, block, origin, yaw, floors, e.get("variant", "hq"), z, FOLDER, log, name=e.get("name"))
-            reports[block] = rep
+            clear.claim(*bounds, z, z + rep["height"] + 20.0)
             built += 1
             log(f"{block}: built {rep['actors']} actors ({rep['instanced']} instanced, {rep['instances']} instances), "
                 f"{rep['height'] / 100:.0f} m high, checks {'all OK' if rep['ok'] else 'FAILED, see above'}")
         except Exception as ex:   # noqa: BLE001
+            clear.rollback()
             failed += 1
             log(f"{block}: FAILED {ex}\n{traceback.format_exc()}")
     log(f"done: {built} towers built, {failed} failed, {len(BK.K.made)} actors in {FOLDER}")
@@ -174,6 +172,6 @@ except Exception as e:   # noqa: BLE001
 try:
     with open(os.path.splitext(os.path.abspath(__file__))[0] + ".txt", "w", encoding="utf-8") as f:
         f.write("\n".join(LOG))
-except Exception:   # noqa: BLE001
-    pass
+except Exception as e:   # noqa: BLE001
+    unreal.log_error("city_hq_kit could not write its log: " + str(e) + "\n" + traceback.format_exc())
 unreal.log("CITYHQKIT " + " | ".join(LOG)[-1500:])
