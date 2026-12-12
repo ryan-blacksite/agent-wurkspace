@@ -320,20 +320,24 @@ def floor9_open(m):
     # slats run along y, toward the viewer from the office corridor, as in the picture
     slat_ceiling("f9v_ceil", [-570.0 + 120.0 * i for i in range(15)], [-600.0, -200.0],
                  -108.0, f + "/Ceiling", 3, yaw=90.0)
-    desk_pod("f9v_podA", 330.0, -470.0, Z9, f + "/Desks", m, yaw=90.0)
-    desk_pod("f9v_podB", 330.0, -80.0, Z9, f + "/Desks", m, yaw=90.0)
-    desk_pod("f9v_podC", 860.0, -330.0, Z9, f + "/Desks", m, yaw=90.0)
-    # lounge: beige sofa, grey poufs and a round oak table on a jute rug
+    # desks stay back on the -x side; the band in front of the atrium opening (y 149) is the overlook lounge
+    desk_pod("f9v_podA", -250.0, -470.0, Z9, f + "/Desks", m, yaw=90.0)
+    desk_pod("f9v_podB", -250.0, -80.0, Z9, f + "/Desks", m, yaw=90.0)
+    # overlook lounges (Ryan, Dec 12): couches and tables along the opening, facing it, looking down onto floor 8.
+    # At yaw 0 the sofa model's seat faces +y, toward the opening (checked in a capture).
     lf = f + "/Lounge"
-    at("f9v_rug", "rug", -330.0, -230.0, Z9 + 0.5, lf)
-    stand("f9v_sofa", "sofa", -470.0, -120.0, Z9 + 1.0, lf, yaw=-90.0, s=0.30,
-          mats={0: m["beige"], 1: m["beige"]})
-    stand("f9v_table", "round_table", -320.0, -250.0, Z9 + 1.0, lf,
-          rot=unreal.Rotator(roll=90, pitch=0, yaw=0), s=0.6)
-    stand("f9v_pouf_a", "pouf", -210.0, -320.0, Z9 + 1.0, lf, s=1.25, mats={0: m["grey"]})
-    stand("f9v_pouf_b", "pouf", -300.0, -400.0, Z9 + 1.0, lf, s=1.25, mats={0: m["grey"]})
-    stand("f9v_lounge_chair", "lounge_chair", -190.0, -150.0, Z9 + 1.0, lf, yaw=230.0, s=0.9)
-    stand("f9v_table_plant", "succulent", -320.0, -250.0, Z9 + 1.0 + 0.6 * 40.0, lf, s=1.0)
+    for g, cx in enumerate((420.0, 1040.0)):
+        p = f"f9v_look{g}"
+        at(p + "_rug", "rug", cx, -120.0, Z9 + 0.5, lf)
+        stand(p + "_sofa", "sofa", cx, -250.0, Z9 + 1.0, lf, yaw=0.0, s=0.30,
+              mats={0: m["beige"], 1: m["beige"]})
+        stand(p + "_table", "round_table", cx, -90.0, Z9 + 1.0, lf,
+              rot=unreal.Rotator(roll=90, pitch=0, yaw=0), s=0.6)
+        stand(p + "_table_plant", "succulent", cx, -90.0, Z9 + 1.0 + 0.6 * 40.0, lf, s=1.0)
+        stand(p + "_pouf_a", "pouf", cx - 150.0, -40.0, Z9 + 1.0, lf, s=1.25, mats={0: m["grey"]})
+        stand(p + "_pouf_b", "pouf", cx + 150.0, -40.0, Z9 + 1.0, lf, s=1.25, mats={0: m["grey"]})
+        stand(p + "_chair", "lounge_chair", cx + (190.0 if g else -190.0), -170.0, Z9 + 1.0, lf,
+              yaw=(150.0 if g else 30.0), s=0.9)
     # big leafy plants
     pf = f + "/Plants"
     for k, (x, y, mesh, s) in enumerate([(-640.0, -560.0, "frond_pot", 1.1), (-640.0, 60.0, "tree", 0.34),
