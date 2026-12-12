@@ -40,31 +40,45 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
-| 29 | `city_marina` | Waterfront and marina: pontoons, berths, yachts, a harbour walk | `marx_` | `Bay/Marina` | | open |
+| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | open |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
 | 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | open |
-| 35 | `out_north` | North district: new blocks past the north edge | `onorx_` | `City/Outskirts/North` | | open |
-| 36 | `out_south` | South district: new blocks past the south edge | `osoux_` | `City/Outskirts/South` | | open |
-| 37 | `out_west` | West district: new blocks past the west edge avenue | `owesx_` | `City/Outskirts/West` | | open |
-| 38 | `out_northwest` | Northwest district | `onwx_` | `City/Outskirts/Northwest` | | open |
-| 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
+| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | open |
+| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | open |
+| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | open |
+| 38 | `out_northwest` | The Neon District: clubs, rooftop pool club, late spa (northwest district) | `onwx_` | `City/Outskirts/Northwest` | | open |
+| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
-| 41 | `bay_inlet` | A natural inlet joining the bay to the ocean (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
+| 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
 | 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | open |
 | 43 | `bayx_east_towers` | East pad: real towers and mid-rises on the new blocks | `bxet_` | `Bay/East/Towers` | 42 | open |
 | 44 | `bayx_east_life` | East pad: cars, palms, lamps, lit shops, waterfront walk | `bxel_` | `Bay/East/Life` | 42, 43 | open |
-| 45 | `bayx_north_streets` | North pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | open |
-| 46 | `bayx_north_towers` | North pad: real towers and mid-rises on the new blocks | `bxnt_` | `Bay/North/Towers` | 45 | open |
-| 47 | `bayx_north_life` | North pad: cars, palms, lamps, lit shops, waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
-| 48 | `bayx_south_streets` | The big empty lot west of the bay: streets tied into the grid and the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
-| 49 | `bayx_south_blocks` | The big empty lot: buildings and a park on the new blocks | `bxsb_` | `Bay/South/Blocks` | 48 | held |
-| 50 | `bayx_mid_park` | The bare strip south of the bayfront park: park extension and a plaza | `bxmp_` | `Bay/MidPark` | | open |
+| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | open |
+| 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | open |
+| 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
+| 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
+| 49 | `bayx_south_blocks` | The big empty lot, east of the River Walk: buildings and a park | `bxsb_` | `Bay/South/Blocks` | 48 | held |
+| 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59 |
 | 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | open |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
+| 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
+| 55 | `rw_banks` | River Walk: walls, river-level walkways, stairs down, footbridges, the falls overlook | `rwb_` | `City/RiverWalk/Banks` | 54 | open |
+| 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | open |
+| 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | open |
+| 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | open |
+| 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | open |
+| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | | open |
+| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | | open |
+| 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | open |
+| 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | | open |
+| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | | open |
+| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | | open |
+| 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | | open |
+| 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged | held |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -418,7 +432,13 @@ meets an existing one, butt the asphalt edge to edge at the existing height (no 
 gets steeper than `SLOPE_ROAD` or runs into something; log where.
 
 ## 35-39. District jobs: `out_north`, `out_south`, `out_west`, `out_northwest`, `out_southwest`
-Each fills its own blocks (`outskirts_plan.district_blocks("<district>")`) with a mix close to `outskirts_plan.MIX`:
+**Themes (Ryan, Dec 12; see "The city direction" below).** Each district is now a different night out, so the mix
+below is replaced by its theme: build on `district_plan.theme_blocks("<theme>")` with the uses in
+`district_plan.THEMES["<theme>"]` (35 Uptown, 36 the Strip, 37 the Arts District, 38 the Neon District, 39 the
+neighborhoods; each theme is described under "The city direction" at the end). The building rules in this section still hold: plinths,
+`EDGE_KEEP`, `outskirts_plan.seed(block)`, skip steep lots. Parks and garages are the same as before.
+
+The old generic mix, for reference:
 - **Mid-rise:** 6-14 storey office and apartment buildings, glass and white or grey panel facades, lit lobbies, rooftop
   plant, one to three per block. Exteriors only.
 - **Housing:** 4-8 storey apartment blocks round a courtyard with trees, or rows of modern townhouses with small
@@ -475,7 +495,8 @@ height in the level first** (its water actor or plane), because this reading com
 
 - **Route:** from the bay's -y shore, across the empty pad and through the lowest gap in the hills, to the ocean. Stay at
   x > -3330 (on the bay side of the Paseo), so the channel never touches the downtown grid or the outskirts land
-  (`outskirts_plan.OUTER` ends at x -7330). A gentle, natural curve, not a straight cut.
+  (`outskirts_plan.OUTER` ends at x -7330). A gentle, natural curve, not a straight cut. **Dec 12: also stay east of
+  x 21000**, clear of the River Walk (`district_plan.RW_SITE`, x -3290..20000), which gets the west part of the pad.
 - **Shape:** about 60-120 m wide, wider where it meets the bay and the ocean, banks that slope like a real tidal inlet,
   with rock at the narrow parts and sand or shingle where it's wide. Lower the landscape along the route (landscape spline
   or sculpt on an edit layer, so it can be undone); never touch any other part of the landscape.
@@ -556,8 +577,8 @@ As job 43, on `bayx_north_blocks.json`.
 As job 44, on the north pad.
 
 ## 48. `bayx_south_streets` (held: needs 41)
-The big empty lot west of the bay (`bay_ground_south`). Job 41's inlet runs across it, so this waits until the channel is
-in. Then: a street grid on the dry land either side of the channel, carried on from the downtown grid's streets and tied
+The big empty lot west of the bay (`bay_ground_south`), **east of x 21000 only** since Dec 12: the River Walk
+(`district_plan.RW_SITE`) takes the west part. Job 41's inlet runs across it, so this waits until the channel is in. Then: a street grid on the dry land either side of the channel, carried on from the downtown grid's streets and tied
 into job 42's avenue, with a bridge (job 41's look) wherever a street crosses the channel. Write
 `unreal/Scripts/bayx_south_blocks.json`.
 
@@ -565,8 +586,8 @@ into job 42's avenue, with a bridge (job 41's look) wherever a street crosses th
 On `bayx_south_blocks.json`: mostly 6-14 storey mid-rise and residential with lit ground floors, one block as a park
 (lawns, paths, trees, a fountain or reflecting pool, benches), and street life as in job 44.
 
-## 50. `bayx_mid_park` (needs nothing)
-The bare strip south of the bayfront park (`bay_ground_mid` south of `bay_lawn`: x -3290..6500, y -40000..-12400): carry
+## 50. `bayx_mid_park` (replaced by 54-59)
+Replaced on Dec 12: this strip is the River Walk's ground now. Kept here for the record. The bare strip south of the bayfront park (`bay_ground_mid` south of `bay_lawn`: x -3290..6500, y -40000..-12400): carry
 the bayfront park on (same grass, paths, tree mix and benches as `parkx_`), with a paved plaza and a water feature where it
 meets the promenade. Stay out of x > 6500 (job 48's lot) and of the inlet's route once job 41 has set it.
 
@@ -584,3 +605,188 @@ and scattered scrub. Don't change the hills' outline as seen from Ryan's office.
 ## 53. `debug_line` (PC Claude session only)
 Find what draws the thin magenta line hanging in the air near the tower in Ryan's Dec 12 aerial shot (a debug draw, a
 spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
+
+---
+
+# The city direction (Dec 12): jobs 54-67
+
+Ryan's city planning session (Dec 11-12), written up by Taylor in blacksite-comms PR #36
+(`references/city-planning/city-planning-direction-2026-12-11.md`) and tracked in Wurkit as AWK-32. Read it once before
+you take one of these jobs. The short version: an island city you reach only by boat; "everyone lives like a rock star",
+no run-down streets anywhere; every district a different night out; "everywhere you walk needs to be the fun part";
+"the city should look better at night". **Don't tear down what's built**: these jobs go on empty ground or ride on jobs
+that are still open.
+
+Every place, size and angle below lives in `unreal/Scripts/district_plan.py`. Import it; don't copy numbers out of this
+page. Same rules as jobs 24-53: every spot checked with `Scripts/city_clear.py`, scripts only, the self-review passes,
+whites, greys, glass, brushed and dark metal, **no browns**, real proportions, invented names and no real brands, props
+from the asset kit once it lands. Lit and warm at night is part of every job here: lit windows, lit signs, uplights on
+trees and facades, light on the water.
+
+**The districts** (`district_plan.DISTRICTS`):
+- **The Business District**: downtown as built. Adds the conference center (63) and the observation deck (62).
+- **The River Walk**: the social heart, below street level on the water (54-59).
+- **The Strip**: the Bellagio end of Las Vegas, never the trashy end. The south district (36), arena (64), theater (65).
+- **The Arts District**: galleries, showrooms, market hall, classrooms, daytime energy. The west district (37).
+- **The Neon District**: where the night ends. Clubs, rooftop pool club, late spa, signs glowing. Not a red light district,
+  no strip clubs. The northwest district (38).
+- **Uptown**: the classy end of nightlife, an older and richer crowd. Lounges, cigar and jazz, fine pubs, luxury
+  residential towers above. The north district (35).
+- **The Marina**: yachts, waterfront condos, Sunday afternoon. The north pad (45-47) and the harbour walk (29).
+- **The neighborhoods**: townhomes and resort apartments, quieter streets, still gorgeous. The southwest district (39).
+
+## River Walk (jobs 54-59)
+Ryan: like San Antonio's River Walk, "but it has to make San Antonio look boring". Super upscale, Dubai-level. Cut an
+inlet from the harbour, a waterfall drop of about 20 feet from the bay down into a lower river that loops in a big circle,
+lounges, pubs, coffee shops and shops on both banks down below with patios on the water, and stairs down from the street.
+"A restaurant is set dressing, a lounge is where real virtual people actually hang out and talk." Don't carve anything
+through the finished downtown.
+
+Where it goes: the empty ground south of the bayfront park and the west part of the big lot (`RW_SITE`). The river loop
+is an ellipse round an island (`LOOP_C`, `LOOP_A`, `LOOP_B`); the rings (`RING`, `ring()`, `at()`) give every edge:
+water, walkway, bank. River level is `RW_WATER_Z` (-4360), walkways `RW_WALK_Z` (-4260), the street -3800.
+
+## 54. `rw_river` (PC Claude session only)
+**Not a worker job**: it lowers the landscape, so the PC Claude session does it in the editor. The ground there is the
+landscape plus the flat `bay_ground_mid` and `bay_ground_south` planes at -3799.3, so the river can only show once both
+are opened up. First take one top-down shot of `RW_SITE` and check it really is empty ground south of the bayfront park;
+if anything built is in the way, stop and tell Bridget.
+- **Landscape:** lower it under the inlet (`INLET`), the plunge pool south of `FALLS_Y`, and the loop between the
+  `outer_walk` and `inner_walk` rings, down to `RW_FLOOR_Z` under the water and `RW_WALK_Z` under the walkways (edit
+  layer, so it can be undone). Nothing outside those shapes.
+- **Ground planes:** hide `bay_ground_mid` and `bay_ground_south` (hide, never delete) and lay new planes at the same
+  height and material that cover exactly what they covered, minus the cut. Log the old and new extents.
+- **Water:** bay water material at `WATER_Z` in the inlet, from the bay's south shore (y -9000) to `FALLS_Y`, so it reads as
+  one sheet with the bay; the lower river at `RW_WATER_Z` round the whole loop and the plunge pool. The inlet crosses the
+  shore deck and `road_bay_drive`: cut them for the inlet's width (hide and re-lay, same rule) and leave the gap; job 55
+  bridges it.
+- **The falls:** a 6.1 m drop the full width of the inlet at `FALLS_Y`: a smooth glassy lip, a white falling sheet (a
+  translucent animated or panning material, not a solid slab), mist and foam where it lands, a stone or dark granite face
+  either side. It's the centrepiece people see from the overlook bridge, so it has to look real.
+- Push what you used as `unreal/Scripts/rw_river.py` and log in `unreal/Scripts/rw_river.txt`.
+
+## 55. `rw_banks` (needs 54)
+The hard edges and the ways down, all from `district_plan`:
+- **Walls:** retaining walls from river level to the street on the outer side of the outer walkway and round the island,
+  light limestone or pale grey stone with a dark coping, set back in short steps where planters go.
+- **Walkways:** 6 m river-level walkways on both banks at `RW_WALK_Z`, pale stone paving with a darker band at the water
+  edge, a low kerb lip, no railing at the water except at the falls and on bridges (San Antonio has none).
+- **Stairs:** `STAIRS_OUTER` from the street down to the outer walkway, `STAIRS_ISLAND` from the island plaza to the island
+  walkway, `STAIR_W` wide, stone treads, glass and steel railings, lit treads. Each landing is a little viewpoint.
+- **Bridges:** street-level footbridges at `BRIDGES` (6 m wide, slim white arch or flat deck, glass balustrade, lit
+  underside); a wider overlook bridge over the inlet at `FALLS_OVERLOOK_Y` facing the falls; a road bridge carrying
+  `road_bay_drive` over the inlet (same lanes and kerbs as the road, the job 41 look).
+
+## 56. `rw_lounges` (needs 54)
+The outer bank, `OUTER_PLOTS` between the `outer_walk` and `outer_bank` rings: a continuous ring of buildings built into
+the bank, so their lowest floor opens onto the river walkway and their upper floors (one to three) face the street above.
+- Mix along the ring: about half **lounges and bars** (each a different vibe: cocktail lounge, wine bar, whisky room,
+  rooftop lounge, piano bar), the rest **pubs, coffee shops and small shops**. Name each one (invented names), lit sign.
+- **River-level fronts:** full-height glass that folds open, a patio on the walkway with seating, an awning or pergola.
+- **Walk-in lounges:** at least six lounges fully enterable at river level: real-scale rooms, a bar, many separate seating
+  groups (sofas, low tables, booths, a fireplace or two) so people can sit and talk, warm low lighting, soft finishes in
+  whites, greys, blacks, deep blues and greens. These are the hangouts; spend the detail here.
+- Upper floors: terraces and roof decks looking over the river, string lights, planters.
+
+## 57. `rw_island` (needs 54)
+The island inside the loop. At river level, `ISLAND_PLOTS` between the `inner_walk` and `island_ring` rings: a ring of
+coffee shops, a gelato bar, small shops and two more walk-in lounges, glass fronts and patios on the island walkway like
+job 56. At street level, inside `island_ring`: the island plaza, a garden with trees and lawns, seating, a large fountain or
+water feature, and at `ISLAND_LANDMARK` the River Walk's landmark (a tall, lit, modern sculpture people would meet under;
+job 67 puts the spawn point beside it).
+
+## 58. `rw_life` (needs 55, 56, 57)
+Everything that makes it lively: patio tables, chairs and umbrellas at every river-level front; string lights zigzagging
+over the river between the banks; planters and climbing green on the walls; uplights on the walls and trees; lights under
+the bridges reflecting on the water; three or four slow open river boats (tour barges with bench seating and canopies) on
+the loop; buskers' spots (an empty small stage or a piano on a landing); benches on the stair landings. Keep a 2.5 m walking
+lane clear on every walkway.
+
+## 59. `rw_streets` (needs 54)
+The street level round the River Walk: a promenade along the top of the outer wall with railings to look down, trees in
+grates, lamps every 25 m, benches; the street fronts of job 56's upper floors; a plaza where the tram station's stairs
+land on the west side (job 60, station "River Walk", at the Paseo); paths tying into the bayfront park to the north and
+into `road_bay_drive`. Signs at the street entrances with the River Walk's name and a map.
+
+## 60. `tram_line` (needs nothing)
+Ryan: "The tram is elevated. You go up to a station and it runs throughout the city above the streets ... you see the city
+as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two tracks, rail top at `TRAM_RAIL_Z` (9 m up).
+- **Guideway:** a slim white or pale grey concrete box deck `TRAM_GAUGE_W` wide with glass parapets, on single columns every
+  `TRAM_COLUMN_EVERY` (30 m), curved at the corners (no sharp turns, at least 60 m radius). Downtown the columns stand in the
+  Paseo's planted median; outside they stand on the edge roads' centre line. Columns must miss crossings, lamps and trees
+  (check every one with `city_clear.py`; shift along the line, never into a lane).
+- **Stations** (`TRAM_STATIONS`, `TRAM_STATION_LEN` long): an island platform under a long glass canopy, lifts and stairs
+  down to both sides of the street, the station name in lit letters, a route map board (a drawn map of the loop with all
+  eight stations), benches.
+- **Trains:** a sleek three-car train (glass-heavy, white and dark grey, lit inside) at four of the stations, both
+  directions. They don't move yet.
+
+## 61. `port_entry` (needs nothing)
+"The only way in is by boat. The port of entry is Ellis Island: you arrive, fill out your information, then enter the
+world." Find a clear spot of open bay water inside `PORT_SEARCH` (water all round, at least 80 m from any shore, pad or
+pier; log it) and build an island of `PORT_ISLAND` size there: a stone seawall edge, a landing plaza with palms, and the
+**arrivals hall**: a grand, bright, modern glass and white-stone hall (think a modern take on a historic immigration hall:
+tall arched windows, a clock), with welcome desks inside where people "fill out their information", seating, and big doors
+out to the plaza. Two ferry piers with two ferries (sleek white passenger ferries). On the mainland, a matching ferry pier
+at `PORT_FERRY_MAINLAND` off the tower's waterfront plaza, a short walk from the "Tower Plaza" tram station.
+
+## 62. `obs_deck` (needs nothing)
+Ryan: "the stupid-tall building in the middle of the city ... with a hangout area at the top." That's the landmark
+supertall on `OBS_TOWER_BLOCK` (job 16's `towx_` landmark, 600 m). Add a crown to it: the top two storeys become a glass
+sky lounge (floor-to-ceiling glass all round, a bar, seating groups facing the view, a walk-round outdoor terrace behind a
+tall glass wall), and a lit spire above. Enterable at the top. Don't move or rebuild the tower; add on top and log the
+roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
+
+## 63. `conf_center` (needs nothing)
+On `CONF_CENTER_BLOCK` (a downtown growth pad): a conference center for real summits. A long low glass hall with a deep
+canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
+pre-function foyer with a café, and banner frames on the facade for whatever event is on (job 66's frames). Exteriors
+fully detailed; the main hall and foyer enterable.
+
+## 36. The Strip (theme for job 36, plus 64 and 65)
+The boulevard is the cross street between rows S4 and S5 (y -49500..-46500), from the Paseo west to the west edge avenue.
+Hotels on the S4 and S5 blocks face it, set back behind **fountain lakes** (a long pool between the hotel and the sidewalk,
+with fountain heads in rows; they don't need to dance yet), lit porte-cocheres, marquee signs, a few low lit malls and
+clubs between. The towers are tall, curved or stepped glass in white, silver and pale grey (no gold, no brown), lit at night.
+`STRIP_ARENA_BLOCKS` and `STRIP_THEATER_BLOCK` are kept for 64 and 65.
+
+## Themes for 35, 37, 38 and 39, and the Marina (45-47, 29)
+- **35 Uptown:** luxury residential towers (slim, tall, glass and white stone, big terraces, a lit crown) over a base of
+  lounges, a cigar lounge, a jazz club and fine pubs with dark glass fronts and warm light. Quieter streets, wide planted
+  sidewalks, valet drop-offs.
+- **37 The Arts District:** galleries with big white rooms behind tall glass, furniture and design showrooms (Ryan: walk
+  round a couch instead of looking at website pictures; the ground floor is one big lit showroom with sofas, tables and
+  lamps set out), a market hall with rows of small stalls for trinkets and small sellers, classrooms, two small theaters,
+  and coffee shops. Mostly 3-8 storeys, lots of trees and public art.
+- **38 The Neon District:** clubs (each a different look, glowing signs and light strips on the facades), a hotel with a
+  rooftop pool club (pool, cabanas, a bar, lit at night), a late-night spa, lounges. It should glow the most of any
+  district after the Strip. Upscale, never seedy: no strip clubs, no red light.
+- **39 The neighborhoods:** rows of modern townhomes with small gardens and roof terraces, and resort apartment blocks
+  round a big courtyard with a "mini-beach" pool (sand edge, palms, cabanas), gyms and lounges on the ground floor.
+  Quiet, gorgeous streets.
+- **The Marina (45-47, 29):** job 46 builds waterfront condo towers and mid-rises (balconies, glass, white) instead of
+  office towers; job 47 adds yacht berths and a harbour walk with cafés along its water edge, matched to job 29's marina.
+
+## 64. `strip_arena` (needs nothing)
+On `STRIP_ARENA_BLOCKS` at the west end of the Strip: an arena for game nights and concerts. An oval glass and white
+panel bowl with a lit LED band round the top (showing a generic event graphic), a big forecourt plaza facing the
+boulevard, and a row of sports bars and pubs with patios along the forecourt. Exterior only, plus the main entrance hall.
+
+## 65. `strip_theater` (needs nothing)
+On `STRIP_THEATER_BLOCK`: Ryan's Greek theater, a rentable stage for lectures and performances. A modern open-air
+amphitheatre: a semicircle of pale stone tiers (real seat height and depth, aisles and handrails), a stage with a slim
+white canopy and a back wall, lighting towers, and a garden round it with olive trees. Seats about 2,000.
+
+## 66. `city_ads` (needs nothing)
+Ryan loves this: billboards and ad space all over the city, rentable later. Build empty, well-made ad frames (lit LED
+screens and backlit poster frames, in sizes: tower-top screens, building-wrap screens, street-level poster frames, bus
+shelter panels) on the Strip first (most of them, big and glowing), then a few in the Neon District, downtown and at the
+tram stations. Show generic invented ads for now (the city's own districts, events at the arena and the conference
+center, the River Walk), never a real brand. Each frame gets a label ending in its size so they can be rented by size.
+
+## 67. `teleport_marks` (held: needs PR #180 merged)
+A teleport landmark at each district centre (`DISTRICTS[...]["centre"]`; the River Walk's is job 57's sculpture): a lit
+landmark people meet at (a sculpture, a clock, a fountain, each different), the district's name on a low stone sign, and a
+spawn point beside it named after the district, made with `launch_spawn_points.py` (the helper the CEO desk spot uses,
+which lands with PR #180). Check every spot with `city_clear.py`; on a district that isn't built yet, put the landmark on
+its centre block's corner and log it.
