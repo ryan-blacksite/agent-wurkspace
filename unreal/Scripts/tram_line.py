@@ -6,17 +6,27 @@ as you go. The ride itself is part of the fun."
 
 What it builds (label prefix tramx_, folder City/Tram; additions only, nothing else is touched):
 - The loop (district_plan.TRAM_LOOP): one closed guideway with two tracks and the rail top at TRAM_RAIL_Z (9 m up).
-  A pale concrete box deck 9 m wide (TRAM_GAUGE_W), glass parapets with steel caps, rails on the deck, and curves of
-  75 m radius at the four corners. Built from 5 m pieces. Single columns every TRAM_COLUMN_EVERY (30 m), each with a
+  A pale concrete box deck 9 m wide (TRAM_GAUGE_W) with a white precast edge beam and drip on both sides, glass
+  parapets with steel caps standing in it, and a warm LED line under each wing. Direct-fixation track: a concrete
+  plinth under each rail and a real rail section (foot, web, head) on it. Curves of 75 m radius at the four corners.
+  Built from 5 m pieces. Overhead line all the way round: a contact wire 4.2 m over each track, a messenger wire with
+  droppers, and a slim centre mast with a cross arm and registration rods over every column (in the stations the
+  canopy ribs carry the messenger). Single columns every TRAM_COLUMN_EVERY (30 m), each with a plinth collar and a
   cap under the deck. Every spot is checked with city_clear before it is placed; a column that is in the way shifts
   along the line (never into a lane), and a deck piece that is in the way is skipped and logged. Trees and shrubs
   under the line are not "in the way": city_clear (clear_vegetation=True) removes the ones inside a piece's box and
   logs them.
 - Eight stations (TRAM_STATIONS, 60 m long): side platforms either side of the two tracks (one per track: a centre
-  island won't fit between tracks 4.5 m apart without widening the deck), a long glass canopy, two stair-and-lift cores
-  to the street on each side of the road (the River Walk station keeps its west side only, because its east side is
-  RW_SITE), benches, a route map board with all eight stations, and the station name in lit letters at both ends.
-- Four stations carry a three-car train on each track (both directions). They don't move yet.
+  island won't fit between tracks 4.5 m apart without widening the deck), level with the cars' floor, with a white
+  coping 7 cm off the cars and a yellow tactile strip. A long glass canopy on steel ribs and posts, warm downlights,
+  two stair-and-lift cores to the street on each side of the road (the River Walk station keeps its west side only,
+  because its east side is RW_SITE): solid steps with steel nosings, glass balustrades and handrails, and a glass lift
+  shaft with a steel frame and doors that runs up past the platform. Benches with backs, a framed route map board with
+  all eight stations, and the station name in lit letters: on panels hung over both platforms, and on the canopy's
+  ends and sides when the space over it is clear.
+- Four stations carry a three-car train on each track (both directions): white bodies with a dark band, flush lit
+  windows and mullions, double doors, gangways, roof pods, rounded noses with a dark windscreen and lamps, and a half
+  pantograph up to the wire. They don't move yet.
 
 Units cm, z up. Street z is G (-3800). The rail top is TRAM_RAIL_Z (G + 900). Each station's frame: s runs along the
 loop's travel direction, u is to the left of it, z is up.
@@ -61,6 +71,13 @@ HW = GAUGE / 2.0                        # 450
 TRACK_U = 225.0                         # track centre lines, either side of the loop line
 RAIL_U = 72.0                           # rails 144 cm apart on each track (standard gauge)
 PARAPET_TOP = DECK_TOP + 110.0          # glass parapet top
+PLINTH_H = 16.0                         # direct-fixation track: a concrete plinth under each rail, the rail on it
+FASCIA_UP = 10.0                        # white precast edge beam: 10 cm upstand over the deck, 2 cm drip under it
+CW_Z = RAIL_TOP + 420.0                 # overhead contact wire (underside), 4.2 m over the rail
+MW_Z = RAIL_TOP + 470.0                 # catenary messenger wire, under the station canopy ribs
+ARM_Z = RAIL_TOP + 530.0                # mast cross arm (underside)
+MAST_TOP = RAIL_TOP + 560.0
+MAST_R = 10.0                           # 20 cm round steel mast between the tracks (u = 0)
 COL_EVERY = DP.TRAM_COLUMN_EVERY        # 3000: a column every 30 m
 COL_R = 60.0                            # 1.2 m column
 CAP_BOT = G + 680.0                     # underside of a column cap
@@ -74,7 +91,7 @@ STATION_EXCL = 4500.0                   # no regular column within 45 m of a sta
 PLAT_IN = HW                            # platform inner edge, beside the track
 PLAT_OUT = 1000.0                       # platform outer edge; walkways and cores sit outside it
 PLAT_BOT = DECK_TOP - 10.0              # 860
-PLAT_TOP = DECK_TOP + 15.0              # 885: platform surface, 15 cm above the deck
+PLAT_TOP = DECK_TOP + 40.0              # 910: platform surface, level with the cars' floor (BODY_Z0): step-free
 SC_BOT = G + 735.0                      # station cross beam underside (on the station column)
 BAL_H = 110.0                           # glass balustrade on the platform's outer edge
 
@@ -92,11 +109,17 @@ POST_S = (-2985.0, 0.0, 2985.0)
 BAL_SEGS = ((-STATION_HALF, STAIR_S1), (LAND_S1, LIFT_S0), (LIFT_S1, STATION_HALF))
 BENCH_S = (-2100.0, 2100.0)
 BENCH_U = PLAT_OUT - 120.0
+POST_S2 = (-1800.0, -500.0, 500.0, 1800.0)   # canopy posts between the ends and the middle (clear of the openings)
+RIB_S = (-2989.0, -2500.0, -2000.0, -1500.0, -1000.0, -500.0, 0.0, 500.0, 1000.0, 1500.0, 2000.0, 2500.0, 2989.0)
+RIB_D = 15.0                           # steel ribs under the canopy glass (their underside clears the messenger wire)
+HANGER_S = (-2500.0, -1500.0, -500.0, 500.0, 1500.0, 2500.0)   # messenger hangers from the ribs, in the stations
+SIGN_S = (-2000.0, 2000.0)             # ribs that carry the platform name signs (no downlight on them)
+EDGE_U = TRACK_U + 140.0 + 7.0          # 372: platform coping front, 7 cm off the cars' side (CAR_HALF_W 140)
 
 BOARD_S = -2500.0                      # route map board, on the +u platform
 BOARD_U = (640.0, 860.0)               # 220 cm wide
 BOARD_Z = (PLAT_TOP, PLAT_TOP + 330.0)
-MAP_UC, MAP_ZC = 750.0, 1050.0         # map centre on the board
+MAP_UC, MAP_ZC = 750.0, PLAT_TOP + 165.0   # map centre on the board (u, world z)
 MAP_W, MAP_H = 200.0, 300.0            # map box (kept in proportion)
 
 TRAIN_STATIONS = ("Tower Plaza", "Marina", "River Walk", "The Strip")
@@ -104,8 +127,10 @@ CAR_L = 1900.0
 CAR_GAP = 40.0
 CAR_S = (-(CAR_L + CAR_GAP), 0.0, CAR_L + CAR_GAP)     # car centres, along the track
 CAR_HALF_W = 140.0
+NOSE_S = 800.0                          # an end car's body stops this far out from its centre; the nose goes on it
 BODY_Z0 = RAIL_TOP + 10.0
 BODY_Z1 = BODY_Z0 + 300.0
+DOOR_S = (-450.0, 450.0)               # two double doors per side on each car
 
 MATS = {}
 CNT = {}
@@ -169,11 +194,19 @@ def ism_actor(label, sm, mat, transforms):
 # Which material each part uses (keys of MAT_SPEC).
 KEY_MAT = {
     "deck": "concrete", "rail": "steel", "parapet": "glass", "parapet_cap": "steel",
-    "column": "concrete", "cap": "concrete", "st_cap": "concrete", "plat": "concrete",
-    "bal": "glass", "post": "steel", "canopy": "glass", "stair": "concrete", "landing": "concrete",
-    "lift": "glass", "bench": "dark", "bench_seat": "bench",
-    "board": "board", "map_line": "mapline", "map_dot": "mapline", "map_now": "lit",
-    "car": "white", "car_cap": "white", "car_win": "lit", "car_roof": "dark", "car_skirt": "dark",
+    "plinth": "concrete", "fascia": "white", "deck_led": "led",
+    "mast": "steel", "mast_base": "steel", "arm": "steel", "wire": "dark", "dropper": "steel",
+    "column": "concrete", "col_base": "concrete", "cap": "concrete", "st_cap": "concrete", "plat": "concrete",
+    "coping": "white", "tactile": "tactile",
+    "bal": "glass", "post": "steel", "canopy": "glass", "rib": "steel", "downlight": "lit", "hanger": "steel",
+    "sign": "dark", "stair": "concrete", "tread": "concrete", "nosing": "steel", "stair_glass": "glass",
+    "handrail": "steel", "landing": "concrete",
+    "lift": "glass", "lift_frame": "steel", "lift_door": "steel", "lift_roof": "dark",
+    "bench": "dark", "bench_seat": "bench", "bench_back": "steel",
+    "board": "board", "board_frame": "steel", "map_line": "mapline", "map_dot": "mapline", "map_now": "lit",
+    "car": "white", "car_cap": "white", "car_pod": "white", "car_win": "lit", "car_roof": "dark",
+    "car_skirt": "dark", "car_band": "dark", "car_door": "dark", "car_mull": "dark", "car_gang": "dark",
+    "car_screen": "glass", "car_lamp": "lit", "panto": "dark", "panto_head": "steel",
 }
 
 
@@ -268,6 +301,8 @@ MAT_SPEC = {
     "board": ("M_Tram_Board", (0.92, 0.92, 0.91), 0.50, 0.0, None, None),
     "mapline": ("M_Tram_MapLine", (0.12, 0.13, 0.15), 0.60, 0.0, None, None),
     "lit": ("M_Tram_Lit", (1.0, 0.95, 0.86), 0.40, 0.0, 2.2, None),
+    "led": ("M_Tram_LED", (1.0, 0.93, 0.80), 0.40, 0.0, 1.4, None),
+    "tactile": ("M_Tram_Tactile", (0.88, 0.70, 0.04), 0.65, 0.0, None, None),
     "glass": ("M_Tram_Glass", (0.05, 0.09, 0.10), 0.08, 0.40, None, "/Game/Materials/M_Glass"),
     "steel": ("M_Tram_Steel", (0.56, 0.57, 0.59), 0.32, 1.0, None, "/Game/Materials/M_Steel"),
 }
@@ -311,6 +346,13 @@ class Fr:
     def box(self, B, key, s0, s1, u0, u1, z0, z1, pitch=0.0):
         x, y = self.pt((s0 + s1) / 2.0, (u0 + u1) / 2.0)
         B.box(key, x, y, (z0 + z1) / 2.0, abs(s1 - s0), abs(u1 - u0), abs(z1 - z0), yaw=self.yaw, pitch=pitch)
+
+    def strut(self, B, key, s0, z0, s1, z1, u, w, h=None):
+        """A bar from (s0, z0) to (s1, z1) at u, w wide across and h deep (default w), run w/2 past both ends."""
+        x, y = self.pt((s0 + s1) / 2.0, u)
+        ln = math.hypot(s1 - s0, z1 - z0) + w
+        B.box(key, x, y, (z0 + z1) / 2.0, ln, w, w if h is None else h, yaw=self.yaw,
+              pitch=math.degrees(math.atan2(z1 - z0, s1 - s0)))
 
 
 def ok_box(clear, box, what):
@@ -412,8 +454,9 @@ def open_spans(s0, s1, mid, stations, total):
 
 
 def deck_pass(B, clear, poly, cum, total, stations):
+    """The guideway, piece by piece. Returns the indices of the pieces placed (the catenary follows them)."""
     n = len(poly)
-    placed = 0
+    placed = []
     gaps = []
     built = [st for st in stations if st["ok"]]
     for i in range(n):
@@ -431,18 +474,71 @@ def deck_pass(B, clear, poly, cum, total, stations):
         s0, s1 = -hs - miter_ext(poly, i), hs + miter_ext(poly, (i + 1) % n)
         fr.box(B, "deck", s0, s1, -HW, HW, DECK_BOT, DECK_TOP)
         for u in (-TRACK_U - RAIL_U, -TRACK_U + RAIL_U, TRACK_U - RAIL_U, TRACK_U + RAIL_U):
-            fr.box(B, "rail", s0, s1, u - 4.0, u + 4.0, DECK_TOP, RAIL_TOP)
+            # direct fixation: a 40 cm concrete plinth, then the rail's foot, web and head (UIC-60 proportions)
+            fr.box(B, "plinth", s0, s1, u - 20.0, u + 20.0, DECK_TOP - 1.0, DECK_TOP + PLINTH_H)
+            fr.box(B, "rail", s0, s1, u - 7.5, u + 7.5, DECK_TOP + PLINTH_H - 1.0, DECK_TOP + PLINTH_H + 1.5)
+            fr.box(B, "rail", s0, s1, u - 0.8, u + 0.8, DECK_TOP + PLINTH_H + 1.0, RAIL_TOP - 3.5)
+            fr.box(B, "rail", s0, s1, u - 3.6, u + 3.6, RAIL_TOP - 4.0, RAIL_TOP)
+        for side in (-1.0, 1.0):
+            # the white edge beam the parapet glass stands in, and a warm LED line under each wing of the deck
+            fr.box(B, "fascia", s0, s1, side * (HW - 1.0), side * (HW + 4.0), DECK_BOT - 2.0, DECK_TOP + FASCIA_UP)
+            fr.box(B, "deck_led", s0, s1, side * (HW - 34.0), side * (HW - 30.0), DECK_BOT - 1.5, DECK_BOT + 1.0)
         for a, b in open_spans(s0, s1, cum[i] + hs, built, total):
             for side in (-1.0, 1.0):
                 fr.box(B, "parapet", a, b, side * HW - 2.0, side * HW + 2.0, DECK_TOP, PARAPET_TOP)
                 fr.box(B, "parapet_cap", a, b, side * HW - 5.0, side * HW + 5.0, PARAPET_TOP, PARAPET_TOP + 6.0)
-        placed += 1
-    count("deck_pieces", placed)
+        placed.append(i)
+    count("deck_pieces", len(placed))
     count("deck_pieces_blocked", len(gaps))
     if gaps:
         log(f"deck: {len(gaps)} pieces blocked (skipped), at arc positions (m): "
             + ", ".join(f"{g / 100.0:.0f}" for g in gaps[:40]) + (" ..." if len(gaps) > 40 else ""))
-    log(f"deck: {placed} pieces placed of {n}")
+    log(f"deck: {len(placed)} pieces placed of {n}")
+    return placed
+
+
+def catenary_pass(B, clear, poly, cum, total, stations, placed):
+    """Overhead line on every deck piece that was placed: a contact wire over each track, a messenger wire over it
+    with a dropper per piece, and a centre mast with a cross arm and registration rods every TRAM_COLUMN_EVERY (over
+    the columns), none inside a built station (there the canopy ribs carry the messenger)."""
+    n = len(poly)
+    wired = set()
+    for i in placed:
+        p, q = poly[i], poly[(i + 1) % n]
+        fr = Fr(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0), (q[0] - p[0], q[1] - p[1]))
+        hs = dist(p, q) / 2.0
+        if not ok_box(clear, fr.aabb(-hs, hs, -TRACK_U - 20.0, TRACK_U + 20.0, CW_Z - 5.0, MW_Z + 5.0), ""):
+            continue
+        s0, s1 = -hs - miter_ext(poly, i), hs + miter_ext(poly, (i + 1) % n)
+        for u in (-TRACK_U, TRACK_U):
+            fr.box(B, "wire", s0, s1, u - 0.75, u + 0.75, CW_Z, CW_Z + 1.5)
+            fr.box(B, "wire", s0, s1, u - 0.6, u + 0.6, MW_Z - 0.6, MW_Z + 0.6)
+            fr.box(B, "dropper", -0.4, 0.4, u - 0.4, u + 0.4, CW_Z + 1.0, MW_Z)
+        wired.add(i)
+    count("wire_pieces", len(wired))
+    built = [st["arc"] for st in stations if st["ok"]]
+    masts = skipped = 0
+    a = 0.0
+    while a < total - 1.0:
+        i = min(max(bisect.bisect_right(cum, a) - 1, 0), n - 1)
+        if i in wired and all(arc_gap(a, b, total) >= STATION_HALF + 600.0 for b in built):
+            p, t = pos_at(poly, cum, a)
+            fr = Fr(p, t)
+            if ok_box(clear, fr.aabb(-25.0, 25.0, -TRACK_U - 20.0, TRACK_U + 20.0, PARAPET_TOP + 6.0, MAST_TOP + 5.0),
+                      ""):
+                fr.box(B, "mast_base", -22.0, 22.0, -22.0, 22.0, DECK_TOP - 1.0, DECK_TOP + 4.0)
+                B.cyl("mast", p[0], p[1], DECK_TOP + 3.0, MAST_TOP, MAST_R)
+                fr.box(B, "arm", -5.0, 5.0, -TRACK_U - 15.0, TRACK_U + 15.0, ARM_Z, ARM_Z + 10.0)
+                for u in (-TRACK_U, TRACK_U):
+                    fr.box(B, "arm", -2.0, 2.0, u - 2.0, u + 2.0, CW_Z + 1.0, ARM_Z + 1.0)
+                masts += 1
+            else:
+                skipped += 1
+        a += COL_EVERY
+    count("masts", masts)
+    if skipped:
+        log(f"catenary: {skipped} masts skipped (blocked)")
+    log(f"catenary: {len(wired)} wire pieces of {len(placed)} deck pieces, {masts} masts")
 
 
 def column_at(B, clear, x, y, t):
@@ -458,6 +554,7 @@ def column_at(B, clear, x, y, t):
     if not clear.commit():
         return False
     B.cyl("column", x, y, z, CAP_BOT, COL_R)
+    B.cyl("col_base", x, y, z - 2.0, z + 30.0, COL_R + 8.0)     # a plinth collar (inside the checked margin)
     Fr((x, y), t).box(B, "cap", -120.0, 120.0, -250.0, 250.0, CAP_BOT, CAP_TOP)
     count("columns")
     return True
@@ -531,18 +628,33 @@ def build_station_structure(B, st):
     for d, z in zip(STATION_COLS, st["zs"]):
         x, y = fr.pt(d, 0.0)
         B.cyl("column", x, y, z, SC_BOT, COL_R)
+        B.cyl("col_base", x, y, z - 2.0, z + 30.0, COL_R + 8.0)
         fr.box(B, "st_cap", d - 120.0, d + 120.0, -PLAT_OUT, PLAT_OUT, SC_BOT, PLAT_BOT)
         count("station_columns")
     for side in (-1.0, 1.0):
         fr.box(B, "plat", -STATION_HALF, STATION_HALF, side * PLAT_IN, side * PLAT_OUT, PLAT_BOT, PLAT_TOP)
+        # the boarding edge: a white precast coping on the deck out to 7 cm off the cars, then a yellow tactile strip
+        fr.box(B, "coping", -STATION_HALF + 0.5, STATION_HALF - 0.5, side * EDGE_U, side * (PLAT_IN + 1.5),
+               DECK_TOP - 1.0, PLAT_TOP + 1.0)
+        fr.box(B, "tactile", -STATION_HALF + 30.0, STATION_HALF - 30.0, side * (EDGE_U + 82.0),
+               side * (EDGE_U + 142.0), PLAT_TOP - 1.0, PLAT_TOP + 0.8)
         for s0, s1 in BAL_SEGS:  # inside the platform edge, so nothing is built past u = PLAT_OUT (protected plaza at Tower Plaza)
             fr.box(B, "bal", s0, s1, side * (PLAT_OUT - 4.0), side * PLAT_OUT, PLAT_TOP, PLAT_TOP + BAL_H)
-        for d in POST_S:
+        for d in POST_S + POST_S2:
             fr.box(B, "post", d - 15.0, d + 15.0, side * POST_U - 15.0, side * POST_U + 15.0, PLAT_TOP, CANOPY_BOT)
     fr.box(B, "canopy", -STATION_HALF, STATION_HALF, -PLAT_OUT, PLAT_OUT, CANOPY_BOT, CANOPY_TOP)
-    for side in (-1.0, 1.0):  # a steel fascia on each long edge, inside the canopy's outline
-        fr.box(B, "post", -STATION_HALF, STATION_HALF, side * (PLAT_OUT - 10.0), side * PLAT_OUT, CANOPY_BOT,
-               CANOPY_TOP)
+    for side in (-1.0, 1.0):  # a steel edge beam on each long edge, inside the canopy's outline, deeper than the glass
+        fr.box(B, "post", -STATION_HALF - 1.0, STATION_HALF + 1.0, side * (PLAT_OUT - 10.0), side * (PLAT_OUT + 1.0),
+               CANOPY_BOT - 12.0, CANOPY_TOP + 2.0)
+    for d in RIB_S:  # steel ribs carry the glass, with warm downlights over both platforms
+        fr.box(B, "rib", d - 10.0, d + 10.0, -(PLAT_OUT - 5.0), PLAT_OUT - 5.0, CANOPY_BOT - RIB_D, CANOPY_BOT + 1.0)
+        if abs(d) < STATION_HALF - 100.0 and d not in SIGN_S:
+            for u in (-700.0, 700.0):
+                fr.box(B, "downlight", d - 12.0, d + 12.0, u - 12.0, u + 12.0, CANOPY_BOT - RIB_D - 2.0,
+                       CANOPY_BOT - RIB_D + 1.0)
+    for d in HANGER_S:  # the messenger wire hangs from the ribs through the station
+        for u in (-TRACK_U, TRACK_U):
+            fr.box(B, "hanger", d - 1.0, d + 1.0, u - 1.0, u + 1.0, MW_Z, CANOPY_BOT - RIB_D + 1.0)
     count("platforms", 2)
     count("canopies")
 
@@ -555,6 +667,8 @@ def build_benches(B, st):
                    PLAT_TOP + 45.0)
             fr.box(B, "bench_seat", d - 90.0, d + 90.0, side * BENCH_U - 25.0, side * BENCH_U + 25.0,
                    PLAT_TOP + 45.0, PLAT_TOP + 53.0)
+            fr.box(B, "bench_back", d - 88.0, d + 88.0, side * (BENCH_U + 19.0), side * (BENCH_U + 23.0),
+                   PLAT_TOP + 50.0, PLAT_TOP + 95.0)
             count("benches")
 
 
@@ -566,25 +680,74 @@ def build_cores(B, clear, st):
             log(f"{name}: the east side is RW_SITE (River Walk, jobs 54-59): no stair or lift there")
             continue
         su0, su1 = side * PLAT_OUT, side * (PLAT_OUT + STAIR_W)
-        if ok_box(clear, fr.aabb(STAIR_S0, LAND_S1, su0, su1, G, PLAT_TOP), f"{name} stair side {side:+d}"):
-            # the flight: a slope from the street up to the platform level, centred 20 cm below its top surface
-            rise = PLAT_TOP - G
-            run = STAIR_S1 - STAIR_S0
-            theta = math.degrees(math.atan2(rise, run))
-            length = math.hypot(run, rise)
-            s_c = (STAIR_S0 + STAIR_S1) / 2.0
-            u_c = side * (PLAT_OUT + STAIR_W / 2.0)
-            x, y = fr.pt(s_c, u_c)
-            z_c = G + rise / 2.0 - 20.0 / math.cos(math.radians(theta))
-            B.box("stair", x, y, z_c, length, STAIR_W, 40.0, yaw=fr.yaw, pitch=theta)
-            fr.box(B, "landing", LAND_S0, LAND_S1, su0, su1, PLAT_BOT, PLAT_TOP)
+        if ok_box(clear, fr.aabb(STAIR_S0, LAND_S1, su0, su1, G, PLAT_TOP + BAL_H + 10.0),
+                  f"{name} stair side {side:+d}"):
+            build_stair(B, fr, side)
             count("stairs")
-        if ok_box(clear, fr.aabb(LIFT_S0, LIFT_S1, side * PLAT_OUT, side * (PLAT_OUT + LIFT_W), G, PLAT_TOP),
-                  f"{name} lift side {side:+d}"):
-            lu0, lu1 = side * PLAT_OUT, side * (PLAT_OUT + LIFT_W)
+        lu0, lu1 = side * PLAT_OUT, side * (PLAT_OUT + LIFT_W)
+        if ok_box(clear, fr.aabb(LIFT_S0, LIFT_S1, lu0, lu1, G, PLAT_TOP), f"{name} lift side {side:+d}"):
             fr.box(B, "lift", LIFT_S0, LIFT_S1, lu0, lu1, G, PLAT_BOT)
             fr.box(B, "landing", LIFT_S0, LIFT_S1, lu0, lu1, PLAT_BOT, PLAT_TOP)
+            # the shaft runs on up past the platform (the car stops there) when that space is clear
+            head = ok_box(clear, fr.aabb(LIFT_S0 - 10.0, LIFT_S1 + 10.0, lu0, lu1 + side * 10.0, PLAT_TOP,
+                                         PLAT_TOP + 300.0), f"{name} lift head side {side:+d}")
+            build_lift_trim(B, fr, side, lu0, lu1, head)
             count("lifts")
+            count("lift_heads", 1 if head else 0)
+
+
+def build_stair(B, fr, side):
+    """A straight flight from the street (STAIR_S0) up to the landing (STAIR_S1), beside the platform: a 40 cm
+    sloped slab, solid concrete steps with steel nosings on it, frameless glass and a steel handrail both sides,
+    and the landing with glass on its open sides."""
+    su0, su1 = side * PLAT_OUT, side * (PLAT_OUT + STAIR_W)
+    rise = PLAT_TOP - G
+    run = STAIR_S1 - STAIR_S0
+    theta = math.degrees(math.atan2(rise, run))
+    length = math.hypot(run, rise)
+    s_c = (STAIR_S0 + STAIR_S1) / 2.0
+    x, y = fr.pt(s_c, side * (PLAT_OUT + STAIR_W / 2.0))
+    z_c = G + rise / 2.0 - 20.0 / math.cos(math.radians(theta))     # the slab's top runs from (S0, G) to (S1, top)
+    B.box("stair", x, y, z_c, length, STAIR_W - 10.0, 40.0, yaw=fr.yaw, pitch=theta)   # inside the steps and glass
+    n = int(round(rise / 17.0))                                       # risers about 17 cm, treads about 30 cm
+    r, t = rise / n, run / n
+    for i in range(n):
+        sa, sb = STAIR_S0 + i * t, STAIR_S0 + (i + 1) * t
+        zt = G + (i + 1) * r
+        fr.box(B, "tread", sa, sb, side * (PLAT_OUT + 1.0), side * (PLAT_OUT + STAIR_W - 1.0), G + i * r - 12.0, zt)
+        fr.box(B, "nosing", sa - 0.5, sa + 5.0, side * (PLAT_OUT + 5.0), side * (PLAT_OUT + STAIR_W - 5.0), zt - 3.0,
+               zt + 0.5)
+    # glass from the slab line to 1 m over the nosing line, with the handrail on top
+    zs_c = G + rise / 2.0                                             # slab line at s_c
+    zn_c = zs_c + r                                                   # nosing line at s_c
+    cos_t = math.cos(math.radians(theta))
+    for u in (side * (PLAT_OUT + 3.0), side * (PLAT_OUT + STAIR_W - 3.0)):
+        x, y = fr.pt(s_c, u)
+        B.box("stair_glass", x, y, (zs_c - 5.0 + zn_c + 100.0) / 2.0, length, 2.0,
+              (zn_c + 105.0 - zs_c) * cos_t, yaw=fr.yaw, pitch=theta)
+        B.box("handrail", x, y, zn_c + 102.5, length, 5.0, 5.0, yaw=fr.yaw, pitch=theta)
+    fr.box(B, "landing", LAND_S0, LAND_S1, su0, su1, PLAT_BOT, PLAT_TOP)
+    fr.box(B, "bal", LAND_S0, LAND_S1, side * (PLAT_OUT + STAIR_W - 5.0), su1, PLAT_TOP, PLAT_TOP + BAL_H)
+    fr.box(B, "bal", LAND_S1 - 4.0, LAND_S1, su0, side * (PLAT_OUT + STAIR_W - 5.0), PLAT_TOP, PLAT_TOP + BAL_H)
+
+
+def build_lift_trim(B, fr, side, lu0, lu1, head):
+    """Steel corner posts, a brushed steel door in a frame at the street (on the shaft's outer face), and, with the
+    head, the glass shaft on up over the platform, a dark roof and the platform-side door."""
+    top = PLAT_TOP + 280.0 if head else PLAT_TOP
+    for s_ in (LIFT_S0, LIFT_S1):
+        for u in (lu0, lu1):
+            fr.box(B, "lift_frame", s_ - 5.0, s_ + 5.0, u - 5.0, u + 5.0, G, top + 1.0)
+    sc = (LIFT_S0 + LIFT_S1) / 2.0
+    doors = [(lu1, side, G + 0.5)]
+    if head:
+        fr.box(B, "lift", LIFT_S0, LIFT_S1, lu0, lu1, PLAT_TOP + 1.0, top)
+        fr.box(B, "lift_roof", LIFT_S0 - 6.0, LIFT_S1 + 6.0, lu0 - side * 6.0, lu1 + side * 6.0, top, top + 12.0)
+        doors.append((lu0, -side, PLAT_TOP + 0.5))
+    for u, out, z0 in doors:   # out: which way the door faces (+u or -u)
+        fr.box(B, "lift_frame", sc - 65.0, sc + 65.0, u - out * 0.5, u + out * 2.0, z0 - 0.5, z0 + 230.0)
+        fr.box(B, "lift_door", sc - 55.0, sc - 0.5, u - out * 1.0, u + out * 3.0, z0, z0 + 220.0)
+        fr.box(B, "lift_door", sc + 0.5, sc + 55.0, u - out * 1.0, u + out * 3.0, z0, z0 + 220.0)
 
 
 def build_board(B, st, stations):
@@ -601,6 +764,10 @@ def build_board(B, st, stations):
         return MAP_UC + (p[0] - uc) * k, MAP_ZC + (p[1] - sc_c) * k
 
     fr.box(B, "board", BOARD_S - 3.0, BOARD_S + 3.0, BOARD_U[0], BOARD_U[1], BOARD_Z[0], BOARD_Z[1])
+    for u0, u1 in ((BOARD_U[0] - 10.0, BOARD_U[0] + 0.5), (BOARD_U[1] - 0.5, BOARD_U[1] + 10.0)):   # steel frame
+        fr.box(B, "board_frame", BOARD_S - 5.0, BOARD_S + 5.0, u0, u1, PLAT_TOP, BOARD_Z[1] + 11.0)
+    fr.box(B, "board_frame", BOARD_S - 6.0, BOARD_S + 6.0, BOARD_U[0] - 12.0, BOARD_U[1] + 12.0, BOARD_Z[1] - 0.5,
+           BOARD_Z[1] + 12.0)
     n = len(loop_pts)
     for i in range(n):
         a = to_board(loop_pts[i])
@@ -613,20 +780,49 @@ def build_board(B, st, stations):
     for other in stations:
         bu, bz = to_board(fr.local(other["c"]))
         key = "map_now" if other is st else "map_dot"
-        fr.box(B, key, BOARD_S + 3.0, BOARD_S + 4.0, bu - 2.0, bu + 2.0, bz - 2.0, bz + 2.0)
-        x, y = fr.pt(BOARD_S + 4.5, bu)
+        fr.box(B, key, BOARD_S + 3.0, BOARD_S + 4.6, bu - 2.0, bu + 2.0, bz - 2.0, bz + 2.0)   # proud of the lines
+        x, y = fr.pt(BOARD_S + 5.0, bu)
         text_at(f"lbl_{other['name'].replace(' ', '_')}_{st['name'].replace(' ', '_')}", other["name"], x, y,
                 bz + 5.0, fr.yaw, 6.0, unreal.Color(r=20, g=22, b=25, a=255))
     count("route_boards")
 
 
-def build_name_signs(st):
+def build_name_signs(B, clear, st):
+    """The station name in warm lit letters on dark steel panels: hung from the canopy ribs at SIGN_S over both
+    platforms, facing out to both ends (for people on the platform), and, when the space over the canopy is clear,
+    on panels standing on it at both ends (for the trains) and along both sides (for the street)."""
     fr = st["fr"]
+    nm = st["name"].replace(" ", "_")
     warm = unreal.Color(r=255, g=242, b=220, a=255)
-    for d, yaw in ((STATION_HALF - 50.0, fr.yaw), (-(STATION_HALF - 50.0), fr.yaw + 180.0)):
-        x, y = fr.pt(d, 0.0)
-        text_at(f"name_{st['name'].replace(' ', '_')}_{'fwd' if d > 0 else 'back'}", st["name"], x, y, G + 1300.0,
-                yaw, 90.0, warm)
+    z0, z1 = CANOPY_BOT - 110.0, CANOPY_BOT - RIB_D + 1.0
+    for d, sg in ((SIGN_S[1], 1.0), (SIGN_S[0], -1.0)):
+        for side in (-1.0, 1.0):
+            fr.box(B, "sign", d - 5.0, d + 5.0, side * 500.0, side * 900.0, z0, z1)
+            x, y = fr.pt(d + sg * 7.0, side * 700.0)
+            text_at(f"plat_{nm}_{'fwd' if sg > 0 else 'back'}_{'l' if side > 0 else 'r'}", st["name"], x, y,
+                    (z0 + CANOPY_BOT - RIB_D) / 2.0, fr.yaw if sg > 0 else fr.yaw + 180.0, 40.0, warm)
+    zt0, zt1 = CANOPY_TOP - 1.0, CANOPY_TOP + 110.0
+    if not ok_box(clear, fr.aabb(-STATION_HALF - 10.0, STATION_HALF + 10.0, -PLAT_OUT - 10.0, PLAT_OUT + 10.0,
+                                 CANOPY_TOP, zt1 + 10.0), f"{st['name']} roof signs"):
+        log(f"{st['name']}: no name panels on the canopy (the space over it is not clear)")
+        return
+    zc = (CANOPY_TOP + zt1) / 2.0
+    for sg in (-1.0, 1.0):          # the ends, facing along the track
+        fr.box(B, "sign", sg * (STATION_HALF - 12.0), sg * (STATION_HALF - 2.0), -600.0, 600.0, zt0, zt1)
+        x, y = fr.pt(sg * (STATION_HALF + 1.0), 0.0)
+        text_at(f"name_{nm}_{'fwd' if sg > 0 else 'back'}", st["name"], x, y, zc,
+                fr.yaw if sg > 0 else fr.yaw + 180.0, 80.0, warm)
+    for side in (-1.0, 1.0):        # the long sides, facing the street
+        fr.box(B, "sign", -1500.0, 1500.0, side * (PLAT_OUT - 14.0), side * (PLAT_OUT - 4.0), zt0, zt1)
+        x, y = fr.pt(0.0, side * (PLAT_OUT - 1.0))
+        text_at(f"name_{nm}_{'l' if side > 0 else 'r'}", st["name"], x, y, zc, fr.yaw + side * 90.0, 80.0, warm)
+    count("roof_signs")
+
+
+def panto_ok(clear, st, u_c):
+    fr = st["fr"]
+    return clear.is_clear(*fr.aabb(-80.0, 90.0, u_c - 95.0, u_c + 95.0, BODY_Z1 + 6.0, CW_Z), margin=10.0,
+                          what=f"{st['name']} pantograph")
 
 
 def train_ok(clear, st, u_c):
@@ -635,18 +831,59 @@ def train_ok(clear, st, u_c):
                                    BODY_Z1 + 6.0), margin=10.0, what=f"{st['name']} train")
 
 
-def build_train(B, st, u_c):
+def build_train(B, st, u_c, panto):
+    """Three cars coupled by dark gangways: white bodies with a dark grey band at the foot, flush lit windows split
+    by dark mullions, two double doors a side, roof equipment pods; a rounded nose with a dark glass windscreen and
+    two lamps at each end; a half pantograph up to the contact wire on the middle car when panto is True."""
     fr = st["fr"]
-    for s_c in CAR_S:
-        fr.box(B, "car", s_c - 800.0, s_c + 800.0, u_c - CAR_HALF_W, u_c + CAR_HALF_W, BODY_Z0, BODY_Z1)
+    zm = (BODY_Z0 + BODY_Z1) / 2.0
+    last = len(CAR_S) - 1
+    for k, s_c in enumerate(CAR_S):
+        lo = s_c - (NOSE_S if k == 0 else CAR_L / 2.0)
+        hi = s_c + (NOSE_S if k == last else CAR_L / 2.0)
+        fr.box(B, "car", lo, hi, u_c - CAR_HALF_W, u_c + CAR_HALF_W, BODY_Z0, BODY_Z1)
+        fr.box(B, "car_roof", lo + 100.0, hi - 100.0, u_c - 100.0, u_c + 100.0, BODY_Z1 - 1.0, BODY_Z1 + 6.0)
+        fr.box(B, "car_skirt", lo + 50.0, hi - 50.0, u_c - 100.0, u_c + 100.0, RAIL_TOP + 5.0, RAIL_TOP + 25.0)
+        for d in (-450.0, 450.0):
+            fr.box(B, "car_pod", s_c + d - 190.0, s_c + d + 190.0, u_c - 80.0, u_c + 80.0, BODY_Z1 + 5.0,
+                   BODY_Z1 + 34.0)
+        if k < last:
+            fr.box(B, "car_gang", hi - 10.0, hi + CAR_GAP + 10.0, u_c - 115.0, u_c + 115.0, BODY_Z0 + 15.0,
+                   BODY_Z1 - 15.0)
+        doors = [(s_c + d - 65.0, s_c + d + 65.0) for d in DOOR_S]
+        wins = [(lo + 60.0, doors[0][0] - 10.0), (doors[0][1] + 10.0, doors[1][0] - 10.0),
+                (doors[1][1] + 10.0, hi - 60.0)]
         for side in (-1.0, 1.0):
-            fr.box(B, "car_win", s_c - 750.0, s_c + 750.0, u_c + side * CAR_HALF_W - 4.0, u_c + side * CAR_HALF_W + 4.0,
-                   BODY_Z0 + 65.0, BODY_Z0 + 195.0)
-        for end in (-800.0, 800.0):
-            x, y = fr.pt(s_c + end, u_c)
-            B.ell("car_cap", x, y, (BODY_Z0 + BODY_Z1) / 2.0, 150.0, CAR_HALF_W, 150.0, yaw=fr.yaw)
-        fr.box(B, "car_roof", s_c - 700.0, s_c + 700.0, u_c - 100.0, u_c + 100.0, BODY_Z1, BODY_Z1 + 6.0)
-        fr.box(B, "car_skirt", s_c - 850.0, s_c + 850.0, u_c - 100.0, u_c + 100.0, RAIL_TOP + 5.0, RAIL_TOP + 25.0)
+            uf = u_c + side * CAR_HALF_W
+            fr.box(B, "car_band", lo + 5.0, hi - 5.0, uf - 2.0, uf + 2.0, BODY_Z0 + 6.0, BODY_Z0 + 46.0)
+            for w0, w1 in wins:
+                fr.box(B, "car_win", w0, w1, uf - 1.5, uf + 1.5, BODY_Z0 + 65.0, BODY_Z0 + 195.0)
+                nm = max(1, int(round((w1 - w0) / 160.0)))
+                for j in range(1, nm):
+                    m = w0 + (w1 - w0) * j / nm
+                    fr.box(B, "car_mull", m - 4.0, m + 4.0, uf - 2.5, uf + 2.5, BODY_Z0 + 64.0, BODY_Z0 + 196.0)
+            for d0, d1 in doors:
+                dc = (d0 + d1) / 2.0
+                fr.box(B, "car_door", d0, d1, uf - 3.0, uf + 3.0, BODY_Z0 + 3.0, BODY_Z0 + 212.0)
+                for a, b in ((d0 + 10.0, dc - 3.0), (dc + 3.0, d1 - 10.0)):
+                    fr.box(B, "car_win", a, b, uf - 4.0, uf + 4.0, BODY_Z0 + 70.0, BODY_Z0 + 190.0)
+        for end, sg in ((lo, -1.0), (hi, 1.0)):
+            if (sg < 0 and k != 0) or (sg > 0 and k != last):
+                continue
+            x, y = fr.pt(end, u_c)
+            B.ell("car_cap", x, y, zm, 150.0, CAR_HALF_W, 150.0, yaw=fr.yaw)
+            x, y = fr.pt(end + sg * 15.0, u_c)                # the windscreen: it shows through the nose's upper front
+            B.ell("car_screen", x, y, zm + 40.0, 140.0, 118.0, 100.0, yaw=fr.yaw)
+            for du in (-80.0, 80.0):
+                x, y = fr.pt(end + sg * 104.0, u_c + du)
+                B.ell("car_lamp", x, y, zm - 60.0, 10.0, 14.0, 7.0, yaw=fr.yaw)
+        if panto and k == 1:
+            k0, kn, hd = (s_c - 50.0, BODY_Z1 + 12.0), (s_c + 70.0, BODY_Z1 + 62.0), (s_c - 20.0, CW_Z - 6.0)
+            fr.box(B, "panto", s_c - 60.0, s_c + 60.0, u_c - 55.0, u_c + 55.0, BODY_Z1 + 5.0, BODY_Z1 + 14.0)
+            fr.strut(B, "panto", k0[0], k0[1], kn[0], kn[1], u_c, 7.0)
+            fr.strut(B, "panto", kn[0], kn[1], hd[0], hd[1] - 3.0, u_c, 5.0)
+            fr.box(B, "panto_head", hd[0] - 4.0, hd[0] + 4.0, u_c - 85.0, u_c + 85.0, CW_Z - 6.0, CW_Z - 0.5)
+            count("pantographs")
     count("train_cars", len(CAR_S))
 
 
@@ -655,13 +892,13 @@ def build_station(B, clear, st, stations):
     log(f"station {name}: built at s {st['arc'] / 100.0:.0f} m on the loop")
     build_station_structure(B, st)
     build_benches(B, st)
-    build_name_signs(st)
+    build_name_signs(B, clear, st)
     build_board(B, st, stations)
     build_cores(B, clear, st)
     if name in TRAIN_STATIONS:
         for u_c in (TRACK_U, -TRACK_U):
             if train_ok(clear, st, u_c) and clear.commit():
-                build_train(B, st, u_c)
+                build_train(B, st, u_c, panto_ok(clear, st, u_c) and clear.commit())
                 count("trains")
             else:
                 log(f"{name}: train on track u {u_c:+.0f} skipped (blocked)")
@@ -688,7 +925,8 @@ def run():
             log(f"station {st['name']}: skipped ({why})")
     log(f"stations ok: {sum(1 for s in stations if s['ok'])} of {len(stations)}")
 
-    deck_pass(B, clear, poly, cum, total, stations)
+    placed = deck_pass(B, clear, poly, cum, total, stations)
+    catenary_pass(B, clear, poly, cum, total, stations, placed)
     column_pass(B, clear, poly, cum, total, stations)
     for st in stations:
         if st["ok"]:
