@@ -1315,6 +1315,32 @@ def first_blocker(clear, boxes, margin=5.0):
 
 
 DIG_TOL = 30.0           # the dug ground under a room may sit at most this far over the shop floor top
+_WORLD = []
+
+
+def land_z(x, y, top, bottom):
+    """Top of whatever is solid at x, y between `top` and `bottom`, the landscape included: city_clear's ground()
+    traces past Landscape actors, so it can't tell dug ground from a hole. Only World Partition's HLOD stand-ins are
+    traced past. None when nothing is there (a miss counts as not dug)."""
+    if not _WORLD:
+        _WORLD.append(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world())
+    ignore = []
+    for _ in range(8):
+        r = unreal.SystemLibrary.line_trace_single(_WORLD[0], unreal.Vector(x, y, top), unreal.Vector(x, y, bottom),
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                   unreal.DrawDebugTrace.NONE, True)
+        h = CC.hit_of(r)
+        if h is None:
+            return None
+        t = h.to_tuple()
+        if not t[0]:
+            return None
+        a = t[9] if len(t) > 9 else None
+        if a is not None and ("HLOD" in a.get_class().get_name() or "HLOD" in a.get_actor_label()):
+            ignore.append(a)
+            continue
+        return t[5].z
+    return None
 
 
 def footprint_points(u):
@@ -1337,22 +1363,23 @@ def check_unit(clear, u):
         log(f"skip {tag}: outside RW_SITE")
         return
     wx, wy = rp(u.thm, off(-200.0))
-    gw = clear.ground(wx, wy)
+    gw = land_z(wx, wy, G + 300.0, WALK_Z - 500.0)          # job 54's lowered landscape, or job 55's walkway on it
     if gw is None or abs(gw - WALK_Z) > 60.0:
         log(f"skip {tag}: walkway in front traces at {gw if gw is None else round(gw)} (want about {WALK_Z:.0f}): "
             f"the river isn't carved here yet (job 54)")
         return
-    # city_clear skips the landscape as an obstacle, so a room under undug ground would pass every box check: trace
-    # the ground over its footprint instead. It must be dug to the shop floor (FZ), not left at street level.
-    gs = [clear.ground(x, y) for x, y in footprint_points(u)]
+    # city_clear skips the landscape (as an obstacle and in ground()), so a room under undug ground would pass every
+    # box check: trace its footprint with land_z, which hits the landscape. From over the street down to below the
+    # walkway, the first thing hit must be at or under the shop floor + DIG_TOL; a miss means nothing is there.
+    gs = [land_z(x, y, G + 300.0, WALK_Z - 500.0) for x, y in footprint_points(u)]
     if any(g is None or g > FZ + DIG_TOL for g in gs):
         log(f"rw_island: unit {u.idx} footprint not excavated, skipped ({u.name}, {u.th0:.1f}..{u.th1:.1f} deg, "
             f"offsets {FRONT:.0f}..{off(u.xb + 15.0):.0f}: ground traces at "
-            + ", ".join("none" if g is None else f"{g:.0f}" for g in gs)
+            + ", ".join("nothing" if g is None else f"{g:.0f}" for g in gs)
             + f"; want {FZ + DIG_TOL:.0f} or lower)")
         return
     bx, by = rp(u.thm, off(-DEPTH + 150.0))
-    gb = clear.ground(bx, by)
+    gb = land_z(bx, by, G + 300.0, G - 500.0)
     if gb is None or abs(gb - G) > 80.0:
         log(f"skip {tag}: the plaza behind the plot traces at {gb if gb is None else round(gb)} "
             f"(want about {G:.0f})")
