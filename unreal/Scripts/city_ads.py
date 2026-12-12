@@ -17,8 +17,13 @@ What it builds and where (four sizes):
             the corner where that face is flat too.
 - STREET    a backlit poster frame on two posts, street level: the Strip and the Paseo promenade.
 - BUS       a double-sided backlit panel, bus-shelter size: at four tram stations and on the Strip.
-Ads are generic invented names (the city's own districts, the arena, the conference center, the River Walk) on
-TextRender actors over emissive screens; no real brand anywhere.
+Ads are generic invented names (the city's own districts, SOLSTICE ARENA, SUMMIT HALL for the conference center,
+the River Walk), never a real brand. The only real mark is our own Wurkit logo (/Game/Branding/M_Logo_Wurkit, from
+unreal/SourceArt/Branding; the name in letters if that material is missing). Each ad is drawn, not just typed: the
+screen glows in the ad's background colour (an emissive palette, M_ADS_Screen*), and coloured shapes stand in thin
+layers a few millimetres in front of it (bands, an orb, or diagonal bars, by ad), with the words on TextRender
+actors in front of those. The big LED screens show their module seams about every metre; poster and bus panels sit
+in brushed aluminium bezels, and bus panels carry the ad on both faces.
 
 Every actor of a frame is labelled adsx_<place>_<nn>_<part>_<SIZE> (one InstancedStaticMeshComponent per part
 group per actor, as every city job does), so a frame is found by its adsx_<place>_<nn>_ prefix, and every actor
@@ -55,6 +60,10 @@ P = "adsx_"
 FOLDER = "City/Ads"
 ASSETS = "/Game/City/Ads"
 CUBE = "/Engine/BasicShapes/Cube"
+CYL = "/Engine/BasicShapes/Cylinder"
+PLANE = "/Engine/BasicShapes/Plane"
+LOGO_MAT = "/Game/Branding/M_Logo_Wurkit"     # our own logo (floor1_branding.py imports it): the only real mark used
+LOGO_ASPECT = 636.0 / 1041.0                  # unreal/SourceArt/Branding/wurkit_lockup_dark.png, height / width
 G = CP.G
 LOG_PATH = os.path.splitext(os.path.abspath(__file__))[0] + ".txt"
 
@@ -67,7 +76,8 @@ TQ = []                     # queued TextRender actors: (label, text, x, y, z, y
 TEXTS = []
 N = {}                      # placed frames per (place, size), for the labels
 ADN = [0]                   # rotates through ADS
-SKIPPED = [0]               # spots skipped for ground reasons
+SKIPPED = [0]               # spots skipped by this script (ground, walls, wrap corners)
+WRAPS = []                  # footprints of the wrap frames placed so far (the legs of a pair must not cross)
 
 
 def log(msg):
@@ -75,10 +85,10 @@ def log(msg):
     print("city_ads: " + str(msg))
 
 
-def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None):
+def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, roll=0.0, pitch=0.0):
     sy = sx if sy is None else sy
     sz = sx if sz is None else sz
-    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw),
+    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
                             unreal.Vector(sx, sy, sz))
 
 
@@ -86,7 +96,8 @@ def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None):
 def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     """Makes (or rebuilds) /Game/City/Ads/<name>; emit is an emissive strength multiplier."""
     path = f"{ASSETS}/{name}"
-    m = unreal.load_asset(path)
+    # check first: load_asset on a missing path logs "Failed to find object" on every first run
+    m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
         m = tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
     if m is None:
@@ -114,38 +125,61 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     return m
 
 
+# The screens' palette: emissive colours the ads are drawn in (key: asset name, colour, emissive strength).
+SCREEN = {
+    "white": ("M_ADS_ScreenWhite", (0.93, 0.94, 0.93), 2.6),
+    "ink": ("M_ADS_ScreenInk", (0.020, 0.025, 0.050), 1.0),
+    "navy": ("M_ADS_ScreenNavy", (0.030, 0.060, 0.200), 2.0),
+    "azure": ("M_ADS_ScreenAzure", (0.10, 0.45, 1.00), 2.4),
+    "cyan": ("M_ADS_ScreenCyan", (0.10, 0.85, 0.95), 2.4),
+    "teal": ("M_ADS_ScreenTeal", (0.02, 0.45, 0.42), 2.0),
+    "magenta": ("M_ADS_ScreenMagenta", (0.95, 0.10, 0.65), 2.6),
+    "violet": ("M_ADS_ScreenViolet", (0.45, 0.15, 0.95), 2.4),
+    "gold": ("M_ADS_ScreenGold", (1.00, 0.80, 0.34), 2.4),
+    "crimson": ("M_ADS_ScreenCrimson", (0.90, 0.06, 0.18), 2.4),
+    "coral": ("M_ADS_ScreenCoral", (1.00, 0.42, 0.48), 2.4),
+}
+
+
 def build_materials():
-    return {
+    m = {
         "frame": make_mat("M_ADS_Frame", (0.62, 0.63, 0.64), 0.28, metal=1.0),        # brushed aluminium
         "steel": make_mat("M_ADS_Steel", (0.33, 0.34, 0.35), 0.38, metal=0.9),
         "dark": make_mat("M_ADS_DarkMetal", (0.030, 0.032, 0.035), 0.42, metal=0.85),  # dark metal
         "concrete": make_mat("M_ADS_Concrete", (0.52, 0.52, 0.50), 0.80),
         "glow": make_mat("M_ADS_GlowStrip", (1.0, 0.96, 0.90), 0.40, emit=8.0),
-        "scr_white": make_mat("M_ADS_ScreenWhite", (0.93, 0.94, 0.93), 0.35, emit=2.6),
-        "scr_cool": make_mat("M_ADS_ScreenCool", (0.55, 0.72, 0.95), 0.35, emit=2.4),
-        "scr_warm": make_mat("M_ADS_ScreenWarm", (0.95, 0.86, 0.72), 0.35, emit=2.4),
     }
+    for key, (name, rgb, emit) in SCREEN.items():
+        m["scr_" + key] = make_mat(name, rgb, 0.35, emit=emit)
+    m["logo"] = unreal.load_asset(LOGO_MAT) if unreal.EditorAssetLibrary.does_asset_exist(LOGO_MAT) else None
+    if m["logo"] is None:
+        log(f"note: {LOGO_MAT} is missing: the Wurkit ad shows the name in letters instead of the logo")
+    return m
 
 
 # ------------------------------------------------------------------ the ads (invented names only)
-# (headline, subline, screen material key, text colour key)
+# (headline, subline, palette (background, band, accent, highlight), text colour key, motif). The arena's name is
+# strip_arena.ARENA_NAME (that script runs on import, so it is not imported here). The one real mark is our own
+# Wurkit logo (motif "logo").
+ARENA = "SOLSTICE ARENA"
 ADS = [
-    ("RIVER WALK", "DOWN BY THE WATER", "scr_cool", "light"),
-    ("THE STRIP", "EVERY NIGHT A DIFFERENT ONE", "scr_white", "dark"),
-    ("NEON DISTRICT", "WHERE THE NIGHT ENDS", "scr_cool", "light"),
-    ("THE ARENA", "GAME NIGHTS AND LIVE SHOWS", "scr_white", "dark"),
-    ("SUMMIT HALL", "CONFERENCE CENTER", "scr_warm", "dark"),
-    ("THE MARINA", "YACHTS ON THE WATER", "scr_white", "dark"),
-    ("UPTOWN", "JAZZ, CIGAR, LATE", "scr_warm", "dark"),
-    ("ARTS DISTRICT", "GALLERIES AND SHOWROOMS", "scr_white", "dark"),
-    ("THE NEIGHBORHOODS", "LIVE BEAUTIFULLY", "scr_warm", "dark"),
-    ("PORT OF ENTRY", "ARRIVE BY WATER", "scr_cool", "light"),
-    ("RIVER WALK", "LOUNGES ON THE RIVER", "scr_warm", "dark"),
-    ("THE STRIP", "FOUNTAINS AND SHOWS", "scr_cool", "light"),
-    ("NEON DISTRICT", "ROOFTOP POOLS", "scr_white", "dark"),
-    ("TRAM LINE", "RIDE THE LOOP", "scr_white", "dark"),
-    ("THE ARENA", "TONIGHT SOLD OUT", "scr_warm", "dark"),
-    ("SUMMIT HALL", "SIX HALLS ONE ROOF", "scr_cool", "light"),
+    ("RIVER WALK", "DOWN BY THE WATER", ("navy", "teal", "cyan", "white"), "light", "orb"),
+    ("THE STRIP", "EVERY NIGHT A DIFFERENT ONE", ("ink", "violet", "gold", "white"), "light", "diag"),
+    ("NEON DISTRICT", "WHERE THE NIGHT ENDS", ("ink", "magenta", "cyan", "violet"), "light", "diag"),
+    (ARENA, "GAME NIGHTS AND LIVE SHOWS", ("ink", "crimson", "white", "gold"), "light", "bands"),
+    ("SUMMIT HALL", "CONFERENCE CENTER", ("navy", "azure", "white", "cyan"), "light", "bands"),
+    ("THE MARINA", "YACHTS ON THE WATER", ("azure", "navy", "white", "cyan"), "light", "orb"),
+    ("UPTOWN", "JAZZ, CIGAR, LATE", ("ink", "violet", "gold", "white"), "light", "bands"),
+    ("ARTS DISTRICT", "GALLERIES AND SHOWROOMS", ("white", "coral", "azure", "violet"), "dark", "orb"),
+    ("THE NEIGHBORHOODS", "LIVE BEAUTIFULLY", ("white", "azure", "teal", "cyan"), "dark", "bands"),
+    ("PORT OF ENTRY", "ARRIVE BY WATER", ("navy", "cyan", "white", "azure"), "light", "diag"),
+    ("WURKIT", "", ("ink", "navy", "azure", "white"), "light", "logo"),
+    ("RIVER WALK", "LOUNGES ON THE RIVER", ("ink", "teal", "gold", "cyan"), "light", "orb"),
+    ("THE STRIP", "FOUNTAINS AND SHOWS", ("navy", "azure", "white", "gold"), "light", "orb"),
+    ("NEON DISTRICT", "ROOFTOP POOLS", ("ink", "cyan", "magenta", "white"), "light", "bands"),
+    ("TRAM LINE", "RIDE THE LOOP", ("white", "navy", "azure", "cyan"), "dark", "diag"),
+    (ARENA, "TONIGHT SOLD OUT", ("crimson", "ink", "white", "gold"), "light", "diag"),
+    ("SUMMIT HALL", "SIX HALLS ONE ROOF", ("ink", "azure", "cyan", "white"), "light", "bands"),
 ]
 COL = {"dark": None, "light": None}      # filled in run() (needs unreal, so not at module level)
 
@@ -183,6 +217,8 @@ class Frame:
 
     def add(self, key, mesh, mat, t, shadow=True):
         e = self.q.setdefault(key, [mesh, mat, [], shadow])
+        if e[0] != mesh or e[1] is not mat:
+            raise ValueError(f"part {key} mixes meshes or materials")
         e[2].append(t)
 
     def local(self, lx, ly):
@@ -190,14 +226,114 @@ class Frame:
         a = math.radians(self.yaw)
         return self.x + math.cos(a) * lx - math.sin(a) * ly, self.y + math.sin(a) * lx + math.cos(a) * ly
 
-    def box(self, key, mat, lx, ly, lz, depth, width, height, shadow=True):
+    def box(self, key, mat, lx, ly, lz, depth, width, height, shadow=True, roll=0.0):
+        """A box: depth along the facing direction, width across, height up; roll turns it in the screen's plane."""
         wx, wy = self.local(lx, ly)
-        self.add(key, CUBE, mat, xform(wx, wy, lz, self.yaw, depth / 100.0, width / 100.0, height / 100.0),
+        self.add(key, CUBE, mat, xform(wx, wy, lz, self.yaw, depth / 100.0, width / 100.0, height / 100.0, roll=roll),
                  shadow)
 
-    def text(self, key, s, lx, ly, lz, size, color):
+    def disc(self, key, mat, lx, ly, lz, r, t):
+        """A disc of radius r and thickness t lying in the screen's plane (a cylinder turned to face forward)."""
         wx, wy = self.local(lx, ly)
-        TQ.append((f"{self.stem}_ad_{key}_{self.size}", s, wx, wy, lz, self.yaw, size, color))
+        self.add(key, CYL, mat, xform(wx, wy, lz, self.yaw, r / 50.0, r / 50.0, t / 100.0, pitch=90.0), False)
+
+    def plane(self, key, mat, lx, ly, lz, w, h, face=1.0):
+        """An image plane w x h facing forward (face 1) or back (face -1), the image upright and unmirrored:
+        the engine plane faces +Z with the image's U along +X, so +Z goes to the facing and +X to the viewer's
+        right (floor1_branding.py's rule)."""
+        wx, wy = self.local(lx, ly)
+        yaw = self.yaw if face > 0 else self.yaw + 180.0
+        self.add(key, PLANE, mat, xform(wx, wy, lz, yaw - 90.0, w / 100.0, h / 100.0, 1.0, roll=90.0), False)
+
+    def text(self, key, s, lx, ly, lz, size, color, face=1.0):
+        wx, wy = self.local(lx, ly)
+        TQ.append((f"{self.stem}_ad_{key}_{self.size}", s, wx, wy, lz, self.yaw if face > 0 else self.yaw + 180.0,
+                   size, color))
+
+
+# ------------------------------------------------------------------ the artwork on a screen
+LAYER = 0.8          # art layers stand this far apart in front of the screen face (never coplanar)
+
+
+def diag_bars(W, H, cy, cz, hy, hz, theta=60.0, tb_frac=0.07):
+    """Three parallel bars at theta degrees inside the box (cy +-hy, cz +-hz) of the screen: [(ly, z, length,
+    thickness)], or [] when they don't fit."""
+    th = math.radians(theta)
+    tb = tb_frac * H
+    d = 1.6 * tb / math.sin(th)                       # along ly, so the bars stand clear of each other
+    lz = 2.0 * (hz - tb / 2.0 * math.cos(th)) / math.sin(th)
+    ly = 2.0 * (hy - d - tb / 2.0 * math.sin(th)) / math.cos(th)
+    ln = min(lz, ly)
+    if ln < 0.25 * H:
+        return []
+    return [(cy + k * d, cz, ln, tb) for k in (-1, 0, 1)]
+
+
+def art(fr, M, ad, x0, W, H, zc, face=1.0, seams=False, tag="t"):
+    """Draws an ad on a screen whose face is at local x0 (W wide, H tall, centred at height zc), facing forward
+    (face 1) or back (face -1): coloured shapes in layers a few millimetres in front of it (bands, an orb or
+    diagonal bars), LED module seams on the big screens, then the words. The screen box itself is the background
+    (palette[0])."""
+    head, sub, pal, tcol, motif = ad
+    _bg, band, accent, hi = ("scr_" + c for c in pal)
+
+    def lx(k):
+        return x0 + face * (0.35 + LAYER * k)
+
+    def bx(k, mat, ly, z, w, h, roll=0.0):
+        fr.box("art_" + mat, M[mat], lx(k), ly, z, 0.5, w, h, shadow=False, roll=roll)
+
+    zb, zt = zc - H / 2.0, zc + H / 2.0
+    portrait = H > 1.1 * W
+    # where the words go: (centre across, headline z, headline max h, subline z, subline max h, max width)
+    words = (0.0, zc + 0.17 * H, 0.20 * H, zc - 0.05 * H, 0.08 * H, 0.86 * W)
+    if motif == "logo":
+        if M.get("logo") is not None:
+            w = min(0.82 * W, 0.82 * H / LOGO_ASPECT)
+            fr.plane("logo", M["logo"], lx(1), 0.0, zc, w, w * LOGO_ASPECT, face)
+            bx(0, accent, 0.0, zc - w * LOGO_ASPECT / 2.0 - 0.05 * H, 0.4 * W, 0.008 * H)
+            words = None
+        else:
+            words = (0.0, zc, 0.30 * H, zc, 0.0, 0.8 * W)
+    elif motif == "bands":
+        bx(0, band, 0.0, zb + 0.15 * H, W, 0.30 * H)
+        bx(1, accent, 0.0, zb + 0.345 * H, W, 0.03 * H)
+        bx(2, hi, 0.0, zb + 0.30 * H, W, 0.012 * H)
+        q = min(0.12 * W, 0.16 * H)
+        bx(0, accent, W / 2.0 - 0.05 * W - q / 2.0, zt - 0.07 * H - q / 2.0, q, q)
+    elif motif == "orb":
+        if portrait:
+            bx(0, band, 0.0, zb + 0.06 * H, W, 0.12 * H)
+            r, cy, cz = min(0.38 * W, 0.20 * H), 0.0, zc + 0.22 * H
+            words = (0.0, zc - 0.10 * H, 0.10 * H, zc - 0.24 * H, 0.05 * H, 0.86 * W)
+        else:
+            bx(0, band, 0.0, zb + 0.11 * H, W, 0.22 * H)
+            r = min(0.36 * H, 0.22 * W)
+            cy, cz = W / 2.0 - 0.06 * W - r, zc + 0.04 * H
+            words = (-0.22 * W, zc + 0.10 * H, 0.18 * H, zc - 0.10 * H, 0.08 * H, 0.50 * W)
+        fr.disc("disc_" + accent, M[accent], lx(1), cy, cz, r, 0.5)
+        fr.disc("disc_" + hi, M[hi], lx(2), cy + 0.18 * r, cz + 0.18 * r, 0.5 * r, 0.5)
+    elif motif == "diag":
+        if portrait:
+            bars = diag_bars(W, H, 0.0, zc + 0.24 * H, 0.46 * W, 0.22 * H)
+            words = (0.0, zc - 0.10 * H, 0.10 * H, zc - 0.24 * H, 0.05 * H, 0.86 * W)
+        else:
+            bars = diag_bars(W, H, 0.26 * W, zc, 0.20 * W, 0.44 * H)
+            words = (-0.22 * W, zc + 0.10 * H, 0.18 * H, zc - 0.10 * H, 0.08 * H, 0.50 * W)
+        for k, (cy, cz, ln, tb) in enumerate(bars):
+            bx(k % 2, (band, accent, hi)[k], cy, cz, ln, tb, roll=60.0)
+    if seams:      # the LED modules' seams, about every metre
+        nc, nr = max(1, int(round(W / 100.0))), max(1, int(round(H / 100.0)))
+        for i in range(1, nc):
+            fr.box("seam", M["dark"], lx(3), -W / 2.0 + W * i / nc, zc, 0.5, 1.2, H, shadow=False)
+        for j in range(1, nr):
+            fr.box("seam", M["dark"], lx(4), 0.0, zb + H * j / nr, 0.5, W, 1.2, shadow=False)
+    if words:
+        cy, z1, h1, z2, h2, mw = words
+        tx = x0 + face * 5.0
+        fr.text(tag + "1", head, tx, cy, z1, fit(head, mw, h1), COL[tcol], face)
+        if sub and h2 > 0.0:
+            fr.text(tag + "2", sub, tx, cy, z2, fit(sub, mw, h2), COL[tcol], face)
 
 
 def ism_actor(label, sm, mat, transforms, shadow=True):
@@ -331,14 +467,15 @@ def build_pylon(fr, M, ad, base, lo, banner=None, wide=False):
         w = 210.0 - i * 16.0
         fr.box("mast", M["dark"], 0, 0, z + seg / 2.0 - 4.0, w, w, seg - 8.0)
         fr.box("trim", M["frame"], 0, 0, z + seg - 4.0, w + 24.0, w + 24.0, 8.0)
-        fr.box("glow", M["glow"], w / 2.0 + 2.0, 0, z + seg - 12.0, 4, w * 0.7, 4, shadow=False)
+        fr.box("glow", M["glow"], w / 2.0 + 2.0, 0, z + seg - 20.0, 4, w * 0.7, 4, shadow=False)
         z += seg
     fr.box("mast", M["dark"], 108.0, 0, z0 + 240.0, 6, 90, 200)     # service door
     if banner is not None:
         zb = z0 + 895.0                       # inside one mast segment, so its face is one flat depth (89)
         fr.box("mast", M["dark"], 101.0, 0, zb, 24, 900, 250)
-        fr.box("bscreen", M[banner[2]], 116.0, 0, zb, 6, 850, 210, shadow=False)
-        fr.text("t3", banner[0], 122.0, 0, zb + 6, fit(banner[0], 780, 80), COL[banner[3]])
+        bkey = "scr_" + banner[2][0]
+        fr.box("bscreen_" + bkey, M[bkey], 116.0, 0, zb, 6, 850, 210, shadow=False)
+        art(fr, M, banner, 119.0, 850.0, 210.0, zb, seams=True, tag="b")
     # the screen cabinet
     zs = z0 + 1650.0
     sw, sh = (2000.0, 700.0) if wide else (1700.0, 940.0)
@@ -349,15 +486,23 @@ def build_pylon(fr, M, ad, base, lo, banner=None, wide=False):
     fr.box("trim", M["frame"], 2.0, 0, zs + 22.5, 52, sw, 45)
     fr.box("trim", M["frame"], 2.0, -(sw / 2.0 - 22.5), zh, 52, 45, fh)
     fr.box("trim", M["frame"], 2.0, sw / 2.0 - 22.5, zh, 52, 45, fh)
-    fr.box("screen", M[ad[2]], 3.0, 0, zh, 6, fw, fh, shadow=False)
+    fr.box("screen", M["scr_" + ad[2][0]], 3.0, 0, zh, 6, fw, fh, shadow=False)
     fr.box("trim", M["frame"], 0, 0, zs + sh + 12.0, 62, sw + 20, 24)          # cap
     fr.box("mast", M["dark"], 108.0, 0, zs - 8.0, 70, sw + 20, 8, shadow=False)  # catwalk
     for j in range(-4, 5):
         fr.box("steel", M["steel"], 135.0, j * (sw / 8.0), zs + 38.0, 6, 6, 84)
     fr.box("steel", M["steel"], 135.0, 0, zs + 83.0, 6, sw + 20, 6)
     fr.box("glow", M["glow"], 0, 0, zs + sh + 33.0, 18, 18, 18, shadow=False)   # beacon
-    fr.text("t1", ad[0], 10.0, 0, zh + sh * 0.13, fit(ad[0], fw - 100, sh * 0.22), COL[ad[3]])
-    fr.text("t2", ad[1], 10.0, 0, zh - sh * 0.18, fit(ad[1], fw - 100, sh * 0.10), COL[ad[3]])
+    art(fr, M, ad, 6.0, fw, fh, zh, seams=True)
+
+
+def bezel(fr, M, x0, x1, ly, zc, w, h, t=8.0):
+    """A brushed aluminium bezel round a w x h screen, from local x0 to x1 (outside the screen's outline)."""
+    d, xc = abs(x1 - x0), (x0 + x1) / 2.0
+    fr.box("cap", M["frame"], xc, ly, zc + h / 2.0 + t / 2.0, d, w + 2.0 * t, t)
+    fr.box("cap", M["frame"], xc, ly, zc - h / 2.0 - t / 2.0, d, w + 2.0 * t, t)
+    for sg in (-1.0, 1.0):
+        fr.box("cap", M["frame"], xc, ly + sg * (w / 2.0 + t / 2.0), zc, d, t, h)
 
 
 def build_poster(fr, M, ad, base, lo):
@@ -367,10 +512,10 @@ def build_poster(fr, M, ad, base, lo):
     for s in (-1, 1):
         fr.box("frame", M["dark"], -16.0, s * 60.0, base + 157.0, 12, 12, 270)
     fr.box("frame", M["dark"], 0, 0, base + 160, 20, 190, 270)
-    fr.box("screen", M[ad[2]], 13.0, 0, base + 160, 6, 160, 240, shadow=False)
+    fr.box("screen", M["scr_" + ad[2][0]], 13.0, 0, base + 160, 6, 160, 240, shadow=False)
     fr.box("cap", M["frame"], 0, 0, base + 300, 28, 210, 10)
-    fr.text("t1", ad[0], 19.0, 0, base + 225, fit(ad[0], 140, 26), COL[ad[3]])
-    fr.text("t2", ad[1], 19.0, 0, base + 185, fit(ad[1], 140, 12), COL[ad[3]])
+    bezel(fr, M, 10.5, 18.0, 0.0, base + 160, 160.0, 240.0)
+    art(fr, M, ad, 16.0, 160.0, 240.0, base + 160)
 
 
 def build_bus(fr, M, ad, base, lo):
@@ -378,24 +523,24 @@ def build_bus(fr, M, ad, base, lo):
     bb, bt = lo - 60.0, base + 22.0
     fr.box("base", M["concrete"], 0, 0, (bb + bt) / 2.0, 100, 220, bt - bb)
     fr.box("frame", M["dark"], 0, 0, base + 132, 20, 170, 220)
-    fr.box("screen", M[ad[2]], 13.0, 0, base + 132, 6, 140, 190, shadow=False)
-    fr.box("screen", M[ad[2]], -13.0, 0, base + 132, 6, 140, 190, shadow=False)
+    for sg in (-1.0, 1.0):
+        fr.box("screen", M["scr_" + ad[2][0]], sg * 13.0, 0, base + 132, 6, 140, 190, shadow=False)
     fr.box("cap", M["frame"], 0, 0, base + 247, 32, 190, 10)
-    fr.text("t1", ad[0], 18.0, 0, base + 172, fit(ad[0], 120, 18), COL[ad[3]])
-    fr.text("t2", ad[1], 18.0, 0, base + 142, fit(ad[1], 120, 10), COL[ad[3]])
+    bezel(fr, M, -18.0, 18.0, 0.0, base + 132, 140.0, 190.0)
+    art(fr, M, ad, 16.0, 140.0, 190.0, base + 132)
+    art(fr, M, ad, -16.0, 140.0, 190.0, base + 132, face=-1.0, tag="r")      # both faces carry the ad
 
 
 def build_wrap(fr, M, ad, h=450.0, w=800.0):
     """A lit screen band 5 cm in front of a traced wall (fr sits on the wall, facing out)."""
     zc = G + 700.0 + h / 2.0
     fr.box("frame", M["dark"], 13.0, 0, zc, 16, w, h)
-    fr.box("screen", M[ad[2]], 24.0, 0, zc, 6, w - 36, h - 36, shadow=False)
+    fr.box("screen", M["scr_" + ad[2][0]], 24.0, 0, zc, 6, w - 36, h - 36, shadow=False)
     fr.box("trim", M["frame"], 28.0, 0, G + 700.0 + h - 7, 14, w, 14)
     fr.box("trim", M["frame"], 28.0, 0, G + 700.0 + 7, 14, w, 14)
-    fr.box("trim", M["frame"], 28.0, -(w / 2.0 - 7), zc, 14, 14, h)
-    fr.box("trim", M["frame"], 28.0, w / 2.0 - 7, zc, 14, 14, h)
-    fr.text("t1", ad[0], 30.0, 0, zc + 55, fit(ad[0], w - 100, 105), COL[ad[3]])
-    fr.text("t2", ad[1], 30.0, 0, zc - 75, fit(ad[1], w - 100, 48), COL[ad[3]])
+    fr.box("trim", M["frame"], 28.0, -(w / 2.0 - 7), zc, 14, 14, h - 28)
+    fr.box("trim", M["frame"], 28.0, w / 2.0 - 7, zc, 14, 14, h - 28)
+    art(fr, M, ad, 27.0, w - 36.0, h - 36.0, zc, seams=True)
 
 
 # ------------------------------------------------------------------ placing the frames
@@ -564,10 +709,14 @@ def place_wrap_leg(clear, M, block, side, a_c):
         if d2 is None or abs(d2 - d) > 60.0:
             return skip(what, px, py, "wall steps within the panel width")
     wx, wy = px - nx * d, py - ny * d
+    box = aabb(wx + nx * 20.0, wy + ny * 20.0, yaw, 40.0, 800.0)
+    if any(b[0] < box[1] and box[0] < b[1] and b[2] < box[3] and box[2] < b[3] for b in WRAPS):
+        return skip(what, px, py, "it would cross the wrap round the corner (the wall is set back too far)")
     # the query starts 5 cm off the wall with no margin, so the mounting wall itself never blocks it
     if not clear_box(clear, what, wx + nx * 25.0, wy + ny * 25.0, yaw, 40.0, 800.0, G + 700.0, G + 1150.0,
                      margin=0.0):
         return False
+    WRAPS.append(box)
     fr = Frame("downtown", "WRAP", wx, wy, yaw)
     build_wrap(fr, M, next_ad())
     spawn_frame(fr)
@@ -635,7 +784,7 @@ def run():
     spawn_texts()
     made = ", ".join(f"{v} {k[1]}" for k, v in sorted(N.items()))
     log(f"frames by place and size: {made or 'none'}")
-    log(f"skipped {SKIPPED[0]} spots for ground, {clear.skipped} spots that were not clear, "
+    log(f"skipped {SKIPPED[0]} spots for ground or walls, {clear.skipped} spots that were not clear, "
         f"{clear.cleared} tree/shrub pieces cleared")
 
 
