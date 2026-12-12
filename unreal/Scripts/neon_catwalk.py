@@ -143,9 +143,12 @@ BOTTOM = SOFFIT_Z[0]
 SETBACK = 300.0                         # job 43: towers keep 3 m inside each block line
 TERRACE_TOL = 40.0
 # job 43's landings as merged (#226): block, tower, gap side, x, y, z. Used only when its log is not here.
-LANDINGS_MERGED = [("NW", "landing 1", "S", 28200.0, 2340.0, -2240.0), ("NW", "landing 2", "E", 30460.0, 5750.0, -2240.0),
-                   ("SE", "landing 1", "W", 33140.0, -5756.0, -2240.0), ("SE", "landing 2", "N", 36100.0, -2340.0, -2240.0),
-                   ("SW", "landing 1", "N", 29850.0, -2340.0, -2240.0), ("SW", "landing 2", "E", 30460.0, -6950.0, -2240.0)]
+LANDINGS_MERGED = [("NW", "landing 1", "S", 28200.0, 2340.0, -2240.0),
+                   ("NW", "landing 2", "E", 30460.0, 5750.0, -2240.0),
+                   ("SE", "landing 1", "W", 33140.0, -5756.0, -2240.0),
+                   ("SE", "landing 2", "N", 36100.0, -2340.0, -2240.0),
+                   ("SW", "landing 1", "N", 29850.0, -2340.0, -2240.0),
+                   ("SW", "landing 2", "E", 30460.0, -6950.0, -2240.0)]
 GLOBE_PLAN = (36100.0, 5300.0)          # job 69's globe centre, when it is not in the level
 GLOBE_R = 2530.0                        # its widest radius with the ribs
 GLOBE_KEEP = GLOBE_R + 300.0            # nothing of ours nearer its centre than this
@@ -356,7 +359,8 @@ def load_materials():
         raise RuntimeError("missing assets (should be on main): " + ", ".join(missing))
     M["white"] = make_flat("M_Ncwx_White", (0.86, 0.87, 0.88), 0.22)           # gloss white enamel structure
     M["floor"] = make_flat("M_Ncwx_Terrazzo", (0.60, 0.61, 0.62), 0.32)        # pale honed terrazzo
-    M["teal"] = make_flat("M_Ncwx_Teal", (0.0, 0.90, 0.82), 0.4, glow=14.0)   # the edge strips
+    # the edge strips: job 43's neon teal hue, glowing like job 69's rib strips (20), under the towers' edges (26)
+    M["teal"] = make_flat("M_Ncwx_Teal", (0.0, 0.95, 0.85), 0.4, glow=20.0)
     M["warm"] = make_flat("M_Ncwx_WarmLed", (1.0, 0.86, 0.68), 0.4, glow=6.0)  # handrail and spine lines
     M["seat"] = make_flat("M_Ncwx_SeatWhite", (0.80, 0.81, 0.82), 0.30)       # solid-surface bench tops
     made = 5
