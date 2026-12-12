@@ -127,7 +127,8 @@ THEMES = {
 # Blocks kept for single landmark jobs (nobody else builds on them).
 STRIP_ARENA_BLOCKS = ["D-S4", "D-S5"]       # job 64, the far west end of the Strip
 STRIP_THEATER_BLOCK = "B-S5"                 # job 65, mid-Strip
-CONF_CENTER_BLOCK = "D-S2"                   # job 63, a downtown growth pad (city_plan ZONE 'growth')
+CONF_CENTER_BLOCK = "D-S2"                   # job 63, front two thirds of a downtown growth pad (job 24's garage
+                                             # takes the back third; job 30 no longer builds here)
 OBS_TOWER_BLOCK = "C-N1"                     # job 62, the existing landmark supertall (towx_)
 
 # ------------------------------------------------------------------ the elevated tram (job 60)
