@@ -47,8 +47,10 @@ What it builds (label prefix ncwx_, folder Bay/East/Catwalk, new materials only 
 3. Landing stubs (each in its own folder Bay/East/Catwalk/Stubs/<name>, its parts labelled ncwx_stub_<name>_*), one
    per job 43 landing, centred on its 6 m terrace gap. The landings come from job 43's log (bayx_east_towers.txt, its
    "catwalk landings for job 70" line) when it is next to this script, else from the six above. A stub whose terrace
-   is there (a bxet_ surface at terrace height at the landing) reaches 30 cm onto it with an open end; otherwise it
-   stops at the terrace line behind a glass end screen (ncwx_stub_<name>_screen*, delete it once lined up). One more
+   is there (a bxet_ surface at terrace height at the landing) gets an open end: its structure stops 2 cm short of
+   job 43's terrace fascia (23 cm proud of the terrace line) and its floor runs on over the fascia, 30 cm onto the
+   terrace. Otherwise it stops at the same place behind a glass end screen (ncwx_stub_<name>_screen*, delete it once
+   lined up). One more
    stub points at the globe's entrance from the north promenade leg and stops at the globe block's setback, 30 m from
    the globe's centre (never nearer than 28.3 m): the PC's tie-in spot. Every stub's end point is logged.
 4. Benches on every bend (white, backless, on the outer side, facing the inside of the curve), people walking and
@@ -142,6 +144,8 @@ BOTTOM = SOFFIT_Z[0]
 # landing stubs
 SETBACK = 300.0                         # job 43: towers keep 3 m inside each block line
 TERRACE_TOL = 40.0
+FASCIA_OUT = 23.0                       # job 43's terrace deck edge (pod_deckedge 20 cm, its teal line to 23) stands out
+JOINT = 2.0                             # the stub's structure stops this short of that fascia
 # job 43's landings as merged (#226): block, tower, gap side, x, y, z. Used only when its log is not here.
 LANDINGS_MERGED = [("NW", "landing 1", "S", 28200.0, 2340.0, -2240.0),
                    ("NW", "landing 2", "E", 30460.0, 5750.0, -2240.0),
@@ -817,7 +821,7 @@ def plan_stubs(W, segs, lines, CL, globe):
             continue
         px, py, yaw, sg = point_at(segs, segs[-1]["s1"], s)
         st = {"name": name, "kind": kind, "what": what, "s": s, "x": px, "y": py, "yaw": yaw + 90.0 * side,
-              "side": side, "u_edge": u_edge, "u_end": u_edge - 2.0, "floor_end": u_edge - 3.0, "screen": True,
+              "side": side, "u_edge": u_edge, "u_end": u_edge - FASCIA_OUT - JOINT, "floor_end": u_edge - FASCIA_OUT - JOINT - 1.0, "screen": True,
               "note": "", "land": (x, y)}
         if not stub_clear(CL, st):
             continue
@@ -825,13 +829,14 @@ def plan_stubs(W, segs, lines, CL, globe):
             hit = trace((x, y, TERRACE_Z + 120.0), (x, y, TERRACE_Z - 120.0))
             if hit is not None and hit[1].startswith("bxet_") and abs(hit[0].z - TERRACE_Z) <= TERRACE_TOL:
                 st["floor_end"], st["screen"] = u_edge + 30.0, False
-                st["note"] = "lands on job 43's terrace (%s, top %.1f): open end, its floor 30 cm onto the terrace" \
-                             % (hit[1], hit[0].z)
+                st["note"] = "lands on job 43's terrace (%s, top %.1f): open end %.0f cm off the terrace line, its " \
+                             "floor over the deck edge and 30 cm onto the terrace" % (hit[1], hit[0].z,
+                                                                                     FASCIA_OUT + JOINT)
             else:
                 st["note"] = "no job 43 terrace found at the landing (%s): glass end screen at the terrace line" \
                              % ("nothing there" if hit is None else "%s at z %.0f" % (hit[1], hit[0].z))
         else:
-            ex, ey = to_world(px, py, st["yaw"], u_edge, 0.0)
+            ex, ey = to_world(px, py, st["yaw"], st["u_end"], 0.0)
             gd = math.hypot(ex - gx, ey - gy)
             st["note"] = "the globe's tie-in, its end %.1f m from the globe's centre (%.1f m outside its widest ribs): " \
                          "glass end screen" % (gd / 100.0, (gd - GLOBE_R) / 100.0)
@@ -840,8 +845,10 @@ def plan_stubs(W, segs, lines, CL, globe):
 
 
 def stub_clear(CL, st):
-    """The stub out to 15 cm short of its terrace line must be clear (a tower's podium starts right there)."""
-    b = box_of(st["x"], st["y"], st["yaw"], OPEN_HW + 30.0, st["u_edge"] - 15.0, -TUBE_HALF, TUBE_HALF)
+    """The stub out to its end frame must be clear. The end frame stops JOINT short of job 43's terrace fascia, which
+    stands FASCIA_OUT proud of the terrace line, so the check (10 cm margin) stays clear of the podium; only the
+    floor runs on over the fascia onto the terrace, once the trace has found it."""
+    b = box_of(st["x"], st["y"], st["yaw"], OPEN_HW + 30.0, st["u_end"] - 12.0, -TUBE_HALF, TUBE_HALF)
     why = CL.blocked_by(b[0], b[1], b[2], b[3], F + BOTTOM - 1.0, F + TUBE_TOP + 10.0, margin=10.0)
     if why:
         log("PC: stub %s blocked by %s, left out (the loop's wall stays closed there)" % (st["name"], why))
