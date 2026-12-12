@@ -10,13 +10,23 @@ paths crossing it (pale stone pavers with joints) with a few benches, and trees 
 the paths and a few groups, realistic crowns (many small leaf clusters, trunk and branches, not one blob), all
 instanced."
 
+Dec 12 photoreal pass (job 103 `pass_out_park`, same prefix `parkx_`, same folder `Bay/ParkDetail`,
+edits this script in place: real meshes instead of engine cubes, real thickness and materials, no
+browns, no people). Nothing moves: every walk, kerb, bench, tree, hedge and pit stays exactly where
+it was (tops unchanged); the one fix is logged. What changed: benches are generated meshes now (an
+extruded chamfered-profile slat and a chamfered square bar for the steelwork, SM_ParkX_SlatSeat /
+SM_ParkX_SlatBack / SM_ParkX_Bar) instead of engine cubes, with pale-grey composite slats
+(M_ParkX_BenchSlat) instead of timber; paving and sett borders are 5 cm stone slabs (tops still at
+Z_PATH) instead of zero-thickness planes; bark is a cool grey (no brown) and bench/mulch/stem browns
+are gone; the plaza kerb ring gets one even top (the old ring alternated +/-0.5). No glass in the
+park, so no lit glass to add; lighting stays with the life jobs.
+
 What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one instanced actor):
 - Grass: one plane over the whole old lawn at z -3798.4 with M_ParkX_Grass: a generated blade texture (two
   rotated, differently scaled samples) in muted mid greens with some blue-green and straw tips, two large-scale
   colour-patch samples (subtle), faint mowing stripes and a soft, partly neutral sheen at grazing angles.
 - Layout (x -3000..5440, y -12400..-3900): a main walk (spine) running north-south through the middle, three
-  cross walks, and a square plaza where the spine meets the main cross walk. Paving is pale stone pavers
-  (120 x 60 cm, running bond, joints) at z -3797.7, with a darker granite sett border along both edges of every
+  cross walks, and a square plaza where the spine meets the main cross walk. Paving is pale stone paver slabs 5 cm thick (tops still at z -3797.7), with a darker granite sett border along both edges of every
   walk. Grid cells decide it all, so nothing overlaps: cell edges butt, nothing shares a height.
 - Every lawn bed is edged by a stone kerb 16 cm wide, tops at -3792.0 (kerbs along x) and -3792.6 (kerbs along y,
   so where two kerbs cross their tops never share a height).
@@ -25,11 +35,11 @@ What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one insta
   a specimen oak in a round kerbed pit in the plaza. Each tree has a root flare, a leaning forked trunk, 4-6
   scaffold limbs, sub-limbs and twigs, and 45-130 leaf clusters. A leaf cluster is a mesh of about 18 crossed cards
   carrying a generated leaf-sprig texture (masked, two-sided, per-instance colour variation). Trunks lean 0.8 to
-  3.2 degrees. Bark is grey-brown (lime, ornamentals), darker (oak, flowering trees) or plane bark, mottled grey
+  3.2 degrees. Bark is cool grey (lime, ornamentals), darker grey (oak, flowering trees) or plane bark, mottled grey
   and cream where the old bark has flaked.
 - Clipped hedges along the inside of the spine kerbs: leaf clumps over the top, both long faces and the ends, on a
   dark core set well inside, with height and depth wandering a little along each run. A dark mulch ring at each
-  tree foot, modern benches (black metal frame, timber slats) on the walks and round the plaza pit, and a granite
+  tree foot, modern benches (black steel bar frames, pale-grey composite slats with an eased edge) on the walks and round the plaza pit, and a granite
   threshold across each walk where it meets the park edge.
 
 Hides / removes (also written to the log):
@@ -427,8 +437,8 @@ def gen_kerb(path, seed=75, W=400):
 
 
 def gen_bark(path, seed=76, S=256):
-    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs. Ridges are a cool grey,
-    furrows a darker brown-grey, with a little lichen-grey on some ridges."""
+    """Cool-grey bark with long vertical furrows, tiles; the trunk meshes carry the UVs. Ridges are a cool grey,
+    furrows a darker neutral grey, with a little pale lichen-grey on some ridges."""
     if not _need(path):
         return
     rng = random.Random(seed)
@@ -446,7 +456,7 @@ def gen_bark(path, seed=76, S=256):
             k = val * d * p * (0.92 + 0.16 * rng.random())
             w = r ** 2                                  # 1 on the ridges, 0 in the furrows
             li = max(0.0, pl.at(u + 0.31, v + 0.17) - 0.6) * 2.0 * w
-            im.put(x, y, (84 + 18 * w + 20 * li) * k, (78 + 20 * w + 22 * li) * k, (70 + 24 * w + 18 * li) * k)
+            im.put(x, y, (52 + 44 * w + 18 * li) * k, (53 + 44 * w + 20 * li) * k, (55 + 44 * w + 16 * li) * k)
     im.save(path)
 
 
@@ -540,7 +550,7 @@ def gen_leaf(path_col, path_mask, seed=77, S=512):
             for ox in range(-w, w + 1):
                 for oy in range(-w, w + 1):
                     if ox * ox + oy * oy <= w * w:
-                        col.put(int(x) + ox, int(y) + oy, 70, 56, 40)
+                        col.put(int(x) + ox, int(y) + oy, 62, 64, 60)
                         i = (((int(y) + oy) % S) * S + ((int(x) + ox) % S)) * 4
                         msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = 255
 
@@ -876,6 +886,71 @@ def leaf_cluster_data(seed, cards=18):
     return verts, uvs, tris
 
 
+def slat_data(length, depth, thick, cham):
+    """A bench slat: a chamfered rectangle (depth x thick) extruded along y for length, centred on the
+    origin. Long edges are eased by cham so close-ups read as a real composite slat, not a sharp box."""
+    hd, ht = depth / 2.0, thick / 2.0
+    prof = [(-hd + cham, -ht), (hd - cham, -ht), (hd, -ht + cham), (hd, ht - cham),
+            (hd - cham, ht), (-hd + cham, ht), (-hd, ht - cham), (-hd, -ht + cham)]
+    n = len(prof)
+    verts, uvs, tris = [], [], []
+    yl = length / 2.0
+    for i, (px, pz) in enumerate(prof):
+        verts.append((px, -yl, pz))
+        uvs.append((0.0, i / float(n)))
+        verts.append((px, yl, pz))
+        uvs.append((1.0, i / float(n)))
+    for i in range(n):
+        j = (i + 1) % n
+        a, b, c, d = 2 * i, 2 * i + 1, 2 * j, 2 * j + 1
+        tris.append((a, c, d))
+        tris.append((a, d, b))
+    for end in (0, 1):
+        base = len(verts)
+        verts.append((0.0, -yl if end == 0 else yl, 0.0))
+        uvs.append((0.5, 0.5))
+        ring = [2 * i + end for i in range(n)]
+        for i in range(n):
+            j = (i + 1) % n
+            if end == 0:
+                tris.append((base, ring[j], ring[i]))
+            else:
+                tris.append((base, ring[i], ring[j]))
+    return verts, uvs, tris
+
+
+def bar_data():
+    """A chamfered square steel bar, 100 x 100 cm section, 100 cm tall, centred: bench frames scale it
+    down, so the small chamfer reads as an eased steel edge, not a sharp cube corner."""
+    c = 8.0
+    prof = [(-50 + c, -50), (50 - c, -50), (50, -50 + c), (50, 50 - c),
+            (50 - c, 50), (-50 + c, 50), (-50, 50 - c), (-50, -50 + c)]
+    n = len(prof)
+    verts, uvs, tris = [], [], []
+    for i, (px, py) in enumerate(prof):
+        verts.append((px, py, -50.0))
+        uvs.append((0.0, i / float(n)))
+        verts.append((px, py, 50.0))
+        uvs.append((1.0, i / float(n)))
+    for i in range(n):
+        j = (i + 1) % n
+        a, b, c2, d = 2 * i, 2 * i + 1, 2 * j, 2 * j + 1
+        tris.append((a, b, d))
+        tris.append((a, d, c2))
+    for end in (0, 1):
+        base = len(verts)
+        verts.append((0.0, 0.0, -50.0 if end == 0 else 50.0))
+        uvs.append((0.5, 0.5))
+        ring = [2 * i + end for i in range(n)]
+        for i in range(n):
+            j = (i + 1) % n
+            if end == 0:
+                tris.append((base, ring[i], ring[j]))
+            else:
+                tris.append((base, ring[j], ring[i]))
+    return verts, uvs, tris
+
+
 def make_meshes():
     out = {}
     z_axis = lambda c: (0.0, 0.0, c[2])         # noqa: E731
@@ -890,6 +965,9 @@ def make_meshes():
                                                        (50.0, 50.0 * rho_limb)], 8, 1.0), z_axis),
         ("leafA", "SM_ParkX_LeafA", lambda: leaf_cluster_data(11), origin),
         ("leafB", "SM_ParkX_LeafB", lambda: leaf_cluster_data(29), origin),
+        ("slat_seat", "SM_ParkX_SlatSeat", lambda: slat_data(180.0, 9.0, 4.0, 0.8), origin),
+        ("slat_back", "SM_ParkX_SlatBack", lambda: slat_data(180.0, 3.0, 8.0, 0.7), origin),
+        ("bar", "SM_ParkX_Bar", bar_data, origin),
     )
     for key, name, data, centre_of in specs:
         verts, uvs, tris = data()
@@ -941,11 +1019,12 @@ def on_walk(x, y, m):
 
 
 def build_paving(bt, mats, xs, ys, kinds):
+    # Stone slabs with real thickness: tops exactly at Z_PATH (nothing moves), 5 cm deep, butted edge to edge.
     n = {"pave": 0, "border": 0}
     for (i, j), k in kinds.items():
         if k == "bed":
             continue
-        bt.rect("pave" if k == "pave" else "border", xs[i], xs[i + 1], ys[j], ys[j + 1], Z_PATH, mats[k])
+        bt.box("pave" if k == "pave" else "border", xs[i], xs[i + 1], ys[j], ys[j + 1], Z_PATH - 5.0, Z_PATH, mats[k])
         n[k] += 1
     return n
 
@@ -1015,26 +1094,32 @@ def build_walk_ends(bt, mats, xs, ys, kinds):
 
 
 # ------------------------------------------------------------------ benches
-def bench(bt, mats, cx, cy, face_yaw):
-    """A modern bench: black steel frame, five timber slats on the seat, two on the back. cx, cy is its centre on
-    the ground, face_yaw the direction the sitter looks (degrees). Local x forward, y left."""
+def bench(bt, mats, meshes, cx, cy, face_yaw):
+    """A modern bench: pale-grey composite slats with an eased edge on black steel bar frames, at the same
+    centre, facing and sizes as before (seat 44-48 cm, back to 78-79 cm). cx, cy is its centre on the
+    ground, face_yaw the direction the sitter looks (degrees). Local x forward, y left."""
     c, s = math.cos(math.radians(face_yaw)), math.sin(math.radians(face_yaw))
+    seat, back, bar = meshes["slat_seat"], meshes["slat_back"], meshes["bar"]
 
-    def put(key, lx, ly, z0, z1, sx, sy, mat):
-        # a box of size sx (forward) x sy (left) x (z1 - z0) centred at local (lx, ly)
-        bt.add(key, CUBE, [mat], xform(cx + c * lx - s * ly, cy + s * lx + c * ly, (z0 + z1) / 2.0, face_yaw,
-                                       sx / 100.0, sy / 100.0, (z1 - z0) / 100.0))
+    def at(lx, ly, z):
+        return (cx + c * lx - s * ly, cy + s * lx + c * ly, z)
+
     z = Z_PATH
     for k in range(5):                                       # seat slats, 9 cm wide, 1.5 cm gaps
-        put("bench_slat", -20.0 + k * 10.5, 0.0, z + 44.0, z + 48.0, 9.0, 180.0, mats["wood"])
+        bt.add("bench_slat", seat, [mats["slat"]],
+               xform(*at(-20.0 + k * 10.5, 0.0, z + 46.0), face_yaw))
     for k in range(2):                                       # back slats
-        put("bench_slat", -26.0, 0.0, z + 60.0 + k * 11.0, z + 68.0 + k * 11.0, 3.0, 180.0, mats["wood"])
+        bt.add("bench_slat", back, [mats["slat"]],
+               xform(*at(-26.0, 0.0, z + 64.0 + k * 11.0), face_yaw))
     for sg in (-1, 1):
-        ly = sg * 80.0
-        put("bench_frame", 22.0, ly, z, z + 44.0, 4.0, 5.0, mats["metal"])        # front leg
-        put("bench_frame", -26.0, ly, z, z + 78.0, 4.0, 5.0, mats["metal"])       # rear leg runs up as back post
-        put("bench_frame", -2.0, ly, z + 40.0, z + 44.0, 52.0, 4.0, mats["metal"])  # seat rail
-    put("bench_frame", -26.0, 0.0, z + 74.0, z + 78.0, 3.5, 168.0, mats["metal"])    # back rail
+        bt.add("bench_frame", bar, [mats["metal"]],
+               xform(*at(22.0, sg * 80.0, z + 22.0), face_yaw, 0.04, 0.05, 0.44))      # front leg
+        bt.add("bench_frame", bar, [mats["metal"]],
+               xform(*at(-26.0, sg * 80.0, z + 39.0), face_yaw, 0.04, 0.05, 0.78))     # rear leg up as back post
+        bt.add("bench_frame", bar, [mats["metal"]],
+               xform(*at(-2.0, sg * 80.0, z + 42.0), face_yaw, 0.52, 0.04, 0.04))      # seat rail
+    bt.add("bench_frame", bar, [mats["metal"]],
+           xform(*at(-26.0, 0.0, z + 76.0), face_yaw, 0.035, 1.68, 0.04))              # back rail
 
 
 # ------------------------------------------------------------------ trees
@@ -1083,7 +1168,6 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H, pit=True):
     cx, cy = F[0], F[1]
     rb = H * 0.0215 * rng.uniform(0.86, 1.14)
     bark = mats[sp["bark"]]
-    leaf_mat = mats["leaf_" + sp["leaf"]]
     # root flare and trunk
     kb = sp["bark"]
     bt.seg("flare_" + kb, (x, y, g - 10.0), (x, y, g + 60.0), rb * 0.98, meshes["flare"], bark)
@@ -1414,14 +1498,13 @@ def run():
     mats["border"] = new_mic("MI_ParkX_Border", parent, {"TileSize": 120.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["border"]})
     mats["kerb"] = new_mic("MI_ParkX_Kerb", parent, {"TileSize": 100.0, "Rough": 0.6}, {"Tint": (1.0, 1.0, 1.0)}, {"Tex": tex["kerb"]})
     gravel = unreal.load_asset("/Game/Bay/Textures/T_Bay_Gravel")
-    mats["mulch"] = new_mic("MI_ParkX_Mulch", parent, {"TileSize": 90.0, "Rough": 0.95}, {"Tint": (0.34, 0.27, 0.21)},
+    mats["mulch"] = new_mic("MI_ParkX_Mulch", parent, {"TileSize": 90.0, "Rough": 0.95}, {"Tint": (0.20, 0.21, 0.23)},
                             {"Tex": gravel if gravel is not None else tex["kerb"]})
-    wood = unreal.load_asset("/Game/Bay/Textures/T_Bay_Wood")
-    mats["wood"] = new_mic("MI_ParkX_BenchWood", parent, {"TileSize": 120.0, "Rough": 0.55}, {"Tint": (1.0, 0.85, 0.65)},
-                           {"Tex": wood if wood is not None else tex["kerb"]})
+    # photoreal pass: pale-grey composite slats (no brown timber). MI_ParkX_BenchWood stays unused in Content.
+    mats["slat"] = plain_material("M_ParkX_BenchSlat", (0.52, 0.53, 0.55), 0.55, 0.05)
     mats["metal"] = plain_material("M_ParkX_BlackMetal", (0.012, 0.012, 0.013), 0.42, 0.8)
     bark_master = build_bark_material(tex["bark"])
-    # grey-brown bark (lime, ornamentals), darker for oak and the flowering trees, mottled grey-cream for plane
+    # cool-grey bark (lime, ornamentals), darker grey for oak and the flowering trees, mottled grey-cream for plane
     mats["bark"] = new_mic("MI_ParkX_Bark", bark_master, {"Rough": 0.92}, {"Tint": (1.02, 0.99, 0.96)})
     mats["bark_dark"] = new_mic("MI_ParkX_BarkDark", bark_master, {"Rough": 0.95}, {"Tint": (0.78, 0.76, 0.74)})
     plane_master = build_bark_material(tex["bark_plane"], "M_ParkX_BarkPlane")
@@ -1435,7 +1518,9 @@ def run():
     for key, ta, tb in (("bloomp", (0.80, 0.42, 0.52), (0.95, 0.60, 0.68)), ("bloomw", (0.86, 0.84, 0.80), (0.98, 0.96, 0.92))):
         mats["leaf_" + key] = new_mic("MI_ParkX_Leaf_" + key, bloom_master, None, {"TintA": ta, "TintB": tb})
     mats["hedge_core"] = plain_material("M_ParkX_HedgeCore", (0.012, 0.026, 0.008), 0.95)   # deep shadow inside
-    L.append("materials in %s: M_ParkX_Grass/Bark/BarkPlane/Leaf/Bloom/BlackMetal/HedgeCore and the MI_ParkX_* instances"
+    L.append("photoreal pass: benches from SM_ParkX_SlatSeat/SlatBack/Bar (no engine cubes) in M_ParkX_BenchSlat "
+             "pale grey; paving/borders 5 cm slabs; bark/stem/mulch browns removed; kerb ring evened")
+    L.append("materials in %s: M_ParkX_Grass/Bark/BarkPlane/Leaf/Bloom/BlackMetal/HedgeCore/BenchSlat and the MI_ParkX_* instances"
              % ASSETS)
     meshes = make_meshes()
 
@@ -1456,32 +1541,34 @@ def run():
     # plaza tree pit
     pit_n = 26
     rr = PIT_R + 9.0
-    chord = 2.0 * rr * math.sin(math.pi / pit_n) * 1.05
+    chord = 2.0 * rr * math.sin(math.pi / pit_n) * 1.0     # butt joints: no overlap, so the even tops never share a face
+    ztop = Z_KERB_H + 1.5     # photoreal pass: one even top (the old ring alternated +/-0.5, a castellation)
     for i in range(pit_n):
         a = 2.0 * math.pi * i / pit_n
         bt.add("kerb_ring", CUBE, [mats["kerb"]],
-               xform(PC[0] + math.cos(a) * rr, PC[1] + math.sin(a) * rr, (Z_KERB_BOT + Z_KERB_H + (0.5 if i % 2 else -0.5) + 1.5) / 2.0,
-                     math.degrees(a) + 90.0, chord / 100.0, 0.18, (Z_KERB_H + (0.5 if i % 2 else -0.5) + 1.5 - Z_KERB_BOT) / 100.0))
+               xform(PC[0] + math.cos(a) * rr, PC[1] + math.sin(a) * rr, (Z_KERB_BOT + ztop) / 2.0,
+                     math.degrees(a) + 90.0, chord / 100.0, 0.18, (ztop - Z_KERB_BOT) / 100.0))
+    L.append("kerb ring: evened to a uniform top z %.1f (was alternating +/-0.5)" % ztop)
     bt.disc("pit_grass", PC[0], PC[1], Z_PIT, 1.2, PIT_R - 8.0, mats["grass"])
     # benches
     nb = 0
     ymid = [(Y1 + CROSS[0][1]) / 2.0, (CROSS[0][0] + CROSS[1][1]) / 2.0, (CROSS[1][0] + CROSS[2][1]) / 2.0, (CROSS[2][0] + Y0) / 2.0]
     for y in ymid:
-        bench(bt, mats, SP0 + BD + 35.0, y, 0.0)
-        bench(bt, mats, SP1 - BD - 35.0, y, 180.0)
+        bench(bt, mats, meshes, SP0 + BD + 35.0, y, 0.0)
+        bench(bt, mats, meshes, SP1 - BD - 35.0, y, 180.0)
         nb += 2
     for xb in (-1500.0, 3600.0):
         c0, c1 = CROSS[1]
-        bench(bt, mats, xb, c1 - BD - 35.0, -90.0)
-        bench(bt, mats, xb, c0 + BD + 35.0, 90.0)
+        bench(bt, mats, meshes, xb, c1 - BD - 35.0, -90.0)
+        bench(bt, mats, meshes, xb, c0 + BD + 35.0, 90.0)
         nb += 2
     for k, (c0, c1) in ((0, CROSS[0]), (2, CROSS[2])):
         xb = -1600.0 if k == 0 else 3900.0
-        bench(bt, mats, xb, c1 - BD - 35.0, -90.0)
-        bench(bt, mats, xb + 300.0 if k == 0 else xb - 300.0, c0 + BD + 35.0, 90.0)
+        bench(bt, mats, meshes, xb, c1 - BD - 35.0, -90.0)
+        bench(bt, mats, meshes, xb + 300.0 if k == 0 else xb - 300.0, c0 + BD + 35.0, 90.0)
         nb += 2
     for a in (0, 90, 180, 270):
-        bench(bt, mats, PC[0] + math.cos(math.radians(a)) * 430.0, PC[1] + math.sin(math.radians(a)) * 430.0, a + 180.0)
+        bench(bt, mats, meshes, PC[0] + math.cos(math.radians(a)) * 430.0, PC[1] + math.sin(math.radians(a)) * 430.0, a + 180.0)
         nb += 1
     L.append("benches: %d" % nb)
 
