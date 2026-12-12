@@ -37,23 +37,24 @@ What each block gets (label prefix bxet_, folder Bay/East/Towers, new assets onl
   and glass, then two levels of about 4 m (they take up whatever the measured lot top leaves) of lit glass between
   white slab bands, each band with a teal light strip. Every club has its own look and its own invented sign (a lit
   name on a dark panel framed in neon): black glass with pink neon fins (VELVET ORBIT), a white portal with receding
-  teal frames (PRISM HALL), graphite transoms with violet light lines (NOCTURNE), glowing frosted cyan glass
-  (HALCYON), mirror-steel louvres with pink backlight (MOONWAKE), a white arched portal with gold light (SOLSTICE), a
-  teal light lattice on dark glass (AFTERGLOW), a violet light ring over the door (ECHO CHAMBER), a white marquee
-  with rows of small lamps (THE LANTERN), glass glowing in bands from teal to violet (SPECTRA). Lounges are graphite
-  with warm light, banquettes and pendant glows; the spa (NOCTILUCA) is frosted glass glowing soft violet between
-  white stone fins; lobbies are double height, lit, with a reception desk and a light wall. The north face of NW
-  holds the district garage (open decks with lit soffits, a barrier entry whose lane lies over job 42's kerb
-  crossover, read from the json's "driveways"; with none listed, the barrier arm turns west, clear of the lamps).
-  Between the block line and the glass: pavers, and low stone planters with shrubs beside each lobby canopy. Only
-  canopies (2 m at most), the marquee (1.6 m), signs and facade fins reach into that 3 m forecourt; nothing crosses
-  the block line.
-  The terrace: pale pavers with teal light lines, stone planters with palms and shrubs, benches, a frameless glass
-  balustrade round the edge, and one 6 m landing gap per tower (bollards, a glowing threshold) where job 70's catwalk
-  lands, logged with its x, y, z and the side it faces. Each gap sits as near its tower as keeps an 8 m x 8 m
-  landing zone behind it clear of every tower (grown 1 m), every other landing and every planter.
+  teal frames (KALEIDOSCOPE HALL), graphite transoms with violet light lines (NOCTAVIA), glowing frosted cyan glass
+  (CRYSTALLINE), mirror-steel louvres with pink backlight (MOONWAKE), a white arched portal with gold light
+  (PARHELION), a teal light lattice on dark glass (GLOWTIDE), a violet light ring over the door (ECHO CHAMBER), a
+  white marquee with rows of small lamps (THE LAMPWICK), glass glowing in bands from teal to violet (CHROMAWAVE).
+  Lounges are graphite with warm light, banquettes and pendant glows; the spa (NOCTILUCA) is frosted glass glowing
+  soft violet between pale grey porcelain fins; lobbies are double height, lit, with a reception desk and a light
+  wall. The north face of NW holds the district garage (open decks with lit soffits, a barrier entry whose lane lies
+  over job 42's kerb crossover, read from the json's "driveways"; with none listed, the barrier arm turns west, clear
+  of the lamps). Between the block line and the glass: pavers, and low grey fibre-cement planters with shrubs beside
+  each lobby canopy. Only canopies (2 m at most), the marquee (1.6 m), signs and facade fins reach into that 3 m
+  forecourt; nothing crosses the block line.
+  The terrace: pale pavers with teal light lines (stopping short of the towers, planters and benches), grey
+  fibre-cement planters with palms and shrubs, benches, a frameless glass balustrade round the edge, and one 6 m
+  landing gap per tower (bollards, a glowing threshold) where job 70's catwalk lands, logged with its x, y, z and the
+  side it faces. Each gap sits as near its tower as keeps an 8 m x 8 m landing zone behind it clear of every tower
+  (grown 1 m), every other landing and every planter.
 - Towers on the terrace:
-  * Sail towers (the AURELIA hotel on SW, 38 floors of 3.6 m; the SOLACE office sail on NW, 28 floors of 3.8 m):
+  * Sail towers (the ORVANE hotel on SW, 38 floors of 3.6 m; the VERANTH office sail on NW, 28 floors of 3.8 m):
     a pointed lens plan that tapers, leans and twists as it rises, white curved shells over part of each flank, glass
     elsewhere, a white blade fin up both leading edges, each fin edge a continuous teal light line (each storey's
     piece is pitched and rolled to follow the edge, so taper, lean and twist never break it), a pink light strip
@@ -63,7 +64,7 @@ What each block gets (label prefix bxet_, folder Bay/East/Towers, new assets onl
   * HELIX ONE, the spiral landmark on SE: a round glass tower (45 floors of 3.8 m, tapering) wrapped in two white
     ribbons that spiral round it, each edged top and bottom in pink neon, on steel struts; a glowing crown and a
     stepped spire.
-  * Apartment towers on both canal banks (TIDELINE on SW, AZURE CREST on SE, MERIDIAN TERRACES on NW; 26, 24 and 30
+  * Apartment towers on both canal banks (TIDELINE on SW, AZURE CREST on SE, KELPWATER TERRACES on NW; 26, 24 and 30
     floors of 3.1 m): a glass body with a curved balcony round every floor whose outline swells and recedes floor by
     floor, a white slab edge with a teal or pink light line, a frameless glass balustrade with a steel cap, warm
     downlights in the balcony soffits, lit flats behind; the top two floors step back as terraces; a roof terrace with
@@ -130,7 +131,6 @@ SHRUB = "/Game/Exterior/Props/SM_ext_shrub"        # ~1 m strap-leaf shrub, pivo
 # existing materials only (all on main); the rest are made in ASSETS (see make_materials)
 EXISTING = {
     "white": "/Game/Materials/CEO/M_Break_White",
-    "stone": "/Game/City/RealBuildings/M_RBT_Limestone",
     "black": "/Game/Materials/Eli/M_Eli_MatteBlack",
     "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
     "lightmetal": "/Game/City/RealBuildings/M_RB_LightMetal",
@@ -141,9 +141,7 @@ EXISTING = {
     "membrane": "/Game/Materials/Tower/M_Roof_Membrane",
     "grille": "/Game/Materials/Tower/M_Roof_Grille",
     "aviation": "/Game/Materials/Tower/M_Roof_AviationRed",
-    "planter": "/Game/City/StreetLife/M_Lifex_PlanterStone",
     "soil": "/Game/City/StreetLife/M_Lifex_Soil",
-    "fabric": "/Game/City/StreetLife/M_Lifex_UmbCream",
     "pavers": "/Game/City/Grid/MI_Grid_Pavers",
 }
 # made here: (rgb, roughness, metallic, emissive strength)
@@ -160,12 +158,17 @@ FLATS = {
     "glow_teal": ((0.00, 0.75, 0.70), 0.50, 0.0, 2.2),            # a club's back wall, seen through its glass
     "glow_pink": ((0.95, 0.30, 0.66), 0.50, 0.0, 2.2),
     "glow_violet": ((0.50, 0.32, 0.95), 0.50, 0.0, 2.2),
-    "glow_cyan": ((0.55, 0.92, 1.00), 0.30, 0.0, 3.0),           # frosted glass lit from inside (HALCYON)
+    "glow_cyan": ((0.55, 0.92, 1.00), 0.30, 0.0, 3.0),           # frosted glass lit from inside (CRYSTALLINE)
     "glow_lilac": ((0.82, 0.70, 1.00), 0.30, 0.0, 2.4),          # the spa's frosted glass
     "pool": ((0.03, 0.40, 0.48), 0.04, 0.0, 0.8),                # lit pool water
     "graphite": ((0.090, 0.095, 0.105), 0.45, 0.30, 0.0),        # lounge and club cladding, dark grey metal panel
     "mirror": ((0.85, 0.87, 0.90), 0.06, 1.0, 0.0),              # mirror steel louvres
     "signpanel": ((0.025, 0.026, 0.030), 0.30, 0.20, 0.0),       # the dark panel behind a sign's letters
+    # neutral greys and white in place of the shared limestone, planter stone and cream canvas, which read beige to
+    # brown under the warm downlights (no browns)
+    "porcelain": ((0.62, 0.63, 0.64), 0.55, 0.0, 0.0),           # honed pale grey porcelain: risers, spa surround
+    "planter_grey": ((0.20, 0.21, 0.22), 0.80, 0.0, 0.0),        # dark grey fibre-cement planters
+    "canvas": ((0.80, 0.81, 0.82), 0.85, 0.0, 0.0),              # white outdoor canvas: cushions, cabana roofs
 }
 
 SIGN_RGB = {"teal": (60, 255, 236), "pink": (255, 92, 190), "violet": (176, 120, 255), "ice": (214, 244, 255),
@@ -196,17 +199,17 @@ BLOCKS = {
         "towers": [
             {"kind": "apart", "name": "TIDELINE RESIDENCES", "fx": 0.56, "fy": 0.78, "a": 1150.0, "b": 700.0,
              "bal": 200.0, "wave": 55.0, "floors": 26, "neon": "neon_teal", "rot": 0.0, "seed": 11, "land": "N"},
-            {"kind": "sail", "name": "AURELIA", "fx": 0.47, "fy": 0.25, "L": 3900.0, "W": 1800.0, "floors": 38,
+            {"kind": "sail", "name": "ORVANE", "fx": 0.47, "fy": 0.25, "L": 3900.0, "W": 1800.0, "floors": 38,
              "fh": 360.0, "taper_l": 0.28, "taper_w": 0.18, "lean": 700.0, "twist": 6.0, "rot": 4.0,
              "edge": "neon_teal", "plate": "neon_pink", "top": "pool", "lit": 0.56, "warm": 0.85, "seed": 12,
              "land": "E"},
         ],
         "faces": {
-            "N": [("lounge", "GLASSHOUSE", 1.0, "lounge"), ("lobby", "TIDELINE", 1.0, "res"),
-                  ("club", "PRISM HALL", 1.3, "rings")],
-            "E": [("hotel", "AURELIA", 1.6, "hotel"), ("lounge", "BLUE HOUR", 1.0, "lounge"),
-                  ("club", "AFTERGLOW", 1.2, "lattice")],
-            "S": [("lounge", "MOTH & MOON", 1.0, "lounge"), ("hotel", "AURELIA BALLROOM", 2.0, "hotel_side")],
+            "N": [("lounge", "VITRINE BAR", 1.0, "lounge"), ("lobby", "TIDELINE", 1.0, "res"),
+                  ("club", "KALEIDOSCOPE HALL", 1.3, "rings")],
+            "E": [("hotel", "ORVANE", 1.6, "hotel"), ("lounge", "BLUE HOUR", 1.0, "lounge"),
+                  ("club", "GLOWTIDE", 1.2, "lattice")],
+            "S": [("lounge", "MOTH & MOON", 1.0, "lounge"), ("hotel", "ORVANE BALLROOM", 2.0, "hotel_side")],
             "W": [("spa", "NOCTILUCA SPA", 2.2, "spa"), ("lounge", "TIDEWATCH", 1.0, "lounge")],
         },
     },
@@ -218,31 +221,31 @@ BLOCKS = {
              "wave": 50.0, "floors": 24, "neon": "neon_pink", "rot": 0.0, "seed": 22, "land": "N"},
         ],
         "faces": {
-            "N": [("lobby", "AZURE CREST", 1.0, "res"), ("lounge", "LUMEN BAR", 1.0, "lounge"),
-                  ("club", "HALCYON", 1.3, "frosted")],
+            "N": [("lobby", "AZURE CREST", 1.0, "res"), ("lounge", "LOWLIGHT BAR", 1.0, "lounge"),
+                  ("club", "CRYSTALLINE", 1.3, "frosted")],
             "E": [("club", "MOONWAKE", 1.3, "louvres"), ("lounge", "SALT AND NEON", 1.0, "lounge")],
-            "S": [("club", "NOCTURNE", 1.3, "lines"), ("lounge", "THE ANTHRACITE", 1.0, "lounge")],
+            "S": [("club", "NOCTAVIA", 1.3, "lines"), ("lounge", "THE ANTHRACITE", 1.0, "lounge")],
             "W": [("club", "VELVET ORBIT", 1.2, "fins"), ("lobby", "HELIX ONE", 1.5, "landmark"),
-                  ("club", "SOLSTICE", 1.2, "arch")],
+                  ("club", "PARHELION", 1.2, "arch")],
         },
     },
     "NW": {
         "towers": [
-            {"kind": "apart", "name": "MERIDIAN TERRACES", "fx": 0.33, "fy": 0.20, "a": 1100.0, "b": 720.0,
+            {"kind": "apart", "name": "KELPWATER TERRACES", "fx": 0.33, "fy": 0.20, "a": 1100.0, "b": 720.0,
              "bal": 210.0, "wave": 60.0, "floors": 30, "neon": "neon_teal", "rot": 0.0, "seed": 31, "land": "S"},
-            {"kind": "sail", "name": "SOLACE", "fx": 0.69, "fy": 0.64, "L": 4100.0, "W": 1700.0, "floors": 28,
-             "fh": 380.0, "taper_l": 0.55, "taper_w": 0.40, "lean": 900.0, "twist": -8.0, "rot": 76.0,
+            {"kind": "sail", "name": "VERANTH", "fx": 0.69, "fy": 0.64, "L": 4100.0, "W": 1700.0, "floors": 28,
+             "fh": 380.0, "taper_l": 0.55, "taper_w": 0.40, "lean": 450.0, "twist": -8.0, "rot": 76.0,
              "edge": "neon_teal", "plate": "neon_pink", "top": "spire", "lit": 0.40, "warm": 0.25, "seed": 32,
              "land": "E"},
         ],
         "faces": {
-            "S": [("club", "ECHO CHAMBER", 1.2, "halo"), ("lobby", "MERIDIAN", 1.0, "res"),
+            "S": [("club", "ECHO CHAMBER", 1.2, "halo"), ("lobby", "KELPWATER", 1.0, "res"),
                   ("lounge", "VELOUR ROOM", 1.0, "lounge")],
-            "E": [("lounge", "ORCHID ROOM", 1.0, "lounge"), ("lobby", "SOLACE", 1.3, "office"),
-                  ("club", "THE LANTERN", 1.2, "marquee")],
+            "E": [("lounge", "WISTERIA ROOM", 1.0, "lounge"), ("lobby", "VERANTH", 1.3, "office"),
+                  ("club", "THE LAMPWICK", 1.2, "marquee")],
             "N": [("lounge", "HARBOUR GLOW", 1.0, "lounge"), ("parking", "PARKING", 3.0, "garage"),
                   ("lounge", "LATE LIGHT", 1.0, "lounge")],
-            "W": [("club", "SPECTRA", 1.2, "spectrum"), ("lounge", "DUSK LOUNGE", 1.0, "lounge")],
+            "W": [("club", "CHROMAWAVE", 1.2, "spectrum"), ("lounge", "DUSK LOUNGE", 1.0, "lounge")],
         },
         "garage_face": "N",
     },
@@ -250,15 +253,15 @@ BLOCKS = {
 # each club's look: (fascia, lit back wall, neon, sign colour)
 CLUB_LOOKS = {
     "fins": ("signpanel", "glow_pink", "neon_pink", "pink"),          # black glass, pink neon fins (VELVET ORBIT)
-    "rings": ("white", "glow_teal", "neon_teal", "teal"),             # white portal, receding teal frames (PRISM HALL)
-    "lines": ("graphite", "glow_violet", "neon_violet", "violet"),    # graphite transoms with violet lines (NOCTURNE)
-    "frosted": ("white", "glow_cyan", "neon_ice", "ice"),             # glowing frosted cyan glass (HALCYON)
+    "rings": ("white", "glow_teal", "neon_teal", "teal"),             # white portal, teal frames (KALEIDOSCOPE HALL)
+    "lines": ("graphite", "glow_violet", "neon_violet", "violet"),    # graphite transoms with violet lines (NOCTAVIA)
+    "frosted": ("white", "glow_cyan", "neon_ice", "ice"),             # glowing frosted cyan glass (CRYSTALLINE)
     "louvres": ("graphite", "glow_pink", "neon_pink", "pink"),        # mirror louvres, pink backlight (MOONWAKE)
-    "arch": ("white", "glow_teal", "neon_gold", "gold"),              # white arched portal, gold light (SOLSTICE)
-    "lattice": ("signpanel", "glow_teal", "neon_teal", "teal"),       # teal diamond lattice on dark glass (AFTERGLOW)
+    "arch": ("white", "glow_teal", "neon_gold", "gold"),              # white arched portal, gold light (PARHELION)
+    "lattice": ("signpanel", "glow_teal", "neon_teal", "teal"),       # teal diamond lattice on dark glass (GLOWTIDE)
     "halo": ("white", "glow_violet", "neon_violet", "violet"),        # a violet ring over the door (ECHO CHAMBER)
-    "marquee": ("white", "glow_teal", "neon_ice", "ice"),             # white marquee with ice lamps (THE LANTERN)
-    "spectrum": ("graphite", "glow_violet", "neon_teal", "teal"),     # glass glowing teal to violet (SPECTRA)
+    "marquee": ("white", "glow_teal", "neon_ice", "ice"),             # white marquee with ice lamps (THE LAMPWICK)
+    "spectrum": ("graphite", "glow_violet", "neon_teal", "teal"),     # glass glowing teal to violet (CHROMAWAVE)
 }
 USE_OF = {"club": "club", "lounge": "lounge_row", "spa": "late_spa", "hotel": "hotel", "lobby": "lobby",
           "parking": "parking"}
@@ -698,31 +701,58 @@ def poly_y_range(pts, x):
     return min(ys), max(ys)
 
 
-def fill_poly(B, key, mat, pts, z0, z1, strip=150.0, shadow=True):
+def fill_poly(B, key, mat, pts, z0, z1, strip=150.0, tol=8.0, shadow=True):
     """Fill a convex polygon with strips along x, each cut to the narrower of its two edges, so no strip pokes out
-    of the outline (a band laid on the outline covers the stepped edge)."""
+    of the outline. A strip is at most `strip` wide and narrow enough that its two edges' y ranges differ by no more
+    than `tol` (down to 1 cm), so near the ends of an ellipse or the tips of a lens, where the outline turns across
+    x, the strips get narrow and the fill still reaches within `tol` of the outline all round (a band laid on the
+    outline covers that edge); wide strips cut to the narrow edge would leave a large hole at each end. Every strip
+    has the same top and bottom: the strips butt side to side in one material, so nothing flickers at a joint, and
+    whatever stands on the fill sits on all of it."""
     x0, x1, _, _ = poly_bounds(pts)
-    n = max(1, int(math.ceil((x1 - x0) / strip)))
-    for i in range(n):
-        xa, xb = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
-        ra, rb = poly_y_range(pts, xa + 0.5), poly_y_range(pts, xb - 0.5)
-        if ra is None or rb is None:
-            continue
-        ya, yb = max(ra[0], rb[0]), min(ra[1], rb[1])
-        if yb - ya > 1.0:
-            # alternate strips 0.4 cm apart in height where they butt, so the joint never flickers
-            d = 0.4 if i % 2 else 0.0
-            B.box(key, mat, xa, xb, ya, yb, z0 + d, z1 - d, shadow)
+    eps = 0.05
+    xa = x0
+    while xa < x1 - 0.5:
+        ra = poly_y_range(pts, xa + eps)
+        xb = min(x1, xa + strip)
+        while True:
+            rb = poly_y_range(pts, xb - eps)
+            if xb - xa <= 1.0 or (ra is not None and rb is not None and abs(ra[0] - rb[0]) <= tol
+                                  and abs(ra[1] - rb[1]) <= tol):
+                break
+            xb = xa + max(1.0, (xb - xa) / 2.0)
+        if ra is not None and rb is not None:
+            ya, yb = max(ra[0], rb[0]), min(ra[1], rb[1])
+            if yb - ya > 1.0:
+                B.box(key, mat, xa, xb, ya, yb, z0, z1, shadow)
+        xa = xb
 
 
 def band(B, key, mat, pts, z0, z1, thick, ext=2.0, shadow=True):
-    """A thin band along a closed polygon (slab edge, glass, light strip, rail). Every second chord is 0.6 cm
-    shorter top and bottom, so the small wedge where two chords overlap never has two level faces."""
+    """A thin band along a closed polygon (slab edge, glass, light strip, rail). Every chord has the same top and
+    bottom: the wedges where two chords overlap are one material, so they cannot flicker, and a rail meets its cap
+    and a slab edge meets the deck along the whole band, with no slot on every second chord."""
     n = len(pts)
     for i in range(n):
         (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
-        d = 0.6 if i % 2 else 0.0
-        B.seg(key, mat, ax, ay, bx, by, z0 + d, z1 - d, thick, ext, shadow)
+        B.seg(key, mat, ax, ay, bx, by, z0, z1, thick, ext, shadow)
+
+
+def ring(B, key, mat, pts, z0, z1, thick, shadow=True):
+    """A deep band along a closed polygon (a floor slab ring): like band, but each chord runs on past its ends by
+    half its depth times the tangent of half the turn there, so at a sharp corner the outer wedge between two
+    chords is closed out to the full depth and no chord pokes past the ring's outer edge."""
+    n = len(pts)
+
+    def turn(i):
+        (ax, ay), (bx, by), (cx, cy) = pts[i - 1], pts[i], pts[(i + 1) % n]
+        a1, a2 = math.atan2(by - ay, bx - ax), math.atan2(cy - by, cx - bx)
+        return abs((a2 - a1 + math.pi) % (2.0 * math.pi) - math.pi)
+
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+        phi = min(max(turn(i), turn((i + 1) % n)), math.radians(120.0))
+        B.seg(key, mat, ax, ay, bx, by, z0, z1, thick, 2.0 + thick / 2.0 * math.tan(phi / 2.0), shadow)
 
 
 def min_gap(pa, pb):
@@ -843,10 +873,11 @@ def floor_lit(rng, lit):
 def panel_chord(B, M, a, b, z0, z1, rng, lit, warm, k, ext=1.0):
     """One chord of a curtain wall from a to b, split into panels no wider than PANEL_W, each dark coated glass, a
     lit room (warm or cool) or a dim one, with a mullion at every joint. Panels in one chord butt end to end (no
-    overlap, so no two materials share a face); chords alternate 0.6 cm in height where their ends overlap."""
+    overlap, so no two materials share a face). Every panel runs the full z0..z1, so the glass meets the floor above
+    and below with no slit; the 1 cm where two chords' end panels overlap at a corner lies inside that corner's
+    mullion, and their level faces there are buried between the floors (k is kept for the callers)."""
     ln = math.hypot(b[0] - a[0], b[1] - a[1])
     n = max(1, int(math.ceil(ln / PANEL_W)))
-    d = 0.6 if k % 2 else 0.0
     for j in range(n):
         f0, f1 = j / float(n), (j + 1) / float(n)
         pa = (a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0)
@@ -862,7 +893,7 @@ def panel_chord(B, M, a, b, z0, z1, rng, lit, warm, k, ext=1.0):
         e1 = ext if j == n - 1 else 0.0
         ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
         B.seg("twr_" + key, M[key], pa[0] - ux * e0, pa[1] - uy * e0, pb[0] + ux * e1, pb[1] + uy * e1,
-              z0 + d, z1 - d, 6.0, 0.0, shadow=False)
+              z0, z1, 6.0, 0.0, shadow=False)
         B.box("twr_mullion", M["lightmetal"], pa[0] - 5.0, pa[0] + 5.0, pa[1] - 5.0, pa[1] + 5.0, z0, z1,
               shadow=False)
 
@@ -908,19 +939,28 @@ def build_sail(B, M, cx, cy, cfg, z0):
         zn, plate_n, tips_n = fl[i + 1][0], fl[i + 1][1], fl[i + 1][3]
         # slab edge (white) straddling the plate line, and the light strip round the plate on its face
         band(B, "twr_slab", M["white"], plate, zf, zf + SLAB, SLAB_D)
+        # the floor slab between the slab edge and the glass (the glass stands 45-66 cm in from the plate line), so
+        # the edge is carried by a slab and no slot opens between it and the glass: a ring on this floor's glass line
+        # from 60 cm inside it to 50 cm outside (into the slab edge), so it also takes the top of the floor below's
+        # glass, which the taper and lean set up to 40 cm either side of this one's
+        ring(B, "twr_floorslab", M["white"], offset_poly(glass, -5.0), zf, zf + SLAB, 110.0)
         band(B, "twr_" + plate_neon, M[plate_neon], offset_poly(plate, SLAB_D / 2 + 1.5), zf + 11.0, zf + 19.0, 4.0,
              shadow=False)
         lit = floor_lit(rng, cfg["lit"])
+        # the glass and its mullions run from mid-slab to mid-slab (zf + 16 to zn + 16), so both ends are buried in
+        # a floor slab (the top floor's in the roof) and no level face of glass meets a slab face; the top floor's
+        # shells also run on into the roof
+        zg0, zg1 = zf + SLAB / 2, zn + SLAB / 2
+        zt = zn + SLAB / 2 if i == n - 1 else zn
         for k in range(m):
             a, b = glass[k], glass[(k + 1) % m]
             if k in in_shell:
                 # the shell panel stands proud of the glass line, white, floor to floor (behind the slab edge too)
                 (oax, oay), (obx, oby) = plate[k], plate[(k + 1) % m]
-                d = 0.6 if k % 2 else 0.0
                 B.seg("twr_shell", M["white"], (a[0] + oax) / 2, (a[1] + oay) / 2, (b[0] + obx) / 2, (b[1] + oby) / 2,
-                      zf + d, zn - d, 42.0, 4.0)
+                      zf, zt, 42.0, 4.0)
                 continue
-            panel_chord(B, M, a, b, zf, zn, rng, lit, cfg["warm"], k)
+            panel_chord(B, M, a, b, zg0, zg1, rng, lit, cfg["warm"], k)
         # the two blade fins up the leading edges, each storey pitched from this floor's tip to the next one's, so
         # fin and light line read as one continuous curve whatever the taper, lean and twist
         pc = centroid(plate)
@@ -964,7 +1004,7 @@ def build_pool_club(B, M, roof, z, cfg):
         """Half width of the deck inside the parapet at lx along the axis."""
         k = max(0.0, 1.0 - (abs(lx) / half_l) ** 2)
         return half_w * k ** (1.45 / 2.0) - 45.0
-    # pool: a coping ring, the water 8 cm under it, the tank wall, a teal light strip inside each long side
+    # pool: a coping ring, the water 8 cm under it, a teal light strip along each long side at the water line
     for (lx, ly, ll, tt) in ((0.0, width / 2 + 25.0, length + 100.0, 50.0),
                              (0.0, -width / 2 - 25.0, length + 100.0, 50.0),
                              (length / 2 + 25.0, 0.0, 50.0, width), (-length / 2 - 25.0, 0.0, 50.0, width)):
@@ -972,10 +1012,12 @@ def build_pool_club(B, M, roof, z, cfg):
         B.ybox("pool_coping", M["white"], px, py, zd, zd + 46.0, ll, tt, deg)
     px, py = lp(0.0, 0.0)
     B.ybox("pool_water", M["pool"], px, py, zd, zd + 38.0, length, width, deg, shadow=False)
+    # (on the coping's inner face just above the water line, where it shows: under the water, which is opaque,
+    # it would be hidden)
     for sgn in (-1.0, 1.0):
-        qx, qy = lp(0.0, sgn * (width / 2 - 1.0))
-        B.ybox("pool_neon_teal", M["neon_teal"], qx, qy, zd + 30.0, zd + 34.0, length - 20.0, 2.0, deg, shadow=False)
-    # loungers in a row along the north-side coping, cream cushions on white frames
+        qx, qy = lp(0.0, sgn * (width / 2 - 0.75))
+        B.ybox("pool_neon_teal", M["neon_teal"], qx, qy, zd + 38.0, zd + 41.0, length - 20.0, 1.5, deg, shadow=False)
+    # loungers in a row along the north-side coping, white canvas cushions on white frames
     nl = max(2, int(length / 160.0))
     ly_l = width / 2 + 160.0
     for k in range(nl):
@@ -984,7 +1026,7 @@ def build_pool_club(B, M, roof, z, cfg):
             continue
         qx, qy = lp(lx, ly_l)
         B.ybox("pool_lounger", M["white"], qx, qy, zd, zd + 30.0, 70.0, 190.0, deg)
-        B.ybox("pool_cushion", M["fabric"], qx, qy, zd + 30.0, zd + 38.0, 64.0, 184.0, deg)
+        B.ybox("pool_cushion", M["canvas"], qx, qy, zd + 30.0, zd + 38.0, 64.0, 184.0, deg)
     # the DJ booth under a white canopy along the south-side coping
     ly_dj = -(width / 2 + 150.0)
     qx, qy = lp(0.0, ly_dj)
@@ -994,8 +1036,8 @@ def build_pool_club(B, M, roof, z, cfg):
         vx, vy = lp(dx, ly_dj)
         B.cyl("pool_canopy_post", M["steel"], vx, vy, zd, zd + 330.0, 6.0)
     B.ybox("pool_canopy", M["white"], qx, qy, zd + 330.0, zd + 342.0, 560.0, 200.0, deg)
-    B.ybox("pool_canopy_neon", M["neon_teal"], qx, qy, zd + 326.0, zd + 329.4, 540.0, 180.0, deg, shadow=False)
-    # cabanas at both ends of the pool: white posts, a fabric roof with a lit soffit, a daybed
+    B.ybox("pool_canopy_neon", M["neon_teal"], qx, qy, zd + 326.6, zd + 330.0, 540.0, 180.0, deg, shadow=False)
+    # cabanas at both ends of the pool: white posts, a canvas roof with a lit soffit, a daybed
     for sgn in (-1.0, 1.0):
         lx = sgn * (length / 2 + 200.0)
         for ly in (-150.0, 150.0):
@@ -1006,9 +1048,9 @@ def build_pool_club(B, M, roof, z, cfg):
                 for dy in (-110.0, 110.0):
                     vx, vy = lp(lx + dx, ly + dy)
                     B.cyl("pool_cabana_post", M["white"], vx, vy, zd, zd + 250.0, 5.0)
-            B.ybox("pool_cabana_roof", M["fabric"], qx, qy, zd + 250.0, zd + 262.0, 240.0, 240.0, deg)
-            B.ybox("pool_cabana_glow", M["neon_gold"], qx, qy, zd + 248.0, zd + 249.6, 200.0, 200.0, deg, shadow=False)
-            B.ybox("pool_daybed", M["fabric"], qx, qy, zd, zd + 48.0, 190.0, 190.0, deg)
+            B.ybox("pool_cabana_roof", M["canvas"], qx, qy, zd + 250.0, zd + 262.0, 240.0, 240.0, deg)
+            B.ybox("pool_cabana_glow", M["neon_gold"], qx, qy, zd + 248.4, zd + 250.0, 200.0, 200.0, deg, shadow=False)
+            B.ybox("pool_daybed", M["canvas"], qx, qy, zd, zd + 48.0, 190.0, 190.0, deg)
     # palms in square planters beyond the cabanas, where the deck is still wide enough
     for sgn in (-1.0, 1.0):
         lx = sgn * (length / 2 + 470.0)
@@ -1067,7 +1109,7 @@ def build_apart(B, M, cx, cy, cfg, z0):
         zn = fl[i + 1][0]
         m = len(outl)
         # balcony floor: one box per chord from the glass line to the balcony edge, as long as the outer chord, so
-        # the edge has no notches (the overlap near the glass alternates 0.6 cm in height)
+        # the edge has no notches (the overlaps near the glass are all white, so they cannot flicker)
         for k in range(m):
             ga, gb = glass[k], glass[(k + 1) % m]
             oa, ob = outl[k], outl[(k + 1) % m]
@@ -1076,22 +1118,29 @@ def build_apart(B, M, cx, cy, cfg, z0):
             depth = math.hypot(ox - ix, oy - iy)
             ln = math.hypot(ob[0] - oa[0], ob[1] - oa[1]) + 6.0
             yaw = math.degrees(math.atan2(ob[1] - oa[1], ob[0] - oa[0]))
-            d = 0.6 if k % 2 else 0.0
-            B.ybox("apt_balcony", M["white"], (ix + ox) / 2, (iy + oy) / 2, zf + 2.0 + d, zf + 28.0 - d, ln,
-                   depth + 4.0, yaw)
+            # (the ground floor's stands on the terrace pavers)
+            B.ybox("apt_balcony", M["white"], (ix + ox) / 2, (iy + oy) / 2, zf + (0.0 if i == 0 else 2.0), zf + 28.0,
+                   ln, depth + 4.0, yaw)
         if i > 0 and fl[i - 1][2] != glass:
             # a step back: the floor below's roof shows between its glass and this floor's balcony edge
-            fill_poly(B, "apt_plate", M["white"], offset_poly(fl[i - 1][2], -2.0), zf + 1.0, zf + 27.0)
+            # (out to 12 cm past the lower floor's glass line, so it caps that glass, whose top runs 15 cm into it)
+            fill_poly(B, "apt_plate", M["white"], offset_poly(fl[i - 1][2], 12.0), zf + 1.0, zf + 27.0)
         band(B, "apt_slab", M["white"], outl, zf, zf + SLAB, SLAB_D)
-        band(B, "apt_" + neon, M[neon], offset_poly(outl, SLAB_D / 2 + 1.5), zf + 10.0, zf + 18.0, 4.0, shadow=False)
+        # the slab's light line; on a step back it sits on that roof (top zf + 27), which reaches past the slab face
+        # where the balcony edge waves in, so the line is not buried there
+        stepped = i > 0 and fl[i - 1][2] != glass
+        lz = (zf + 27.0, zf + 31.0) if stepped else (zf + 10.0, zf + 18.0)
+        band(B, "apt_" + neon, M[neon], offset_poly(outl, SLAB_D / 2 + 1.5), lz[0], lz[1], 4.0, shadow=False)
         rail = offset_poly(outl, -22.0)
         band(B, "apt_rail", M["railglass"], rail, zf + SLAB, zf + SLAB + RAIL_H, 2.0, shadow=False)
         band(B, "apt_railcap", M["steel"], rail, zf + SLAB + RAIL_H, zf + SLAB + RAIL_H + 5.0, 6.0)
         if i > 0:
-            # warm downlights in the soffit of this balcony, over the flat below's balcony
-            band(B, "apt_soffit", M["warm"], offset_poly(glass, 30.0), zf - 2.4, zf + 1.4, 8.0, shadow=False)
-        # the glass runs from this balcony slab into the next one, so no slot opens at either edge
-        window_panels(B, M, glass, zf + 2.0, zn + 2.0, rng, 0.52, 0.9)
+            # a warm downlight strip on the soffit of this balcony (its top on the slab's underside, 1.2 cm proud),
+            # over the flat below's balcony
+            band(B, "apt_soffit", M["warm"], offset_poly(glass, 30.0), zf + 0.8, zf + 2.0, 8.0, shadow=False)
+        # the glass runs from inside this balcony slab into the next one (the top floor's into the roof deck), so no
+        # slot opens at either edge and no level face of glass meets a slab face
+        window_panels(B, M, glass, zf + 15.0, zn + 15.0, rng, 0.52, 0.9)
     zr, outl, glass = fl[n]
     band(B, "apt_slab", M["white"], outl, zr, zr + SLAB + 10.0, SLAB_D)
     fill_poly(B, "apt_roofdeck", M["deck"], offset_poly(outl, -10.0), zr + 2.0, zr + SLAB + 6.0)
@@ -1119,10 +1168,13 @@ def build_spiral(B, M, cx, cy, cfg, z0):
         zf, plate, glass, _r = fl[i]
         zn = fl[i + 1][0]
         band(B, "hx_slab", M["white"], plate, zf, zf + SLAB, SLAB_D)
+        # the floor slab between the slab edge and the glass (30 cm in from the plate line)
+        ring(B, "hx_floorslab", M["white"], offset_poly(plate, -24.0), zf, zf + SLAB, 30.0)
         if i % 2 == 0:
             band(B, "hx_neon_ice", M["neon_ice"], offset_poly(plate, SLAB_D / 2 + 1.5), zf + 12.0, zf + 18.0, 3.0,
                  shadow=False)
-        window_panels(B, M, glass, zf, zn, rng, 0.48, 0.55)
+        # glass from mid-slab to mid-slab, both ends buried in a slab (the top floor's in the roof)
+        window_panels(B, M, glass, zf + SLAB / 2, zn + SLAB / 2, rng, 0.48, 0.55)
     z_top = fl[n][0]
     # two white ribbons spiralling round the tower, half a turn apart, pink neon along both edges, on steel struts
     turns = (z_top - z0) / cfg["turn_h"]
@@ -1156,7 +1208,8 @@ def build_spiral(B, M, cx, cy, cfg, z0):
     r_top = fl[n][3]
     zc = z_top + SLAB + 20.0
     band(B, "hx_slab", M["white"], fl[n][1], z_top, zc, SLAB_D)
-    fill_poly(B, "hx_roof", M["membrane"], offset_poly(fl[n][2], -5.0), z_top + 2.0, z_top + SLAB + 10.0)
+    # the membrane runs out to 20 cm in from the plate line, under the roof's slab edge, so it closes over the glass
+    fill_poly(B, "hx_roof", M["membrane"], offset_poly(fl[n][1], -10.0), z_top + 2.0, z_top + SLAB + 10.0)
     crown = ellipse(cx, cy, r_top * 0.8, r_top * 0.8, 0.0, 32)
     band(B, "hx_crown", M["white"], crown, z_top + 400.0, z_top + 520.0, 40.0)
     band(B, "hx_neon_pink", M["neon_pink"], offset_poly(crown, 21.0), z_top + 450.0, z_top + 462.0, 4.0, shadow=False)
@@ -1200,14 +1253,14 @@ class Face:
 
 
 def planter(B, M, key, r, z, h, rim=6.0):
-    """A stone planter on z with a 6 cm rim; returns the soil top (3 cm under the rim)."""
-    B.rbox(key, M["planter"], r, z, z + h - 6.0)
+    """A grey fibre-cement planter on z with a 6 cm rim; returns the soil top (3 cm under the rim)."""
+    B.rbox(key, M["planter_grey"], r, z, z + h - 6.0)
     x0, x1, y0, y1 = r
     zr0, zr1 = z + h - 6.0, z + h
-    B.box(key + "_rim", M["planter"], x0, x1, y0, y0 + rim, zr0, zr1)
-    B.box(key + "_rim", M["planter"], x0, x1, y1 - rim, y1, zr0, zr1)
-    B.box(key + "_rim", M["planter"], x0, x0 + rim, y0 + rim, y1 - rim, zr0, zr1)
-    B.box(key + "_rim", M["planter"], x1 - rim, x1, y0 + rim, y1 - rim, zr0, zr1)
+    B.box(key + "_rim", M["planter_grey"], x0, x1, y0, y0 + rim, zr0, zr1)
+    B.box(key + "_rim", M["planter_grey"], x0, x1, y1 - rim, y1, zr0, zr1)
+    B.box(key + "_rim", M["planter_grey"], x0, x0 + rim, y0 + rim, y1 - rim, zr0, zr1)
+    B.box(key + "_rim", M["planter_grey"], x1 - rim, x1, y0 + rim, y1 - rim, zr0, zr1)
     B.box(key + "_soil", M["soil"], x0 + rim, x1 - rim, y0 + rim, y1 - rim, zr0, z + h - 3.0)
     return z + h - 3.0
 
@@ -1244,7 +1297,7 @@ def glazing(B, M, f, g0, g1, gz, top, pane=150.0, mull="black"):
     """Shop glass from g0 to g1 with mullions every ~pane cm and a riser; a pull handle at the middle pane."""
     if g1 - g0 < 40.0:
         return
-    B.rbox("pod_riser", M["stone"], f.rect(g0, g1, -10.0, 4.0), gz, gz + 12.0)
+    B.rbox("pod_riser", M["porcelain"], f.rect(g0, g1, -10.0, 4.0), gz, gz + 12.0)
     B.rbox("pod_glass", M["shopglass"], f.rect(g0, g1, -2.0, 0.0), gz + 12.0, top, shadow=False)
     n = max(1, int(round((g1 - g0) / pane)))
     for i in range(1, n):
@@ -1313,7 +1366,8 @@ def bay_club(B, M, f, s0, s1, gz, name, style):
         while s < g1 - 10.0:
             B.rbox("pod_louvre", M["mirror"], f.rect(s - 2.0, s + 2.0, 4.0, 44.0), gz + 30.0, top - 10.0)
             s += 30.0
-        B.rbox("pod_" + neon, M[neon], f.rect(g0, g1, 2.0, 4.0), gz + 14.0, gz + 20.0, shadow=False)
+        # (the low line stands on the glass riser, whose top is gz + 12)
+        B.rbox("pod_" + neon, M[neon], f.rect(g0, g1, 2.0, 4.0), gz + 12.0, gz + 18.0, shadow=False)
         B.rbox("pod_" + neon, M[neon], f.rect(g0, g1, 2.0, 4.0), top - 16.0, top - 10.0, shadow=False)
     elif style == "arch":
         # a tall white arched portal (the arch in short chords), gold light on its inner edge
@@ -1413,17 +1467,19 @@ def bay_lounge(B, M, f, s0, s1, gz, name):
 
 
 def bay_spa(B, M, f, s0, s1, gz, name):
-    """The late-night spa: white stone surround, frosted glass glowing soft violet, a clear entrance, a quiet sign."""
+    """The late-night spa: pale grey porcelain surround, frosted glass glowing soft violet, a clear entrance, a quiet
+    sign."""
     top = gz + H1 - FASCIA
     g0, g1 = s0 + PIER / 2, s1 - PIER / 2
-    B.rbox("pod_fascia", M["stone"], f.rect(s0, s1, -4.0, 10.0), top, gz + H1)
+    # (8 cm proud like the other bays' fascias, so the 9 cm sign panel stands in front of it, not inside it)
+    B.rbox("pod_fascia", M["porcelain"], f.rect(s0, s1, -4.0, 8.0), top, gz + H1)
     mid = (g0 + g1) / 2
     for a, b in ((g0, mid - 140.0), (mid + 140.0, g1)):
         B.rbox("pod_spa_frost", M["glow_lilac"], f.rect(a, b, -3.0, 0.0), gz + 12.0, top, shadow=False)
         n = max(1, int((b - a) / 120.0))
         for i in range(1, n):
             s = a + (b - a) * i / n
-            B.rbox("pod_spa_fin", M["stone"], f.rect(s - 8.0, s + 8.0, 0.0, 40.0), gz, top)
+            B.rbox("pod_spa_fin", M["porcelain"], f.rect(s - 8.0, s + 8.0, 0.0, 40.0), gz, top)
     glazing(B, M, f, mid - 140.0, mid + 140.0, gz, top)
     room(B, M, f, mid - 160.0, mid + 160.0, gz, "glow_violet")
     canopy(B, M, f, mid - 260.0, mid + 260.0, gz, "neon_violet")
@@ -1519,7 +1575,11 @@ def build_podium(B, M, r1, gz, name, faces, garage_face, lane=None):
     for fname in ("N", "E", "S", "W"):
         f = Face(fname, r1)
         segs = faces.get(fname) or [("lounge", "LOUNGE", 1.0, "lounge")]
-        a0, a1 = f.a0 + 120.0, f.a1 - 120.0           # corner piers
+        # the N and S faces' corner piers run ROOM_D deep, so on the E and W faces they are 6.6 m white returns
+        # (their rooms reach that far in): the E and W bays start past them, so no E or W bay is buried in a return
+        # and no two faces' rooms cross at a corner
+        end = 120.0 if fname in ("N", "S") else ROOM_D + 14.0
+        a0, a1 = f.a0 + end, f.a1 - end
         tot = sum(s[2] for s in segs)
         s = a0
         for use, label, wgt, style in segs:
@@ -1538,9 +1598,11 @@ def build_podium(B, M, r1, gz, name, faces, garage_face, lane=None):
             frontage[USE_OF[use]] = frontage.get(USE_OF[use], 0.0) + (e - s)
             s = e
         B.rbox("pod_pier", M["white"], f.rect(a1 - PIER / 2, a1 + PIER / 2, -6.0, 14.0), gz, z2)
-        # corner piers: 1.2 m white returns, 14 cm past the corner so the two faces' piers close it
-        for ss in (f.a0 - 14.0, f.a1 - 120.0):
-            B.rbox("pod_corner", M["white"], f.rect(ss, ss + 134.0, -ROOM_D, 14.0), gz, z2)
+        # corner piers (N and S faces): 1.2 m white piers, 14 cm past the corner, ROOM_D deep, so each also closes
+        # the first 6.6 m of the E or W face round the corner
+        if fname in ("N", "S"):
+            for ss in (f.a0 - 14.0, f.a1 - 120.0):
+                B.rbox("pod_corner", M["white"], f.rect(ss, ss + 134.0, -ROOM_D, 14.0), gz, z2)
         build_upper(B, M, f, gz, garage=(fname == garage_face))
     log("%s podium: %.0f x %.0f m, ground floor %.1f m, upper floors %.2f + %.2f m, terrace top z %.1f" % (
         name, (r1[1] - r1[0]) / 100, (r1[3] - r1[2]) / 100, H1 / 100, upper_heights(gz)[0] / 100,
@@ -1568,21 +1630,30 @@ def build_upper(B, M, f, gz, garage=False):
         for ss in (f.a0 - 6.0, f.a1 - 120.0):
             B.rbox("pod_corner", M["white"], f.rect(ss, ss + 126.0, -60.0, 6.0), za + 60.0, zb)
         if garage:
-            B.rbox("pod_garage_spandrel", M["white"], f.rect(f.a0 + 120.0, f.a1 - 120.0, -12.0, 4.0), za + 60.0,
-                   za + 160.0)
-            B.rbox("pod_garage_void", M["black"], f.rect(f.a0 + 120.0, f.a1 - 120.0, -ROOM_D, -60.0), za + 160.0,
-                   zb - 2.0)
+            # an open deck: a white spandrel at the front; behind it a deck floor, a soffit with ice light panels
+            # on its underside, a dark back wall and dark end walls, all ROOM_D deep (the soffit lights hang under
+            # the soffit, where they can be seen through the opening)
+            g0, g1 = f.a0 + 120.0, f.a1 - 120.0
+            B.rbox("pod_garage_spandrel", M["white"], f.rect(g0, g1, -12.0, 4.0), za + 60.0, za + 160.0)
+            B.rbox("pod_garage_floor", M["graphite"], f.rect(g0, g1, -ROOM_D, -20.0), za + 30.0, za + 60.0)
+            B.rbox("pod_garage_soffit", M["graphite"], f.rect(g0, g1, -ROOM_D, -20.0), zb - 30.0, zb)
+            B.rbox("pod_garage_void", M["black"], f.rect(g0, g1, -ROOM_D - 12.0, -ROOM_D), za + 30.0, zb)
+            for ss in (g0 - 12.0, g1):
+                B.rbox("pod_garage_void", M["black"], f.rect(ss, ss + 12.0, -ROOM_D - 12.0, -60.0), za + 30.0, zb)
             n = max(1, int((f.a1 - f.a0) / 300.0))
             for i in range(n):
                 s = f.a0 + (f.a1 - f.a0) * (i + 0.5) / n
-                B.rbox("pod_garage_light", M["neon_ice"], f.rect(s - 50.0, s + 50.0, -300.0, -100.0), zb - 8.0,
-                       zb - 4.0, shadow=False)
+                B.rbox("pod_garage_light", M["neon_ice"], f.rect(s - 50.0, s + 50.0, -300.0, -100.0), zb - 34.0,
+                       zb - 30.0, shadow=False)
             s = f.a0 + 920.0
             while s < f.a1 - 900.0:
-                B.rbox("pod_garage_column", M["white"], f.rect(s - 20.0, s + 20.0, -60.0, -20.0), za + 160.0, zb)
+                B.rbox("pod_garage_column", M["white"], f.rect(s - 20.0, s + 20.0, -60.0, -20.0), za + 60.0, zb - 30.0)
                 s += 800.0
         else:
             g0, g1 = f.a0 + 120.0, f.a1 - 120.0
+            # the band's back half, from the band to the glass line, so the glass (34-40 cm in) stands on it and the
+            # glass below runs up into it: no slot opens behind the band
+            B.rbox("pod_band", M["white"], f.rect(g0, g1, -40.0, -20.0), za, za + 60.0)
             n = max(1, int((g1 - g0) / 150.0))
             rng = random.Random(int(za) * 7 + int(f.F))
             for i in range(n):
@@ -1628,6 +1699,42 @@ def rect_hits(rect, polys, step=50.0):
     return False
 
 
+def poly_x_spans(poly, y):
+    """The x intervals where the horizontal line at y runs inside the closed polygon (even-odd)."""
+    xs = []
+    n = len(poly)
+    for i in range(n):
+        (ax, ay), (bx, by) = poly[i], poly[(i + 1) % n]
+        if (ay > y) != (by > y):
+            xs.append(ax + (bx - ax) * (y - ay) / (by - ay))
+    xs.sort()
+    return [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
+
+
+def open_runs(x0, x1, y0, y1, polys, rects, gap):
+    """The parts of the strip x0..x1, y0..y1 that stay at least `gap` clear of every polygon and rectangle (the
+    polygons are sampled along both long edges and the centre line of the strip)."""
+    cut = []
+    for poly in polys:
+        for y in (y0 - gap, (y0 + y1) / 2, y1 + gap):
+            cut += [(a - gap, b + gap) for a, b in poly_x_spans(poly, y)]
+    for r in rects:
+        if r[2] < y1 + gap and y0 - gap < r[3]:
+            cut.append((r[0] - gap, r[1] + gap))
+    runs, s = [], x0
+    for a, b in sorted(cut):
+        if b <= s:
+            continue
+        if a > s:
+            runs.append((s, min(a, x1)))
+        s = max(s, b)
+        if s >= x1:
+            break
+    if s < x1:
+        runs.append((s, x1))
+    return [(a, b) for a, b in runs if b - a > 40.0]
+
+
 def find_landing(r1, side, s_pref, keep, taken):
     """Where along the podium side to leave the catwalk gap: the spot nearest s_pref (the tower's own position along
     that side) whose landing zone (the gap plus 1 m each side, LAND_D deep) stays clear of every tower and of the
@@ -1649,10 +1756,6 @@ def build_terrace(B, M, r1, name, towers, landings):
     landing zone."""
     B.rbox("ter_deck", M["white"], grow(r1, -20.0), ZT - DECK_T, ZT - 3.0)
     B.rbox("ter_pavers", M["pavers"], grow(r1, -20.0), ZT - 3.0, ZT)
-    # light lines across the paving, 0.5 cm proud of it
-    for k in range(1, 6):
-        y = r1[2] + (r1[3] - r1[2]) * k / 6.0
-        B.box("ter_neon_teal", M["neon_teal"], r1[0] + 80.0, r1[1] - 80.0, y - 2.0, y + 2.0, ZT, ZT + 0.5, shadow=False)
     # balustrade round the edge, with the landing gaps left open
     for side in ("N", "E", "S", "W"):
         f = Face(side, grow(r1, -40.0))
@@ -1676,6 +1779,7 @@ def build_terrace(B, M, r1, name, towers, landings):
     zones = [[(z[0], z[2]), (z[1], z[2]), (z[1], z[3]), (z[0], z[3])] for _sd, _s, z in landings]
     inner = grow(r1, -150.0)
     n_pl = 0
+    furniture = []                       # planters and benches, which the light lines stop short of
     gx = r1[0] + 300.0
     while gx < r1[1] - 300.0:
         gy = r1[2] + 300.0
@@ -1691,17 +1795,30 @@ def build_terrace(B, M, r1, name, towers, landings):
                 B.box("ter_bench", M["white"], gx + 120.0, gx + 300.0, gy - 25.0, gy + 25.0, ZT, ZT + 42.0)
                 B.box("ter_bench_seat", M["graphite"], gx + 124.0, gx + 296.0, gy - 22.0, gy + 22.0, ZT + 42.0,
                       ZT + 46.0)
+                furniture += [(gx - 90.0, gx + 90.0, gy - 90.0, gy + 90.0),
+                              (gx + 120.0, gx + 300.0, gy - 25.0, gy + 25.0)]
                 n_pl += 1
             gy += 1100.0
         gx += 1100.0
-    log("%s terrace: %d planters with palms and benches, %d landing gaps" % (name, n_pl, len(landings)))
+    # light lines across the paving, 0.5 cm proud of it, stopping 30 cm short of each tower (its outermost outline:
+    # balconies, fins or ribbons) and of the planters and benches, as a set-in light line would
+    n_ln = 0
+    for k in range(1, 6):
+        y = r1[2] + (r1[3] - r1[2]) * k / 6.0
+        for xa, xb in open_runs(r1[0] + 80.0, r1[1] - 80.0, y - 2.0, y + 2.0, towers, furniture, 30.0):
+            B.box("ter_neon_teal", M["neon_teal"], xa, xb, y - 2.0, y + 2.0, ZT, ZT + 0.5, shadow=False)
+            n_ln += 1
+    log("%s terrace: %d planters with palms and benches, %d landing gaps, %d light-line runs" % (
+        name, n_pl, len(landings), n_ln))
 
 
 def build_forecourt(B, M, block, r1, gz, lobbies):
-    """Pavers between the block line (5 cm in) and the glass, and low stone planters with shrubs either side of each
-    lobby canopy (no palms: the forecourt is 3 m deep and fronds would reach the glass)."""
-    bx = grow(block, -5.0)
-    z0, z1 = gz, gz + 2.0
+    """Pavers between the block line and the glass, and low grey planters with shrubs either side of each lobby
+    canopy (no palms: the forecourt is 3 m deep and fronds would reach the glass). The pavers run right to the block
+    line, where job 42's sidewalk, base course or promenade ends, and their top is flush with that paving (job 42's
+    sidewalk top is its lot top + 0.5), so no groove or lip shows along the seam."""
+    bx = block
+    z0, z1 = gz, gz + 0.5
     B.box("court_pavers", M["pavers"], bx[0], bx[1], bx[2], r1[2], z0, z1)                 # S strip
     B.box("court_pavers", M["pavers"], bx[0], bx[1], r1[3], bx[3], z0, z1)                 # N strip
     B.box("court_pavers", M["pavers"], bx[0], r1[0], r1[2], r1[3], z0, z1)                 # W strip
