@@ -205,8 +205,11 @@ class Batch:
 
 
 # ------------------------------------------------------------------ generated meshes
-def build_mesh(name, verts, uvs, groups):
-    """A static mesh asset in MESHD (neon_globe's builder). A triangle faces the way (b - a) x (c - a) points."""
+def build_mesh(name, verts, uvs, groups, collision=None):
+    """A static mesh asset in MESHD (neon_globe's builder). A triangle faces the way (b - a) x (c - a) points.
+    collision: None (visual only: markings, overhead parts), "complex" (collides with its own triangles, for the
+    walkable kerb ramps, tactile strips and refuge islands, as city_grid does its kerbs and ramps) or "upright" (a
+    simple 10-sided k-DOP round the vertical axis, for poles, posts and bollards)."""
     path = f"{MESHD}/{name}"
     sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     sm = sm or tools.create_asset(name, MESHD, unreal.StaticMesh, None)
@@ -230,7 +233,28 @@ def build_mesh(name, verts, uvs, groups):
     _gc = d.get_polygon_group_count() if hasattr(d, "get_polygon_group_count") else 0
     for _ in range(max(sm.get_num_sections(0), _gc) - len(sm.static_materials)):
         sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    if collision:
+        set_collision(sm, name, collision)
     return sm
+
+
+def set_collision(sm, name, kind):
+    """Collision for a generated mesh (best effort, logged when the editor refuses it)."""
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.remove_collisions(sm)          # a rerun would stack a second k-DOP on the first
+        if kind == "upright":
+            sub.add_simple_collisions(sm, unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: simple collision not set ({e})")
+    try:
+        bs = sm.get_editor_property("body_setup")
+        flag = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if kind == "complex" else \
+            unreal.CollisionTraceFlag.CTF_USE_DEFAULT
+        if bs is not None:
+            bs.set_editor_property("collision_trace_flag", flag)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: collision trace flag not set ({e})")
 
 
 def _sub(a, b):
@@ -396,8 +420,8 @@ class Geo:
                    self.vert(xf((ro * ca, ro * sa, z1))), self.vert(xf((r * ca, r * sa, z1)))]
             self.quad(*ids, want=self._dir(xf, (r * ca, r * sa, z0), (-sa * sgn, ca * sgn, 0.0)), slot=slot)
 
-    def build(self, name):
-        return build_mesh(name, self.v, self.uv, list(self.g.items()))
+    def build(self, name, collision=None):
+        return build_mesh(name, self.v, self.uv, list(self.g.items()), collision)
 
 
 def rrect(w, h, r, n=4, cx=0.0, cy=0.0):
@@ -450,7 +474,7 @@ def m_pole():
     for zc, h in ((ARM_Z, 12.0), (SIDE_HEAD_Z, 7.0), (PED_Z, 6.0)):
         r = r_at(zc)
         g.lathe([(r - 0.4, zc - h - 2), (r + 1.8, zc - h), (r + 1.8, zc + h), (r - 0.4, zc + h + 2)], 20, "metal")
-    return g.build("SM_XSig_Pole")
+    return g.build("SM_XSig_Pole", "upright")
 
 
 def m_arm():
@@ -526,7 +550,7 @@ def m_button(sgn):
 def m_post():
     g = Geo()   # push-button post, 9 cm, 121 tall, on a small flange
     g.lathe([(0.0, -2.0), (8.0, -2.0), (8.0, 1.0), (4.5, 3.0), (4.5, 118.0), (3.6, 120.0), (0.0, 121.0)], 16, "metal")
-    return g.build("SM_XSig_Post")
+    return g.build("SM_XSig_Post", "upright")
 
 
 def m_plate():
@@ -549,7 +573,7 @@ def m_bollard():
     for z0, z1 in ((72.0, 79.0), (83.0, 88.0)):
         r0, r1 = 10.0 - 0.6 * (z0 - 4.0) / 88.0 + 0.3, 10.0 - 0.6 * (z1 - 4.0) / 88.0 + 0.3
         g.lathe([(r0 - 0.3, z0 - 0.3), (r0, z0), (r1, z1), (r1 - 0.3, z1 + 0.3)], 20, "band")
-    return g.build("SM_XBollard")
+    return g.build("SM_XBollard", "upright")
 
 
 def m_nose(name, length, round_far):
@@ -571,7 +595,7 @@ def m_nose(name, length, round_far):
     g.prism(inn, 14.5, 15.0, "kerb", top=False, bottom=False, inward=True)      # inner lip, facing the fill
     g.prism(inn, -8.0, 14.5, "fill", bottom=False, sides=False,
             uvs=lambda q: (q[0] / 100.0, q[1] / 100.0))                         # pavers, 0.5 below the kerb top
-    return g.build(name)
+    return g.build(name, "complex")
 
 
 def m_kerb_ramp():
@@ -590,14 +614,14 @@ def m_kerb_ramp():
         g.quad(*[g.vert(p) for p in lip], want=(-90.0 * s, 170.0 * s, 0.0), slot="ramp")
     lip = [(0.0, -200.0, -2.0), (0.0, 200.0, -2.0), (0.0, 200.0, zf), (0.0, -200.0, zf)]
     g.quad(*[g.vert(p) for p in lip], want=(-1.0, 0.0, 0.0), slot="ramp")
-    return g.build("SM_XKerbRamp")
+    return g.build("SM_XKerbRamp", "complex")
 
 
 def m_tactile_strip():
     g = Geo()   # 60 (x, across) by 400 (y, along), top +0.5, bottom -0.5; one UV unit per 40 cm tile
     g.prism([(-30.0, -200.0), (30.0, -200.0), (30.0, 200.0), (-30.0, 200.0)], -0.5, 0.5, "tactile",
             uvs=lambda q: ((q[0] + 30.0) / 40.0, (q[1] + 200.0) / 40.0))
-    return g.build("SM_XTactileStrip")
+    return g.build("SM_XTactileStrip", "complex")
 
 
 A_HW, A_HD, A_HEAD = 7.5, 30.0, 120.0        # arrow shaft half width; straight head half width and length
