@@ -107,6 +107,17 @@ def xform(x, y, z, yaw=0.0, pitch=0.0, sx=1.0, sy=None, sz=None, roll=0.0):
 
 
 _sds = [None]
+_meshes = {}
+
+
+def load_mesh(path):
+    """The static mesh asset at path, loaded once. Raises when it is missing, so the run stops before it builds."""
+    if path not in _meshes:
+        sm = unreal.load_asset(path)
+        if sm is None:
+            raise RuntimeError(f"could not load mesh {path}")
+        _meshes[path] = sm
+    return _meshes[path]
 
 
 def ism_actor(label, sm, mat_list, transforms, shadow=True):
@@ -245,8 +256,8 @@ class Batch:
         h = abs(z1 - z0)
         if h < 0.01:
             return
-        self._add(key, "cyl", CYL, [mat], xform(x, y, (z0 + z1) / 2.0, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0),
-                  shadow)
+        t = xform(x, y, (z0 + z1) / 2.0, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0)
+        self._add(key, "cyl", load_mesh(CYL), [mat], t, shadow)
 
     def raw(self, key, mkey, mesh, mats, t, shadow=True):
         self._add(key, mkey, mesh, mats, t, shadow)
@@ -897,6 +908,7 @@ def tables(cyl, put, M, kit, a0, a1, a_door, yaw_a):
 # ------------------------------------------------------------------ run
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
+    load_mesh(CYL)                                    # before anything is destroyed: a missing engine mesh stops here
     actors = list(ea.get_all_level_actors())
     gone = [a for a in actors if a.get_actor_label().startswith(P)]
     for a in gone:
