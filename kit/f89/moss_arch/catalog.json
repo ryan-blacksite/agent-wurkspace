@@ -1,0 +1,37 @@
+[
+ {
+  "id": "f89.arch.moss_arch.fernwall_410",
+  "file": "f89.arch.moss_arch.fernwall_410.glb",
+  "size_m": [
+   4.1,
+   0.6,
+   4.0
+  ],
+  "material_slots": [
+   "plaster_white",
+   "moss",
+   "fern"
+  ],
+  "picture": "references/floor8-9/v2/floor8-stairs-view.png",
+  "arch_opening_width_m": 3.6,
+  "arch_opening_height_m": 3.7,
+  "arch_spring_height_m": 2.23,
+  "arch_head": "half-ellipse, rise 1.47 m over the 3.60 m span",
+  "pier_width_m": 0.25,
+  "header_above_apex_m": 0.3,
+  "wall_depth_m": 0.6,
+  "reveal_depth_to_niche_back_m": 0.52,
+  "moss_base_proud_of_niche_m": [
+   0.015,
+   0.17
+  ],
+  "greenery_proud_of_moss_m": "about 0.10-0.30 (visible leaf surface median 0.24 m, p90 0.36 m in front of the back face)",
+  "pivot": "bottom centre of the back face (back face at Y=0, faces -Y, bottom Z=0)",
+  "tris": 311067,
+  "verts": 294737,
+  "file_mb": 16.54,
+  "notes": "fern slot carries COLOR_0 per-vertex tint (per-frond greens, lighter tips, dark maidenhair stems); multiply it into the engine foliage material and use two-sided foliage shading. moss slot also carries COLOR_0 (cushion tops light, crevices dark) times a tiling 1 m albedo; normal maps on moss and plaster are 1 m tiles. Plant kinds: Boston fern, maidenhair fern, asparagus fern, golden/jade pothos vines, philodendron, peperomia-style leafy mounds, bird's nest fern, bromeliad rosettes, hanging tassel fern, clover/oxalis tufts. Seeded (SEED 8974) so a rebuild is identical.",
+  "moss_relief": "bun-moss cushions 8-25 cm across, mostly clumped into masses up to ~0.7 m, median 6 cm / p90 11 cm proud of the niche back; 53% of the moss surface stands more than 4 cm above the base",
+  "front_view_coverage": "leaves 42%, moss 58% (ray-cast from the front)"
+ }
+]
