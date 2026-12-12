@@ -63,7 +63,10 @@ checked 10 m at a time, lamps one by one; anything not clear is skipped and logg
 these streets (bxnt_ towers, bxnl_ street life) are left out of those checks, so a re-run after them rebuilds the same
 streets under their cars and benches. On the pad, paving and its checks stop at the coping's inner face (38 cm in
 from the slab edge): out_seawall's railing posts stand 8 cm in and are 104 cm tall, so a footprint reaching the slab
-edge would be blocked by them and the waterfront junctions and streets would never build.
+edge would be blocked by them and the waterfront junctions and streets would never build. Checks on the slab also
+leave out out_seawall's riprap (wallx_stones*, wallx_core): its stones and core panels lie in the water outside the
+wall face, but their tilted bounding boxes reach up to 1.4 m in over the slab top, past the coping, and would block
+the same junctions and streets.
 
 No save step: whoever reviews the result saves it.
 Run in the live editor (the PC session only, as RULES.md says), after city_grid.py and street_traffic.py (their
@@ -99,6 +102,9 @@ CYL = "/Engine/BasicShapes/Cylinder"
 LOG_PATH = os.path.splitext(os.path.abspath(__file__))[0] + ".txt"
 JSON_PATH = os.path.join(HERE, "bayx_north_blocks.json")
 LATER = ("bxnt_", "bxnl_")   # jobs 46 and 47 build on these streets: not obstacles to the street surfaces or lamps
+# out_seawall's riprap on the slab's water faces: tilted stones and sloped core panels whose bounding boxes reach up to
+# about 1.4 m in over the slab top, though the stones themselves lie in the water outside the wall face
+RIPRAP = ("wallx_stones", "wallx_core")
 
 # ---- the pad
 PAD = (-4000.0, 9000.0, 24000.0, 40000.0)     # x0, x1, y0, y1 of bay_slab_n
@@ -393,7 +399,12 @@ def ground_visible(x, y, z_top=PAD_TOP + 300.0):
 
 def blocked(clear, x0, x1, y0, y1, z0, z1, margin=0.0, ignore=LATER):
     """clear.blocked_by, leaving out the Marina jobs that build on these streets (bxnt_, bxnl_), and for the plaza
-    the tram station's stair and lift, which land on it (tramx_)."""
+    the tram station's stair and lift, which land on it (tramx_). A box on the slab (inside the coping, grown by
+    margin) also leaves out out_seawall's riprap (RIPRAP): its stones and core panels lie in the water outside the
+    wall face, and only their tilted bounding boxes reach in over the slab."""
+    if min(x0, x1) - margin >= INNER[0] and max(x0, x1) + margin <= INNER[1] and \
+            min(y0, y1) - margin >= INNER[2] and max(y0, y1) + margin <= INNER[3]:
+        ignore = tuple(ignore) + RIPRAP
     why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=margin)
     if why is None or not str(why).startswith(ignore):
         return why
