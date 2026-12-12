@@ -91,7 +91,6 @@ ZC = 1700.0                                          # sphere centre over the pl
 NFLOORS = DP.NEON_GLOBE_FLOORS                       # 5
 FLOOR_H = 650.0
 SLAB = 45.0
-CORE_R = 650.0                                       # glass core drum
 CORE_HOLE = 680.0                                    # floor slabs start here
 LIFT_R, LIFT_AT = 115.0, 500.0                       # lift shafts: radius, distance from the axis (azimuths 0, 180)
 NEWEL_R, TREAD_R0, TREAD_R1 = 45.0, 60.0, 330.0
@@ -337,19 +336,20 @@ def mesh_glass(skip):
     return g.build("SM_Nglx_GlassSkin")
 
 
-def mesh_disc():
-    """A unit cylinder, r 100, z 0..100, 128 sides (scaled for discs, steps and columns)."""
+def mesh_disc(sides=128, name="SM_Nglx_Disc"):
+    """A unit cylinder, r 100, z 0..100 (scaled for discs, steps and columns; the 16-sided one for small parts)."""
     g = Geo()
-    g.annulus(0.0, 100.0, 100.0, 128, True, "m")
-    g.annulus(0.0, 100.0, 0.0, 128, False, "m")
-    g.ring_wall(100.0, 0.0, 100.0, 128, True, "m")
-    return g.build("SM_Nglx_Disc")
+    g.annulus(0.0, 100.0, 100.0, sides, True, "m")
+    g.annulus(0.0, 100.0, 0.0, sides, False, "m")
+    g.ring_wall(100.0, 0.0, 100.0, sides, True, "m")
+    return g.build(name)
 
 
 def mesh_tube():
-    """A unit open tube, r 100, z 0..100, 96 sides, facing out (glass shafts, the core drum, white bands)."""
+    """A unit open tube, r 100, z 0..100, 96 sides, faced both ways (the lift shafts, the oculus ring)."""
     g = Geo()
     g.ring_wall(100.0, 0.0, 100.0, 96, True, "m")
+    g.ring_wall(100.0, 0.0, 100.0, 96, False, "m")
     return g.build("SM_Nglx_Tube")
 
 
@@ -375,15 +375,34 @@ def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
                             unreal.Vector(sx, sy, sz))
 
 
+def _nm(o):
+    if isinstance(o, (list, tuple)):
+        return tuple(_nm(m) for m in o)
+    if o is None or isinstance(o, str):
+        return o
+    return o.get_name() if hasattr(o, "get_name") else str(o)
+
+
 class Batch:
-    """Instances queued by part key; each key becomes one actor with one InstancedStaticMeshComponent (nglx_<key>).
-    mats: one material, a list (one per slot) or None (keep the mesh's own)."""
+    """Instances queued by part key and by mesh and material: each becomes one actor with one
+    InstancedStaticMeshComponent, labelled nglx_<key>, or nglx_<key>_<n> where one key has several materials
+    (a club's colour, say). mats: one material, a list (one per slot) or None (keep the mesh's own)."""
 
     def __init__(self):
         self.q = {}
+        self.small = {}          # mesh -> a lower-poly stand-in for thin cylinders (r under 30 cm)
 
     def add(self, key, mesh, mats, t, shadow=True):
-        self.q.setdefault(key, (mesh, mats, [], shadow))[2].append(t)
+        v = self.q.setdefault(key, {})
+        v.setdefault((_nm(mesh), _nm(mats), bool(shadow)), (mesh, mats, [], shadow))[2].append(t)
+
+    def items(self):
+        """(label, mesh, mats, transforms, shadow) per actor to make."""
+        for key in sorted(self.q):
+            vs = self.q[key]
+            for i, vk in enumerate(sorted(vs, key=str)):
+                mesh, mats, ts, shadow = vs[vk]
+                yield (key if len(vs) == 1 else "%s_%d" % (key, i + 1)), mesh, mats, ts, shadow
 
     def box(self, key, mat, x0, x1, y0, y1, z0, z1, shadow=True):
         x0, x1 = sorted((x0, x1))
@@ -404,6 +423,8 @@ class Batch:
         """A vertical cylinder (the unit disc mesh) or open tube from z0 to z1."""
         if z1 - z0 < 0.05:
             return
+        if r < 30.0:
+            mesh = self.small.get(mesh, mesh)
         self.add(key, mesh, mat, xform(x, y, z0, 0.0, r / 100.0, r / 100.0, (z1 - z0) / 100.0), shadow)
 
     def ball(self, key, mat, x, y, z, r, shadow=True):
@@ -423,11 +444,10 @@ class Batch:
 
     def flush(self):
         so = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
-        n = 0
-        for key in sorted(self.q):
-            mesh, mats, ts, shadow = self.q[key]
+        n = na = 0
+        for label, mesh, mats, ts, shadow in self.items():
             a = EAS.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
-            a.set_actor_label(P + key)
+            a.set_actor_label(P + label)
             a.set_folder_path(FOLDER)
             root = so.k2_gather_subobject_data_for_instance(a)[0]
             res = so.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root,
@@ -448,7 +468,8 @@ class Batch:
             comp.set_mobility(unreal.ComponentMobility.STATIC)
             comp.add_instances(list(ts), False, True)
             n += len(ts)
-        log("instanced %d pieces in %d actors" % (n, len(self.q)))
+            na += 1
+        log("instanced %d pieces in %d actors" % (n, na))
         self.q = {}
 
 
@@ -1301,6 +1322,7 @@ def run():
     skip, door_m = entrance_cells(face)
     meshes = {"disc": mesh_disc(), "tube": mesh_tube()}
     c = Ctx(Batch(), clear, mats, meshes, gx, gy, face, z)
+    c.B.small[meshes["disc"]] = mesh_disc(16, "SM_Nglx_Disc16")
     side2 = next((sd for sd, v in sorted(block.get("faces", {}).items()) if "Avenue" in str(v) and sd != side), None)
     c.face2 = SIDE_AZ[side2] if side2 else face + 90.0
     if globe_ok:                                         # claimed first, so the plaza's palms keep off it
