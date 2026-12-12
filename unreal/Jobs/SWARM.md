@@ -71,18 +71,48 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | open |
 | 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | open |
 | 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | open |
-| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | | open |
-| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | | open |
+| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | script in (PR #189); runs after its districts |
+| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | script in (PR #190); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | open |
-| 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | | open |
-| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | | open |
-| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | | open |
-| 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | | open |
-| 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged | held |
-| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 34 | open |
+| 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | 24 | script in (PR #191); runs after its districts |
+| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | 34, 36 | open (write it now; runs after 34 and 36) |
+| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | 34, 36 | script in (PR #192); runs after its districts |
+| 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | 34-39, 43, 60, 63-65 | script in (PR #193); runs after its districts |
+| 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged; every district (runs last) | held |
+| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | open |
 | 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
 | 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
+| 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
+
+## City run order (Dec 12): districts first, then what stands on them
+
+The PC's first run of the landmark jobs (60-66) had to come back out: the tram's stations and track, the theater and
+the billboards landed where their districts aren't built yet (empty hills, no ground), and trees and shrubs stopped
+the rest. So the city runs in waves. A job runs only once every job in its Needs is done **and in the level**; the
+numbers are ids, not the run order. The PC builds the runner from this list.
+
+1. **Ground and water** (PC only): 52 `terr_hills`, 41 `bay_inlet`, 54 `rw_river`.
+2. **Streets:** 34 `out_roads`, 42 `bayx_east_streets`, 45 `bayx_north_streets`, 48 `bayx_south_streets` (after 41),
+   59 `rw_streets` (after 54), then 71 `neon_canal` (PC, after 42).
+3. **District buildings:** 35-39 (Uptown, the Strip, Arts, Northwest, the neighborhoods), 43, 46, 49, 55-57, 29, 51.
+4. **District life:** 44, 47, 58, 68, 69, 70.
+5. **Landmarks:** 60 `tram_line`, 61 `port_entry`, 62 `obs_deck`, 63 `conf_center`, 64 `strip_arena`,
+   65 `strip_theater`; then 66 `city_ads`; then 67 `teleport_marks` last.
+
+**Landmarks clear their own spot.** Jobs 60-66 build with `city_clear.Clearance(..., clear_vegetation=True)`: trees,
+palms, shrubs, hedges and scrub inside a piece's box are removed and logged, and the spot counts as clear. Buildings,
+towers, the bay and the protected tower plaza still block, and nothing is removed when they do. Every other job stays
+additions only.
+
+No district sub-levels: `Floor1` is World Partition, which already saves each actor in its own file.
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -738,7 +768,7 @@ grates, lamps every 25 m, benches; the street fronts of job 56's upper floors; a
 land on the west side (job 60, station "River Walk", at the Paseo); paths tying into the bayfront park to the north and
 into `road_bay_drive`. Signs at the street entrances with the River Walk's name and a map.
 
-## 60. `tram_line` (needs nothing)
+## 60. `tram_line` (needs 34, 35-39, 59: the edge roads and the districts its stations stand in)
 **Picture to match:** blacksite-comms `references/city/elevated-tram.png` (quality bar, not the exact layout). Falling short of it gets the hand-in sent back.
 Ryan: "The tram is elevated. You go up to a station and it runs throughout the city above the streets ... you see the city
 as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two tracks, rail top at `TRAM_RAIL_Z` (9 m up).
@@ -752,7 +782,7 @@ as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two trac
 - **Trains:** a sleek three-car train (glass-heavy, white and dark grey, lit inside) at four of the stations, both
   directions. They don't move yet.
 
-## 61. `port_entry` (needs nothing)
+## 61. `port_entry` (needs 29, 42, 45, 46: the bay's pads and harbour, so its search sees the final shoreline)
 **Picture to match:** blacksite-comms `references/city/port-of-entry.png`. Falling short of it gets the hand-in sent back.
 "The only way in is by boat. The port of entry is Ellis Island: you arrive, fill out your information, then enter the
 world." Find a clear spot of open bay water inside `PORT_SEARCH` (water all round, at least 80 m from any shore, pad or
@@ -769,7 +799,7 @@ sky lounge (floor-to-ceiling glass all round, a bar, seating groups facing the v
 tall glass wall), and a lit spire above. Enterable at the top. Don't move or rebuild the tower; add on top and log the
 roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
 
-## 63. `conf_center` (needs nothing)
+## 63. `conf_center` (needs 24: the garage on the same pad)
 On the front two thirds of `CONF_CENTER_BLOCK` (a downtown growth pad; job 24's garage takes its back third and
 serves the venue): a conference center for real summits. A long low glass hall with a deep
 canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
@@ -816,19 +846,19 @@ clubs between. The towers are tall, curved or stepped glass in white, silver and
 - **The Marina (45-47, 29):** job 46 builds waterfront condo towers and mid-rises (balconies, glass, white) instead of
   office towers; job 47 adds yacht berths and a harbour walk with cafés along its water edge, matched to job 29's marina.
 
-## 64. `strip_arena` (needs nothing)
+## 64. `strip_arena` (needs 34, 36: the Strip's roads and blocks)
 **Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_ARENA_BLOCKS` at the west end of the Strip: an arena for game nights and concerts. An oval glass and white
 panel bowl with a lit LED band round the top (showing a generic event graphic), a big forecourt plaza facing the
 boulevard, and a row of sports bars and pubs with patios along the forecourt. Exterior only, plus the main entrance hall.
 
-## 65. `strip_theater` (needs nothing)
+## 65. `strip_theater` (needs 34, 36: the Strip's roads and blocks)
 **Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_THEATER_BLOCK`: Ryan's Greek theater, a rentable stage for lectures and performances. A modern open-air
 amphitheatre: a semicircle of pale stone tiers (real seat height and depth, aisles and handrails), a stage with a slim
 white canopy and a back wall, lighting towers, and a garden round it with olive trees. Seats about 2,000.
 
-## 66. `city_ads` (needs nothing)
+## 66. `city_ads` (needs 34-39, 43, 60, 63-65: it hangs frames on what they build)
 **Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 Ryan loves this: billboards and ad space all over the city, rentable later. Build empty, well-made ad frames (lit LED
 screens and backlit poster frames, in sizes: tower-top screens, building-wrap screens, street-level poster frames, bus
@@ -843,7 +873,7 @@ spawn point beside it named after the district, made with `launch_spawn_points.p
 which lands with PR #180). Check every spot with `city_clear.py`; on a district that isn't built yet, put the landmark on
 its centre block's corner and log it.
 
-## 68. `uptown_blvd` (needs 34)
+## 68. `uptown_blvd` (needs 29, 34, 35)
 **Picture to match:** blacksite-comms `references/city/uptown.png`. Falling short of it gets the hand-in sent back.
 Ryan (Dec 12): Uptown is "where all of the rich, bougie, expensive people live ... close to the marina ... a Rodeo Drive
 Sunset Boulevard type feel. Eateries out on the streets ... red fucking carpet into some of the hotels or the apartments."
@@ -876,3 +906,75 @@ through the pad from one bay edge to another in a gentle curve, past the globe b
 streets (that street becomes canal-side promenades on both banks, cars off it). Water at the bay's height, lit teal from
 below; stone banks with railings, steps down to small boat landings, footbridges and one road bridge where streets cross.
 Hide the slab under the channel (hide, never delete) and log it in `unreal/Scripts/neon_canal.txt`.
+
+## Floors 8/9 custom pieces (jobs 72-79, Ryan, Dec 12)
+**Pictures to match:** blacksite-comms `references/floor8-9/v2/` (the five pictures and `BRIEF.md`). Each job names
+the picture its piece comes from. A piece that doesn't read like the one in its picture goes back.
+
+Ryan said go on a five-step plan: the PC builds the shell, places standard pieces (chairs, sofas, poufs, desks, plants,
+paper lanterns, globe pendants, props) from Fab and Megascans, then lights and dresses the floors. Jobs 72-78 are only
+the custom pieces no library has. The bar is AAA, not a C-grade game. These are not Unreal scripts: the hand-in is glb.
+- **Tools:** Blender (headless, 5.x; in the cloud it's the `bpy` package from PyPI on Python 3.11) or Sculta. Sculta
+  makes no UVs, so any piece modelled there gets its UVs in Blender. `sculta/trial-2026-12-11/` shows the setup.
+- **Who (Dec 12):** cloud Bridget's Blender workers build 72-78. The Mac workers have no Blender and no current copy
+  of the repo, so these jobs moved off them; a worker without Blender and a fresh clone doesn't take a glb job.
+- **Materials:** the PC puts real scanned materials (oak, concrete, moss, glass, black metal) on the pieces in Unreal.
+  So give every piece clean UVs at real-world scale (1 UV unit = 1 m) and one material slot per surface, named after
+  it: `oak`, `oak_fluted`, `oak_dark`, `concrete`, `plaster_white`, `moss`, `fern`, `glass`, `black_metal`, `stone`,
+  `soil`, `led`. Pack preview textures of your own into the glb so the render reads right; they get swapped later.
+- **Format:** glTF 2.0 binary (`.glb`), metres, one piece per file, in your job's folder only. Ids
+  `f89.<arch|furn|decor>.<kind>.<variant>`, used as the file name. Floor pieces sit on Z=0 at their footprint centre;
+  wall pieces have the back face at Y=0, bottom at Z=0, centred on X. Everything faces -Y. No negative scale, no
+  leftover modifiers, bevelled edges (nothing perfectly sharp). Add a `catalog.json` in your folder (id, size, file,
+  material slots, picture it matches).
+- **Preview:** render each piece with `sculta/trial-2026-12-11/tools/judge_render.py` and put the render next to the
+  crop of its picture in `previews/` in your folder.
+- **Self-review:** the passes in `RULES.md` apply: at least one bug pass and one cleanup pass, held against the
+  picture at the photoreal bar. List what each found in your PR.
+- **Hand-in:** a PR from `swarm/<job-id>` that adds files under your folder and nothing else. Bridget reviews and
+  merges it, or sends it back.
+
+## 72. `kit89_glass9` (cloud Blender worker)
+From `floor9-wall-offices.png`: the glass fronts of the floor 9 wall offices. Sections in straight and rounded-corner
+shapes, floor-to-ceiling glass in thin black frames, a glass door per office with a slim black pull. Give each
+section's width, height and corner radius in `catalog.json` so the PC can line them up along the wall.
+
+## 73. `kit89_glass8` (cloud Blender worker, after 72)
+From `floor8-stairs-view.png` and `floor8-offices.png`: the floor 8 hallway office fronts, one story only. Glass in
+thin black frames with warm wood panels below or between the panes, glass doors (single and double), sections that
+follow a curve (give the radius of each, and supply straight ones too). Sized for one story, never two.
+
+## 74. `kit89_moss_arch` (cloud Blender worker)
+From `floor8-stairs-view.png`: the arch in the white wall filled with a moss and fern wall. The white wall section
+with the arched opening, a deep reveal, and the moss panel inside with ferns that stand out from it. Use the arch's
+proportions in the picture; give its width and height in `catalog.json`. **The moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
+
+## 75. `kit89_stage` (cloud Blender worker)
+From `floor8-stairs-view.png`: the low curved wood stage under the moss arch. A shallow curved platform, warm wood
+with real board seams, a small shadow gap at the floor, sized to sit under the arch.
+
+## 76. `kit89_planter` (cloud Blender worker)
+From `floor8-stairs-view.png`: the round wood planter in front of the stage, with its tree bed: a round wood-slatted
+or bent-wood tub, soil, and a ground-cover bed. Leave the tree out; the PC sets a library tree in it. Give the
+opening's diameter in `catalog.json`.
+
+## 77. `kit89_reception` (cloud Blender worker)
+From `floor8-elevator-entry.png`: the curved reception counter with a fluted wood front and a dark top, the white
+wall panel with the half-round moss backdrop set into it, and the Wurkit sign on the moss. The sign uses our logo from
+`unreal/SourceArt/Branding/wurkit_lockup_dark.png` (traced to real 3D letters in Blender), never the logo in the picture. The backdrop's **moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
+
+## 78. `kit89_cove` (cloud Blender worker)
+From `floor8-stairs-view.png` and `floor9-open-seating.png`: the wavy cove ceiling sections under and around floor
+9's slab edge: soft curving plaster with a recessed slot for a warm LED line (slot `led`). Sections tile end to end
+along a curve; give their length and radius in `catalog.json`.
+
+## 79. `f89_build` (PC Claude session only)
+**Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
+matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
+lighting pass and dressing, then the shots from each picture's angle.

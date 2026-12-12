@@ -393,10 +393,13 @@ def build_mainland():
     if not CLEAR.is_clear(x0, x1, y0, y1, -3800.0, -3600.0, margin=0.0, what="mainland pier"):
         count("mainland_skipped")
         return
+    if not CLEAR.commit():
+        count("mainland_skipped")
+        return
     pier(x0, x1, y0, y1, False)
     fx, fy, fyaw = MAIN_FERRY
     fb = ferry_box(fx, fy, fyaw)
-    if CLEAR.is_clear(fb[0], fb[1], fb[2], fb[3], -3800.0, -2300.0, margin=50.0, what="mainland ferry"):
+    if CLEAR.is_clear(fb[0], fb[1], fb[2], fb[3], -3800.0, -2300.0, margin=50.0, what="mainland ferry") and CLEAR.commit():
         ferry(fx, fy, fyaw)
     else:
         count("mainland_skipped")
@@ -558,7 +561,7 @@ def main():
 
     WORLD = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     WATER_IGNORE = [a for a in eas.get_all_level_actors() if "water" in a.get_actor_label().lower()]
-    CLEAR = city_clear.Clearance(own_prefix=PREFIX, log=log, allow_water=True)
+    CLEAR = city_clear.Clearance(own_prefix=PREFIX, log=log, allow_water=True, clear_vegetation=True)
 
     surfaces = surface_boxes()
     site = find_site(surfaces)
@@ -574,7 +577,8 @@ def main():
     build_mainland()
     spawn_isms()
     spawn_lights()
-    log("port_entry: done. island at (%.0f, %.0f). counts: %s" % (cx, cy, dict(sorted(COUNTS.items()))))
+    log("port_entry: done. island at (%.0f, %.0f). counts: %s; trees/shrubs cleared: %d"
+        % (cx, cy, dict(sorted(COUNTS.items())), CLEAR.cleared))
 
 
 try:

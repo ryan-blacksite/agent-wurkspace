@@ -24,8 +24,9 @@ Every actor of a frame is labelled adsx_<place>_<nn>_<part>_<SIZE> (one Instance
 group per actor, as every city job does), so a frame is found by its adsx_<place>_<nn>_ prefix, and every actor
 of it ends in its size: a frame can be rented, moved or re-skinned as a unit, or by size.
 
-Additions only. Destroys only its own adsx_ actors at the start. Every spot is checked with city_clear
-(Clearance / is_clear / claim) and stood on clear.ground; anything not clear is skipped and logged.
+Additions only, except trees and shrubs in its own spot. Destroys only its own adsx_ actors at the start. Every spot
+is checked with city_clear (Clearance / is_clear / claim, clear_vegetation=True) and stood on clear.ground: trees and
+shrubs in the spot are removed and logged; anything else in the way means the spot is skipped and logged.
 Never saves anything.
 
 Run in the live editor (PC session only):   py "Scripts/city_ads.py"
@@ -305,8 +306,7 @@ def clear_box(clear, what, x, y, yaw, depth, width, z0, z1, margin=50.0):
     x0, x1, y0, y1 = aabb(x, y, yaw, depth, width)
     if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what):
         return False
-    clear.claim(x0, x1, y0, y1, z0, z1)
-    return True
+    return clear.claim(x0, x1, y0, y1, z0, z1)
 
 
 def skip(what, x, y, why):
@@ -405,10 +405,15 @@ def place_pylon(clear, M, place, x, y, yaw, banner=False, wide=False):
     if hi is None:
         return skip(f"{place} tower-top", x, y, why)
     base = hi + 10.0
-    if not clear_box(clear, f"{place} tower-top mast", x, y, yaw, 620.0, 620.0, lo - 100.0, base + 1450.0):
+    mast = aabb(x, y, yaw, 620.0, 620.0) + (lo - 100.0, base + 1450.0)
+    screen = aabb(x, y, yaw, 320.0, 2100.0) + (base + 1600.0, base + 2700.0)
+    # check both before claiming either, so a refused screen leaves the mast spot (and its trees) alone
+    if not clear.is_clear(*mast, margin=50.0, what=f"{place} tower-top mast"):
         return False
-    if not clear_box(clear, f"{place} tower-top screen", x, y, yaw, 320.0, 2100.0, base + 1600.0,
-                     base + 2700.0):
+    if not clear.is_clear(*screen, margin=50.0, what=f"{place} tower-top screen"):
+        clear.rollback()
+        return False
+    if not (clear.claim(*mast) and clear.claim(*screen)):
         return False
     fr = Frame(place, "TOWERTOP", x, y, yaw)
     build_pylon(fr, M, next_ad(), base, lo, next_ad() if banner else None, wide)
@@ -594,7 +599,7 @@ def run():
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors")
     ad_colors()
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     M = build_materials()
 
     # 1. the Strip first: most of them, big and glowing
@@ -630,7 +635,8 @@ def run():
     spawn_texts()
     made = ", ".join(f"{v} {k[1]}" for k, v in sorted(N.items()))
     log(f"frames by place and size: {made or 'none'}")
-    log(f"skipped {SKIPPED[0]} spots for ground, {clear.skipped} spots that were not clear")
+    log(f"skipped {SKIPPED[0]} spots for ground, {clear.skipped} spots that were not clear, "
+        f"{clear.cleared} tree/shrub pieces cleared")
 
 
 try:

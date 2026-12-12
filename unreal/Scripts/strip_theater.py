@@ -32,7 +32,8 @@ What it builds and where:
 - Every spot is checked with city_clear.Clearance before it is built and the site box is claimed after; the garden
   is checked piece by piece. Heights come from downward ground traces, never a guess. A blocked or far too steep
   site is logged and left empty.
-- Removes: nothing. At the start it destroys only its own thtx_ actors, so a re-run gives the same result.
+- Removes: only trees and shrubs inside its own site (city_clear clear_vegetation=True, each one logged). At the
+  start it destroys its own thtx_ actors, so a re-run gives the same result.
 - Scripts only: it never opens, runs or saves the Unreal editor or level, never edits the landscape, and adds no
   big assets (the materials it makes are small, in /Game/City/Strip/Theater).
 
@@ -629,7 +630,8 @@ def garden_spot(clear, x, y, hx, hy, h, what):
         return None
     if not clear.is_clear(x - hx, x + hx, y - hy, y + hy, gz, gz + h, what=what):
         return None
-    clear.claim(x - hx, x + hx, y - hy, y + hy, gz, gz + h)
+    if not clear.claim(x - hx, x + hx, y - hy, y + hy, gz, gz + h):
+        return None
     return gz
 
 
@@ -700,7 +702,7 @@ def run():
     log(f"job 65 strip_theater on {BLOCK} ({bx0:.0f}..{bx1:.0f}, {by0:.0f}..{by1:.0f}); "
         f"theater origin ({ox:.0f}, {oy:.0f}), +y toward the Strip")
 
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
 
     # ----- the ground under the terrace
     w = PLINTH[1] - PLINTH[0]
@@ -736,7 +738,9 @@ def run():
                           base + 1900.0, what="theater terrace"):
         log("skip: the theater site is not clear; nothing built")
         return
-    clear.claim(ox + PLINTH[0], ox + PLINTH[1], oy + PLINTH[2], oy + PLINTH[3], bot, base + 1900.0)
+    if not clear.claim(ox + PLINTH[0], ox + PLINTH[1], oy + PLINTH[2], oy + PLINTH[3], bot, base + 1900.0):
+        log("skip: trees on the theater site couldn't be removed; nothing built")
+        return
 
     MATS = build_materials()
     batch = Batch()
@@ -784,7 +788,7 @@ def run():
     garden_batch.flush()
 
     log(f"cavea: {ROWS} tiers, about {SEATS[0]} seats; top of the seating z {base + z_top:.0f}")
-    log(f"skipped {clear.skipped} spots that were not clear")
+    log(f"skipped {clear.skipped} spots that were not clear; cleared {clear.cleared} tree/shrub pieces in the way")
 
 
 try:

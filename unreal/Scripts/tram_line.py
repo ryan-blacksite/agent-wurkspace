@@ -9,7 +9,9 @@ What it builds (label prefix tramx_, folder City/Tram; additions only, nothing e
   A pale concrete box deck 9 m wide (TRAM_GAUGE_W), glass parapets with steel caps, rails on the deck, and curves of
   75 m radius at the four corners. Built from 5 m pieces. Single columns every TRAM_COLUMN_EVERY (30 m), each with a
   cap under the deck. Every spot is checked with city_clear before it is placed; a column that is in the way shifts
-  along the line (never into a lane), and a deck piece that is in the way is skipped and logged.
+  along the line (never into a lane), and a deck piece that is in the way is skipped and logged. Trees and shrubs
+  under the line are not "in the way": city_clear (clear_vegetation=True) removes the ones inside a piece's box and
+  logs them.
 - Eight stations (TRAM_STATIONS, 60 m long): side platforms either side of the two tracks (one per track: a centre
   island won't fit between tracks 4.5 m apart without widening the deck), a long glass canopy, two stair-and-lift cores
   to the street on each side of the road (the River Walk station keeps its west side only, because its east side is
@@ -312,7 +314,10 @@ class Fr:
 
 
 def ok_box(clear, box, what):
-    return clear.is_clear(*box, margin=10.0, what=what)
+    """Checks one box that is built straight away when it is clear (its trees and shrubs go now)."""
+    if not clear.is_clear(*box, margin=10.0, what=what):
+        return False
+    return clear.commit()
 
 
 # ------------------------------------------------------------------ the loop
@@ -419,7 +424,7 @@ def deck_pass(B, clear, poly, cum, total, stations):
             continue
         fr = Fr(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0), (q[0] - p[0], q[1] - p[1]))
         hs = ln / 2.0
-        if not clear.is_clear(*fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), margin=10.0):
+        if not ok_box(clear, fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), ""):
             gaps.append(cum[i])
             continue
         # run each piece past its ends by the miter, so the offset rails and edges close up on the corners
@@ -448,6 +453,9 @@ def column_at(B, clear, x, y, t):
     if not clear.is_clear(x - COL_R, x + COL_R, y - COL_R, y + COL_R, z, CAP_BOT, margin=10.0, what=""):
         return False
     if not clear.is_clear(x - 250.0, x + 250.0, y - 250.0, y + 250.0, CAP_BOT, CAP_TOP, margin=10.0, what=""):
+        clear.rollback()      # the shaft passed but the cap didn't: keep the shaft spot's trees
+        return False
+    if not clear.commit():
         return False
     B.cyl("column", x, y, z, CAP_BOT, COL_R)
     Fr((x, y), t).box(B, "cap", -120.0, 120.0, -250.0, 250.0, CAP_BOT, CAP_TOP)
@@ -480,7 +488,18 @@ def column_pass(B, clear, poly, cum, total, stations):
 
 # ------------------------------------------------------------------ stations
 def plan_station(clear, st):
-    """Checks the station's structure (columns and caps, the two platforms, the canopy). Returns a reason, or None if OK."""
+    """Checks the station's structure (columns and caps, the two platforms, the canopy). Returns a reason, or None if OK.
+    Trees and shrubs in its spots go only when every check passes (an OK station is always built)."""
+    why = _check_station(clear, st)
+    if why is None:
+        if not clear.commit():
+            return "trees in its spot couldn't be removed"
+    else:
+        clear.rollback()
+    return why
+
+
+def _check_station(clear, st):
     fr = st["fr"]
     name = st["name"]
     zs = []
@@ -641,7 +660,7 @@ def build_station(B, clear, st, stations):
     build_cores(B, clear, st)
     if name in TRAIN_STATIONS:
         for u_c in (TRACK_U, -TRACK_U):
-            if train_ok(clear, st, u_c):
+            if train_ok(clear, st, u_c) and clear.commit():
                 build_train(B, st, u_c)
                 count("trains")
             else:
@@ -655,7 +674,7 @@ def run():
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors")
 
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     MATS.update(build_materials())
     B = Batch()
 
@@ -677,7 +696,7 @@ def run():
     B.flush()
 
     log("placed: " + (", ".join(f"{k} {v}" for k, v in sorted(CNT.items())) or "nothing"))
-    log(f"skipped {clear.skipped} spots that were not clear")
+    log(f"skipped {clear.skipped} spots that were not clear; cleared {clear.cleared} tree/shrub pieces in the way")
 
 
 try:
