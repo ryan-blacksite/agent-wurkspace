@@ -864,11 +864,21 @@ def footprint(kind, x, y, yaw):
     return (x - hx, x + hx, y - hy, y + hy)
 
 
+# the helipad deck is 20 cm, but city_clear drops any box thinner than SURFACE_H (40 cm) as ground, so its claim
+# would vanish and later plant could land through the deck: it checks and claims the 2.2 m of headroom over it
+CLAIM_H = {"helipad": 220.0}
+
+
+def claim_h(kind):
+    """Height a piece is checked and claimed with: its own, the CLAIM_H headroom, never under SURFACE_H."""
+    return max(PIECES[kind][2], CLAIM_H.get(kind, 0.0), CC.SURFACE_H + 1.0)
+
+
 def place(b, clear, MS, kind, x, y, z, yaw, rng, support_r=None):
     """Check the piece's box at roof level (4 m margin: stairs, hatches, the plant already there), check the roof is
     flat under it, then place its meshes and claim the box. False when it doesn't fit."""
     x0, x1, y0, y1 = footprint(kind, x, y, yaw)
-    h = PIECES[kind][2]
+    h = claim_h(kind)
     if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + h, margin=MARGIN,
                           what=f"{kind} on roof at ({x:.0f},{y:.0f},{z:.0f})"):
         return False
@@ -947,7 +957,10 @@ def run():
     if not pads:
         log("no flat roof with room for a helipad")
 
+    pad_r = PIECES["helipad"][0] + MARGIN                # the pad's own point and its 4 m apron take no plant
     for (z, x, y) in cand:
+        if any(abs(x - px) <= pad_r and abs(y - py) <= pad_r for px, py in pads):
+            continue
         rng = random.Random(seed_of(x, y))
         yaw = 90.0 * rng.randrange(4)                 # plant lines up with the building (the grid is axis-aligned)
         table = [("hvac", 3), ("duct", 2), ("cooling", 1), ("tank", 2), ("terrace", 1), ("ant", 1)]
