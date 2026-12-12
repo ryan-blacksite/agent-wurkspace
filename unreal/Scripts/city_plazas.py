@@ -95,6 +95,9 @@ def ism_actor(label, sm, mat_list, transforms):
         if m_ is not None:
             comp.set_material(i, m_)
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
+    for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
+        if _m is not None:
+            unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -214,9 +217,17 @@ def build_materials():
 
 
 # ------------------------------------------------------------------ ground
+STREET_RISE = 150.0       # highest ground above street level (CP.G) a piece may stand on, cm
+
+
 def ground_at(clear, x, y):
     """Ground height at (x, y) from city_clear (a downward trace)."""
-    return clear.ground(x, y)
+    z = clear.ground(x, y)
+    # Dec 11: west of x ~-43000 the coast terrain (bay_coast_terrain) covers the grid's edge, up to 24 m above the
+    # street, and pieces were landing on the hillside. Street pieces belong at street level: no ground up there.
+    if z is not None and z > CP.G + STREET_RISE:
+        return None
+    return z
 
 
 def seed_of(x, y):
