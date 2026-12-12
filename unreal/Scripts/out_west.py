@@ -981,8 +981,13 @@ def front_yaw(block):
     return 90.0 if dy > 0 else -90.0
 
 
-def main_site(b, clear, f, block, w, d, h, what, x_front=None):
-    """Find, plinth and claim the main building's lot: w deep (local x, its front at x_front), d wide."""
+DOOR_W = 240.0          # a walk-in glass door bay, 2.4 m clear
+
+
+def main_site(b, clear, f, block, w, d, h, what, x_front=None, door_w=None):
+    """Find, plinth and claim the main building's lot: w deep (local x, its front at x_front), d wide. With door_w,
+    the front has a walk-in door at its middle: steps go down from the plinth edge in front of it (when the base
+    stands 25 cm or more over the ground there), laid before the claim so the building's own claim can't block them."""
     xf = MAIN_X[1] if x_front is None else x_front
     lx = xf - w / 2.0
     s = find_lot(clear, [f.world(lx, 0.0)], w, d, h, f.yaw, f"{what} on {block}")
@@ -990,8 +995,36 @@ def main_site(b, clear, f, block, w, d, h, what, x_front=None):
         return None, None
     mf = site_frame(b, s)
     plinth(mf, s)
+    if door_w:
+        # steps_down works on a frame's y faces: turn the site a quarter so its front (+x) is that frame's -y
+        fr = Frame(b, s["cx"], s["cy"], s["base"], s["yaw"] + 90.0)
+        steps_down(fr, clear, dict(s, w=s["d"], d=s["w"]), -1.0, door_w + 80.0, 0.0, f"{what} door steps {block}")
     claim_site(clear, s, 20.0)
     return s, mf
+
+
+def glazed_front(gf, L, z0, z1, step, mull, riser=12.0, door_w=DOOR_W, door_h=280.0, head=True, label="gf"):
+    """A shop-glass front on a face frame (x out) across L, with a walk-in door bay in the middle: the riser, the
+    glass and the mullions stop either side of the opening, so it is clear from the floor to the door head; slim
+    jambs, a head, glass over the door, and two sliding leaves parked open behind the fixed glass."""
+    h, dw = L / 2.0, door_w / 2.0
+    for u0, u1 in ((-h, -dw - 8.0), (dw + 8.0, h)):
+        if riser > 0.0:
+            gf.box(f"{label}_riser", "black", 0.0, (u0 + u1) / 2.0, z0, z0 + riser, 8.0, u1 - u0)
+        gf.box(f"{label}_glass", "glass", 0.0, (u0 + u1) / 2.0, z0 + riser, z1, 2.0, u1 - u0)
+    gf.box(f"{label}_glass", "glass", 0.0, 0.0, z0 + door_h + 8.0, z1, 2.0, door_w + 16.0)
+    if head:
+        gf.box(f"{label}_door_head", mull, 4.0, 0.0, z0 + door_h, z0 + door_h + 8.0, 8.0, door_w + 16.0)
+    for sy in (-1.0, 1.0):
+        gf.box(f"{label}_door_jamb", mull, 4.0, sy * (dw + 4.0), z0, z1, 8.0, 8.0)
+        gf.box(f"{label}_door_leaf", "glass", -8.0, sy * (dw + dw - 4.0), z0 + 1.0, z0 + door_h - 2.0, 2.0, dw)
+        gf.box(f"{label}_door_pull", "steel", -11.0, sy * (dw + 20.0), z0 + 95.0, z0 + 105.0, 3.0, 30.0)
+    n = max(1, int(round(L / step)))
+    for i in range(n + 1):
+        u = -h + L * i / n
+        if abs(u) > dw + 20.0:
+            gf.box(f"{label}_mullion", mull, 4.0, u, z0 + riser, z1, 8.0, 7.0)
+    bump("walk-in doors")
 
 
 def face_frames(mf, w, d):
@@ -1467,7 +1500,7 @@ def build_gallery(b, clear, rng, block, name, studios):
     g = 720.0
     ups = rng.randint(1, 3)
     H = g + ups * 420.0
-    s, mf = main_site(b, clear, f, block, w, d, H + 300.0, "gallery")
+    s, mf = main_site(b, clear, f, block, w, d, H + 300.0, "gallery", door_w=DOOR_W)
     if s is None:
         SKIPPED.append(f"gallery on {block}")
         return False
@@ -1488,13 +1521,8 @@ def build_gallery(b, clear, rng, block, name, studios):
         while u < d / 2.0 - 150.0:
             mf.cyl("gal_spot", "black", tx, u, g - 50.0, g - 34.0, 5.0)
             u += 180.0
-    n = int((d - 120.0) // 270.0)                                  # the tall glass front
-    pw = (d - 120.0) / n
-    gf = mf.sub(fx - 30.0, 0.0, 0.0)
-    gf.box("gal_riser", "black", 0.0, 0.0, 0.0, 15.0, 8.0, d - 120.0)
-    gf.box("gal_glass", "glass", 0.0, 0.0, 15.0, g - 40.0, 2.0, d - 120.0)
-    for i in range(n + 1):
-        gf.box("gal_mullion", "mullion_light", 4.0, -d / 2.0 + 60.0 + pw * i, 15.0, g - 40.0, 8.0, 7.0)
+    gf = mf.sub(fx - 30.0, 0.0, 0.0)                               # the tall glass front with its door
+    glazed_front(gf, d - 120.0, 0.0, g - 40.0, 270.0, "mullion_light", riser=15.0, door_h=300.0, label="gal")
     gf.box("gal_fascia", mk, 10.0, 0.0, g - 40.0, g, 60.0, d)
     bw = mf.sub(fx - R + 4.0, 0.0, 0.0)                            # paintings on the back wall
     u = -d / 2.0 + 380.0
@@ -1508,8 +1536,8 @@ def build_gallery(b, clear, rng, block, name, studios):
         ff = mf.sub(wx + 10.0, wy, 0.0)
         artwork(ff, rng, -200.0, 220.0, 220.0, 170.0)
         artwork(ff, rng, 220.0, 220.0, 140.0, 180.0)
-    for ly in (-2300.0, 0.0, 2300.0):
-        plinth_piece(mf, rng, fx - R * 0.3, ly, 1.0)
+    for ly in (-2300.0, 0.0, 2300.0):                              # the middle piece stands back, clear of the door
+        plinth_piece(mf, rng, fx - R * (0.62 if ly == 0.0 else 0.3), ly, 1.0)
     for sy in (-1.0, 1.0):
         mf.box("gal_bench", "furn_white", fx - R * 0.35, sy * 750.0, 1.0, 45.0, 50.0, 170.0)
         mf.light("gal_light", fx - R * 0.5, sy * 1300.0, g - 120.0, 900.0, 1500.0, (255, 244, 228))
@@ -1551,7 +1579,7 @@ def build_showroom(b, clear, rng, block, name, studios):
     floors = rng.randint(4, 6)
     fh = 380.0
     H = g + (floors - 1) * fh
-    s, mf = main_site(b, clear, f, block, w, d, H + 300.0, "showroom")
+    s, mf = main_site(b, clear, f, block, w, d, H + 300.0, "showroom", door_w=DOOR_W)
     if s is None:
         SKIPPED.append(f"showroom on {block}")
         return False
@@ -1571,16 +1599,13 @@ def build_showroom(b, clear, rng, block, name, studios):
             mf.box("sr_downlight", "soffit_glow", xb + R * (0.3 + 0.45 * j), -2000.0 + k * 1330.0, g - 33.0, g - 30.0,
                    260.0, 260.0)
     gf = mf.sub(fx - 30.0, 0.0, 0.0)                               # the glass front, piers every 9 m
-    gf.box("sr_riser", "black", 0.0, 0.0, 0.0, 12.0, 8.0, d - 60.0)
-    gf.box("sr_glass", "glass", 0.0, 0.0, 12.0, g - 50.0, 2.0, d - 60.0)
-    n = int((d - 60.0) // 300.0)
-    for i in range(n + 1):
-        u = -d / 2.0 + 30.0 + (d - 60.0) * i / n
-        if i % 3 == 0:
+    glazed_front(gf, d - 60.0, 0.0, g - 50.0, 300.0, "mullion", riser=12.0, door_h=280.0, label="sr")
+    for k in range(7):                                             # piers every 9 m, clear of the door bay
+        u = -d / 2.0 + 30.0 + (d - 60.0) * k / 6.0
+        if abs(u) > DOOR_W / 2.0 + 60.0:
             gf.box("sr_pier", mk, 10.0, u, 0.0, g, 50.0, 50.0)
-        else:
-            gf.box("sr_mullion", "mullion", 4.0, u, 12.0, g - 50.0, 7.0, 6.0)
-    gf.box("sr_transom", "mullion", 4.0, 0.0, 440.0, 446.0, 7.0, d - 60.0)
+    for u0, u1 in ((-d / 2.0 + 30.0, -DOOR_W / 2.0 - 8.0), (DOOR_W / 2.0 + 8.0, d / 2.0 - 30.0)):
+        gf.box("sr_transom", "mullion", 4.0, (u0 + u1) / 2.0, 440.0, 446.0, 7.0, u1 - u0)
     gf.box("sr_fascia", "black", 14.0, 0.0, g - 50.0, g + 40.0, 30.0, d)
     gf.text("sr_name", name, 30.0, 0.0, g - 5.0, 52.0, (250, 248, 242))
     gf.box("sr_canopy", "black", 70.0, 0.0, g - 60.0, g - 50.0, 140.0, d - 400.0)
@@ -1602,7 +1627,7 @@ def build_showroom(b, clear, rng, block, name, studios):
                 bed_set(mf, rng, lx, ly, 1.0)
             sets.append(kind)
     for k in range(3):
-        floor_lamp(mf, fx - 160.0, -1700.0 + k * 1700.0, 1.0, 170.0)
+        floor_lamp(mf, fx - 160.0, (-1700.0, -900.0, 1700.0)[k], 1.0, 170.0)   # none in the door's way
         mf.light("sr_light", xb + R * 0.5, -1800.0 + k * 1800.0, g - 120.0, 1000.0, 1500.0, (255, 226, 190))
     for key, (ff, L) in face_frames(mf, w, d).items():
         if key == "front":
@@ -1661,26 +1686,32 @@ def build_market(b, clear, rng, block, name, studios):
     a = math.radians(22.0)
     rise = d / 2.0 * math.tan(a)
     top = E + rise
-    s, mf = main_site(b, clear, f, block, w, d, top + 200.0, "market hall")
+    s, mf = main_site(b, clear, f, block, w, d, top + 200.0, "market hall", door_w=600.0)
     if s is None:
         SKIPPED.append(f"market hall on {block}")
         return False
     mf.box("hall_floor", "pavers_light", 0.0, 0.0, -1.0, 1.5, w - 20.0, d - 20.0)
     for key, (ff, L) in face_frames(mf, w, d).items():
-        door = key in ("front", "back")
-        ff.box("hall_base", "stone_white", -10.0, 0.0, 0.0, 80.0, 20.0, L)
-        if door:
-            ff.box("hall_base_gap", "pavers_light", -10.0, 0.0, 0.0, 82.0, 24.0, 600.0)   # threshold over the gap
+        door = key == "front"                        # a 6 m open doorway into the middle aisle, floor to 3.3 m
+        dh = 300.0 if door else 0.0
+        spans = ((-L / 2.0, -dh - 14.0), (dh + 14.0, L / 2.0)) if door else ((-L / 2.0, L / 2.0),)
+        for u0, u1 in spans:
+            ff.box("hall_base", "stone_white", -10.0, (u0 + u1) / 2.0, 0.0, 80.0, 20.0, u1 - u0)
+            ff.box("hall_glass", "glass", -12.0, (u0 + u1) / 2.0, 80.0, E - 30.0, 2.0, u1 - u0)
+            ff.box("hall_transom", "steel", -12.0, (u0 + u1) / 2.0, 340.0, 346.0, 6.0, u1 - u0)
         n = int(L // 300.0)
         for i in range(n + 1):
             u = -L / 2.0 + L * i / n
+            if door and abs(u) < dh + 30.0:
+                continue
             ff.box("hall_column" if i % 2 == 0 else "hall_mullion", "steel", -12.0, u, 0.0, E,
                    26.0 if i % 2 == 0 else 8.0, 26.0 if i % 2 == 0 else 6.0)
-        ff.box("hall_glass", "glass", -12.0, 0.0, 80.0, E - 30.0, 2.0, L)
-        ff.box("hall_transom", "steel", -12.0, 0.0, 340.0, 346.0, 6.0, L)
         ff.box("hall_eave", "steel", -12.0, 0.0, E - 30.0, E, 30.0, L + 20.0)
         if door:
-            ff.box("hall_door", "int_lobby", -14.0, 0.0, 0.0, 300.0, 2.0, 580.0)
+            for sy in (-1.0, 1.0):
+                ff.box("hall_door_post", "steel", -12.0, sy * (dh + 7.0), 0.0, E - 30.0, 26.0, 14.0)
+            ff.box("hall_door_head", "steel", -12.0, 0.0, 330.0, 342.0, 26.0, 2 * dh + 28.0)
+            ff.box("hall_glass", "glass", -12.0, 0.0, 342.0, E - 30.0, 2.0, 2 * dh)
             ff.box("hall_canopy", "steel", 120.0, 0.0, 330.0, 345.0, 260.0, 800.0)
             ff.box("hall_canopy_glass", "glass", 120.0, 0.0, 345.0, 348.0, 250.0, 790.0)
     # gables (front and back): glass panes following the roof line, mullions, slope trims, the name
@@ -1785,7 +1816,7 @@ def build_theater(b, clear, rng, block, name, show, dark, studios):
     f = Frame(b, cx, cy, 0.0, front_yaw(block))
     w, d = 2800.0, 3800.0
     H, FT = 1050.0, 1800.0
-    s, mf = main_site(b, clear, f, block, w, d, FT + 200.0, "theatre")
+    s, mf = main_site(b, clear, f, block, w, d, FT + 200.0, "theatre", door_w=DOOR_W)
     if s is None:
         SKIPPED.append(f"theatre on {block}")
         return False
@@ -1804,11 +1835,8 @@ def build_theater(b, clear, rng, block, name, show, dark, studios):
     mf.box("th_lobby_ceiling", "soffit_glow", fx - R / 2.0, 0.0, 690.0, 700.0, R, 2 * LB)
     mf.ell("th_chandelier", "lantern", fx - R / 2.0, 0.0, 560.0, 60.0, 60.0, 40.0)
     gf = mf.sub(fx - 30.0, 0.0, 0.0)
-    gf.box("th_glass", "glass", 0.0, 0.0, 0.0, 690.0, 2.0, 2 * LB)
-    n = 10
-    for i in range(n + 1):
-        gf.box("th_mullion", "black", 4.0, -LB + 2 * LB * i / n, 0.0, 690.0, 8.0, 7.0)
-    gf.box("th_transom", "black", 4.0, 0.0, 290.0, 298.0, 8.0, 2 * LB)
+    glazed_front(gf, 2 * LB, 0.0, 690.0, 260.0, "black", riser=0.0, door_h=290.0, head=False, label="th")
+    gf.box("th_transom", "black", 4.0, 0.0, 290.0, 298.0, 8.0, 2 * LB)    # over the door, the door head
     for sy in (-1.0, 1.0):                                         # lit poster cases on the cheeks
         for k in range(2):
             u = sy * (LB + 150.0 + k * 230.0)
