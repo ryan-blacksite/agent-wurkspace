@@ -90,11 +90,27 @@ def textured(name, tex_id, folder, tile, tint=(1, 1, 1), rough_mul=1.0, world_cm
     return m
 
 
+def vertex_colour(name, tint, rough, two_sided=True):
+    """Base colour = mesh vertex colour x tint (the kit glbs carry per-frond greens in COLOR_0)."""
+    m = new(name)
+    vc = MEL.create_material_expression(m, unreal.MaterialExpressionVertexColor, -700, 0)
+    mul = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -400, 0)
+    MEL.connect_material_expressions(vc, "", mul, "A")
+    MEL.connect_material_expressions(const3(m, tint, -700, 150), "", mul, "B")
+    MEL.connect_material_property(mul, "", MP.MP_BASE_COLOR)
+    MEL.connect_material_property(const(m, rough, -400, 200), "", MP.MP_ROUGHNESS)
+    m.set_editor_property("two_sided", two_sided)
+    MEL.recompile_material(m)
+    unreal.EditorAssetLibrary.save_loaded_asset(m)
+    return m
+
+
 # paper globe: warm white, lit from inside
 flat("M_F89V2_Paper", (0.92, 0.88, 0.80), 0.9, emissive=(5.0, 3.9, 2.6), two_sided=True)
 flat("M_F89V2_LED", (1, 1, 1), 0.5, emissive=(14.0, 11.0, 7.5))
 flat("M_F89V2_BlackMetal", (0.025, 0.025, 0.025), 0.42, metal=0.85)
 flat("M_F89V2_Soil", (0.06, 0.045, 0.035), 0.95)
+flat("M_F89V2_WallWhite", (0.80, 0.78, 0.74), 0.85)   # long walls and ceilings: no texture to stretch
 textured("M_F89V2_StoneWhite", "sbok3hp0", "Polished_Terrazzo_sbok3hp0", 1.0, (1.08, 1.06, 1.02))
 textured("M_F89V2_PanelWhite", "pjBoU0", "Painted_Plaster_pjBoU0", 0.5, (1.12, 1.10, 1.06))
 textured("M_F89V2_FabricBeige", "sjfvbjpc", "Furniture_Fabric_sjfvbjpc", 2.0, (0.80, 0.66, 0.50))
@@ -103,4 +119,5 @@ textured("M_F89V2_FabricGrey", "sjfvbjpc", "Furniture_Fabric_sjfvbjpc", 2.0, (0.
 textured("M_F89V2_CarpetGrey", "umonbbqdy", "Plush_Carpet_umonbbqdy", 1.0, (0.55, 0.55, 0.57), world_cm=120.0, desat=True)
 textured("M_F89V2_ConcFloor", "ucenbgdg", "Concrete_Floor_ucenbgdg", 0.5, (0.50, 0.50, 0.50), rough_mul=0.55, world_cm=300.0, desat=True)
 textured("M_F89V2_Moss", "tjjoabyr", "Forest_Moss_tjjoabyr", 1.0, (0.30, 0.62, 0.26))
+vertex_colour("M_F89V2_FernVC", (0.85, 0.9, 0.8), 0.65)
 unreal.log("F89V2 mats done")
