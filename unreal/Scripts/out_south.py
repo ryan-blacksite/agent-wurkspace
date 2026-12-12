@@ -58,7 +58,9 @@ Rules this script keeps:
 - Every building, lake and pylon sits on a stone plinth from under the lowest ground of its footprint and rim to a
   base above the highest, so nothing floats or sinks; every small part stands on the ground traced under it.
 - Buildings, lakes and decks stay EDGE_KEEP inside the block line. Promenade and forecourt pieces stay LINE_KEEP
-  inside it, so the street, job 34's sidewalks and its lamps stay clear. The arena and theatre blocks are not touched.
+  inside it, so the street, job 34's sidewalks (their base course ends on the block line) and its lamps stay clear.
+  The ring paving (drives, promenades, plazas, side and back bands, park walks) runs on to PAVE_KEEP (3 cm) inside the
+  line, so it meets job 34's sidewalk with no bare strip between. The arena and theatre blocks are not touched.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
 
@@ -199,7 +201,8 @@ CONE = "/Engine/BasicShapes/Cone"
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
 PLINTH_BELOW = 100.0   # a plinth starts this far under the lowest ground, so nothing floats (cm)
-LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's sidewalk ends 25 cm in)
+LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's base course ends on the line)
+PAVE_KEEP = 3.0        # the ring paving's outer edge stays this far inside the block line, meeting job 34's sidewalk
 
 
 def log(msg):
@@ -920,6 +923,7 @@ INNER = 6000.0         # a block's buildable square: 90 m less EDGE_KEEP each si
 HALF = INNER / 2.0
 FACE = HALF + RIM + 50.0
 LINE = HALF + OP.EDGE_KEEP - LINE_KEEP      # local x of the block line, less LINE_KEEP
+PAVE_LINE = HALF + OP.EDGE_KEEP - PAVE_KEEP - 2.0   # pave_strip edge for the ring: its tiles overrun their cell by 2 cm
 BLVD_Y = (OP.ROWS_OUT["S5"][1], OP.ROWS_OUT["S4"][0])   # the boulevard: the cross street between S5 and S4
 
 
@@ -1220,7 +1224,7 @@ def build_hotel(b, clear, rng, block, name, kind):
     log(f"  hotel '{name}' on {block}: {kind} tower, {floors} floors over a {pod_h / 100:.1f} m podium "
         f"(top about {(pod_h + tower_h) / 100:.0f} m), ground {s['mn']:.0f}..{s['mx']:.0f}")
     # the drive between the podium and the lake, out to both side streets
-    pave_strip(b, clear, f, -150.0, 1050.0, -LINE, LINE, mk="drive", tile=300.0)
+    pave_strip(b, clear, f, -150.0, 1050.0, -PAVE_LINE, PAVE_LINE, mk="drive", tile=300.0)
     # porte-cochere over the drive (after the drive paving, which is only ground to the clearance check), on slim
     # white columns on the lake side
     pc = Frame(b, *pf.world(pw / 2.0, 0.0), s["base"], fy + 90.0)       # its local -y points out over the drive
@@ -1238,7 +1242,7 @@ def build_hotel(b, clear, rng, block, name, kind):
             car(Frame(b, *f.world(450.0, ly), z, fy), 0.0, 0.0, 0.0, 90.0 if k % 2 else -90.0,
                 rng.choice(("paint_nero", "paint_perla", "paint_argento", "paint_notte")))
     # the promenade between the lake and the street: paving, uplit palms, benches, the pylon at one end
-    pave_strip(b, clear, f, HALF + 10.0, LINE, -LINE, LINE, mk="pavers_light")
+    pave_strip(b, clear, f, HALF + 10.0, PAVE_LINE, -PAVE_LINE, PAVE_LINE, mk="pavers_light")
     pylon_y = (HALF + 600.0) * (1.0 if rng.random() < 0.5 else -1.0)
     marquee_pylon(b, clear, f, LINE - 350.0, pylon_y, name, block)
     ly = -LINE + 450.0
@@ -1276,10 +1280,10 @@ def grounds(b, clear, rng, f, block, x0, gaps=(), palms=("left", "right", "back"
         if x < xb:
             out.append((x, xb))
         return out
-    for xa, xb in strips(-LINE, x0):
-        pave_strip(b, clear, f, xa, xb, FACE, LINE)
-        pave_strip(b, clear, f, xa, xb, -LINE, -FACE)
-    pave_strip(b, clear, f, -LINE, -FACE, -FACE, FACE)
+    for xa, xb in strips(-PAVE_LINE, x0):
+        pave_strip(b, clear, f, xa, xb, FACE, PAVE_LINE)
+        pave_strip(b, clear, f, xa, xb, -PAVE_LINE, -FACE)
+    pave_strip(b, clear, f, -PAVE_LINE, -FACE, -FACE, FACE)
     for side, yaw in (("left", 90.0), ("right", -90.0), ("back", 180.0)):
         if side not in palms:
             continue
@@ -1382,7 +1386,7 @@ def build_mall(b, clear, rng, block, name):
 def forecourt_plaza(b, clear, rng, f, block, x0):
     """The plaza from a building's front (local x0) to the block line: paving, a round fountain on the axis, palms in
     lit planters, benches; the side and back bands get paving and a palm row."""
-    pave_strip(b, clear, f, x0, LINE, -LINE, LINE, mk="pavers_light")
+    pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE, PAVE_LINE, mk="pavers_light")
     fx = (x0 + LINE) / 2.0
     z = spot_ok(clear, f, fx, 0.0, 420.0, 420.0, 600.0, f"plaza fountain {block}")
     if z is not None:
@@ -1543,7 +1547,7 @@ def build_park(b, clear, rng, block):
             pave_strip(b, clear, gf, xa[0], xa[1], yc[0], yc[1], mk="lawn")
     for a in (0.0, 90.0, 180.0, 270.0):
         wf = Frame(b, cx, cy, 0.0, fy + a)
-        pave_strip(b, clear, wf, R + RIM + 20.0, edge, -400.0, 400.0, mk="pavers_light")
+        pave_strip(b, clear, wf, R + RIM + 20.0, PAVE_LINE, -400.0, 400.0, mk="pavers_light")   # on to the sidewalk
         d = R + 700.0
         while d < edge - 200.0:
             for sgn in (-1.0, 1.0):
@@ -1581,7 +1585,7 @@ def build_parking(b, clear, rng, block):
         return False
     f = Frame(b, cx, cy, 0.0, fy)
     x0 = 2500.0 + RIM + 50.0
-    pave_strip(b, clear, f, x0, LINE, -LINE, LINE)
+    pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE, PAVE_LINE)
     grounds(b, clear, rng, f, block, x0)
     u = -HALF + 450.0
     while u < HALF - 300.0:                          # and along the front
