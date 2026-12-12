@@ -42,7 +42,8 @@ What it builds (label prefix bxsb_, folder Bay/South/Blocks, new assets only in 
     wall, a desk and lit pendants). Courtyard faces get a stone base with lit residents' doors; party faces left
     open by a lower neighbour get a blank wall in the facade's own material;
   - a parapet with a metal coping, a roof membrane, and a louvred plant room with condenser units on the taller
-    roofs; granite pavers in the 3 m forecourt, planters with shrubs at each lobby, and cafe tables with parasols
+    roofs; granite pavers in the 3 m forecourt (stopping behind job 48's granite lot edge where open ground lies
+    beyond the block line), planters with shrubs at each lobby, and cafe tables with parasols
     outside one cafe, bakery, deli, wine bar or kitchen per building (in the forecourt, so the sidewalk keeps its
     walking lane); every shop has its own invented name (30 first words x 19 trades);
   - the courtyard garden: lawn beds in stone kerbs, a paved path, ornamental and flowering trees, benches.
@@ -61,7 +62,7 @@ What it builds (label prefix bxsb_, folder Bay/South/Blocks, new assets only in 
   waterfront walk or job 48's channel promenades string lights and a brushed-steel railing where the trace finds
   water or a drop beyond its edge. No people (no
   person mesh on main, and no toy figures). Never on a junction, crossing, driveway or bridge; a 2 m walking lane
-  stays clear on every sidewalk.
+  stays clear on every sidewalk, and no car stands on the ramp up to one of job 48's raised street ends.
 
 Where:
 - Only east of x 21000 (the River Walk owns the west: district_plan.RW_SITE ends at x 20000 and the Dec 12 line is
@@ -178,7 +179,9 @@ FH = 315.0            # residential floor to floor (3.15 m)
 H1 = 540.0            # ground floor: shops and lobbies (5.4 m)
 PLATE_T = 100.0       # ground floor roof plate: the limestone fascia over the shops
 INSET = 300.0         # block line to the building line (job 43's rule: 3 m inside each block line)
+EDGE_W = 30.0         # job 48's granite edge inside a block line with open ground beyond (its EDGE_W)
 SHOP_D = 600.0        # shop depth behind the glass
+BACK_WALL = 20.0      # the wall between two shops back to back in a bar too shallow for two full-depth shops
 CORNER = 90.0         # corner column of the ground floor
 BAY = 720.0           # target shop bay width
 LOBBY_W = 760.0       # residents' lobby bay width
@@ -271,6 +274,8 @@ PARK_IN = 112.0           # parked car centre line from the kerb face
 CAR_JUNCTION_PAD = 800.0
 CAR_CROSS_PAD = 300.0
 CAR_END_PAD = 500.0
+RAISED_END = 800.0        # job 48's raised street end: a 5 m footway (END_FOOT) and the 3 m ramp up to it (RAMP_END)
+CAR_RAMP_PAD = 150.0      # cars stop this far short of the foot of that ramp
 STOP_GAP_JUNCTION = 150.0
 STOP_GAP_CROSSING = 200.0
 QUEUE_GAP = (160.0, 260.0)
@@ -782,7 +787,9 @@ def _street(s, i):
         park = True
     else:              # job 48 marks none: its streets_note gives every 20 m carriageway a parking lane each side
         park = cw is not None and ((cw[1] - cw[0]) if ax == "y" else (cw[3] - cw[2])) >= PARK_CW_MIN
-    return {"name": name, "kind": kind, "rect": r, "cw": cw, "axis": ax, "parking": park}, None
+    ends = s.get("ends")    # job 48: what closes each end of the piece (J, E, edge, B), low end of the axis first
+    ends = tuple(str(e) for e in ends) if isinstance(ends, (list, tuple)) and len(ends) == 2 else (None, None)
+    return {"name": name, "kind": kind, "rect": r, "cw": cw, "axis": ax, "parking": park, "ends": ends}, None
 
 
 def read_json():
@@ -827,6 +834,7 @@ def read_json():
     for w in d.get("walks") or []:
         if isinstance(w, dict) and _rect4(w.get("rect")) is not None:
             W["walks"].append({"kind": str(w.get("kind") or ""), "rect": _rect4(w.get("rect"))})
+    W["west_walk"] = _rects(d.get("west_walk") or [])     # job 48: the stretches of its west walk it laid
     for pr in d.get("promenades") or []:          # job 48: the 6 m promenade between a block and the channel
         if isinstance(pr, dict) and _rect4(pr.get("rect")) is not None:
             W["walks"].append({"kind": "waterfront promenade by block %s" % pr.get("block", "?"),
@@ -1202,8 +1210,9 @@ class Face:
     """One side of an axis-aligned rectangle. `along` runs a0..a1 on the face, `out` is the distance outward from the
     face line F. name in E, N, W, S."""
 
-    def __init__(self, name, r):
+    def __init__(self, name, r, sd=None):
         self.name = name
+        self.sd = sd or dict.fromkeys("ENWS", SHOP_D)     # shop depth behind each face of the building
         if name == "E":
             self.ax, self.n, self.F, self.a0, self.a1, self.yaw = "y", (1, 0), r[1], r[2], r[3], 0.0
         elif name == "W":
@@ -1471,32 +1480,35 @@ def storefront(B, M, f, g0, g1, gz, door):
     if door and n >= 2:
         dc = g0 + (g1 - g0) * (n // 2) / n
         B.rbox("gf_handle", M["steel"], f.rect(dc + 20.0, dc + 23.0, 6.0, 10.0), gz + 90.0, gz + 210.0)
+        for z in (gz + 100.0, gz + 197.0):        # the bar's two stays, back to the glass
+            B.rbox("gf_handle_stay", M["steel"], f.rect(dc + 20.5, dc + 22.5, 0.0, 6.0), z, z + 3.0)
 
 
 def shop_interior(B, M, f, s0, s1, gz, kind):
     """The lit room behind a bay: floor, lit ceiling panel and the fit-out."""
     top = gz + H1 - PLATE_T
-    B.rbox("gf_shopfloor", M["floor"], f.rect(s0, s1, -SHOP_D, -2.0), gz, gz + 10.0)
-    B.rbox("gf_ceiling", M["ceiling"], f.rect(s0 + 30.0, s1 - 30.0, -SHOP_D + 30.0, -40.0), top - 3.0, top - 1.0,
+    depth = f.sd[f.name]
+    B.rbox("gf_shopfloor", M["floor"], f.rect(s0, s1, -depth, -2.0), gz, gz + 10.0)
+    B.rbox("gf_ceiling", M["ceiling"], f.rect(s0 + 30.0, s1 - 30.0, -depth + 30.0, -40.0), top - 3.0, top - 1.0,
            shadow=False)
     mid = (s0 + s1) / 2.0
     if kind == "shop":
-        B.rbox("gf_counter", M["white"], f.rect(mid - 90.0, mid + 90.0, -SHOP_D + 40.0, -SHOP_D + 100.0),
+        B.rbox("gf_counter", M["white"], f.rect(mid - 90.0, mid + 90.0, -depth + 40.0, -depth + 100.0),
                gz + 10.0, gz + 105.0)
-        B.rbox("gf_counter_glow", M["warm"], f.rect(mid - 88.0, mid + 88.0, -SHOP_D + 100.0, -SHOP_D + 101.5),
+        B.rbox("gf_counter_glow", M["warm"], f.rect(mid - 88.0, mid + 88.0, -depth + 100.0, -depth + 101.5),
                gz + 14.0, gz + 18.0, shadow=False)
         for d in (-0.25, 0.25):
             px = mid + d * (s1 - s0)
             B.rbox("gf_plinth", M["limestone"], f.rect(px - 55.0, px + 55.0, -300.0, -245.0), gz + 10.0, gz + 88.0)
     else:   # lobby: black marble feature wall, a white desk with a light line, a cluster of lit pendants
-        B.rbox("lobby_wall", M["marble"], f.rect(s0 + 40.0, s1 - 40.0, -SHOP_D, -SHOP_D + 4.0), gz + 10.0, top - 5.0)
-        B.rbox("lobby_desk", M["white"], f.rect(mid - 130.0, mid + 130.0, -SHOP_D + 170.0, -SHOP_D + 245.0),
+        B.rbox("lobby_wall", M["marble"], f.rect(s0 + 40.0, s1 - 40.0, -depth, -depth + 4.0), gz + 10.0, top - 5.0)
+        B.rbox("lobby_desk", M["white"], f.rect(mid - 130.0, mid + 130.0, -depth + 170.0, -depth + 245.0),
                gz + 10.0, gz + 108.0)
-        B.rbox("lobby_desk_glow", M["warm"], f.rect(mid - 126.0, mid + 126.0, -SHOP_D + 245.0, -SHOP_D + 246.5),
+        B.rbox("lobby_desk_glow", M["warm"], f.rect(mid - 126.0, mid + 126.0, -depth + 245.0, -depth + 246.5),
                gz + 16.0, gz + 20.0, shadow=False)
         for i in range(5):
             t = 2.0 * math.pi * i / 5.0
-            x, y = f.pt(mid + 90.0 * math.cos(t), -SHOP_D / 2.0 + 70.0 * math.sin(t))
+            x, y = f.pt(mid + 90.0 * math.cos(t), -depth / 2.0 + 70.0 * math.sin(t))
             zb = gz + 330.0 + 22.0 * (i % 3)
             B.box("lobby_pendant_wire", M["black"], x - 0.4, x + 0.4, y - 0.4, y + 0.4, zb + 14.0, top - 3.0,
                   shadow=False)
@@ -1525,6 +1537,8 @@ def lobby_front(B, M, f, l0, l1, gz, name, label):
         B.rbox("lobby_door_rail", M["steel"], f.rect(a, b, -1.5, 1.5), gz + 2.0, gz + 14.0)
         hx = mid + sg * 14.0
         B.rbox("lobby_door_pull", M["steel"], f.rect(hx - 1.5, hx + 1.5, 3.0, 7.0), gz + 85.0, gz + 195.0)
+        for z in (gz + 95.0, gz + 182.0):
+            B.rbox("lobby_door_pull_stay", M["steel"], f.rect(hx - 1.0, hx + 1.0, 1.0, 3.0), z, z + 3.0)
     for s in (g0 + (mid - dw - 6.0 - g0) / 2.0, mid + dw + 6.0 + (g1 - mid - dw - 6.0) / 2.0):
         B.rbox("lobby_frame", M["steel"], f.rect(s - 2.5, s + 2.5, 0.0, 10.0), gz + 12.0, top)
     # canopy: a white plate 2.5 m out over the forecourt (it stops 50 cm short of the block line), a light line under
@@ -1570,7 +1584,7 @@ def street_run(B, M, b, f, s0, s1, e0, e1, gz, want_lobby, shop_i, cafes):
             continue
         B.rbox("gf_pier", M["limestone"], f.rect(s - 30.0, s + 30.0, -60.0, 30.0), gz, top)
         if s not in (start[0], end[0]):
-            B.rbox("gf_partywall", M["white"], f.rect(s - 6.0, s + 6.0, -SHOP_D, -60.0), gz + 10.0, top)
+            B.rbox("gf_partywall", M["white"], f.rect(s - 6.0, s + 6.0, -f.sd[f.name], -60.0), gz + 10.0, top)
     for a_, b_ in zip(stops, stops[1:]):
         g0 = a_ if col.get(a_) else a_ + 30.0
         g1 = b_ if col.get(b_) else b_ - 30.0
@@ -1584,9 +1598,9 @@ def street_run(B, M, b, f, s0, s1, e0, e1, gz, want_lobby, shop_i, cafes):
         r1 = f.a1 - 2.0 if (col.get(b_) and f.ax == "x") else b_
         if f.ax == "y":                                    # rooms on E/W faces stop short of the corner shop round it
             if col.get(a_):
-                r0 = s0 + SHOP_D
+                r0 = s0 + f.sd["S"]
             if col.get(b_):
-                r1 = s1 - SHOP_D
+                r1 = s1 - f.sd["N"]
         if r1 - r0 >= 150.0:
             shop_interior(B, M, f, r0, r1, gz, "shop")
         if g1 - g0 >= 450.0:
@@ -1628,8 +1642,12 @@ def ground_floor(B, M, b, exp, gz, shop_i, cafes):
     br = b["rect"]
     top = gz + H1 - PLATE_T
     has_street = {fn: any(k == "street" for _s0, _s1, k in exp[fn]) for fn in FACES}
-    core = (br[0] + (SHOP_D if has_street["W"] else 30.0), br[1] - (SHOP_D if has_street["E"] else 30.0),
-            br[2] + (SHOP_D if has_street["S"] else 30.0), br[3] - (SHOP_D if has_street["N"] else 30.0))
+    sd = {fn: SHOP_D for fn in FACES}       # shops on both long faces of a bar under 12.2 m deep meet back to back
+    for a, b_, span in (("W", "E", br[1] - br[0]), ("S", "N", br[3] - br[2])):
+        if has_street[a] and has_street[b_] and span < 2.0 * SHOP_D + BACK_WALL:
+            sd[a] = sd[b_] = (span - BACK_WALL) / 2.0
+    core = (br[0] + (sd["W"] if has_street["W"] else 30.0), br[1] - (sd["E"] if has_street["E"] else 30.0),
+            br[2] + (sd["S"] if has_street["S"] else 30.0), br[3] - (sd["N"] if has_street["N"] else 30.0))
     if core[1] - core[0] > 10.0 and core[3] - core[2] > 10.0:
         B.rbox("gf_core", M["white"], core, gz, top)     # back of house: its faces are the shops' back walls
     for (fn, e), (cx, cy) in (((("N", 0), (br[0], br[3]))), (("N", 1), (br[1], br[3])), (("S", 0), (br[0], br[2])),
@@ -1642,7 +1660,7 @@ def ground_floor(B, M, b, exp, gz, shop_i, cafes):
     cand = [(s1 - s0, fn, i) for fn in FACES for i, (s0, s1, k) in enumerate(exp[fn]) if k == "street"]
     lob = max(cand) if cand else None
     for fn in FACES:
-        f = Face(fn, br)
+        f = Face(fn, br, sd)
         for i, (s0, s1, k) in enumerate(exp[fn]):
             if k == "covered":
                 continue
@@ -1750,16 +1768,18 @@ def body(B, M, b, exp, gz):
         for i, (s0, s1, k) in enumerate(spans):
             if k == "covered":
                 a0, a1 = s0, s1
-                if f.ax == "y":            # an E/W party wall stops short where the N/S one round the corner runs on
-                    for end in (0, 1):
-                        if (end == 0 and i == 0) or (end == 1 and i == len(spans) - 1):
-                            afn, aend = ADJ[(fn, end)]
-                            asp = exp[afn][0] if aend == 0 else exp[afn][-1]
-                            if asp[2] == "covered":
-                                if end == 0:
-                                    a0 += 20.0
-                                else:
-                                    a1 -= 20.0
+                for end in (0, 1):
+                    if (end == 0 and i == 0) or (end == 1 and i == len(spans) - 1):
+                        afn, aend = ADJ[(fn, end)]
+                        asp = exp[afn][0] if aend == 0 else exp[afn][-1]
+                        if asp[2] == "covered":
+                            d = 20.0 if f.ax == "y" else 0.0   # E/W stops short where the N/S one runs on round it
+                        else:              # the face round the corner is open: end 2 cm behind its line (inside
+                            d = 2.0        # its ground floor's wall), not flush with its walls and plate
+                        if end == 0:
+                            a0 += d
+                        else:
+                            a1 -= d
                 B.rbox("fa_partywall", M[T["wall"]], f.rect(a0, a1, -20.0, 0.0), gz, top)
                 continue
             e0, e1 = span_ends(exp, fn, i)
@@ -2097,10 +2117,30 @@ def lawn_beds(B, M, beds, gz, zlo):
         stat("lawn_m2", int((r[1] - r[0]) * (r[3] - r[2]) / 10000.0))
 
 
+def open_edges(W, r):
+    """Strips EDGE_W wide inside block r's line wherever job 48 laid nothing beyond it (no street, junction, walk,
+    west walk or promenade): its granite lot edge, or its bare lot side, faces open ground there, and job 49's paving
+    stops behind it instead of ending flush with it."""
+    beyond = ([s["rect"] for s in W["streets"]] + list(W["junctions"]) + [w["rect"] for w in W["walks"]]
+              + W.get("west_walk", []))
+    out = []
+    for fn in FACES:
+        f = Face(fn, r)
+        cuts = []
+        for q in beyond:
+            touch = {"N": abs(q[2] - r[3]) < 1.0, "S": abs(q[3] - r[2]) < 1.0,
+                     "E": abs(q[0] - r[1]) < 1.0, "W": abs(q[1] - r[0]) < 1.0}[fn]
+            if touch:
+                cuts.append(((q[0], q[1]) if f.ax == "x" else (q[2], q[3])) + (0.0,))
+        out += [f.rect(a0, a1, -EDGE_W, 0.0) for a0, a1 in cut_out(f.a0, f.a1, cuts) if a1 - a0 > 1.0]
+    return out
+
+
 # ------------------------------------------------------------------ forecourts, lobby planters, cafes
-def forecourt(B, M, b, exp, gz, zlo):
+def forecourt(B, M, b, exp, gz, zlo, edges):
     """Granite pavers over the 3 m between the building line and the block line, in front of every street span; at a
-    street corner the N/S face's strip runs on over the corner square."""
+    street corner the N/S face's strip runs on over the corner square. They stop behind job 48's granite edge
+    (edges) where open ground lies beyond the block line."""
     for fn in FACES:
         f = Face(fn, b["rect"])
         for i, (s0, s1, k) in enumerate(exp[fn]):
@@ -2109,7 +2149,8 @@ def forecourt(B, M, b, exp, gz, zlo):
             e0, e1 = span_ends(exp, fn, i, ground=True)
             a0 = s0 - (INSET if (f.ax == "x" and e0 == "corner") else 0.0)
             a1 = s1 + (INSET if (f.ax == "x" and e1 == "corner") else 0.0)
-            B.rbox("forecourt_pavers", M["pavers"], f.rect(a0, a1, 0.0, INSET), zlo - 3.0, gz + 1.5)
+            for r in subtract_all([f.rect(a0, a1, 0.0, INSET)], edges):
+                B.rbox("forecourt_pavers", M["pavers"], r, zlo - 3.0, gz + 1.5)
             stat("forecourt_m", int((a1 - a0) / 100.0))
 
 
@@ -2218,6 +2259,7 @@ def build_block(B, M, G, clear, W, blk, rng, names, inlet_boxes, counters, cafes
             return
     log("block %s: %s, %d buildings (%s)" % (blk["name"], kind, len(blds), ", ".join(
         "%s %d storeys %s" % (b["name"], b["storeys"], b["facade"]) for b in blds)))
+    edges = open_edges(W, r0)
     for b in blds:
         exp = exposure(b, blds, r1)
         gz, br = b["gz"], b["rect"]
@@ -2230,7 +2272,7 @@ def build_block(B, M, G, clear, W, blk, rng, names, inlet_boxes, counters, cafes
         counters["shop"] = ground_floor(B, M, b, exp, gz, counters["shop"], cafes)
         body(B, M, b, exp, gz)
         roof(B, M, b, top)
-        forecourt(B, M, b, exp, gz, b["lo"])
+        forecourt(B, M, b, exp, gz, b["lo"], edges)
         lobby_planters(B, M, G, clear, b, gz)
         stat("buildings")
     if court is not None:
@@ -2439,6 +2481,9 @@ def park(B, M, G, clear, W, blk, gz, lo, rng):
     band = subtract_all(sub_rect(grow(r0, -e1), grow(r0, -e2)), [xpath, ypath])
     ring = subtract_all(sub_rect(grow(r0, -e2), inner), [xpath, ypath])
     lawns = subtract_all([inner], [xpath, ypath, plaza])
+    edges = open_edges(W, r0)          # job 48's granite edge where open ground lies beyond: the border stops behind it
+    border = subtract_all(border, edges)
+    paths = subtract_all(paths, edges)
     skipped = []
 
     def surface_ok(r, what):
@@ -3042,6 +3087,11 @@ def lanes(W):
         cuts += [along_of(ax, q) + ("band",) for q in W["bridges"] + W["water"] + W["banks"] if overlaps(q, cw, -1.0)]
         cuts += [along_of(ax, o["cw"]) + ("street",) for o in W["streets"]
                  if o is not s and o["cw"] is not None and overlaps(o["cw"], cw)]
+        a0, a1 = along_of(ax, cw)      # a raised end (bollards at a bank, a hill or the west walk) and its ramp
+        if s["ends"][0] in ("E", "edge"):
+            cuts.append((a0 - 1.0, a0 + RAISED_END, "end"))
+        if s["ends"][1] in ("E", "edge"):
+            cuts.append((a1 - RAISED_END, a1 + 1.0, "end"))
         cuts = merge_cuts(cuts)
         parking = s["parking"] and half - PARK_LANE >= 280.0
         if s["parking"] and not parking:
@@ -3066,7 +3116,7 @@ def lanes(W):
 
 def merge_cuts(cuts):
     """Overlapping cuts as one; the merged cut takes the strongest kind."""
-    rank = {"junction": 3, "band": 2, "street": 1, "crossing": 0}
+    rank = {"junction": 3, "band": 2, "end": 2, "street": 1, "crossing": 0}
     out = []
     for c0, c1, k in sorted(cuts):
         if out and c0 <= out[-1][1] + 1.0:
@@ -3117,7 +3167,8 @@ def queues(B, M, G, clear, W, ls, rng):
 def moving(B, M, G, clear, W, ls, rng):
     """Moving cars in every lane between the junctions, crossings, bridges and other streets."""
     n = 0
-    pads = {"junction": CAR_JUNCTION_PAD, "crossing": CAR_CROSS_PAD, "band": CAR_CROSS_PAD, "street": CAR_CROSS_PAD}
+    pads = {"junction": CAR_JUNCTION_PAD, "crossing": CAR_CROSS_PAD, "band": CAR_CROSS_PAD, "street": CAR_CROSS_PAD,
+            "end": CAR_RAMP_PAD}
     for ln in ls:
         cuts = [(c0, c1, pads[k]) for c0, c1, k in ln["cuts"]]
         for f0, f1 in cut_out(ln["lo"] + CAR_END_PAD, ln["hi"] - CAR_END_PAD, cuts):
@@ -3138,7 +3189,8 @@ def parked(B, M, G, clear, W, ls, stop_zones, rng):
     """Cars parked at the kerb, nose to tail, on streets the json marks as having parking: off the junctions,
     crossings, driveways and bus stops."""
     n = 0
-    pads = {"junction": CAR_JUNCTION_PAD, "crossing": CAR_CROSS_PAD, "band": CAR_CROSS_PAD, "street": CAR_CROSS_PAD}
+    pads = {"junction": CAR_JUNCTION_PAD, "crossing": CAR_CROSS_PAD, "band": CAR_CROSS_PAD, "street": CAR_CROSS_PAD,
+            "end": CAR_RAMP_PAD}
     for ln in ls:
         if ln["park"] is None:
             continue
