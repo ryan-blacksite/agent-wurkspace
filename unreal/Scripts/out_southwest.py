@@ -39,16 +39,20 @@ hills (column G, 5-6).
       stone edge, palms with uplights, loungers and umbrellas on the sand, four cabanas with curtains and day beds,
       bollard lights and a fire-pit lounge. Gyms and lounges fill the bars' ground floors behind lit glass: treadmills
       and weight racks in the gyms, sofas and lamps in the lounges.
-  shops: a 2-3 storey neighbourhood shop row along the front (grocer with produce stands, bakery, cafe, florist with
-      flower buckets, wine shop, bookshop), cafe tables, a car park behind it, and a row of townhomes along the back.
+  shops: a two-storey neighbourhood shop terrace along the front under one roofline, white and pale stone behind a
+      stone arcade (square columns, a lit architrave with each shop's name, downlights, the lit shopfronts set back
+      under the upper storey): grocer with produce stands, bakery, cafe, florist with flower buckets, wine shop,
+      bookshop. Cafe tables, a car park behind it, and a row of townhomes along the back. (Job 38's shop rows have
+      fabric awnings and stepped heights, so the two districts' shops don't repeat.)
   park: the district's park: a paved plaza with an oval pond (stone edge, jets, uplights) and palms and benches round
       it, four paths out to the block edges lined with trees and lamps (steps down from the plaza where the ground
       falls, a path that would need more than 24 risers is skipped and logged), lawns, a playground, sculptures, a
       perimeter walk with street trees.
   parking: a 4-6 deck garage (job 24's look) with the block ring round it.
-Quiet, gorgeous streets: every block's ring to the block line is paved and planted, palms and street trees in grates
-with uplights, lamps between them, benches, bike racks and litter bins. Whites, greys, glass, brushed and black metal;
-colour only in fabric, cushions, flowers and goods, and the beach's sand.
+Quiet, gorgeous streets: every block's ring is paved and planted out to the block line, where it meets job 34's
+sidewalk: palms and street trees in grates with uplights, lamps between them, benches, bike racks and litter bins.
+Whites, greys, glass, brushed and black metal; colour only in fabric, cushions, flowers and goods, and the beach's
+sand.
 
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with oswx_, and nothing else. It never
@@ -60,8 +64,9 @@ Rules this script keeps:
 - Every building sits on a stone plinth from under the lowest ground of its footprint and rim to a base above the
   highest, so nothing floats or sinks; every small part stands on the ground traced under it, and everything in the
   resort courtyard stands on the resort's plinth.
-- Buildings stay EDGE_KEEP inside the block line. Forecourt pieces stay LINE_KEEP inside it, so the street, job 34's
-  sidewalks and its lamps stay clear.
+- Buildings stay EDGE_KEEP inside the block line. Forecourt pieces (trees, lamps, furniture) stay LINE_KEEP (60 cm)
+  inside it, so the street, job 34's sidewalks and its lamps stay clear; the paving runs to PAVE_KEEP (3 cm) inside
+  it, so it meets job 34's sidewalk, whose base course ends on the line, with no strip of bare ground between.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material). Lights cast no
   shadows.
@@ -219,7 +224,8 @@ CONE = "/Engine/BasicShapes/Cone"
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
 PLINTH_BELOW = 100.0   # a plinth starts this far under the lowest ground, so nothing floats (cm)
-LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's sidewalk ends 25 cm in)
+LINE_KEEP = 60.0       # forecourt pieces (trees, lamps, furniture) stay this far inside the block line
+PAVE_KEEP = 3.0        # paving runs to this far inside it: job 34's sidewalk and its base course end on the line
 
 
 def log(msg):
@@ -986,6 +992,7 @@ INNER = 6000.0         # a block's buildable square: 90 m less EDGE_KEEP each si
 HALF = INNER / 2.0
 FACE = HALF + RIM + 50.0
 LINE = HALF + OP.EDGE_KEEP - LINE_KEEP      # local x of the block line, less LINE_KEEP
+PAVE_LINE = HALF + OP.EDGE_KEEP - PAVE_KEEP  # where the paving stops: it meets job 34's sidewalk at the line
 E = 2.0                # paving strips stop this far short of a claim edge
 G_FLOOR = 480.0        # shop and resort ground storey, floor to floor
 FH = 320.0             # resort storey, floor to floor
@@ -1116,6 +1123,7 @@ def roof_top(mf, rng, w, d, H, parapet_mk="white_panel", garden=False):
                    290.0, 5.0)
 
 
+ARCADE = 260.0         # depth of the neighbourhood shop terrace's arcade, front columns to shop glass
 GAP = 30.0             # between neighbours in a row: cornices and parapet caps (13 cm past a corner) never meet
 
 
@@ -1244,7 +1252,8 @@ def sidewalk_band(b, clear, rng, f, block, x0, u0, u1, cafe=False):
     """One face of the block from local x0 to the block line, u0..u1 along it: paving, street trees in grates with
     uplights at the line, lamps between, and furniture (benches, bike racks, bins), or cafe tables under the
     awnings when cafe."""
-    pave_strip(b, clear, f, x0, LINE, u0, u1, mk="pavers")
+    pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE if u0 <= -LINE else u0, PAVE_LINE if u1 >= LINE else u1,
+               mk="pavers")                      # out to job 34's sidewalk, which runs to the block line
     u = u0 + 450.0
     k = 0
     while u < u1 - 300.0:
@@ -1881,10 +1890,12 @@ def flower_buckets(f, rng, lx, ly, z0):
 
 
 def shop_row(b, clear, rng, f, block, names, lx, w, d):
-    """A 2-3 storey shop row on one plinth: six shops GAP apart (grocer, bakery, cafe, florist, wine shop,
-    bookshop), each its own width, height, cladding, lit front, awning and name, with produce stands at the grocer
-    and buckets of flowers at the florist."""
-    H = G_FLOOR + 2 * FH
+    """A two-storey shop terrace on one plinth: six shops GAP apart (grocer, bakery, cafe, florist, wine shop,
+    bookshop) under one even roofline, in white and pale stone, behind a stone arcade: square columns along the front,
+    the lit shopfronts set back under the upper storey, a lit stone architrave over each shop with its name, and
+    downlights in the arcade's ceiling. Produce stands at the grocer and buckets of flowers at the florist. (Job 38's
+    shop rows have fabric awnings and stepped heights; this one is the neighbourhoods' own.)"""
+    H = G_FLOOR + FH
     s = find_lot(clear, [f.world(lx, 0.0)], w, d, H + 300.0, f.yaw, f"shop row on {block}")
     if s is None:
         SKIPPED.append(f"shop row on {block}")
@@ -1903,45 +1914,41 @@ def shop_row(b, clear, rng, f, block, names, lx, w, d):
     u = -d / 2.0
     used = []
     stands = []                                  # (kind, y along the row) of the stands out front, set out later
-    Hs = [G_FLOOR + rng.randint(1, 2) * FH for _ in widths]
     for i, uw in enumerate(widths):
         uc = u + uw / 2.0
         bf = mf.sub(0.0, uc, 0.0)
-        Hi = Hs[i]
-        mk = rng.choice(("stone_white", "stone_cream", "white_panel", "grey_panel"))
-        trim = "white_trim" if mk == "grey_panel" else "stone_trim"
+        mk = ("stone_white", "stone_cream")[i % 2] if rng.random() < 0.8 else "white_panel"
         bd = uw - GAP
-        bf.box("shop_core", mk, -185.0, 0.0, 0.0, G_FLOOR, w - 370.0, bd)
-        bf.box("shop_upper", mk, 0.0, 0.0, G_FLOOR, Hi, w, bd)
+        # the core stops ARCADE + 370 behind the front: the arcade, then the shop room in front of the core
+        bf.box("shop_core", mk, -(370.0 + ARCADE) / 2.0, 0.0, 0.0, G_FLOOR, w - 370.0 - ARCADE, bd)
+        bf.box("shop_upper", mk, 0.0, 0.0, G_FLOOR, H, w, bd)
         faces = face_frames(bf, w, bd)
         ff, L = faces["front"]
-        shopfront(ff, rng, -L / 2.0 + 40.0, L / 2.0 - 40.0, 0.0, G_FLOOR - 40.0,
+        shopfront(ff, rng, -L / 2.0 + 40.0, L / 2.0 - 40.0, 0.0, G_FLOOR - 60.0,
                   interior={"cafe": "int_cafe", "books": "int_library", "wine": "int_lounge"}.get(kinds[i],
                                                                                                  "interior_warm"),
-                  frame="mullion", recess=30.0, room=320.0, door_at=L / 4.0)
-        for s_ in (-1.0, 1.0):
-            ff.box("pier", mk, -10.0, s_ * (L / 2.0 - 20.0), 0.0, G_FLOOR, 40.0, 40.0)
-        ff.box("fascia", mk, -5.0, 0.0, G_FLOOR - 40.0, G_FLOOR, 30.0, L)
-        awning(ff, -L / 2.0 + 40.0, L / 2.0 - 40.0, G_FLOOR - 60.0, rng.choice(STRIPES))
+                  frame="mullion", depth=-ARCADE, recess=30.0, room=320.0, door_at=L / 4.0)
+        ff.box("shop_head", mk, -ARCADE - 15.0, 0.0, G_FLOOR - 60.0, G_FLOOR, 30.0, L - 80.0)   # wall over the glass
+        n_col = max(2, int(round(L / 320.0)) + 1)          # columns at both ends and about every 3.2 m between
+        for k in range(n_col):
+            cu = -L / 2.0 + 25.0 + (L - 50.0) * k / (n_col - 1)
+            ff.box("arcade_column", "stone_white", -25.0, cu, 0.0, G_FLOOR - 50.0, 50.0, 50.0)
+            ff.box("arcade_capital", "stone_trim", -27.0, cu, G_FLOOR - 62.0, G_FLOOR - 48.0, 58.0, 58.0)
+        ff.box("architrave", "stone_trim", -20.0, 0.0, G_FLOOR - 50.0, G_FLOOR + 2.0, 40.0, L)
+        for k in range(max(1, int(L / 250.0))):            # downlights in the arcade's ceiling
+            cu = -L / 2.0 + L * (k + 0.5) / max(1, int(L / 250.0))
+            ff.cyl("arcade_downlight", "soffit_glow", -ARCADE / 2.0, cu, G_FLOOR - 3.0, G_FLOOR + 1.0, 9.0)
         pool = names[kinds[i]]
         nm = pool.pop() if pool else kinds[i].title()
         used.append(f"{nm} ({kinds[i]})")
-        ff.text("shop_name", nm, 12.0, 0.0, G_FLOOR - 20.0, 30.0,
-                (28, 28, 30) if mk != "grey_panel" else (250, 248, 240))
-        ff.light("shop_light", 160.0, 0.0, G_FLOOR - 150.0, 450.0, 700.0, (255, 214, 170))
-        punched(ff, rng, L - 120.0, G_FLOOR, Hi, FH, 280.0, 150.0, 200.0, trim=trim, lit_share=0.45)
-        nb = {"front": 0.0, "back": 0.0,            # the height each face is hidden to (a neighbour GAP away)
-              "right": Hs[i - 1] if i > 0 else 0.0, "left": Hs[i + 1] if i < len(widths) - 1 else 0.0}
+        ff.text("shop_name", nm, 6.0, 0.0, G_FLOOR - 24.0, 26.0, (28, 28, 30))   # on the architrave's face
+        ff.light("shop_light", -ARCADE / 2.0, 0.0, G_FLOOR - 120.0, 450.0, 700.0, (255, 214, 170))
+        punched(ff, rng, L - 120.0, G_FLOOR, H, FH, 280.0, 150.0, 200.0, trim="stone_trim", lit_share=0.45)
         for key in ("left", "right", "back"):
             ff2, L2 = faces[key]
-            if Hi > nb[key] + 60.0:
-                punched(ff2, rng, L2 - 120.0, max(G_FLOOR, nb[key]), Hi, FH, 300.0, 140.0, 200.0, trim=trim,
-                        lit_share=0.3)
-        for key, (ff2, L2) in faces.items():
-            if Hi > nb[key] + 60.0:                 # never on a hidden party wall, where it would meet the next one
-                ff2.box("cornice", trim, 14.0, 0.0, Hi - 40.0, Hi, 28.0, L2 + 28.0)
-                ff2.box("cornice", trim, 8.0, 0.0, Hi - 70.0, Hi - 40.0, 16.0, L2 + 16.0)
-        roof_top(bf, rng, w, bd, Hi, parapet_mk=mk, garden=False)
+            if key == "back" or (key == "right" and i == 0) or (key == "left" and i == len(widths) - 1):
+                punched(ff2, rng, L2 - 120.0, G_FLOOR, H, FH, 300.0, 140.0, 200.0, trim="stone_trim", lit_share=0.3)
+        roof_top(bf, rng, w, bd, H, parapet_mk=mk, garden=False)
         if kinds[i] == "grocer":
             stands += [("produce", uc - uw * 0.25), ("produce", uc + uw * 0.25)]
         elif kinds[i] == "florist":
@@ -2031,7 +2038,7 @@ def build_shops(b, clear, rng, block, names):
     hw = BAR_D / 2.0 + RIM + 20.0
     fill_between(b, clear, f, [(cf, edge, hw if s1 else None), (-edge, cr1, hw if s2 else None)])
     ring(b, clear, rng, f, block, edge + E, edge + E)
-    sx = edge + E + 90.0                         # the grocer's and florist's stands on the paving, under the awnings
+    sx = edge + E + 90.0                         # the grocer's and florist's stands on the paving, out front
     for kind, ly in stands:
         hy = 100.0 if kind == "produce" else 120.0
         z = spot_ok(clear, f, sx, ly, 70.0, hy, 150.0, f"{kind} stand {block}")
@@ -2098,8 +2105,8 @@ def build_park(b, clear, rng, block):
     for i, a in enumerate((0.0, 90.0, 180.0, 270.0)):
         wf = Frame(b, cx, cy, 0.0, fy + a)
         pave_strip(b, clear, wf, R + RIM + 20.0, BAND - E, -350.0, 350.0, mk="pavers_light")
-        u_end = LINE if i % 2 == 0 else BAND - E     # the front and back walks take the corners
-        pave_strip(b, clear, wf, BAND, LINE, -u_end, u_end, mk="pavers")
+        u_end = PAVE_LINE if i % 2 == 0 else BAND - E    # the front and back walks take the corners
+        pave_strip(b, clear, wf, BAND, PAVE_LINE, -u_end, u_end, mk="pavers")
         dd = R + 650.0
         k = 0
         while dd < BAND - 300.0:
