@@ -34,7 +34,7 @@ What it builds (label prefix upbx_, folder City/Uptown/Boulevard, new assets onl
 - Palms: a row of tall palms (SM_ext_palm, 13-15 m) on each sidewalk, about 10 m apart in the furniture strip by the
   kerb, each in a stone-framed grate with an in-grade uplight and a narrow spot washing its trunk. Between the palms,
   black classical lantern posts with warm glass lanterns, and low clipped box hedges in stone-edged beds.
-- Cafe terraces on the back strip of each sidewalk (about 1.4 m, leaving 1.7 m clear to walk): white marble bistro
+- Cafe terraces on the back strip of each sidewalk (about 1.15 m, leaving 1.7 m clear to walk): white marble bistro
   tables, cream and black chairs, square cream umbrellas through the end tables, a cream canvas windscreen with the
   cafe's invented name, a carved stone planter with topiary at each end and, where the air above is clear, string
   lights (warm bulbs every 40 cm on four slim black corner posts, hanging to about 2.85 m, above the umbrellas).
@@ -102,11 +102,13 @@ WALK_LABELS = tuple(ROADS + k for k in ("walk_x", "walk_y", "corner_pad", "fille
 ASPH_LABEL = ROADS + "asph_"      # carriageway: asph_cross, asph_avenue, asph_paseo, asph_ramp_*, asph_junction
 JUNCTION_LABEL = ROADS + "asph_junction"   # the level slab where two streets cross (a tram road's carriageway
 #                                            carries it too; the boulevard and its avenues aren't tram roads)
+STREET_LABELS = WALK_LABELS + (ASPH_LABEL,)
+SURF_TOL = 25.0                   # how far a slab's box may top out over a piece's foot: 250 cm of slab at 10 %
 HALF_ROAD = 1000.0                # carriageway half width
 KERB_W = 25.0
-WALK_W = 500.0
+WALK_W = 500.0                    # sidewalk width, kerb included (the street box is 2 x (HALF_ROAD + WALK_W))
 D_WALK0 = HALF_ROAD + KERB_W      # 1025: sidewalk from here ...
-D_WALK1 = D_WALK0 + WALK_W        # 1525: ... to here (distance from the street's centre line)
+D_WALK1 = HALF_ROAD + WALK_W      # 1500: ... to the block line (pavers to 1470, base course to 1500)
 D_PROBE = 1275.0                  # where the sidewalk is read (its middle, clear of job 34's lamp and tree line at 1085)
 ZEBRA_IN = 450.0                  # job 34's zebra centre from a built junction's edge
 ZEBRA_BARS = [-880.0 + i * 220.0 for i in range(9)]   # our stone stripes; job 34's 17 painted bars (v -825..825,
@@ -579,11 +581,26 @@ class Site:
             self._a[k] = (g, lab) if ok else (None, lab or ("no ground" if g is None else "bare ground"))
         return self._a[k]
 
-    def free(self, x0, x1, y0, y1, z0, z1):
-        return self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0) is None
+    def free(self, x0, x1, y0, y1, z0, z1, on_street=True):
+        return self.why(x0, x1, y0, y1, z0, z1, on_street) is None
 
-    def why(self, x0, x1, y0, y1, z0, z1):
-        return self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+    def why(self, x0, x1, y0, y1, z0, z1, on_street=True):
+        """What city_clear finds in the box (margin 0), or None.
+
+        on_street: the box is for a piece standing on job 34's traced sidewalk or carriageway top, z0 just above it.
+        Then job 34's own sidewalk and carriageway slabs whose box tops out within SURF_TOL of z0 aren't obstacles:
+        city_clear indexes every instance box 40 cm or taller, and on a grade a slab with fill under it is one, its
+        box topping out at the slab's high end, above the foot of a piece standing lower down the same slab."""
+        why = self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+        if why is None or not on_street or not str(why).startswith(STREET_LABELS):
+            return why
+        q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+        for i in self.C._hits(q, 0.0):
+            b, who = self.C.boxes[i]
+            if str(who).startswith(STREET_LABELS) and b[5] <= q[4] + SURF_TOL:
+                continue
+            return who
+        return None
 
     def claim(self, x0, x1, y0, y1, z0, z1):
         self.C.claim(x0, x1, y0, y1, z0, z1)
@@ -1117,7 +1134,7 @@ def plaza(S, B, M, rng, street, walk_end, stats):
             # level with the boulevard's sidewalks, 0.5 cm proud of them and of anything job 34 laid under the deck
             # (its sidewalks run on under it at that same height): no two faces at one height
             top = max(walk_end, gmax) + 0.5
-        why = S.why(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR)
+        why = S.why(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR, on_street=False)
         if why:
             log(f"plaza {2 * hl / 100.0:.0f} m long: blocked by {why}")
             continue
