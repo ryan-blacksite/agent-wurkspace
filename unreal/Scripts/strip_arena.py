@@ -97,7 +97,8 @@ BAR_NAMES = ["THE BLUE LINE", "EXTRA TIME", "FULL COURT", "THE BULLPEN", "SIXTH 
 
 G = CP.G
 GROUND_MAX = 50000.0     # a trace hit above this is the sky or a stray hit, not ground
-KEEP = 30.0              # stay this far inside the block line (job 34's sidewalk reaches 25 cm into the block)
+KEEP = 30.0              # buildings stay this far inside the block line; job 34's sidewalk starts 0.5 cm outside it,
+                         # filled above the block's ground, so the strip between gets a sill at sidewalk level
 
 # ------------------------------------------------------------------ the arena (site frame: +x along the Strip, +y toward it,
 # origin at the block centre, z up from the terrace deck)
@@ -143,6 +144,8 @@ CROWN_ROOM = 90.0        # job 34's street-tree crowns reach up to ~65 cm into t
 SQ_HIGH_INSET = CROWN_ROOM - KEEP   # above 2.5 m the fan square keeps CROWN_ROOM back from the block line
 GUARD_H = 50.0           # deck edges standing more than this over the ground outside get a glass balustrade
 GUARD_RUN = 300.0        # the edge is measured, and glazed, in runs this long
+EDGE_RUN = 250.0         # the block-line strips and the flights down to the Strip are fitted to job 34's sidewalk in
+                         # runs about this long
 SQ_SLOPE = 120.0
 
 L = []
@@ -656,6 +659,95 @@ def steps(f, M, lx0, lx1, ly0, top, bottom, n, run, key="step"):
     return rise
 
 
+def edge_walk_runs(clear, f, side, a0, a1, hx, hy, deck):
+    """Job 34's sidewalk just outside one block line of the frame (side N = +y, toward the Strip; S, E = +x, W),
+    in runs along it from a0 to a1 (local): [(a, b, sidewalk z at a, at b, block ground 15 cm inside the line)], z
+    absolute, None where nothing was found. The sidewalk is read at 60 and 250 cm out and the lower kept (a hit on a
+    street tree's crown doesn't count); a reading over the deck is ignored. Take it before anything is claimed."""
+    out = {"N": 1.0, "S": -1.0, "E": 1.0, "W": -1.0}[side]
+
+    def pt(t, d):
+        return (t, out * (hy + d)) if side in ("N", "S") else (out * (hx + d), t)
+
+    def walk(t):
+        zs = [ground(clear, *f.w(*pt(t, d))) for d in (60.0, 250.0)]
+        zs = [z for z in zs if z is not None and z < deck]
+        return min(zs) if zs else None
+
+    n = max(1, int(math.ceil((a1 - a0) / EDGE_RUN)))
+    ts = [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+    zs = [walk(t) for t in ts]
+    runs = []
+    for i in range(n):
+        wl, wr = zs[i], zs[i + 1]
+        if (wl is None) != (wr is None):
+            wl = wr = wl if wr is None else wr
+        runs.append((ts[i], ts[i + 1], wl, wr, ground(clear, *f.w(*pt((ts[i] + ts[i + 1]) / 2.0, -15.0)))))
+    return runs
+
+
+def edge_slab(f, M, key, mat, side, a, b, zl, zr, inner, line, bot):
+    """A slab across the edge strip from inner to line (local), along the edge from a to b, its top sloping from zl
+    (at a) to zr (at b) like job 34's sidewalk segments, down to bot (local z throughout)."""
+    ln = b - a
+    pit = math.degrees(math.atan2(zr - zl, ln))
+    th = (zl + zr) / 2.0 - bot
+    c, sn = math.cos(math.radians(pit)), math.sin(math.radians(pit))
+    mid, cross = (a + b) / 2.0 + sn * th / 2.0, (inner + line) / 2.0
+    lx, ly, yaw = (mid, cross, 0.0) if side in ("N", "S") else (cross, mid, 90.0)
+    f.box(key, mat, lx, ly, (zl + zr) / 2.0 - c * th / 2.0, ln / c, abs(line - inner), th, yaw, pit)
+
+
+def edge_sills(clear, f, M, runs, side, inner, line, deck_z, what):
+    """Sills at sidewalk level in the strip between a podium face (inner) and the block line (line), run by run,
+    wherever job 34's sidewalk stands above the block's ground (else that strip was a trench up to 50 cm deep between
+    the two). Each run is checked (margin 0: job 34 starts 0.5 cm past the line) and claimed. Returns runs built."""
+    built = 0
+    for a, b, wl, wr, g in runs:
+        if wl is None or (g is not None and min(wl, wr) <= g + 2.0):
+            continue
+        zl, zr = min(wl, deck_z) - deck_z, min(wr, deck_z) - deck_z
+        low = min(zl, zr, (g - deck_z) if g is not None else zl) - 30.0
+        r = f.wrect(*((a, b, inner, line) if side in ("N", "S") else (inner, line, a, b)))
+        z0, z1 = deck_z + low, deck_z + max(zl, zr) + 1.0
+        if not clear.is_clear(r[0], r[1], r[2], r[3], z0, z1, margin=0.0, what=f"{what} sill"):
+            clear.rollback()
+            continue
+        if not clear.claim(r[0], r[1], r[2], r[3], z0, z1):
+            continue
+        edge_slab(f, M, "edge_sill", M["stone_dark"], side, a, b, zl, zr, inner, line, low)
+        built += 1
+    return built
+
+
+def strip_flight(f, M, runs, y_top, y_edge, n, rise, deck_z, key):
+    """Steps from y_top toward the Strip (+y), n level treads of one rise across the flight, cut in the runs; each
+    run keeps the treads standing more than 4 cm over the sidewalk in front of it (they die into the slope) and ends
+    in a landing whose top follows job 34's sidewalk to y_edge, flush with it. A run with no sidewalk reading keeps
+    the whole flight. Returns [kept treads per run]."""
+    kept = []
+    for a, b, wl, wr, g in runs:
+        if wl is None:
+            tops = [-rise * (k + 1) for k in range(n)]
+            zl = zr = -rise * n
+        else:
+            zl, zr = min(wl, deck_z) - deck_z, min(wr, deck_z) - deck_z
+            tops = [-rise * (k + 1) for k in range(n) if -rise * (k + 1) > max(zl, zr) + 4.0]
+        low = min([zl, zr] + tops + ([g - deck_z] if g is not None else [])) - 60.0
+        for k, zt in enumerate(tops):
+            y0 = y_top + k * STEP_RUN
+            last = k == len(tops) - 1
+            f.slab(key, M["stone"], a, b, y0, y0 + STEP_RUN + (0.0 if last else 2.0), low, zt)
+            if k % 3 == 2 and not last:
+                f.slab("step_light", M["warm"], a + 5.0, b - 5.0, y0 + STEP_RUN - 1.0, y0 + STEP_RUN + 1.0,
+                       zt - 6.0, zt - 3.0)
+        foot = y_top + len(tops) * STEP_RUN
+        if wl is not None and foot < y_edge - 1.0:
+            edge_slab(f, M, key.replace("step", "landing"), M["stone"], "N", a, b, zl, zr, foot, y_edge, low)
+        kept.append(len(tops))
+    return kept
+
+
 # ------------------------------------------------------------------ the arena: terrace, steps, paving
 def terrace_guard_runs(clear, f, hx, hy, deck):
     """The open deck edges away from the Strip (the back, and the sides up to the first forecourt bar, whose back
@@ -710,7 +802,8 @@ def build_terrace_edges(f, M, hx, hy, bot, ly_front, n_steps, guards):
     count("guard_runs", glazed)
 
 
-def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop, guards=()):
+def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop, guards=(), front_runs=(), deck_z=0.0,
+                  y_edge=None):
     ex, ey0, ey1 = hx - KEEP, -hy + KEEP, hy - KEEP
     rects = [(-ex, ex, ey0, ly_front)]
     if n_steps:
@@ -738,16 +831,22 @@ def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop, guards=()):
             f.slab("pave_joint", M["joint"], x - 0.8, x + 0.8, r[2] + 40.0, r[3] - 40.0, 0.0, 0.6)
             x += 120.0
     if n_steps:
-        rise = steps(f, M, -FC_HW, FC_HW, ly_front, 0.0, -drop + 1.0, n_steps, STEP_RUN, "grand_step")
+        rise = drop / n_steps
+        runs = list(front_runs) or [(-FC_HW, FC_HW, None, None, None)]
+        kept = strip_flight(f, M, runs, ly_front, ey1 if y_edge is None else y_edge, n_steps, rise, deck_z,
+                            "grand_step")
         for s in (-1.0, 1.0):
-            # steel handrails down the steps, on posts
+            # steel handrails down the steps, on posts, over the treads that run kept at the rail
             for xr in (s * 600.0, s * 1700.0):
-                run = n_steps * STEP_RUN
-                ang = math.degrees(math.atan2(-(drop - 1.0), run))
-                ln = math.hypot(run, drop)
+                k_r = next((k for (a, b, *_), k in zip(runs, kept) if a <= xr <= b), n_steps)
+                if k_r < 1:
+                    continue
+                run, dr = k_r * STEP_RUN, k_r * rise
+                ang = math.degrees(math.atan2(-dr, run))
+                ln = math.hypot(run, dr)
                 g = f.sub(xr, ly_front + run / 2.0, 90.0)
-                g.box("handrail_slope", M["steel"], 0.0, 0.0, -drop / 2.0 + 95.0, ln, 5.0, 5.0, 0.0, ang)
-                for k in range(0, n_steps, 4):
+                g.box("handrail_slope", M["steel"], 0.0, 0.0, -dr / 2.0 + 95.0, ln, 5.0, 5.0, 0.0, ang)
+                for k in sorted(set(list(range(0, k_r, 4)) + [k_r - 1])):
                     py = ly_front + k * STEP_RUN + STEP_RUN / 2.0
                     pz = -rise * (k + 1)
                     f.cyl("handrail_post", M["steel"], xr, py, pz, pz + 95.0, 2.5)
@@ -760,7 +859,8 @@ def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop, guards=()):
                        6.0, 110.0)
                 f.slab("rail_cap", M["steel"], s * FC_HW - 3.0, s * FC_HW + 3.0, ly_front + 10.0, ey1 - 16.0,
                        110.0, 114.0)
-        log(f"grand steps: {n_steps} steps of {rise:.1f} cm, run {STEP_RUN:.0f}, down {drop:.0f} cm to the sidewalk")
+        log(f"grand steps: {n_steps} steps of {rise:.1f} cm, run {STEP_RUN:.0f}, down {drop:.0f} cm to the lowest "
+            f"sidewalk; {min(kept)}..{max(kept)} treads kept per run as the sidewalk slopes, landings flush with it")
     build_terrace_edges(f, M, hx, hy, bot, ly_front, n_steps, guards)
     count("terrace")
 
@@ -1232,11 +1332,22 @@ def build_arena(clear, M, rng, block, strip_y, palm_ok, names):
     if drop > MAX_FRONT_DROP:
         log(f"skip arena: the terrace deck would stand {drop:.0f} cm above the Strip sidewalk (> {MAX_FRONT_DROP:.0f})")
         return names
+    # job 34's sidewalk along the whole frontage (it slopes along the Strip), and outside the other block lines;
+    # all measured outside the block, before the claim
+    front_runs = edge_walk_runs(clear, f, "N", -FC_HW, FC_HW, hx, hy, deck)
+    fw = [z for r in front_runs for z in r[2:4] if z is not None]
+    if fw:
+        drop = deck - min(fw)                  # the steps reach the lowest point of the sidewalk across the flight
     n_steps = int(math.ceil(drop / STEP_MAX_RISE)) if drop > 18.0 else 0
     ly_front = ey1 - n_steps * STEP_RUN
     bot = g_min - FOUND
     top_claim = deck + CORNICE_Z1 + DOME_RZ + 300.0
-    guards = terrace_guard_runs(clear, f, hx, hy, deck)      # measured outside the block, before the claim
+    guards = terrace_guard_runs(clear, f, hx, hy, deck)
+    strips = [("N", edge_walk_runs(clear, f, "N", -hx, -FC_HW, hx, hy, deck), ey1, hy),
+              ("N", edge_walk_runs(clear, f, "N", FC_HW, hx, hx, hy, deck), ey1, hy),
+              ("S", edge_walk_runs(clear, f, "S", -hx, hx, hx, hy, deck), ey0, -hy),
+              ("W", edge_walk_runs(clear, f, "W", ey0, ey1, hx, hy, deck), -ex, -hx),
+              ("E", edge_walk_runs(clear, f, "E", ey0, ey1, hx, hy, deck), ex, hx)]
     wr = f.wrect(-ex, ex, ey0, ey1)
     if not clear.is_clear(wr[0], wr[1], wr[2], wr[3], bot, top_claim, margin=20.0, what="arena site"):
         clear.rollback()
@@ -1247,8 +1358,20 @@ def build_arena(clear, M, rng, block, strip_y, palm_ok, names):
         return names
     f.oz = deck
     log(f"arena site {block}: ground {g_min:.0f}..{g_max:.0f}, deck z {deck:.0f}, Strip sidewalk z {sw_z:.0f} "
-        f"(drop {drop:.0f}, {n_steps} steps), facing yaw {f.yaw:.0f}")
-    build_terrace(f, M, hx, hy, bot - deck, ly_front, n_steps, drop, guards)
+        f"(lowest {deck - drop:.0f}; drop {drop:.0f}, {n_steps} steps), facing yaw {f.yaw:.0f}")
+    # the flight's landings run on to the block line, over the 30 cm strip the site box leaves
+    y_edge = hy
+    lw = f.wrect(-FC_HW, FC_HW, ey1, hy)
+    if not (clear.is_clear(lw[0], lw[1], lw[2], lw[3], bot, deck + 10.0, margin=0.0, what="grand steps landing")
+            and clear.claim(lw[0], lw[1], lw[2], lw[3], bot, deck + 10.0)):
+        clear.rollback()
+        y_edge = ey1
+    build_terrace(f, M, hx, hy, bot - deck, ly_front, n_steps, drop, guards, front_runs, deck, y_edge)
+    sills = sum(edge_sills(clear, f, M, runs, side, inner, line, deck, "arena terrace")
+                for side, runs, inner, line in strips)
+    log(f"edge strips: {sills} of {sum(len(r) for _, r, _, _ in strips)} runs round the terrace get a sill at "
+        f"sidewalk level (the rest: sidewalk not above the block's ground, or not clear)")
+    count("edge_sills", sills)
     top = build_bowl(f, M)
     build_gates(f, M)
     build_hall(f, M)
@@ -1279,6 +1402,7 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
     sy0 = ey1 - FS_SQ_DEPTH
     gr_sq = ground_rect(clear, f, -FS_SQ_HW, FS_SQ_HW, sy0, ey1, n=5)
     g_walk = ground(clear, *f.w(0.0, hy + 250.0))
+    sq_runs = edge_walk_runs(clear, f, "N", -FS_SQ_HW, FS_SQ_HW, hx, hy, 1e9)     # the sidewalk in front of the square
     bars = 0
     for s in (-1.0, 1.0):
         for x in xs:
@@ -1337,16 +1461,26 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
                 and clear.claim(wh[0], wh[1], wh[2], wh[3], top + 250.0, top + 1200.0):
             square = True
             q = Frame(b, f.ox, f.oy, top, f.yaw)
-            # when the square stands proud of the Strip sidewalk, steps run down to it inside the square
-            n_sq = 0
-            if g_walk is not None and top - g_walk > 25.0:
-                n_sq = min(10, int(math.ceil((top - g_walk) / STEP_MAX_RISE)))
+            # when the square stands proud of the Strip sidewalk, steps run down to it inside the square; they fit the
+            # sidewalk run by run and end in landings flush with it at the block line (the 30 cm strip in front of
+            # the square was a trench below the sidewalk)
+            sw_sq = [min(z, top) for r in sq_runs for z in r[2:4] if z is not None]
+            if not sw_sq and g_walk is not None:
+                sw_sq = [min(g_walk, top)]
+            drop_sq = top - min(sw_sq) if sw_sq else 0.0
+            n_sq = min(10, int(math.ceil(drop_sq / STEP_MAX_RISE))) if drop_sq > 18.0 else 0
             sq_y1 = ey1 - n_sq * STEP_RUN
             q.slab("square_deck", M["paving"], -FS_SQ_HW, FS_SQ_HW, sy0, sq_y1, gr[0] - 60.0 - top, 0.0)
-            if n_sq:
-                steps(q, M, -FS_SQ_HW, FS_SQ_HW, sq_y1, 0.0, g_walk - top, n_sq, STEP_RUN, "square_step")
-            else:
+            lw = f.wrect(-FS_SQ_HW, FS_SQ_HW, ey1, hy)
+            y_edge = hy
+            if not (clear.is_clear(lw[0], lw[1], lw[2], lw[3], gr[0] - 60.0, top + 10.0, margin=0.0,
+                                   what="fan square landing")
+                    and clear.claim(lw[0], lw[1], lw[2], lw[3], gr[0] - 60.0, top + 10.0)):
+                clear.rollback()
+                y_edge = ey1
+            if not n_sq:
                 q.slab("square_kerb", M["stone_dark"], -FS_SQ_HW, FS_SQ_HW, ey1 - 30.0, ey1, 0.0, 4.0)
+            strip_flight(q, M, sq_runs, sq_y1, y_edge, n_sq, drop_sq / n_sq if n_sq else 0.0, top, "square_step")
             y = sy0 + 150.0
             while y < sq_y1 - 60.0:
                 q.slab("pave_joint", M["joint"], -FS_SQ_HW + 30.0, FS_SQ_HW - 30.0, y - 0.8, y + 0.8, 0.0, 0.6)
