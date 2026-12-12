@@ -558,7 +558,7 @@ def main():
 
     WORLD = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     WATER_IGNORE = [a for a in eas.get_all_level_actors() if "water" in a.get_actor_label().lower()]
-    CLEAR = city_clear.Clearance(own_prefix=PREFIX, log=log, allow_water=True)
+    CLEAR = city_clear.Clearance(own_prefix=PREFIX, log=log, allow_water=True, clear_vegetation=True)
 
     surfaces = surface_boxes()
     site = find_site(surfaces)
@@ -574,7 +574,8 @@ def main():
     build_mainland()
     spawn_isms()
     spawn_lights()
-    log("port_entry: done. island at (%.0f, %.0f). counts: %s" % (cx, cy, dict(sorted(COUNTS.items()))))
+    log("port_entry: done. island at (%.0f, %.0f). counts: %s; trees/shrubs cleared: %d"
+        % (cx, cy, dict(sorted(COUNTS.items())), CLEAR.cleared))
 
 
 try:

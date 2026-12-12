@@ -32,7 +32,8 @@ What it builds and where:
 - Every spot is checked with city_clear.Clearance before it is built and the site box is claimed after; the garden
   is checked piece by piece. Heights come from downward ground traces, never a guess. A blocked or far too steep
   site is logged and left empty.
-- Removes: nothing. At the start it destroys only its own thtx_ actors, so a re-run gives the same result.
+- Removes: only trees and shrubs inside its own site (city_clear clear_vegetation=True, each one logged). At the
+  start it destroys its own thtx_ actors, so a re-run gives the same result.
 - Scripts only: it never opens, runs or saves the Unreal editor or level, never edits the landscape, and adds no
   big assets (the materials it makes are small, in /Game/City/Strip/Theater).
 
@@ -700,7 +701,7 @@ def run():
     log(f"job 65 strip_theater on {BLOCK} ({bx0:.0f}..{bx1:.0f}, {by0:.0f}..{by1:.0f}); "
         f"theater origin ({ox:.0f}, {oy:.0f}), +y toward the Strip")
 
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
 
     # ----- the ground under the terrace
     w = PLINTH[1] - PLINTH[0]
@@ -784,7 +785,7 @@ def run():
     garden_batch.flush()
 
     log(f"cavea: {ROWS} tiers, about {SEATS[0]} seats; top of the seating z {base + z_top:.0f}")
-    log(f"skipped {clear.skipped} spots that were not clear")
+    log(f"skipped {clear.skipped} spots that were not clear; cleared {clear.cleared} tree/shrub pieces in the way")
 
 
 try:

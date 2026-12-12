@@ -249,7 +249,7 @@ def run():
         EA.destroy_actor(a)
     log(f"removed {len(old)} prior {P} actors")
     log(f"block {BLOCK} {CP.block(BLOCK)}; garage rear third reserved x={BX0:.0f}..{GARAGE_EDGE:.0f}")
-    CLEAR = CC.Clearance(own_prefix=P, log=log)
+    CLEAR = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     init_materials()
     z = CLEAR.ground((X0+X1)/2, mid_y(), z_top=G+700.0)
     if z is None or not G-100.0 <= z <= G+300.0:
@@ -270,7 +270,7 @@ def run():
     CLEAR.claim(*envelope)
     pieces, actors = flush()
     log(f"built {pieces} pieces in {actors} instanced actors; hall {HX0:.0f}..{HX1:.0f} x {HY0:.0f}..{HY1:.0f}, ground z={z:.1f}")
-    log(f"column-free main hall, 4 breakout rooms, enterable foyer; plaza {'built' if plaza_built else 'skipped'}; garage third untouched; clearance skips={CLEAR.skipped}")
+    log(f"column-free main hall, 4 breakout rooms, enterable foyer; plaza {'built' if plaza_built else 'skipped'}; garage third untouched; clearance skips={CLEAR.skipped}, trees/shrubs cleared={CLEAR.cleared}")
 
 
 try:
