@@ -489,7 +489,7 @@ def strip_row(n, step, start, offset):
 
 # ------------------------------------------------------------------ the Neon District
 def neon_spots():
-    """Four pylons round the district centre (-72000, 42000): the avenue between E and F and the street below."""
+    """Old Neon District spots (northwest district, before Dec 12). Not used: the district moved to the east pad."""
     east, west = -64330.0 + 420.0, -67330.0 - 420.0    # block sides of the avenue, facing the street
     return [(east, 39000.0, 180.0), (west, 42000.0, 0.0), (east, 45000.0, 180.0),
             (-72000.0, 37500.0 + 420.0, 270.0)]
@@ -603,11 +603,10 @@ def run():
     for x, y, yaw in strip_row(3, 10000.0, -34000.0, 100.0):
         place_bus(clear, M, "strip", x, y, yaw)
 
-    # 2. the Neon District
-    for x, y, yaw in neon_spots():
-        place_pylon(clear, M, "neon", x, y, yaw)
-    place_poster(clear, M, "neon", -63910.0, 40500.0, 180.0)
-    place_poster(clear, M, "neon", -67750.0, 43500.0, 0.0)
+    # 2. the Neon District: moved across the bay to the east pad on Dec 12 (district_plan.NEON_PAD), after this
+    # script was written. Its streets (job 42) and towers (job 43) aren't built yet, and the old spots are the
+    # Northwest neighborhood now, so the Neon frames wait for a re-run once job 43 is in.
+    log("neon: skipped, the Neon District is the east pad across the bay now; re-run the Neon frames after job 43")
 
     # 3. downtown: wrap screens on the Paseo podiums
     for block, sa, ca, sb, cb in WRAP_SPOTS:
