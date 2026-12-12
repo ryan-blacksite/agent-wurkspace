@@ -20,14 +20,21 @@ Ryan (Dec 12): "the city should look better at night".
 
 What it builds (label prefix bxnl_, folder Bay/North/Life, new assets only in /Game/Bay/North/Life), all read at run
 time from job 45's bayx_north_blocks.json and from what jobs 45 and 46 put in the level:
-- The harbour walk: on every stretch of the pad's edge that has open water beyond it (traced, 1.5 m out) and a
-  sidewalk on top, a stainless railing 20 cm in from the edge (posts every 1.5 m, a handrail and two mid rails) and
-  festoon string lights on slim black posts every 10 m, warm and amber bulbs every 55 cm on a sagging wire.
-- Yacht berths on the east harbour walk (the open-bay side): motor yachts of 11-26 m moored alongside the quay on
-  fenders, with bow and stern lines to black mooring bollards, a gate in the railing with boarding steps, and a power
-  pedestal with a lit cap at each berth. The yachts are job 29's look: the boat meshes and gel-coat materials of
-  bay_boats_detail.py (on main), a grey composite cockpit (no teak: no browns), flybridges from 18 m, swim platforms
-  on the smaller ones, and a warm light line under each roof overhang for the evening.
+- The harbour walk: on every stretch of the pad's edge with the bay beyond it (city_clear.WATER, 1.5 m out: the
+  slab's west part meets dry land, and out_seawall's rock apron stands over the water off its water faces, so a
+  trace can't tell) and a sidewalk on top, festoon string lights on slim black posts every 10 m, 50 cm in, warm and
+  amber bulbs every 55 cm on a sagging wire. out_seawall already rails the slab's water faces (black posts 8 cm in);
+  only where its railing isn't found does this job add its own stainless one 20 cm in (posts every 1.5 m, a
+  handrail and two mid rails), so the walk never gets two.
+- Yacht berths on the east harbour walk (the open-bay side): out_seawall's rock apron fills the first 4-5 m of water
+  off the wall, so each motor yacht of 11-26 m lies on fenders alongside the head of a fixed T-pier (composite deck
+  on a dark steel frame and steel piles, 45 cm over the water, stainless handrails) whose stem runs out past the
+  apron from a landing on the coping between two of out_seawall's railing posts, with bow and stern lines to cleats
+  on the head, boarding steps and a power pedestal with a lit cap on the head. out_seawall's rails still cross each
+  landing: the PC opens a gate there (each one logged), as for job 29's gangway. The yachts are job 29's look: the
+  boat meshes and gel-coat materials of bay_boats_detail.py (on main), a grey composite cockpit (no teak: no
+  browns), flybridges from 18 m, swim platforms on the smaller ones, and a warm light line under each roof overhang
+  for the evening.
 - Palms in steel grates between job 45's lamps on every sidewalk run (midway between two lamps, or between the last
   lamp and the end of the stretch, 9 m short of every junction), each with an
   in-ground lens and a shadowless uplight on its trunk; a bench (pale composite slats, black frame) beside every palm
@@ -47,16 +54,19 @@ Rules kept:
 - Additions only: it destroys only its own bxnl_* actors at the start and touches nothing else.
 - Every piece or group is checked with one city_clear.Clearance (own prefix bxnl_) before it is placed and claimed
   after. The yachts float at the quay edge, so the Clearance is built with allow_water=True, as jobs 45 and 46 do for
-  the pad; each yacht must also have open water traced under it, lies on its fenders 35 cm off the quay face, and
-  stays within 7 m of the pad edge (job 29 builds the open-water marina; these are the quay-side berths the job 47
-  row asks for).
+  the pad; each yacht must also have open water traced under it and lies on its fenders 35 cm off its pier head, which
+  stands 40 cm beyond out_seawall's rock apron (read from the apron's boxes at each berth), so a yacht lies within
+  about 14 m of the pad edge (job 29 builds the open-water marina; these are the quay-side berths the job 47 row asks
+  for). On the slab, out_seawall's riprap is left out of the checks: its stones lie in the water outside the wall
+  face, but their tilted bounding boxes reach up to 1.4 m in over the slab. The piers' piles go down through the
+  apron, so the piers leave it out too; the yachts and the landings on the walk keep it.
 - Ground-following: every piece stands on a traced surface (sidewalk, forecourt paving or asphalt), found by a short
   trace from 40-60 cm above the level job 45 wrote; a spot with no surface there is skipped and logged. The traces
   skip hidden actors, because job 45 hides the old pad towers but leaves their collision on.
 - 2 m walking lane: furniture stays within 1.7 m of the kerb (palm grates; benches 1.5 m, bus shelters 1.85 m), the
-  railing and festoon posts within 0.55 m of the water edge and the berth steps within 1.3 m, so every 5 m sidewalk
-  keeps at least 2 m clear; nothing on a junction or a zebra crossing (the street ends at the pad edge carry crossings, so they get no
-  railing or posts, and the railing stops 1 m short of them).
+  railing and festoon posts within 0.6 m of the water edge, and the pier landings put nothing on the walk, so every
+  5 m sidewalk keeps at least 2 m clear; nothing on a junction or a zebra crossing (the street ends at the pad edge
+  carry crossings, so they get no railing or posts, and the railing stops 1 m short of them).
 - Needs job 45 (its json next to this script; stops with an error if it is missing) and job 46 (cafe seating is
   skipped, and logged, when job 46's shop names are not in the level).
 
@@ -121,16 +131,24 @@ WALK = 500.0              # job 45's sidewalks
 LAMP_IN = 60.0            # job 45's lamps stand 60 cm in from the kerb
 PALM_IN = 110.0           # palm grate centre from the kerb
 BENCH_IN = 122.0          # bench centre from the kerb (it spans about 92..152)
-RAIL_IN = 20.0            # railing line from the water edge
-POST_IN = 45.0            # festoon post line from the water edge
+RAIL_IN = 20.0            # railing line from the water edge (only where out_seawall's railing doesn't stand)
+POST_IN = 50.0            # festoon post line from the water edge (its 9 cm plate clears the coping's inner face)
+COPING = 38.0             # out_seawall's coping: from the slab edge to 38 cm in, top z -3719
+WALL_POST_IN = 8.0        # out_seawall's railing posts: 8 cm in from the slab edge, every 2 m or less
+RIPRAP = ("wallx_stones", "wallx_core")   # out_seawall's rock apron in the water off the slab's water faces
+EDGE_OUT = 150.0          # the harbour walk test point beyond the edge (must lie in the bay water)
 FESTOON_STEP = 1000.0
 RAIL_H = 107.0
 WATER_Z = -3750.0         # bay water surface (tower_city_bay.WZ)
-BERTH_OFF = 35.0          # yacht deck edge to the quay face
+BERTH_OFF = 35.0          # yacht deck edge to the pier head's outer face
+PIER_W = 150.0            # pier stem width, between two of out_seawall's railing posts
+HEAD_W = 200.0            # pier head width (out from the stem's end); the yacht lies alongside its outer face
+DECK_T = 14.0             # pier deck thickness
+PIER_Z = WATER_Z + 45.0   # pier deck top, as job 29's walkways: the rock apron's stones reach about -3717 under it
+RAMP_L = 160.0            # the stem's first 1.6 m ramps from the coping top (-3719) up to PIER_Z (under 9 %)
 YACHTS = [1500.0, 2200.0, 1300.0, 2600.0, 1800.0, 1100.0, 2000.0]
 BERTH_GAP = 650.0
-BOLLARD_IN = 22.0         # mooring bollard centre from the quay edge (in a gap of the railing)
-PED_IN = 62.0             # berth power pedestal centre from the quay edge, inside the railing
+PED_IN = 40.0             # berth power pedestal centre from the pier head's outer face
 CAFE_WORDS = re.compile(r"\b(BAR|GELATO|BAKERY|WINE|CAFE|COFFEE|KITCHEN|BISTRO|TRATTORIA)\b")   # food and drink only
 STOP_NAMES = ["MARINA NORTH", "HALYARD QUAY"]
 
@@ -578,8 +596,35 @@ def run_yaw(r):
     return 90.0 if r["sgn"] > 0 else 270.0
 
 
-def is_clear_box(clear, cx, cy, hx, hy, z0, z1, what, margin=15.0):
-    return clear.is_clear(cx - hx, cx + hx, cy - hy, cy + hy, z0, z1, margin=margin, what=what)
+def on_slab(W, x0, x1, y0, y1, margin):
+    """The box (grown by margin) lies over the slab, inside its edges."""
+    px0, px1, py0, py1 = W["pad"]
+    return (min(x0, x1) - margin >= px0 and max(x0, x1) + margin <= px1 and
+            min(y0, y1) - margin >= py0 and max(y0, y1) + margin <= py1)
+
+
+def clear_ok(clear, W, x0, x1, y0, y1, z0, z1, margin=15.0, what="", skip=None):
+    """clear.is_clear, except that a box over the slab leaves out out_seawall's riprap: its stones and core panels lie
+    in the water outside the wall face, but their tilted bounding boxes reach up to about 1.4 m in
+    over the slab, so the Clearance would read the harbour walk as full of rock. skip names other labels to leave out
+    (the piers pass RIPRAP themselves: their piles go down through the rock apron)."""
+    if skip is None:
+        skip = RIPRAP if on_slab(W, x0, x1, y0, y1, margin) else ()
+    why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=margin)
+    if why is not None and skip and str(why).startswith(skip):
+        q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+        why = next((clear.boxes[i][1] for i in clear._hits(q, margin)
+                    if not str(clear.boxes[i][1]).startswith(skip)), None)
+    if why is not None:
+        clear.skipped += 1
+        if what:
+            log("skip %s: blocked by %s" % (what, why))
+        return False
+    return True
+
+
+def is_clear_box(clear, W, cx, cy, hx, hy, z0, z1, what, margin=15.0):
+    return clear_ok(clear, W, cx - hx, cx + hx, cy - hy, cy + hy, z0, z1, margin=margin, what=what)
 
 
 def claim_box(clear, cx, cy, hx, hy, z0, z1):
@@ -594,7 +639,7 @@ def palm_slot(B, clear, W, r, s, idx):
     if g is None:
         log("  palm at %.0f,%.0f skipped: no sidewalk traced" % (x, y))
         return False
-    if not is_clear_box(clear, x, y, 60.0, 60.0, g + 1.0, g + 700.0, "palm at %.0f,%.0f" % (x, y)):
+    if not is_clear_box(clear, W, x, y, 60.0, 60.0, g + 1.0, g + 700.0, "palm at %.0f,%.0f" % (x, y)):
         return False
     B.box("grate", W["M"]["grate"], x - 60.0, x + 60.0, y - 60.0, y + 60.0, g - 2.0, g + 0.8)
     yaw = (s * 0.61 + idx * 47.0) % 360.0
@@ -616,7 +661,7 @@ def bench(B, clear, W, r, s, tag):
         return False
     yaw = run_yaw(r)
     hx, hy = (35.0, 100.0) if r["axis"] == "y" else (100.0, 35.0)
-    if not is_clear_box(clear, x, y, hx, hy, g + 1.0, g + 90.0, "bench %s" % tag):
+    if not is_clear_box(clear, W, x, y, hx, hy, g + 1.0, g + 90.0, "bench %s" % tag):
         return False
     M = W["M"]
     f = Frame(B, x, y, g, yaw)
@@ -640,7 +685,7 @@ def bench(B, clear, W, r, s, tag):
 def litter_bin(B, clear, W, r, s, tag):
     x, y = run_pt(r, s, LAMP_IN)
     g = surface(x, y, W["walk_z"])
-    if g is None or not is_clear_box(clear, x, y, 26.0, 26.0, g + 1.0, g + 100.0, "bin %s" % tag):
+    if g is None or not is_clear_box(clear, W, x, y, 26.0, 26.0, g + 1.0, g + 100.0, "bin %s" % tag):
         return False
     M = W["M"]
     B.cyl("bin_base", M["black"], x, y, g, g + 4.0, 24.0)
@@ -662,7 +707,7 @@ def bus_stop(B, clear, W, r, s, name, idx):
     if g is None:
         return False
     hx, hy = (80.0, 215.0) if r["axis"] == "y" else (215.0, 80.0)
-    if not is_clear_box(clear, x, y, hx, hy, g + 1.0, g + 300.0, "bus stop %s" % name):
+    if not is_clear_box(clear, W, x, y, hx, hy, g + 1.0, g + 300.0, "bus stop %s" % name):
         return False
     M = W["M"]
     f = Frame(B, x, y, g, yaw)            # lx toward the road, ly along the kerb
@@ -792,11 +837,19 @@ def furnish(B, clear, W, rs):
 
 
 # ------------------------------------------------------------------ the harbour walk: water edges
+def in_bay(x, y):
+    """In the bay's water (city_clear.WATER: water A and B of tower_city_bay)."""
+    return any(r[0] < x < r[1] and r[2] < y < r[3] for r in CC.WATER)
+
+
 def water_edges(W):
-    """Stretches of the pad's edge with open water beyond and a sidewalk on top: dicts with name, axis (the direction
+    """Stretches of the pad's edge with the bay beyond and a sidewalk on top: dicts with name, axis (the direction
     the edge runs), F (the edge line), out (+1/-1, the side the water is on), a0..a1 (along) and z (the walk top).
-    Sampled every 25 cm; an end that meets a street end (asphalt, with job 45's crossing and dropped kerb) is pulled
-    back 1 m, an end at a pad corner stops 20 cm short of the corner, where the other edge's railing turns."""
+    Sampled every 25 cm. The water side is read from the bay's water rectangles (city_clear.WATER), not traced:
+    out_seawall's rock apron stands about 20 cm over the water for 4-5 m off the wall face, so a trace there finds
+    rock, and the slab's west part (x < -2500) meets dry land below the slab top, which a trace would read as water.
+    An end that meets a street end (asphalt, with job 45's crossing and dropped kerb) is pulled back 1 m, an end at a
+    pad corner stops 20 cm short of the corner, where the other edge's railing turns."""
     x0, x1, y0, y1 = W["pad"]
     cands = [("east", "y", x1, 1.0, y0, y1), ("north", "x", y1, 1.0, x0, x1),
              ("south", "x", y0, -1.0, x0, x1), ("west", "y", x0, -1.0, y0, y1)]
@@ -806,12 +859,10 @@ def water_edges(W):
         runs_, cur = [], None
         s = lo + step / 2.0
         while s < hi:
-            ox, oy = (F + sgn * 150.0, s) if axis == "y" else (s, F + sgn * 150.0)
+            ox, oy = (F + sgn * EDGE_OUT, s) if axis == "y" else (s, F + sgn * EDGE_OUT)
             ix, iy = (F - sgn * 30.0, s) if axis == "y" else (s, F - sgn * 30.0)
-            beyond = trace_z(ox, oy, WATER_Z + 400.0, WATER_Z - 300.0)
-            wet = beyond is None or beyond <= WATER_Z + 5.0
             walk = surface(ix, iy, W["walk_z"], 6.0, 6.0)        # sidewalk level only (asphalt ends carry crossings)
-            ok = wet and walk is not None
+            ok = in_bay(ox, oy) and walk is not None
             if ok and cur is not None and abs(walk - cur[2]) <= 3.0:
                 cur[1] = s + step / 2.0
             else:
@@ -839,12 +890,30 @@ def edge_pt(e, s, d):
     return s, e["F"] - e["out"] * d
 
 
+def wall_posts_on(W, e):
+    """out_seawall's railing posts (wallx_rail_posts) on edge e: their along positions, sorted."""
+    out = []
+    for x, y in W["wall_posts"]:
+        d = (e["F"] - x) * e["out"] if e["axis"] == "y" else (e["F"] - y) * e["out"]
+        s = y if e["axis"] == "y" else x
+        if abs(d - WALL_POST_IN) <= 6.0 and e["a0"] - 250.0 <= s <= e["a1"] + 250.0:
+            out.append(s)
+    return sorted(out)
+
+
 def railing(B, clear, W, e, gates, posts):
-    """Stainless railing 20 cm in from the edge, split at the berth gates and bollards: posts on base plates every
-    1.5 m or less, a handrail and two mid rails. Each run is clear-checked as one strip (its ends 12 cm short, so two
-    railings may meet at a pad corner, where the second one shares the first one's corner post). The rails of the
-    east-west edges sit 0.5 cm higher than those of the north-south ones, so the two never share a top at a corner."""
+    """Stainless railing 20 cm in from the edge, split at the berth gates: posts on base plates every 1.5 m or less, a
+    handrail and two mid rails. Left out where out_seawall's black railing (posts 8 cm in, every 2 m or less) already
+    stands along the edge, so the walk never gets two railings side by side. Each run is clear-checked as one strip
+    (its ends 12 cm short, so two railings may meet at a pad corner, where the second one shares the first one's
+    corner post). The rails of the east-west edges sit 0.5 cm higher than those of the north-south ones, so the two
+    never share a top at a corner."""
     M = W["M"]
+    wp = wall_posts_on(W, e)
+    if len(wp) >= 2 and len(wp) >= (e["a1"] - e["a0"]) / 250.0:
+        log("  railing %s %.0f..%.0f: left out, out_seawall's railing stands there (%d posts)"
+            % (e["name"], e["a0"], e["a1"], len(wp)))
+        return
     dz = 0.5 if e["axis"] == "x" else 0.0
     z = e["z"]
     cuts = sorted(gates)
@@ -862,9 +931,9 @@ def railing(B, clear, W, e, gates, posts):
         hx0, hx1 = sorted((p0[0], p1[0]))
         hy0, hy1 = sorted((p0[1], p1[1]))
         c0, c1 = edge_pt(e, a0 + 12.0, RAIL_IN), edge_pt(e, a1 - 12.0, RAIL_IN)
-        if not clear.is_clear(min(c0[0], c1[0]) - 4, max(c0[0], c1[0]) + 4, min(c0[1], c1[1]) - 4,
-                              max(c0[1], c1[1]) + 4, z + 1.0, z + RAIL_H + 6.0, margin=3.0,
-                              what="railing %s %.0f..%.0f" % (e["name"], a0, a1)):
+        if not clear_ok(clear, W, min(c0[0], c1[0]) - 4, max(c0[0], c1[0]) + 4, min(c0[1], c1[1]) - 4,
+                        max(c0[1], c1[1]) + 4, z + 1.0, z + RAIL_H + 6.0, margin=3.0,
+                        what="railing %s %.0f..%.0f" % (e["name"], a0, a1)):
             continue
         n = max(1, int(math.ceil((a1 - a0) / 150.0)))
         for i in range(n + 1):
@@ -905,7 +974,7 @@ def festoon(B, clear, W, e, keep_off, kidx):
             continue
         x, y = edge_pt(e, s, POST_IN)
         g = surface(x, y, z, 6.0, 6.0)
-        if g is None or not is_clear_box(clear, x, y, 8.0, 8.0, g + 1.0, g + 430.0, "festoon post", margin=5.0):
+        if g is None or not is_clear_box(clear, W, x, y, 8.0, 8.0, g + 1.0, g + 430.0, "festoon post", margin=5.0):
             continue
         B.cyl("festoon_plate", M["black"], x, y, g, g + 1.5, 9.0)
         B.cyl("festoon_post", M["black"], x, y, g + 1.5, g + 420.0, 4.0)
@@ -1042,13 +1111,66 @@ def build_yacht(B, M, G, x, y, yaw, length, colour, swim, rng):
     return deck_z, half_beam, beam
 
 
+def apron_out(clear, e, s0, s1):
+    """How far out from the wall face out_seawall's rock apron reaches along s0..s1 (the outer side of its stones' and
+    core panels' boxes), or 0 where there is none."""
+    far = 900.0
+    p0, p1 = edge_pt(e, s0, 0.0), edge_pt(e, s1, -far)
+    q = (min(p0[0], p1[0]), max(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[1], p1[1]), WATER_Z - 400.0, WATER_Z + 300.0)
+    out = 0.0
+    for i in clear._hits(q, 0.0):
+        box, who = clear.boxes[i][0], str(clear.boxes[i][1])
+        if box is None or not who.startswith(RIPRAP):
+            continue
+        if e["axis"] == "y":
+            d = (box[1] - e["F"]) if e["out"] > 0 else (e["F"] - box[0])
+        else:
+            d = (box[3] - e["F"]) if e["out"] > 0 else (e["F"] - box[2])
+        out = max(out, d)
+    return out
+
+
+def stem_slot(wp, s_want, lo, hi):
+    """The along centre of a pier stem between two neighbouring posts of out_seawall's railing (at least PIER_W + 20 cm
+    apart), nearest s_want and within lo..hi; s_want itself where that railing doesn't stand."""
+    if len(wp) < 2:
+        return s_want
+    best = None
+    for a, b in zip(wp, wp[1:]):
+        c = (a + b) / 2.0
+        if b - a >= PIER_W + 20.0 and lo <= c <= hi and (best is None or abs(c - s_want) < abs(best - s_want)):
+            best = c
+    return best
+
+
+def pier_rails(B, M, e, s0, s1, d0, d1, z):
+    """A stainless handrail with one mid rail along a line from (s0, d0) to (s1, d1) on the pier (posts every 1.5 m)."""
+    p0, p1 = edge_pt(e, s0, d0), edge_pt(e, s1, d1)
+    n = max(1, int(math.ceil(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 150.0)))
+    for i in range(n + 1):
+        x, y = p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n
+        B.cyl("pier_rail_plate", M["stainless"], x, y, z, z + 1.2, 6.0)
+        B.cyl("pier_rail_post", M["stainless"], x, y, z + 1.2, z + RAIL_H - 3.0, 2.4)
+    for h, t in ((RAIL_H - 2.5, 5.0), (55.0, 2.2)):
+        B.seg3("pier_rail", M["stainless"], (p0[0], p0[1], z + h), (p1[0], p1[1], z + h), t, ext=t / 2.0)
+
+
 def berths(B, clear, W, e, rng, counter):
-    """Yachts moored alongside the east harbour walk on fenders, bow and stern lines to bollards, a railing gate with
-    boarding steps and a power pedestal at each berth. Returns (gates, keep_off) for the railing and the festoon:
-    the railing opens at each gate and round each bollard, so the lines run straight from the cleats to the bollards.
-    counter carries the yacht number across the edge's stretches, so the lengths and colours keep cycling."""
+    """Yachts moored on fixed T-piers off the east harbour walk. out_seawall's rock apron lies in the water 4-5 m off
+    the wall face, so a yacht alongside the quay would sit on the rock: each berth gets a pier stem (PIER_W wide, on
+    steel piles down through the apron) straight out past the apron to a head HEAD_W wide, and the yacht lies on
+    fenders alongside the head's outer face, in open water, abreast of its cockpit, with bow and stern lines to cleats
+    at the head's ends. The deck stands at PIER_Z, 14 cm over the coping, so the apron's highest stones stay under it;
+    the stem's first RAMP_L ramps up to it from the coping. Handrails along the stem and the head's inner side;
+    boarding steps, a power pedestal and the cleats on the head's open outer side. The stem lands on the coping
+    between two posts of out_seawall's railing, whose rails still cross the landing: the PC opens a gate there
+    (logged), as for job 29's gangway. Returns (gates, keep_off) along the edge for the railing (only built where
+    out_seawall's isn't) and the festoon. counter carries the yacht number across the edge's stretches, so the
+    lengths and colours keep cycling."""
     M, G = W["M"], W["G"]
     gates, keep_off = [], []
+    wp = wall_posts_on(W, e)
+    z = e["z"]
     pos = e["a0"] + 500.0
     tries = 0
     while tries < 40:
@@ -1061,13 +1183,22 @@ def berths(B, clear, W, e, rng, counter):
         beam, hh = yacht_dims(length)
         sc = pos + length / 2.0
         pos += length + BERTH_GAP
-        # the boat: bow alternately one way and the other along the quay; q is the side of the boat facing the quay
         bow = 1.0 if k % 2 else -1.0
         if e["axis"] == "y":
             yaw = 90.0 if bow > 0 else 270.0
         else:
             yaw = 0.0 if bow > 0 else 180.0
-        bx, by = edge_pt(e, sc, -(BERTH_OFF + beam / 2.0))
+        # the pier: stem abreast of the cockpit, out past the rock apron; head along the yacht
+        s_st = stem_slot(wp, sc - bow * 0.30 * length, sc - 0.45 * length, sc + 0.45 * length)
+        if s_st is None:
+            log("  berth at %.0f skipped: no gap in out_seawall's railing for a pier stem" % sc)
+            continue
+        apron = apron_out(clear, e, sc - length / 2.0 - 100.0, sc + length / 2.0 + 100.0)
+        d_head = -max(300.0, apron + 40.0)                         # the head's inner face (d < 0 is over the water)
+        d_out = d_head - HEAD_W                                    # its outer face, the berth side
+        head_l = max(600.0, 0.5 * length)
+        h0, h1 = s_st - head_l / 2.0, s_st + head_l / 2.0
+        bx, by = edge_pt(e, sc, d_out - (BERTH_OFF + beam / 2.0))
         qx, qy = to_world(0.0, 0.0, yaw, 0.0, 1.0)                     # boat-local +y in world
         q = 1.0 if (qx * (-e["out"]) if e["axis"] == "y" else qy * (-e["out"])) > 0 else -1.0
         wet = trace_z(bx, by, WATER_Z + 400.0, WATER_Z - 300.0)
@@ -1075,68 +1206,114 @@ def berths(B, clear, W, e, rng, counter):
             log("  berth at %.0f skipped: something stands in the water there (z %.0f)" % (sc, wet))
             continue
         top = WATER_Z + hh * 0.8 + 2.2 * max(110.0, 0.11 * length) + 120.0
-        x0, y0 = edge_pt(e, sc - length / 2.0 - 60.0, -10.0)
-        x1, y1 = edge_pt(e, sc + length / 2.0 + 60.0, -(BERTH_OFF + beam + 30.0))
-        if not clear.is_clear(min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), z_keel_of(hh) - 10.0, top,
-                              margin=5.0, what="yacht berth at %.0f" % sc):
+        x0, y0 = edge_pt(e, sc - length / 2.0 - 60.0, d_out - 5.0)
+        x1, y1 = edge_pt(e, sc + length / 2.0 + 60.0, d_out - (BERTH_OFF + beam + 30.0))
+        if not clear_ok(clear, W, min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), z_keel_of(hh) - 10.0, top,
+                        margin=5.0, what="yacht berth at %.0f" % sc, skip=()):
             continue
-        # the quay strip the berth's steps, pedestal and bollards stand on (the railing is checked on its own)
-        q0 = edge_pt(e, sc - length / 2.0 - 160.0, 2.0)
-        q1 = edge_pt(e, sc + length / 2.0 + 160.0, 130.0)
-        if not clear.is_clear(min(q0[0], q1[0]), max(q0[0], q1[0]), min(q0[1], q1[1]), max(q0[1], q1[1]),
-                              e["z"] + 1.0, e["z"] + 100.0, margin=3.0, what="berth quay at %.0f" % sc):
+        # the pier's deck, piles and rails: its piles go down through the rock apron, so that is left out
+        pz0 = WATER_Z - 120.0
+        stem = _rect(edge_pt(e, s_st - PIER_W / 2.0, -2.5), edge_pt(e, s_st + PIER_W / 2.0, d_head))
+        head = _rect(edge_pt(e, h0, d_head), edge_pt(e, h1, d_out))
+        if not all(clear_ok(clear, W, *r, pz0, PIER_Z + RAIL_H + 6.0, margin=2.0, what="pier at %.0f" % sc,
+                            skip=RIPRAP) for r in (stem, head)):
+            continue
+        # the landing on the quay: the walk behind the stem must be free (the coping and 1.2 m of sidewalk)
+        land = _rect(edge_pt(e, s_st - PIER_W / 2.0 - 10.0, 12.0), edge_pt(e, s_st + PIER_W / 2.0 + 10.0, 160.0))
+        if not clear_ok(clear, W, *land, z + 1.0, z + 220.0, margin=3.0, what="pier landing at %.0f" % s_st):
             continue
         colour = ("white", "white", "navy", "white", "grey", "white", "navy")[k % 7]
         deck_z, half_beam, _b = build_yacht(B, M, G, bx, by, yaw, length, colour, length <= 1600.0, rng)
         clear.claim(min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), z_keel_of(hh), top)
+        for r in (stem, head):
+            clear.claim(*r, pz0, PIER_Z + RAIL_H + 6.0)
+        clear.claim(*land, z, z + 220.0)
         stat("yachts")
         stat("yacht_m", int(length / 100.0))
-        z = e["z"]
-        # gate and boarding steps abreast of the cockpit, the power pedestal beside the gate
-        s_gate = sc - bow * 0.30 * length
-        gates.append((s_gate - 70.0, s_gate + 70.0))
-        keep_off.append((s_gate - 70.0, s_gate + 160.0) if bow < 0 else (s_gate - 160.0, s_gate + 70.0))
-        for d0, d1, h in ((95.0, 125.0, 20.0), (65.0, 95.0, 40.0), (8.0, 65.0, 60.0)):
-            sx0, sy0 = edge_pt(e, s_gate - 40.0, d0)
-            sx1, sy1 = edge_pt(e, s_gate + 40.0, d1)
-            B.box("berth_step", M["gel_grey"], sx0, sx1, sy0, sy1, z + h - 4.0, z + h)
+        # deck: composite slats on a dark steel frame; the stem ramps up from the coping, then runs level at PIER_Z;
+        # piles every 2.5 m or less
+        rise = PIER_Z - z
+        ramp_far = -2.5 - RAMP_L
+        cx, cy = edge_pt(e, s_st, -2.5 - RAMP_L / 2.0)
+        yaw_out = (0.0 if e["out"] > 0 else 180.0) if e["axis"] == "y" else (90.0 if e["out"] > 0 else 270.0)
+        pitch = math.degrees(math.atan2(rise, RAMP_L))
+        B.add("pier_ramp", CUBE, M["slat"], xform(cx, cy, z + rise / 2.0 - DECK_T / 2.0, yaw_out,
+                                                    math.hypot(RAMP_L, rise) / 100.0, PIER_W / 100.0, DECK_T / 100.0,
+                                                    pitch=pitch))
+        level = _rect(edge_pt(e, s_st - PIER_W / 2.0, ramp_far), edge_pt(e, s_st + PIER_W / 2.0, d_head))
+        B.box("pier_deck", M["slat"], *level, PIER_Z - DECK_T, PIER_Z)
+        B.box("pier_deck", M["slat"], *head, PIER_Z - DECK_T, PIER_Z)
+        for a0, a1, b0, b1 in (level, head):
+            B.box("pier_frame", M["darkmetal"], a0 + 3.0, a1 - 3.0, b0 + 3.0, b1 - 3.0, PIER_Z - DECK_T - 22.0,
+                  PIER_Z - DECK_T)
+        piles = []
+        n = max(1, int(math.ceil((-d_head + ramp_far) / 250.0)))
+        for i in range(n + 1):
+            d = ramp_far + (d_head - ramp_far) * i / n
+            for sa in (-1.0, 1.0):
+                piles.append(edge_pt(e, s_st + sa * (PIER_W / 2.0 - 16.0), d))
+        n = max(1, int(math.ceil((head_l - 32.0) / 250.0)))
+        for i in range(n + 1):
+            s_ = h0 + 16.0 + (head_l - 32.0) * i / n
+            for d in (d_head - 16.0, d_out + 16.0):
+                piles.append(edge_pt(e, s_, d))
+        for px, py in piles:
+            B.cyl("pier_pile", M["darkmetal"], px, py, pz0, PIER_Z - DECK_T - 22.0, 14.0)
+        stat("pier_piles", len(piles))
+        # handrails: both sides of the stem's level part, the head's inner side either side of the stem, its two ends
+        for sa in (-1.0, 1.0):
+            pier_rails(B, M, e, s_st + sa * (PIER_W / 2.0 - 6.0), s_st + sa * (PIER_W / 2.0 - 6.0), ramp_far - 6.0,
+                       d_head - 6.0, PIER_Z)
+        pier_rails(B, M, e, h0 + 6.0, s_st - PIER_W / 2.0 - 6.0, d_head - 6.0, d_head - 6.0, PIER_Z)
+        pier_rails(B, M, e, s_st + PIER_W / 2.0 + 6.0, h1 - 6.0, d_head - 6.0, d_head - 6.0, PIER_Z)
+        for s_ in (h0 + 6.0, h1 - 6.0):
+            pier_rails(B, M, e, s_, s_, d_head - 6.0, d_out + 40.0, PIER_Z)
+        stat("piers")
+        gates.append((s_st - PIER_W / 2.0 - 10.0, s_st + PIER_W / 2.0 + 10.0))
+        keep_off.append((s_st - PIER_W / 2.0 - 60.0, s_st + PIER_W / 2.0 + 60.0))
+        log("  pier at %.0f: stem %.0f cm out (rock apron %.0f cm), head %.0f..%.0f; out_seawall's railing crosses "
+            "the landing at %.0f..%.0f: the PC opens a gate there" % (s_st, -d_head, apron, h0, h1,
+                                                                      s_st - PIER_W / 2.0, s_st + PIER_W / 2.0))
+        # boarding steps on the head's outer side abreast of the cockpit, the power pedestal beside them
+        s_gate = min(max(sc - bow * 0.30 * length, h0 + 60.0), h1 - 60.0)
+        for i0, i1, h in ((95.0, 125.0, 20.0), (65.0, 95.0, 40.0), (8.0, 65.0, 60.0)):
+            sx0, sy0 = edge_pt(e, s_gate - 40.0, d_out + i0)
+            sx1, sy1 = edge_pt(e, s_gate + 40.0, d_out + i1)
+            B.box("berth_step", M["gel_grey"], sx0, sx1, sy0, sy1, PIER_Z + h - 4.0, PIER_Z + h)
         for sa in (-41.0, 41.0):                                        # the steps' side frames
-            fx0, fy0 = edge_pt(e, s_gate + sa - 1.5, 8.0)
-            fx1, fy1 = edge_pt(e, s_gate + sa + 1.5, 124.0)
-            B.box("berth_step_frame", M["stainless"], fx0, fx1, fy0, fy1, z, z + 56.0)
-        clear.claim(*_rect(edge_pt(e, s_gate - 45.0, 5.0), edge_pt(e, s_gate + 45.0, 128.0)), z, z + 62.0)
-        claim_box(clear, *edge_pt(e, s_gate + (-bow) * 115.0, PED_IN), 16.0, 16.0, z, z + 100.0)
+            fx0, fy0 = edge_pt(e, s_gate + sa - 1.5, d_out + 8.0)
+            fx1, fy1 = edge_pt(e, s_gate + sa + 1.5, d_out + 124.0)
+            B.box("berth_step_frame", M["stainless"], fx0, fx1, fy0, fy1, PIER_Z, PIER_Z + 56.0)
         ps = s_gate + (-bow) * 115.0
-        px, py = edge_pt(e, ps, PED_IN)
-        B.box("berth_pedestal", M["gel_white"], px - 14.0, px + 14.0, py - 14.0, py + 14.0, z, z + 92.0)
-        B.box("berth_pedestal_cap", M["darkmetal"], px - 15.5, px + 15.5, py - 15.5, py + 15.5, z + 92.0, z + 98.0)
-        B.box("berth_pedestal_glow", M["pedglow"], px - 14.6, px + 14.6, py - 14.6, py + 14.6, z + 82.0, z + 85.0,
-              shadow=False)
-        sox, soy = edge_pt(e, ps, PED_IN - 14.6)              # the socket faces the boat
-        B.box("berth_socket", M["darkmetal"], sox - 5.0, sox + 5.0, soy - 5.0, soy + 5.0, z + 52.0, z + 64.0)
+        if not h0 + 25.0 <= ps <= h1 - 25.0:
+            ps = s_gate + bow * 115.0
+        px, py = edge_pt(e, ps, d_out + PED_IN)
+        B.box("berth_pedestal", M["gel_white"], px - 14.0, px + 14.0, py - 14.0, py + 14.0, PIER_Z, PIER_Z + 92.0)
+        B.box("berth_pedestal_cap", M["darkmetal"], px - 15.5, px + 15.5, py - 15.5, py + 15.5, PIER_Z + 92.0,
+              PIER_Z + 98.0)
+        B.box("berth_pedestal_glow", M["pedglow"], px - 14.6, px + 14.6, py - 14.6, py + 14.6, PIER_Z + 82.0,
+              PIER_Z + 85.0, shadow=False)
+        sox, soy = edge_pt(e, ps, d_out + PED_IN - 14.6)        # the socket faces the boat
+        B.box("berth_socket", M["darkmetal"], sox - 5.0, sox + 5.0, soy - 5.0, soy + 5.0, PIER_Z + 52.0, PIER_Z + 64.0)
         stat("pedestals")
-        # mooring bollards ahead of and behind the boat, lines from the bow and stern cleats on the quay side
-        for t_cleat, ds in ((0.88, 0.5 * length + 120.0), (0.06, -0.5 * length - 120.0)):
-            s_b = sc + bow * ds
-            ox, oy = edge_pt(e, s_b, BOLLARD_IN)
-            B.cyl("bollard_base", M["black"], ox, oy, z, z + 8.0, 17.0)
-            B.cyl("bollard_body", M["black"], ox, oy, z + 8.0, z + 40.0, 12.0)
-            B.cyl("bollard_cap", M["black"], ox, oy, z + 40.0, z + 47.0, 17.5)
-            keep_off.append((s_b - 30.0, s_b + 30.0))
-            gates.append((s_b - 45.0, s_b + 45.0))
-            claim_box(clear, ox, oy, 18.0, 18.0, z, z + 48.0)
-            stat("bollards")
+        # mooring cleats at the head's two outer corners, bow and stern lines from the yacht's quay-side cleats
+        for t_cleat, s_c in ((0.88, h1 - 30.0 if bow > 0 else h0 + 30.0), (0.06, h0 + 30.0 if bow > 0 else h1 - 30.0)):
+            ox, oy = edge_pt(e, s_c, d_out + 14.0)
+            B.box("pier_cleat_base", M["black"], ox - 7.0, ox + 7.0, oy - 7.0, oy + 7.0, PIER_Z, PIER_Z + 6.0)
+            B.seg3("pier_cleat_horn", M["black"], (*edge_pt(e, s_c - 14.0, d_out + 14.0), PIER_Z + 9.0),
+                   (*edge_pt(e, s_c + 14.0, d_out + 14.0), PIER_Z + 9.0), 4.5, ext=1.5)
+            stat("cleats")
             lx = -length / 2 + t_cleat * length
             ly = q * 0.80 * half_beam(t_cleat)
             cxw, cyw = to_world(bx, by, yaw, lx, ly)
             czw = deck_z(t_cleat) + 4.6                 # on the deck: its foot sits in the cockpit sole or the deck
             B.box("yacht_cleat", M["stainless"], cxw - 4.0, cxw + 4.0, cyw - 4.0, cyw + 4.0, czw - 5.0, czw)
-            pa, pb = (cxw, cyw, czw), (ox, oy, z + 36.0)
+            pa, pb = (cxw, cyw, czw), (ox, oy, PIER_Z + 9.0)
             mid = ((pa[0] + pb[0]) / 2.0, (pa[1] + pb[1]) / 2.0,
-                   max(z + 20.0, (pa[2] + pb[2]) / 2.0 - 0.06 * math.dist(pa, pb)))
+                   max(WATER_Z + 25.0, (pa[2] + pb[2]) / 2.0 - 0.06 * math.dist(pa, pb)))
             B.seg3("mooring_line", M["rope"], pa, mid, 2.4, ext=0.6)
             B.seg3("mooring_line", M["rope"], mid, pb, 2.4, ext=0.6)
-        # three fenders hanging between the hull and the quay face, each on a line from the deck rail
+        # three fenders hanging between the hull and the head's outer face, each on a line from the deck rail
         for t in (0.25, 0.48, 0.70):
             lx = -length / 2 + t * length
             fx, fy = to_world(bx, by, yaw, lx, q * (half_beam(t) + BERTH_OFF * 0.5))
@@ -1206,7 +1383,7 @@ def cafe(B, clear, W, shop, rng, idx):
     for side in (-1.0, 1.0):
         ly = side * 150.0
         cx, cy = f0.pt(235.0, ly)
-        if not is_clear_box(clear, cx, cy, 112.0, 112.0, gz + 3.0, gz + 258.0, "cafe table at %s" % words, 10.0):
+        if not is_clear_box(clear, W, cx, cy, 112.0, 112.0, gz + 3.0, gz + 258.0, "cafe table at %s" % words, 10.0):
             continue
         B.cyl("cafe_table_base", M["darkmetal"], cx, cy, gz + 2.0, gz + 4.0, 23.0)
         B.cyl("cafe_table_stem", M["darkmetal"], cx, cy, gz + 4.0, gz + 72.0, 3.0)
@@ -1350,7 +1527,7 @@ def place_car(B, clear, W, car, what):
     c, s = abs(math.cos(math.radians(car["yaw"]))), abs(math.sin(math.radians(car["yaw"])))
     hl, hw = k["len"] / 2.0 + 5.0, k["bw"] + 3.0
     hx, hy = c * hl + s * hw, s * hl + c * hw
-    if not is_clear_box(clear, car["x"], car["y"], hx, hy, g + 4.0, g + 200.0, what, margin=10.0):
+    if not is_clear_box(clear, W, car["x"], car["y"], hx, hy, g + 4.0, g + 200.0, what, margin=10.0):
         return False
     build_car(B, W["M"], W["G"], car)
     claim_box(clear, car["x"], car["y"], hx, hy, g, g + 200.0)
@@ -1408,7 +1585,6 @@ def cars(B, clear, W, stop_zones, rng):
 
 # ------------------------------------------------------------------ run
 def run():
-    unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     gone = [a for a in EAS.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         EAS.destroy_actor(a)
@@ -1431,6 +1607,8 @@ def run():
 
     # 1. the harbour walk: berths on the east edge first (they set the railing gates), then railings and festoons
     edges = water_edges(W)
+    W["wall_posts"] = ism_instances("wallx_rail_posts")
+    log("out_seawall's railing posts read from the level: %d" % len(W["wall_posts"]))
     kidx, yacht_n, rail_posts = [0], [0], []
     for e in edges:
         gates, keep = ([], [])
