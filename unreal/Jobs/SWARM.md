@@ -615,8 +615,8 @@ spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
 # The city direction (Dec 12): jobs 54-67
 
 **Reference pictures (Ryan, Dec 12): "this is the kind of shit that I want don't fall short of it."** Four pictures in
-blacksite-comms `references/city/` set the bar for these jobs: `river-walk.png` (54-59), `arena-theater-district.png` (36, 63-66),
-`elevated-tram.png` (60) and `port-of-entry.png` (61, 29). Match each picture's fidelity, night lighting, density and life (people,
+blacksite-comms `references/city/` set the bar for these jobs: `river-walk.png` (54-59), `strip-at-night.png` (the Strip at night: Bellagio-style fountains and marquees; 36, 64-66),
+`elevated-tram.png` (60; a loose guide, "something like that, but maybe not exactly", so the quality bar, not the layout) and `port-of-entry.png` (61, 29). Match each picture's fidelity, night lighting, density and life (people,
 boats, cars, cafe tables, string lights, fountains). Layout still comes from this file and `district_plan.py`. Bridget sends back
 any hand-in that falls short of its picture, and the PC checks its shots against the picture when it runs the script in.
 
@@ -726,7 +726,7 @@ land on the west side (job 60, station "River Walk", at the Paseo); paths tying 
 into `road_bay_drive`. Signs at the street entrances with the River Walk's name and a map.
 
 ## 60. `tram_line` (needs nothing)
-**Picture to match:** blacksite-comms `references/city/elevated-tram.png`. Falling short of it gets the hand-in sent back.
+**Picture to match:** blacksite-comms `references/city/elevated-tram.png` (quality bar, not the exact layout). Falling short of it gets the hand-in sent back.
 Ryan: "The tram is elevated. You go up to a station and it runs throughout the city above the streets ... you see the city
 as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two tracks, rail top at `TRAM_RAIL_Z` (9 m up).
 - **Guideway:** a slim white or pale grey concrete box deck `TRAM_GAUGE_W` wide with glass parapets, on single columns every
@@ -757,7 +757,6 @@ tall glass wall), and a lit spire above. Enterable at the top. Don't move or reb
 roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
 
 ## 63. `conf_center` (needs nothing)
-**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
 On the front two thirds of `CONF_CENTER_BLOCK` (a downtown growth pad; job 24's garage takes its back third and
 serves the venue): a conference center for real summits. A long low glass hall with a deep
 canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
@@ -765,7 +764,7 @@ pre-function foyer with a café, and banner frames on the facade for whatever ev
 fully detailed; the main hall and foyer enterable.
 
 ## 36. The Strip (theme for job 36, plus 64 and 65)
-**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 The boulevard is the cross street between rows S4 and S5 (y -49500..-46500), from the Paseo west to the west edge avenue.
 Hotels on the S4 and S5 blocks face it, set back behind **fountain lakes** (a long pool between the hotel and the sidewalk,
 with fountain heads in rows; they don't need to dance yet), lit porte-cocheres, marquee signs, a few low lit malls and
@@ -790,19 +789,19 @@ clubs between. The towers are tall, curved or stepped glass in white, silver and
   office towers; job 47 adds yacht berths and a harbour walk with cafés along its water edge, matched to job 29's marina.
 
 ## 64. `strip_arena` (needs nothing)
-**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_ARENA_BLOCKS` at the west end of the Strip: an arena for game nights and concerts. An oval glass and white
 panel bowl with a lit LED band round the top (showing a generic event graphic), a big forecourt plaza facing the
 boulevard, and a row of sports bars and pubs with patios along the forecourt. Exterior only, plus the main entrance hall.
 
 ## 65. `strip_theater` (needs nothing)
-**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 On `STRIP_THEATER_BLOCK`: Ryan's Greek theater, a rentable stage for lectures and performances. A modern open-air
 amphitheatre: a semicircle of pale stone tiers (real seat height and depth, aisles and handrails), a stage with a slim
 white canopy and a back wall, lighting towers, and a garden round it with olive trees. Seats about 2,000.
 
 ## 66. `city_ads` (needs nothing)
-**Picture to match:** blacksite-comms `references/city/arena-theater-district.png`. Falling short of it gets the hand-in sent back.
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
 Ryan loves this: billboards and ad space all over the city, rentable later. Build empty, well-made ad frames (lit LED
 screens and backlit poster frames, in sizes: tower-top screens, building-wrap screens, street-level poster frames, bus
 shelter panels) on the Strip first (most of them, big and glowing), then a few in the Neon District, downtown and at the
