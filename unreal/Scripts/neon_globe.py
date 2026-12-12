@@ -51,8 +51,10 @@ the ring under them.
 
 Clearance: one city_clear.Clearance(own_prefix="nglx_", allow_water=True: the whole east pad sits inside city_clear's
 bay rectangle). The plaza circle must be clear or nothing is built; the block's paving goes down only if the whole
-block is clear; the globe and its floors are built only when the globe's footprint (with the entrance) is clear, and
-are claimed before the plaza's palms, benches and lanterns, each checked before it is placed. Nothing goes in the
+block is clear; the globe and its floors are built only when the globe's footprint is clear: the plinth's disc from
+the lot up, the sphere's own disc in 3 m height bands out to its widest radius in each band plus the ribs (25.3 m at
+the equator) and the entrance. Those are claimed before the plaza's palms, benches and lanterns, each checked before
+it is placed (a palm's crown too). Nothing goes in the
 canal corridor.
 Re-run: destroys only nglx_* actors, then rebuilds. No save step.
 
@@ -106,7 +108,7 @@ PLINTH = [(2150.0, 15.0), (2105.0, 30.0), (2060.0, 45.0)]   # step radius, top o
 PLAZA_R = 3200.0
 PLAZA_EDGE = 100.0                                   # plaza circle kept this far inside the block lines
 RING_LEDS = (2800.0, 2400.0)                         # teal rings in the paving
-PALM_R, BENCH_R, LANTERN_R = 2600.0, 2600.0, 3060.0
+PALM_R, BENCH_R, LANTERN_R = 3000.0, 2600.0, 3080.0      # palms far enough out that their crowns clear the glass
 ENTRY_U0, ENTRY_U1 = 1500.0, 2460.0                  # the vestibule, out from the globe's axis
 ENTRY_HW, ENTRY_CW = 420.0, 540.0                    # half widths: vestibule, canopy and steps
 SIDE_AZ = {"S": -90.0, "N": 90.0, "E": 0.0, "W": 180.0}
@@ -1106,7 +1108,9 @@ def build_plaza_life(c, block, side):
 
     def palm_in_planter(x, y, yaw, base, what):
         half = 105.0                                     # the planter's footprint, turned to any yaw
-        if not c.ok(x - half, x + half, y - half, y + half, base + 0.5, base + 950.0, what, margin=10.0):
+        if not (c.ok(x - half, x + half, y - half, y + half, base + 0.5, base + 500.0, what, margin=10.0)
+                and c.ok(x - 250.0, x + 250.0, y - 250.0, y + 250.0, base + 600.0, base + 1050.0, what + " (crown)",
+                         margin=10.0)):
             return False
         ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         B.obox("planter", c.mat["planter"], x, y, base + 26.5, yaw, 170.0, 170.0, 57.0)
@@ -1146,22 +1150,22 @@ def build_plaza_life(c, block, side):
         B.cyl("lantern_led", c.m["disc"], c.mat["teal"], x, y, base + 250.0, base + 254.0, 8.5, False)
         placed["lanterns"] += 1
 
-    def surface(r):                                      # the plaza's top at radius r (the innermost ring there)
+    def surface(r):                                      # the highest ring top under a piece whose inner edge is r
         return max(top for rr, _k, top in plaza_rings(z) if rr >= r)
 
     f = c.face
     for k in range(12):                                  # palms either side of every 30 degrees, entrance axis free
         az = f + 15.0 + 30.0 * k
         x, y, _ = c.at(PALM_R, az)
-        palm_in_planter(x, y, az, surface(PALM_R + 120.0), "palm at %.0f deg" % az)
+        palm_in_planter(x, y, az, surface(PALM_R - 110.0), "palm at %.0f deg" % az)
     for k in range(1, 12):                               # benches between them, none on the entrance axis
         az = f + 30.0 * k
         x, y, _ = c.at(BENCH_R, az)
-        bench(x, y, az + 90.0, surface(BENCH_R + 30.0), "bench at %.0f deg" % az)
+        bench(x, y, az + 90.0, surface(BENCH_R - 30.0), "bench at %.0f deg" % az)
     for k in range(1, 12):
         az = f + 30.0 * k
         x, y, _ = c.at(LANTERN_R, az)
-        lantern(x, y, surface(LANTERN_R + 18.0), "lantern at %.0f deg" % az)
+        lantern(x, y, surface(LANTERN_R - 20.0), "lantern at %.0f deg" % az)
     # the forecourt on the far side from the canal: a row of palms and benches 3.5 m in from the block line
     far = {"S": "N", "N": "S", "E": "W", "W": "E"}[side]
     x0, x1, y0, y1 = block["x0"], block["x1"], block["y0"], block["y1"]
@@ -1283,6 +1287,29 @@ def entry_box(gx, gy, face):
     return min(xs), max(xs), min(ys), max(ys)
 
 
+GLOBE_OUT = 30.0                                     # the ribs and their LED strips stand out to R + 20
+
+
+def globe_boxes(gx, gy, face, lot, pt):
+    """Boxes (x0, x1, y0, y1, z0, z1) the globe takes, to check and then claim: the plinth's strips (to the plinth's
+    edge, from the lot to the top, as before); the sphere's own strips in 3 m height bands, each to the sphere's widest
+    radius in that band plus the ribs (R + 30 at the equator, so nothing elevated out to 25 m slips under the plinth's
+    radius), from the band where the sphere first passes the plinth's edge up over the crown lantern; and the
+    entrance."""
+    top = pt + ZC + R + 300.0
+    out = [b + (lot + 0.5, top) for b in disc_strips(gx, gy, PLINTH[0][0] + 20.0, 32)]
+    h = 0.0
+    while h < ZC + R + 300.0:
+        h1 = h + 300.0
+        hz = min(max(ZC, h), h1)                         # the widest height in this band
+        r = glass_r(hz) + GLOBE_OUT if hz <= ZC + R else 0.0
+        if r > PLINTH[0][0] + 20.0:
+            out += [b + (pt + h, pt + h1) for b in disc_strips(gx, gy, r, 32)]
+        h = h1
+    out.append(entry_box(gx, gy, face) + (lot + 0.5, pt + 500.0))   # the vestibule and canopy (the bands cover above)
+    return out
+
+
 def run():
     data = load_blocks()
     block = pick_block(data)
@@ -1320,10 +1347,8 @@ def run():
     field_ok = clear.is_clear(block["x0"], block["x1"], block["y0"], block["y1"], lot + 0.5, lot + 40.0, margin=0.0,
                               what="block paving (only the plaza is paved)")
     z["base"] = z["field"] if field_ok else lot          # what the forecourt pieces stand on
-    top = z["pt"] + ZC + R + 300.0
-    globe_boxes = disc_strips(gx, gy, PLINTH[0][0] + 20.0) + [entry_box(gx, gy, face)]
-    globe_ok = all(clear.is_clear(x0, x1, y0, y1, lot + 0.5, top, margin=20.0, what="the globe")
-                   for x0, x1, y0, y1 in globe_boxes)
+    boxes = globe_boxes(gx, gy, face, lot, z["pt"])
+    globe_ok = all(clear.is_clear(*b, margin=20.0, what="the globe") for b in boxes)
     mats = load_materials()
     skip, door_m = entrance_cells(face)
     meshes = {"disc": mesh_disc(), "tube": mesh_tube()}
@@ -1332,8 +1357,8 @@ def run():
     side2 = next((sd for sd, v in sorted(block.get("faces", {}).items()) if "Avenue" in str(v) and sd != side), None)
     c.face2 = SIDE_AZ[side2] if side2 else face + 90.0
     if globe_ok:                                         # claimed first, so the plaza's palms keep off it
-        for x0, x1, y0, y1 in globe_boxes:
-            clear.claim(x0, x1, y0, y1, lot, top)
+        for b in boxes:
+            clear.claim(*b)
     build_paving(c, block, field_ok)
     build_plaza_life(c, block, side)
     if globe_ok:
