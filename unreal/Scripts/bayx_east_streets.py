@@ -68,7 +68,10 @@ Water: the pad stands in the bay, so the Clearance is made with allow_water=True
 the whole pad); every piece stands on the measured pad or the measured ground, never on open water.
 
 Clearance: one city_clear.Clearance(own_prefix="bxes_") for the run, made after the old towers are hidden (it skips
-hidden components). Every piece is checked before it is placed; anything not clear is skipped and logged.
+hidden components). Every piece is checked before it is placed; anything not clear is skipped and logged. Checks
+for a footprint on the slab (inside the coping) leave out out_seawall's riprap (wallx_stones*, wallx_core): its
+stones and core panels lie in the water outside the wall face, but their tilted bounding boxes reach up to 1.4 m in
+over the slab top, past the coping, and would block the waterfront walks, the canal-side sidewalks and a lantern.
 
 No save step: whoever reviews the result saves it.
 Run in the live editor (the PC session only, as RULES.md says):
@@ -132,6 +135,9 @@ WATER_Z = DP.WATER_Z
 GROUND_SOUTH_Z = -3799.3                # bay_ground_south top (tower_city_bay GZ)
 GROUND_ASPH = 0.7                       # road asphalt on that ground stands 0.7 cm over it (road_bay_drive: -3798.6)
 APRON_TOP = -3746.0                     # tower_city_bay's rock apron round the slab, 6 m wide
+# out_seawall's riprap on the slab's water faces: tilted stones and sloped core panels whose bounding boxes reach up to
+# about 1.4 m in over the slab top, though the stones themselves lie in the water outside the wall face
+RIPRAP = ("wallx_stones", "wallx_core")
 
 # ------------------------------------------------------------------ the grid (cm)
 SIDEWALK = DP.CP.SIDEWALK               # 500
@@ -764,7 +770,22 @@ class Ctx:
         self.st[k] = self.st.get(k, 0) + n
 
     def ok(self, r, z0, z1, what, margin=5.0):
-        return self.clear.is_clear(r[0], r[1], r[2], r[3], z0, z1, margin=margin, what=what)
+        x0, x1, y0, y1 = min(r[0], r[1]), max(r[0], r[1]), min(r[2], r[3]), max(r[2], r[3])
+        if not (X0I - 0.5 <= x0 and x1 <= X1I + 0.5 and Y0I - 0.5 <= y0 and y1 <= Y1I + 0.5):
+            return self.clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what)
+        # on the slab, inside the coping: out_seawall's riprap lies in the water outside the wall face, and only
+        # its tilted bounding boxes reach in over the slab, so it is left out here (anything else still blocks)
+        q = (x0, x1, y0, y1, min(z0, z1), max(z0, z1))
+        why = self.clear.blocked_by(*q, margin=margin)
+        if why is not None and str(why).startswith(RIPRAP):
+            why = next((self.clear.boxes[i][1] for i in self.clear._hits(q, margin)
+                        if not str(self.clear.boxes[i][1]).startswith(RIPRAP)), None)
+        if why is None:
+            return True
+        self.clear.skipped += 1
+        if what:
+            log("skip %s: blocked by %s" % (what, why))
+        return False
 
     def on_asphalt(self, x0, x1, y0, y1):
         return any(a[0] - 0.5 <= x0 and x1 <= a[1] + 0.5 and a[2] - 0.5 <= y0 and y1 <= a[3] + 0.5

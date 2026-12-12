@@ -569,6 +569,13 @@ def rail_run(P, steel, x0, y0, x1, y1, z, post_xs=None, rails=True):
             wbox(P, "rail", steel, x0 - 2.5, x0 + 2.5, y0, y1, z + hz, z + hz + 4)
 
 
+def post_stations(a, b, skip_first=False):
+    """rail_run's default post stations from a to b (one every ~200 cm, both ends), optionally without the first one:
+    for a run that starts against another run's corner post."""
+    n = max(1, int(abs(b - a) // 200.0))
+    return [a + (b - a) * i / n for i in range(1 if skip_first else 0, n + 1)]
+
+
 def build_landing(P, mats):
     """Fixed landing against the west bank's north end: steel piles, concrete deck, top z -3690, railings on every open
     edge, two lamps. Its west edge lies 10 cm off the bank face for y 5700..6500 (the gangway crosses there)."""
@@ -580,11 +587,18 @@ def build_landing(P, mats):
     for px in (LAND_X0 + 80.0, LAND_X1 - 80.0):
         for py in range(int(LAND_Y0 + 100), int(LAND_Y1) - 50, 400):
             wcyl(P, "landing_pile", steel, px, py, -3950.0, FIXED - 15.0, 15.0)
-    # railings on the open edges: south, east (to the walkway), west north of the bank, north either side of the link
-    rail_run(P, steel, LAND_X0, LAND_Y0 + 6.0, LAND_X1, LAND_Y0 + 6.0, FIXED)
-    rail_run(P, steel, LAND_X1 - 6.0, LAND_Y0, LAND_X1 - 6.0, WALK_Y0 - 10.0, FIXED)
-    rail_run(P, steel, LAND_X0 + 6.0, BANK_Y1 + 10.0, LAND_X0 + 6.0, LAND_Y1, FIXED)
-    rail_run(P, steel, LAND_X0, LAND_Y1 - 6.0, LINK_X0 - 10.0, LAND_Y1 - 6.0, FIXED)
+    # railings on the open edges: south, east (to the walkway), west north of the bank, north either side of the link.
+    # The two corners meet as an L: the south and west runs stop flush with the outer face of the run they meet
+    # (6 cm in plus half the 5 cm rail), and the east and north runs start just past their rails without a post of
+    # their own there, so no two rails share a face and no two posts stand in each other.
+    se_x, nw_y = LAND_X1 - 6.0 + 2.5, LAND_Y1 - 6.0 + 2.5
+    e_y0, n_x0 = LAND_Y0 + 6.0 + 2.5, LAND_X0 + 6.0 + 2.5
+    rail_run(P, steel, LAND_X0, LAND_Y0 + 6.0, se_x, LAND_Y0 + 6.0, FIXED)
+    rail_run(P, steel, LAND_X1 - 6.0, e_y0, LAND_X1 - 6.0, WALK_Y0 - 10.0, FIXED,
+             post_xs=post_stations(e_y0, WALK_Y0 - 10.0, skip_first=True))
+    rail_run(P, steel, LAND_X0 + 6.0, BANK_Y1 + 10.0, LAND_X0 + 6.0, nw_y, FIXED)
+    rail_run(P, steel, n_x0, LAND_Y1 - 6.0, LINK_X0 - 10.0, LAND_Y1 - 6.0, FIXED,
+             post_xs=post_stations(n_x0, LINK_X0 - 10.0, skip_first=True))
     rail_run(P, steel, LINK_X1 + 10.0, LAND_Y1 - 6.0, LAND_X1, LAND_Y1 - 6.0, FIXED)
     for ly in (6900.0, 7700.0):
         lamp_post(P, mats, LAND_X1 - 40.0, ly, FIXED)
@@ -822,8 +836,11 @@ def build_link(P, mats):
         wbox(P, "link_deck", mats["deck"], LINK_X0, LINK_X1, y0, y1, DECK - 15.0, DECK)
         wbox(P, "link_float", mats["float"], LINK_X0 + 50.0, LINK_X1 - 50.0, y0 + 50.0, y1 - 50.0,
              -3820.0, DECK - 15.0)
-        rail_run(P, steel, LINK_X0 + 6.0, y0, LINK_X0 + 6.0, y1, DECK)
-        rail_run(P, steel, LINK_X1 - 6.0, y0, LINK_X1 - 6.0, y1, DECK)
+        # posts 10 cm in from each segment end: at the ends they stood half off the deck, over the landing's and the
+        # quay's edges and doubled 2 cm apart across the joint between the two segments
+        posts = post_stations(y0 + 10.0, y1 - 10.0)
+        rail_run(P, steel, LINK_X0 + 6.0, y0, LINK_X0 + 6.0, y1, DECK, post_xs=posts)
+        rail_run(P, steel, LINK_X1 - 6.0, y0, LINK_X1 - 6.0, y1, DECK, post_xs=posts)
         CLEAR.claim(LINK_X0, LINK_X1, y0, y1, -3820.0, DECK)
         built += 1
     log(f"quay link: {built} of 2 segments built, x {LINK_X0:.0f}..{LINK_X1:.0f}, "
