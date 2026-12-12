@@ -39,14 +39,26 @@ Rules kept:
   claimed). The island lies inside city_clear's coarse "bay water" rectangle (x > 6500), which would block every spot,
   so it passes allow_water=True and keeps its own guard: everything stays inside district_plan.RW_SITE, south of the
   real bay shore (y < -9000).
-- Ground-following: each unit's walkway must trace at river level (job 54 has carved it) and the island behind it at
-  street level; a unit whose ground doesn't match is skipped and logged. Every plaza tile and feature stands on its own
+- Ground-following: each unit's walkway must trace at river level (job 54 has carved it), its room footprint must
+  trace at the shop floor (dug, see below) and the plaza behind it at street level; a unit whose ground doesn't match
+  is skipped and logged ("rw_island: unit <n> footprint not excavated, skipped"). If either walk-in lounge can't be
+  built, the whole run is refused and nothing is built. Every plaza tile and feature stands on its own
   traced ground and is skipped where the ground is missing, far off street level or blocked.
 - Walls, walkways, stairs and bridges are job 55's: the island edge between the plots (round the stairs and bridge
   ends, and the falls side at 84..96 degrees) is left for it; rw_banks walls and paves those gaps.
 - Repeated parts are instanced: one actor per part and material carries every instance.
 
-Run in the live editor (PC session only, after job 54 rw_river; before or after job 55 rw_banks, see the PR):
+Before you run it (PC): job 54 lowers the landscape only between outer_walk and inner_walk, so the island inside
+inner_walk is still at street level and every room here would sit 4.6 m inside it. city_clear skips the landscape as an
+obstacle, so only the footprint trace above catches that. In each ISLAND_PLOTS arc, lower the landscape (edit layer)
+between the inner_walk (-1500) and island_ring (-2900) rings to RW_WALK_Z, and cut any street ground plane over the
+same area (hide and re-lay, as job 54). Leave the plot gaps (stairs, bridge ends, falls side) and everything inside
+island_ring at street level. This script then roofs each dug plot at street level with its terrace (coping, glass and
+pavers level with the plaza, over offsets -1496..-2900), so nothing is left open to the sky; a unit whose terrace
+can't be built is skipped too, and any skipped unit leaves its dug footprint open (the log names each one). This
+script never edits the terrain itself.
+
+Run in the live editor (PC session only, after job 54 rw_river and the dig above; before or after job 55 rw_banks):
     py "Scripts/rw_island.py"
 Log: rw_island.txt next to this script.
 """
@@ -1302,8 +1314,21 @@ def first_blocker(clear, boxes, margin=5.0):
     return None
 
 
+DIG_TOL = 30.0           # the dug ground under a room may sit at most this far over the shop floor top
+
+
+def footprint_points(u):
+    """Plan points over the room's footprint, between its joint lines from the shopfront line to the back wall: the
+    four corners (40-60 cm in) and the middle."""
+    dth = min(0.4, (u.th1 - u.th0) * 0.1)
+    pts = [rp(t, off(d)) for t in (u.th0 + dth, u.th1 - dth) for d in (60.0, u.xb - 40.0)]
+    return pts + [rp(u.thm, off(u.xb / 2.0))]
+
+
 def check_unit(clear, u):
-    """Fills u.ok, u.patio_ok, u.top_ok and u.ztop (the street ground over the unit). Logs every refusal."""
+    """Fills u.ok, u.patio_ok, u.top_ok and u.ztop (street level over the unit). Logs every refusal. The room needs
+    its footprint dug down to the walkway (job 54 lowers only the river and walkways; the PC digs the island plots)
+    and its street terrace, which is the roof over the dug footprint, so a unit without either is skipped."""
     u.ok = u.patio_ok = u.top_ok = False
     u.ztop = None
     tag = f"unit {u.idx} {u.name} ({u.th0:.1f}..{u.th1:.1f} deg)"
@@ -1317,10 +1342,20 @@ def check_unit(clear, u):
         log(f"skip {tag}: walkway in front traces at {gw if gw is None else round(gw)} (want about {WALK_Z:.0f}): "
             f"the river isn't carved here yet (job 54)")
         return
-    bx, by = rp(u.thm, off(1100.0))
+    # city_clear skips the landscape as an obstacle, so a room under undug ground would pass every box check: trace
+    # the ground over its footprint instead. It must be dug to the shop floor (FZ), not left at street level.
+    gs = [clear.ground(x, y) for x, y in footprint_points(u)]
+    if any(g is None or g > FZ + DIG_TOL for g in gs):
+        log(f"rw_island: unit {u.idx} footprint not excavated, skipped ({u.name}, {u.th0:.1f}..{u.th1:.1f} deg, "
+            f"offsets {FRONT:.0f}..{off(u.xb + 15.0):.0f}: ground traces at "
+            + ", ".join("none" if g is None else f"{g:.0f}" for g in gs)
+            + f"; want {FZ + DIG_TOL:.0f} or lower)")
+        return
+    bx, by = rp(u.thm, off(-DEPTH + 150.0))
     gb = clear.ground(bx, by)
     if gb is None or abs(gb - G) > 80.0:
-        log(f"skip {tag}: island behind traces at {gb if gb is None else round(gb)} (want about {G:.0f})")
+        log(f"skip {tag}: the plaza behind the plot traces at {gb if gb is None else round(gb)} "
+            f"(want about {G:.0f})")
         return
     front = ring_aabbs(u.th0, u.th1, off(0.0), off(80.0), FZ + 20.0, CORN0)
     why = first_blocker(clear, front)
@@ -1335,25 +1370,20 @@ def check_unit(clear, u):
     if why:
         log(f"skip {tag}: room blocked by {why}")
         return
-    u.ok = True
+    # the street terrace over the unit, level with the plaza it meets at island_ring (street level, as job 55's island
+    # coping): the roof over the dug footprint, so the unit isn't built without it
+    why = first_blocker(clear, ring_aabbs(u.th0, u.th1, off(0.0), off(-DEPTH), gb + 20.0, gb + 500.0))
+    if why:
+        log(f"skip {tag}: the street terrace that roofs it is blocked by {why}")
+        return
+    u.ok = u.top_ok = True
+    u.ztop = gb
     patio = ring_aabbs(u.th0 + 0.5, u.th1 - 0.5, off(-PATIO_D), off(-5.0), PZ + 15.0, FZ + 320.0)
     why = first_blocker(clear, patio)
     if why:
         log(f"no patio for {tag}: blocked by {why}")
     else:
         u.patio_ok = True
-    # the terrace over the unit at street level: flat street ground, nothing standing on it
-    hs = [clear.ground(*rp(t, off(d))) for t in (u.th0 + 0.3, u.thm, u.th1 - 0.3) for d in (60.0, 700.0, 1350.0)]
-    if any(h is None for h in hs) or max(hs) - min(hs) > 30.0 or abs(max(hs) - G) > 60.0:
-        log(f"no street terrace over {tag}: street ground "
-            f"{'missing' if any(h is None for h in hs) else f'{min(hs):.0f}..{max(hs):.0f}'}")
-        return
-    why = first_blocker(clear, ring_aabbs(u.th0, u.th1, off(0.0), off(-DEPTH), max(hs) + 20.0, max(hs) + 500.0))
-    if why:
-        log(f"no street terrace over {tag}: blocked by {why}")
-        return
-    u.top_ok = True
-    u.ztop = sum(hs) / len(hs)
 
 
 # ------------------------------------------------------------------ the arcade front
@@ -1756,20 +1786,6 @@ def awning(u, k, mk):
 
 
 # ------------------------------------------------------------------ the street terrace round the island's edge
-def check_top_arc(clear, a, b, tag):
-    """Street ground over an arc of the island's edge band: flat, at street level and clear. Returns its z or None."""
-    hs = [clear.ground(*rp(t, off(d))) for t in (a + 0.3, (a + b) / 2.0, b - 0.3) for d in (60.0, 700.0, 1350.0)]
-    if any(h is None for h in hs) or max(hs) - min(hs) > 30.0 or abs(max(hs) - G) > 60.0:
-        log(f"no street terrace over {tag}: street ground "
-            f"{'missing' if any(h is None for h in hs) else f'{min(hs):.0f}..{max(hs):.0f}'}")
-        return None
-    why = first_blocker(clear, ring_aabbs(a, b, off(0.0), off(-DEPTH), max(hs) + 20.0, max(hs) + 500.0))
-    if why:
-        log(f"no street terrace over {tag}: blocked by {why}")
-        return None
-    return sum(hs) / len(hs)
-
-
 # job 55's island wall top, which meets this terrace at every plot end (rw_banks.py: W_OFF 1500, COP_BACK 74,
 # RAIL_N 35, COPING_TOP G + 15): a 12 cm dark coping from 4 cm proud of the wall face to 74 cm in, and a frameless
 # glass balustrade on a black shoe 35 cm in, with a steel cap 111..116 cm over the coping
@@ -2172,6 +2188,14 @@ def run():
     for u in units:
         check_unit(clear, u)
     ok = [u for u in units if u.ok]
+    lost = [u for u in units if u.kind == "lounge" and not u.ok]
+    if lost:
+        log("REFUSED: the job's two walk-in lounges are required, and "
+            + ", ".join(f"unit {u.idx} {u.name} ({u.th0:.0f}..{u.th1:.0f} deg)" for u in lost)
+            + " can't be built (see the skip lines above). Nothing was built, so there is no half-built island. PC: "
+            "dig the ISLAND_PLOTS footprints down to RW_WALK_Z (see this script's header), clear what blocks them, "
+            "then run it again.")
+        return
     pz = plan_plaza(clear)
     log(f"checks done: {len(ok)} of {len(units)} units clear; {sum(1 for u in ok if u.patio_ok)} patios, "
         f"{sum(1 for u in ok if u.top_ok)} street terraces over them")
