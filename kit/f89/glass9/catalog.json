@@ -1,0 +1,342 @@
+[
+  {
+    "id": "f89.arch.glassfront9.straight_120",
+    "file": "f89.arch.glassfront9.straight_120.glb",
+    "size_m": [
+      1.2,
+      0.06,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "straight",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.6,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.6,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "tris": 716,
+    "width_m": 1.2,
+    "corner_radius_m": null,
+    "curve_radius_m": null
+  },
+  {
+    "id": "f89.arch.glassfront9.straight_090",
+    "file": "f89.arch.glassfront9.straight_090.glb",
+    "size_m": [
+      0.9,
+      0.06,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "straight",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.45,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.45,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "tris": 716,
+    "width_m": 0.9,
+    "corner_radius_m": null,
+    "curve_radius_m": null
+  },
+  {
+    "id": "f89.arch.glassfront9.straight_060",
+    "file": "f89.arch.glassfront9.straight_060.glb",
+    "size_m": [
+      0.6,
+      0.06,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "straight",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.3,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.3,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "tris": 716,
+    "width_m": 0.6,
+    "corner_radius_m": null,
+    "curve_radius_m": null
+  },
+  {
+    "id": "f89.arch.glassfront9.corner_r750",
+    "file": "f89.arch.glassfront9.corner_r750.glb",
+    "size_m": [
+      0.7808,
+      0.7808,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "corner_90",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.375,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.375,
+          0.72,
+          0
+        ],
+        "dir": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "tris": 8276,
+    "width_m": 1.1781,
+    "corner_radius_m": 0.75,
+    "curve_radius_m": 0.75,
+    "turn_deg": 90,
+    "note": "width_m is the arc length of the glass centre line; turns left (+X run to +Y run). Profile is symmetric, so rotate 90 deg about Z for the opposite corner of the same office."
+  },
+  {
+    "id": "f89.arch.glassfront9.corner_r1200",
+    "file": "f89.arch.glassfront9.corner_r1200.glb",
+    "size_m": [
+      1.2306,
+      1.2306,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "corner_90",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.6,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.6,
+          1.17,
+          0
+        ],
+        "dir": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "tris": 10516,
+    "width_m": 1.885,
+    "corner_radius_m": 1.2,
+    "curve_radius_m": 1.2,
+    "turn_deg": 90,
+    "note": "width_m is the arc length of the glass centre line; turns left (+X run to +Y run). Profile is symmetric, so rotate 90 deg about Z for the opposite corner of the same office."
+  },
+  {
+    "id": "f89.arch.glassfront9.door_110",
+    "file": "f89.arch.glassfront9.door_110.glb",
+    "size_m": [
+      1.1,
+      0.166,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal",
+      "glass"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "door_single",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.55,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "b": {
+        "pos": [
+          0.55,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "tris": 3452,
+    "door_clear_opening_m": 0.988,
+    "door_leaf_height_m": 3.035,
+    "hinge_side": "+X (centre pivot 65 mm from the leaf edge)",
+    "handle": "D pull 700 mm, both faces, -X side",
+    "width_m": 1.1,
+    "corner_radius_m": null,
+    "curve_radius_m": null
+  },
+  {
+    "id": "f89.arch.glassfront9.end_jamb",
+    "file": "f89.arch.glassfront9.end_jamb.glb",
+    "size_m": [
+      0.03,
+      0.06,
+      3.1
+    ],
+    "material_slots": [
+      "black_metal"
+    ],
+    "picture": "references/floor8-9/v2/floor9-wall-offices.png",
+    "section": "wall_jamb",
+    "height_m": 3.1,
+    "frame_depth_m": 0.06,
+    "glass_centre_y_m": -0.03,
+    "glass_thickness_m": 0.012,
+    "ports": {
+      "a": {
+        "pos": [
+          -0.015,
+          -0.03,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "wall_face_x": 0.015
+    },
+    "tris": 200,
+    "width_m": 0.03,
+    "corner_radius_m": null,
+    "curve_radius_m": null,
+    "note": "U wall channel: glass enters from -X, +X face screws to the wall"
+  }
+]
