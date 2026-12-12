@@ -659,7 +659,7 @@ def reason(why):
     for p, job in JOBS:
         if why.startswith(p):
             return f"{job}'s {why[len(p):].split('_')[0] or 'piece'} in the way"
-    return f"{reason(why)} in the way"
+    return f"{why} in the way"
 
 
 def take(f, x0, x1, y0, y1, z0, z1):
