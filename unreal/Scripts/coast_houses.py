@@ -84,6 +84,7 @@ WZ = CP.WATER_Z                 # bay water surface, -3750
 CITY_BOX = (CP.AXIS[0], CP.PASEO_FRONT_X, CP.PASEO_ROAD[2], CP.PASEO_ROAD[3])   # the downtown grid
 HIDE_PREFIXES = ("promx_house_", "promx_garage_", "promx_basement_", "bay_coast_coast_house_")
 MIN_SPACING = 2000.0             # cm between villa anchors (the promenade houses are >= 21 m apart)
+TERRACE_TOP_MAX = 10.0           # the seaward terrace may rise to F + this (5 cm under the plinth top) over the ground
 DRY_MARGIN = 120.0               # lowest ground under a villa must be this far over the water line
 
 # Existing project materials only (every path checked under unreal/Content); new materials are not needed.
@@ -112,7 +113,8 @@ L = []
 SUMMARY_KEYS = ("villas", "two_storey", "one_storey", "tower", "skipped", "in_place", "in_place_blocked",
                 "terrace_built", "terrace_tried", "terrace_skipped", "pools", "garden_wall_built",
                 "garden_wall_skipped", "garden_side_built", "garden_side_skipped", "windows", "doors", "canopies",
-                "balconies", "lower_parapets", "fins_villas", "rail_runs", "on_road", "on_water", "on_none")
+                "balconies", "lower_parapets", "fins_villas", "rail_runs", "on_road", "on_water", "on_none",
+                "terrace_raised", "terrace_ground_high", "pool_raised", "pool_ground_high")
 
 
 class CoastError(Exception):
@@ -745,16 +747,44 @@ def build_villa(bt, clear, a, rng, stats, mats):
     terr = local_rect_clear(clear, x, y, yaw, -hw, hw, ty0, ty1, base, F + 140.0, f"terrace at {here}")
     # a terrace may cover the old house's gate path (it led to the old front door), never the lane or a parking pad
     tzs = ground_ok(-hw, hw, ty0, ty1, "terrace", roads="wide") if terr else None
+    # Nothing here digs the terrain or hides out_promenade's garden surface, so every top this terrace shows must clear
+    # the ground under it: the paving by 3 cm, and the recessed pool's water (9 cm under the paving) by 2 cm over a
+    # finer grid on the basin. The terrace may rise from F-20 up to F+10 (5 cm under the plinth's top at F+15, so the
+    # two tops never share a plane) for that; past it the pool is left out, and past it for the paving the terrace is.
+    # out_promenade fills its garden towards the old floor, so on its plots the terrace mostly ends up near F.
+    if terr and tzs and max(tzs) + 3.0 > tF:
+        if max(tzs) + 3.0 > F + TERRACE_TOP_MAX:
+            stats["terrace_ground_high"] += 1
+            log(f"skip terrace at {here}: ground under it reaches z {max(tzs):.0f}, too high for paving at most "
+                f"{TERRACE_TOP_MAX:.0f} cm over the floor (z {F:.0f})")
+            tzs = None
+        else:
+            tF = max(tzs) + 3.0
+            stats["terrace_raised"] += 1
+    pw = min(2.0 * hw - 240.0, 520.0)
+    px0, px1 = -pw / 2.0, pw / 2.0
+    py0 = ty0 + 100.0
+    py1 = py0 + min(250.0, T - 170.0)
+    if terr and tzs and pw >= 260.0:
+        # the basin's ground, sampled 4 x 4 from coping edge to coping edge (no road or need test: done above)
+        bzs = ground_ok(px0 - 25.0, px1 + 25.0, py0 - 25.0, py1 + 25.0, "pool basin", n=4, need=False,
+                        roads="off") or []
+        bz = max(bzs or tzs)
+        if bz + 11.0 > tF:
+            if bz + 11.0 <= F + TERRACE_TOP_MAX:
+                tF = bz + 11.0
+                stats["pool_raised"] += 1
+            else:
+                pw = 0.0
+                stats["pool_ground_high"] += 1
+                log(f"no pool at {here}: ground under the basin reaches z {bz:.0f}, above where the recessed water "
+                    f"could stand (at most z {F + TERRACE_TOP_MAX - 9.0:.0f}); plain terrace")
     if terr and tzs:
         stats["terrace_built"] += 1
         tbase = min(base - 10.0, min(tzs) - 60.0)     # 10 cm under the plinth's bottom, so the two never share a face
         claims.append((-hw, hw, ty0 - 20.0, ty1, tbase, F + 140.0))
-        pw = min(2.0 * hw - 240.0, 520.0)
         if pw >= 260.0:
             stats["pools"] += 1
-            px0, px1 = -pw / 2.0, pw / 2.0
-            py0 = ty0 + 100.0
-            py1 = py0 + min(250.0, T - 170.0)
             lbox("terrace_wall", -hw, hw, ty0, ty1, tbase, tF - 150.0, mats["white"])
             # four slabs round the pool hole (podium below, paving on top)
             for rx0, rx1, ry0, ry1 in ((-hw, hw, ty0, py0), (-hw, hw, py1, ty1),
@@ -913,7 +943,9 @@ def run():
         f"{in_city} inside the city grid; {close} within {MIN_SPACING:.0f} cm of another; {low} under the water line; "
         f"{noground} with no ground")
     log(f"terraces: {stats['terrace_built']} of {stats['terrace_tried']} tried ({stats['terrace_skipped']} skipped); "
-        f"{stats['pools']} pools; {stats['garden_wall_built']} garden walls ({stats['garden_wall_skipped']} skipped), "
+        f"{stats['pools']} pools; raised for the ground: {stats['terrace_raised']} terraces, {stats['pool_raised']} pools; "
+        f"ground too high: {stats['terrace_ground_high']} terraces, {stats['pool_ground_high']} pools; "
+        f"{stats['garden_wall_built']} garden walls ({stats['garden_wall_skipped']} skipped), "
         f"{stats['garden_side_built']} garden side walls ({stats['garden_side_skipped']} skipped)")
     log(f"details: {stats['windows']} framed windows, {stats['doors']} back doors, {stats['canopies']} front canopies, "
         f"{stats['balconies']} first-floor decks, {stats['lower_parapets']} low parapets, {stats['fins_villas']} villas "
