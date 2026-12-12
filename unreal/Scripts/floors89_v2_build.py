@@ -4,13 +4,17 @@ Four areas, one picture each:
 - floor 9 outer wall: rounded glass offices on oak floors off a grey carpet corridor (floor9-wall-offices).
 - floor 9 open area by the atrium: oak slat ceiling with light lines, desk pods with planter boxes, a lounge on a
   jute rug and a coffee bar with paper globes in the cafe shell (floor9-open-seating).
-- floor 8 under it: a run of arched glass rooms, polished concrete, an olive sofa on a round rug, concrete
-  planters and columns, a moss wall with paper globes at the far end (floor8-offices).
+- floor 8 under it, to Ryan's approved hallway plan (review/floor8-stairs-view_plan.png, Dec 12): turn left off the
+  atrium stairs onto the kit moss arch in a white core, with the kit stage, round planter and paper lanterns in
+  front; curving oak hallways with dropped ceilings and kit coves run round the core, with 15 small glass offices
+  (3 lift side, 5 window side, 7 back wall), two quiet rooms in the core, and a lounge with desks, an olive sofa and
+  a coffee bar by the lift lobby (floor8-stairs-view, mood from floor8-offices).
 - floor 8 lift lobby: a moss wall in a white panel with the Wurkit logo, a half-round counter, a tree bench and
   paper globes from an oak beam grid (floor8-elevator-entry).
 
 Furniture, plants and surfaces are free Fab / Megascans models. The architecture pieces (pods, arches, moss wall,
-counters, ceilings, planters, lanterns) come from blender/bridget/f89v2_arch_build.py via floors89_v2_import.py.
+counters, ceilings, planters, lanterns) come from blender/bridget/f89v2_arch_build.py via floors89_v2_import.py;
+the bots' kit pieces (kit/f89, jobs 72-78) come in through floors89_v2_kit_import.py.
 The atrium stairs, bleachers, base and rails are left alone. Re-running removes and rebuilds everything this
 script owns (labels f8v_ / f9v_), and clears the rejected second pass (f8x_ / f9x_) and the old f9b office boxes.
 """
@@ -25,7 +29,7 @@ MS = "/Game/Fab/Megascans/Surfaces"
 PL = "/Game/Fab/Megascans/Plants"
 Z9, C9 = -380.0, -35.0          # floor 9 floor / ceiling
 Z8, C8 = -760.0, -416.0         # floor 8 floor / ceiling underside
-EV9, EV8 = 7.0, 7.7             # fixed exposure per floor (EV100)
+EV9, EV8 = 7.0, 8.2             # fixed exposure per floor (EV100)
 
 MESH = {
     "pod": f"{V2}/SM_F89V2_f9_pod",
@@ -63,6 +67,7 @@ MESH = {
     "succulent": "/Game/Fab/Potted_Cactus_and_Succulent/cactus_group-2k/StaticMeshes/cactus_group-2k",
     "plane": "/Engine/BasicShapes/Plane",
     "cube": "/Engine/BasicShapes/Cube",
+    "cyl": "/Engine/BasicShapes/Cylinder",
 }
 POTHOS = [f"{PL}/Money_Plant_uchmfdyia/Medium/uchmfdyia_tier_2/StaticMeshes/SM_uchmfdyia_Var{v}" for v in "ABCDEF"]
 FERN = [f"{PL}/Boston_Fern_rhDrC/Medium/rhDrC_tier_2/StaticMeshes/SM_rhDrC_Var{v}" for v in "ABC"]
@@ -75,6 +80,8 @@ SURF = {
     "fabric": f"{MS}/Furniture_Fabric_sjfvbjpc/Medium/sjfvbjpc_tier_2/Materials/MI_sjfvbjpc",
     "moss": f"{MS}/Forest_Moss_tjjoabyr/Medium/tjjoabyr_tier_2/Materials/MI_tjjoabyr",
     "panel": f"{V2}/M_F89V2_PanelWhite",
+    "oak": f"{MS}/Clean_Wood_Planks_te4ldacl/Medium/te4ldacl_tier_2/Materials/MI_te4ldacl",
+    "led": f"{V2}/M_F89V2_LED",
     "logo": "/Game/Branding/M_Logo_Wurkit",
 }
 
@@ -107,8 +114,9 @@ def tinted(name, parent, tint, tiling=None):
 def make_materials():
     m = {k: load(f"{V2}/M_F89V2_{n}") for k, n in (("beige", "FabricBeige"), ("olive", "FabricOlive"),
                                                    ("grey", "FabricGrey"), ("carpet", "CarpetGrey"),
-                                                   ("conc_floor", "ConcFloor"), ("moss", "Moss"))}
-    for k in ("oak_floor", "panel", "logo"):
+                                                   ("conc_floor", "ConcFloor"), ("moss", "Moss"),
+                                                   ("fern", "FernVC"), ("wall", "WallWhite"))}
+    for k in ("oak_floor", "panel", "logo", "oak", "led"):
         m[k] = load(SURF[k])
     return m
 
@@ -359,56 +367,269 @@ def floor9_open(m):
     light("f9v_cafe_fill", "rect", -1100.0, 836.0, C9 - 2.0, cf, 600.0, kelvin=3000, radius=800, w=300.0, h=600.0)
 
 
-# ------------------------------------------------------------------ floor 8
-def floor8_rooms(m):
-    f = "Floor8/V2/Rooms"
-    slab("f8v_floor_conc", -718.0, 1494.0, -880.0, 1344.0, Z8 + 0.4, m["conc_floor"], "Floor8/V2/Floor")
-    slab("f8v_rooms_floor", -606.0, 1494.0, -1344.0, -900.0, Z8 + 0.4, m["oak_floor"], f)
+# ------------------------------------------------------------------ floor 8 (Ryan's Dec 12 hallway plan)
+# Layout: blacksite-comms references/floor8-9/v2/review/floor8-stairs-view_plan.png (approved Dec 12).
+# At the foot of the atrium stairs you turn left (face -y) onto the moss arch in the front of a white core; curving
+# oak hallways run round the core under floor 9, with one story of small glass offices on their outer sides:
+# 3 on the lift side (-x), 5 on the window side (+x), 7 along the back wall (-y). Two quiet rooms inside the core
+# open onto the back hallway, which runs on to the lift lobby. The lounge (desks, sofa, coffee bar) sits between the
+# lift-side offices and the lobby. Kit pieces from kit/f89 (jobs 74-76, 78) are placed here; the glass fronts
+# (73) and the reception (77) take the arch-bay and counter stand-ins' places when they land.
+KIT = "/Game/Floors89/Kit"
+KITM = {
+    "moss_arch": f"{KIT}/moss_arch/f89_arch_moss_arch_fernwall_410/StaticMeshes/SM_arch_moss_arch_fernwall_410",
+    "stage": f"{KIT}/stage/f89_arch_stage_curved_440/StaticMeshes/SM_arch_stage_curved_440",
+    "planter_round": f"{KIT}/planter/f89_decor_planter_round_260/StaticMeshes/SM_decor_planter_round_260",
+}
+# cove sections: (mesh, start anchor, end anchor), anchors (x, y, yaw) in UE cm / degrees (catalog y and yaw
+# flipped: the glbs come in with Blender's -Y as UE +Y, so the open side faces +y at yaw 0)
+COVE = {
+    "s120": ("straight_120", (-60.0, 0.0, 0.0), (60.0, 0.0, 0.0)),
+    "s060": ("straight_060", (-30.0, 0.0, 0.0), (30.0, 0.0, 0.0)),
+    "cx": ("convex_r4000", (-52.21, -3.422, 7.5), (52.21, -3.422, -7.5)),
+    "cc": ("concave_r4000", (-52.21, 3.422, -7.5), (52.21, 3.422, 7.5)),
+}
+F8 = dict(core=(540.0, 1000.0, -560.0, 0.0), arch_x=770.0,
+          hall_l=(290.0, 540.0), hall_r=(1000.0, 1290.0), hall_back=(-900.0, -560.0),
+          off_l_back=-110.0, lounge_x0=-718.0)
+ZH = C8 - 54.5                    # hallway dropped ceiling: one cove height below the floor-8 ceiling
+COVE_Y = 79.0                     # cove back line: the step up ends at the floor-9 slab edge (y 149)
+
+
+BULGE = (60.0, -560.0, -52.0)    # hallway curve: sideways offset (cm) peaking between these y, 0 outside
+
+
+def bulge(y):
+    """Sideways offset of the curving hallways at y: the core's sides and the offices across from them swing out
+    together, so each hallway keeps its width and bends round the core."""
+    import math
+    a, y0, y1 = BULGE
+    return a * math.sin(math.pi * (y - y0) / (y1 - y0)) if y0 < y < y1 else 0.0
+
+
+def bulge_yaw(y):
+    import math
+    return math.degrees(math.atan2(bulge(y + 1.0) - bulge(y - 1.0), 2.0))
+
+
+def wall(label, x0, y0, x1, y1, t, z0, z1, mat, folder):
+    """A straight wall piece of thickness t along (x0, y0) -> (x1, y1)."""
+    import math
+    dx, dy = x1 - x0, y1 - y0
+    length = math.hypot(dx, dy)
+    a = _spawn(label, MESH["cube"], folder, unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(dy, dx))),
+               (length / 100.0, t / 100.0, (z1 - z0) / 100.0), {0: mat})
+    a.set_actor_location(unreal.Vector((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), False, False)
+    return a
+
+
+def arc_pts(cx, cy, r, a0, a1, n):
+    import math
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def ceiling(label, x0, x1, y0, y1, z, mat, folder):
+    """A ceiling skin facing down."""
+    a = _spawn(label, MESH["plane"], folder, unreal.Rotator(roll=180, pitch=0, yaw=0),
+               ((x1 - x0) / 100, (y1 - y0) / 100, 1.0), {0: mat})
+    a.set_actor_location(unreal.Vector((x0 + x1) / 2, (y0 + y1) / 2, z), False, False)
+    return a
+
+
+def cove_run(prefix, x, y, yaw, seq, z, folder, m):
+    """Chain cove sections from (x, y) heading yaw (open side to the left of the run, i.e. +y at yaw 0)."""
+    import math
+    for k, key in enumerate(seq):
+        mesh, s, e = COVE[key]
+        ay = yaw - s[2]
+        c, sn = math.cos(math.radians(ay)), math.sin(math.radians(ay))
+        lx, ly = x - (s[0] * c - s[1] * sn), y - (s[0] * sn + s[1] * c)
+        path = f"{KIT}/cove/f89_arch_cove_{mesh}/StaticMeshes/SM_arch_cove_{mesh}"
+        at(f"{prefix}_{k}", path, lx, ly, z, folder, yaw=ay, mats={"led": m["led"]})
+        x, y, yaw = lx + e[0] * c - e[1] * sn, ly + e[0] * sn + e[1] * c, ay + e[2]
+
+
+def downlights(prefix, pts, z, folder, m, lumens=200.0):
+    for k, (x, y) in enumerate(pts):
+        d = _spawn(f"{prefix}{k}", MESH["cyl"], folder, unreal.Rotator(), (0.12, 0.12, 0.01), {0: m["led"]})
+        d.set_actor_location(unreal.Vector(x, y, z - 0.4), False, False)
+        light(f"{prefix}{k}_lamp", "point", x, y, z - 12.0, folder, lumens, kelvin=3000, radius=520, shadows=False)
+
+
+def floor8_shell(m):
+    f = "Floor8/V2/Shell"
+    cx0, cx1, cy0, cy1 = F8["core"]
+    hl0, hl1 = F8["hall_l"]
+    hr0, hr1 = F8["hall_r"]
+    hb0, hb1 = F8["hall_back"]
+    # floors: oak everywhere under floor 9 and in the atrium, polished concrete in the lounge
+    slab("f8v_floor_oak", -718.0, 1494.0, -1344.0, 149.0, Z8 + 0.4, m["oak_floor"], f)
+    slab("f8v_floor_atrium", 100.0, 1494.0, 149.0, 1344.0, Z8 + 0.4, m["oak_floor"], f)
+    slab("f8v_floor_lounge", -718.0, F8["off_l_back"], hb1, 149.0, Z8 + 0.6, m["conc_floor"], f)
+    slab("f8v_floor_lounge2", -718.0, 100.0, 149.0, 1344.0, Z8 + 0.4, m["conc_floor"], f)
+    # core: white curved walls; the moss arch fills its front, the quiet rooms' glass its back
+    side = [cy0 + (cy1 - 52.0 - cy0) * i / 10 for i in range(10)]
+    pts = [(cx0 - bulge(y), y) for y in side] + arc_pts(cx0 + 54.0, cy1 - 52.0, 54.0, 180.0, 90.0, 6)
+    pts2 = arc_pts(cx1 - 54.0, cy1 - 52.0, 54.0, 90.0, 0.0, 6) + [(cx1 + bulge(y), y) for y in reversed(side)]
+    for side, pl in (("l", pts), ("r", pts2)):
+        for k in range(len(pl) - 1):
+            wall(f"f8v_core_{side}{k}", *pl[k], *pl[k + 1], 15.0, Z8, C8, m["wall"], f + "/Core")
+    wall("f8v_core_mid", F8["arch_x"], cy0, F8["arch_x"], cy1 - 52.0, 12.0, Z8, C8, m["wall"], f + "/Core")
+    wall("f8v_core_back_head", cx0, cy0, cx1, cy0, 15.0, Z8 + 345.0, C8, m["wall"], f + "/Core")
+    # hallway ceilings dropped one cove height; the step up to the slab edge is the kit cove
+    cf = f + "/Ceiling"
+    b = BULGE[0]
+    ceiling("f8v_ceil_hall_l", hl0 - b, hl1, hb0, COVE_Y, ZH, m["wall"], cf)
+    ceiling("f8v_ceil_hall_r", hr0, hr1 + b, hb0, COVE_Y, ZH, m["wall"], cf)
+    ceiling("f8v_ceil_hall_b", -718.0, hl0 - b, hb0, hb1, ZH, m["wall"], cf)
+    ceiling("f8v_ceil_hall_b2", hl1, hr0, hb0, cy0, ZH, m["wall"], cf)
+    # the high bay in front of the arch keeps the slab-height ceiling: close its two sides
+    block("f8v_bay_fascia_l", cx0 - 2.0, cx0 + 2.0, cy1, COVE_Y, ZH, C8, m["wall"], cf)
+    block("f8v_bay_fascia_r", cx1 - 2.0, cx1 + 2.0, cy1, COVE_Y, ZH, C8, m["wall"], cf)
+    cove_run("f8v_cove_l", hl0 - 9.0, COVE_Y, 0.0, ["s060", "cx", "cc"], ZH, cf, m)
+    cove_run("f8v_cove_r", hr0 + 11.0, COVE_Y, 0.0, ["cx", "cc", "s060"], ZH, cf, m)
+    for side, (a, b) in (("l", (hl0, hl1)), ("r", (hr0, hr1))):
+        lt = light(f"f8v_cove_{side}_light", "rect", (a + b) / 2, COVE_Y + 45.0, ZH + 30.0, cf, 450.0,
+                   kelvin=2900, radius=600, w=b - a, h=6.0, shadows=False)
+    # hallway downlights
+    pts = [((hl0 + hl1) / 2, y) for y in range(-420, 80, 160)] + [((hr0 + hr1) / 2, y) for y in range(-420, 80, 160)]
+    pts += [(x, (hb0 + hb1) / 2) for x in range(-600, 1300, 190)]
+    downlights("f8v_dl", pts, ZH, cf, m)
+
+
+def office_furniture(p, kind, cx, cy, yaw, f, m):
+    """Small office dressing; yaw = the direction the office faces out (toward its glass)."""
+    import math
+    c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+    def w(u, v):          # u: toward the glass, v: across
+        return cx + u * c - v * sn, cy + u * sn + v * c
+    if kind == "sofa":
+        x, y = w(-120.0, 0.0)
+        stand(p + "_sofa", "sofa", x, y, Z8 + 1.0, f, yaw=yaw - 90.0, s=0.24, mats={0: m["beige"], 1: m["beige"]})
+        x, y = w(10.0, 0.0)
+        stand(p + "_table", "round_table", x, y, Z8 + 1.0, f, rot=unreal.Rotator(roll=90, pitch=0, yaw=0), s=0.45)
+        x, y = w(-140.0, 95.0)
+        stand(p + "_plant", "frond_pot", x, y, Z8, f, s=0.75, yaw=yaw)
+    elif kind == "desk":
+        x, y = w(-60.0, 0.0)
+        stand(p + "_desk", "desk", x, y, Z8, f, yaw=yaw)
+        x, y = w(10.0, 0.0)
+        stand(p + "_chair", "task_chair", x, y, Z8, f, yaw=yaw + 180.0, s=0.34)
+        x, y = w(-100.0, 80.0)
+        stand(p + "_plant", "frond_pot", x, y, Z8, f, s=0.7, yaw=yaw)
+    else:                 # chair
+        x, y = w(-40.0, -20.0)
+        stand(p + "_lounge", "lounge_chair", x, y, Z8, f, yaw=yaw + 200.0, s=0.8)
+        x, y = w(-50.0, 60.0)
+        stand(p + "_plant", "frond_pot", x, y, Z8, f, s=0.65, yaw=yaw)
+
+
+def floor8_offices(m):
+    import math
+    f = "Floor8/V2/Offices"
+    # back wall: 7 offices, 300 wide, glass at y -900
     for k in range(7):
-        at(f"f8v_arch{k}", "arch", -456.0 + 300.0 * k, -880.0, Z8, f)
-    # room partitions, every two bays
-    for k, x in enumerate((-606.0, -6.0, 594.0, 1194.0)):
-        block(f"f8v_partition{k}", x - 7.5, x + 7.5, -1344.0, -900.0, Z8, C8, m["panel"], f)
-    for k, (x0, x1) in enumerate(((-606.0, -6.0), (-6.0, 594.0), (594.0, 1194.0), (1194.0, 1494.0))):
-        cx = (x0 + x1) / 2
-        two = (x1 - x0) > 400
-        stand(f"f8v_room{k}_table", "table", cx, -1130.0, Z8, f, yaw=0.0 if two else 90.0)
-        for n, (dx, dy, yaw) in enumerate(((-55, -75, 0), (55, -75, 0), (-55, 75, 180), (55, 75, 180))):
-            stand(f"f8v_room{k}_chair{n}", "wood_chair", cx + dx, -1130.0 + dy, Z8, f, yaw=yaw)
-        globe(f"f8v_room{k}_globe", cx, -1130.0, C8, f, lift=60.0, lumens=600.0)
-        stand(f"f8v_room{k}_plant", "succulent", cx + 20.0, -1135.0, Z8 + 75.0, f)
-        stand(f"f8v_room{k}_tree", "frond_pot", x1 - 60.0, -1290.0, Z8, f, s=0.7, yaw=30.0 * k)
+        x = -456.0 + 300.0 * k
+        at(f"f8v_ob{k}_front", "arch", x, -900.0, Z8, f, yaw=0.0)
+        office_furniture(f"f8v_ob{k}", "sofa" if k % 2 == 0 else "desk", x, -1120.0, 90.0, f, m)
+        globe(f"f8v_ob{k}_globe", x, -1120.0, C8, f, lift=55.0, lumens=550.0)
+    for k in range(8):
+        x = -606.0 + 300.0 * k
+        block(f"f8v_ob_part{k}", x - 6.0, x + 6.0, -1344.0, -912.0, Z8, C8, m["wall"], f)
+        block(f"f8v_ob_pier{k}", x - 15.0, x + 15.0, -912.0, -892.0, Z8, C8, m["oak"], f)
+    # window side: 5 offices, glass bowing gently along the hallway
+    hr1 = F8["hall_r"][1]
+    y0, y1, n = -880.0, 149.0, 5
+    wd = (y1 - y0) / n
+    for k in range(n):
+        yc = y0 + wd * (k + 0.5)
+        xf = hr1 + bulge(yc)
+        at(f"f8v_ow{k}_front", "arch", xf, yc, Z8, f, yaw=90.0 - bulge_yaw(yc), s=(wd / 300.0, 1.0, 1.0))
+        office_furniture(f"f8v_ow{k}", "chair", (xf + 1494.0) / 2, yc, 180.0, f, m)
+        globe(f"f8v_ow{k}_globe", (xf + 1494.0) / 2, yc, C8, f, lift=55.0, lumens=500.0, s=0.8)
+    for k in range(n + 1):
+        y = y0 + wd * k
+        xp = hr1 + bulge(y)
+        block(f"f8v_ow_part{k}", xp + 14.0, 1494.0, y - 6.0, y + 6.0, Z8, C8, m["wall"], f)
+        block(f"f8v_ow_pier{k}", xp - 8.0, xp + 14.0, y - 15.0, y + 15.0, Z8, C8, m["oak"], f)
+    # lift side: 3 offices, glass facing the left hallway
+    hl0 = F8["hall_l"][0]
+    xb = F8["off_l_back"]
+    y0, y1, n = F8["hall_back"][1], 149.0, 3
+    wd = (y1 - y0) / n
+    for k in range(n):
+        yc = y0 + wd * (k + 0.5)
+        xf = hl0 - bulge(yc)
+        at(f"f8v_ol{k}_front", "arch", xf, yc, Z8, f, yaw=-90.0 + bulge_yaw(yc), s=(wd / 300.0, 1.0, 1.0))
+        office_furniture(f"f8v_ol{k}", "desk" if k != 1 else "sofa", (xf + xb) / 2, yc, 0.0, f, m)
+        globe(f"f8v_ol{k}_globe", (xf + xb) / 2, yc, C8, f, lift=55.0, lumens=550.0)
+    for k in range(n + 1):
+        y = y0 + wd * k
+        xp = hl0 - bulge(y)
+        block(f"f8v_ol_part{k}", xb, xp - 14.0, y - 6.0, y + 6.0, Z8, C8, m["wall"], f)
+        block(f"f8v_ol_pier{k}", xp - 14.0, xp + 8.0, y - 15.0, y + 15.0, Z8, C8, m["oak"], f)
+    block("f8v_ol_backwall", xb - 15.0, xb, y0, y1, Z8, C8, m["wall"], f)
+    # quiet rooms in the core, glass onto the back hallway
+    cx0, cx1, cy0, cy1 = F8["core"]
+    for k, (a, b) in enumerate(((cx0, F8["arch_x"]), (F8["arch_x"], cx1))):
+        xc = (a + b) / 2
+        at(f"f8v_quiet{k}_front", "arch", xc, cy0, Z8, f, yaw=180.0, s=((b - a) / 300.0, 1.0, 1.0))
+        stand(f"f8v_quiet{k}_lounge", "lounge_chair", xc, cy0 + 260.0, Z8, f, yaw=-90.0 + 20 * k, s=0.85)
+        stand(f"f8v_quiet{k}_table", "round_table", xc + 60.0, cy0 + 170.0, Z8 + 1.0, f,
+              rot=unreal.Rotator(roll=90, pitch=0, yaw=0), s=0.36)
+        stand(f"f8v_quiet{k}_plant", "frond_pot", xc - 60.0, cy0 + 400.0, Z8, f, s=0.7)
+        globe(f"f8v_quiet{k}_globe", xc, cy0 + 230.0, C8, f, lift=60.0, lumens=450.0, s=0.8)
 
 
-def floor8_open(m):
-    f = "Floor8/V2/Open"
-    slat_ceiling("f8v_ceil", [-400.0, 0.0, 400.0, 800.0, 1200.0], [-800.0 + 120.0 * j for j in range(8)],
-                 C8, f + "/Ceiling", 2)
-    for k, x in enumerate((0.0, 600.0, 1200.0)):
-        stand(f"f8v_column{k}", "column", x, -40.0, Z8, f, s=(1.0, 1.0, (C8 - Z8) / 349.0))
-    lf = f + "/Lounge"
-    at("f8v_rug", "rug", 250.0, -480.0, Z8 + 0.5, lf)
-    stand("f8v_sofa", "sofa", 250.0, -410.0, Z8 + 1.0, lf, yaw=180.0, s=0.30, mats={0: m["olive"], 1: m["olive"]})
-    for k, (x, y, yaw) in enumerate([(-120.0, -560.0, 90.0), (620.0, -300.0, 0.0), (520.0, -620.0, 90.0)]):
-        stand(f"f8v_planter{k}", "planter_conc", x, y, Z8, lf, yaw=yaw)
+def floor8_arch(m):
+    f = "Floor8/V2/Arch"
+    s = (C8 - Z8) / 400.0                      # the 4.0 m kit wall, scaled to the floor-8 ceiling
+    ax = F8["arch_x"]
+    at("f8v_moss_arch", KITM["moss_arch"], ax, -60.0 * s, Z8, f, s=s, mats={"fern": m["fern"]})
+    at("f8v_stage", KITM["stage"], ax, 76.2, Z8, f)
+    at("f8v_planter_round", KITM["planter_round"], ax, 320.0, Z8, f)
+    t = stand("f8v_planter_tree", "tree", ax, 320.0, Z8, f, s=0.36, yaw=30.0)
+    # sink the potted tree so its pot sits in the planter's soil (soil top 38 cm)
+    o, e = t.get_actor_bounds(False)
+    loc = t.get_actor_location()
+    t.set_actor_location(unreal.Vector(loc.x, loc.y, loc.z - 0.36 * 165.0 + 36.0 - 30.0), False, False)
+    # paper lantern cluster in front of the arch
+    # globe pendants hang 180 cm (cord + lantern) from their pivot; lift raises the cord into the slab, so the
+    # bottoms sit 2.0-3.0 m up, all under the slab edge (y < 149) where the cords can vanish into it
+    for k, (dx, y, lift, sc) in enumerate([(-110, 40, 60, 0.9), (-30, 90, 100, 1.0), (60, 60, 40, 1.0),
+                                           (-80, 130, 110, 0.85), (20, 120, 70, 0.95), (120, 30, 95, 0.85),
+                                           (150, 110, 55, 1.0), (-160, 85, 120, 0.85)]):
+        globe(f"f8v_lantern{k}", ax + dx, float(y), C8, f, lift=float(lift), lumens=260.0, s=sc)
+    # warm wash on the moss
+    lt = light("f8v_arch_wash", "rect", ax, 110.0, C8 - 8.0, f, 450.0, kelvin=2900, radius=700, w=330.0, h=20.0)
+    lt.set_actor_rotation(unreal.Rotator(roll=0, pitch=-55.0, yaw=-90.0), False)
+
+
+def floor8_lounge(m):
+    f = "Floor8/V2/Lounge"
+    at("f8v_rug", "rug", -420.0, -250.0, Z8 + 0.7, f)
+    stand("f8v_sofa", "sofa", -420.0, -330.0, Z8 + 1.0, f, yaw=0.0, s=0.30, mats={0: m["olive"], 1: m["olive"]})
+    stand("f8v_lounge_table", "round_table", -420.0, -190.0, Z8 + 1.0, f,
+          rot=unreal.Rotator(roll=90, pitch=0, yaw=0), s=0.6)
+    for k, (x, y, yaw) in enumerate([(-640.0, 40.0, 0.0), (-200.0, -480.0, 0.0)]):
+        stand(f"f8v_planter{k}", "planter_conc", x, y, Z8, f, yaw=yaw)
         for n in range(4):
-            off = -72.0 + 48.0 * n
-            px, py = (x, y + off) if yaw == 90.0 else (x + off, y)
-            stand(f"f8v_planter{k}_plant{n}", XANADU[(k * 4 + n) % 7] if n % 2 == 0 else FERN[(k + n) % 3], px, py,
-                  Z8 + 48.0, lf, yaw=55.0 * n + 20 * k, s=1.3 if n % 2 == 0 else 1.5)
-    stand("f8v_tree", "tree", 880.0, -140.0, Z8, lf, s=0.32)
-    # far wall: moss with a cluster of paper globes in front
-    mf = f + "/MossWall"
-    block("f8v_far_moss", 1480.0, 1492.0, -620.0, -80.0, Z8 + 20.0, Z8 + 320.0, m["moss"], mf)
-    block("f8v_far_moss_frame", 1486.0, 1494.0, -640.0, -60.0, Z8, Z8 + 340.0, m["panel"], mf)
-    for k, (dx, y, lift) in enumerate([(-80, -420, 30), (-120, -330, 90), (-60, -280, 0), (-140, -220, 60),
-                                       (-100, -480, 110), (-50, -360, 140), (-150, -400, 10)]):
-        globe(f"f8v_far_globe{k}", 1420.0 + dx, y, C8, mf, lift=float(lift), lumens=350.0)
-    # desks on the atrium side, coffee counter at the back
-    desk_pod("f8v_podA", 220.0, 330.0, Z8, f + "/Desks", m)
-    desk_pod("f8v_podB", 1120.0, 330.0, Z8, f + "/Desks", m)
-    stand("f8v_coffee_counter", "coffee", 1180.0, 860.0, Z8, f + "/Coffee", yaw=180.0)
-    stand("f8v_coffee_shelves", "shelves", 1180.0, 1330.0, Z8 + 120.0, f + "/Coffee")
+            px = x - 72.0 + 48.0 * n
+            stand(f"f8v_planter{k}_plant{n}", XANADU[(k * 4 + n) % 7] if n % 2 == 0 else FERN[(k + n) % 3], px, y,
+                  Z8 + 48.0, f, yaw=55.0 * n + 20 * k, s=1.3 if n % 2 == 0 else 1.5)
+    desk_pod("f8v_podA", -470.0, 470.0, Z8, f + "/Desks", m, yaw=90.0)
+    desk_pod("f8v_podB", -130.0, 470.0, Z8, f + "/Desks", m, yaw=90.0)
+    # coffee bar against the lift-side offices' back wall
+    xb = F8["off_l_back"]
+    stand("f8v_coffee_counter", "coffee", xb - 75.0, -150.0, Z8, f + "/Coffee", yaw=-90.0)
+    stand("f8v_coffee_shelves", "shelves", xb - 18.0, -150.0, Z8 + 120.0, f + "/Coffee", yaw=-90.0)
+    for k, y in enumerate((-260.0, -150.0, -40.0)):
+        globe(f"f8v_coffee_globe{k}", xb - 75.0, y, C8, f + "/Coffee", lift=40.0 + 20.0 * (k % 2))
+    for k, (x, y) in enumerate([(-560.0, -250.0), (-300.0, -250.0), (-420.0, 300.0), (-150.0, 300.0)]):
+        globe(f"f8v_lounge_globe{k}", x, y, C8, f, lift=60.0 + 25.0 * (k % 2), lumens=500.0)
+    light("f8v_lounge_fill", "rect", -420.0, 100.0, C8 - 2.0, f, 700.0, kelvin=3000, radius=900, w=500.0, h=600.0)
 
 
 def floor8_lobby(m):
@@ -451,8 +672,10 @@ def main():
     m = make_materials()
     floor9_offices(m)
     floor9_open(m)
-    floor8_rooms(m)
-    floor8_open(m)
+    floor8_shell(m)
+    floor8_offices(m)
+    floor8_arch(m)
+    floor8_lounge(m)
     floor8_lobby(m)
     exposure("f9v_post", Z9, C9, EV9)
     exposure("f8v_post", Z8, C8, EV8)
