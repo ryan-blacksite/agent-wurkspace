@@ -60,9 +60,10 @@ with a steel handrail and a warm LED line under it, street lamps on both footway
 markings carried over. The deck stands 1.05 m over the water on slim three-column piers (pier caps under the deck,
 spans up to 18 m); the approaches rise from the banks at 6 % (8 % at most) with eased ends, on solid fill between
 concrete walls where they cross land. The ground is at -3799 and the water at -3750, so a fixed deck high enough for a
-yacht (about 7 m) would need 100 m or more of ramp on each side, longer than any stretch of street here: where the
-water is wide enough, the middle 24 m is a twin-leaf bascule span (shown closed) between two cutwater piers, with steel
-leaf joints across the deck and a lit glass control cabin on one pier. Raised, it clears any mid-size yacht.
+yacht (about 7 m) would need 100 m or more of ramp on each side, longer than any stretch of street here: the
+middle of every bridge is a twin-leaf bascule span (shown closed; 24 m, or what narrower water leaves, 12 m at least)
+between two cutwater piers, with steel leaf joints across the deck and a lit glass control cabin on one pier. Raised, it
+clears any mid-size yacht. Water too narrow for that gets no bridge (logged): no fixed crossing that yachts can't pass.
 
 What this script does (label prefix bxss_, folder Bay/South/Streets, assets only under /Game/Bay/South/Streets):
 1. Reads job 42's bayx_east_blocks.json for Gate Avenue (its carriageway, where its stub ends, its asphalt height)
@@ -201,6 +202,8 @@ MIN_TOP = 1000.0                        # flat top at least 10 m
 PIECE = 250.0                           # bridge pieces along the deck
 PIER_MAX = 1800.0
 NAV = 2400.0                            # the bascule span
+NAV_MIN = 1200.0                        # narrowest bascule span: 12 m clear still passes a mid-size yacht (5-6 m beam)
+NAV_BANK = 200.0                        # water kept between a bascule pier and the bank
 NAV_PIER = 300.0
 BED_D = 300.0                           # piers run this far under the water (the bed isn't traced through it)
 RAIL_H = 110.0
@@ -439,24 +442,26 @@ class Mask:
     def band(self, axis, c, half, s0, s1):
         """Along a street band: one entry per sample position s in s0..s1: (s, status, deck, ground_min).
         status 'W' if any sample across is wet, 'H' if any is a hill, else 'D'. deck: some sample across is open
-        water (or no ground at all), so a bridge needs a deck there, not fill. ground_min: the lowest hit across."""
+        water, no ground at all, or traced ground under the water level (an inlet whose water has no collision but
+        whose lowered landscape does), so a bridge needs a deck there, not fill. ground_min: the lowest hit across."""
         out = []
         along, across = (self.xs, self.ys) if axis == "x" else (self.ys, self.xs)
         acr = self.ix(c - half, c + half, across)
         for a in self.ix(s0, s1, along):
-            ks, zs = [], []
+            ks, zs, sub = [], [], False
             for b in acr:
                 ij = (a, b) if axis == "x" else (b, a)
                 ks.append((self.kind.get(ij, "void"), self.hard.get(ij, False)))
                 if self.z.get(ij) is not None:
                     zs.append(self.z[ij])
+                    sub = sub or (ks[-1][0] == "low" and self.z[ij] < WATER_Z)
             if any(k in WET for k, _ in ks):
                 st = "W"
             elif any(h for _, h in ks):
                 st = "H"
             else:
                 st = "D"
-            deck = any(k in ("water", "void") for k, _ in ks)
+            deck = sub or any(k in ("water", "void") for k, _ in ks)
             out.append((along[a], st, deck, min(zs) if zs else None))
         return out
 
@@ -717,12 +722,20 @@ def plan_bridge(link, prof, wi0, wi1, lim_a, lim_b, asph):
     wa, wb = min(deck_s) - STEP / 2.0, max(deck_s) + STEP / 2.0
     rise = WATER_Z + SOFFIT_CLEAR + DECK_T - asph
     need = WATER_Z + SOFFIT_MIN + DECK_T - asph
+    # every crossing opens for yachts: a bascule span of NAV (narrower water: what fits, NAV_MIN at least), its two
+    # piers in the water, all on the flat top. A fixed deck 1 m over the water would block them, so none is built.
+    nav_w = min(NAV, wb - wa - 2.0 * (NAV_PIER + NAV_BANK))
+    if nav_w < NAV_MIN:
+        return None, "the water (%.0f m) is too narrow for a %.0f m bascule span and its piers: no fixed crossing " \
+                     "that yachts can't pass" % ((wb - wa) / 100.0, NAV_MIN / 100.0)
+    mid = (wa + wb) / 2.0
+    n_lo, n_hi = mid - nav_w / 2.0 - NAV_PIER, mid + nav_w / 2.0 + NAV_PIER      # the flat top must carry these
     why = []
     for g in GRADES:
         lr = rise / g + EASE
         dn = ramp_reach(need, g, lr, rise)
-        sa = min(a_dry, wa - dn)
-        sb = max(b_dry, wb + dn)
+        sa = min(a_dry, wa - dn, n_lo - lr)
+        sb = max(b_dry, wb + dn, n_hi + lr)
         short = 2.0 * lr + MIN_TOP - (sb - sa)
         if short > 0.0:
             sa -= short / 2.0
@@ -732,12 +745,7 @@ def plan_bridge(link, prof, wi0, wi1, lim_a, lim_b, asph):
         if sa < lim_a - 0.01 or sb > lim_b + 0.01:
             why.append("%.0f %%: ramps %.0f..%.0f don't fit in %.0f..%.0f" % (100 * g, sa, sb, lim_a, lim_b))
             continue
-        top = (sa + lr, sb - lr)
-        mid = (wa + wb) / 2.0
-        nav = None
-        if wb - wa >= NAV + 2 * NAV_PIER + 400.0 and top[0] <= mid - NAV / 2 - NAV_PIER \
-                and mid + NAV / 2 + NAV_PIER <= top[1]:
-            nav = (mid - NAV / 2.0, mid + NAV / 2.0)
+        nav = (mid - nav_w / 2.0, mid + nav_w / 2.0)
         return {"name": link["name"], "axis": link["axis"], "c": link["c"], "sa": sa, "sb": sb, "g": g, "lr": lr,
                 "rise": rise, "asph": asph, "deck": (wa, wb), "nav": nav, "dry": (a_dry, b_dry),
                 "ground": [(s, gm, deck) for s, _st, deck, gm in prof if sa - STEP <= s <= sb + STEP]}, None
