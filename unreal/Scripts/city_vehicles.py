@@ -34,6 +34,9 @@ Where, and the seams with the other jobs:
 - The tram runs elevated over the Paseo median and the outer edge roads (district_plan.TRAM_LOOP), so it has no
   tracks on these carriageways; job 34's outskirts streets, districts 35-39, job 48's lanes and the bay jobs are
   all outside the downtown grid. Nothing here reaches past a downtown kerb.
+- The AXIS carries job 25's planted median (city_plazas.py: 6 m wide, 12 m short of every avenue and of the Paseo
+  end), so on the AXIS the inner lanes are only used next to the junctions, outside the median and its margin;
+  the kerb lanes, the parked rows and the stops are as on any street.
 - Every vehicle is checked with city_clear (trafx_ / carx_ cars, job 27's shelters, lamps, anything) and claimed,
   stands on clear.ground() measured at its wheels (a reading off the road, such as another car's roof, skips it).
 - Buses pull in at the kerb beside every job 27 shelter (city_furniture.shelter_pass's mid-block spots), front door
@@ -81,7 +84,7 @@ rng = random.Random(28028)
 
 PARTS = {}            # ISM key -> [Transform]
 PLAN = []             # every vehicle placed: what it is, where, its footprint (read by the offline seam check)
-COUNTS = {"car": 0, "taxi": 0, "van": 0, "bus": 0, "moto": 0, "skipped": 0, "off_road": 0}
+COUNTS = {"car": 0, "taxi": 0, "van": 0, "bus": 0, "moto": 0, "skipped": 0, "off_road": 0, "median": 0}
 CLEAR = None
 
 # ------------------------------------------------------------------ the street section (city_grid.py's numbers)
@@ -97,6 +100,11 @@ JPAD_PARK = 1000.0               # parked
 END_PAD = 1000.0                 # from a cross street's end at the Paseo promenade
 JITTER = 15.0                    # lateral wander of a moving vehicle in its lane
 ROAD_TOL = 8.0                   # a ground reading this close to the asphalt top is the road (the kerb is 15 up)
+# city_plazas.py (job 25) plants a 6 m median down the AXIS on every stretch, stopping 12 m short of each end (its
+# AXIS_W 300, AXIS_CLEAR 1200, checked with a 60 cm margin), so on the AXIS the inner lanes only exist near the ends
+AXIS_Y = (city_plan.AXIS[2] + city_plan.AXIS[3]) / 2.0
+MEDIAN_HW = 300.0 + 60.0         # half width the median's own clear check takes
+MEDIAN_END = 1200.0 - 60.0       # how far from a stretch's ends the median (with its margin) starts
 
 # ------------------------------------------------------------------ cars: street_traffic.py's types and paints
 KINDS = {   # car-local cm, x forward: only the fields the assembly needs (street_traffic.py KINDS)
@@ -1017,6 +1025,7 @@ def segments():
                         "dead1": False, "name": "avenue %d block %d" % (ai, k)})
     for ci, (x0, x1, y0, y1) in enumerate(crs):
         cuts = [a for a in avs if a[2] <= y0 and a[3] >= y1]
+        n0 = len(out)
         if cuts and cuts[0][0] > x0 + 1.0:
             out.append({"axis": "x", "c": (y0 + y1) / 2.0, "s0": x0, "s1": cuts[0][0], "dead0": True, "dead1": False,
                         "name": "cross %d west end" % ci})
@@ -1026,6 +1035,8 @@ def segments():
         if cuts and cuts[-1][1] < x1 - 1.0:
             out.append({"axis": "x", "c": (y0 + y1) / 2.0, "s0": cuts[-1][1], "s1": x1, "dead0": False, "dead1": True,
                         "name": "cross %d east end" % ci})
+        for sg in out[n0:]:
+            sg["median"] = abs(sg["c"] - AXIS_Y) < 1.0
     return out
 
 
@@ -1047,6 +1058,13 @@ def span(seg, pad):
     return lo, hi
 
 
+def on_median(seg, a, b):
+    """True when a..b along an AXIS stretch overlaps city_plazas.py's median (its footprint plus its own margin);
+    the inner lane's centre (187.5) is inside the median's half width, the kerb lane (562.5) is clear of it."""
+    lo, hi = min(a, b), max(a, b)
+    return hi > seg["s0"] + MEDIAN_END and lo < seg["s1"] - MEDIAN_END
+
+
 def fill_lane(seg, d, li):
     """One moving lane of one stretch: sometimes a queue at the stop bar ahead (1.5-2.8 m gaps), then open road."""
     yaw, side = heading(seg, d)
@@ -1063,7 +1081,11 @@ def fill_lane(seg, d, li):
         uc = u + sp["front"]                                  # distance of its centre from the far end
         s = hi - uc if d > 0 else lo + uc
         x, y = at(seg, s, side * (LANES[li] + rng.uniform(-JITTER, JITTER)))
-        place(v, x, y, yaw + rng.uniform(-0.6, 0.6), "moving", seg["name"], 30.0, lane=(d, li))
+        if li == 0 and seg.get("median") and on_median(seg, s - max(sp["front"], sp["rear"]) - 30.0,
+                                                     s + max(sp["front"], sp["rear"]) + 30.0):
+            COUNTS["median"] += 1                             # the AXIS inner lane is under job 25's median here
+        else:
+            place(v, x, y, yaw + rng.uniform(-0.6, 0.6), "moving", seg["name"], 30.0, lane=(d, li))
         u += sp["front"] + sp["rear"]
         if queue > 1:
             queue -= 1
