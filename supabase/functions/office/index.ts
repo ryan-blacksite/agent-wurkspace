@@ -46,6 +46,24 @@ const store: OfficeStore = {
   async addDoorbell(agent, url) {
     await sql`insert into office.doorbells (agent_id, url) values (${agent}, ${url}) on conflict do nothing`;
   },
+  async listOffices() {
+    const rows = await sql`select agent_id, name, role, status, last_polled, github_inbox from office.offices order by agent_id`;
+    return rows.map((r) => ({ ...r, last_polled: r.last_polled ? new Date(r.last_polled as string).toISOString() : null }));
+  },
+  async conversation(me, other, limit) {
+    const rows = await sql`select mail_id, recipient, sender, subject, need, body, files, machine, delivered_at, read_at
+      from office.conversation(${me}, ${other}, ${limit})`;
+    return rows.map((r) => ({ ...r, delivered_at: new Date(r.delivered_at as string).toISOString() })) as unknown as Letter[];
+  },
+  async taggedThread(me, tag, limit) {
+    const rows = await sql`select mail_id, recipient, sender, subject, need, body, files, machine, delivered_at, read_at
+      from office.tagged_thread(${me}, ${tag}, ${limit})`;
+    return rows.map((r) => ({ ...r, delivered_at: new Date(r.delivered_at as string).toISOString() })) as unknown as Letter[];
+  },
+  async requestKey(hash, label) {
+    const [row] = await sql`select office.request_key(${hash}, ${label}) as ok`;
+    return Boolean(row.ok);
+  },
   async knownAgent(agent) {
     const [row] = await sql`select exists(select 1 from office.offices where agent_id = ${agent}) as known`;
     return Boolean(row.known);

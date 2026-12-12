@@ -14,7 +14,7 @@ function fakeStore() {
   const events = [];
   const keys = new Map([[hash(KEY), ["katrina"]], [hash(OTHER), ["kori"]]]);
   const doorbells = [];
-  return {
+  const store = {
     mail, events, doorbells, offices,
     async keyAgents(h) { return keys.get(h) ?? null; },
     async floor() { return { floors: [1, 2, 3, 4, 5].map((floor) => ({ floor, rooms: [], offices: floor === 1 ? [...offices.values()] : [] })) }; },
@@ -40,7 +40,13 @@ function fakeStore() {
     async lastEventId() { return events.length; },
     async addDoorbell(agent, url) { doorbells.push({ agent, url }); },
     async knownAgent(agent) { return offices.has(agent); },
+    requests: [],
+    async conversation(me, other, limit) { return mail.filter((m) => (m.sender === me && m.recipient === other) || (m.sender === other && m.recipient === me)).slice(-limit); },
+    async taggedThread(me, tag, limit) { return mail.filter((m) => (m.sender === me || m.recipient === me) && m.subject.includes(`[${tag}]`)).slice(-limit); },
+    async requestKey(h) { this.requests.push(h); return true; },
+    async listOffices() { return [...offices.values()]; },
   };
+  return store;
 }
 
 function setup(extra = {}) {
@@ -156,4 +162,25 @@ test("floor answers one floor or all, and rejects floor 9", async () => {
   assert.equal((await (await call("GET", "/v1/floor")).json()).floors.length, 5);
   assert.equal((await (await call("GET", "/v1/floor?floor=1")).json()).floor, 1);
   assert.equal((await call("GET", "/v1/floor?floor=9")).status, 400);
+});
+
+test("dashboard routes: CORS, offices, conversation both ways, tagged threads, key requests", async () => {
+  const { call, store } = setup();
+  const pre = await call("OPTIONS", "/v1/conversation", { key: null });
+  assert.equal(pre.status, 204);
+  assert.match(pre.headers.get("access-control-allow-headers"), /x-office-key/);
+  assert.equal((await call("GET", "/v1/health", { key: null })).headers.get("access-control-allow-origin"), "*");
+  assert.equal((await (await call("GET", "/v1/offices")).json()).offices.length, 3);
+  await call("POST", "/v1/mail", { body: { from: "katrina", to: "kori", subject: "Hi [br-abcd]", body: "one" } });
+  await call("POST", "/v1/mail", { key: OTHER, body: { from: "kori", to: "katrina", subject: "Re: Hi [br-abcd]", body: "two" } });
+  await call("POST", "/v1/mail", { key: OTHER, body: { from: "kori", to: "grady", subject: "Other", body: "three" } });
+  const convo = await (await call("GET", "/v1/conversation?me=katrina&with=kori")).json();
+  assert.deepEqual(convo.mail.map((m) => m.body), ["one", "two"]);
+  assert.equal((await call("GET", "/v1/conversation?me=kori&with=katrina")).status, 403);
+  assert.equal((await (await call("GET", "/v1/thread?me=katrina&tag=br-abcd")).json()).mail.length, 2);
+  assert.equal((await call("GET", "/v1/thread?me=katrina&tag=x")).status, 400);
+  assert.equal((await call("POST", "/v1/enroll", { key: null, body: { key_hash: "nope" } })).status, 400);
+  const ok = await call("POST", "/v1/enroll", { key: null, body: { key_hash: "a".repeat(64), label: "ryan dashboard" } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(store.requests, ["a".repeat(64)]);
 });
