@@ -249,6 +249,11 @@ def build_mesh(name, verts, uvs, groups):
         for a, b, c in tris:
             d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
     sm.build_from_static_mesh_descriptions([d], False, False)
+    # one material slot per section/group (stand-in material: the components carry the real ones as
+    # overrides). Without slots Map Check warns 'More overridden materials' on every actor using the mesh.
+    _gc = d.get_polygon_group_count() if hasattr(d, "get_polygon_group_count") else 0
+    for _ in range(max(sm.get_num_sections(0), _gc) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
     try:      # walkable kerbs, ramps and corners: collide with the render triangles (best effort)
         bs = sm.get_editor_property("body_setup")
         if bs is not None:

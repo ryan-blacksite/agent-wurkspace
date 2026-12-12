@@ -126,11 +126,11 @@ def build_mesh(name, verts, uvs, groups, mat_list=None):
     """A static mesh asset in /Game/Bay/Meshes from raw data. verts [(x, y, z)], uvs [(u, v)] per vertex,
     groups [(slot name, [(a, b, c), ...])]. Shared vertices shade smooth; duplicate them for a hard edge. A triangle
     faces the way (b - a) x (c - a) points.
-    The mesh ends up with NO material slots: materials are set on the component that uses it (mesh_actor / ism_actor).
-    That is fine for opaque materials but a translucent one is then never drawn. Do NOT fix that by setting
+    Materials are set on the component that uses it (mesh_actor / ism_actor). After the build the mesh gets one
+    stand-in slot per section via add_material, so Map Check sees as many slots as overrides. Do NOT set
     `static_materials` on the asset before this build: doing so on the already-built terrain crashed the editor
     ("FRenderResource was deleted without being released", inside build_from_static_mesh_descriptions). mat_list is
-    accepted and ignored until there is a safe way to add the slots."""
+    accepted and ignored."""
     sm = unreal.load_asset(f"{MESHD}/{name}") or tools.create_asset(name, MESHD, unreal.StaticMesh, None)
     d = unreal.StaticMesh.create_static_mesh_description(sm)
     d.reserve_new_vertices(len(verts))
@@ -149,6 +149,11 @@ def build_mesh(name, verts, uvs, groups, mat_list=None):
         for a, b, c in tris:
             d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
     sm.build_from_static_mesh_descriptions([d], False, False)
+    # one material slot per section/group (stand-in material: the components carry the real ones as
+    # overrides). Without slots Map Check warns 'More overridden materials' on every actor using the mesh.
+    _gc = d.get_polygon_group_count() if hasattr(d, "get_polygon_group_count") else 0
+    for _ in range(max(sm.get_num_sections(0), _gc) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
     return sm
 
 
