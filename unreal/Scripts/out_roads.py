@@ -23,6 +23,11 @@ own oroadx_ actors, it hides, moves and deletes nothing else, and it makes no ne
 - The four roads the tram loop runs down (north and south edge roads, outer avenue, Paseo north) get a 2 m raised,
   planted median on the centre line for its columns (district_plan: "never into a lane"); the Paseo north's median
   carries on the downtown Paseo median exactly (x -4430..-4230).
+- Tyre tracks: the outskirts streets sit on downtown's 12 m street lattice with its 20 m carriageway, so the Avenue and
+  Cross asphalt's tracks land in their lanes and run on from downtown's. The three tram roads other than the Paseo
+  north have their lanes pushed out by the median, so they get the track-free junction asphalt. The Paseo north keeps
+  the Paseo asphalt and downtown's Paseo lane markings (parking edge 2.5 m off the kerb, lane line 3.25 m inside it),
+  which its tracks are laid for, so the lanes and tracks carry straight on across the tie.
 - Lamps every 25 m on both sidewalks and a street tree between each pair (street_traffic's lamp and tree builders,
   copied below under this prefix, with its SM_Traf_* meshes and materials). None inside a tram station's zone, where
   the stair and lift cores land on the sidewalks.
@@ -300,6 +305,10 @@ def make_streets():
     for st in out:
         st["hb"] = st["hc"] + SIDEWALK
         st["median"] = any(st["ax"] == a and abs(st["c"] - c) < 1.0 for a, c in TRAM_ROADS)
+        if st["median"] and st["name"] != "paseo_n":
+            # the Avenue / Cross asphalt lays its tyre tracks for downtown's lanes (0..375..750 off the centre line);
+            # a tram road's lanes start at its 2 m median, so those tracks would run off-centre: track-free asphalt
+            st["mat"] = "asph_junction"
         st["stations"] = []
         for nm, (sx, sy) in DP.TRAM_STATIONS.items():
             along, across = (sx, sy) if st["ax"] == "x" else (sy, sx)
@@ -683,11 +692,12 @@ def build_run(B, M, S_, run, rng):
         zebras.append(("B", b))
     wedge_a = run.endA == "T" and st["name"] != "paseo_n"
     wedge_b = run.endB == "T" and st["name"] != "paseo_n"
+    ramp_key = "asph_ramp_" + st["mat"].split("_")[1]     # one key per material: an ISM actor has one material
     if wedge_a:
-        pbox(B, "asph_ramp", M[st["mat"]], st, a, a + WEDGE, DT_SW - 0.3, run.z(a + WEDGE) + 0.3,
+        pbox(B, ramp_key, M[st["mat"]], st, a, a + WEDGE, DT_SW - 0.3, run.z(a + WEDGE) + 0.3,
              -(hc + KERB_W), hc + KERB_W, DT_SW - run.z(a + WEDGE) + 12.0)
     if wedge_b:
-        pbox(B, "asph_ramp", M[st["mat"]], st, b - WEDGE, b, run.z(b - WEDGE) + 0.3, DT_SW - 0.3,
+        pbox(B, ramp_key, M[st["mat"]], st, b - WEDGE, b, run.z(b - WEDGE) + 0.3, DT_SW - 0.3,
              -(hc + KERB_W), hc + KERB_W, DT_SW - run.z(b - WEDGE) + 12.0)
     k0 = ra + (WEDGE if wedge_a else 0.0)
     k1 = rb - (WEDGE if wedge_b else 0.0)
@@ -792,8 +802,22 @@ def build_run(B, M, S_, run, rng):
             med0 = a if (run.endA == "T" and st["name"] == "paseo_n") else m0
             med1 = b if (run.endB == "T" and st["name"] == "paseo_n") else m1
             median(B, M, S_, run, med0, med1, rng, cap0=med0 == m0, cap1=med1 == m1)
-            for s in (-1, 1):
-                dashes(B, M["white"], run, m0, m1, s * 530.0, 12.0)
+            if st["name"] == "paseo_n":
+                # downtown's Paseo layout carried on across the tie (city_grid): parking edge line 2.5 m off the kerb
+                # face, a lane line 3.25 m inside it, bay ticks every 6 m; MI_Grid_Asphalt_Paseo's tyre tracks are
+                # laid for exactly these lanes
+                for s in (-1, 1):
+                    edge = s * (hc - 250.0)
+                    paint(B, M["white"], run, m0, m1, edge - 7.5, edge + 7.5, "paint_white")
+                    dashes(B, M["white"], run, m0, m1, edge - s * 325.0, 12.0)
+                    t = m0 + 300.0
+                    while t + 12.0 <= m1 - 300.0:
+                        lo, hi = sorted((edge + s * 8.0, s * (hc - GUT_W)))
+                        paint(B, M["white"], run, t, t + 12.0, lo, hi, "paint_white")
+                        t += 600.0
+            else:
+                for s in (-1, 1):
+                    dashes(B, M["white"], run, m0, m1, s * 530.0, 12.0)
         else:
             for s in (-1, 1):
                 paint(B, M["yellow"], run, m0, m1, s * 20.0 - 6.0, s * 20.0 + 6.0, "paint_yellow")
@@ -808,7 +832,7 @@ def build_run(B, M, S_, run, rng):
         n_mh = max(1, int((m1 - m0) / 4500.0))
         for k in range(n_mh):
             s = m0 + (m1 - m0) * (k + 0.5) / n_mh
-            v = (1 if k % 2 else -1) * (LANE / 2.0 if not st["median"] else 330.0)
+            v = (1 if k % 2 else -1) * (LANE / 2.0 if not st["median"] else 250.0 if st["name"] == "paseo_n" else 330.0)
             centred_mesh(B, "manhole", S_["disc"], M["iron"], run, s, v, 1, 0.35, (0.7, 0.7, 3.0))
             bump("manholes")
 
