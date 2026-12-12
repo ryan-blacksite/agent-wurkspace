@@ -23,7 +23,8 @@ What it builds:
   - Lower lounge (floor-to-ceiling glass all round, 40 facets with silver mullions): the curved bar with a quartz top,
     lit front, footrail, stools, a lit back bar with bottles round the core, pendants over it, and seating groups of
     two lounge chairs and a side table on rugs along the glass, an inner row of sofas with coffee tables and a low
-    banquette, every one turned to face the view; two lift doors on the core.
+    banquette, every one turned to face the view; two lift doors on the core. Its ceiling is the upper floor's
+    underside in soffit panel (the upper floor is a 3 cm polished stone layer on top), with lit rings touching it.
   - A real stair between the floors: a switchback in its own stairwell opening, two flights of 12 risers
     (18.75 cm rise, 28 cm treads), a half landing, a stepped stone balustrade between the flights, glass guards and
     handrails, and glass guard walls round the opening upstairs.
@@ -37,7 +38,9 @@ What it builds:
 - The street lobby: a double-height glass pavilion on a corner plaza of the block, facing the street on that side
   (the first of the four corners, south first, that is clear), with a deep canopy carrying the deck's invented name
   SKY CROWN, sliding doors, a reception desk, a queue line, an express lift portal, a screen wall, benches, indoor
-  trees and lit ceiling lines.
+  trees and lit ceiling lines. Granite steps with steel nosings under the canopy take up the drop from the floor to
+  the street traced just past the front (at most 17 cm a riser); the glass walls stand on the granite plinth, under
+  dark head channels; the roof has a low upstand with a steel coping and two low condensers on its membrane.
 
 Method, as the city rules ask:
 - Additions only: at the start it destroys only its own obsx_ actors. Removes: only trees and shrubs inside the
@@ -127,6 +130,8 @@ LOBBY_H = 820.0
 LOBBY_RECESS = 350.0      # the glass front stands back under the canopy
 KEEP = 30.0               # inside the block line (the sidewalk is part of the street)
 LOBBY_FLAT = 60.0         # ground range under the lobby it can take; more: next spot
+STEP_RISE = 17.0          # entrance steps under the canopy: at most this rise, this tread
+STEP_TREAD = 35.0
 # the landmark's base (city_towers.design_landmark): a hexagon of circumradius 1.1 * 3600 with vertices at 0, 60, ...
 # degrees, a transfer slab oversailing it by 380, an entrance canopy toward -y up to about 22 m wide
 BASE_APOTHEM = 3960.0 * math.cos(math.radians(30.0))
@@ -628,7 +633,7 @@ def build_glass_drum(f, M, key, r, z0, z1, n, doors=(), transom=None):
             f.box(key + "_threshold", M["steel"], x, y, z0 + 1.0, pane, 26.0, 2.0, yaw=a + 90.0)
             count("door")
         else:
-            f.box(key + "_glass", M["glass"], x, y, (z0 + z1) / 2.0, pane - 6.0, 2.0, z1 - z0 - 26.0, yaw=a + 90.0)
+            f.box(key + "_glass", M["glass"], x, y, (z0 + z1) / 2.0, pane - 6.0, 2.0, z1 - z0 - 24.0, yaw=a + 90.0)
             if transom:
                 f.box(key + "_transom", M["silver"], x, y, z0 + transom, pane, 10.0, 6.0, yaw=a + 90.0)
         mx, my = pol(rv, i * 360.0 / n)
@@ -645,16 +650,16 @@ def build_stair(f, M):
         x1 = HOLE_X1 - i * TREAD
         top = (i + 1) * RISE
         s.slab("stair_tread", M["stone"], x1 - TREAD, x1, 20.0, 20.0 + FLIGHT_W, 0.0, top)
-        s.slab("stair_nosing", M["dark"], x1 - TREAD, x1 - TREAD + 4.0, 22.0, 18.0 + FLIGHT_W, top - 1.0, top + 0.4)
+        s.slab("stair_nosing", M["dark"], x1 - 4.0, x1 + 0.4, 22.0, 18.0 + FLIGHT_W, top - 1.0, top + 0.4)
     land = RISERS * RISE
     s.slab("stair_landing", M["stone"], HOLE_X0 - 30.0, LAND_X1, -20.0 - FLIGHT_W, 20.0 + FLIGHT_W, 0.0, land)
-    s.slab("stair_nosing", M["dark"], LAND_X1 - 4.0, LAND_X1, 22.0, 18.0 + FLIGHT_W, land - 1.0, land + 0.4)
+    s.slab("stair_nosing", M["dark"], LAND_X1 - 4.0, LAND_X1 + 0.4, 22.0, 18.0 + FLIGHT_W, land - 1.0, land + 0.4)
     # flight B: from the landing outward to the upper floor
     for j in range(RISERS - 1):
         x0 = LAND_X1 + j * TREAD
         top = land + (j + 1) * RISE
         s.slab("stair_tread", M["stone"], x0, x0 + TREAD, -20.0 - FLIGHT_W, -20.0, 0.0, top)
-        s.slab("stair_nosing", M["dark"], x0 + TREAD - 4.0, x0 + TREAD, -18.0 - FLIGHT_W, -22.0, top - 1.0, top + 0.4)
+        s.slab("stair_nosing", M["dark"], x0 - 0.4, x0 + 4.0, -18.0 - FLIGHT_W, -22.0, top - 1.0, top + 0.4)
     # the stepped stone balustrade between the flights (95 cm above flight B, the higher one)
     for j in range(RISERS - 1):
         x0 = LAND_X1 + j * TREAD
@@ -689,10 +694,13 @@ def build_stair(f, M):
                up, up + 6.0)
     s.slab("hole_guard", M["glass"], HOLE_X1 - 1.0, HOLE_X1 + 1.0, 22.0, HOLE_HY, up + 4.0, up + 110.0)
     s.slab("hole_guard_rail", M["steel"], HOLE_X1 - 3.0, HOLE_X1 + 3.0, 22.0, HOLE_HY, up + 106.0, up + 112.0)
-    # the opening's lining: a white fascia on its long sides under the upper floor
+    # the opening's lining: a white fascia on its long sides under the upper floor, inside the opening (so its top
+    # meets the floor's edge without sharing the floor's top face), carrying the inner half of the guard shoe
     for side in (-1.0, 1.0):
-        s.slab("hole_lining", M["panel"], HOLE_X0 - 30.0, HOLE_X1, side * HOLE_HY - 2.0, side * HOLE_HY + 2.0,
+        s.slab("hole_lining", M["panel"], HOLE_X0, HOLE_X1, side * HOLE_HY - 2.0 * side, side * HOLE_HY,
                up - 62.0, up)
+    # the upper floor's edge where flight B arrives
+    s.slab("stair_nosing", M["dark"], HOLE_X1 - 0.4, HOLE_X1 + 4.0, -18.0 - FLIGHT_W, -22.0, up - 1.0, up + 0.4)
     count("stair_flight", 2)
 
 
@@ -714,7 +722,8 @@ def build_upper_slab(f, M):
     """The upper floor (and terrace) slab, with the stairwell opening left clear. Radial planks run from the core to
     the slab edge; a plank that would cross the opening starts just beyond it instead (the shortest cut that keeps
     the opening clear). Infill slabs in the stair's frame (beside the opening, behind it and past its head) cover what
-    those cut planks leave; checked on a 4 cm sample of the whole upper disc: no gap anywhere outside the opening."""
+    those cut planks leave; checked on a 4 cm sample of the whole upper disc: no gap anywhere outside the opening.
+    Each piece is two layers: soffit panel underneath (the lower lounge's ceiling) and a 3 cm polished stone floor."""
     n = 72
     hw = R1 * math.sin(math.pi / n) * 1.15 + 1.0
     zb, zt = Z2 - 60.0, Z2
@@ -732,12 +741,15 @@ def build_upper_slab(f, M):
         while r0 < r_end and _overlap(plank(r0), hole):
             r0 += 2.0
         if r0 < r_end - 10.0:
-            f.radial("upper_slab", M["floor"], r0, r_end, zb, zt, a, 2.0 * hw)
+            f.radial("upper_ceiling", M["panel_soft"], r0, r_end, zb, zt - 3.0, a, 2.0 * hw)
+            f.radial("upper_slab", M["floor"], r0, r_end, zt - 3.0, zt, a, 2.0 * hw)
     s = f.sub(0.0, 0.0, THETA_S)
-    for side in (-1.0, 1.0):                         # beside the opening, from inside the core to past its head
-        s.slab("upper_slab", M["floor"], R_CORE - 80.0, HOLE_X1 + 85.0, side * HOLE_HY, side * 300.0, zb, zt)
-    s.slab("upper_slab", M["floor"], R_CORE - 80.0, HOLE_X0, -HOLE_HY, HOLE_HY, zb, zt)    # behind it, to the core
-    s.slab("upper_slab", M["floor"], HOLE_X1, HOLE_X1 + 85.0, -HOLE_HY, HOLE_HY, zb, zt)   # past its head
+    infill = [(R_CORE - 80.0, HOLE_X1 + 85.0, side * HOLE_HY, side * 300.0) for side in (-1.0, 1.0)]  # beside it
+    infill.append((R_CORE - 80.0, HOLE_X0, -HOLE_HY, HOLE_HY))       # behind it, to the core
+    infill.append((HOLE_X1, HOLE_X1 + 85.0, -HOLE_HY, HOLE_HY))      # past its head
+    for x0, x1, y0, y1 in infill:
+        s.slab("upper_ceiling", M["panel_soft"], x0, x1, y0, y1, zb, zt - 3.0)
+        s.slab("upper_slab", M["floor"], x0, x1, y0, y1, zt - 3.0, zt)
 
 
 def build_crown(clear, M, cx, cy, deck):
@@ -745,7 +757,7 @@ def build_crown(clear, M, cx, cy, deck):
     f = Frame(b, cx, cy, deck, 0.0)
     build_soffit(f, M)
     # lower slab: floor disc and its white edge with a halo line under it
-    f.cyl("lower_slab", M["floor"], 0.0, 0.0, Z_SOFFIT, Z1, R1 - 15.0)
+    f.cyl("lower_slab", M["floor"], 0.0, 0.0, Z_SOFFIT + 1.0, Z1, R1 - 15.0)
     f.ring("slab_edge", M["panel"], R1, Z_SOFFIT, Z1 + 10.0, 64, 30.0)
     f.ring("halo_line", M["glow_halo"], R1 + 3.0, Z_SOFFIT + 4.0, Z_SOFFIT + 22.0, 64, 6.0)
     # core round the spire, both floors, with the lifts
@@ -762,7 +774,7 @@ def build_crown(clear, M, cx, cy, deck):
     f.ring("slab_edge", M["panel"], R1, Z2 - 75.0, Z2 + 15.0, 64, 30.0)
     f.ring("halo_line", M["glow_halo"], R1 + 3.0, Z2 - 70.0, Z2 - 54.0, 64, 6.0)
     for rr in (820.0, 1180.0):
-        f.ring("ceiling_light", M["glow_warm"], rr, Z2 - 66.0, Z2 - 62.0, 48, 10.0)
+        f.ring("ceiling_light", M["glow_warm"], rr, Z2 - 64.0, Z2 - 60.0, 48, 10.0)
     build_stair(f, M)
     build_bar(f, M)
     # seating groups along the glass all round the lower lounge, every one facing out; the walk from the lifts and
@@ -798,7 +810,7 @@ def build_crown(clear, M, cx, cy, deck):
     count("seating_group", up)
     f.text("lift_sign_upper", "TERRACE", *pol(R_CORE + 12.0, THETA_L), Z2 + 300.0, THETA_L, 30.0, WHITE_TEXT)
     for rr in (600.0, 860.0):
-        f.ring("ceiling_light", M["glow_warm"], rr, Z3 - 6.0, Z3 - 2.0, 40, 10.0)
+        f.ring("ceiling_light", M["glow_warm"], rr, Z3 - 4.0, Z3, 40, 10.0)
     # the terrace: paving on the slab, a tall glass wall on silver posts, benches, planters, high tables, uplights
     build_terrace(f, M)
     # the roof: overhang with a lit soffit line, roof slab, membrane, plant, crown fins, spire collars
@@ -833,7 +845,7 @@ def build_bar(f, M):
         x, y = pol(r_front + 18.0, a)
         g.box("bar_footrail", M["steel"], x, y, 22.0, ln_o, 4.0, 4.0, yaw=a + 90.0)
         x, y = pol(r_back + 10.0, a)
-        g.box("bar_underbar", M["steel"], x, y, 45.0, ln_o, 20.0, 90.0, yaw=a + 90.0)
+        g.box("bar_underbar", M["steel"], x, y, 45.0, ln_o - 1.0, 20.0, 90.0, yaw=a + 90.0)
     for i in range(n // 2 + 1):
         a = BAR_A0 + 3.0 + i * 10.0
         if a > BAR_A1 - 2.0:
@@ -853,7 +865,7 @@ def build_bar(f, M):
         g.box("backbar_back", M["black"], x, y, 190.0, ln_b, 4.0, 190.0, yaw=a + 90.0)
         for zs in (150.0, 215.0):
             x, y = pol(R_CORE + 18.0, a)
-            g.box("backbar_shelf", M["shelf_glow"], x, y, zs, ln_b, 30.0, 3.0, yaw=a + 90.0)
+            g.box("backbar_shelf", M["shelf_glow"], x, y, zs, ln_b - 1.0, 30.0, 3.0, yaw=a + 90.0)
             for k in range(3):
                 bx, by = pol(R_CORE + 18.0, a - 1.5 + k * 1.5)
                 key = ("bottle_clear", "bottle_green", "bottle_blue")[(i + k) % 3]
@@ -904,7 +916,7 @@ def build_terrace(f, M):
         a = k * 30.0 + 15.0
         if min(abs(angdiff(a, d)) for d in DOORS) < 16.0:
             continue
-        g = t.sub(*pol(1150.0, a), a)
+        g = t.sub(*pol(1150.0, a), a, dz=2.0)
         if k % 2 == 0:
             g.slab("bench_stone", M["stone"], -24.0, 24.0, -110.0, 110.0, 0.0, 42.0)
             g.slab("bench_cushion", M["fabric_dark"], -22.0, 22.0, -104.0, 104.0, 42.0, 48.0)
@@ -916,7 +928,7 @@ def build_terrace(f, M):
             lounge_chair(g, M, -50.0, 60.0, 0.0, M["fabric_dark"])
     for d in DOORS:
         for s in (-1.0, 1.0):
-            g = t.sub(*pol(1130.0, d + s * 17.0), d)
+            g = t.sub(*pol(1130.0, d + s * 17.0), d, dz=2.0)
             high_table(g, M, 0.0, 0.0)
             stool(g, M, 0.0, 55.0, 74.0)
             stool(g, M, 0.0, -55.0, 74.0)
@@ -1077,31 +1089,76 @@ def build_lobby(clear, M, cx, cy, hx, hy):
     f = Frame(b, ox, oy, floor, yaw)
     hx_, hy_ = D / 2.0, W / 2.0        # frame: +x to the street (depth), y along the frontage
     xf = hx_ - LOBBY_RECESS            # the glass front, under the canopy
+    # the street just past the front: granite steps under the canopy take up the drop from the floor to it
+    fz = []
+    for k in range(7):
+        wx, wy = f.w(hx_ + 25.0, -hy_ + 60.0 + k * (W - 120.0) / 6.0)
+        h = trace_down(clear, wx, wy, floor + 300.0)
+        if h is not None and floor - 150.0 < h[0] < floor + 60.0:
+            fz.append(h[0])
+    gf = min(fz) if fz else g0
+    drop = floor - gf
+    nr = 0 if drop <= 3.0 else min(int(math.ceil(drop / STEP_RISE)), 6)
+    rise = drop / nr if nr else 0.0
+    xs = hx_ - max(nr - 1, 0) * STEP_TREAD         # the top landing ends here; one tread per step below it
+    zbot = min(g0, gf) - 30.0 - floor
+
+    def step_top(x):
+        return 0.0 if x < xs else -(int((x - xs) / STEP_TREAD) + 1) * rise
     # plinth and floors: dark granite border, pale polished field, entrance mat
-    f.slab("plinth", M["granite"], -hx_, hx_, -hy_, hy_, g0 - 30.0 - floor, 0.0)
+    f.slab("plinth", M["granite"], -hx_, xs, -hy_, hy_, zbot, 0.0)
     f.slab("floor_field", M["floor"], -hx_ + 60.0, xf - 30.0, -hy_ + 60.0, hy_ - 60.0, 0.0, 0.6)
-    f.slab("canopy_paving", M["floor_dark"], xf, hx_, -hy_, hy_, 0.0, 0.6)
-    f.slab("entrance_mat", M["carpet"], xf - 200.0, xf - 20.0, -150.0, 150.0, 0.6, 1.4)
+    f.slab("canopy_paving", M["floor_dark"], xf, xs, -hy_, hy_, 0.0, 0.6)
+    f.slab("entrance_mat", M["carpet"], xf - 200.0, xf - 30.0, -150.0, 150.0, 0.6, 1.4)
+    if nr:
+        f.slab("step_nosing", M["steel"], xs - 5.0, xs + 0.4, -hy_ + 0.5, hy_ - 0.5, -1.0, 0.9)
+    for k in range(1, nr):
+        x0 = xs + (k - 1) * STEP_TREAD
+        f.slab("step", M["granite"], x0, x0 + STEP_TREAD, -hy_, hy_, zbot, -k * rise)
+        f.slab("step_nosing", M["steel"], x0 + STEP_TREAD - 5.0, x0 + STEP_TREAD + 0.4, -hy_ + 0.5, hy_ - 0.5,
+               -k * rise - 1.0, -k * rise + 0.3)
+    if drop < -3.0:
+        log(f"lobby: the street past the front stands {-drop:.0f} cm over the floor (no steps)")
+    elif rise > STEP_RISE:
+        log(f"lobby: the street past the front is {drop:.0f} cm down; 6 steps of {rise:.1f} cm (over {STEP_RISE:.0f})")
     # roof and canopy: one white slab over all, a dark fascia band with the name, lit soffit lines
     f.slab("roof", M["panel"], -hx_, hx_, -hy_, hy_, LOBBY_H, LOBBY_H + 40.0)
     f.slab("roof_membrane", M["membrane"], -hx_ + 20.0, hx_ - 20.0, -hy_ + 20.0, hy_ - 20.0, LOBBY_H + 40.0,
            LOBBY_H + 42.0)
     f.slab("fascia", M["dark"], hx_ - 6.0, hx_ + 4.0, -hy_, hy_, LOBBY_H - 100.0, LOBBY_H + 60.0)
     for s in (-1.0, 1.0):
-        f.slab("fascia", M["dark"], xf, hx_ + 4.0, s * hy_ - 5.0, s * hy_ + 5.0, LOBBY_H - 100.0, LOBBY_H + 60.0)
+        f.slab("fascia", M["dark"], xf + 0.5, hx_ + 4.0, s * hy_ - 5.0, s * hy_ + 5.0, LOBBY_H - 100.0,
+               LOBBY_H + 60.0)
+        f.slab("roof_upstand", M["panel"], -hx_, xf + 2.0, s * hy_ - 12.0 * s, s * hy_, LOBBY_H + 40.0, LOBBY_H + 55.0)
+        f.slab("roof_coping", M["steel"], -hx_ - 2.0, xf + 2.0, s * hy_ - 14.0 * s, s * hy_ + 2.0 * s, LOBBY_H + 55.0,
+               LOBBY_H + 57.5)
+    f.slab("roof_upstand", M["panel"], -hx_, -hx_ + 12.0, -hy_, hy_, LOBBY_H + 40.0, LOBBY_H + 55.0)
+    f.slab("roof_coping", M["steel"], -hx_ - 2.0, -hx_ + 14.0, -hy_ - 2.0, hy_ + 2.0, LOBBY_H + 55.0, LOBBY_H + 57.5)
+    for y in (-hy_ / 3.0, hy_ / 3.0):                 # low condensers (under the lobby's claimed height)
+        x = -hx_ / 2.0
+        f.slab("roof_unit", M["mech"], x - 90.0, x + 90.0, y - 55.0, y + 55.0, LOBBY_H + 42.0, LOBBY_H + 97.0)
+        for z in range(52, 92, 10):                   # louvres 3 cm proud on both long faces
+            for sy in (-1.0, 1.0):
+                f.slab("roof_unit_louvre", M["dark"], x - 84.0, x + 84.0, y + sy * 55.0, y + sy * 58.0,
+                       LOBBY_H + z, LOBBY_H + z + 5.0)
+        for fx in (x - 42.0, x + 42.0):
+            f.cyl("roof_unit_fan", M["dark"], fx, y, LOBBY_H + 97.0, LOBBY_H + 100.0, 34.0)
     f.slab("fascia_light", M["glow_halo"], hx_ + 4.0, hx_ + 6.0, -hy_, hy_, LOBBY_H - 100.0, LOBBY_H - 94.0)
     f.text("lobby_name", DECK_NAME, hx_ + 8.0, 0.0, LOBBY_H - 20.0, 0.0, 95.0, WHITE_TEXT)
     f.slab("canopy_soffit", M["panel_soft"], xf, hx_, -hy_, hy_, LOBBY_H - 104.0, LOBBY_H)
     for y in range(int(-hy_ + 150.0), int(hy_ - 100.0), 150):
         f.cyl("canopy_downlight", M["glow_warm"], (xf + hx_) / 2.0, float(y), LOBBY_H - 106.0, LOBBY_H - 104.0, 9.0)
     for s in (-1.0, 1.0):
-        f.cyl("canopy_column", M["steel"], hx_ - 40.0, s * (hy_ - 40.0), 0.0, LOBBY_H - 104.0, 13.0)
-    # the glass front: mullions every 150, a transom at 320, sliding doors in the middle (slid open)
-    n = int(round(W / 150.0))
-    pw = W / n
+        # down to the lowest step under its 13 cm radius, so no part of its foot hangs over a lower tread
+        f.cyl("canopy_column", M["steel"], hx_ - 40.0, s * (hy_ - 40.0), step_top(hx_ - 27.0), LOBBY_H - 104.0, 13.0)
+    # the glass front: mullions every 150, a transom at 320, sliding doors in the middle (slid open). It and the side
+    # walls stand 10 cm inside the plinth's edge, so no frame or base hangs past the granite over the ground.
+    hyg = hy_ - 10.0
+    n = int(round(2.0 * hyg / 150.0))
+    pw = 2.0 * hyg / n
     door = n // 2
     for i in range(n):
-        y0 = -hy_ + i * pw
+        y0 = -hyg + i * pw
         if i in (door - 1, door) and n % 2 == 0 or i == door and n % 2 == 1:
             f.slab("front_glass", M["glass"], xf - 1.0, xf + 1.0, y0 + 3.0, y0 + pw - 3.0, 334.0, LOBBY_H - 104.0)
             f.slab("door_head", M["dark"], xf - 8.0, xf + 8.0, y0, y0 + pw, 300.0, 334.0)
@@ -1110,9 +1167,9 @@ def build_lobby(clear, M, cx, cy, hx, hy):
             f.slab("front_glass", M["glass"], xf - 1.0, xf + 1.0, y0 + 3.0, y0 + pw - 3.0, 326.0, LOBBY_H - 104.0)
             f.slab("front_transom", M["silver"], xf - 7.0, xf + 7.0, y0, y0 + pw, 314.0, 326.0)
         f.slab("front_mullion", M["silver"], xf - 9.0, xf + 9.0, y0 - 4.0, y0 + 4.0, 0.0, LOBBY_H - 104.0)
-    f.slab("front_mullion", M["silver"], xf - 9.0, xf + 9.0, hy_ - 4.0, hy_ + 4.0, 0.0, LOBBY_H - 104.0)
-    dy0 = -hy_ + (door - (1 if n % 2 == 0 else 0)) * pw
-    dy1 = -hy_ + (door + 1) * pw
+    f.slab("front_mullion", M["silver"], xf - 9.0, xf + 9.0, hyg - 4.0, hyg + 4.0, 0.0, LOBBY_H - 104.0)
+    dy0 = -hyg + (door - (1 if n % 2 == 0 else 0)) * pw
+    dy1 = -hyg + (door + 1) * pw
     dw = dy1 - dy0
     for ya, yb in ((dy0 - dw / 2.0, dy0), (dy1, dy1 + dw / 2.0)):      # the two leaves, slid open behind the panes
         f.slab("door_leaf", M["glass"], xf - 15.0, xf - 13.0, ya + 2.0, yb - 2.0, 2.0, 296.0)
@@ -1120,17 +1177,20 @@ def build_lobby(clear, M, cx, cy, hx, hy):
                else ya + 4.0, 2.0, 296.0)
     f.slab("door_track", M["steel"], xf - 18.0, xf - 8.0, dy0 - (dy1 - dy0) / 2.0, dy1 + (dy1 - dy0) / 2.0,
            288.0, 300.0)
+    f.slab("door_sill", M["steel"], xf - 20.0, xf - 6.0, dy0 - (dy1 - dy0) / 2.0, dy1 + (dy1 - dy0) / 2.0, 0.0, 2.0)
     f.text("lobby_line", DECK_NAME + "  " + DECK_LINE, xf + 4.0, 0.0, 360.0, 0.0, 26.0, WHITE_TEXT)
     # side walls: glass with mullions on a granite base, and the stone back wall with the express lifts
+    xb = -hx_ + 40.0                   # the back wall's inner face: the side walls run from here to the front
     for s in (-1.0, 1.0):
-        y = s * hy_
-        f.slab("side_base", M["granite"], -hx_, xf, y - 10.0, y + 10.0, 0.0, 30.0)
-        k = int(round((xf + hx_) / 150.0))
+        y = s * hyg
+        f.slab("side_base", M["granite"], xb, xf, y - 10.0, y + 10.0, 0.0, 30.0)
+        f.slab("side_head", M["dark"], xb, xf, y - 6.0, y + 6.0, LOBBY_H - 14.0, LOBBY_H)
+        k = int(round((xf - xb) / 150.0))
         for i in range(k):
-            x0 = -hx_ + i * (xf + hx_) / k
-            x1 = x0 + (xf + hx_) / k
-            f.slab("side_glass", M["glass"], x0 + 3.0, x1 - 3.0, y - 1.0, y + 1.0, 30.0, LOBBY_H - 2.0)
-            f.slab("side_mullion", M["silver"], x0 - 4.0, x0 + 4.0, y - 9.0, y + 9.0, 0.0, LOBBY_H)
+            x0 = xb + i * (xf - xb) / k
+            x1 = x0 + (xf - xb) / k
+            f.slab("side_glass", M["glass"], x0 + 3.0, x1 - 3.0, y - 1.0, y + 1.0, 28.0, LOBBY_H - 12.0)
+            f.slab("side_mullion", M["silver"], max(x0 - 4.0, xb), x0 + 4.0, y - 9.0, y + 9.0, 0.0, LOBBY_H)
     f.slab("back_wall", M["stone"], -hx_, -hx_ + 40.0, -hy_, hy_, 0.0, LOBBY_H)
     for i, y in enumerate((-160.0, 160.0)):
         f.slab("lift_portal", M["steel"], -hx_ + 40.0, -hx_ + 56.0, y - 90.0, y + 90.0, 0.0, 290.0)
@@ -1145,7 +1205,7 @@ def build_lobby(clear, M, cx, cy, hx, hy):
     f.slab("desk_glow", M["glow_soft"], rx + 40.0, rx + 41.0, hy_ - 550.0, hy_ - 170.0, 10.0, 90.0)
     f.slab("desk_top", M["quartz"], rx - 46.0, rx + 46.0, hy_ - 566.0, hy_ - 154.0, 105.0, 110.0)
     for y in (hy_ - 450.0, hy_ - 280.0):
-        f.slab("desk_screen", M["black"], rx - 30.0, rx - 28.0, y - 25.0, y + 25.0, 112.0, 150.0)
+        f.slab("desk_screen", M["black"], rx - 30.0, rx - 28.0, y - 25.0, y + 25.0, 110.0, 150.0)
     qx0, qx1 = -hx_ + 160.0, xf - 260.0
     for s in (-1.0, 1.0):
         y = s * 110.0
@@ -1175,7 +1235,8 @@ def build_lobby(clear, M, cx, cy, hx, hy):
         wx, wy = f.w(x, y)
         point_light(f"lobby_light_{i}", wx, wy, floor + 600.0, 2400.0, 1600.0)
     count("lobby")
-    log(f"lobby: {where}, floor z {floor:.0f} (ground {g0:.0f}..{g1:.0f}), facing yaw {yaw:.0f}; named {DECK_NAME}")
+    log(f"lobby: {where}, floor z {floor:.0f} (ground {g0:.0f}..{g1:.0f}), facing yaw {yaw:.0f}; named {DECK_NAME}; "
+        f"street {drop:.0f} cm under the floor past the front ({len(fz)} of 7 traces): {nr} riser(s) of {rise:.1f} cm")
 
 
 # ------------------------------------------------------------------ run
@@ -1211,17 +1272,18 @@ def find_roof(clear, cx, cy):
 
 
 def run():
-    gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
-    for a in gone:
-        ea.destroy_actor(a)
-    log(f"removed {len(gone)} old {P}* actors")
+    # the plan and the materials first: if either fails, the last build stays in the level
     block = DP.OBS_TOWER_BLOCK
     x0, x1, y0, y1 = CP.block(block)
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
     log(f"{block}: x {x0:.0f}..{x1:.0f}, y {y0:.0f}..{y1:.0f}; the landmark stands at its centre {cx:.0f}, {cy:.0f}")
-    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     M = build_materials()
+    gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
+    for a in gone:
+        ea.destroy_actor(a)
+    log(f"removed {len(gone)} old {P}* actors")
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     try:
         deck = find_roof(clear, cx, cy)
         if deck is not None:
