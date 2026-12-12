@@ -696,26 +696,48 @@ def build_stair(f, M):
     count("stair_flight", 2)
 
 
+def _overlap(p, q):
+    """True when two convex polygons (lists of (x, y)) overlap with some area (separating axis test)."""
+    for poly in (p, q):
+        for i in range(len(poly)):
+            x0, y0 = poly[i]
+            x1, y1 = poly[(i + 1) % len(poly)]
+            nx, ny = y1 - y0, x0 - x1
+            pa = [nx * x + ny * y for x, y in p]
+            qa = [nx * x + ny * y for x, y in q]
+            if max(pa) <= min(qa) + 1e-6 or max(qa) <= min(pa) + 1e-6:
+                return False
+    return True
+
+
 def build_upper_slab(f, M):
-    """The upper floor (and terrace) slab, with the stairwell opening left clear: radial planks round the core, cut
-    back near the opening, plus edge slabs along its sides and a head slab at its outer end."""
+    """The upper floor (and terrace) slab, with the stairwell opening left clear. Radial planks run from the core to
+    the slab edge; a plank that would cross the opening starts just beyond it instead (the shortest cut that keeps
+    the opening clear). Infill slabs in the stair's frame (beside the opening, behind it and past its head) cover what
+    those cut planks leave; checked on a 4 cm sample of the whole upper disc: no gap anywhere outside the opening."""
     n = 72
     hw = R1 * math.sin(math.pi / n) * 1.15 + 1.0
     zb, zt = Z2 - 60.0, Z2
+    r_end = R1 - 15.0
+    hole = [(HOLE_X0, -HOLE_HY), (HOLE_X1, -HOLE_HY), (HOLE_X1, HOLE_HY), (HOLE_X0, HOLE_HY)]
     for i in range(n):
         a = (i + 0.5) * 360.0 / n
-        d = abs(angdiff(a, THETA_S))
-        if d < 40.0:
-            rad = math.radians(d)
-            r0 = (HOLE_X1 + hw * math.sin(rad)) / math.cos(rad)   # every corner stays beyond the opening's end
-        else:
-            r0 = R_CORE - 5.0
-        if r0 < R1 - 15.0:
-            f.radial("upper_slab", M["floor"], r0, R1 - 15.0, zb, zt, a, 2.0 * hw)
+        t = math.radians(angdiff(a, THETA_S))        # the plank's bearing in the stair's frame
+        c, sn = math.cos(t), math.sin(t)
+
+        def plank(r0):
+            return [(c * r - sn * w, sn * r + c * w) for r, w in ((r0, -hw), (r_end, -hw), (r_end, hw), (r0, hw))]
+
+        r0 = R_CORE - 5.0
+        while r0 < r_end and _overlap(plank(r0), hole):
+            r0 += 2.0
+        if r0 < r_end - 10.0:
+            f.radial("upper_slab", M["floor"], r0, r_end, zb, zt, a, 2.0 * hw)
     s = f.sub(0.0, 0.0, THETA_S)
-    for side in (-1.0, 1.0):
-        s.slab("upper_slab", M["floor"], HOLE_X0 - 5.0, RG2 + 10.0, side * HOLE_HY, side * 520.0, zb, zt)
-    s.slab("upper_slab", M["floor"], HOLE_X1, HOLE_X1 + 85.0, -HOLE_HY, HOLE_HY, zb, zt)
+    for side in (-1.0, 1.0):                         # beside the opening, from inside the core to past its head
+        s.slab("upper_slab", M["floor"], R_CORE - 80.0, HOLE_X1 + 85.0, side * HOLE_HY, side * 300.0, zb, zt)
+    s.slab("upper_slab", M["floor"], R_CORE - 80.0, HOLE_X0, -HOLE_HY, HOLE_HY, zb, zt)    # behind it, to the core
+    s.slab("upper_slab", M["floor"], HOLE_X1, HOLE_X1 + 85.0, -HOLE_HY, HOLE_HY, zb, zt)   # past its head
 
 
 def build_crown(clear, M, cx, cy, deck):
