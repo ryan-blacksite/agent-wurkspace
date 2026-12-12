@@ -196,7 +196,7 @@ class Frame:
 
     def text(self, key, s, lx, ly, lz, size, color):
         wx, wy = self.local(lx, ly)
-        TQ.append((f"{self.stem}_ad_{key}", s, wx, wy, lz, self.yaw, size, color))
+        TQ.append((f"{self.stem}_ad_{key}_{self.size}", s, wx, wy, lz, self.yaw, size, color))
 
 
 def ism_actor(label, sm, mat, transforms, shadow=True):
@@ -301,9 +301,9 @@ def aabb(cx, cy, yaw, depth, width):
     return cx - ex, cx + ex, cy - ey, cy + ey
 
 
-def clear_box(clear, what, x, y, yaw, depth, width, z0, z1):
+def clear_box(clear, what, x, y, yaw, depth, width, z0, z1, margin=50.0):
     x0, x1, y0, y1 = aabb(x, y, yaw, depth, width)
-    if not clear.is_clear(x0, x1, y0, y1, z0, z1, what=what):
+    if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what):
         return False
     clear.claim(x0, x1, y0, y1, z0, z1)
     return True
@@ -527,7 +527,7 @@ def trace_wall(clear, px, py, nx, ny, z, max_depth=4500.0):
         dot = -dot
     if dot < 0.97 or abs(n.z) > 0.20:
         return None
-    depth = (loc.x - px) * nx + (loc.y - py) * ny
+    depth = (px - loc.x) * nx + (py - loc.y) * ny          # positive inward, behind the block line
     if depth < -50.0 or depth > max_depth:
         return None
     return depth
@@ -559,7 +559,9 @@ def place_wrap_leg(clear, M, block, side, a_c):
         if d2 is None or abs(d2 - d) > 60.0:
             return skip(what, px, py, "wall steps within the panel width")
     wx, wy = px - nx * d, py - ny * d
-    if not clear_box(clear, what, wx + nx * 20.0, wy + ny * 20.0, yaw, 40.0, 800.0, G + 700.0, G + 1150.0):
+    # the query starts 5 cm off the wall with no margin, so the mounting wall itself never blocks it
+    if not clear_box(clear, what, wx + nx * 25.0, wy + ny * 25.0, yaw, 40.0, 800.0, G + 700.0, G + 1150.0,
+                     margin=0.0):
         return False
     fr = Frame("downtown", "WRAP", wx, wy, yaw)
     build_wrap(fr, M, next_ad())
