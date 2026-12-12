@@ -83,13 +83,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
 | 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
-| 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | assigned (Max) |
-| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | assigned (Max) |
-| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | assigned (Quinn) |
-| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | assigned (Alex) |
-| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | assigned (Alex) |
-| 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | assigned (Katrina) |
-| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | assigned (Alex) |
+| 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
 
 ## City run order (Dec 12): districts first, then what stands on them
@@ -914,9 +914,10 @@ the picture its piece comes from. A piece that doesn't read like the one in its 
 Ryan said go on a five-step plan: the PC builds the shell, places standard pieces (chairs, sofas, poufs, desks, plants,
 paper lanterns, globe pendants, props) from Fab and Megascans, then lights and dresses the floors. Jobs 72-78 are only
 the custom pieces no library has. The bar is AAA, not a C-grade game. These are not Unreal scripts: the hand-in is glb.
-- **Tools:** Blender 5.3 (headless) or Sculta. Sculta makes no UVs, so any piece modelled there gets its UVs in
-  Blender. Both run in the cloud; `sculta/trial-2026-12-11/` shows the setup. If your machine has neither, work from
-  the cloud.
+- **Tools:** Blender (headless, 5.x; in the cloud it's the `bpy` package from PyPI on Python 3.11) or Sculta. Sculta
+  makes no UVs, so any piece modelled there gets its UVs in Blender. `sculta/trial-2026-12-11/` shows the setup.
+- **Who (Dec 12):** cloud Bridget's Blender workers build 72-78. The Mac workers have no Blender and no current copy
+  of the repo, so these jobs moved off them; a worker without Blender and a fresh clone doesn't take a glb job.
 - **Materials:** the PC puts real scanned materials (oak, concrete, moss, glass, black metal) on the pieces in Unreal.
   So give every piece clean UVs at real-world scale (1 UV unit = 1 m) and one material slot per surface, named after
   it: `oak`, `oak_fluted`, `oak_dark`, `concrete`, `plaster_white`, `moss`, `fern`, `glass`, `black_metal`, `stone`,
@@ -933,17 +934,17 @@ the custom pieces no library has. The bar is AAA, not a C-grade game. These are 
 - **Hand-in:** a PR from `swarm/<job-id>` that adds files under your folder and nothing else. Bridget reviews and
   merges it, or sends it back.
 
-## 72. `kit89_glass9` (Max)
+## 72. `kit89_glass9` (cloud Blender worker)
 From `floor9-wall-offices.png`: the glass fronts of the floor 9 wall offices. Sections in straight and rounded-corner
 shapes, floor-to-ceiling glass in thin black frames, a glass door per office with a slim black pull. Give each
 section's width, height and corner radius in `catalog.json` so the PC can line them up along the wall.
 
-## 73. `kit89_glass8` (Max, after 72)
+## 73. `kit89_glass8` (cloud Blender worker, after 72)
 From `floor8-stairs-view.png` and `floor8-offices.png`: the floor 8 hallway office fronts, one story only. Glass in
 thin black frames with warm wood panels below or between the panes, glass doors (single and double), sections that
 follow a curve (give the radius of each, and supply straight ones too). Sized for one story, never two.
 
-## 74. `kit89_moss_arch` (Quinn)
+## 74. `kit89_moss_arch` (cloud Blender worker)
 From `floor8-stairs-view.png`: the arch in the white wall filled with a moss and fern wall. The white wall section
 with the arched opening, a deep reveal, and the moss panel inside with ferns that stand out from it. Use the arch's
 proportions in the picture; give its width and height in `catalog.json`. **The moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
@@ -951,16 +952,16 @@ dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at 
 leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
 geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
 
-## 75. `kit89_stage` (Alex)
+## 75. `kit89_stage` (cloud Blender worker)
 From `floor8-stairs-view.png`: the low curved wood stage under the moss arch. A shallow curved platform, warm wood
 with real board seams, a small shadow gap at the floor, sized to sit under the arch.
 
-## 76. `kit89_planter` (Alex)
+## 76. `kit89_planter` (cloud Blender worker)
 From `floor8-stairs-view.png`: the round wood planter in front of the stage, with its tree bed: a round wood-slatted
 or bent-wood tub, soil, and a ground-cover bed. Leave the tree out; the PC sets a library tree in it. Give the
 opening's diameter in `catalog.json`.
 
-## 77. `kit89_reception` (Katrina)
+## 77. `kit89_reception` (cloud Blender worker)
 From `floor8-elevator-entry.png`: the curved reception counter with a fluted wood front and a dark top, the white
 wall panel with the half-round moss backdrop set into it, and the Wurkit sign on the moss. The sign uses our logo from
 `unreal/SourceArt/Branding/wurkit_lockup_dark.png` (traced to real 3D letters in Blender), never the logo in the picture. The backdrop's **moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
@@ -968,7 +969,7 @@ dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at 
 leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
 geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
 
-## 78. `kit89_cove` (Alex)
+## 78. `kit89_cove` (cloud Blender worker)
 From `floor8-stairs-view.png` and `floor9-open-seating.png`: the wavy cove ceiling sections under and around floor
 9's slab edge: soft curving plaster with a recessed slot for a warm LED line (slot `led`). Sections tile end to end
 along a curve; give their length and radius in `catalog.json`.
