@@ -20,7 +20,9 @@ What it builds (label prefix nglx_, folder Bay/East/Globe, assets only under /Ga
   sphere meets the plinth in a circle 36.7 m across and rises 42 m. The skin is a generated mesh of flat glass panels that
   meet exactly on a grid of 48 meridians and latitude rings every 7.5 degrees (every 3.75 degrees above 45, where the
   cells narrow), closed by a flat glass oculus at 78.75 degrees. A white steel rib runs on every grid line with a
-  glowing teal LED strip on its outer face; a white ring beam stands where the sphere meets the plinth.
+  glowing teal LED strip on its outer face; a white ring beam stands where the sphere meets the plinth. The teal is
+  job 43's neon hue; the rib and oculus strips glow at `RIB_GLOW` (20), a touch under the towers' neon edges (26),
+  so the globe reads as part of the district without out-glowing it. The other teal lines stay softer (9 and 3).
 - A round lit plinth: three 15 cm granite steps, each with a teal LED line under its nosing, and teal uplights on
   the top step washing the glass.
 - The grand entrance at plaza level, on the side facing the canal: an opening four grid cells wide cut in the
@@ -108,6 +110,8 @@ PLINTH = [(2150.0, 15.0), (2105.0, 30.0), (2060.0, 45.0)]   # step radius, top o
 PLAZA_R = 3200.0
 PLAZA_EDGE = 100.0                                   # plaza circle kept this far inside the block lines
 RING_LEDS = (2800.0, 2400.0)                         # teal rings in the paving
+TEAL = (0.0, 0.95, 0.85)                             # job 43's neon_teal hue, so the globe and the towers match
+RIB_GLOW = 20.0                                      # rib strips: a touch under job 43's neon edges (26)
 PALM_R, BENCH_R, LANTERN_R = 3000.0, 2600.0, 3080.0      # palms far enough out that their crowns clear the glass
 ENTRY_U0, ENTRY_U1 = 1500.0, 2460.0                  # the vestibule, out from the globe's axis
 ENTRY_HW, ENTRY_CW = 420.0, 540.0                    # half widths: vestibule, canopy and steps
@@ -583,8 +587,9 @@ EXISTING = {"granite": "/Game/City/Grid/MI_Grid_Granite", "pavers": "/Game/City/
 
 NEW = {  # key: (asset, base colour, roughness, metallic, emissive)
     "white": ("M_Nglx_WhiteSteel", (0.86, 0.87, 0.86), 0.32, 0.25, None),
-    "teal": ("M_Nglx_LedTeal", (0.0, 0.85, 0.78), 0.4, 0.0, 9.0),
-    "teal_soft": ("M_Nglx_LedTealSoft", (0.0, 0.85, 0.78), 0.4, 0.0, 3.0),
+    "teal": ("M_Nglx_LedTeal", TEAL, 0.4, 0.0, 9.0),
+    "teal_soft": ("M_Nglx_LedTealSoft", TEAL, 0.4, 0.0, 3.0),
+    "teal_rib": ("M_Nglx_LedTealRib", TEAL, 0.4, 0.0, RIB_GLOW),
     "warm": ("M_Nglx_LedWarm", (1.0, 0.80, 0.58), 0.4, 0.0, 6.0),
     "dark_floor": ("M_Nglx_FloorDark", (0.025, 0.025, 0.03), 0.10, 0.0, None),
     "white_floor": ("M_Nglx_FloorWhite", (0.80, 0.80, 0.78), 0.12, 0.0, None),
@@ -697,7 +702,7 @@ def build_plinth(c):
     for k in range(8):
         az = c.face + 22.5 + 45.0 * k
         x, y, _ = c.at(1960.0, az)
-        c.lights.append(("spot", "uplight%d" % k, x, y, z["pt"] + 20.0, (0.0, 0.85, 0.78), 400.0, 3200.0, 72.0,
+        c.lights.append(("spot", "uplight%d" % k, x, y, z["pt"] + 20.0, TEAL, 400.0, 3200.0, 72.0,
                          az + 180.0))
     log("plinth: 3 lit steps, uplights")
 
@@ -728,7 +733,7 @@ def build_globe(c, skip, door_m):
             cm = math.cos(math.radians(eb - ea) / 2)     # the chord's midpoint is cm * R from the centre
             off = R * (cm - 1.0)
             put("rib", c.mat["white"], em, a, off + 4.0, 24.0, 12.0, ln + 6.0)
-            put("rib_led", c.mat["teal"], em, a, off + 17.5, 3.0, 4.0, ln + 6.0, False)
+            put("rib_led", c.mat["teal_rib"], em, a, off + 17.5, 3.0, 4.0, ln + 6.0, False)
             ribs += 1
     for b, e in enumerate(es[1:], start=1):              # latitude rings, one piece per cell
         for i in range(MER):
@@ -739,7 +744,7 @@ def build_globe(c, skip, door_m):
             ln = 2 * rr * math.sin(math.radians(da) / 2)
             off = R * (math.cos(math.radians(da) / 2) - 1.0)    # the chord's midpoint, horizontally
             put("rib", c.mat["white"], e, am, off + 4.5, 24.0, ln + 6.0, 12.0)     # 0.5 cm proud of the
-            put("rib_led", c.mat["teal"], e, am, off + 18.0, 3.0, ln + 6.0, 4.0, False)  # meridians at the nodes
+            put("rib_led", c.mat["teal_rib"], e, am, off + 18.0, 3.0, ln + 6.0, 4.0, False)  # meridians at the nodes
             ribs += 1
     # base ring beam where the sphere meets the plinth (the doorway left open)
     r0 = glass_r(0.0)
@@ -755,7 +760,7 @@ def build_globe(c, skip, door_m):
     top = zc + sph(E_CAP, 0.0)[2]
     ro = R * math.cos(math.radians(E_CAP))
     B.cyl("oculus_ring", c.m["tube"], c.mat["white"], c.gx, c.gy, top - 20.0, top + 12.0, ro + 6.0)
-    B.cyl("oculus_led", c.m["tube"], c.mat["teal"], c.gx, c.gy, top + 2.0, top + 6.0, ro + 7.0, False)
+    B.cyl("oculus_led", c.m["tube"], c.mat["teal_rib"], c.gx, c.gy, top + 2.0, top + 6.0, ro + 7.0, False)
     B.cyl("crown_post", c.m["disc"], c.mat["white"], c.gx, c.gy, top - 1.0, top + 220.0, 18.0)
     B.cyl("crown_lamp", c.m["disc"], c.mat["teal"], c.gx, c.gy, top + 220.0, top + 260.0, 34.0, False)
     log("globe: %d rib pieces (each with its teal strip), glass skin, base ring, oculus" % ribs)
@@ -805,7 +810,7 @@ def build_entrance(c):
         x, y = p(U1 + 4.0, v)
         B.cyl("entry_pull", c.m["disc"], c.mat["brass"], x, y, pt + 80.0, pt + 260.0, 2.5)
     x, y = p(U1 + 441.0, 0.0)
-    c.texts.append(("venue_name", VENUE, x, y, pt + 482.0, c.face, 70.0, (0.0, 0.95, 0.85)))
+    c.texts.append(("venue_name", VENUE, x, y, pt + 482.0, c.face, 70.0, TEAL))
     c.lights.append(("point", "entrance", *p(U1 + 200.0, 0.0), pt + 340.0, (1.0, 0.85, 0.66), 60.0, 1400.0, 0.0, 0.0))
     log("entrance: vestibule, 4 doors, steps, canopy facing azimuth %.0f" % c.face)
 
@@ -839,7 +844,7 @@ def build_lobby(c):
     x, y, _ = c.at(900.0, f)
     B.obox("directory", c.mat["black"], x, y, pt + 150.0, f, 20.0, 300.0, 300.0)
     xt, yt, _ = c.at(911.0, f)
-    c.texts.append(("directory_title", VENUE, xt, yt, pt + 270.0, f, 34.0, (0.0, 0.95, 0.85)))
+    c.texts.append(("directory_title", VENUE, xt, yt, pt + 270.0, f, 34.0, TEAL))
     for i, cl in enumerate(CLUBS):
         c.texts.append(("directory_%d" % (i + 1), "%d  %s" % (i + 1, cl["name"]), xt, yt, pt + 225.0 - 34.0 * i, f,
                         20.0, cl["rgb"]))
