@@ -1126,23 +1126,49 @@ def plaza(S, B, M, rng, street, walk_end, stats):
         + (f"level with the boulevard's sidewalk ({walk_end:.1f})" if walk_end is not None and abs(top - walk_end) < 0.5
            else f"boulevard sidewalk {'not found' if walk_end is None else f'at {walk_end:.1f}'}"))
     S.claim(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR)
-    # where the deck stands above the boulevard's sidewalk ends, granite steps down to them across its west edge
+    # where the deck stands above the boulevard's sidewalk ends, granite steps down to them across the boulevard's
+    # width at the deck's west edge, but only when every tread stands clear of the ground under it (a tread the ground
+    # covers would leave the bank showing anyway): else no steps, logged. Beyond the steps (or everywhere without them)
+    # a granite course faces the deck's west edge.
     step = (top - walk_end) if walk_end is not None else 0.0
     nst = int(math.ceil(step / 16.0)) if step > 3.0 else 0
+    ys0, ys1 = max(y0 + 40.0, vc - D_WALK1), min(y1 - 40.0, vc + D_WALK1)
+    treads = [(px0 + i * 35.0, px0 + (i + 1) * 35.0, walk_end + step * (i + 1) / nst) for i in range(nst - 1)]
+    for ta, tb, tz in treads:
+        worst = None
+        for tx in (ta + 2.0, (ta + tb) / 2.0, tb - 2.0):
+            ty = ys0
+            while ty <= ys1 + 1.0:
+                g = S.ground(tx, min(ty, ys1))
+                if g is not None and (worst is None or g > worst[0]):
+                    worst = (g, tx, min(ty, ys1))
+                ty += 100.0
+        if worst is not None and worst[0] > tz - 1.0:
+            log(f"plaza: no steps: the ground at ({worst[1]:.0f}, {worst[2]:.0f}) is at {worst[0]:.1f}, over the "
+                f"{tz:.1f} tread a {nst}-step flight from the sidewalk ({walk_end:.1f}) needs there; the deck's edge "
+                "meets the ground with a granite course instead")
+            nst = 0
+            treads = []
+            break
     pd0 = px0 + max(0, nst - 1) * 35.0                        # the deck proper starts behind the treads
-    for i in range(nst - 1):
-        tz = walk_end + step * (i + 1) / nst
-        B.rect("plaza_step", M["kerb"], px0 + i * 35.0, px0 + (i + 1) * 35.0 + 1.0, y0, y1, gmin - 15.0, tz)
-        B.rect("plaza_step_nosing", M["granite_dark"], px0 + i * 35.0 - 0.5, px0 + i * 35.0 + 5.0, y0 - 0.5, y1 + 0.5,
-               tz - 3.0, tz + 0.4, shadow=False)
+    for ta, tb, tz in treads:
+        B.rect("plaza_step", M["kerb"], ta, tb + 1.0, ys0, ys1, gmin - 15.0, tz)
+        B.rect("plaza_step_nosing", M["granite_dark"], ta - 0.5, ta + 5.0, ys0, ys1, tz - 3.0, tz + 0.4, shadow=False)
     if nst:
-        B.rect("plaza_step_nosing", M["granite_dark"], pd0 - 0.5, pd0 + 5.0, y0 - 0.5, y1 + 0.5, top - 3.0, top + 0.4,
+        B.rect("plaza_step_nosing", M["granite_dark"], pd0 - 0.5, pd0 + 5.0, ys0, ys1, top - 3.0, top + 0.4,
                shadow=False)
-        log(f"plaza: {nst} step{'s' if nst > 1 else ''} of {step / nst:.1f} cm up from the boulevard's sidewalk")
+        for yc in (ys0, ys1) if nst > 1 else ():               # cheek walls closing the flight's ends
+            B.rect("plaza_step_cheek", M["kerb"], px0 - 0.5, pd0 + 0.5, yc - 12.0, yc + 12.0, gmin - 15.0, top + 0.6)
+        log(f"plaza: {nst} step{'s' if nst > 1 else ''} of {step / nst:.1f} cm up from the boulevard's sidewalk, "
+            f"y {ys0:.0f}..{ys1:.0f} (every tread clear of the ground under it)")
     stats["plaza_steps"] = nst
-    # deck and paving pattern
+    # deck and paving pattern (beside the steps the deck runs out to the west edge)
     B.rect("plaza_deck", M["pavers"], pd0, px1, y0, y1, gmin - 15.0, top)
-    w0 = pd0 + (5.0 if nst else 0.0)                          # clear of the top step's nosing
+    for b0, b1 in ((y0, ys0 - 12.0), (ys1 + 12.0, y1)) if nst > 1 else ():
+        B.rect("plaza_deck", M["pavers"], px0, pd0 + 1.0, b0, b1, gmin - 15.0, top - 0.3)
+    for b0, b1 in ((y0, ys0 - 12.0), (ys1 + 12.0, y1)) if nst else ((y0, y1),):
+        B.rect("plaza_edge", M["kerb"], px0 - 2.0, px0 + 3.0, b0, b1, gmin - 15.0, top + 0.6)
+    w0 = pd0 + (5.0 if nst else 3.0)                          # clear of the top step's nosing or the edge course
     for (a0, a1, b0, b1) in ((pd0, px1, y0, y0 + 40.0), (pd0, px1, y1 - 40.0, y1),     # butted at the corners
                              (w0, pd0 + 40.0, y0 + 40.0, y1 - 40.0), (px1 - 40.0, px1, y0 + 40.0, y1 - 40.0)):
         B.rect("plaza_band", M["granite_dark"], a0, a1, b0, b1, top - 0.5, top + 0.6, shadow=False)
