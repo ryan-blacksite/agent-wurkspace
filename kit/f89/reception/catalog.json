@@ -1,0 +1,133 @@
+[
+  {
+    "id": "f89.furn.reception_counter.arc_470",
+    "file": "f89.furn.reception_counter.arc_470.glb",
+    "size_m": [
+      4.7001,
+      1.3307,
+      0.78
+    ],
+    "placement": "floor",
+    "material_slots": [
+      "oak_fluted",
+      "oak",
+      "stone",
+      "oak_dark",
+      "black_metal"
+    ],
+    "picture": "floor8-elevator-entry.png",
+    "faces": "-Y = visitor side (reeds); +Y = staff side",
+    "plan": "shallow arc with half-round ends; arcs share one centre 4.30 m behind the visitor face",
+    "radius_front_reed_valley_m": 4.3,
+    "radius_front_reed_crest_m": 4.334,
+    "radius_staff_face_m": 3.58,
+    "end_radius_m": 0.36,
+    "arc_half_angle_deg": 29.5,
+    "height_top_m": 0.78,
+    "stone_cap_band_m": {
+      "depth": 0.3,
+      "thickness": 0.04,
+      "overhang_past_reeds": 0.015
+    },
+    "work_surface_m": {
+      "height": 0.74,
+      "depth_visible": 0.5,
+      "slot": "oak_dark",
+      "grommets": 2
+    },
+    "reeds": {
+      "count": 70,
+      "pitch_m": 0.0956,
+      "depth_m": 0.034,
+      "slot": "oak_fluted",
+      "z_range_m": [
+        0.09,
+        0.74
+      ]
+    },
+    "toe_kick_m": {
+      "height": 0.09,
+      "recess_behind_reed_crests": 0.084,
+      "slot": "black_metal"
+    },
+    "staff_side": "two drawer pedestals (3 drawers each, black finger pulls) by the rounded ends, centre gable, knee space 0.63 m deep for two seated stations"
+  },
+  {
+    "id": "f89.arch.reception_backdrop.fernwall_470",
+    "file": "f89.arch.reception_backdrop.fernwall_470.glb",
+    "size_m": [
+      4.7,
+      0.429,
+      3.1
+    ],
+    "placement": "wall",
+    "material_slots": [
+      "plaster_white",
+      "moss",
+      "fern"
+    ],
+    "picture": "floor8-elevator-entry.png",
+    "panel_m": {
+      "width": 4.7,
+      "height": 3.1,
+      "thickness": 0.3,
+      "edge_roundover": 0.008
+    },
+    "radius": 2.0,
+    "opening_diameter": 4.0,
+    "springline_z_m": 0.75,
+    "niche_depth_m": 0.2,
+    "foliage": {
+      "kinds": [
+        "Boston fern (arching, hanging and short fronds)",
+        "bird's nest fern rosettes",
+        "heart-leaf vine",
+        "creeping fig groundcover"
+      ],
+      "stick_out_from_moss_m": [
+        0.04,
+        0.31
+      ],
+      "front_of_foliage_past_panel_face_m": 0.129,
+      "seed": 7712,
+      "front_on_leaf_cover": "81% of the niche; largest bare moss square 6 x 6 cm",
+      "plant_counts": {
+        "boston_fern_fronds": 1281,
+        "birds_nest_leaves": 293,
+        "heart_leaf_vines": 111,
+        "creeping_fig_leaves": 4502
+      }
+    },
+    "sign_mount_wall_local_m": {
+      "x": 0.55,
+      "y": -0.118,
+      "z": 1.05,
+      "note": "place the sign piece's origin here (Blender axes: x right, y = depth, negative toward the visitor, z up); the foliage in front of that area is kept low so the letters stand clear"
+    }
+  },
+  {
+    "id": "f89.decor.sign_wurkit.fernwall_170",
+    "file": "f89.decor.sign_wurkit.fernwall_170.glb",
+    "size_m": [
+      1.7,
+      0.1445,
+      0.3909
+    ],
+    "placement": "wall",
+    "material_slots": [
+      "led",
+      "black_metal"
+    ],
+    "picture": "floor8-elevator-entry.png (position only); logo from unreal/SourceArt/Branding/wurkit_lockup_dark.png",
+    "origin": "pin tips (mount plane) at Y=0, bottom of the lockup at Z=0, centred on X",
+    "letter_depth_m": 0.025,
+    "standoff_pins_m": {
+      "length": 0.1,
+      "diameter": 0.006,
+      "count": 14
+    },
+    "w_mark_dome_depth_m": 0.032,
+    "led_uv_zones": "led slot: UV V in [0,0.5) = warm cream letters (#F3E9DA), V in [0.5,1) = Wurkit amber W mark (#EB7829); keep this two-zone emissive or tint by V",
+    "trace_check": "front-on projection of the glowing faces vs the PNG: letters IoU 0.97, W mark IoU 0.83 (the PNG's ball shading and glow limit the raster match; ball centres/radii and stroke centrelines are measured from the PNG and used exactly)"
+  }
+]
