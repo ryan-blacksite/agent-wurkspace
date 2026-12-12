@@ -35,7 +35,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 21 | `city_growth` | Grade the hills for the outskirts; growth plots | `growx_` | `City/Growth` | Ryan's OK | open (phase 2) |
 | 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | done (on main) |
 | 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | done (on main) |
-| 24 | `city_parking` | Parking garages: multi-storey decks with ramps, entries and parked cars inside (Quinn) | `pkgx_` | `City/Parking` | | open (Quinn) |
+| 24 | `city_parking` | Parking garages: multi-storey decks with ramps, entries and parked cars inside (Quinn) | `pkgx_` | `City/Parking` | | done (PR #265) |
 | 25 | `city_plazas` | Plazas and pocket parks on the free block corners | `plzx_` | `City/Plazas` | | done (on main) |
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
@@ -43,18 +43,18 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | review (cloud Bridget's workers, Dec 12 night) |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Bridget's workers, Dec 12 night) |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
-| 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
-| 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
+| 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (PR #266) |
+| 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (PR #263) |
 | 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | review (cloud Bridget's workers, Dec 12 night) |
 | 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | review (cloud Bridget's workers, Dec 12 night) |
 | 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | review (cloud Bridget's workers, Dec 12 night) |
 | 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | review (cloud Bridget's workers, Dec 12 night) |
-| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | script in (PR #159); runs in wave 3 |
-| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | script in (PR #160); runs in wave 3 |
+| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | done (PR #246) |
+| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | done (PR #247) |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
 | 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (cloud Bridget's workers, Dec 12 night) |
-| 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | open |
+| 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | done (PR #264) |
 | 44 | `bayx_east_life` | The Neon District: invented holographic signs, sports cars, lit palms, people, boats | `bxel_` | `Bay/East/Life` | 43, 69, 70, 71 | open |
 | 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | review (cloud Bridget's workers, Dec 12 night) |
 | 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | claimed (cloud Bridget's workers, Dec 12 night) |
@@ -62,26 +62,26 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
 | 49 | `bayx_south_blocks` | The big empty lot, east of the River Walk: buildings and a park | `bxsb_` | `Bay/South/Blocks` | 48 | held |
 | 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59: stop, do not build on the River Walk ground (x -3290..20000, y -40000..-12400) |
-| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | review (cloud Bridget's workers, Dec 12 night) |
+| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | done (PR #244) |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
 | 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
 | 55 | `rw_banks` | River Walk: walls, river-level walkways, stairs down, footbridges, the falls overlook | `rwb_` | `City/RiverWalk/Banks` | 54 | open |
 | 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | open |
-| 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | open |
+| 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | done (PR #238) |
 | 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | open |
 | 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | open |
-| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | script in (PR #189); runs after its districts |
-| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | script in (PR #190); runs after its districts |
+| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
+| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | open |
 | 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | 24 | script in (PR #191); runs after its districts |
 | 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | 34, 36 | claimed (cloud Bridget's workers, Dec 12 night): finishing the draft |
-| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | 34, 36 | script in (PR #192); runs after its districts |
+| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | 34, 36 | on main (PR #242); runs after its districts |
 | 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | 34-39, 43, 60, 63-65 | script in (PR #193); runs after its districts |
 | 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged; every district (runs last) | held |
-| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | claimed (cloud Bridget's workers, Dec 12 night) |
+| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | done (PR #248); label fix coming |
 | 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | claimed (cloud Bridget's workers, Dec 12 night, after 42) |
-| 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
+| 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | done (PR #222) |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
 | 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | claimed (cloud Bridget's Blender workers, Dec 12) |
@@ -91,6 +91,60 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | done (PR #202) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
+| 80 | `uptown_infill` | Uptown: fill the blocks job 35 left empty or skipped (lux towers, lounge rows, a members' club) | `upix_` | `City/Outskirts/North/Infill` | 35 | open |
+| 81 | `strip_infill` | The Strip: fill skipped lots (fountain hotels, marquee malls, a casino-free resort tower) | `stix_` | `City/Outskirts/South/Infill` | 36 | open |
+| 82 | `arts_infill` | The Arts District: fill skipped lots (studio lofts, a design school, a glass gallery pavilion) | `artix_` | `City/Outskirts/West/Infill` | 37 | open |
+| 83 | `northwest_infill` | Northwest: fill skipped lots (mid-rise apartments over shops, a small library) | `nwix_` | `City/Outskirts/Northwest/Infill` | 38 | open |
+| 84 | `hoods_infill` | The neighborhoods: fill skipped lots (townhome rows, a school, a community pool) | `hdix_` | `City/Outskirts/Southwest/Infill` | 39 | open |
+| 85 | `marina_infill` | The Marina pad: fill blocks job 46 left empty (low condos, a yacht club, a chandlery) | `mrix_` | `Bay/North/Infill` | 46 | open |
+| 86 | `neon_infill` | The Neon District: fill empty lots (a night market hall, smaller clubs, a late-night diner) | `neix_` | `Bay/East/Infill` | 43 | open |
+| 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | open |
+| 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | open |
+| 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | open |
+| 90 | `northwest_life` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open |
+| 91 | `hoods_life` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open |
+| 92 | `out_parks` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open |
+| 93 | `city_buses` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open |
+| 94 | `pass_city_towers` | Photoreal pass on city_towers.py (job 16), edits that script | `towx_` | `City/Towers` |  | claimed (Katrina, Mac) |
+| 95 | `pass_street_storefronts` | Photoreal pass on street_storefronts.py (job 18), edits that script | `shopx_` | `City/Storefronts` |  | committed on the Mac (Katrina); needs a push |
+| 96 | `pass_street_life` | Photoreal pass on street_life.py (job 19), edits that script | `lifex_` | `City/StreetLife` |  | claimed (Zane) |
+| 97 | `pass_street_traffic` | Photoreal pass on street_traffic.py (job 20), edits that script | `trafx_` | `City/Traffic` |  | claimed (Quinn) |
+| 98 | `pass_city_outskirts` | Photoreal pass on city_outskirts.py (job 30), edits that script | `resx_` | `City/Outskirts` |  | claimed (Max) |
+| 99 | `pass_city_enterable` | Photoreal pass on city_enterable.py (job 17), edits that script | `entx_` | `City/Enterable` |  | open |
+| 100 | `pass_city_hq_kit` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open |
+| 101 | `pass_city_bldg_types` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open |
+| 102 | `pass_city_plazas` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open |
+| 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | open |
+| 104 | `pass_out_seawall` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open |
+| 105 | `pass_out_promenade` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open |
+| 106 | `pass_out_ship` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | open |
+| 107 | `pass_bay_boats_detail` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open |
+| 108 | `pass_bay_cars_detail` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open |
+| 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | open |
+| 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | open |
+| 111 | `pass_bay_quay_detail` | Photoreal pass on bay_quay_detail.py (job 7), edits that script | `quayx_` | `Bay/QuayDetail` |  | open |
+
+## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
+
+Ryan: "There's a lot more that we still need to build, so I want you to let her rip." About twenty workers on the PC
+and the MacBook share this list. Claim before you start (RULES.md step 2); the claim branch is `swarm/<job-id>`, and
+only one push can win, so the two machines never take the same job. Take the first `open` job in the lowest layer.
+
+1. **District buildings (80-86):** fill what the district jobs left empty. Find empty blocks at run time: a block
+   where `city_clear.Clearance` finds no building is empty; never guess. Build on `district_plan.theme_blocks(...)`
+   with that district's theme and the same rules as 35-39 (`EDGE_KEEP`, plinths, skip steep lots). If the district's
+   own script isn't on main yet, read it on its branch (`swarm/out_north`, `swarm/out_south`, `swarm/out_west`) and
+   build against it.
+2. **Streets and blocks (87-93):** street life, parks and buses on top of the buildings. Stand everything on
+   `clear.ground(x, y)`, stay off the asphalt except parked and moving cars, and keep kerbs and crossings clear.
+3. **Detail and props (94-111):** photoreal passes on scripts built before the bar. These edit the named script in
+   place (same prefix, same folder): real meshes instead of engine cubes, real thickness and materials, lit glass,
+   no browns, no people. Keep what it places where it places it unless something is plainly wrong; log any move.
+
+Needs here is the PC's run order, not a reason to wait: write the script now. Every job keeps the usual rules:
+additions only, never save, destroy only your own prefix, `Clearance(own_prefix=...)`, no people, no real brands,
+and the bug and cleanup passes listed in the hand-in. Bridget reviews and merges in layers, seams first.
+
 
 ## City run order (Dec 12): districts first, then what stands on them
 
