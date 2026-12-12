@@ -40,29 +40,29 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
-| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | claimed (Mac, Dec 12) |
-| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | review (cloud Bridget's workers, Dec 12 night) |
+| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Bridget's workers, Dec 12 night) |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
-| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | claimed (Mac, Dec 12) |
-| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
-| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
-| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
-| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | open |
-| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
+| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | review (cloud Bridget's workers, Dec 12 night) |
+| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | review (cloud Bridget's workers, Dec 12 night) |
+| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | review (cloud Bridget's workers, Dec 12 night) |
+| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | review (cloud Bridget's workers, Dec 12 night) |
+| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | script in (PR #159); runs in wave 3 |
+| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | script in (PR #160); runs in wave 3 |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
-| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (Mac, Dec 12) |
+| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (cloud Bridget's workers, Dec 12 night) |
 | 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | open |
 | 44 | `bayx_east_life` | The Neon District: invented holographic signs, sports cars, lit palms, people, boats | `bxel_` | `Bay/East/Life` | 43, 69, 70, 71 | open |
-| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | claimed (Mac, Dec 12) |
-| 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | open |
-| 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
+| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | review (cloud Bridget's workers, Dec 12 night) |
+| 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | claimed (cloud Bridget's workers, Dec 12 night) |
+| 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | claimed (cloud Bridget's workers, Dec 12 night, after 46) |
 | 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
 | 49 | `bayx_south_blocks` | The big empty lot, east of the River Walk: buildings and a park | `bxsb_` | `Bay/South/Blocks` | 48 | held |
 | 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59: stop, do not build on the River Walk ground (x -3290..20000, y -40000..-12400) |
-| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | claimed (Mac, Dec 12) |
+| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | review (cloud Bridget's workers, Dec 12 night) |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
 | 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
@@ -75,21 +75,21 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | script in (PR #190); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | open |
 | 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | 24 | script in (PR #191); runs after its districts |
-| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | 34, 36 | open (write it now; runs after 34 and 36) |
+| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | 34, 36 | claimed (cloud Bridget's workers, Dec 12 night): finishing the draft |
 | 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | 34, 36 | script in (PR #192); runs after its districts |
 | 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | 34-39, 43, 60, 63-65 | script in (PR #193); runs after its districts |
 | 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged; every district (runs last) | held |
-| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | open |
-| 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
+| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | claimed (cloud Bridget's workers, Dec 12 night) |
+| 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | claimed (cloud Bridget's workers, Dec 12 night, after 42) |
 | 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
 | 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | claimed (cloud Bridget's Blender workers, Dec 12) |
-| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | claimed (cloud Bridget's Blender workers, Dec 12) |
-| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | claimed (cloud Bridget's Blender workers, Dec 12) |
-| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | done (PR #205) |
+| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | done (PR #206) |
+| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | done (PR #207) |
 | 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
-| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | done (PR #202) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
 
 ## City run order (Dec 12): districts first, then what stands on them

@@ -1,0 +1,782 @@
+{
+ "job": "bayx_east_streets",
+ "written_by": "plan (nominal heights; the PC's run rewrites it with measured ones)",
+ "units": "cm; rectangles are x0, x1, y0, y1; +x toward the open bay, +y north",
+ "pad": {
+  "x0": 24000.0,
+  "x1": 40000.0,
+  "y0": -10000.0,
+  "y1": 12000.0,
+  "top": -3740.0,
+  "inner": [
+   24038.5,
+   39961.5,
+   -9961.5,
+   11961.5
+  ],
+  "inner_note": "inside out_seawall's coping (38 cm) on all four faces"
+ },
+ "levels": {
+  "asphalt_top": -3734.5,
+  "sidewalk_top": -3719.5,
+  "lot_top": -3720.0,
+  "gate_table_top": -3718.5,
+  "coping_top": -3719.0
+ },
+ "blocks": [
+  {
+   "name": "SW",
+   "x0": 24600.0,
+   "x1": 30800.0,
+   "y0": -8000.0,
+   "y1": -2000.0,
+   "z": -3720.0,
+   "faces": {
+    "N": "canal_promenade",
+    "S": "South Quay Street",
+    "E": "Lumen Avenue",
+    "W": "west waterfront walk"
+   }
+  },
+  {
+   "name": "SE",
+   "x0": 32800.0,
+   "x1": 39400.0,
+   "y0": -8000.0,
+   "y1": -2000.0,
+   "z": -3720.0,
+   "faces": {
+    "N": "canal_promenade",
+    "S": "South Quay Street",
+    "W": "Lumen Avenue",
+    "E": "east waterfront walk"
+   }
+  },
+  {
+   "name": "NW",
+   "x0": 24600.0,
+   "x1": 30800.0,
+   "y0": 2000.0,
+   "y1": 10000.0,
+   "z": -3720.0,
+   "faces": {
+    "S": "canal_promenade",
+    "N": "Harbour Light Drive",
+    "E": "Lumen Avenue",
+    "W": "west waterfront walk"
+   }
+  },
+  {
+   "name": "NE",
+   "x0": 32800.0,
+   "x1": 39400.0,
+   "y0": 2000.0,
+   "y1": 10000.0,
+   "z": -3720.0,
+   "faces": {
+    "S": "canal_promenade",
+    "N": "Harbour Light Drive",
+    "W": "Lumen Avenue",
+    "E": "east waterfront walk"
+   }
+  }
+ ],
+ "globe_block": "NE",
+ "globe_block_note": "the block nearest district_plan.DISTRICTS['neon']['centre'] (job 69), beside the canal",
+ "streets": [
+  {
+   "name": "Lumen Avenue",
+   "kind": "avenue",
+   "rect": [
+    30800.0,
+    32800.0,
+    -10000.0,
+    12000.0
+   ],
+   "carriageway": [
+    31300.0,
+    32300.0,
+    -9500.0,
+    11500.0
+   ],
+   "gap": "y -1000..1000 is the canal's water band: the carriageway and sidewalks stop at its edges for job 71's road bridge"
+  },
+  {
+   "name": "South Quay Street",
+   "kind": "edge_street",
+   "rect": [
+    24600.0,
+    39400.0,
+    -10000.0,
+    -8000.0
+   ],
+   "carriageway": [
+    25100.0,
+    38900.0,
+    -9500.0,
+    -8500.0
+   ],
+   "ends": "raised flush street ends x 25100..25400 and 38600..38900"
+  },
+  {
+   "name": "Harbour Light Drive",
+   "kind": "waterfront_drive",
+   "rect": [
+    24600.0,
+    39400.0,
+    10000.0,
+    12000.0
+   ],
+   "carriageway": [
+    25100.0,
+    38900.0,
+    10500.0,
+    11500.0
+   ],
+   "ends": "raised flush street ends x 25100..25400 and 38600..38900"
+  },
+  {
+   "name": "Gate Avenue",
+   "kind": "tie",
+   "rect": [
+    25800.0,
+    27800.0,
+    -12800.0,
+    -10000.0
+   ],
+   "carriageway": [
+    26300.0,
+    27300.0,
+    -12800.0,
+    -9500.0
+   ],
+   "note": "on the pad: a raised zebra table y -10060..-9600; off it: a 4 % ramp y -10060..-12000, then level road to y -12800 at the ground asphalt height, where job 48 carries on"
+  }
+ ],
+ "walks": [
+  {
+   "kind": "waterfront_walk",
+   "rect": [
+    24038.5,
+    24600.0,
+    -9961.5,
+    -2000.0
+   ]
+  },
+  {
+   "kind": "waterfront_walk",
+   "rect": [
+    24038.5,
+    24600.0,
+    2000.0,
+    11961.5
+   ]
+  },
+  {
+   "kind": "waterfront_walk",
+   "rect": [
+    39400.0,
+    39961.5,
+    -9961.5,
+    -2000.0
+   ]
+  },
+  {
+   "kind": "waterfront_walk",
+   "rect": [
+    39400.0,
+    39961.5,
+    2000.0,
+    11961.5
+   ]
+  },
+  {
+   "kind": "waterfront_walk",
+   "rect": [
+    24600.0,
+    39400.0,
+    11500.0,
+    11961.5
+   ],
+   "note": "Harbour Light Drive's north sidewalk"
+  },
+  {
+   "kind": "canal_promenade",
+   "rect": [
+    24038.5,
+    31300.0,
+    -2000.0,
+    -1000.0
+   ]
+  },
+  {
+   "kind": "canal_promenade",
+   "rect": [
+    32300.0,
+    39961.5,
+    -2000.0,
+    -1000.0
+   ]
+  },
+  {
+   "kind": "canal_promenade",
+   "rect": [
+    24038.5,
+    31300.0,
+    1000.0,
+    2000.0
+   ]
+  },
+  {
+   "kind": "canal_promenade",
+   "rect": [
+    32300.0,
+    39961.5,
+    1000.0,
+    2000.0
+   ]
+  }
+ ],
+ "junctions": [
+  [
+   30150.0,
+   33450.0,
+   -9500.0,
+   -7350.0
+  ],
+  [
+   30150.0,
+   33450.0,
+   9350.0,
+   11500.0
+  ]
+ ],
+ "crossings": [
+  [
+   30150.0,
+   30550.0,
+   -9500.0,
+   -8500.0
+  ],
+  [
+   33050.0,
+   33450.0,
+   -9500.0,
+   -8500.0
+  ],
+  [
+   30150.0,
+   30550.0,
+   10500.0,
+   11500.0
+  ],
+  [
+   33050.0,
+   33450.0,
+   10500.0,
+   11500.0
+  ],
+  [
+   31300.0,
+   32300.0,
+   -7750.0,
+   -7350.0
+  ],
+  [
+   31300.0,
+   32300.0,
+   9350.0,
+   9750.0
+  ],
+  [
+   31300.0,
+   32300.0,
+   -1700.0,
+   -1300.0
+  ],
+  [
+   31300.0,
+   32300.0,
+   1300.0,
+   1700.0
+  ],
+  [
+   26300.0,
+   27300.0,
+   -10010.0,
+   -9620.0
+  ]
+ ],
+ "canal": {
+  "corridor": [
+   24000.0,
+   40000.0,
+   -2000.0,
+   2000.0
+  ],
+  "water_band": [
+   24000.0,
+   40000.0,
+   -1000.0,
+   1000.0
+  ],
+  "water_band_note": "left completely empty by job 42 (bare slab top until job 71 cuts it). The promenades on both banks are paved right up to the band's edges at the sidewalk level; a 15-20 m water channel with a gentle curve fits inside the band, and its stone banks and railings go on the band's edge strips.",
+  "centreline": [
+   [
+    24000.0,
+    0.0
+   ],
+   [
+    40000.0,
+    0.0
+   ]
+  ],
+  "promenades": [
+   [
+    24038.5,
+    31300.0,
+    -2000.0,
+    -1000.0
+   ],
+   [
+    32300.0,
+    39961.5,
+    -2000.0,
+    -1000.0
+   ],
+   [
+    24038.5,
+    31300.0,
+    1000.0,
+    2000.0
+   ],
+   [
+    32300.0,
+    39961.5,
+    1000.0,
+    2000.0
+   ]
+  ],
+  "bridges": [
+   {
+    "kind": "road",
+    "x0": 30800.0,
+    "x1": 32800.0,
+    "carries": "Lumen Avenue: carriageway x 31300..32300 between kerbs, 5 m sidewalks either side; asphalt and kerbs end at y -1000 and 1000"
+   },
+   {
+    "kind": "foot",
+    "x0": 24038.5,
+    "x1": 24600.0,
+    "carries": "the west waterfront walk, at the canal mouth"
+   },
+   {
+    "kind": "foot",
+    "x0": 39400.0,
+    "x1": 39961.5,
+    "carries": "the east waterfront walk, at the canal mouth"
+   },
+   {
+    "kind": "foot",
+    "x0": 27400.0,
+    "x1": 28000.0,
+    "carries": "a mid-block footbridge between blocks SW and NW"
+   },
+   {
+    "kind": "foot",
+    "x0": 35800.0,
+    "x1": 36400.0,
+    "carries": "a mid-block footbridge from the globe plaza (block NE) to block SE"
+   }
+  ]
+ },
+ "lamps": [
+  [
+   25700.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   27800.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   29900.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   33700.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   36000.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   38300.0,
+   -8430.0,
+   "street"
+  ],
+  [
+   28000.0,
+   -9570.0,
+   "street"
+  ],
+  [
+   29900.0,
+   -9570.0,
+   "street"
+  ],
+  [
+   33700.0,
+   -9570.0,
+   "street"
+  ],
+  [
+   36000.0,
+   -9570.0,
+   "street"
+  ],
+  [
+   38300.0,
+   -9570.0,
+   "street"
+  ],
+  [
+   25700.0,
+   10430.0,
+   "street"
+  ],
+  [
+   27800.0,
+   10430.0,
+   "street"
+  ],
+  [
+   29900.0,
+   10430.0,
+   "street"
+  ],
+  [
+   33700.0,
+   10430.0,
+   "street"
+  ],
+  [
+   36000.0,
+   10430.0,
+   "street"
+  ],
+  [
+   38300.0,
+   10430.0,
+   "street"
+  ],
+  [
+   25700.0,
+   11570.0,
+   "street"
+  ],
+  [
+   27800.0,
+   11570.0,
+   "street"
+  ],
+  [
+   29900.0,
+   11570.0,
+   "street"
+  ],
+  [
+   33700.0,
+   11570.0,
+   "street"
+  ],
+  [
+   36000.0,
+   11570.0,
+   "street"
+  ],
+  [
+   38300.0,
+   11570.0,
+   "street"
+  ],
+  [
+   31230.0,
+   -7100.0,
+   "street"
+  ],
+  [
+   31230.0,
+   -4600.0,
+   "street"
+  ],
+  [
+   31230.0,
+   -2100.0,
+   "street"
+  ],
+  [
+   31230.0,
+   2100.0,
+   "street"
+  ],
+  [
+   31230.0,
+   4433.3,
+   "street"
+  ],
+  [
+   31230.0,
+   6766.7,
+   "street"
+  ],
+  [
+   31230.0,
+   9100.0,
+   "street"
+  ],
+  [
+   32370.0,
+   -7100.0,
+   "street"
+  ],
+  [
+   32370.0,
+   -4600.0,
+   "street"
+  ],
+  [
+   32370.0,
+   -2100.0,
+   "street"
+  ],
+  [
+   32370.0,
+   2100.0,
+   "street"
+  ],
+  [
+   32370.0,
+   4433.3,
+   "street"
+  ],
+  [
+   32370.0,
+   6766.7,
+   "street"
+  ],
+  [
+   32370.0,
+   9100.0,
+   "street"
+  ],
+  [
+   24148.5,
+   -9561.5,
+   "promenade"
+  ],
+  [
+   24148.5,
+   -7141.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   -4720.5,
+   "promenade"
+  ],
+  [
+   24148.5,
+   -2300.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   2300.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   4525.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   6750.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   8975.0,
+   "promenade"
+  ],
+  [
+   24148.5,
+   11200.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   -9561.5,
+   "promenade"
+  ],
+  [
+   39851.5,
+   -7141.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   -4720.5,
+   "promenade"
+  ],
+  [
+   39851.5,
+   -2300.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   2300.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   4525.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   6750.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   8975.0,
+   "promenade"
+  ],
+  [
+   39851.5,
+   11200.0,
+   "promenade"
+  ],
+  [
+   24800.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   27200.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   28200.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   30600.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   33000.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   34300.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   35600.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   36600.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   37900.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   39200.0,
+   -1150.0,
+   "promenade"
+  ],
+  [
+   24800.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   27200.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   28200.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   30600.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   33000.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   34300.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   35600.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   36600.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   37900.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   39200.0,
+   1150.0,
+   "promenade"
+  ],
+  [
+   26230.0,
+   -12400.0,
+   "street"
+  ],
+  [
+   27370.0,
+   -12400.0,
+   "street"
+  ]
+ ],
+ "lamps_note": "street lamps stand 70 cm in from the kerb face with the head over the road; promenade lanterns are 4.5 m posts. Street trees and palms go between them (job 44).",
+ "gate_avenue_ground_asphalt_top": -3798.6000000000004
+}
