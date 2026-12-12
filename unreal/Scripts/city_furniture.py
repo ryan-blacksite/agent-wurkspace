@@ -39,6 +39,10 @@ What it builds (label prefix furnx_, folder City/Furniture, new assets only in /
   clear.ground. Additions only: at the start it destroys only its own furnx_ actors and never saves.
 - Everything is instanced: one actor per part (one mesh and one material) across the whole city. Kiosk names and
   shelter ad words are TextRender actors.
+- Collision, as city_crossings does it: benches, racks, planters, bike frames and tyres and the solid panels (kiosk
+  and newsbox bodies, roofs, the shelter's roof, beam, bench and ad wall) collide with their own triangles; bollards,
+  bins and posts get a simple upright 10-sided shape. Glass, leaves, lit parts and small trim are visual only. Old
+  collision is removed first, so a rerun never stacks a second shape.
 
 Run in the live editor (PC session only, after Bridget's batch):
     py "Scripts/city_furniture.py"
@@ -334,8 +338,11 @@ def arc_pts(c, r, a0, a1, plane="yz", steps=8):
 MESH = {}
 
 
-def build_mesh(name, parts):
-    """The static mesh asset ASSETS/name from closed parts (street_life's recipe): one section, one material slot."""
+def build_mesh(name, parts, collision=None):
+    """The static mesh asset ASSETS/name from closed parts (street_life's recipe): one section, one material slot.
+    collision (city_crossings' kinds): None (visual only: glass, trim, leaves, lit parts), "complex" (collides with
+    its own triangles: benches, panels, planters, racks) or "upright" (a simple 10-sided k-DOP round the vertical
+    axis: bollards, bins, posts)."""
     path = f"{ASSETS}/{name}"
     sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if sm is None:
@@ -366,18 +373,51 @@ def build_mesh(name, parts):
     # 'More overridden materials' on every actor using the mesh
     for _ in range(max(sm.get_num_sections(0), 1) - len(sm.static_materials)):
         sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    if collision:
+        set_collision(sm, name, collision)
     MESH_INFO[name] = ntri
+    COLLISION[collision or "none"] = COLLISION.get(collision or "none", 0) + 1
     return sm
 
 
 MESH_INFO = {}
+COLLISION = {}
 
 
-def cbm(sx, sy, sz, e):
-    """(key, mesh) of a chamfered box at its real size, built once per size."""
+def set_collision(sm, name, kind):
+    """Collision for a generated mesh, as city_crossings does it (best effort, logged when the editor refuses it)."""
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.remove_collisions(sm)          # a rerun would stack a second k-DOP on the first
+        if kind == "upright":
+            sub.add_simple_collisions(sm, unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: simple collision not set ({e})")
+    try:
+        bs = sm.get_editor_property("body_setup")
+        flag = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if kind == "complex" else \
+            unreal.CollisionTraceFlag.CTF_USE_DEFAULT
+        if bs is not None:
+            bs.set_editor_property("collision_trace_flag", flag)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: collision trace flag not set ({e})")
+
+
+# collision of the chamfered panels by part name (anything not listed is visual only: glass, trim, lit parts)
+PANEL_COLLISION = {"bench_slat": "complex", "bench_back": "complex", "news_body": "complex", "news_top": "complex",
+                   "kiosk_plinth": "complex", "kiosk_body": "complex", "kiosk_counter": "complex",
+                   "kiosk_roof": "complex", "kiosk_post": "upright", "shelter_post": "upright",
+                   "shelter_roof": "complex", "shelter_beam": "complex", "shelter_slat": "complex",
+                   "shelter_adframe": "complex", "shelter_signpost": "upright"}
+
+
+def cbm(sx, sy, sz, e, collision=None):
+    """(key, mesh) of a chamfered box at its real size, built once per size and collision kind (a solid panel and a
+    visual-only one of the same size are two meshes, so glass never collides)."""
     key = "cb_%d_%d_%d_%d" % tuple(int(round(v * 10)) for v in (sx, sy, sz, e))
+    key += {"complex": "_c", "upright": "_u"}.get(collision, "")
     if key not in MESH:
-        MESH[key] = build_mesh("SM_Furn_" + key, [cb_part(sx, sy, sz, e)])
+        MESH[key] = build_mesh("SM_Furn_" + key, [cb_part(sx, sy, sz, e)], collision)
     return key, MESH[key]
 
 
@@ -409,27 +449,27 @@ def bench_frame_parts(arm):
 def make_meshes():
     """Every furniture mesh, built once (SM_Furn_*)."""
     b = build_mesh
-    MESH["bench_end"] = b("SM_Furn_BenchEnd", bench_frame_parts(True))
-    MESH["bench_mid"] = b("SM_Furn_BenchMid", bench_frame_parts(False))
+    MESH["bench_end"] = b("SM_Furn_BenchEnd", bench_frame_parts(True), "complex")
+    MESH["bench_mid"] = b("SM_Furn_BenchMid", bench_frame_parts(False), "complex")
     MESH["bin_body"] = b("SM_Furn_BinBody", [lathe_part([(2.4, 21.0), (3.2, 22.4), (77.0, 23.4), (78.0, 24.0),
-                                                       (79.2, 24.0), (79.6, 23.2)], 32)])
+                                                       (79.2, 24.0), (79.6, 23.2)], 32)], "upright")
     MESH["bin_foot"] = b("SM_Furn_BinFoot", [lathe_part([(0.0, 18.5), (2.6, 18.5), (3.0, 18.0)], 24)])
     MESH["bin_lid"] = b("SM_Furn_BinLid", [lathe_part([(79.4, 24.7), (82.5, 24.7), (86.0, 23.0), (89.0, 20.5),
                                                      (90.0, 17.0), (89.6, 13.5), (84.0, 13.0), (80.6, 12.5)], 32)])
     MESH["bollard"] = b("SM_Furn_Bollard", [lathe_part([(1.6, 10.2), (80.0, 10.2), (84.0, 9.9), (87.5, 8.2),
-                                                       (90.0, 5.5), (91.2, 2.0)], 28)])
+                                                       (90.0, 5.5), (91.2, 2.0)], 28)], "upright")
     MESH["bollard_band"] = b("SM_Furn_BollardBand", [lathe_part([(69.0, 10.45), (69.3, 10.6), (73.7, 10.6),
                                                                 (74.0, 10.45)], 28)])
     MESH["bollard_base"] = b("SM_Furn_BollardBase", [lathe_part([(0.0, 14.5), (1.2, 14.5), (2.2, 12.6)], 28)])
     # a Sheffield stand: the U in the y-z plane, 70 cm long, 82 cm tall, 48 mm tube, foot flanges
     u = [(0.0, -35.0, 1.0), (0.0, -35.0, 68.0)] + arc_pts((0.0, -21.0, 68.0), 14.0, 180.0, 90.0, "yz", 6)[1:] + \
         [(0.0, 21.0, 82.0)] + arc_pts((0.0, 21.0, 68.0), 14.0, 90.0, 0.0, "yz", 6)[1:] + [(0.0, 35.0, 1.0)]
-    MESH["stand"] = b("SM_Furn_Sheffield", [tube_part(u, 2.4, 14)])
+    MESH["stand"] = b("SM_Furn_Sheffield", [tube_part(u, 2.4, 14)], "complex")
     MESH["stand_foot"] = b("SM_Furn_SheffieldFoot", [lathe_part([(0.0, 6.0), (0.9, 6.0), (1.6, 4.2)], 16)])
     # a bike, length along y, wheels in the y-z plane at x 0: wheelbase 104 cm, 68 cm wheels
     rear, front = (0.0, -42.0, 34.3), (0.0, 62.0, 34.3)       # tyres just touch the ground
     MESH["tyre"] = b("SM_Furn_BikeTyre", [torus_part(32.6, 1.7, 48, 10, rear[1], rear[2]),
-                                         torus_part(32.6, 1.7, 48, 10, front[1], front[2])])
+                                         torus_part(32.6, 1.7, 48, 10, front[1], front[2])], "complex")
     wheel = []
     for c in (rear, front):
         wheel.append(torus_part(30.4, 0.9, 48, 8, c[1], c[2]))
@@ -450,7 +490,7 @@ def make_meshes():
         frame.append(tube_part([(sx * 0.4, 0.0, 28.0), (sx, -41.0, 34.0)], 0.95, 8))
         frame.append(tube_part([(sx * 0.3, -13.0, 77.0), (sx, -41.0, 35.0)], 0.85, 8))
         frame.append(tube_part([(sx * 0.4, 51.4, 62.0), (sx, 58.0, 45.0), (sx, 61.5, 34.0)], 1.1, 8))
-    MESH["bike_frame"] = b("SM_Furn_BikeFrame", frame)
+    MESH["bike_frame"] = b("SM_Furn_BikeFrame", frame, "complex")
     parts = [tube_part([(0.0, -14.4, 82.0), (0.0, -16.8, 93.0)], 1.35, 10),                  # seat post
              ellipsoid_part(7.5, 14.0, 3.2, 0.0, -18.0, 95.5, 16, 10, 0.55),                # saddle
              tube_part([(0.0, 46.2, 85.0), (0.0, 51.0, 92.0)], 1.3, 10)]                    # stem
@@ -470,7 +510,7 @@ def make_meshes():
     # a hollow turned precast planter, 1.28 m across: soil sits 9 cm below the lip
     MESH["planter"] = b("SM_Furn_Planter", [lathe_part([(0.0, 60.0), (1.5, 61.5), (50.0, 63.0), (54.5, 64.0),
                                                        (56.0, 63.0), (56.0, 57.5), (54.5, 56.8), (46.5, 56.0)],
-                                                      48)])
+                                                      48)], "complex")
     MESH["soil"] = b("SM_Furn_PlanterSoil", [lathe_part([(44.0, 55.6), (47.0, 55.9), (47.5, 55.6)], 40)])
 
 
@@ -628,7 +668,8 @@ class Frame:
     def cb(self, key, mat, lx, ly, lz, sx, sy, sz, e=0.6, pitch=0.0):
         """A chamfered panel sx x sy x sz centred at (lx, ly, lz). Its part key carries its size, so two sizes under
         one name (the shelter's back and front posts) are two parts, never one part with two meshes."""
-        k, m = cbm(sx, sy, sz, min(e, sx / 3.0, sy / 3.0, sz / 3.0))
+        col = PANEL_COLLISION.get(key) or PANEL_COLLISION.get(key.rsplit("_", 1)[0])
+        k, m = cbm(sx, sy, sz, min(e, sx / 3.0, sy / 3.0, sz / 3.0), col)
         self.put(f"{key}_{k[3:]}", m, mat, lx, ly, lz, 0.0, pitch)
 
     def text(self, label, s, lx, ly, lz, size, color, face=1.0, turn=0.0):
@@ -1051,7 +1092,7 @@ def run():
     for side in sides:
         fill_side(side, clear, batch)
     log(f"built {len(MESH_INFO)} meshes in {ASSETS} ({sum(MESH_INFO.values())} triangles; the chamfered panels "
-        f"one per size)")
+        f"one per size); collision: " + ", ".join(f"{k} {v}" for k, v in sorted(COLLISION.items())))
     batch.flush()
     spawn_texts()
     total = sum(placed.values())
