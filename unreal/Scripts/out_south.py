@@ -1,27 +1,31 @@
-"""out_south: the South district, new blocks south of the downtown grid (job 36 of the office swarm).
+"""out_south: the Strip, the South district's night out (job 36 of the office swarm, theme of district_plan).
 
-SWARM.md job 36, the district brief (35-39):
-"Each fills its own blocks (outskirts_plan.district_blocks("<district>")) with a mix close to outskirts_plan.MIX:
-mid-rise, housing, shops, at least one park, at least one 4-6 deck garage. Keep buildings EDGE_KEEP inside the block
-line. Pick each block's use with outskirts_plan.seed(block). Leave a block empty (logged) rather than force a building
-onto steep or blocked ground."
+SWARM.md, "## 36. The Strip": the boulevard is the cross street between rows S4 and S5. Hotels on the S4 and S5
+blocks face it, set back behind fountain lakes (a long pool between the hotel and the sidewalk, fountain heads in rows),
+with lit porte-cocheres and marquee signs. A few low lit malls and clubs sit on the row behind. Towers are tall, stepped
+glass in white, silver and pale grey, lit at night. The arena and theatre blocks are kept for jobs 64 and 65.
 
 Ryan (Dec 11): "Get all those agents working on shit in the city. I want to blast the fuck out of it to make it grow.
 Don't tear anything down. Just add new shit where needed. Outskirts of the city to expand the city."
 
-What it builds (prefix osoux_, folder City/Outskirts/South, new materials in /Game/City/Outskirts/South,
-named M_OutS_*):
-- The nine blocks of outskirts_plan.DISTRICTS["south"] (A-D x S4-S6): three mid-rise towers (6-14 floors, one with a
-  setback), three housing blocks (a courtyard block of 4-8 floors, or a row of six townhouses with gardens), one shop
-  block (a strip with a car park and a cafe, or a glass market hall), one park (lawns, paths, trees, benches, a
-  playground and a fountain) and one 4-6 deck parking garage.
-- Nothing is graded. Each footprint is traced 5 x 5 and skipped when the ground under it varies by more than
-  SLOPE_BUILD or there is no ground. A building sits on a stone plinth from the lowest ground under its footprint, up to
-  Z_STEP above the highest, so nothing floats or sinks.
-- Every spot is checked with city_clear.Clearance before anything is placed, and claimed after. Anything blocked is
-  skipped and logged. A block that fails is left empty and logged.
-- Additions only. The only actors it destroys are its own osoux_ actors, on a re-run. Removes: nothing.
-- Instanced: one actor per part per material across the district, so the actor count stays low.
+Places come from district_plan.theme_blocks("strip") and district_plan.THEMES["strip"]. The boulevard's edges come from
+outskirts_plan.ROWS_OUT (the gap between S5 and S4). Building sizes are local constants (district_plan has none).
+Materials are existing /Game assets only (MATERIALS below). Nothing new is created.
+
+What it builds (prefix osoux_, folder City/Outskirts/South):
+- Allocation: largest remainder over THEMES["strip"], each use at least one block. Boulevard blocks take hotels
+  first, then a mall; the rest of the row behind gets clubs, the second mall, a park and a garage.
+- Hotels (boulevard): a three-floor white podium, then two glass tiers, stepped, 14-20 floors, a lit lobby and crown.
+  Each has a fountain lake between it and the sidewalk (a stone basin, water, a row of jet heads), a lit porte-cochere
+  over the entrance and a lit marquee pylon.
+- Malls (boulevard and behind): a low two-storey lit strip with car park.
+- Clubs: three dark, lit-edged halls with entrance glass and signs.
+- Park: lawns, paths, trees, benches, a playground and a fountain.
+- Garage: 4-6 parked levels.
+
+Safety: destroys only osoux_ actors on a re-run. Removes: nothing. Every spot is checked with city_clear.Clearance
+before it is placed and claimed after. Plinths start from the lowest ground under the footprint and top out at
+Z_STEP above the highest; footprints over SLOPE_BUILD or with no ground are skipped. Everything is logged.
 
 Run in the live editor (PC session only, after job 34 out_roads):
     py "Scripts/out_south.py"
@@ -39,54 +43,55 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import city_clear as CC  # noqa: E402
+import district_plan as DP  # noqa: E402
 import outskirts_plan as OP  # noqa: E402
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-mel = unreal.MaterialEditingLibrary
-MP = unreal.MaterialProperty
-tools = unreal.AssetToolsHelpers.get_asset_tools()
 
 P = "osoux_"
-DISTRICT = "south"
+DISTRICT = "strip"
 FOLDER = "City/Outskirts/South"
-ASSETS = "/Game/City/Outskirts/South"
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 
-LOT = 4500.0           # mid-rise, housing and garage footprint (45 m square)
-LOT_SHOP = 4200.0      # shops footprint (42 m square)
-PLINTH_RIM = 150.0     # the plinth runs this far past the footprint on every side
-PLINTH_DEPTH = 100.0   # the plinth starts this far under the lowest ground
-Z_STEP = 20.0          # the plinth top sits this far above the highest ground under the footprint
-TOP_CLAIM = 6200.0     # height claimed above the plinth top (14 storeys and roof plant fit)
-FH = 380.0             # mid-rise floor to floor
-HFH = 350.0            # housing floor to floor
-GROUND_MAX = 50000.0   # a ground hit above this is the sky or a stray hit, not land
+# Existing /Game materials only (verified present under unreal/Content on main).
+MATERIALS = {
+    "stone": "/Game/City/Plazas/M_PLZ_Stone",
+    "concrete": "/Game/City/Plazas/M_PLZ_Concrete",
+    "white": "/Game/City/Plazas/M_PLZ_White",
+    "panel": "/Game/Bay/ReskinDetail/MI_Reskx_PanelWhite",
+    "grey": "/Game/Bay/ReskinDetail/MI_Reskx_PanelGrey",
+    "glass": "/Game/Bay/MI_Bay_GlassSilver",
+    "glass_dark": "/Game/Bay/MI_Bay_DarkGlass",
+    "silver": "/Game/Bay/ReskinDetail/MI_Reskx_Silver_Flat",
+    "dark": "/Game/City/Plazas/M_PLZ_DarkMetal",
+    "black": "/Game/City/Plazas/M_PLZ_Black",
+    "metal": "/Game/City/Plazas/M_PLZ_Steel",
+    "lit": "/Game/City/Signage/M_SGN_GlowWhite",
+    "lawn": "/Game/Bay/MI_Bay_Lawn",
+    "water": "/Game/City/Plazas/M_PLZ_Water",
+    "green": "/Game/Bay/TreesDetail/M_TreeX_LeafLight",
+}
+MATS = {}
+
+# Building sizes (cm). district_plan carries places only, so the sizes live here.
+HOTEL = 4200.0          # hotel footprint side (42 m)
+LOT = 4500.0            # garage and club footprint (45 m)
+LOT_SHOP = 4200.0       # mall footprint (42 m)
+PLINTH_RIM = 150.0
+PLINTH_DEPTH = 100.0    # the plinth starts this far under the lowest ground
+Z_STEP = 20.0           # the plinth top sits this far above the highest ground under the footprint
+TOP_CLAIM = 8600.0      # claimed height above the plinth top (20 floors and the crown fit)
+FH = 380.0              # hotel and mid-rise floor to floor
+GROUND_MAX = 50000.0    # a ground hit above this is the sky or a stray hit, not land
+LAKE_DEPTH = 2000.0     # a fountain lake runs from the sidewalk line this far in (cm)
+LAKE_EDGE = 200.0       # the lake starts this far in from the sidewalk line
+LAKE_GAP = 150.0        # the hotel plinth keeps this far back from the lake's far end
 
 L = []
 placed = {}
 skipped = {}
-MATS = {}
-
-# key: (rgb, roughness, metallic, emissive strength or None). Whites, greys, glass, metal, dark greys and blacks.
-# Greens are for planting only; there are no browns anywhere.
-MAT_SPECS = {
-    "stone": ((0.46, 0.47, 0.48), 0.85, 0.0, None),
-    "concrete": ((0.62, 0.63, 0.63), 0.80, 0.0, None),
-    "white": ((0.80, 0.80, 0.79), 0.50, 0.0, None),
-    "grey": ((0.52, 0.54, 0.56), 0.55, 0.05, None),
-    "panel": ((0.68, 0.69, 0.70), 0.50, 0.10, None),
-    "glass": ((0.05, 0.09, 0.11), 0.06, 0.40, None),
-    "lobby": ((0.85, 0.87, 0.88), 0.30, 0.0, 0.9),
-    "lit": ((0.95, 0.95, 0.93), 0.40, 0.0, 2.2),
-    "dark": ((0.05, 0.05, 0.055), 0.40, 0.80, None),
-    "black": ((0.012, 0.012, 0.014), 0.50, 0.30, None),
-    "metal": ((0.60, 0.61, 0.63), 0.30, 1.00, None),
-    "green": ((0.06, 0.13, 0.06), 0.75, 0.0, None),
-    "lawn": ((0.10, 0.18, 0.08), 0.85, 0.0, None),
-    "water": ((0.03, 0.08, 0.11), 0.05, 0.10, None),
-}
 
 
 def log(msg):
@@ -99,39 +104,17 @@ def skip(what, category, detail):
     log(f"skip {what}: {detail}")
 
 
-# ------------------------------------------------------------------ materials
-def make_mat(key, rgb, rough, metal, emit):
-    name = "M_OutS_" + key
-    path = f"{ASSETS}/{name}"
-    m = unreal.load_asset(path)
-    if m is None:
-        m = tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
-    if m is None:
-        raise RuntimeError(f"could not create material {path}")
-    mel.delete_all_material_expressions(m)
-    try:
-        m.set_editor_property("used_with_instanced_static_meshes", True)
-    except Exception as e:  # noqa: BLE001
-        log(f"  note: {name}: used_with_instanced_static_meshes not set ({e})")
-    col = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
-    col.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
-    mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
-    r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 150)
-    r.set_editor_property("r", float(rough))
-    mel.connect_material_property(r, "", MP.MP_ROUGHNESS)
-    mt = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 250)
-    mt.set_editor_property("r", float(metal))
-    mel.connect_material_property(mt, "", MP.MP_METALLIC)
-    if emit:
-        e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
-        e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
-        mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
-    mel.recompile_material(m)
-    return m
-
-
-def build_materials():
-    return {k: make_mat(k, *spec) for k, spec in MAT_SPECS.items()}
+def load_materials():
+    missing = []
+    for key, path in MATERIALS.items():
+        m = unreal.load_asset(path)
+        if m is None:
+            missing.append(path)
+        else:
+            MATS[key] = m
+    if missing:
+        raise RuntimeError("missing materials (not on main): " + ", ".join(missing))
+    log(f"materials: {len(MATS)} existing /Game assets loaded, none created")
 
 
 # ------------------------------------------------------------------ instancing
@@ -160,7 +143,7 @@ def ism_actor(label, mesh, mat, transforms):
 
 
 class Batch:
-    """Pieces grouped by (part label, mesh, material name); flush() makes one instanced actor per group."""
+    """Pieces grouped by (part label, mesh, material key); flush() makes one instanced actor per group."""
 
     def __init__(self):
         self.q = {}
@@ -232,11 +215,23 @@ def ground_z(clear, x, y):
 
 
 def ground_grid(clear, cx, cy, span, n=5):
-    """(lowest, highest) ground over an n x n grid across a square of side span centred at cx, cy; None if any miss."""
+    """(lowest, highest) ground over an n x n grid across a square of side span; None if any sample misses."""
     lo = hi = None
     for i in range(n):
         for j in range(n):
             z = ground_z(clear, cx + (i / (n - 1.0) - 0.5) * span, cy + (j / (n - 1.0) - 0.5) * span)
+            if z is None:
+                return None
+            lo = z if lo is None else min(lo, z)
+            hi = z if hi is None else max(hi, z)
+    return lo, hi
+
+
+def ground_rect(clear, xa, xb, ya, yb, nx=7, ny=3):
+    lo = hi = None
+    for i in range(nx):
+        for j in range(ny):
+            z = ground_z(clear, xa + (xb - xa) * i / (nx - 1.0), ya + (yb - ya) * j / (ny - 1.0))
             if z is None:
                 return None
             lo = z if lo is None else min(lo, z)
@@ -258,7 +253,7 @@ def car(f, lx, ly, z0, yaw, paint):
         f.box("car_wheel", "black", lx + px, ly + py, z0 + 35.0, 70.0, 26.0, 70.0, yaw)
     f.box("car_body", paint, lx, ly, z0 + 70.0, 440.0, 185.0, 60.0, yaw)
     px, py = rot2(yaw, -20.0, 0.0)
-    f.box("car_cabin", "glass", lx + px, ly + py, z0 + 130.0, 240.0, 160.0, 60.0, yaw)
+    f.box("car_cabin", "glass_dark", lx + px, ly + py, z0 + 130.0, 240.0, 160.0, 60.0, yaw)
 
 
 def bench(b, x, y, z0, yaw):
@@ -288,143 +283,131 @@ def plinth(f, fw, mn, base):
     f.box("plinth", "stone", 0.0, 0.0, z_low / 2.0, fw, fw, -z_low)
 
 
-# ------------------------------------------------------------------ mid-rise
+# ------------------------------------------------------------------ hotels
 def facade(f, s, z0, n, lobby):
-    """n floors of an s x s tier from z0: glass floors between white bands, dark fins, a glass lobby at the bottom."""
+    """n floors of an s x s tier from z0: glass floors between white bands, silver fins, a lit lobby at the bottom."""
     for k in range(n):
         z = z0 + k * FH
         if k == 0 and lobby:
-            f.box("mr_lobby", "lobby", 0.0, 0.0, z + (FH - 30.0) / 2.0, s + 16.0, s + 16.0, FH - 30.0)
+            f.box("ht_lobby", "lit", 0.0, 0.0, z + (FH - 30.0) / 2.0, s + 16.0, s + 16.0, FH - 30.0)
             continue
         gz, gh = z + FH / 2.0, FH - 70.0
         for sgn in (-1.0, 1.0):
-            f.box("mr_glass", "glass", sgn * (s / 2.0 + 8.0), 0.0, gz, 12.0, s - 240.0, gh)
-            f.box("mr_glass", "glass", 0.0, sgn * (s / 2.0 + 8.0), gz, s - 240.0, 12.0, gh)
+            f.box("ht_glass", "glass", sgn * (s / 2.0 + 8.0), 0.0, gz, 12.0, s - 240.0, gh)
+            f.box("ht_glass", "glass", 0.0, sgn * (s / 2.0 + 8.0), gz, s - 240.0, 12.0, gh)
     for k in range(1, n + 1):
-        f.box("mr_band", "white", 0.0, 0.0, z0 + k * FH, s + 12.0, s + 12.0, 30.0)
+        f.box("ht_band", "white", 0.0, 0.0, z0 + k * FH, s + 12.0, s + 12.0, 30.0)
     top = z0 + n * FH
     nf = int((s - 600.0) / 400.0) + 1
     step = (s - 600.0) / (nf - 1)
-    # fins stand on the plinth (or the tier below) and stop 30 cm under the floor band
     fin_z, fin_h = (z0 + top - 30.0) / 2.0, top - z0 - 30.0
     for i in range(nf):
         t = -(s - 600.0) / 2.0 + i * step
         for sgn in (-1.0, 1.0):
-            f.box("mr_fin", "dark", sgn * (s / 2.0 + 19.0), t, fin_z, 10.0, 16.0, fin_h)
-            f.box("mr_fin", "dark", t, sgn * (s / 2.0 + 19.0), fin_z, 16.0, 10.0, fin_h)
+            f.box("ht_fin", "silver", sgn * (s / 2.0 + 19.0), t, fin_z, 10.0, 16.0, fin_h)
+            f.box("ht_fin", "silver", t, sgn * (s / 2.0 + 19.0), fin_z, 16.0, 10.0, fin_h)
 
 
-def b_midrise(f, rng, s, n):
-    tiers = [(s, 0, n)]
-    if n >= 10 and rng.random() < 0.5:
-        # a setback: the lower floors on the full plan, the top three floors on two thirds of it
-        tiers = [(s, 0, n - 3), (s * 0.66, n - 3, 3)]
+def b_hotel(f, rng, s, front):
+    """A stepped tower: white podium of three floors, two glass tiers above, lit crown. front = -1 or +1 (the side of
+    the boulevard, where the lake, porte-cochere and entrance are)."""
+    n = rng.randint(14, 20)
+    podium = 3
+    a = (n - podium) // 2
+    b_ = n - podium - a
+    tiers = [(s, 0, podium, "white"), (s * 0.8, podium, a, "panel"), (s * 0.6, podium + a, b_, "panel")]
     top_s, top_z = s, 0.0
-    for i, (ts, k0, nf) in enumerate(tiers):
+    for i, (ts, k0, nf, body) in enumerate(tiers):
         z0 = k0 * FH
-        f.box("mr_body", "panel", 0.0, 0.0, z0 + nf * FH / 2.0, ts, ts, nf * FH)
+        f.box("ht_body", body, 0.0, 0.0, z0 + nf * FH / 2.0, ts, ts, nf * FH)
         facade(f, ts, z0, nf, lobby=(i == 0))
         top_s, top_z = ts, z0 + nf * FH
-    f.box("mr_parapet", "dark", 0.0, 0.0, top_z + 60.0, top_s + 40.0, top_s + 40.0, 120.0)
-    f.box("mr_plant", "metal", top_s * 0.18, top_s * 0.15, top_z + 180.0, 520.0, 420.0, 120.0)
-    f.box("mr_duct", "grey", -top_s * 0.20, -top_s * 0.16, top_z + 180.0, 360.0, 300.0, 120.0)
-    f.cyl("mr_tank", "white", -top_s * 0.22, top_s * 0.24, top_z + 120.0, top_z + 420.0, 150.0)
+    f.box("ht_parapet", "white", 0.0, 0.0, top_z + 60.0, top_s + 40.0, top_s + 40.0, 120.0)
+    f.box("ht_crown", "lit", 0.0, 0.0, top_z + 140.0, top_s + 20.0, top_s + 20.0, 40.0)
+    f.box("ht_plant", "metal", top_s * 0.18, top_s * 0.15, top_z + 220.0, 520.0, 420.0, 160.0)
+    # porte-cochere on the boulevard side: a cantilevered canopy over the entrance, with a lit soffit
+    f.box("ht_canopy", "dark", 0.0, front * (s / 2.0 + 500.0), 600.0, 2400.0, 1000.0, 50.0)
+    f.box("ht_soffit", "lit", 0.0, front * (s / 2.0 + 500.0), 572.0, 2300.0, 900.0, 4.0)
+    f.box("ht_door", "glass_dark", 0.0, front * (s / 2.0 + 8.0), 190.0, 1400.0, 12.0, 380.0)
+    # marquee pylon at the front corner, its pole down to the ground
+    px, py = s / 2.0 + 700.0, front * (s / 2.0 + 300.0)
+    f.cyl("ht_pole", "metal", px, py, -PLINTH_DEPTH - 1000.0, 1800.0, 20.0)
+    f.box("ht_sign", "lit", px, py, 1500.0, 420.0, 40.0, 900.0)
+    return top_z
 
 
-# ------------------------------------------------------------------ housing
-def b_housing_court(f, rng, s, n):
-    """A ring of four wings round a planted courtyard, n floors high."""
-    wing = 1200.0
-    h = n * HFH
-    inner = s / 2.0 - wing
-    wings = [(0.0, s / 2.0 - wing / 2.0, s, wing), (0.0, -s / 2.0 + wing / 2.0, s, wing),
-             (s / 2.0 - wing / 2.0, 0.0, wing, s - 2 * wing), (-s / 2.0 + wing / 2.0, 0.0, wing, s - 2 * wing)]
-    for i, (cx, cy, sx, sy) in enumerate(wings):
-        f.box("hs_body", "white" if i % 2 == 0 else "grey", cx, cy, h / 2.0, sx, sy, h)
-        for k in range(1, n + 1):
-            f.box("hs_band", "panel", cx, cy, k * HFH, sx + 12.0, sy + 12.0, 30.0)
-        for k in range(n):
-            gz, gh = k * HFH + HFH / 2.0, HFH - 70.0
-            for sgn in (-1.0, 1.0):
-                if sx >= sy:
-                    # long along x: the courtyard face stops short of the east and west wings
-                    outer = sgn * cy > 0
-                    length = sx - 300.0 if outer else sx - 2 * wing - 300.0
-                    f.box("hs_glass", "glass", cx, cy + sgn * (sy / 2.0 + 8.0), gz, length, 12.0, gh)
-                else:
-                    f.box("hs_glass", "glass", cx + sgn * (sx / 2.0 + 8.0), cy, gz, 12.0, sy - 300.0, gh)
-    f.box("hs_lawn", "lawn", 0.0, 0.0, 3.0, 2 * (inner - 100.0), 2 * (inner - 100.0), 6.0)
-    for _ in range(3):
-        lx, ly = rng.uniform(-600.0, 600.0), rng.uniform(-600.0, 600.0)
-        x, y = f.world(lx, ly)
-        tree(f.b, rng, x, y, f.oz + 6.0, rng.uniform(600.0, 850.0))
-    f.box("hs_plant", "metal", 0.0, s / 2.0 - wing / 2.0, h + 45.0, 300.0, 240.0, 90.0)
+def build_lake(clear, b, x0, x1, ya, yb):
+    """A fountain lake: stone basin, stone rim, water, and two rows of jet heads. Returns True if it was built."""
+    xa, xb = x0 + 300.0, x1 - 300.0
+    g = ground_rect(clear, xa, xb, ya, yb)
+    if g is None or g[1] - g[0] > 60.0:
+        skip(f"lake y {ya:.0f}..{yb:.0f}", "uneven ground", "ground missing or varies more than 60 cm")
+        return False
+    lo, hi = g
+    if not clear.is_clear(xa - 60.0, xb + 60.0, ya - 60.0, yb + 60.0, lo - PLINTH_DEPTH, hi + 200.0, margin=0.0):
+        skip(f"lake y {ya:.0f}..{yb:.0f}", "blocked", "something is in the way")
+        return False
+    cx, cy = (xa + xb) / 2.0, (ya + yb) / 2.0
+    wall_lo, wall_hi = lo - PLINTH_DEPTH, hi + 80.0
+    h_wall = wall_hi - wall_lo
+    zc = (wall_lo + wall_hi) / 2.0
+    b.box("lk_basin", "stone", cx, cy, (wall_lo + hi + 10.0) / 2.0, xb - xa, yb - ya, hi + 10.0 - wall_lo)
+    b.box("lk_wall", "stone", cx, ya - 30.0, zc, xb - xa + 120.0, 60.0, h_wall)
+    b.box("lk_wall", "stone", cx, yb + 30.0, zc, xb - xa + 120.0, 60.0, h_wall)
+    b.box("lk_wall", "stone", xa - 30.0, cy, zc, 60.0, yb - ya, h_wall)
+    b.box("lk_wall", "stone", xb + 30.0, cy, zc, 60.0, yb - ya, h_wall)
+    b.box("lk_water", "water", cx, cy, hi + 35.0, xb - xa, yb - ya, 50.0)
+    for row in (-1.0, 1.0):
+        y = cy + row * (yb - ya) / 4.0
+        x = xa + 900.0
+        while x < xb - 600.0:
+            b.cyl("lk_jet", "water", x, y, hi + 60.0, hi + 190.0, 22.0)
+            x += 1500.0
+    clear.claim(xa - 60.0, xb + 60.0, ya - 60.0, yb + 60.0, wall_lo, hi + 200.0)
+    return True
 
 
-def b_townhouses(f, rng, s):
-    """Six 3-storey townhouses in a row, each with a front and a back garden."""
-    n, uw, ud, fl, fh = 6, s / 6.0, 1200.0, 3, 330.0
-    h = fl * fh
-    for i in range(n):
-        cx = -s / 2.0 + uw * (i + 0.5)
-        f.box("th_body", "white" if i % 2 == 0 else "grey", cx, 0.0, h / 2.0, uw - 40.0, ud, h)
-        for k in range(fl):
-            for sgn in (-1.0, 1.0):
-                if k == 0 and sgn < 0:
-                    continue                      # the front door takes the ground floor front
-                f.box("th_glass", "glass", cx, sgn * (ud / 2.0 + 8.0), k * fh + fh / 2.0, uw - 240.0, 12.0, fh - 70.0)
-        f.box("th_door", "glass", cx, -ud / 2.0 - 8.0, 115.0, 120.0, 12.0, 230.0)
-        f.box("th_roof", "dark", cx, 0.0, h + 25.0, uw - 20.0, ud + 20.0, 50.0)
-        gl = (s / 2.0 - ud / 2.0 - 30.0)          # garden depth each side of the house
-        for sgn in (-1.0, 1.0):
-            f.box("th_garden", "lawn", cx, sgn * (ud / 2.0 + 30.0 + gl / 2.0), 3.0, uw - 80.0, gl, 6.0)
-        f.box("th_hedge", "green", cx, -s / 2.0 + 60.0, 60.0, uw - 120.0, 120.0, 120.0)
+def hotel_offsets(pref):
+    """Lot offsets with the preferred side first (the side away from the boulevard)."""
+    first = [o for o in LOT_OFFSETS if o[1] == pref]
+    return first + [o for o in LOT_OFFSETS if o not in first]
 
 
-def b_housing(f, rng, s):
-    if rng.random() < 0.5:
-        b_housing_court(f, rng, s, rng.randint(4, 8))
-    else:
-        b_townhouses(f, rng, s)
-
-
-# ------------------------------------------------------------------ shops
-def b_shops(f, rng, s):
-    """A two-storey retail strip along the back, a car park in front, a glass cafe on the corner."""
+# ------------------------------------------------------------------ malls, clubs, garages, park
+def b_mall(f, rng, s):
+    """A low two-storey lit strip along the back of the lot, a car park in front, a glass cafe on the corner."""
     H, bd = 860.0, 1400.0
-    yb = s / 2.0 - bd / 2.0          # strip centre
-    yf = s / 2.0 - bd                # front line of the strip (faces -y, to the car park)
-    f.box("sh_body", "white", 0.0, yb, H / 2.0, s, bd, H)
-    f.box("sh_glass", "glass", 0.0, yf - 8.0, 210.0, s - 400.0, 12.0, 380.0)
-    f.box("sh_canopy", "dark", 0.0, yf - 55.0, 440.0, s - 400.0, 110.0, 20.0)
-    f.box("sh_sign", "lit", -s * 0.2, yf - 6.0, 640.0, 1400.0, 12.0, 80.0)
-    f.box("sh_roof", "dark", 0.0, yb, H + 40.0, s + 40.0, bd + 40.0, 80.0)
-    f.box("sh_park", "concrete", 0.0, (yf - s / 2.0) / 2.0, 3.0, s - 300.0, yf + s / 2.0, 6.0)
-    for i, x in enumerate((-1500.0, -1000.0, -500.0, 0.0, 500.0, 1000.0, 1500.0)):
+    yb = s / 2.0 - bd / 2.0
+    yf = s / 2.0 - bd
+    f.box("ml_body", "white", 0.0, yb, H / 2.0, s, bd, H)
+    f.box("ml_glass", "glass", 0.0, yf - 8.0, 210.0, s - 400.0, 12.0, 380.0)
+    f.box("ml_canopy", "dark", 0.0, yf - 55.0, 440.0, s - 400.0, 110.0, 20.0)
+    f.box("ml_sign", "lit", -s * 0.2, yf - 6.0, 640.0, 1400.0, 12.0, 80.0)
+    f.box("ml_roof", "dark", 0.0, yb, H + 40.0, s + 40.0, bd + 40.0, 80.0)
+    f.box("ml_park", "concrete", 0.0, (yf - s / 2.0) / 2.0, 3.0, s - 300.0, yf + s / 2.0, 6.0)
+    for x in (-1500.0, -1000.0, -500.0, 0.0, 500.0, 1000.0, 1500.0):
         car(f, x, -700.0, 6.0, 90.0, rng.choice(("white", "grey", "dark")))
-    f.box("sh_cafe", "glass", s / 2.0 - 600.0, -s / 2.0 + 600.0, 136.0, 800.0, 800.0, 260.0)
-    f.box("sh_cafe_roof", "dark", s / 2.0 - 600.0, -s / 2.0 + 600.0, 281.0, 880.0, 880.0, 30.0)
+    f.box("ml_cafe", "glass", s / 2.0 - 600.0, -s / 2.0 + 600.0, 136.0, 800.0, 800.0, 260.0)
+    f.box("ml_cafe_roof", "dark", s / 2.0 - 600.0, -s / 2.0 + 600.0, 281.0, 880.0, 880.0, 30.0)
 
 
-def b_market(f, rng, s):
-    """A glass-walled market hall on a steel frame, stalls with produce."""
-    w = s - 700.0
-    f.box("mk_floor", "concrete", 0.0, 0.0, 6.0, w, w, 12.0)
-    f.box("mk_roof", "glass", 0.0, 0.0, 640.0, w + 300.0, w + 300.0, 30.0)
-    for sgn in (-1.0, 1.0):
-        f.box("mk_wall", "glass", sgn * w / 2.0, 0.0, 318.0, 12.0, w, 613.0)
-        f.box("mk_wall", "glass", 0.0, sgn * w / 2.0, 318.0, w, 12.0, 613.0)
-    for ox in (-w / 2.0 + 100.0, w / 2.0 - 100.0):
-        for oy in (-w / 2.0 + 100.0, w / 2.0 - 100.0):
-            f.box("mk_col", "metal", ox, oy, 318.0, 60.0, 60.0, 613.0)
-    f.box("mk_light", "lit", 0.0, 0.0, 600.0, w - 300.0, w - 300.0, 6.0)
-    for i in range(4):
-        cx = -w * 0.3 + i * w * 0.2
-        f.box("mk_stall", "white", cx, 0.0, 45.0, 500.0, 900.0, 90.0)
-        f.box("mk_goods", "green", cx, 0.0, 130.0, 380.0, 720.0, 80.0)
+def b_clubs(f, rng, s):
+    """Three low clubs in a row, each a different dark look with lit edges and an entrance glass, on a plaza."""
+    uw, ud, h = s / 3.0, 2400.0, 900.0
+    f.box("cl_plaza", "concrete", 0.0, 0.0, 3.0, s - 200.0, s - 200.0, 6.0)
+    looks = ("black", "dark", "concrete")
+    for i in range(3):
+        cx = -s / 3.0 + i * s / 3.0
+        body = looks[i]
+        f.box("cl_body", body, cx, 0.0, h / 2.0, uw - 100.0, ud, h)
+        f.box("cl_edge", "lit", cx, -ud / 2.0 - 6.0, h - 60.0, uw - 160.0, 12.0, 16.0)
+        f.box("cl_edge", "lit", cx - (uw - 100.0) / 2.0 - 6.0, 0.0, h / 2.0, 12.0, ud - 200.0, 12.0)
+        f.box("cl_edge", "lit", cx + (uw - 100.0) / 2.0 + 6.0, 0.0, h / 2.0, 12.0, ud - 200.0, 12.0)
+        f.box("cl_door", "glass_dark", cx, -ud / 2.0 - 8.0, 200.0, 600.0, 12.0, 300.0)
+        f.box("cl_sign", "lit", cx, -ud / 2.0 - 14.0, h + 40.0, 700.0, 12.0, 80.0)
+        f.box("cl_roof", "dark", cx, 0.0, h + 20.0, uw - 80.0, ud + 20.0, 40.0)
 
 
-# ------------------------------------------------------------------ parking
 def b_parking(f, rng, s, levels):
     """A garage of `levels` parked decks and an open roof, on columns with guard screens."""
     LH = 330.0
@@ -451,7 +434,6 @@ def b_parking(f, rng, s, levels):
                 car(f, x, y, z0, 0.0, rng.choice(("white", "grey", "dark")))
 
 
-# ------------------------------------------------------------------ park
 def path_slab(clear, b, px, py, step, horiz):
     z = ground_z(clear, px, py)
     if z is None:
@@ -468,7 +450,7 @@ def playground(b, pcx, pcy, pz):
     f = Frame(b, pcx, pcy, pz)
     for sx_ in (-250.0, 250.0):
         for sy_ in (-200.0, 200.0):
-            f.cyl("pg_post", "metal", sx_, sy_, 0.0, 325.0, 5.0)     # up to the roof, so it is held
+            f.cyl("pg_post", "metal", sx_, sy_, 0.0, 325.0, 5.0)
     f.box("pg_deck", "metal", 0.0, 0.0, 275.0, 600.0, 500.0, 30.0)
     f.box("pg_roof", "dark", 0.0, 0.0, 340.0, 660.0, 560.0, 30.0)
 
@@ -483,7 +465,6 @@ def build_park(clear, b, block, rng):
         skip(f"park {block}", "no ground", "no ground at the park centre")
         return False
 
-    # Paths: a cross through the park, stopping at the fountain.
     step = span / 12.0
     for i in range(12):
         px = ix0 + step * (i + 0.5)
@@ -493,7 +474,6 @@ def build_park(clear, b, block, rng):
         if abs(py - cy) > 500.0:
             path_slab(clear, b, cx, py, step, False)
 
-    # Fountain in the middle, on a flat patch only.
     fg = ground_grid(clear, cx, cy, 800.0, 3)
     if fg is None or fg[1] - fg[0] > 150.0:
         skip(f"fountain {block}", "uneven ground", "ground missing or varies more than 150 cm")
@@ -503,10 +483,9 @@ def build_park(clear, b, block, rng):
         b.cyl("ft_water", "water", cx, cy, mx + 70.0, mx + 78.0, 390.0)
         b.cyl("ft_jet", "water", cx, cy, mx + 78.0, mx + 260.0, 40.0)
         clear.claim(cx - 450.0, cx + 450.0, cy - 450.0, cy + 450.0, mn - PLINTH_DEPTH, mx + 260.0)
-    elif fg is not None:
+    else:
         skip(f"fountain {block}", "blocked", "something is in the way")
 
-    # Playground in the south-west quarter, on a flat pad.
     pcx, pcy = cx - 1600.0, cy - 1600.0
     pg = ground_grid(clear, pcx, pcy, 1600.0, 5)
     if pg is None or pg[1] - pg[0] > 120.0:
@@ -515,10 +494,9 @@ def build_park(clear, b, block, rng):
         pad(b, "pg_floor", "concrete", pcx, pcy, 1600.0, 1400.0, pg[0], pg[1], 6.0)
         playground(b, pcx, pcy, pg[1] + 6.0)
         clear.claim(pcx - 800.0, pcx + 800.0, pcy - 700.0, pcy + 700.0, pg[0] - PLINTH_DEPTH, pg[1] + 340.0)
-    elif pg is not None:
+    else:
         skip(f"playground {block}", "blocked", "something is in the way")
 
-    # Lawns in the other three quarters, each on a flat pad.
     for sx_, sy_ in ((1.0, 1.0), (1.0, -1.0), (-1.0, 1.0)):
         lx, ly = cx + sx_ * 1600.0, cy + sy_ * 1600.0
         g = ground_grid(clear, lx, ly, 2400.0, 5)
@@ -530,7 +508,6 @@ def build_park(clear, b, block, rng):
             continue
         pad(b, "pa_lawn", "lawn", lx, ly, 2400.0, 2400.0, g[0], g[1], 6.0)
 
-    # Four benches beside the paths, backs to the grass.
     for bx, by, yaw in ((cx + 1000.0, cy + 300.0, 180.0), (cx - 1000.0, cy - 300.0, 0.0),
                         (cx - 300.0, cy + 1000.0, 270.0), (cx + 300.0, cy - 1000.0, 90.0)):
         z = ground_z(clear, bx, by)
@@ -540,7 +517,6 @@ def build_park(clear, b, block, rng):
         clear.claim(bx - 110.0, bx + 110.0, by - 110.0, by + 110.0, z - 30.0, z + 110.0)
         bench(b, bx, by, z, yaw)
 
-    # Trees on the open ground, never on a path.
     n_tree = 0
     for _ in range(60):
         if n_tree >= 18:
@@ -562,31 +538,46 @@ def build_park(clear, b, block, rng):
     return True
 
 
-# ------------------------------------------------------------------ block assignment and lot search
-def assign_uses(blocks):
-    order = sorted(blocks, key=OP.seed)
-    n = len(order)
-    counts = {k: int(round(n * v)) for k, v in OP.MIX.items()}
-    counts["park"] = max(1, counts["park"])
-    counts["parking"] = max(1, counts["parking"])
+# ------------------------------------------------------------------ allocation and lot search
+def allocate(n, fractions):
+    """Whole blocks per use: each positive fraction gets at least one, the rest by largest remainder, total n."""
+    raw = {k: n * v for k, v in fractions.items() if v > 0}
+    counts = {k: max(1, int(math.floor(r))) for k, r in raw.items()}
     while sum(counts.values()) > n:
-        for k in ("midrise", "housing", "shops"):
-            if counts[k] > 0 and sum(counts.values()) > n:
-                counts[k] -= 1
+        over = [k for k in counts if counts[k] > 1]
+        if not over:
+            raise RuntimeError(f"{len(counts)} uses cannot fit in {n} blocks")
+        k = max(over, key=lambda k: counts[k] - raw[k])
+        counts[k] -= 1
     while sum(counts.values()) < n:
-        counts["housing"] += 1
-    uses = []
-    for k in ("midrise", "housing", "shops", "park", "parking"):
-        uses += [k] * counts[k]
-    random.Random(OP.seed(DISTRICT + "-uses")).shuffle(uses)
-    return {b: u for b, u in zip(order, uses)}
+        k = max(counts, key=lambda k: raw[k] - counts[k])
+        counts[k] += 1
+    return counts
+
+
+def assign_uses(blocks):
+    """Hotels and the first mall take the boulevard blocks (S4 and S5), the rest take the row behind (S6)."""
+    counts = allocate(len(blocks), DP.THEMES[DISTRICT])
+    priority = ["hotel_fountain", "marquee_mall", "club", "park", "parking"]
+    flat = []
+    for u in priority:
+        flat += [u] * counts.get(u, 0)
+    boulevard = sorted([b for b in blocks if b.split("-")[1] in ("S4", "S5")], key=OP.seed)
+    behind = sorted([b for b in blocks if b not in boulevard], key=OP.seed)
+    uses = {}
+    for b, u in zip(boulevard, flat[:len(boulevard)]):
+        uses[b] = u
+    for b, u in zip(behind, flat[len(boulevard):]):
+        uses[b] = u
+    log("theme counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    return uses
 
 
 LOT_OFFSETS = ((0.0, 0.0), (-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0),
                (0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0))
 
 
-def find_lot(clear, block, s):
+def find_lot(clear, block, s, order=LOT_OFFSETS, ok=None):
     """A square footprint of side s inside the block's edge-keep line, with its plinth, on flat clear ground."""
     x0, x1, y0, y1 = OP.block(block)
     fw = s + 2 * PLINTH_RIM
@@ -595,8 +586,11 @@ def find_lot(clear, block, s):
     mx, my = (ix1 - ix0 - fw) / 2.0, (iy1 - iy0 - fw) / 2.0
     cx0, cy0 = (ix0 + ix1) / 2.0, (iy0 + iy1) / 2.0
     reasons = []
-    for ox, oy in LOT_OFFSETS:
+    for ox, oy in order:
         cx, cy = cx0 + ox * mx, cy0 + oy * my
+        if ok is not None and not ok(cx, cy, fw):
+            reasons.append("too close to the lake")
+            continue
         g = ground_grid(clear, cx, cy, s, 5)
         if g is None:
             reasons.append("no ground")
@@ -619,25 +613,54 @@ def build_block(block, use, clear, b, rng):
         if ok:
             placed["park"] = placed.get("park", 0) + 1
         return ok
-    s = LOT_SHOP if use == "shops" else LOT
+
+    x0, x1, y0, y1 = OP.block(block)
+    row = block.split("-")[1]
+    if use == "hotel_fountain":
+        s = HOTEL
+        if row == "S4":            # boulevard to the south: lake at the south edge, hotel to the north
+            lake = (y0 + LAKE_EDGE, y0 + LAKE_DEPTH, -1.0)
+        else:                      # S5: boulevard to the north
+            lake = (y1 - LAKE_DEPTH, y1 - LAKE_EDGE, 1.0)
+        lake_built = build_lake(clear, b, x0, x1, lake[0], lake[1])
+        front = lake[2]
+        pref = -front               # the lot's side away from the boulevard
+        fw = s + 2 * PLINTH_RIM
+
+        def clear_of_lake(cx, cy, fw_):
+            if front < 0:
+                return cy - fw_ / 2.0 >= lake[1] + LAKE_GAP
+            return cy + fw_ / 2.0 <= lake[0] - LAKE_GAP
+
+        lot, reasons = find_lot(clear, block, s, hotel_offsets(pref), clear_of_lake)
+        if lot is None:
+            why = ", ".join(sorted(set(reasons)))
+            skip(f"hotel {block}", "no flat, clear footprint", f"no spot clear of the lake: {why}")
+            return False
+        cx, cy, mn, hi, base = lot
+        f = Frame(b, cx, cy, base)
+        plinth(f, fw, mn, base)
+        top_z = b_hotel(f, rng, s, front)
+        clear.claim(cx - fw / 2.0 - 300.0, cx + fw / 2.0 + 300.0, cy - fw / 2.0 - 300.0, cy + fw / 2.0 + 300.0,
+                    mn - PLINTH_DEPTH, base + TOP_CLAIM)
+        placed["hotel_fountain"] = placed.get("hotel_fountain", 0) + 1
+        log(f"hotel on {block} at ({cx:.0f},{cy:.0f}), ground {mn:.0f}..{hi:.0f}, base {base:.0f}, "
+            f"top {top_z:.0f}, lake {'built' if lake_built else 'not built'}")
+        return True
+
+    s = LOT_SHOP if use == "marquee_mall" else LOT
     lot, reasons = find_lot(clear, block, s)
     if lot is None:
-        why = ", ".join(sorted(set(reasons))) or "no candidate spot"
-        skip(f"{use} {block}", "no flat, clear footprint", f"no spot in the block: {why}")
+        skip(f"{use} {block}", "no flat, clear footprint", "no spot in the block: " + ", ".join(sorted(set(reasons))))
         return False
     cx, cy, mn, hi, base = lot
     fw = s + 2 * PLINTH_RIM
     f = Frame(b, cx, cy, base)
     plinth(f, fw, mn, base)
-    if use == "midrise":
-        b_midrise(f, rng, s, rng.randint(6, 14))
-    elif use == "housing":
-        b_housing(f, rng, s)
-    elif use == "shops":
-        if rng.random() < 0.5:
-            b_shops(f, rng, s)
-        else:
-            b_market(f, rng, s)
+    if use == "marquee_mall":
+        b_mall(f, rng, s)
+    elif use == "club":
+        b_clubs(f, rng, s)
     elif use == "parking":
         b_parking(f, rng, s, rng.randint(4, 6))
     clear.claim(cx - fw / 2.0 - 200.0, cx + fw / 2.0 + 200.0, cy - fw / 2.0 - 200.0, cy + fw / 2.0 + 200.0,
@@ -647,19 +670,26 @@ def build_block(block, use, clear, b, rng):
     return True
 
 
+
 # ------------------------------------------------------------------ run
 def run():
-    global MATS
+    load_materials()        # before anything is destroyed: a missing material stops the run with the old build intact
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors")
 
-    blocks = OP.district_blocks(DISTRICT)
+    blocks = DP.theme_blocks(DISTRICT)
+    for bad in DP.STRIP_ARENA_BLOCKS + [DP.STRIP_THEATER_BLOCK]:
+        if bad in blocks:
+            raise RuntimeError(f"{bad} is kept for jobs 64/65 and must not be built here")
+    blvd = (OP.ROWS_OUT["S5"][1], OP.ROWS_OUT["S4"][0])
+    log(f"the Strip: {DP.DISTRICTS[DISTRICT]['name']}, centre {DP.DISTRICTS[DISTRICT]['centre']}, "
+        f"boulevard y {blvd[0]:.0f}..{blvd[1]:.0f}")
     uses = assign_uses(blocks)
     log("uses: " + ", ".join(f"{k}={uses[k]}" for k in blocks))
+
     clear = CC.Clearance(own_prefix=P, log=log)
-    MATS = build_materials()
     batch = Batch()
     for block in blocks:
         rng = random.Random(OP.seed(block))
