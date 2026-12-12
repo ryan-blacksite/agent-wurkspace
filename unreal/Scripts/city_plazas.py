@@ -94,6 +94,7 @@ def ism_actor(label, sm, mat_list, transforms):
     for i, m_ in enumerate(mat_list):
         if m_ is not None:
             comp.set_material(i, m_)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -253,7 +254,7 @@ def plaza_corner(block, bx0, bx1, by0, by1, cx, cy, sx, sy, clear, b, M):
         g = ground_at(clear, (xr0 + xr1) / 2.0, (yr0 + yr1) / 2.0)
         if g is None or g > CP.G + 500.0:      # a roof, not the lot: the corner is under a building
             continue
-        if clear.blocked_by(xr0, xr1, yr0, yr1, g - 50.0, g + CLEAR_H, margin=50.0) is None:
+        if clear.blocked_by(xr0, xr1, yr0, yr1, g + 5.0, g + CLEAR_H, margin=50.0) is None:
             S = cand
             break
     if S is None:
@@ -266,7 +267,7 @@ def plaza_corner(block, bx0, bx1, by0, by1, cx, cy, sx, sy, clear, b, M):
     g = ground_at(clear, gx, gy)
     if g is None or g > CP.G + 500.0:
         return
-    why = clear.blocked_by(xr0, xr1, yr0, yr1, g - 50.0, g + CLEAR_H, margin=50.0)
+    why = clear.blocked_by(xr0, xr1, yr0, yr1, g + 5.0, g + CLEAR_H, margin=50.0)
     if why is not None:
         log(f"skip corner {block}: {S / 100:.0f} m square blocked by {why}")
         return
@@ -421,7 +422,7 @@ def axis_segment(clear, b, M, x0, x1, rng, with_pool):
         log(f"skip AXIS median {x0:.0f}..{x1:.0f}: no ground")
         return
     top = g + 17.0
-    why = clear.blocked_by(x0, x1, -AXIS_W, AXIS_W, g - 50.0, g + 700.0, margin=60.0)
+    why = clear.blocked_by(x0, x1, -AXIS_W, AXIS_W, g + 5.0, g + 700.0, margin=60.0)
     if why is not None:
         log(f"skip AXIS median {x0:.0f}..{x1:.0f}: blocked by {why}")
         return
