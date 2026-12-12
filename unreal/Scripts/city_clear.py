@@ -210,7 +210,7 @@ class Clearance:
 
     def commit(self):
         """Remove the trees and shrubs in every spot is_clear passed since the last commit/rollback (call it once
-        the structure is being built). Returns None, or why some couldn't be removed (logged)."""
+        the structure is being built). Returns True, or False when some couldn't be removed (logged): don't build."""
         fails = []
         for (x0, x1, y0, y1, z0, z1, margin), what in self.pending:
             why = self.clear_vegetation_in(x0, x1, y0, y1, z0, z1, margin, what)
@@ -218,7 +218,9 @@ class Clearance:
                 fails.append(why)
                 self.log(f"could not clear {what or 'a spot'}: {why}")
         self.pending = []
-        return "; ".join(fails) or None
+        if fails:
+            self.skipped += 1
+        return not fails
 
     def rollback(self):
         """Forget the pending spots (a later check for the same structure failed, so nothing is built there)."""
@@ -295,10 +297,10 @@ class Clearance:
 
     def claim(self, x0, x1, y0, y1, z0, z1):
         """Mark a box as taken by this run (so the job's own later pieces don't overlap it). Building here means the
-        pending trees and shrubs go now."""
-        if self.pending:
-            self.commit()
+        pending trees and shrubs go now. Returns False when they couldn't be removed (don't build there)."""
+        ok = self.commit() if self.pending else True
         self._add((min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)), self.own + "(this run)")
+        return ok
 
     def ground(self, x, y, z_top=60000.0):
         """Top z of what you'd stand on at x, y (landscape, road, slab or roof): a downward complex trace that

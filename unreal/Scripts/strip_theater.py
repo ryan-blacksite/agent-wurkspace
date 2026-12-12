@@ -630,7 +630,8 @@ def garden_spot(clear, x, y, hx, hy, h, what):
         return None
     if not clear.is_clear(x - hx, x + hx, y - hy, y + hy, gz, gz + h, what=what):
         return None
-    clear.claim(x - hx, x + hx, y - hy, y + hy, gz, gz + h)
+    if not clear.claim(x - hx, x + hx, y - hy, y + hy, gz, gz + h):
+        return None
     return gz
 
 
@@ -737,7 +738,9 @@ def run():
                           base + 1900.0, what="theater terrace"):
         log("skip: the theater site is not clear; nothing built")
         return
-    clear.claim(ox + PLINTH[0], ox + PLINTH[1], oy + PLINTH[2], oy + PLINTH[3], bot, base + 1900.0)
+    if not clear.claim(ox + PLINTH[0], ox + PLINTH[1], oy + PLINTH[2], oy + PLINTH[3], bot, base + 1900.0):
+        log("skip: trees on the theater site couldn't be removed; nothing built")
+        return
 
     MATS = build_materials()
     batch = Batch()

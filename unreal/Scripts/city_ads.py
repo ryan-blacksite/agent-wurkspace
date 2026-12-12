@@ -306,8 +306,7 @@ def clear_box(clear, what, x, y, yaw, depth, width, z0, z1, margin=50.0):
     x0, x1, y0, y1 = aabb(x, y, yaw, depth, width)
     if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what):
         return False
-    clear.claim(x0, x1, y0, y1, z0, z1)
-    return True
+    return clear.claim(x0, x1, y0, y1, z0, z1)
 
 
 def skip(what, x, y, why):
@@ -414,8 +413,8 @@ def place_pylon(clear, M, place, x, y, yaw, banner=False, wide=False):
     if not clear.is_clear(*screen, margin=50.0, what=f"{place} tower-top screen"):
         clear.rollback()
         return False
-    clear.claim(*mast)
-    clear.claim(*screen)
+    if not (clear.claim(*mast) and clear.claim(*screen)):
+        return False
     fr = Frame(place, "TOWERTOP", x, y, yaw)
     build_pylon(fr, M, next_ad(), base, lo, next_ad() if banner else None, wide)
     spawn_frame(fr)

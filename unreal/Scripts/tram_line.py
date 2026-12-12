@@ -317,8 +317,7 @@ def ok_box(clear, box, what):
     """Checks one box that is built straight away when it is clear (its trees and shrubs go now)."""
     if not clear.is_clear(*box, margin=10.0, what=what):
         return False
-    clear.commit()
-    return True
+    return clear.commit()
 
 
 # ------------------------------------------------------------------ the loop
@@ -456,7 +455,8 @@ def column_at(B, clear, x, y, t):
     if not clear.is_clear(x - 250.0, x + 250.0, y - 250.0, y + 250.0, CAP_BOT, CAP_TOP, margin=10.0, what=""):
         clear.rollback()      # the shaft passed but the cap didn't: keep the shaft spot's trees
         return False
-    clear.commit()
+    if not clear.commit():
+        return False
     B.cyl("column", x, y, z, CAP_BOT, COL_R)
     Fr((x, y), t).box(B, "cap", -120.0, 120.0, -250.0, 250.0, CAP_BOT, CAP_TOP)
     count("columns")
@@ -492,7 +492,8 @@ def plan_station(clear, st):
     Trees and shrubs in its spots go only when every check passes (an OK station is always built)."""
     why = _check_station(clear, st)
     if why is None:
-        clear.commit()
+        if not clear.commit():
+            return "trees in its spot couldn't be removed"
     else:
         clear.rollback()
     return why
@@ -659,8 +660,7 @@ def build_station(B, clear, st, stations):
     build_cores(B, clear, st)
     if name in TRAIN_STATIONS:
         for u_c in (TRACK_U, -TRACK_U):
-            if train_ok(clear, st, u_c):
-                clear.commit()
+            if train_ok(clear, st, u_c) and clear.commit():
                 build_train(B, st, u_c)
                 count("trains")
             else:
