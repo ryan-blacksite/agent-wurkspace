@@ -24,10 +24,12 @@ What it does (label prefix coastx_, folder Bay/CoastHouses):
 - Heights: the villa floor is the old promenade house's own platform (its mesh origin is its floor) or, for the old
   bay cubes, their traced terrain top. The plinth base is the lowest ground traced round the plot.
 - Every villa, terrace and garden wall is checked with city_clear.Clearance first (two-storey height, then single-storey).
-  A villa whose plot has no clear footprint is built single-storey inside the old house's own footprint and under its
-  roof line instead (that volume was the old house's, so nothing new overlaps), so no hidden house leaves a gap; only a
-  spot with no old house volume to build in is skipped and logged. Clearance is created with allow_water=True because the far coast is dry land inside the bay
-  water plane's coarse plan rectangle; every spot must still trace ground at least 120 cm over the water line
+  A villa whose plot has no clear footprint is built single-storey inside the old house's own walls (its wall footprint
+  from out_promenade's ARCH table, not the mesh bounds, which add eaves, gutters and the front steps) and under its roof
+  line instead, and that volume goes through the same Clearance check (the old house is hidden, so only what stands
+  round it, like the front-bed shrubs, can block it); a spot with no old house volume, or whose in-place volume is still
+  blocked, is skipped and logged. Clearance is created with allow_water=True because the far coast is dry land inside
+  the bay water plane's coarse plan rectangle; every spot must still trace ground at least 120 cm over the water line
   (checked and logged), so nothing is ever built in the water.
 - Look: white render, light grey slab bands, a grey stone plinth, dark glass, black metal, warm lit glass, pool blue.
   No browns. Plain render, not the bay's office facade instances (they print an office window grid on every face).
@@ -41,10 +43,12 @@ Log: coast_houses.txt next to this script.
 Needs tower_city_bay.py and out_promenade.py to have run in the level (the villages are theirs); it raises if none of
 their house actors are there.
 """
+import ast
 import collections
 import math
 import os
 import random
+import re
 import sys
 import traceback
 
@@ -183,9 +187,27 @@ def hide_actor(a):
         log(f"hide {lab}: collision off failed: {e}")
 
 
+def promenade_walls():
+    """Wall width and depth (cm, unscaled) of each out_promenade house archetype, read from its ARCH table with ast so
+    the module is never run (it builds on import). The house mesh bounds are bigger than the walls: 60 cm eaves and the
+    gutters each side, and front steps reaching 150 cm past the front wall."""
+    try:
+        with open(os.path.join(HERE, "out_promenade.py"), encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "ARCH" for t in node.targets):
+                return {a[0]: (float(a[1]), float(a[2])) for a in ast.literal_eval(node.value)}
+    except Exception as e:      # noqa: BLE001 - a missing or changed table only turns the in-place fallback off
+        log(f"out_promenade.py ARCH table not read ({e}); no in-place fallback villas")
+        return {}
+    log("out_promenade.py has no ARCH table; no in-place fallback villas")
+    return {}
+
+
 def read_anchors(acts):
     """Every old house instance as an anchor: x, y, yaw, floor z, footprint and whether a promenade garden is round it."""
     out = []
+    walls = promenade_walls()
     for a in acts:
         lab = a.get_actor_label()
         if lab.startswith("promx_house_"):
@@ -205,6 +227,11 @@ def read_anchors(acts):
             bb = sm.get_bounding_box()
             ex, ey = (bb.max.x - bb.min.x) / 2.0, (bb.max.y - bb.min.y) / 2.0
             ztop = bb.max.z
+            # the promenade house's own walls (SM_Prom_House_<arch>[_hip][_plain]), centred on its origin
+            m = re.match(r"SM_Prom_House_(a\d+)", sm.get_name()) if kind == "house" else None
+            wall = walls.get(m.group(1)) if m else None
+            if kind == "house" and wall is None:
+                log(f"old house {lab}: wall footprint of mesh {sm.get_name()} unknown; no in-place fallback there")
             for i in range(c.get_instance_count()):
                 t = c.get_instance_transform(i, True)
                 sx, sy, sz = t.scale3d.x, t.scale3d.y, t.scale3d.z
@@ -220,7 +247,10 @@ def read_anchors(acts):
                             "floor": floor, "garden": kind == "house", "kind": kind, "label": lab,
                             # top of the old house (its mesh is centred on its floor for the promenade houses), the
                             # height the in-place fallback villa must stay under
-                            "top": z + ztop * sz if kind == "house" else None})
+                            "top": z + ztop * sz if kind == "house" else None,
+                            # its wall footprint (scaled), what the in-place fallback villa must stay inside
+                            "wall_w": wall[0] * abs(sx) if wall else None,
+                            "wall_d": wall[1] * abs(sy) if wall else None})
     return out
 
 
@@ -292,9 +322,9 @@ def build_villa(bt, clear, a, rng, stats, mats):
     W0 = max(700.0, min(1300.0, a["w"] + 80.0))
     D0 = max(600.0, min(950.0, a["d"] + 60.0))
     # Each size is tried at two-storey height first, then single-storey (a tree canopy over the plot often blocks the
-    # tall box only). The old house is hidden whatever happens, so a spot must not end up empty: if no size fits, the
-    # villa is built single-storey inside the old house's own footprint and under its own roof line. Whatever is in that
-    # volume was already inside the old house, so nothing new overlaps.
+    # tall box only). The old house is hidden whatever happens, so a spot should not end up empty: if no size fits, the
+    # villa is built single-storey inside the old house's own walls and under its own roof line, once Clearance agrees
+    # that nothing round the old house (front-bed shrubs, planters) reaches into that volume.
     fit = None
     for sh in (0.0, 60.0, 120.0, 200.0, 300.0):
         w2, d2 = W0 - sh, D0 - sh * 0.7
@@ -307,14 +337,25 @@ def build_villa(bt, clear, a, rng, stats, mats):
                 break
         if fit:
             break
-    if fit is None and a.get("top") is not None:
-        # 70 cm under the old footprint each way: the plinth, slab and parapets stand up to 35 cm proud of the walls
-        w2, d2 = min(a["w"], 1300.0) - 70.0, min(a["d"], 950.0) - 70.0
+    if fit is None and a.get("top") is not None and a.get("wall_w"):
+        # 70 cm under the old WALL footprint each way (not the mesh bounds: they add eaves, gutters and front steps), as
+        # the plinth, slab and parapets stand up to 35 cm proud of the new walls. Clearance skips the hidden old house,
+        # so the check only meets what stands round it (front-bed shrubs, planters); if that still blocks, skip.
+        w2, d2 = min(a["wall_w"], 1300.0) - 70.0, min(a["wall_d"], 950.0) - 70.0
         if w2 >= 500.0 and d2 >= 450.0 and a["top"] >= F + 440.0:
-            fit = (w2, d2, False, True)
-            stats["in_place"] += 1
-            log(f"villa at {x:.0f},{y:.0f}: no clear footprint round the plot; built single-storey inside the old "
-                f"house's own footprint ({w2:.0f} x {d2:.0f}) and under its roof line ({a['top'] - F:.0f} cm)")
+            # up to F + 475: the single-storey parapet tops out at F + 432 and the roof planter shrub at F + 472
+            if local_rect_clear(clear, x, y, yaw, -w2 / 2.0 - 35.0, w2 / 2.0 + 35.0, -d2 / 2.0 - 35.0, d2 / 2.0 + 35.0,
+                                F - 150.0, F + 475.0, f"villa at {x:.0f},{y:.0f} (in place, single storey)"):
+                fit = (w2, d2, False, True)
+                stats["in_place"] += 1
+                log(f"villa at {x:.0f},{y:.0f}: no clear footprint round the plot; built single-storey inside the old "
+                    f"house's own walls ({w2:.0f} x {d2:.0f}) and under its roof line ({a['top'] - F:.0f} cm)")
+            else:
+                stats["skipped"] += 1
+                stats["in_place_blocked"] += 1
+                log(f"skip villa at {x:.0f},{y:.0f}: no clear footprint round the plot, and the in-place volume inside "
+                    f"the old walls ({w2:.0f} x {d2:.0f}) is blocked too (old house hidden, spot left empty)")
+                return False
     if fit is None:
         stats["skipped"] += 1
         log(f"skip villa at {x:.0f},{y:.0f}: no clear footprint and no old house volume to build in (old house hidden, "
@@ -566,13 +607,15 @@ def run():
     log(f"built {n} instanced pieces in {k} {P}* ISM actors")
     log(f"anchors: {len(anchors)} read; {stats['villas']} villas built ({stats['two_storey']} two-storey, "
         f"{stats['one_storey']} one-storey, {stats['tower']} with a tower, {stats['in_place']} of them in place in the old house's own volume); "
-        f"{stats['skipped']} skipped (old house hidden, spot left empty); "
+        f"{stats['skipped']} skipped (old house hidden, spot left empty; {stats['in_place_blocked']} of them because "
+        f"even the in-place volume was blocked); "
         f"{in_city} inside the city grid; {close} within {MIN_SPACING:.0f} cm of another; {low} under the water line; "
         f"{noground} with no ground")
     log(f"terraces: {stats['terrace_built']} of {stats['terrace_tried']} tried ({stats['terrace_skipped']} skipped); "
         f"{stats['pools']} pools; {stats['garden_wall_built']} garden walls ({stats['garden_wall_skipped']} skipped)")
     log("pieces: " + ", ".join(f"{k_}={stats[k_]}" for k_ in sorted(stats) if stats[k_] and k_ not in
-                               ("villas", "two_storey", "one_storey", "tower", "skipped", "in_place", "terrace_built",
+                               ("villas", "two_storey", "one_storey", "tower", "skipped", "in_place",
+                                "in_place_blocked", "terrace_built",
                                 "terrace_tried", "terrace_skipped", "pools", "garden_wall_built",
                                 "garden_wall_skipped")))
 
