@@ -1140,6 +1140,31 @@ def marquee_pylon(b, clear, f, lx, ly, name, block, h=1900.0):
     return s
 
 
+def porte_cochere_clear(clear, pc, base, rim, depth, width, top, block):
+    """True when the porte-cochere's whole reach is clear: the part beyond the podium's own plinth claim (local y from
+    about -rim out to -depth, full width), from the lowest ground under it up to its top. It is then claimed: the slab and
+    its fascia as one band from 30 cm under the soffit to the top (so the drive, its paving and cars stay free under
+    it), and each post's own column from the ground. False (logged) when the ground is missing or anything is in the
+    way, and the hotel goes up without it."""
+    zs = [clear.ground(*pc.world(lx, ly)) for lx in (-width / 2.0, 0.0, width / 2.0)
+          for ly in (-rim - 2.0, -depth / 2.0, -depth)]
+    if any(z is None for z in zs):
+        log(f"skip porte-cochere on {block}: no ground under part of it")
+        return False
+    lo = min(zs) - 10.0
+    near = rim + 12.0                     # 12 cm off the podium's claim, so the 10 cm check margin doesn't touch it
+    cx, cy = pc.world(0.0, -(near + depth + 10.0) / 2.0)
+    x0, x1, y0, y1 = rect_bounds(cx, cy, width + 20.0, depth + 10.0 - near, pc.yaw)
+    if not clear.is_clear(x0, x1, y0, y1, lo, base + top, margin=10.0, what=f"porte-cochere on {block}"):
+        return False
+    clear.claim(x0, x1, y0, y1, base + 590.0, base + top)
+    for sx in (-1.0, 1.0):
+        px, py = pc.world(sx * (width / 2.0 - 25.0), -depth + 25.0)
+        clear.claim(px - 25.0, px + 25.0, py - 25.0, py + 25.0, lo, base + top)
+    bump("porte-cocheres")
+    return True
+
+
 def build_hotel(b, clear, rng, block, name, kind):
     """A Strip resort hotel facing the boulevard: from the street in, a palm promenade, the fountain lake, a drive
     with a lit porte-cochere, a two-level podium with a lit lobby and shops, and a curved or stepped glass tower."""
@@ -1189,21 +1214,23 @@ def build_hotel(b, clear, rng, block, name, kind):
     front.text("hotel_podium_name", name, 14.0, 0.0, lobby + (pod_h - lobby) / 2.0, 140.0, (255, 246, 230))
     pf.box("pod_roof", "roof", 0.0, 0.0, pod_h, pod_h + 25.0, pw - 40.0, pd - 40.0)
     pf.box("pod_parapet", "white_panel", pw / 2.0 - 10.0, 0.0, pod_h, pod_h + 110.0, 20.0, pd)
-    # porte-cochere over the drive, on slim white columns on the lake side
-    pc = Frame(b, *pf.world(pw / 2.0, 0.0), s["base"], fy + 90.0)       # its local -y points out over the drive
-    gz = clear.ground(*pc.world(0.0, -1225.0))
-    canopy(pc, 0.0, 0.0, 620.0, 1250.0, 2600.0, posts=True, edge="mullion_light",
-           post_z0=(gz - s["base"]) if gz is not None else -40.0)
-    pc.box("pc_fascia_glow", "crown_glow", 0.0, -1252.0, 640.0, 650.0, 2600.0, 3.0)
-    pc.light("porte_light", 0.0, -600.0, 560.0, 900.0, 1800.0)
-    pc.text("porte_name", name, 0.0, -1256.0, 685.0, 70.0, (255, 246, 230), yaw=-90.0)
-    for sx in (-1.0, 1.0):
-        topiary(pc, sx * 1500.0, -60.0, 0.0, kind=1, size=1.2)
+    for sx in (-1.0, 1.0):                          # topiary on the plinth either side of the drive face
+        topiary(Frame(b, *pf.world(pw / 2.0, 0.0), s["base"], fy + 90.0), sx * 1500.0, -60.0, 0.0, kind=1, size=1.2)
     tower_h = hotel_tower(Frame(b, cx, cy, s["base"], fy), rng, kind, pod_h + 25.0, floors, name)  # block axes
     log(f"  hotel '{name}' on {block}: {kind} tower, {floors} floors over a {pod_h / 100:.1f} m podium "
         f"(top about {(pod_h + tower_h) / 100:.0f} m), ground {s['mn']:.0f}..{s['mx']:.0f}")
     # the drive between the podium and the lake, out to both side streets
     pave_strip(b, clear, f, -150.0, 1050.0, -LINE, LINE, mk="drive", tile=300.0)
+    # porte-cochere over the drive (after the drive paving, which is only ground to the clearance check), on slim
+    # white columns on the lake side
+    pc = Frame(b, *pf.world(pw / 2.0, 0.0), s["base"], fy + 90.0)       # its local -y points out over the drive
+    if porte_cochere_clear(clear, pc, s["base"], RIM, 1250.0, 2600.0, 700.0, block):
+        gz = clear.ground(*pc.world(0.0, -1225.0))
+        canopy(pc, 0.0, 0.0, 620.0, 1250.0, 2600.0, posts=True, edge="mullion_light",
+               post_z0=(gz - s["base"]) if gz is not None else -40.0)
+        pc.box("pc_fascia_glow", "crown_glow", 0.0, -1252.0, 640.0, 650.0, 2600.0, 3.0)
+        pc.light("porte_light", 0.0, -600.0, 560.0, 900.0, 1800.0)
+        pc.text("porte_name", name, 0.0, -1256.0, 685.0, 70.0, (255, 246, 230), yaw=-90.0)
     lake = fountain_lake(b, clear, rng, f, block)
     for k, ly in enumerate((-700.0, 0.0, 700.0)):  # cars in the drive under the porte-cochere
         z = spot_ok(clear, f, 450.0, ly, 110.0, 260.0, 160.0, f"drive car {block}")
@@ -1397,15 +1424,23 @@ def build_club(b, clear, rng, block, name):
     cf = site_frame(b, s)
     plinth(cf, s)
     claim_site(clear, s, 40.0)
-    cf.box("club_body", "black_stone", 0.0, 0.0, 0.0, H, w, d)
+    # the black stone body, open round the entrance recess (the shopfront below: 1000 wide, glass 60 in from the
+    # face, lit back wall 400 behind it, 420 high) so its glass, lounge and back wall show under the canopy
+    ew, eh, xb = 1000.0, 420.0, w / 2.0 - 60.0 - 400.0 - 3.0
+    cf.box("club_body", "black_stone", (xb - w / 2.0) / 2.0, 0.0, 0.0, H, xb + w / 2.0, d)
+    for sy in (-1.0, 1.0):
+        cf.box("club_body", "black_stone", (xb + w / 2.0) / 2.0, sy * (ew / 2.0 + d / 2.0) / 2.0, 0.0, H,
+               w / 2.0 - xb, d / 2.0 - ew / 2.0)
+    cf.box("club_body", "black_stone", (xb + w / 2.0) / 2.0, 0.0, eh, H, w / 2.0 - xb, ew)
     faces = ((w / 2.0, 0.0, 0.0, d), (-w / 2.0, 0.0, 180.0, d), (0.0, d / 2.0, 90.0, w), (0.0, -d / 2.0, -90.0, w))
     for k, (fx, fyy, fyaw, L) in enumerate(faces):
         ff = cf.sub(fx, fyy, fyaw)
         n = int(L // 300.0)
         for i in range(n + 1):
             u = -L / 2.0 + 60.0 + (L - 120.0) * i / n
-            ff.box("club_fin", "black", 20.0, u, 0.0, H + 40.0, 40.0, 16.0)
-            ff.box("club_fin_light", "glow_strip", 41.0, u, 40.0, H, 3.0, 5.0)
+            z0 = 470.0 if k == 0 and abs(u) < 700.0 else 0.0     # over the canopy only, in front of the door
+            ff.box("club_fin", "black", 20.0, u, z0, H + 40.0, 40.0, 16.0)
+            ff.box("club_fin_light", "glow_strip", 41.0, u, max(z0, 40.0), H, 3.0, 5.0)
         ff.box("club_band", "screen", 4.0, 0.0, H - 160.0, H - 40.0, 6.0, L)
         ff.box("club_upper_glass", "window_dim", 2.0, 0.0, 520.0, H - 220.0, 2.0, L - 200.0)
         if k == 0:
@@ -1414,6 +1449,9 @@ def build_club(b, clear, rng, block, name):
     shopfront(ff, rng, -500.0, 500.0, 0.0, 420.0, interior="int_lounge", frame="brass", recess=60.0, room=400.0,
               door_at=0.0)
     canopy(ff.sub(0.0, 0.0, 90.0), 0.0, 0.0, 440.0, 450.0, 1300.0, posts=False, edge="brass")
+    ccx_, ccy_ = cf.world(w / 2.0 + 230.0, 0.0)                 # claim the canopy's band, so no palm grows through it
+    x0, x1, y0, y1 = rect_bounds(ccx_, ccy_, 460.0, 1320.0, s["yaw"])
+    clear.claim(x0, x1, y0, y1, s["base"] + 400.0, s["base"] + 480.0)
     ff.light("club_light", 200.0, 0.0, 380.0, 500.0, 1100.0)
     cf.box("club_roof", "roof", 0.0, 0.0, H, H + 20.0, w - 30.0, d - 30.0)
     # carpet out to the plaza and the kerb
