@@ -36,13 +36,16 @@ What it builds:
   It opens straight into the concourse ring.
 - The forecourt plaza: pale paving with real joints and dark granite bands, a granite medallion in front of the doors,
   palms with uplights, light masts, benches, two lit event pylons at the Strip edge, bollards, and grand steps down
-  to the sidewalk when the terrace sits above it. Planted beds with trees round the bowl's sides and back.
+  to the sidewalk when the terrace sits above it. Planted beds with trees round the bowl's sides and back. The
+  terrace's faces are coursed ashlar, and its back and sides carry a glass balustrade wherever the deck stands more
+  than 50 cm over job 34's sidewalks outside.
 - Six sports bars and pubs along the forecourt (three each side, facing the plaza), and four more on the fan square
   across the Strip: two storeys, lit storefronts showing the bar and its screens inside, sign bands with invented
   names, awnings or canopies, patios with planters, glass screens, tables, umbrellas, heaters and string lights; some
   with a roof terrace.
 - The fan square: paving (with steps down to the sidewalk when it stands proud of it), a big outdoor screen on steel
-  legs, beer-garden tables, string lights, trees in planters, and a grove on the rest of the block.
+  legs, beer-garden tables, string lights, trees in planters, and a grove on the rest of the block. Grove crowns and
+  the square's tall pieces keep 90 cm inside the block line, clear of job 34's street-tree crowns over the sidewalks.
 
 Method, as the city rules ask:
 - Additions only: at the start it destroys only its own arenx_ actors. Removes: only trees and shrubs inside its own
@@ -134,6 +137,12 @@ FS_STEP_ROOM = 300.0     # room in front of each bar's patio for steps up to its
 FS_SQ_HW = 1800.0
 FS_SQ_DEPTH = 3200.0
 BAR_SLOPE = 150.0        # ground range under a bar and its patio; more: skip that bar
+GROVE_CROWN = 290.0      # a grove tree's crown reaches (110 + 140) x 1.1 = 275 cm from its trunk
+CROWN_ROOM = 90.0        # job 34's street-tree crowns reach up to ~65 cm into the block (R = H x 0.36 x 1.12 plus
+                         # a leaf mass, from a trunk 350 cm outside): crowns and tall boxes keep this far in
+SQ_HIGH_INSET = CROWN_ROOM - KEEP   # above 2.5 m the fan square keeps CROWN_ROOM back from the block line
+GUARD_H = 50.0           # deck edges standing more than this over the ground outside get a glass balustrade
+GUARD_RUN = 300.0        # the edge is measured, and glazed, in runs this long
 SQ_SLOPE = 120.0
 
 L = []
@@ -648,7 +657,60 @@ def steps(f, M, lx0, lx1, ly0, top, bottom, n, run, key="step"):
 
 
 # ------------------------------------------------------------------ the arena: terrace, steps, paving
-def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop):
+def terrace_guard_runs(clear, f, hx, hy, deck):
+    """The open deck edges away from the Strip (the back, and the sides up to the first forecourt bar, whose back
+    wall closes the rest), measured in GUARD_RUN lengths 100 cm outside the block line, on job 34's sidewalks.
+    Returns [(side, a, b, height of the deck over the ground outside)], a..b along the edge in local cm; the height
+    is None where nothing was hit (glazed anyway)."""
+    ex, ey0 = hx - KEEP, -hy + KEEP
+    runs = []
+    for side, a0, a1 in (("S", -ex, ex), ("W", ey0, BAR_ROW_Y0 - 10.0), ("E", ey0, BAR_ROW_Y0 - 10.0)):
+        n = max(1, int(math.ceil((a1 - a0) / GUARD_RUN)))
+        for i in range(n):
+            a, b = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            m = (a + b) / 2.0
+            lx, ly = {"S": (m, -hy - 100.0), "W": (-hx - 100.0, m), "E": (hx + 100.0, m)}[side]
+            g = ground(clear, *f.w(lx, ly))
+            runs.append((side, a, b, None if g is None else deck - g))
+    return runs
+
+
+def build_terrace_edges(f, M, hx, hy, bot, ly_front, n_steps, guards):
+    """The podium's faces get ashlar coursing down to its foot (they stood as one bare slab face up to 2 m over job
+    34's sidewalks), and the open edges a frameless glass balustrade with a steel cap, like the Strip edge's, on
+    every run where the deck stands more than GUARD_H over the ground outside."""
+    ex, ey0, ey1 = hx - KEEP, -hy + KEEP, hy - KEEP
+    faces = [(-ex - 1.5, -ex, ey0, ey1), (ex, ex + 1.5, ey0, ey1), (-ex, ex, ey0 - 1.5, ey0)]
+    if n_steps:
+        faces += [(-ex, -FC_HW, ey1, ey1 + 1.5), (FC_HW, ex, ey1, ey1 + 1.5)]
+    else:
+        faces += [(-ex, ex, ey1, ey1 + 1.5)]
+    courses = 0
+    for k in range(1, int(-bot // 60.0)):
+        z = -10.0 - 60.0 * k
+        for x0, x1, y0, y1 in faces:
+            f.slab("terrace_course", M["stone_dark"], x0, x1, y0, y1, z - 1.5, z + 1.5)
+        courses += 1
+    glazed = 0
+    for side, a, b, h in guards:
+        if h is not None and h <= GUARD_H:
+            continue
+        a, b = a + 1.0, b - 1.0                       # a 2 cm joint between panes
+        if side == "S":
+            f.slab("rail_glass", M["glass_clear"], a, b, ey0 + 10.0, ey0 + 12.0, 6.0, 110.0)
+            f.slab("rail_cap", M["steel"], a - 1.0, b + 1.0, ey0 + 8.0, ey0 + 14.0, 110.0, 114.0)
+        else:
+            x = -ex + 11.0 if side == "W" else ex - 11.0
+            f.slab("rail_glass", M["glass_clear"], x - 1.0, x + 1.0, a, b, 6.0, 110.0)
+            f.slab("rail_cap", M["steel"], x - 3.0, x + 3.0, a - 1.0, b + 1.0, 110.0, 114.0)
+        glazed += 1
+    hs = [h for _, _, _, h in guards if h is not None] or [0.0]
+    log(f"terrace edges: {courses} ashlar courses on the faces; deck {min(hs):.0f}..{max(hs):.0f} cm over the "
+        f"ground outside the back and sides; {glazed} of {len(guards)} runs glazed")
+    count("guard_runs", glazed)
+
+
+def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop, guards=()):
     ex, ey0, ey1 = hx - KEEP, -hy + KEEP, hy - KEEP
     rects = [(-ex, ex, ey0, ly_front)]
     if n_steps:
@@ -699,6 +761,7 @@ def build_terrace(f, M, hx, hy, bot, ly_front, n_steps, drop):
                 f.slab("rail_cap", M["steel"], s * FC_HW - 3.0, s * FC_HW + 3.0, ly_front + 10.0, ey1 - 16.0,
                        110.0, 114.0)
         log(f"grand steps: {n_steps} steps of {rise:.1f} cm, run {STEP_RUN:.0f}, down {drop:.0f} cm to the sidewalk")
+    build_terrace_edges(f, M, hx, hy, bot, ly_front, n_steps, guards)
     count("terrace")
 
 
@@ -1173,6 +1236,7 @@ def build_arena(clear, M, rng, block, strip_y, palm_ok, names):
     ly_front = ey1 - n_steps * STEP_RUN
     bot = g_min - FOUND
     top_claim = deck + CORNICE_Z1 + DOME_RZ + 300.0
+    guards = terrace_guard_runs(clear, f, hx, hy, deck)      # measured outside the block, before the claim
     wr = f.wrect(-ex, ex, ey0, ey1)
     if not clear.is_clear(wr[0], wr[1], wr[2], wr[3], bot, top_claim, margin=20.0, what="arena site"):
         clear.rollback()
@@ -1184,7 +1248,7 @@ def build_arena(clear, M, rng, block, strip_y, palm_ok, names):
     f.oz = deck
     log(f"arena site {block}: ground {g_min:.0f}..{g_max:.0f}, deck z {deck:.0f}, Strip sidewalk z {sw_z:.0f} "
         f"(drop {drop:.0f}, {n_steps} steps), facing yaw {f.yaw:.0f}")
-    build_terrace(f, M, hx, hy, bot - deck, ly_front, n_steps, drop)
+    build_terrace(f, M, hx, hy, bot - deck, ly_front, n_steps, drop, guards)
     top = build_bowl(f, M)
     build_gates(f, M)
     build_hall(f, M)
@@ -1261,9 +1325,16 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
         log(f"skip fan square: ground varies {gr[1] - gr[0]:.0f} cm (> {SQ_SLOPE:.0f})")
     else:
         top = gr[1] + 10.0
+        # two boxes: the paving and steps run to the block edge, but above 2.5 m nothing on the square comes within
+        # SQ_HIGH_INSET of it, so the tall box keeps back from the street trees' crowns over the Strip sidewalk
+        # (one tall box to the edge took their leaf masses and left the trunks standing)
         wr = f.wrect(-FS_SQ_HW, FS_SQ_HW, sy0, ey1)
-        if clear.is_clear(wr[0], wr[1], wr[2], wr[3], gr[0] - 60.0, top + 1200.0, margin=10.0, what="fan square") \
-                and clear.claim(wr[0], wr[1], wr[2], wr[3], gr[0] - 60.0, top + 1200.0):
+        wh = f.wrect(-FS_SQ_HW, FS_SQ_HW, sy0, ey1 - SQ_HIGH_INSET)
+        if clear.is_clear(wr[0], wr[1], wr[2], wr[3], gr[0] - 60.0, top + 250.0, margin=10.0, what="fan square") \
+                and clear.is_clear(wh[0], wh[1], wh[2], wh[3], top + 250.0, top + 1200.0, margin=10.0,
+                                   what="fan square (screen, lights and trees)") \
+                and clear.claim(wr[0], wr[1], wr[2], wr[3], gr[0] - 60.0, top + 250.0) \
+                and clear.claim(wh[0], wh[1], wh[2], wh[3], top + 250.0, top + 1200.0):
             square = True
             q = Frame(b, f.ox, f.oy, top, f.yaw)
             # when the square stands proud of the Strip sidewalk, steps run down to it inside the square
@@ -1323,11 +1394,14 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
             clear.rollback()
     # a grove on the rest of the block
     trees = 0
-    hx_in = hx - KEEP - 200.0
+    # the crowns stay inside the block line (they hung over job 34's sidewalks and took its street trees' leaves)
+    hx_in = hx - CROWN_ROOM - GROVE_CROWN
     for i in range(9):
         for j in range(9):
             lx = -hx_in + i * (2.0 * hx_in / 8.0) + rng.uniform(-150.0, 150.0)
             ly = -hy + KEEP + 250.0 + j * 1000.0 + rng.uniform(-150.0, 150.0)
+            lx = max(-hx_in, min(hx_in, lx))
+            ly = max(-hy + CROWN_ROOM + GROVE_CROWN, ly)
             if ly > front - BAR_D - 260.0 and abs(lx) > FS_SQ_HW - 100.0:
                 continue                              # the bars and their plinths
             if ly > sy0 - 200.0 and abs(lx) <= FS_SQ_HW + 100.0:
@@ -1336,11 +1410,16 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
             gz = ground(clear, wx, wy)
             if gz is None:
                 continue
-            if not clear.is_clear(wx - 90.0, wx + 90.0, wy - 90.0, wy + 90.0, gz, gz + 900.0, margin=40.0,
-                                  what="grove tree"):
+            cr = GROVE_CROWN                          # the trunk and ring below, the whole crown above
+            if not (clear.is_clear(wx - 90.0, wx + 90.0, wy - 90.0, wy + 90.0, gz, gz + 300.0, margin=40.0,
+                                   what="grove tree")
+                    and clear.is_clear(wx - cr, wx + cr, wy - cr, wy + cr, gz + 300.0, gz + 1150.0, margin=10.0,
+                                       what="grove tree crown")):
                 clear.rollback()
                 continue
-            clear.claim(wx - 90.0, wx + 90.0, wy - 90.0, wy + 90.0, gz, gz + 900.0)
+            if not (clear.claim(wx - 90.0, wx + 90.0, wy - 90.0, wy + 90.0, gz, gz + 300.0)
+                    and clear.claim(wx - cr, wx + cr, wy - cr, wy + cr, gz + 300.0, gz + 1150.0)):
+                continue
             t = Frame(b, wx, wy, gz, 0.0)
             t.cyl("grove_ring", M["stone_dark"], 0.0, 0.0, -10.0, 6.0, 70.0)
             t.cyl("grove_mulch", M["soil"], 0.0, 0.0, -10.0, 7.0, 60.0)
