@@ -314,7 +314,11 @@ class Fr:
 
 
 def ok_box(clear, box, what):
-    return clear.is_clear(*box, margin=10.0, what=what)
+    """Checks one box that is built straight away when it is clear (its trees and shrubs go now)."""
+    if not clear.is_clear(*box, margin=10.0, what=what):
+        return False
+    clear.commit()
+    return True
 
 
 # ------------------------------------------------------------------ the loop
@@ -421,7 +425,7 @@ def deck_pass(B, clear, poly, cum, total, stations):
             continue
         fr = Fr(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0), (q[0] - p[0], q[1] - p[1]))
         hs = ln / 2.0
-        if not clear.is_clear(*fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), margin=10.0):
+        if not ok_box(clear, fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), ""):
             gaps.append(cum[i])
             continue
         # run each piece past its ends by the miter, so the offset rails and edges close up on the corners
@@ -450,7 +454,9 @@ def column_at(B, clear, x, y, t):
     if not clear.is_clear(x - COL_R, x + COL_R, y - COL_R, y + COL_R, z, CAP_BOT, margin=10.0, what=""):
         return False
     if not clear.is_clear(x - 250.0, x + 250.0, y - 250.0, y + 250.0, CAP_BOT, CAP_TOP, margin=10.0, what=""):
+        clear.rollback()      # the shaft passed but the cap didn't: keep the shaft spot's trees
         return False
+    clear.commit()
     B.cyl("column", x, y, z, CAP_BOT, COL_R)
     Fr((x, y), t).box(B, "cap", -120.0, 120.0, -250.0, 250.0, CAP_BOT, CAP_TOP)
     count("columns")
@@ -482,7 +488,17 @@ def column_pass(B, clear, poly, cum, total, stations):
 
 # ------------------------------------------------------------------ stations
 def plan_station(clear, st):
-    """Checks the station's structure (columns and caps, the two platforms, the canopy). Returns a reason, or None if OK."""
+    """Checks the station's structure (columns and caps, the two platforms, the canopy). Returns a reason, or None if OK.
+    Trees and shrubs in its spots go only when every check passes (an OK station is always built)."""
+    why = _check_station(clear, st)
+    if why is None:
+        clear.commit()
+    else:
+        clear.rollback()
+    return why
+
+
+def _check_station(clear, st):
     fr = st["fr"]
     name = st["name"]
     zs = []
@@ -644,6 +660,7 @@ def build_station(B, clear, st, stations):
     if name in TRAIN_STATIONS:
         for u_c in (TRACK_U, -TRACK_U):
             if train_ok(clear, st, u_c):
+                clear.commit()
                 build_train(B, st, u_c)
                 count("trains")
             else:

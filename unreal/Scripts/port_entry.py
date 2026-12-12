@@ -393,10 +393,12 @@ def build_mainland():
     if not CLEAR.is_clear(x0, x1, y0, y1, -3800.0, -3600.0, margin=0.0, what="mainland pier"):
         count("mainland_skipped")
         return
+    CLEAR.commit()
     pier(x0, x1, y0, y1, False)
     fx, fy, fyaw = MAIN_FERRY
     fb = ferry_box(fx, fy, fyaw)
     if CLEAR.is_clear(fb[0], fb[1], fb[2], fb[3], -3800.0, -2300.0, margin=50.0, what="mainland ferry"):
+        CLEAR.commit()
         ferry(fx, fy, fyaw)
     else:
         count("mainland_skipped")

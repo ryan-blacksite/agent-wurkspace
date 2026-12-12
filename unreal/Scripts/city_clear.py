@@ -7,9 +7,10 @@ anything, it asks this module whether the spot is clear, and skips the spot (and
 
 The one exception (Dec 12, after the first landmark run): a landmark job may clear its own spot of trees and shrubs.
 The PC's run of jobs 60-66 skipped 112 tram pieces for shrubs and lost the conference hall to one street tree. Pass
-clear_vegetation=True and is_clear() removes the trees, palms, shrubs, hedges and scrub inside the box (instances
-are removed, whole tree actors deleted) when they are the only thing in the way, logs what went, and says the spot is
-clear. Buildings, towers, protected areas and the bay still block, and nothing is removed when they do.
+clear_vegetation=True and is_clear() says a spot is clear when trees, palms, shrubs, hedges or scrub are the only
+thing in the way, and notes them as pending. Nothing is removed until the job builds there: claim() (or commit())
+removes everything pending and logs it; rollback() forgets it when a later check for the same structure fails, so a
+rejected spot keeps its trees. Buildings, towers, protected areas and the bay still block.
 
     import city_clear as CC
     clear = CC.Clearance(own_prefix="pkgx_", log=log)        # one scan of the level, at the start of the run
@@ -91,6 +92,7 @@ class Clearance:
         self.by_comp = {}         # component path -> box indices, to renumber instances after a removal
         self.grid = {}
         self.cleared = 0          # vegetation pieces removed by this run
+        self.pending = []         # (box, what) cleared by is_clear but not yet removed: claim()/commit() removes them
         self.eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         self.skipped = 0
@@ -198,13 +200,29 @@ class Clearance:
     def is_clear(self, x0, x1, y0, y1, z0, z1, margin=50.0, what=""):
         why = self.blocked_by(x0, x1, y0, y1, z0, z1, margin, veg_ok=self.clear_vegetation)
         if why is None and self.clear_vegetation:
-            why = self.clear_vegetation_in(x0, x1, y0, y1, z0, z1, margin, what)
+            self.pending.append(((x0, x1, y0, y1, z0, z1, margin), what))
         if why is not None:
             self.skipped += 1
             if what:
                 self.log(f"skip {what}: blocked by {why}")
             return False
         return True
+
+    def commit(self):
+        """Remove the trees and shrubs in every spot is_clear passed since the last commit/rollback (call it once
+        the structure is being built). Returns None, or why some couldn't be removed (logged)."""
+        fails = []
+        for (x0, x1, y0, y1, z0, z1, margin), what in self.pending:
+            why = self.clear_vegetation_in(x0, x1, y0, y1, z0, z1, margin, what)
+            if why:
+                fails.append(why)
+                self.log(f"could not clear {what or 'a spot'}: {why}")
+        self.pending = []
+        return "; ".join(fails) or None
+
+    def rollback(self):
+        """Forget the pending spots (a later check for the same structure failed, so nothing is built there)."""
+        self.pending = []
 
     def clear_vegetation_in(self, x0, x1, y0, y1, z0, z1, margin=50.0, what=""):
         """Remove the trees and shrubs overlapping the box. Returns None when it worked, else why it couldn't.
@@ -276,7 +294,10 @@ class Clearance:
         self.by_comp[comp_path] = keep
 
     def claim(self, x0, x1, y0, y1, z0, z1):
-        """Mark a box as taken by this run (so the job's own later pieces don't overlap it)."""
+        """Mark a box as taken by this run (so the job's own later pieces don't overlap it). Building here means the
+        pending trees and shrubs go now."""
+        if self.pending:
+            self.commit()
         self._add((min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)), self.own + "(this run)")
 
     def ground(self, x, y, z_top=60000.0):
