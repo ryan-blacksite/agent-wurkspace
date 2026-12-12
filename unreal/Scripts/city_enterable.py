@@ -1,7 +1,8 @@
-"""Job 17, city_enterable: two empty office towers you can walk into, on blocks B-N1 and B-S1.
+"""Job 99 pass_city_enterable (job 17), city_enterable: two empty office towers you can walk into.
 
-Ryan (Dec 9): "This whole city is going to be like dubai ... just way better! ... we can have some empty buildings
-downtown that people start to occupy." Job 17: on blocks B-N1 and B-S1, an empty office tower each, built to walk
+Ryan (Dec 12): "Photoreal pass on city_enterable.py (job 17), edits that script". Original request (Dec 9): "This whole
+city is going to be like dubai ... just way better! ... we can have some empty buildings downtown that people start to
+occupy." On blocks B-N1 and B-S1, an empty office tower each, built to walk
 into: a double-height glass lobby with doors on the street, an elevator core with lifts, stairs, and open, empty
 floor plates (every 380 cm) with lighting, a curtain wall, and nothing inside. Heights from HEIGHTS["enterable"].
 Mark them as available: a discreet lit "AVAILABLE" plaque at the door. The level's office tower (tower_build.py)
@@ -39,8 +40,8 @@ Everything repeated is an InstancedStaticMeshComponent; the skin columns are sin
 
 Both entrances face the AXIS boulevard (B-N1 faces south, B-S1 faces north): the nearest street, and the one that
 runs to Ryan's tower. Heights: seeded with city_plan.seed(block), so any other job gets the same number.
-The ground is taken to be flat at city_plan.G (-3800); if the grid job reports either block as needs_grading,
-stop and tell Bridget.
+Each tower footprint is clearance-checked and grounded from the live lot surface; a missing, obstructed or steep lot is
+skipped and logged. The exterior keeps the established white, grey, glass and dark-metal palette.
 
 Label prefix entx_, folder City/Enterable, new assets in /Game/City/Enterable. Safe to re-run: it deletes every
 entx_ actor first. It does not save anything.
@@ -48,6 +49,7 @@ entx_ actor first. It does not save anything.
 Run:  py "Scripts/city_enterable.py"
 """
 import math
+import json
 import os
 import random
 import sys
@@ -59,13 +61,14 @@ sys.path.insert(0, HERE)
 import importlib  # noqa: E402
 import city_plan as CP  # noqa: E402
 importlib.reload(CP)
+import city_clear as CC  # noqa: E402
+importlib.reload(CC)
 
 P = "entx_"
 FOLDER = "City/Enterable"
 ASSETS = "/Game/City/Enterable"
 CUBE, CYL, SPHERE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Sphere"
 
-G = CP.G
 STOREY = CP.STOREY          # 380
 LOBBY = 2 * STOREY          # 760
 SLAB = 35.0
@@ -249,7 +252,7 @@ def pavers(name="M_Enterable_Pavers"):
     M_Ext_Pavers is roughness 0.07, a near mirror, and with Lumen reflections that was the sparkle on the forecourt."""
     tex = ld("/Game/Signs/T_Ext_Pavers")
     if tex is None:
-        return flat(name, (0.55, 0.53, 0.50), 0.6)
+        return flat(name, (0.55, 0.56, 0.58), 0.6)
     m = ld(f"{ASSETS}/{name}") or tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(m)
     wp = mel.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1100, 0)
@@ -355,16 +358,13 @@ def sky(variant):
 def materials():
     m = {
         "stone": first("/Game/Materials/M_Floor_Stone"),
-        "paint": first("/Game/Materials/M_Wall_Paint"),
         "core": first("/Game/Materials/M_Core_Stone", "/Game/Materials/M_Floor_Stone"),
         "chrome": first("/Game/Materials/CEO/M_CEO_Chrome", "/Game/Materials/M_Steel"),
         "black": first("/Game/Materials/Eli/M_Eli_MatteBlack", "/Game/Materials/Exterior/M_Ext_Black"),
         "white": first("/Game/Materials/CEO/M_Break_White", "/Game/Materials/M_Wall_Paint"),
         "glass": first("/Game/Materials/M_Glass_Exterior", "/Game/Materials/M_Glass"),
-        "bronze": first("/Game/Materials/Exterior/M_Ext_Bronze", "/Game/Materials/CEO/M_CEO_Bronze", "/Game/Materials/M_Frame"),
         "pavers": first("/Game/Materials/Exterior/M_Ext_Pavers", "/Game/Materials/M_Ground"),
         "granite": first("/Game/Materials/Exterior/M_Ext_BlackMarble", "/Game/Materials/Exterior/M_Ext_Black"),
-        "soil": first("/Game/Materials/Exterior/M_Ext_Soil", "/Game/Materials/M_Ground"),
         "leaf": first("/Game/Materials/Exterior/M_Ext_Leaf"),
         "warm": first("/Game/Materials/Exterior/M_Ext_WarmStrip", "/Game/Materials/Tower/M_Tower_Downlight"),
         "glow": first("/Game/Materials/Tower/M_Tower_Downlight"),
@@ -382,6 +382,7 @@ def materials():
         m["red"] = flat("M_Enterable_AviationRed", (0.9, 0.02, 0.02), 0.3, glow=40.0)
     if m["leaf"] is None:
         m["leaf"] = flat("M_Enterable_Shrub", (0.06, 0.16, 0.05), 0.8)
+    m["soil"] = flat("M_Enterable_PlanterFill", (0.065, 0.072, 0.078), 0.92)
     if m["warm"] is None:
         m["warm"] = flat("M_Enterable_WarmStrip", (1.0, 0.8, 0.55), 0.4, glow=10.0)
     m["glow_dim"] = flat("M_Enterable_DownlightDim", (1.0, 0.97, 0.92), 0.5, glow=4.0)   # upper floors: ~1/3 of the lobby
@@ -397,7 +398,7 @@ def materials():
              "SizeX": 0.0, "SizeY": 0.0, "SizeZ": 0.0}
     # spandrel bands and parapet: SpandH x 0.88 above FloorH x 1.03, so every pixel is the spandrel panel however
     # the band sits (instanced pieces), and never more than that (the shader lerps by it unclamped)
-    m["spandrel"] = sky_child("MI_Enterable_Band", "Spandrel", dict(plain, SpandH=117500.0)) or m["bronze"]
+    m["spandrel"] = sky_child("MI_Enterable_Band", "Spandrel", dict(plain, SpandH=117500.0)) or m["metal"]
     m["sky_post"] = sky_child("MI_Enterable_Post", "Dark", dict(plain, SpandH=0.0)) or m["black"]
     # outer skin of the office floors: BlueGrey office glass; PanelW 150 on a ~154 cm column = exactly one panel per
     # column (0.92..1.20 x 150 -> 154 / that rounds to 1), so its tone and reflection tilt change at the real mullions
@@ -426,6 +427,8 @@ def xform(x, y, z, sx, sy, sz, yaw=0.0):
 
 def ism_actor(label, sm, mat, transforms, collide=True, shadow=True, visible=True):
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.set_actor_label(label)
+    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -448,8 +451,6 @@ def ism_actor(label, sm, mat, transforms, collide=True, shadow=True, visible=Tru
         comp.set_visibility(False)
         comp.set_hidden_in_game(True)
     comp.add_instances(list(transforms), False, True)
-    a.set_actor_label(label)
-    a.set_folder_path(FOLDER)
     made.append(a)
     return a
 
@@ -515,19 +516,21 @@ def rect_minus(u0, u1, v0, v1, holes):
 # ----------------------------------------------------------------------------------------------- lights
 def point(label, x, y, z, cd, radius, color=(255, 214, 160), shadows=False):
     a = ea.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER)
     c = a.point_light_component
     c.set_editor_property("intensity", cd)
     c.set_editor_property("attenuation_radius", radius)
     c.set_editor_property("light_color", unreal.Color(r=color[0], g=color[1], b=color[2], a=255))
     c.set_editor_property("cast_shadows", shadows)
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     made.append(a)
     return a
 
 
 def rect_down(label, x, y, z, size, cd, radius, shadows=False):
     a = ea.spawn_actor_from_class(unreal.RectLight, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=-90.0, yaw=0.0))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER)
     c = a.get_component_by_class(unreal.RectLightComponent)
     c.set_mobility(unreal.ComponentMobility.MOVABLE)
     c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
@@ -538,14 +541,14 @@ def rect_down(label, x, y, z, size, cd, radius, shadows=False):
     c.set_editor_property("use_temperature", True)
     c.set_editor_property("temperature", 4200.0)
     c.set_editor_property("cast_shadows", shadows)
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     made.append(a)
     return a
 
 
 def text_actor(label, text, x, y, z, yaw, size, color):
     a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER)
     c = a.text_render
     try:
         c.set_editor_property("text", text)
@@ -558,8 +561,6 @@ def text_actor(label, text, x, y, z, yaw, size, color):
         c.set_editor_property("vertical_alignment", unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
     except Exception as e:  # noqa: BLE001
         log(f"text alignment not set: {e}")
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     made.append(a)
     return a
 
@@ -570,6 +571,8 @@ def skin_actor(label, sm, mat, x, y, z0, z1, w, yaw):
     its bottom. It casts no shadow (it is glass: daylight still reaches the floor plates) and stays out of distance
     fields, so it does not close the interior off for the GI."""
     a = ea.spawn_actor_from_object(sm, unreal.Vector(x, y, (z0 + z1) / 2), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER)
     a.set_actor_scale3d(unreal.Vector(1.0, w / 100.0, (z1 - z0) / 100.0))
     c = a.static_mesh_component
     c.set_material(0, mat)
@@ -580,14 +583,12 @@ def skin_actor(label, sm, mat, x, y, z0, z1, w, yaw):
             c.set_editor_property(prop, val)
         except Exception as e:  # noqa: BLE001
             log(f"skin property {prop} not set: {e}")
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     made.append(a)
     return a
 
 
 # ----------------------------------------------------------------------------------------------- one tower
-def build_tower(name, mat, quad_sm):
+def build_tower(name, mat, quad_sm, ground_z):
     x0, x1, y0, y1 = CP.block(name)
     cx = (x0 + x1) / 2
     south_of_axis = y1 <= CP.AXIS[2]                  # the block lies south of the boulevard: street on its +y side
@@ -600,7 +601,7 @@ def build_tower(name, mat, quad_sm):
     lo, hi = CP.HEIGHTS["enterable"]
     height = lo + rng.random() * (hi - lo)
 
-    F1 = G + 8.0
+    F1 = ground_z + 8.0
     F2 = F1 + LOBBY
     nst = int((height - 8.0 - LOBBY) // STOREY)       # storeys above the lobby; the last slab is the roof
     levels = [F1, F2] + [F2 + STOREY * k for k in range(1, nst + 1)]
@@ -613,20 +614,20 @@ def build_tower(name, mat, quad_sm):
     B = pt.box
 
     # ---------------------------------------------------------------- forecourt
-    B("plaza", mat["pavers"], -4000, 4000, -FORECOURT, 0, G + 2.0, G + 6.0)
-    B("path", mat["path"], -500, 500, -FORECOURT, 0, G + 2.0, G + 6.8)
+    B("plaza", mat["pavers"], -4000, 4000, -FORECOURT, 0, ground_z + 2.0, ground_z + 6.0)
+    B("path", mat["path"], -500, 500, -FORECOURT, 0, ground_z + 2.0, ground_z + 6.8)
     for s in (-1, 1):
         u0, u1 = (s * 900, s * 3700) if s > 0 else (-3700, -900)
-        B("planter", mat["path"], u0, u1, -2600, -1700, G + 2.0, G + 47.0)
-        B("soil", mat["soil"], u0 + 12, u1 - 12, -2588, -1712, G + 40.0, G + 47.5)
+        B("planter", mat["path"], u0, u1, -2600, -1700, ground_z + 2.0, ground_z + 47.0)
+        B("soil", mat["soil"], u0 + 12, u1 - 12, -2588, -1712, ground_z + 40.0, ground_z + 47.5)
         for i in range(11):
             u = u0 + 150 + i * (u1 - u0 - 300) / 10.0 + rng.uniform(-20, 20)
             v = -2150 + rng.uniform(-260, 260)
             r = rng.uniform(55, 95)
-            pt.ell("shrub", mat["leaf"], u, v, G + 47.5 + r * 0.55, r, r * 0.9, r * 0.75)
+            pt.ell("shrub", mat["leaf"], u, v, ground_z + 47.5 + r * 0.55, r, r * 0.9, r * 0.75)
     for i, u in enumerate((-3900, -2400, -1300, 1300, 2400, 3900)):                  # bollards with a warm band
-        pt.cyl("bollard", mat["black"], u, -250, G + 6.0, G + 100.0, 11.0)
-        pt.cyl("bollard_glow", mat["warm"], u, -250, G + 82.0, G + 88.0, 11.6, collide=False)
+        pt.cyl("bollard", mat["black"], u, -250, ground_z + 6.0, ground_z + 100.0, 11.0)
+        pt.cyl("bollard_glow", mat["warm"], u, -250, ground_z + 82.0, ground_z + 88.0, 11.6, collide=False)
 
     # ---------------------------------------------------------------- lobby floor and the slabs
     B("lobbyfloor", mat["stone"], -HW, HW, 0, D, F1 - SLAB, F1)
@@ -887,11 +888,51 @@ def run():
     plan = {b: CP.ZONE.get(b) for b in ("B-N1", "B-S1")}
     if any(v != "enterable" for v in plan.values()):
         raise RuntimeError(f"city_plan zones changed: {plan}")
+    clear = CC.Clearance(own_prefix=P, log=log)
     mat = materials()
     quad_sm = quad_mesh()
     tot_k = tot_n = 0
     for b in ("B-N1", "B-S1"):
-        k, n = build_tower(b, mat, quad_sm)
+        x0, x1, y0, y1 = CP.block(b)
+        cx = (x0 + x1) / 2.0
+        south_of_axis = y1 <= CP.AXIS[2]
+        yf = y1 - FORECOURT if south_of_axis else y0 + FORECOURT
+        dv = -1.0 if south_of_axis else 1.0
+        edge_y = yf - dv * FORECOURT
+        area = (cx - 4000.0, cx + 4000.0, min(edge_y, yf + dv * D), max(edge_y, yf + dv * D))
+        terrain_path = os.path.join(HERE, "city_grid_terrain.json")
+        if os.path.isfile(terrain_path):
+            with open(terrain_path, "r", encoding="utf-8") as terrain_file:
+                terrain = json.load(terrain_file)
+            if b in terrain.get("needs_grading", ()):
+                log(f"skip {b}: city grid reports needs_grading")
+                continue
+
+        samples = [(area[0] + 100.0, area[2] + 800.0), (cx, area[2] + 800.0),
+                   (area[1] - 100.0, area[2] + 800.0), (area[0] + 100.0, (area[2] + area[3]) / 2.0),
+                   (cx, (area[2] + area[3]) / 2.0), (area[1] - 100.0, (area[2] + area[3]) / 2.0),
+                   (area[0] + 100.0, area[3] - 100.0), (cx, area[3] - 100.0),
+                   (area[1] - 100.0, area[3] - 100.0)]
+        ground_samples = [clear.ground(x, y, z_top=CP.G + 1000.0) for x, y in samples]
+        if any(z is None for z in ground_samples):
+            log(f"skip {b}: ground trace missed within the planned tower and forecourt")
+            continue
+        low, high = min(ground_samples), max(ground_samples)
+        if high > -3700.0 or high - low > 100.0:
+            log(f"skip {b}: lot needs grading or is uneven (ground {low:.1f}..{high:.1f})")
+            continue
+        ground_z = ground_samples[4]
+        h_lo, h_hi = CP.HEIGHTS["enterable"]
+        height = h_lo + random.Random(CP.seed(b)).random() * (h_hi - h_lo)
+        if not clear.is_clear(area[0], area[1], area[2], area[3], ground_z - 10.0,
+                              ground_z + height + 900.0, what=f"{b} enterable tower and forecourt"):
+            continue
+        if not clear.claim(area[0], area[1], area[2], area[3], ground_z - 10.0,
+                           ground_z + height + 900.0):
+            log(f"skip {b}: clearance claim failed")
+            continue
+        log(f"{b}: live ground {low:.1f}..{high:.1f}; claimed tower and forecourt area")
+        k, n = build_tower(b, mat, quad_sm, ground_z)
         tot_k += k
         tot_n += n
     log(f"made {len(made)} actors ({tot_k} instanced, {tot_n} instances) in {FOLDER}")
@@ -902,9 +943,7 @@ try:
 except Exception as e:   # noqa: BLE001
     import traceback
     log(f"FAILED: {e}\n{traceback.format_exc()}")
-try:
+finally:
     with open(os.path.splitext(__file__)[0] + ".txt", "w") as f:
-        f.write("\n".join(LOG))
-except Exception:  # noqa: BLE001
-    pass
+        f.write("\n".join(LOG) + "\n")
 unreal.log("MCPENTERABLE " + " | ".join(LOG)[-1500:])
