@@ -1,8 +1,8 @@
 """Job 99 pass_city_enterable (job 17), city_enterable: two empty office towers you can walk into.
 
-Ryan (Dec 12): "Photoreal pass on city_enterable.py (job 17), edits that script". Original request (Dec 9): "This whole
-city is going to be like dubai ... just way better! ... we can have some empty buildings downtown that people start to
-occupy." On blocks B-N1 and B-S1, an empty office tower each, built to walk
+Job 99 request (SWARM): "Photoreal pass on city_enterable.py (job 17), edits that script". Original Ryan request
+(Dec 9): "This whole city is going to be like dubai ... just way better! ... we can have some empty buildings downtown
+that people start to occupy." On blocks B-N1 and B-S1, an empty office tower each, built to walk
 into: a double-height glass lobby with doors on the street, an elevator core with lifts, stairs, and open, empty
 floor plates (every 380 cm) with lighting, a curtain wall, and nothing inside. Heights from HEIGHTS["enterable"].
 Mark them as available: a discreet lit "AVAILABLE" plaque at the door. The level's office tower (tower_build.py)
