@@ -40,8 +40,8 @@ if chair is None or desk is None:
 
 c = chair.get_actor_location()
 d = desk.get_actor_location()
-_, chair_ext = chair.get_actor_bounds(False)
-floor_z = c.z - chair_ext.z if chair_ext.z > 0 else c.z
+chair_mid, chair_ext = chair.get_actor_bounds(False)
+floor_z = chair_mid.z - chair_ext.z   # bottom of the chair's bounds (its pivot may already be at the floor)
 
 # Ryan faces from his chair toward the desk (and the room beyond it).
 fx, fy = d.x - c.x, d.y - c.y
