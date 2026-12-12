@@ -276,6 +276,28 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     return a
 
 
+def mat_id(mat):
+    """A stable, hashable name for a material in a batch key (None: the mesh keeps its own materials)."""
+    if mat is None:
+        return ""
+    try:
+        p = mat.get_path_name()
+    except Exception:
+        p = None
+    return p if isinstance(p, str) and p else "obj%d" % id(mat)
+
+
+def mat_tag(mat):
+    """The material's short asset name, for an actor label."""
+    if mat is None:
+        return "own"
+    try:
+        n = mat.get_name()
+    except Exception:
+        n = None
+    return n if isinstance(n, str) and n else "m%d" % (id(mat) % 100000)
+
+
 class Batch:
     """Instances queued by (part key, mesh, material); each becomes one ISM actor labelled bxel_<key>."""
 
@@ -283,7 +305,9 @@ class Batch:
         self.q = {}
 
     def add(self, key, mesh, mat, t, shadow=True):
-        self.q.setdefault((key, mesh), (mat, [], shadow))[1].append(t)
+        # the material is part of the key: one part key often carries several (a neon ring and its dark mask disc,
+        # one sign's glass in each palette), and keying on (key, mesh) alone painted them all the first one's colour
+        self.q.setdefault((key, mesh, mat_id(mat)), (mat, [], shadow))[1].append(t)
 
     def box(self, key, mat, x0, x1, y0, y1, z0, z1, shadow=True):
         x0, x1 = sorted((x0, x1))
@@ -323,9 +347,20 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (key, mesh), (mat, ts, shadow) in sorted(self.q.items(), key=lambda kv: kv[0][0]):
-            ism_actor(key, mesh, mat, ts, shadow)
-            n += len(ts)
+        groups = {}
+        for k in self.q:
+            groups.setdefault(k[0], []).append(k)
+        for key in sorted(groups):
+            ks = sorted(groups[key], key=lambda k: (str(k[1]), k[2]))
+            for i, k in enumerate(ks):
+                mat, ts, shadow = self.q[k]
+                # a key with one mesh and material keeps its plain label; a shared key gets one actor per pair,
+                # told apart by the material's name (and a number if two meshes share that material)
+                label = key if len(ks) == 1 else "%s_%s" % (key, mat_tag(mat))
+                if len(ks) > 1 and sum(1 for o in ks if mat_tag(self.q[o][0]) == mat_tag(mat)) > 1:
+                    label += "_%d" % i
+                ism_actor(label, k[1], mat, ts, shadow)
+                n += len(ts)
         log("instanced %d pieces in %d actors" % (n, len(self.q)))
         self.q = {}
         return n
