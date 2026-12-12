@@ -322,11 +322,12 @@ def land_z(x, y, top, bottom):
 
 
 def channel_state(x, y):
-    """'ok' when the walkway ground here is carved down to river level, 'high' when it is still up at the street,
-    'low' (with the z) when it is deeper than the walkway (fill needed)."""
-    z = land_z(x, y, WALK_TOP + 120.0, FLOOR_Z - 150.0)
+    """'ok' when the walkway ground here is carved down to river level, 'high' when it is still up at the street (or
+    no ground was found at all), 'low' (with the z) when it is deeper than the walkway (fill needed). The trace starts
+    above the street, so ground job 54 left uncarved is found and reads 'high', never 'low'."""
+    z = land_z(x, y, G + 150.0, FLOOR_Z - 150.0)
     if z is None:
-        return "low", FLOOR_Z - 40.0
+        return "high", None
     if z > WALK_TOP + 30.0:
         return "high", z
     if z < SLAB_BOT - 12.0:
@@ -1756,7 +1757,8 @@ def sample_channel(outer):
     state, lowz = [], []
     for th in ths:
         if outer and in_arc(th, plunge):
-            state.append("plunge")
+            z = land_z(*rp(th, mid_off), G + 150.0, FLOOR_Z - 150.0)
+            state.append("plunge" if z is not None and z < WALK_TOP - 50.0 else "high")
             lowz.append(None)
             continue
         s, z = channel_state(*rp(th, mid_off))
@@ -1764,7 +1766,8 @@ def sample_channel(outer):
         lowz.append(z)
     highs = [ths[i] for i, s in enumerate(state[:720]) if s == "high"]
     if highs:
-        log(f"{'outer' if outer else 'island'} walkway: channel not carved at {len(highs)} of 720 samples (skipped), "
+        log(f"{'outer' if outer else 'island'} walkway: channel not carved (or no ground) at {len(highs)} of 720 "
+            f"samples (skipped), "
             f"e.g. {', '.join(f'{t:.1f}' for t in highs[:10])}")
     return ths, state, lowz
 
@@ -1909,9 +1912,10 @@ def run():
     bridges = [Bridge(th) for th in DP.BRIDGES]
     for br in bridges:
         x, y = rp(br.th, 0.0)
-        z = land_z(x, y, WALK_TOP + 100.0, FLOOR_Z - 150.0)
-        if z is not None and z > WALK_TOP - 50.0:
-            log(f"footbridge {br.name}: skipped, the channel is not carved under it (ground {z:.0f})")
+        z = land_z(x, y, G + 150.0, FLOOR_Z - 150.0)          # from above the street: uncarved ground is found
+        if z is None or z > WALK_TOP - 50.0:
+            log(f"footbridge {br.name}: skipped, the channel is not carved under it "
+                f"(ground {z if z is None else round(z)})")
             continue
         if not clear_rw.is_clear(*br.box(), margin=0.0, what=f"footbridge {br.name}"):
             continue
@@ -2018,13 +2022,14 @@ def run():
     # ---- the falls and the inlet
     B = Batch("Inlet")
     zp = land_z((INLET_X0 + INLET_X1) / 2.0, DP.FALLS_Y - 100.0, G + 100.0, FLOOR_Z - 200.0)
-    if zp is not None and zp > WALK_TOP - 50.0:
-        log(f"plunge pool not carved (ground {zp:.0f}): its side walls skipped")
+    if zp is None or zp > WALK_TOP - 50.0:
+        log(f"plunge pool not carved (ground {zp if zp is None else round(zp)}): its side walls skipped")
     else:
         plunge_walls(B, clear)
     zc = land_z((INLET_X0 + INLET_X1) / 2.0, (DP.FALLS_Y + -9000.0) / 2.0, G + 100.0, FLOOR_Z - 200.0)
-    if zc is not None and zc > G - 100.0:
-        log(f"inlet not carved (ground {zc:.0f} at its middle): inlet walls, overlook and road bridge skipped")
+    if zc is None or zc > G - 100.0:
+        log(f"inlet not carved (ground {zc if zc is None else round(zc)} at its middle): inlet walls, overlook and "
+            "road bridge skipped")
     else:
         inlet_walls(B, clear)
         overlook(B, clear)
