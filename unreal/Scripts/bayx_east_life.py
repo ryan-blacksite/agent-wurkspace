@@ -41,12 +41,13 @@ What it builds (label prefix bxel_, folder Bay/East/Life, new assets only in /Ga
   shadowless warm uplight, moved along the sidewalk where its crown would meet another job's palm (job 69's plaza
   palms); and in stone planters with a teal light lip on the canal promenades, every 7 m but at least 4.5 m along
   from job 42's lanterns (a slot nearer one moves off it), so no crown hangs over a lantern head, each with a cool
-  white uplight. Street trees are left out: the Neon theme's tree is the palm, and
+  white uplight. Every palm keeps its crown (at least 4 m from the trunk) clear of job 70's catwalk columns: it
+  moves along, or is left out where it cannot. Street trees are left out: the Neon theme's tree is the palm, and
   street_traffic.py's broadleaf builder is a long routine this job would have to fork.
 - Benches (pale composite slats, black frames) beside the palms and facing the water on the promenades and the
-  waterfront walks, a steel bin beside every street lamp, and four bus stops (glass shelter, lit panel with an
-  abstract graphic, a route totem with an invented stop name), one on each side of Lumen Avenue and one on each
-  cross street.
+  waterfront walks, a steel bin beside every street lamp (behind it where its side is a dropped kerb), and four bus
+  stops (glass shelter, lit panel with an abstract graphic, a route totem with an invented stop name), one on each
+  side of Lumen Avenue and one on each cross street.
 - Cars from street_traffic.py's meshes and paints, mostly sports cars (coupes and grand tourers) and big SUVs, the
   rest saloons and hatchbacks: moving in both lanes of every street (driving on the right, as street_traffic.py:
   +y is to the right of +x, so eastbound keeps the north half and northbound the west half), queued at job 42's
@@ -164,6 +165,7 @@ STOP_IN = 105.0           # bus shelter centre from the kerb (it spans 25..185)
 POST_IN = 45.0            # string-light posts from the coping's inner edge on the waterfront walks
 PROM_PLANTER_IN = 330.0   # promenade palm planters and benches from the water band's edge (job 42's lanterns: 150)
 PROM_STEP = 700.0         # promenade palm planters this far apart
+PROM_SHIFTS = (0.0, -300.0, 300.0)   # how far along a promenade palm may move off a catwalk column
 WALK_BENCH_IN = 240.0     # waterfront walk benches from the coping (job 42's lanterns: 110)
 RAIL_H = 107.0
 FESTOON_STEP = 1000.0
@@ -172,6 +174,8 @@ WET_TOL = 6.0             # a trace hit down to this under the water level (or n
 DRY_OVER = 1.0            # ... and a hit more than this over it is dry (tower_city_bay's rock apron, top -3746)
 PROM_LANTERN_CLEAR = 450.0   # promenade palm planters at least this far along from job 42's lanterns (crowns ~4.2 m)
 PALM_CROWN = 475.0        # SM_ext_palm's crown radius at scale 1 (its bounds: about 9.5 m across)
+COLUMN_CLEAR = 400.0      # a palm's centre at least this far (and never nearer than its own crown radius) from any
+                          # part of job 70's catwalk columns (ncwx_col_*), so no frond reaches into a column
 # out_seawall's riprap on the slab's water faces: tilted stones and sloped core panels whose bounding boxes reach up to
 # about 1.4 m in over the slab top, though the stones themselves lie in the water outside the wall face
 RIPRAP = ("wallx_stones", "wallx_core")
@@ -179,13 +183,13 @@ INNER = [None]            # job 42's pad.inner (inside out_seawall's coping), se
 JUNCTION_PAD = 900.0      # sidewalk furniture this far off a junction (its zebras, dropped kerbs and corners)
 CROSS_PAD = 300.0         # ... and off a mid-block crossing, a street end, the canal corridor or another street
 STOP_NAMES = ["LUMEN CANAL", "ORBIT GARDENS", "SOUTH QUAY", "HARBOUR LIGHT"]
-LOUNGE_WORDS = re.compile(r"\b(LOUNGE|BAR|ROOM|HOUR|GLASSHOUSE|TIDEWATCH|ANTHRACITE|GLOW|LIGHT)\b|&|\bAND\b")
-# job 43's invented club and lounge names (swarm/bayx_east_towers, 0cd3d71a); other signs are classed by LOUNGE_WORDS
-CLUBS_43 = {"VELVET ORBIT", "PRISM HALL", "NOCTURNE", "HALCYON", "MOONWAKE", "SOLSTICE", "AFTERGLOW", "ECHO CHAMBER",
-            "THE LANTERN", "SPECTRA"}
-LOUNGES_43 = {"GLASSHOUSE", "BLUE HOUR", "MOTH & MOON", "TIDEWATCH", "LUMEN BAR", "SALT AND NEON", "THE ANTHRACITE",
-              "VELOUR ROOM", "ORCHID ROOM", "HARBOUR GLOW", "LATE LIGHT", "DUSK LOUNGE"}
-VALET_LOBBIES = {"AURELIA", "HELIX ONE"}       # the hotel and the landmark: cars pull in at their doors too
+LOUNGE_WORDS = re.compile(r"\b(LOUNGE|BAR|ROOM|HOUR|TIDEWATCH|ANTHRACITE|GLOW|LIGHT)\b|&|\bAND\b")
+# job 43's invented club and lounge names (as merged in #264); other signs are classed by LOUNGE_WORDS
+CLUBS_43 = {"VELVET ORBIT", "KALEIDOSCOPE HALL", "NOCTAVIA", "CRYSTALLINE", "MOONWAKE", "PARHELION", "GLOWTIDE",
+            "ECHO CHAMBER", "THE LAMPWICK", "CHROMAWAVE"}
+LOUNGES_43 = {"VITRINE BAR", "BLUE HOUR", "MOTH & MOON", "TIDEWATCH", "LOWLIGHT BAR", "SALT AND NEON", "THE ANTHRACITE",
+              "VELOUR ROOM", "WISTERIA ROOM", "HARBOUR GLOW", "LATE LIGHT", "DUSK LOUNGE"}
+VALET_LOBBIES = {"ORVANE", "HELIX ONE"}         # the hotel and the landmark: cars pull in at their doors too
 
 # cars: street_traffic.py's types (car-local cm, x forward), only the fields the assembly needs
 KINDS = {
@@ -900,6 +904,28 @@ def crown_clash(clear, x, y, r, z0, z1):
     return None
 
 
+def column_clash(clear, x, y, r, z0, z1):
+    """A piece of job 70's catwalk columns (any obstacle box labelled ncwx_col*) reaching z0..z1 that comes within r
+    of x, y in plan (measured to the nearest point of its box): its label, or None. Used with a palm's crown radius
+    (at least COLUMN_CLEAR), so the crown, not just the trunk, keeps clear of the column."""
+    q = (x - r, x + r, y - r, y + r, z0, z1)
+    for i in clear._hits(q, 0.0):
+        b, who = clear.boxes[i]
+        if not str(who).startswith("ncwx_col"):
+            continue
+        dx = max(b[0] - x, 0.0, x - b[1])
+        dy = max(b[2] - y, 0.0, y - b[3])
+        if math.hypot(dx, dy) < r:
+            return who
+    return None
+
+
+def palm_crown_clash(clear, x, y, r, z):
+    """Another job's palm crown or a catwalk column in the way of a palm crown of radius r at x, y on ground z."""
+    return (crown_clash(clear, x, y, r, z + 350.0, z + 800.0) or
+            column_clash(clear, x, y, max(COLUMN_CLEAR, r), z + 1.0, z + 900.0))
+
+
 # ------------------------------------------------------------------ holographic graphics
 def graphic(f, M, lx, w, h, zc, motif, ink_a, ink_b, rng, key):
     """An invented abstract graphic on a panel face: f's lx is the panel's normal, lx the face offset (signed),
@@ -1100,8 +1126,9 @@ PALM_SHIFTS = (0.0, -350.0, 350.0, -700.0, 700.0)
 
 def palm_grate(B, clear, W, r, s, idx, seg=None):
     """A palm in a 1.2 m steel grate with an in-ground lens and a shadowless warm uplight on the trunk. Where its
-    crown would meet another job's palm (job 69's plaza palms), it moves along the stretch (up to 7 m, and never
-    within 3 m of a lamp). Returns the along position it went in at, or None."""
+    crown would meet another job's palm (job 69's plaza palms) or come within COLUMN_CLEAR of a catwalk column (job
+    70), it moves along the stretch (up to 7 m, and never within 3 m of a lamp). Returns the along position it went
+    in at, or None."""
     sc = 0.72 + 0.06 * (idx % 3)
     last = None
     for d in PALM_SHIFTS:
@@ -1109,7 +1136,7 @@ def palm_grate(B, clear, W, r, s, idx, seg=None):
         if d and (seg is not None and not seg[0] + 120.0 <= s2 <= seg[1] - 120.0
                   or any(abs(s2 - la) < 300.0 for la in r["lamps"])):
             continue
-        who = crown_clash(clear, *run_pt(r, s2, PALM_IN), PALM_CROWN * sc, W["walk_z"] + 350.0, W["walk_z"] + 800.0)
+        who = palm_crown_clash(clear, *run_pt(r, s2, PALM_IN), PALM_CROWN * sc, W["walk_z"])
         if who is None:
             if d:
                 log("  palm on %s moved %.0f cm along, its crown clear of %s" % (r["name"], d, last))
@@ -1139,8 +1166,16 @@ def palm_grate(B, clear, W, r, s, idx, seg=None):
     return s
 
 
+def planter_scale(idx):
+    return 0.78 + 0.05 * (idx % 3)
+
+
 def palm_planter(B, clear, W, x, y, g, idx):
     """A palm in a 1.5 m stone planter with a teal light lip and a cool white uplight in the soil."""
+    who = palm_crown_clash(clear, x, y, PALM_CROWN * planter_scale(idx), g)
+    if who is not None:
+        log("  palm planter at %.0f,%.0f skipped: its crown meets %s" % (x, y, who))
+        return False
     if not is_clear_box(clear, x, y, 75.0, 75.0, g + 1.0, g + 750.0, "palm planter at %.0f,%.0f" % (x, y)):
         return False
     M = W["M"]
@@ -1152,7 +1187,7 @@ def palm_planter(B, clear, W, x, y, g, idx):
         B.box("planter_lip_neon", M["neon_teal"], x + a0, x + a1, y + b0, y + b1, g + h - 5.0, g + h - 1.5,
               shadow=False)
     B.box("planter_soil", M["soil"], x - 66.0, x + 66.0, y - 66.0, y + 66.0, g + h - 6.0, g + h - 3.0)
-    B.mesh("palm", W["G"]["palm"], x, y, g + h - 3.0, (idx * 71.0) % 360.0, 0.78 + 0.05 * (idx % 3))
+    B.mesh("palm", W["G"]["palm"], x, y, g + h - 3.0, (idx * 71.0) % 360.0, planter_scale(idx))
     B.cyl("planter_uplight", M["lens"], x + 36.0, y, g + h - 3.0, g + h - 1.0, 5.5, shadow=False)
     spot_up("planterup_%d" % idx, x + 36.0, y, g + h + 4.0, 200.0, 1400.0, color=(200, 228, 255))
     claim_box(clear, x, y, 75.0, 75.0, g, g + 750.0)
@@ -1184,7 +1219,29 @@ def bench(B, clear, W, x, y, g, yaw, tag):
     return True
 
 
+DROP_FLARE = 150.0        # job 42's dropped kerbs reach this far either side of a crossing along the kerb ...
+DROP_DEPTH = 500.0        # ... and this far back from the kerb into the sidewalk (its SM_Grid_DropRamp: 445 cm)
+
+
+def on_dropped_kerb(W, x, y, r):
+    """True if a round footprint of radius r at x, y enters one of job 42's dropped kerbs, the ramps at either end of
+    each crossing (a crossing's short side is its width along the kerb, its long side spans the carriageway)."""
+    for c in W["crossings"]:
+        if c[1] - c[0] >= c[3] - c[2]:      # spans the carriageway in x: the ramps are past its x ends
+            zones = ((c[0] - DROP_DEPTH, c[0], c[2] - DROP_FLARE, c[3] + DROP_FLARE),
+                     (c[1], c[1] + DROP_DEPTH, c[2] - DROP_FLARE, c[3] + DROP_FLARE))
+        else:
+            zones = ((c[0] - DROP_FLARE, c[1] + DROP_FLARE, c[2] - DROP_DEPTH, c[2]),
+                     (c[0] - DROP_FLARE, c[1] + DROP_FLARE, c[3], c[3] + DROP_DEPTH))
+        if any(x - r < z[1] and z[0] < x + r and y - r < z[3] and z[2] < y + r for z in zones):
+            return True
+    return False
+
+
 def litter_bin(B, clear, W, x, y, tag):
+    """A steel bin; never on a dropped kerb (its flat base would stand on the ramp)."""
+    if on_dropped_kerb(W, x, y, 26.0):
+        return False
     g = surface(x, y, W["walk_z"])
     if g is None or not is_clear_box(clear, x, y, 26.0, 26.0, g + 1.0, g + 100.0, "bin %s" % tag):
         return False
@@ -1332,6 +1389,11 @@ def furnish_streets(B, clear, W, rs, rng):
                 continue
             side = 1.0 if k % 2 == 0 else -1.0
             bx, by = run_pt(r, s + side * 115.0, LAMP_IN)
+            # behind the lamp when its side spot is on a dropped kerb, 75 cm back so it clears the lamp's 38 cm base
+            # (too low for the Clearance to count as an obstacle)
+            if on_dropped_kerb(W, bx, by, 26.0):
+                bx, by = run_pt(r, s, LAMP_IN + 75.0)
+                log("  bin by the lamp at %.0f on %s: behind the lamp, off the dropped kerb" % (s, r["name"]))
             litter_bin(B, clear, W, bx, by, "%s %d" % (r["name"], k))
             if k % 2 == 0:
                 sb = s - side * 380.0
@@ -1433,9 +1495,24 @@ def furnish_promenades(B, clear, W, proms, rng):
     idx = 0
     for e in proms:
         face = 90.0 if e["out"] > 0 else 270.0        # toward the water
-        slots = prom_slots(e["a0"] + 200.0, e["a1"] - 200.0, edge_lanterns(W, e, 60.0, 260.0))
+        lanterns = edge_lanterns(W, e, 60.0, 260.0)
+        slots = prom_slots(e["a0"] + 200.0, e["a1"] - 200.0, lanterns)
         for j, s in enumerate(slots):
             idx += 1
+            # a slot whose crown would reach a catwalk column (job 70) moves up to 3 m along, staying on the stretch
+            # and PROM_LANTERN_CLEAR off the lanterns; failing that, palm_planter skips the palm and logs it
+            for d in PROM_SHIFTS:
+                s2 = s + d
+                if d and (not e["a0"] + 200.0 <= s2 <= e["a1"] - 200.0 or
+                          any(abs(s2 - v) < PROM_LANTERN_CLEAR for v in lanterns)):
+                    continue
+                x2, y2 = edge_pt(e, s2, PROM_PLANTER_IN)
+                if palm_crown_clash(clear, x2, y2, PALM_CROWN * planter_scale(idx), e["z"]) is None:
+                    if d:
+                        log("  promenade palm on %s moved %.0f cm along, its crown clear of the catwalk columns"
+                            % (e["name"], d))
+                    s = s2
+                    break
             x, y = edge_pt(e, s, PROM_PLANTER_IN)
             g = surface(x, y, e["z"])
             if g is None:
@@ -1684,7 +1761,8 @@ def sign_face(W, sg):
 def cafe_table(B, M, cx, cy, g, along, rng):
     """A bistro table with a chair at each end along the walk, a candle and a 1.8 m navy parasol: on the ground it
     takes 2.0 m along by 0.8 m across, so it stays in the furniture strip."""
-    B.cyl("cafe_table_base", M["darkmetal"], cx, cy, g + 0.5, g + 2.5, 23.0)
+    # the base and the chair feet stand on the traced walk top g (job 42's sidewalk), not 5 mm over it
+    B.cyl("cafe_table_base", M["darkmetal"], cx, cy, g, g + 2.5, 23.0)
     B.cyl("cafe_table_stem", M["darkmetal"], cx, cy, g + 2.5, g + 72.0, 3.0)
     B.cyl("cafe_table_top", M["tabletop"], cx, cy, g + 72.0, g + 75.0, 37.0)
     kx, ky = to_world(cx, cy, along, 0.0, 16.0)                # the candle beside the parasol pole
@@ -1694,7 +1772,7 @@ def cafe_table(B, M, cx, cy, g, along, rng):
     for a in ends:
         a = along + a + rng.uniform(-6.0, 6.0)
         px, py = cx + 60.0 * math.cos(math.radians(a)), cy + 60.0 * math.sin(math.radians(a))
-        cf = Frame(B, px, py, g + 0.5, a + 180.0)              # chair front (+x) faces the table
+        cf = Frame(B, px, py, g, a + 180.0)                    # chair front (+x) faces the table
         cf.box("cafe_chair_seat", M["slat"], 0.0, 0.0, 45.0, 40.0, 40.0, 3.0)
         cf.box("cafe_chair_back", M["slat"], -19.5, 0.0, 66.0, 2.5, 40.0, 30.0, pitch=8.0)
         for sx in (-17.0, 17.0):
