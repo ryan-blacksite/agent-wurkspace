@@ -20,11 +20,9 @@ Steps (each wrapped in try/except, so one failure does not stop the rest):
   3  open steel stair floor 8 -> 9 (22 risers; the lower 6 are the oak base): black plate stringers, open oak treads, thin black rails
   4  black guardrail with 9 horizontal rods round the opening (f9b_rail_*); the 35 cm left facade ledge is closed off
      with two short returns instead of a long rail along it
-  4b seating against the west (+y) wall beside the stair (Ryan's top-down sketch, Dec 11): three deep oak seat tiers
-     (f9b_bleach_tier_*) on the wall, an aisle of six oak steps (f9b_bleach_step_*) between them and the stair,
-     both climbing north toward floor 9; a fascia closes the floor-9 slab edge above the top tier
-  4c oak base (f9b_base_*) at the south end, on floor 8: one big block in front of the tiers and aisle, wrapped on
-     its east (stair) and south sides by two L-shaped steps down to the floor
+  4b bleacher seating (f9b_bleach_*) beside the stair, same run, 7 tiers, standing on the base
+  4c oak seating base (f9b_base_*, Ryan's top-down sketch, Dec 11): one block under the foot of the stair and the
+     bleachers, wrapped on its east (room) and south sides by two L-shaped steps down to floor 8
   5  four offices along the -y wall, bottom half
   6  coffee shop shell, top-left
   7  store shell, top-right
@@ -76,18 +74,16 @@ Y_L0, Y_L1 = 1001.5, 1003.0  # left (bleacher side) steel stringer
 HAND_H = 90.0
 # bleachers: built-in seating against the +y wall, same run as the stair
 BY0, BY1 = 1010.0, 1305.0
-# seating (Ryan's top-down sketch, Dec 11; plan north = -x, west = +y). Sketch 270 x 270 units at 3.5 cm per unit,
-# sketch y 28 = the floor-9 edge x 100. West to east: seat tiers on the wall, the aisle steps, the steel stair.
-# North to south: tiers and aisle x 100..520, then the base block, wrapped by two L steps, on floor 8.
-BASE_N = 6                                   # block height in stair risers (103.6 cm): level with the stair at x 520
-BASE_X0 = 520.0                              # tiers/aisle end and the block starts (sketch y 148)
-BASE_X1 = 698.5                              # block south edge (sketch y 199)
-L1_X1, L2_X1 = 754.5, 814.0                  # south edges of the two L steps (sketch y 215, 232)
-L2_W, L1_W = 59.5, 56.0                      # east legs: L2 against the stair stringer, then L1, then the block
-SEAT_Y0 = 1154.0                             # tiers y 1154..1305 on the wall; aisle y Y_L1..1154 beside the stair
-NTIER, TIER_RISE = 3, 46.0                   # 3 tiers of 140 cm deep, 46 cm each; aisle 6 steps of 70 x 23 cm
-NSTEP = 6
-Y_E = Y_L1 + 1.5                             # aisle and L steps stand 1.5 cm off the stair stringer (posts clear)
+# seating base (Ryan's atrium reference): the stair and bleachers stand on a deep oak platform that flares out past
+# the foot of the stair, stepping down to floor 8 in big 2-riser seating steps; the walking lane down the middle
+# keeps single risers
+BASE_N = 6                                   # base height in stair risers (103.6 cm)
+BASE_X0 = 100.0 + (22 - BASE_N - 1) * 28.0   # 520: the platform top takes the place of tread 16
+BASE_X1 = 698.5                              # block south edge (sketch: 51 units at 3.5 cm past the stair foot)
+L1_X1, L2_X1 = 754.5, 814.0                  # south edges of the two L steps
+L1_W, L2_W = 56.0, 59.5                      # east legs, outward from the open stringer (y 700)
+BASE_Y1 = 1305.0                             # runs to the wall
+NTIER = 7
 # atrium ceiling: flush white ceiling over the opening and the two facade ledges, just below the services
 # (the floor-9 ducts hang to z -105, the beams to z -65), closed by white bulkheads on the two balcony sides
 ACZ0, ACZ1 = -110.0, -108.0                  # ceiling panel underside / top
@@ -517,7 +513,7 @@ def step3():
     wood, frame = oak(), mat("M_Frame")
     folder = "Floor9/Bones/Stair"
     tops = {}
-    for i in range(1, NRISE):            # 21 open treads; the 22nd riser steps onto floor 8
+    for i in range(1, NRISE - BASE_N):   # 15 open treads; the lower 6 risers are the oak base (step 4c)
         x0 = XT + (i - 1) * GOING
         x1 = x0 + GOING
         top = Z9 - i * RISE
@@ -544,7 +540,7 @@ def step3():
         """Post position in the back 8 cm of a tread, so the post foot stays above that tread's top."""
         return XT + GOING * math.floor((xn - XT) / GOING) + 8.0
 
-    posts = [snap(x) for x in (108.0, 228.0, 348.0, 468.0, 588.0, 668.0)]    # last post on tread 21, at the foot
+    posts = [snap(x) for x in (108.0, 228.0, 348.0, 448.0, 505.0)]    # 108, 220, 332, 444, 500: last post on tread 15
     xa, xb = posts[0], posts[-1]
     rods = [12.0 + 9.0 * k for k in range(9)]               # 12..84 above the pitch line
     for side, yc in (("r", (Y_R0 + Y_R1) / 2.0), ("l", (Y_L0 + Y_L1) / 2.0)):
@@ -556,7 +552,7 @@ def step3():
             sloped_bar("f9b_stair_rail_r_bottom", xa, xb, yc, 6.0, 3.0, 2.0, frame, folder, "stair")
             for k, h in enumerate(rods):
                 sloped_bar(f"f9b_stair_rod_r_{k}", xa, xb, yc, h, 1.2, 1.2, frame, folder, "stair")
-    last = tops[NRISE - 1]
+    last = tops[NRISE - BASE_N - 1]
     xs_foot = last[1]
     log(f"STAIR: {NRISE} risers of {RISE:.2f} cm, going {GOING:.1f} cm, total rise {NRISE * RISE:.1f} cm; no risers, "
         f"nothing under the treads")
@@ -606,55 +602,48 @@ def step4():
     # the 35 cm left facade ledge (y 1309..1344) runs along the top of the bleachers: no long rail along it (it doubled
     # the bleacher edge and stood off the slab edge); it is closed off instead, by a short return at the walkway end
     # and one from the bottom rail's corner post to the glass, so nobody walks out onto it
-    # the seat tiers stop 138 cm below floor 9, so the top edge beside the stair is railed to the glass (this also
-    # closes off the 35 cm left facade ledge, so that ledge needs no return of its own at this end)
-    run("f9b_rail_top_seat", "y", OX0 - e, Y_L1 + 3.0, 1330.0)     # stops short of the facade glass
+    run("f9b_rail_ledge_a", "y", OX0 + e, OY1 + 4.0, 1340.0)
     run("f9b_rail_ledge_b", "x", OY1 + e, OX1 + e, 1490.0, join0=True)
-    log("RAIL: no rail on the top edge for y 700..1003 (the stair arrives there and keeps its own rails); railed "
-        "y 1006..1330 above the seat tiers. The left facade ledge has no long rail; a short return closes its far end.")
+    log("RAIL: no rail on the top edge for y 700..1309 (stair and bleachers arrive there; the stair keeps its own "
+        "rails). The left facade ledge has no long rail; two short returns close it off.")
 
 
-# ----------------------------------------------------------------------------- step 4b: seat tiers and aisle
+# ----------------------------------------------------------------------------- step 4b: bleachers
 def step4b():
-    wood, white, black = oak(), mat("M_F9_White"), mat("M_Frame")
+    wood, white = oak(), mat("M_F9_White")
     folder = "Floor9/Bones/Bleachers"
-    zb = Z8 + BASE_N * RISE                     # the block top: tiers and aisle climb north from here
-    d = (BASE_X0 - XT) / NTIER                  # 140 cm
-    for k in range(1, NTIER + 1):               # k = 1 is the south (lowest) tier
-        x1 = BASE_X0 - (k - 1) * d
-        top = zb + k * TIER_RISE
-        box(f"f9b_bleach_tier_{k}", x1 - d, x1, SEAT_Y0, BY1, Z8, top - 5.0, wood, folder, "bleach")
-        box(f"f9b_bleach_tier_{k}_top", x1 - d, x1, SEAT_Y0, BY1, top - 5.0, top, wood, folder, "bleach")
-    ds, hs = (BASE_X0 - XT) / NSTEP, NTIER * TIER_RISE / NSTEP     # 70 x 23 cm: two steps per tier
-    for j in range(1, NSTEP + 1):
-        x1 = BASE_X0 - (j - 1) * ds
-        top = zb + j * hs
-        box(f"f9b_bleach_step_{j}", x1 - ds, x1, Y_E, SEAT_Y0, Z8, top - 5.0, wood, folder, "bleach")
-        box(f"f9b_bleach_step_{j}_top", x1 - ds, x1, Y_E, SEAT_Y0, top - 5.0, top, wood, folder, "bleach")
-    # the tiers stop below floor 9: close the slab edge above them like the rest of the opening edge
-    box("f9b_opening_edge_top_seat", OX0, OX0 + 3.0, BY0, OY1, -420.0, -375.0, white, folder, "edge")
-    box("f9b_opening_edge_top_seat_cap", OX0, OX0 + 3.0, BY0, OY1, -375.0, -374.0, black, folder, "edge")
-    log(f"SEATS: {NTIER} tiers {d:.0f} cm deep x {TIER_RISE:.0f} cm, y {SEAT_Y0:.0f}..{BY1:.0f}, x {XT:.0f}..{BASE_X0:.0f}, "
-        f"tops z {zb + TIER_RISE:.1f}..{zb + NTIER * TIER_RISE:.1f}; aisle {NSTEP} steps {ds:.0f} x {hs:.0f} cm, "
-        f"y {Y_L1:.0f}..{SEAT_Y0:.0f}; top tier {Z9 - (zb + NTIER * TIER_RISE):.0f} cm below floor 9 (railed, fascia)")
+    xfoot = BASE_X0                           # stands on the oak base, same foot as the stair's tread run
+    z0 = Z8 + BASE_N * RISE
+    d = (xfoot - XT) / NTIER
+    h = (Z9 - z0) / NTIER
+    for k in range(1, NTIER + 1):
+        x1 = xfoot - (k - 1) * d
+        x0 = x1 - d
+        top = z0 + k * h
+        box(f"f9b_bleach_riser_{k}", x0, x1, BY0, BY1, z0, top - 5.0, wood, folder, "bleach")
+        box(f"f9b_bleach_seat_{k}", x0, x1, BY0, BY1, top - 5.0, top, wood, folder, "bleach")
+        log(f"BLEACH: tier {k}: x {x0:.1f}..{x1:.1f} top z {top:.1f}")
+    log(f"BLEACH: {NTIER} tiers of {h:.1f} cm x {d:.1f} cm deep, y {BY0:.0f}..{BY1:.0f}, foot x {xfoot:.0f}, top tier "
+        f"arrives at the balcony edge x {XT:.0f}; solid blocks standing on the oak base, no cushions")
 
 
-# ----------------------------------------------------------------------------- step 4c: base block and L steps
+# ----------------------------------------------------------------------------- step 4c: seating base
 def step4c():
     wood = oak()
     folder = "Floor9/Bones/Base"
-    zb = Z8 + BASE_N * RISE
-    zs = [Z8 + 2 * RISE, Z8 + 4 * RISE]          # L2 (outer) and L1 (inner) tops: 34.5 and 69.1 cm
-    yl2, yl1 = Y_E + L2_W, Y_E + L2_W + L1_W   # east legs: L2 y 1003..1062.5, L1 ..1118.5, block from there
-    pieces = [("block", BASE_X0, BASE_X1, yl1, BY1, zb),
-              ("l1_east", BASE_X0, BASE_X1, yl2, yl1, zs[1]), ("l1_south", BASE_X1, L1_X1, yl2, BY1, zs[1]),
-              ("l2_east", BASE_X0, L1_X1, Y_E, yl2, zs[0]), ("l2_south", L1_X1, L2_X1, Y_E, BY1, zs[0])]
-    for name, x0, x1, y0, y1, top in pieces:
-        box(f"f9b_base_{name}", x0, x1, y0, y1, Z8, top - 5.0, wood, folder, "base")
-        box(f"f9b_base_{name}_top", x0, x1, y0, y1, top - 5.0, top, wood, folder, "base")
-    log(f"BASE: block x {BASE_X0:.0f}..{BASE_X1:.0f}, y {yl1:.1f}..{BY1:.0f}, top {zb - Z8:.1f} cm; L1 (top "
-        f"{zs[1] - Z8:.1f} cm) and L2 (top {zs[0] - Z8:.1f} cm) wrap its east side (y {Y_L1:.0f}..{yl1:.1f}) and south "
-        f"side (to x {L1_X1:.1f} / {L2_X1:.0f}); the steel stair lands on floor 8 beside L2")
+    top = Z8 + BASE_N * RISE                    # 103.6 cm: the stair and bleachers stand on it
+    z1, z2 = Z8 + 4 * RISE, Z8 + 2 * RISE       # L1 69.1 cm, L2 34.5 cm
+    y1 = Y_R0 - L1_W                            # L1 east leg y 644..700
+    y2 = y1 - L2_W                              # L2 east leg y 584.5..644
+    pieces = [("block", BASE_X0, BASE_X1, Y_R0, BASE_Y1, top),
+              ("l1_east", BASE_X0, BASE_X1, y1, Y_R0, z1), ("l1_south", BASE_X1, L1_X1, y1, BASE_Y1, z1),
+              ("l2_east", BASE_X0, L1_X1, y2, y1, z2), ("l2_south", L1_X1, L2_X1, y2, BASE_Y1, z2)]
+    for name, x0, x1, ya, yb, zt in pieces:
+        box(f"f9b_base_{name}", x0, x1, ya, yb, Z8, zt - 5.0, wood, folder, "base")
+        box(f"f9b_base_{name}_top", x0, x1, ya, yb, zt - 5.0, zt, wood, folder, "base")
+    log(f"BASE: block x {BASE_X0:.0f}..{BASE_X1:.1f}, y {Y_R0:.0f}..{BASE_Y1:.0f}, top {top - Z8:.1f} cm under the stair "
+        f"foot and the bleachers; L1 ({z1 - Z8:.1f} cm) and L2 ({z2 - Z8:.1f} cm) wrap its east side (to y {y1:.0f} / "
+        f"{y2:.1f}) and south side (to x {L1_X1:.1f} / {L2_X1:.0f})")
 
 
 # ----------------------------------------------------------------------------- step 5: offices
