@@ -321,7 +321,8 @@ sessions), **ChatGPT Luna** (Codex), **OpenCode Go on the free model**, **Muse S
 **local Qwen4 35B A3B on the Mac**. Each worker does its own second pass before handing in (the self-review rule in `RULES.md`).
 No Grok, no larger Claude models on worker jobs, and no local models on the PC while Unreal is open. **Astra** (Kori) is only
 for faces and office interiors ("Astra is only supposed to be used for critical features"), never city, outside or props.
-Grady reviews and merges.
+Bridget reviews and merges all city and office swarm work (Ryan, Dec 12); Grady keeps FLY/app merges and releases. A hand-in is
+sent back unless it lists what its own second pass fixed, meets the photoreal bar, and adds only inside its own job area.
 
 Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want it to start building out empty areas.
 Also... there are no parking structures in this city!" and "There is a fuck ton that we could do. We have the army of
