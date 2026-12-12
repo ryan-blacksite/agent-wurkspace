@@ -84,12 +84,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
 | 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
 | 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | assigned (Max) |
-| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | open |
+| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | assigned (Max) |
 | 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | assigned (Quinn) |
 | 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | assigned (Alex) |
 | 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | assigned (Alex) |
 | 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | assigned (Katrina) |
-| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | open |
+| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | assigned (Alex) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
@@ -916,7 +916,7 @@ From `floor9-wall-offices.png`: the glass fronts of the floor 9 wall offices. Se
 shapes, floor-to-ceiling glass in thin black frames, a glass door per office with a slim black pull. Give each
 section's width, height and corner radius in `catalog.json` so the PC can line them up along the wall.
 
-## 73. `kit89_glass8` (whoever is free)
+## 73. `kit89_glass8` (Max, after 72)
 From `floor8-stairs-view.png` and `floor8-offices.png`: the floor 8 hallway office fronts, one story only. Glass in
 thin black frames with warm wood panels below or between the panes, glass doors (single and double), sections that
 follow a curve (give the radius of each, and supply straight ones too). Sized for one story, never two.
@@ -924,7 +924,10 @@ follow a curve (give the radius of each, and supply straight ones too). Sized fo
 ## 74. `kit89_moss_arch` (Quinn)
 From `floor8-stairs-view.png`: the arch in the white wall filled with a moss and fern wall. The white wall section
 with the arched opening, a deep reveal, and the moss panel inside with ferns that stand out from it. Use the arch's
-proportions in the picture; give its width and height in `catalog.json`.
+proportions in the picture; give its width and height in `catalog.json`. **The moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
 
 ## 75. `kit89_stage` (Alex)
 From `floor8-stairs-view.png`: the low curved wood stage under the moss arch. A shallow curved platform, warm wood
@@ -938,9 +941,12 @@ opening's diameter in `catalog.json`.
 ## 77. `kit89_reception` (Katrina)
 From `floor8-elevator-entry.png`: the curved reception counter with a fluted wood front and a dark top, the white
 wall panel with the half-round moss backdrop set into it, and the Wurkit sign on the moss. The sign uses our logo from
-`unreal/SourceArt/Branding/wurkit_lockup_dark.png` (traced to real 3D letters in Blender), never the logo in the picture.
+`unreal/SourceArt/Branding/wurkit_lockup_dark.png` (traced to real 3D letters in Blender), never the logo in the picture. The backdrop's **moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
 
-## 78. `kit89_cove` (whoever is free)
+## 78. `kit89_cove` (Alex)
 From `floor8-stairs-view.png` and `floor9-open-seating.png`: the wavy cove ceiling sections under and around floor
 9's slab edge: soft curving plaster with a recessed slot for a warm LED line (slot `led`). Sections tile end to end
 along a curve; give their length and radius in `catalog.json`.
