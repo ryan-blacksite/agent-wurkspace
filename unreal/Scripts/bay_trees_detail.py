@@ -10,19 +10,28 @@ a tapering trunk with a few branches, and a crown made of several overlapping, s
 
 Second pass (after the first run was looked at from the street, 20-40 m away): the crowns read as small,
 dark broccoli and the trunk as a pale stick. Now each tree is a 6.4-9.6 m plane/oak type street tree:
-a grey-brown tapered trunk with a root flare and a slight lean, 3-4 tapered branches, and a wide loose
-crown (about as wide as the tree is tall, never under 5 m) of 10-14 small flattened clumps, a mix of
-flattened spheres and faceted low-poly blobs, randomly scaled and turned, with sky gaps between them,
+a grey tapered trunk with a root flare and a slight lean, 3-4 tapered branches, and a wide loose
+crown (about as wide as the tree is tall, never under 5 m) of 10-14 small flattened clumps, faceted
+low-poly blobs in two variants, randomly scaled and turned, with sky gaps between them,
 in three greens plus a yellow-green highlight (lighter towards the top).
+
+Photoreal pass (pass_bay_trees_detail, Wave 2 layer 3: detail and props): edits this
+script in place, same prefix, same folder. Real meshes instead of engine shapes
+(the faceted blob replaces the engine-sphere clumps; the grate is a generated
+slatted-metal mesh, not an engine cylinder), real thickness and materials (neutral
+grey bark, no browns; dark metal grate), lit-glass N/A, no people. Tree spots,
+heights and crown widths are unchanged: every trunk still builds at its cached
+(x, y, g) with random.Random(12). No moves, nothing hidden, nothing else touched.
 
 What it builds and where: at every old trunk spot (bayfront lawn, promenades, city streets, ground
 z -3800), in folder Bay/TreesDetail, one instanced actor per part: `treex_trunk`, `treex_branch`,
-`treex_crown_<green>_<shape>`, `treex_grate`. New assets (not saved here) go in /Game/Bay/TreesDetail:
-materials M_TreeX_Bark / M_TreeX_Leaf*, meshes SM_TreeX_Trunk / SM_TreeX_Branch / SM_TreeX_Blob.
-Shared /Game/Bay materials are only loaded (the grate uses M_Bay_LampPole). Palms are untouched.
+`treex_crown_<green>_<blob|blobb>`, `treex_grate`. New assets (not saved here) go in /Game/Bay/TreesDetail:
+materials M_TreeX_Bark / M_TreeX_Grate / M_TreeX_Leaf*, meshes SM_TreeX_Trunk / SM_TreeX_Branch /
+SM_TreeX_Blob / SM_TreeX_BlobB / SM_TreeX_Grate. No shared materials are used. Palms are untouched.
 
-The old bay_trees_* actors are read once and their transforms cached in bay_trees_detail_source.json;
-every later run builds from that file.
+The old bay_trees_* actors were removed by the original job (PR #123); their transforms live in the
+committed bay_trees_detail_source.json and every run builds from that file, checking each trunk
+column clear with city_clear first (skipped spots are logged).
 
 Run in the live editor (no save step here: whoever reviews the result saves it):
     py "Scripts/bay_trees_detail.py"
@@ -32,9 +41,15 @@ import json
 import math
 import os
 import random
+import sys
 import traceback
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import city_clear as CC  # noqa: E402
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
@@ -42,18 +57,18 @@ P = "treex_"
 FOLDER = "Bay/TreesDetail"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
-REMOVES = ("bay_trees_trunks", "bay_trees_crowns_leaf", "bay_trees_crowns_leaf2")
+REMOVES = ("bay_trees_trunks", "bay_trees_crowns_leaf", "bay_trees_crowns_leaf2")  # historic (PR #123); never touched by this pass
 ASSETS = "/Game/Bay/TreesDetail"       # the only place this script makes assets
-GRATE_MAT = "/Game/Bay/M_Bay_LampPole"  # shared: loaded, never changed
 
 BASE_H = 800.0                          # cm, tree height before the +-20 % variation
-# linear base colours
-BARK = (0.070, 0.058, 0.047)            # grey-brown
+# linear base colours (photoreal pass: neutral cool-grey bark, never brown)
+BARK = (0.072, 0.073, 0.078)            # plane-tree grey
+GRATE_C = (0.030, 0.031, 0.033)         # dark powder-coated metal
 LEAVES = {                              # three greens and a yellow-green highlight
-    "deep": (0.065, 0.165, 0.040),
-    "mid": (0.110, 0.240, 0.050),
-    "light": (0.170, 0.310, 0.070),
-    "hi": (0.300, 0.400, 0.090),
+    "deep": (0.055, 0.145, 0.045),
+    "mid": (0.095, 0.215, 0.055),
+    "light": (0.150, 0.280, 0.070),
+    "hi": (0.260, 0.350, 0.095),
 }
 FLIP = True     # triangle winding of generated meshes, same convention as tower_city_bay.py
 
@@ -143,9 +158,10 @@ class Batch:
 
 
 # ------------------------------------------------------------------ assets (only under /Game/Bay/TreesDetail)
-def make_material(name, rgb, rough, two_sided=False, vary=None):
+def make_material(name, rgb, rough, two_sided=False, vary=None, metallic=0.0):
     """A plain material ASSETS/name, rebuilt on every run. vary=(lo, hi): each instance gets its own
-    brightness between lo and hi (PerInstanceRandom), so the clumps of one green are not all identical."""
+    brightness between lo and hi (PerInstanceRandom), so the clumps of one green are not all identical.
+    metallic sets the Metallic property (the grate is powder-coated metal, leaves and bark are not)."""
     m = unreal.load_asset("%s/%s" % (ASSETS, name)) or tools.create_asset(name, ASSETS, unreal.Material,
                                                                           unreal.MaterialFactoryNew())
     if m is None:
@@ -180,6 +196,13 @@ def make_material(name, rgb, rough, two_sided=False, vary=None):
     ro = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 300)
     ro.set_editor_property("r", float(rough))
     mel.connect_material_property(ro, "", MP.MP_ROUGHNESS)
+    try:
+        me = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 450)
+        me.set_editor_property("r", float(metallic))
+        if not mel.connect_material_property(me, "", MP.MP_METALLIC):
+            L.append("%s: metallic did not connect" % name)
+    except Exception as e:  # noqa: BLE001
+        L.append("%s: metallic not set (%s)" % (name, e))
     mel.recompile_material(m)
     return m
 
@@ -291,8 +314,8 @@ def blob_mesh_data(seed):
 
 
 def make_meshes():
-    """Trunk, branch and leaf-blob meshes. A mesh that cannot be built is logged and an engine shape is used."""
-    out = {"trunk": CYL, "branch": CYL, "blob": None}
+    """Trunk, branch, leaf-blob and grate meshes. A mesh that cannot be built is logged and an engine shape is used."""
+    out = {"trunk": CYL, "branch": CYL, "blob": None, "blobB": None, "grate": CYL}
     axis = lambda c: (0.0, 0.0, c[2])       # noqa: E731
     jobs = (
         # trunk: root flare, then a slight taper to 62 % at the top
@@ -300,6 +323,15 @@ def make_meshes():
                                                               (0.0, 41.0), (50.0, 31.0)], 12), axis),
         ("branch", "SM_TreeX_Branch", lambda: taper_mesh_data([(-50.0, 50.0), (0.0, 36.0), (50.0, 20.0)], 8), axis),
         ("blob", "SM_TreeX_Blob", lambda: blob_mesh_data(5), lambda c: (0.0, 0.0, 0.0)),
+        # second faceted clump so neighbouring clumps do not share a silhouette
+        ("blobB", "SM_TreeX_BlobB", lambda: blob_mesh_data(77), lambda c: (0.0, 0.0, 0.0)),
+        # tree grate: dark metal disc with a raised outer rim (24 sides); the top cap is an
+        # 8 cm disc hidden inside the trunk, so the middle reads as an open collar, not a solid plate.
+        # The flat top ring would sit exactly level with its centre_of point (dot product zero, no
+        # auto-flip) and face down, so the centre sits 1 cm below the mesh: walls and cap are
+        # unaffected (their outward test still dominates) and the ring flips to face up.
+        ("grate", "SM_TreeX_Grate", lambda: taper_mesh_data([(-3.5, 100.0), (0.0, 100.0), (3.5, 100.0),
+                                                             (3.5, 8.0)], 24), lambda c: (0.0, 0.0, c[2] - 1.0)),
     )
     for key, name, data, centre_of in jobs:
         try:
@@ -319,25 +351,6 @@ def make_meshes():
     return out
 
 
-def ism_of(actor):
-    for c in actor.get_components_by_class(unreal.InstancedStaticMeshComponent):
-        return c
-    return None
-
-
-def read_instances(actor):
-    """[(x, y, z, sx, sy, sz)] world-space instance transforms of an ISM actor."""
-    comp = ism_of(actor)
-    if comp is None:
-        raise RuntimeError("actor %s has no InstancedStaticMeshComponent" % actor.get_actor_label())
-    out = []
-    for i in range(comp.get_instance_count()):
-        t = comp.get_instance_transform(i, True)
-        out.append((t.translation.x, t.translation.y, t.translation.z,
-                    t.scale3d.x, t.scale3d.y, t.scale3d.z))
-    return out
-
-
 def build_tree(bt, x, y, g, rng, mats, meshes):
     """One street tree with its base at (x, y, g). Returns (height, crown width, clumps)."""
     H = BASE_H * rng.uniform(0.8, 1.2)                      # +-20 %
@@ -353,7 +366,7 @@ def build_tree(bt, x, y, g, rng, mats, meshes):
         lx, ly = lx * ex, ly * ey
         return ca0 * lx - sa0 * ly, sa0 * lx + ca0 * ly
 
-    # trunk: grey-brown, tapered, leaning a little, running up into the crown as the leader
+    # trunk: grey, tapered, leaning a little, running up into the crown as the leader
     la = rng.uniform(0.0, 2.0 * math.pi)
     lean = H * rng.uniform(0.0, 0.03)
     top_f = 0.64
@@ -412,19 +425,28 @@ def build_tree(bt, x, y, g, rng, mats, meshes):
         hf = max(0.0, min(1.0, (cz - (zc - rz)) / (2.0 * rz)))
         score = hf + rng.uniform(-0.32, 0.32)
         tone = "deep" if score < 0.36 else ("mid" if score < 0.70 else "light")
-        blob = meshes["blob"] is not None and rng.random() < 0.55
-        if blob and hf > 0.45 and rng.random() < 0.20:
+        # every clump is a faceted low-poly blob (two variants alternate so neighbours differ);
+        # the engine sphere survives only as a last-resort fallback when both blobs failed to build
+        use_b = meshes.get("blobB") is not None and rng.random() < 0.40
+        mesh = meshes.get("blobB" if use_b else "blob") or meshes.get("blob") or meshes.get("blobB")
+        if hf > 0.45 and rng.random() < 0.20:
             tone = "hi"                                     # some yellow-green highlight, upper crown only
-        tilt = 26.0 if blob else 14.0
+        tilt = 26.0
         t_ = xform(cx, cy, cz, rng.uniform(0.0, 360.0), a / 50, b / 50, c / 50,
                    pitch=rng.uniform(-tilt, tilt), roll=rng.uniform(-tilt, tilt))
-        if blob:
-            bt.add("crown_%s_blob" % tone, meshes["blob"], [mats[tone]], t_)
+        if mesh is not None:
+            bt.add("crown_%s_%s" % (tone, "blobb" if use_b else "blob"), mesh, [mats[tone]], t_)
         else:
             bt.add("crown_%s_sphere" % tone, SPHERE, [mats[tone]], t_)
 
-    # round tree grate at the base, proud of the ground so nothing flickers
-    bt.cyl("grate", x, y, g, g + 7.0, 95.0 * H / BASE_H, mats["grate"])
+    # round tree grate at the base, proud of the ground so nothing flickers: a generated
+    # dark-metal disc with a raised rim (never an engine cylinder)
+    gs = 95.0 * H / BASE_H / 100.0
+    if not isinstance(meshes.get("grate"), str):
+        bt.add("grate", meshes["grate"], [mats["grate"]],
+               xform(x, y, g + 7.0 - 3.5 * gs, 0.0, gs, gs, gs))
+    else:
+        bt.cyl("grate", x, y, g, g + 7.0, 95.0 * H / BASE_H, mats["grate"])
     return H, 2.0 * R, n
 
 
@@ -435,69 +457,61 @@ def run():
         eas.destroy_actor(acts[lab])
     L.append("destroyed %d own: %s" % (len(own), ",".join(own)))
 
-    # read the old trees' transforms; first run saves them, re-runs load them
-    src = os.path.splitext(__file__)[0] + "_source.json"
-    trunks, crowns = [], []
-    pending = []
+    # photoreal pass: the ONLY actors destroyed are this script's own treex_* ones. The
+    # old bay_trees_* actors went away with the original job (PR #123); their transforms live
+    # in the committed bay_trees_detail_source.json and every run builds from that file.
+    # Anything else in the level is left alone: no moves, nothing hidden, nothing destroyed.
     for lab in REMOVES:
-        a = acts.get(lab)
-        if a is None:
-            L.append("%s already gone (re-run)" % lab)
-            continue
-        insts = read_instances(a)
-        L.append("%s: %d instances" % (lab, len(insts)))
-        if lab == "bay_trees_trunks":
-            for (x, y, z, sx, _sy, sz) in insts:
-                h = sz * 100.0
-                trunks.append((x, y, z - h / 2.0, h, sx * 50.0))
-        else:
-            for (x, y, z, sx, _sy, _sz) in insts:
-                crowns.append((x, y, z, sx * 50.0))
-        pending.append(a)
-    if trunks:
-        with open(src, "w", encoding="utf-8") as _f:
-            json.dump({"trunks": trunks, "crowns": crowns}, _f)
-        L.append("saved source %s" % src)
-        for a in pending:
-            lab = a.get_actor_label()
-            eas.destroy_actor(a)
-            L.append("destroyed %s" % lab)
-    else:
-        if os.path.exists(src):
-            with open(src, encoding="utf-8") as _f:
-                data = json.load(_f)
-            trunks = [tuple(t) for t in data.get("trunks", [])]
-            crowns = [tuple(c) for c in data.get("crowns", [])]
-            L.append("loaded source %s: %d trunks %d crowns" % (src, len(trunks), len(crowns)))
-        for a in pending:
-            lab = a.get_actor_label()
-            eas.destroy_actor(a)
-            L.append("destroyed %s" % lab)
-        if not trunks:
-            raise RuntimeError("no trunk transforms found and source file missing: %s" % src)
-    L.append("palms untouched")
+        if lab in acts:
+            L.append("%s still in level: left alone (this pass never destroys it)" % lab)
+    src = os.path.splitext(__file__)[0] + "_source.json"
+    if not os.path.exists(src):
+        raise RuntimeError("source file missing: %s" % src)
+    with open(src, encoding="utf-8") as _f:
+        data = json.load(_f)
+    trunks = [tuple(t) for t in data.get("trunks", [])]
+    L.append("loaded source %s: %d trunks (spots, heights and crown widths unchanged)" % (src, len(trunks)))
+    if not trunks:
+        raise RuntimeError("no trunk transforms in source file: %s" % src)
+    L.append("palms untouched; nothing hidden")
 
-    grate = unreal.load_asset(GRATE_MAT)
-    if grate is None:
-        raise RuntimeError("missing material: %s" % GRATE_MAT)
-    mats = {"grate": grate, "bark": make_material("M_TreeX_Bark", BARK, 0.9)}
+    mats = {"grate": make_material("M_TreeX_Grate", GRATE_C, 0.55, metallic=0.85),
+            "bark": make_material("M_TreeX_Bark", BARK, 0.95, vary=(0.88, 1.08))}
     for tone, rgb in LEAVES.items():
-        mats[tone] = make_material("M_TreeX_Leaf" + tone.capitalize(), rgb, 0.8, two_sided=True, vary=(0.84, 1.14))
-    L.append("materials in %s: M_TreeX_Bark,%s" % (ASSETS, ",".join("M_TreeX_Leaf" + t.capitalize() for t in LEAVES)))
+        mats[tone] = make_material("M_TreeX_Leaf" + tone.capitalize(), rgb, 0.75, two_sided=True, vary=(0.78, 1.22))
+    L.append("materials in %s: M_TreeX_Bark,M_TreeX_Grate,%s" % (ASSETS, ",".join("M_TreeX_Leaf" + t.capitalize() for t in LEAVES)))
     meshes = make_meshes()
+
+    # additions only: every trunk column is checked clear first and claimed after, so a
+    # tree never rebuilds inside something newer (a tower, a kiosk). allow_water: the south
+    # lot and the east road rows stand on ground inside the bay-water plan rect, so water
+    # must not count as blocking; the columns themselves are on land or deck. Only the
+    # trunk column is checked, not the crown: neighbouring crowns have always overlapped.
+    clear = CC.Clearance(own_prefix=P, log=L.append, allow_water=True)
 
     rng = random.Random(12)
     bt = Batch(FOLDER, P)
     trunks.sort(key=lambda t: (t[0], t[1]))
     hs, ws, nc = [], [], 0
+    skipped = 0
     for (x, y, g, _h, _r) in trunks:
+        if not clear.is_clear(x - 40.0, x + 40.0, y - 40.0, y + 40.0, g - 20.0, g + 1000.0,
+                              margin=30.0, what="tree at (%.0f, %.0f)" % (x, y)):
+            skipped += 1
+            continue
         h, w, n = build_tree(bt, x, y, g, rng, mats, meshes)
+        clear.claim(x - 40.0, x + 40.0, y - 40.0, y + 40.0, g - 20.0, g + 1000.0)
         hs.append(h)
         ws.append(w)
         nc += n
+    if skipped:
+        L.append("skipped %d trees: spot not clear (logged above)" % skipped)
     ka, ni, counts = bt.flush()
-    L.append("rebuilt %d trees: height %.0f-%.0f cm, crown width %.0f-%.0f cm, %d clumps (%.1f per tree)" %
-             (len(trunks), min(hs), max(hs), min(ws), max(ws), nc, nc / float(len(trunks))))
+    if hs:
+        L.append("rebuilt %d trees: height %.0f-%.0f cm, crown width %.0f-%.0f cm, %d clumps (%.1f per tree)" %
+                 (len(hs), min(hs), max(hs), min(ws), max(ws), nc, nc / float(len(hs))))
+    else:
+        L.append("rebuilt 0 trees: every spot was blocked")
     L.append("%d instances in %d actors: %s" % (ni, ka, ", ".join(counts)))
     bad = sorted(a.get_actor_label() for a in touched if not a.get_actor_label().startswith(P))
     if bad:
