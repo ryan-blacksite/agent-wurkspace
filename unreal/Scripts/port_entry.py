@@ -90,10 +90,13 @@ ARCH_TOP = ZT + ARCH_R              # the stone band starts here
 ROOF_TOP = W_TOP + 80.0
 N_WIN, WIN_W, PIER_W = 6, 500.0, 200.0   # 6 windows, 5 m wide, 2 m piers: 6*5 + 7*2 = 44 m
 SIDE_T = 80.0                       # hall wall thickness
+DOOR_H = 420.0                      # the front doorways: open to 4.2 m, glass above
 
 # Mainland pier and ferry (absolute cm, from district_plan.PORT_FERRY_MAINLAND).
-MAIN_PIER = (6500.0, 9500.0, 1700.0, 2300.0)     # x0, x1, y0, y1: starts on the bank's edge at x 6500
-MAIN_FERRY = (8000.0, 2800.0, 0.0)               # origin x, y, yaw: alongside the pier's north edge
+# Dec 12: moved off PORT_FERRY_MAINLAND's y 2000, which sits on the bay's pier1 (y 1500..1900, piles to y 1890) and its
+# moored boats; the open water between pier1 and pier2 is clear.
+MAIN_PIER = (6500.0, 9500.0, 200.0, 800.0)       # x0, x1, y0, y1: starts on the bank's edge at x 6500
+MAIN_FERRY = (8000.0, -320.0, 0.0)               # origin x, y, yaw: alongside the pier's south edge
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
@@ -285,8 +288,9 @@ def island_ring(cx, cy):
         wall_seg(x1 - ISL_WALL, x1, ya, ya + sl)
 
 
-def facade(x0, x1, y0w, y1w):
-    """One long front of the hall: stone piers, a stone band on top, and six arched glass windows."""
+def facade(x0, x1, y0w, y1w, doors=()):
+    """One long front of the hall: stone piers, a stone band on top, and six arched glass windows. The windows
+    numbered in `doors` are open doorways below DOOR_H, glazed above a steel transom."""
     yc = (y0w + y1w) / 2.0
     starts = [x0 + PIER_W + i * (WIN_W + PIER_W) for i in range(N_WIN)]
     edges = []
@@ -298,9 +302,13 @@ def facade(x0, x1, y0w, y1w):
     for a, b in edges:
         box("stone", a, b, y0w, y1w, FT, ARCH_TOP)
     box("stone", x0, x1, y0w, y1w, ARCH_TOP, W_TOP)
-    for s in starts:
+    for i, s in enumerate(starts):
         xc = s + WIN_W / 2.0
-        box("glass", s, s + WIN_W, yc - 8.0, yc + 8.0, FT + 1.0, ZT)         # glass to 12 m
+        if i in doors:                                                       # a walk-in doorway
+            box("steel", s, s + WIN_W, yc - 12.0, yc + 12.0, FT + DOOR_H, FT + DOOR_H + 25.0)
+            box("glass", s, s + WIN_W, yc - 8.0, yc + 8.0, FT + DOOR_H + 25.0, ZT)
+        else:
+            box("glass", s, s + WIN_W, yc - 8.0, yc + 8.0, FT + 1.0, ZT)     # glass to 12 m
         disc_y("glass", xc, yc, ZT, WIN_W, 20.0)                            # the arch top
         for k in range(8):                                                   # stone filling the corners of the arch
             za = ZT + k * ARCH_R / 8.0
@@ -308,7 +316,8 @@ def facade(x0, x1, y0w, y1w):
             hw = math.sqrt(max(0.0, ARCH_R ** 2 - ((za + zb) / 2.0 - ZT) ** 2))
             box("stone", s, xc - hw, y0w, y1w, za, zb)
             box("stone", xc + hw, s + WIN_W, y0w, y1w, za, zb)
-    count("windows", N_WIN)
+    count("windows", N_WIN - len(doors))
+    count("doorways", len(doors))
 
 
 def side_walls(x0, x1, y0, y1):
@@ -326,7 +335,7 @@ def build_hall(cx, cy):
     x0, x1 = cx + HX0, cx + HX1
     y0, y1 = cy + HY0, cy + HY1
     box("stone", x0, x1, y0, y1, FLOOR_Z, FT)                            # floor
-    facade(x0, x1, y0, y0 + SIDE_T)                                      # front, facing the plaza
+    facade(x0, x1, y0, y0 + SIDE_T, doors=(2, 3))                        # front, facing the plaza: two doorways
     facade(x0, x1, y1 - SIDE_T, y1)                                      # back
     side_walls(x0, x1, y0, y1)
     box("stone", x0 - 600.0, x1 + 600.0, y0 - 600.0, y1 + 600.0, W_TOP, ROOF_TOP)   # roof, 6 m overhang
