@@ -1716,22 +1716,61 @@ def build_forecourt(B, M, block, r1, gz, lobbies):
 
 
 # ------------------------------------------------------------------ the blocks
+def _num(v):
+    """v as a finite float, or None (for null, text, booleans, NaN and the like)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    v = float(v)
+    return v if math.isfinite(v) else None
+
+
 def read_blocks(path):
+    """Read and check job 42's blocks json. Everything that could be wrong with it is found here, before run()
+    destroys the old bxet_ actors: a missing file, bad JSON, a block or the canal corridor without four numbers
+    stops the run with the old district still standing; a bad driveway entry is logged as it stands and dropped."""
     if not os.path.exists(path):
         raise RuntimeError("bayx_east_blocks.json not found next to this script: job 42 (bayx_east_streets) must "
                            "run first and write it")
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    blocks = sorted(data.get("blocks") or [], key=lambda b: str(b.get("name")))
-    if not blocks:
+    if not isinstance(data, dict):
+        raise RuntimeError("bayx_east_blocks.json is not a JSON object")
+    raw = data.get("blocks")
+    if not isinstance(raw, list) or not raw:
         raise RuntimeError("bayx_east_blocks.json holds no blocks")
+    blocks = []
+    for b in raw:
+        if not isinstance(b, dict) or not isinstance(b.get("name"), str) \
+                or any(_num(b.get(k)) is None for k in ("x0", "x1", "y0", "y1")):
+            raise RuntimeError("bayx_east_blocks.json has a block without a name and four numbers: %r" % (b,))
+        if b.get("z") is not None and _num(b.get("z")) is None:
+            raise RuntimeError("bayx_east_blocks.json block %s has a lot top that is not a number: %r"
+                               % (b["name"], b.get("z")))
+        blocks.append(b)
+    blocks.sort(key=lambda b: b["name"])
     globe = data.get("globe_block")
-    DRIVEWAYS[:] = [d for d in (data.get("driveways") or []) if isinstance(d, dict)]
-    canal = (data.get("canal") or {}).get("corridor")
+    canal = data.get("canal")
+    canal = canal.get("corridor") if isinstance(canal, dict) else None
+    if canal is not None:
+        if not isinstance(canal, list) or len(canal) != 4 or any(_num(v) is None for v in canal):
+            raise RuntimeError("bayx_east_blocks.json canal corridor is not four numbers: %r" % (canal,))
+        canal = [float(v) for v in canal]
+    DRIVEWAYS[:] = []
+    drives = data.get("driveways")
+    if drives is not None and not isinstance(drives, list):
+        log("the json's driveways is not a list and is ignored: %r" % (drives,))
+        drives = None
+    for d in drives or []:
+        ok = isinstance(d, dict) and isinstance(d.get("block"), str)
+        vals = [_num(d.get(k)) for k in ("x0", "x1", "kerb_y")] if ok else [None]
+        if ok and None not in vals and vals[1] > vals[0]:
+            DRIVEWAYS.append({"block": d["block"], "street": d.get("street"), "x0": vals[0], "x1": vals[1],
+                              "kerb_y": vals[2]})
+        else:
+            log("a driveway entry in the json is malformed and is ignored: %r" % (d,))
     log("blocks json: %d blocks %s; globe block %s (job 69); canal corridor %s (job 71); driveways %s" % (
-        len(blocks), [b.get("name") for b in blocks], globe, canal,
-        ["%s %s x %.0f..%.0f" % (d.get("block"), d.get("street"), float(d.get("x0", 0)), float(d.get("x1", 0)))
-         for d in DRIVEWAYS] or "none"))
+        len(blocks), [b["name"] for b in blocks], globe, canal,
+        ["%s %s x %.0f..%.0f" % (d["block"], d["street"], d["x0"], d["x1"]) for d in DRIVEWAYS] or "none"))
     return blocks, globe, canal
 
 
@@ -1817,16 +1856,12 @@ def garage_lane(name, block, face):
     """Job 42's kerb crossover for this block's garage face, as (x0, x1) along it, or None. A crossover belongs to
     the N face when its kerb lies north of the block, to the S face when south (job 42's driveways are on the
     east-west streets)."""
-    for d in DRIVEWAYS:
-        try:
-            if d.get("block") != name:
-                continue
-            ky = float(d["kerb_y"])
-            side = "N" if ky >= block[3] else ("S" if ky <= block[2] else None)
-            if side == face:
-                return float(d["x0"]), float(d["x1"])
-        except (KeyError, TypeError, ValueError):
-            log("%s: a driveway entry in the json is malformed (%s); ignored" % (name, d))
+    for d in DRIVEWAYS:                                  # checked in read_blocks: block, x0 < x1, kerb_y all valid
+        if d["block"] != name:
+            continue
+        side = "N" if d["kerb_y"] >= block[3] else ("S" if d["kerb_y"] <= block[2] else None)
+        if side == face:
+            return d["x0"], d["x1"]
     return None
 
 
@@ -1946,6 +1981,10 @@ def run():
     blocks_path = BLOCKS_JSON
     if PLAN_ONLY and len(sys.argv) > 1 and sys.argv[1].endswith(".json"):
         blocks_path = sys.argv[1]
+    # read and check the json, and load or make the materials, before anything is destroyed: if either fails, the
+    # run stops here with the old district still standing
+    blocks, globe, canal = read_blocks(blocks_path)
+    M = make_materials()
     if not PLAN_ONLY:
         eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
@@ -1953,7 +1992,6 @@ def run():
         for a in gone:
             eas.destroy_actor(a)
         log("destroyed %d old %s* actors (only my own)" % (len(gone), P))
-    blocks, globe, canal = read_blocks(blocks_path)
     if PLAN_ONLY:
         clear = PlanClear()
     else:
@@ -1961,7 +1999,6 @@ def run():
         _IGNORE[:] = hidden_actors()
         log("ground traces skip %d actors (own and hidden)" % len(_IGNORE))
     log("terrace (catwalk) height: z %.1f = NEON_SLAB_Z %.1f + 1500" % (ZT, DP.NEON_SLAB_Z))
-    M = make_materials()
     B = Batch()
     for blk in blocks:
         try:
