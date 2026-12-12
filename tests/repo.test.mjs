@@ -20,8 +20,11 @@ test("every contract/*.json parses", () => {
 
 test("no big file is committed outside Git LFS (5 MiB limit)", () => {
   const limit = 5 * 1024 * 1024;
+  // Floors 8/9 kit pieces come from the cloud Blender, which can't reach LFS, so they are plain Git (.gitattributes) with a 20 MiB cap each.
+  const kitLimit = 20 * 1024 * 1024;
   for (const { path, size } of blobs) {
-    assert.ok(size <= limit, `${path} is ${size} bytes. Track it with Git LFS (.gitattributes) or keep it out of the repo.`);
+    const cap = /^kit\/f89\/.*\.glb$/.test(path) ? kitLimit : limit;
+    assert.ok(size <= cap, `${path} is ${size} bytes. Track it with Git LFS (.gitattributes) or keep it out of the repo.`);
   }
 });
 
