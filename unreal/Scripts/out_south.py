@@ -1190,7 +1190,11 @@ def build_hotel(b, clear, rng, block, name, kind):
     claim_site(clear, s)
     lobby = 750.0
     # podium: a lit glass lobby across the drive face, shops round the sides, a white upper level with a light line
-    pf.box("pod_core", "white_panel", -300.0, 0.0, 0.0, lobby, pw - 600.0, pd)
+    # the core stops short of the side faces by the side shops' depth (40 cm recess, 300 cm room, 2 cm back wall), so
+    # their glass and rooms stay open; the side bands are filled round the shops below
+    side_d = 40.0 + 300.0 + 2.0
+    core_x0, core_x1 = -pw / 2.0, pw / 2.0 - 600.0          # back face to the front shops' back walls
+    pf.box("pod_core", "white_panel", (core_x0 + core_x1) / 2.0, 0.0, 0.0, lobby, core_x1 - core_x0, pd - 2 * side_d)
     front = pf.sub(pw / 2.0, 0.0, 0.0)
     nb = 8
     for i in range(nb):
@@ -1200,13 +1204,27 @@ def build_hotel(b, clear, rng, block, name, kind):
                   frame="mullion_light", recess=40.0, room=560.0, door_at=(u0 + u1) / 2.0 if i in (3, 4) else None)
     for i in range(nb + 1):
         front.box("pod_pier", "white_panel", 8.0, -pd / 2.0 + 120.0 + (pd - 240.0) * i / nb, 0.0, lobby, 16.0, 50.0)
-    for side in (1.0, -1.0):                       # shops along both side faces
-        sf = pf.sub(0.0, side * pd / 2.0, side * 90.0)
-        for i in range(4):
-            u0 = -pw / 2.0 + 150.0 + (pw - 300.0) * i / 4 + 25.0
-            u1 = u0 + (pw - 300.0) / 4 - 50.0
+    # shops along both side faces, kept between the back corner and the front shops' rooms (podium x core_x0 + 150
+    # to core_x1 - 50), with solid white bands between them, at the ends and over them
+    sx0, sx1 = core_x0 + 150.0, core_x1 - 50.0
+    spans = [(sx0 + (sx1 - sx0) * i / 4 + 25.0, sx0 + (sx1 - sx0) * (i + 1) / 4 - 25.0) for i in range(4)]
+    front_room_y = pd / 2.0 - 120.0 - 25.0                   # the outer front shops' rooms reach this far along y
+    for side in (1.0, -1.0):
+        sf = pf.sub(0.0, side * pd / 2.0, side * 90.0)        # its local y runs along -x (side +1) or +x (side -1)
+        for x0, x1 in spans:
+            u0, u1 = (-x1, -x0) if side > 0 else (x0, x1)
             shopfront(sf, rng, u0, u1, 0.0, lobby - 60.0, interior=rng.choice(("int_boutique", "int_jewel", "int_cafe")),
                       frame="mullion_light", recess=40.0, room=300.0, lift=0.6)
+        yc = side * (pd / 2.0 - side_d / 2.0)
+        edges = [core_x0] + [e for sp in spans for e in sp] + [core_x1]
+        for k in range(0, len(edges), 2):                     # the solid bits of the side band between the shops
+            pf.box("pod_core", "white_panel", (edges[k] + edges[k + 1]) / 2.0, yc, 0.0, lobby,
+                   edges[k + 1] - edges[k], side_d)
+        pf.box("pod_core", "white_panel", (core_x0 + core_x1) / 2.0, yc, lobby - 60.0, lobby, core_x1 - core_x0,
+               side_d)                                        # the band over the shops, up to the upper level
+        yo = side * (front_room_y + (pd / 2.0 - front_room_y) / 2.0)
+        pf.box("pod_core", "white_panel", (core_x1 + pw / 2.0) / 2.0, yo, 0.0, lobby, pw / 2.0 - core_x1,
+               pd / 2.0 - front_room_y)                       # the front corner, beside the outer front shop
     pf.box("pod_upper", "white_panel", 0.0, 0.0, lobby, pod_h, pw, pd)
     for sgn, fx, L in ((0.0, pw / 2.0, pd), (180.0, -pw / 2.0, pd)):
         uf = pf.sub(fx, 0.0, sgn)
@@ -1391,13 +1409,17 @@ def forecourt_plaza(b, clear, rng, f, block, x0):
     z = spot_ok(clear, f, fx, 0.0, 420.0, 420.0, 600.0, f"plaza fountain {block}")
     if z is not None:
         pf = Frame(b, *f.world(fx, 0.0), z, f.yaw)
-        pf.cyl("pf_basin", "stone_trim", 0.0, 0.0, -10.0, 55.0, 400.0)
-        pf.cyl("pf_water", "water", 0.0, 0.0, 40.0, 50.0, 380.0)
+        # a low basin floor and a separate raised rim, so the water and the uplights lie open inside it
+        pf.cyl("pf_basin", "stone_trim", 0.0, 0.0, -10.0, 30.0, 384.0)          # the floor, its edge in the rim
+        for k in range(24):                                                    # the rim: 24 stones, 380..400 cm
+            rx, ry = rel(0.0, 0.0, k * 15.0, 390.0, 0.0)
+            pf.box("pf_rim", "stone_trim", rx, ry, -10.0, 55.0 + (0.4 if k % 2 else 0.0), 20.0, 105.4, yaw=k * 15.0)
+        pf.cyl("pf_water", "water", 0.0, 0.0, 40.0, 50.0, 384.0)                # 5 cm under the rim's top
         pf.cyl("pf_bowl", "stone_trim", 0.0, 0.0, 40.0, 150.0, 40.0)
         for k in range(12):
             x, y = rel(0.0, 0.0, k * 30.0, 260.0, 0.0)
             pf.cyl("pf_jet", "jet", x, y, 50.0, 50.0 + (360.0 if k % 2 else 240.0), 3.0)
-            pf.cyl("pf_uplight", "uplight", x * 1.2, y * 1.2, 48.0, 50.0, 10.0)
+            pf.cyl("pf_uplight", "uplight", x * 1.2, y * 1.2, 50.0, 51.5, 10.0)   # just proud of the water
         pf.cyl("pf_jet", "jet", 0.0, 0.0, 150.0, 650.0, 6.0)
         pf.light("pf_light", 0.0, 0.0, 120.0, 600.0, 1200.0, (215, 230, 255))
     for ly in (-LINE + 400.0, -2400.0, -1200.0, 1200.0, 2400.0, LINE - 400.0):
