@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: Level owner (only the PC session edits Floor 1)
         run: node scripts/check-level-owner.mjs
+      - name: Swarm hand-ins (retired jobs, Dec 12 job text)
+        run: node scripts/check-swarm-jobs.mjs
       - name: Lint and typecheck
         run: npm run lint
       - name: Tests (tests/ and service/)
