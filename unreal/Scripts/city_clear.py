@@ -15,7 +15,7 @@ anything, it asks this module whether the spot is clear, and skips the spot (and
 How it decides:
 - It collects a box for every static mesh in the level: one per instance for instanced meshes (lamps, trees, cars,
   windows), and the component bounds for everything else. Your own prefix is left out (you rebuild those anyway).
-- Terrain doesn't block: Landscape actors, and any single (non-instanced) mesh more than TERRAIN_SPAN (200 m) across
+- Terrain doesn't block: Landscape actors, and any single mesh or mesh instance more than TERRAIN_SPAN (200 m) across
   both ways, such as tower_city_bay's `bay_coast_terrain` ring, whose bounding box covers the whole empty downtown.
 - Flat things you stand on don't block: any box less than SURFACE_H (40 cm) tall counts as a surface (roads,
   sidewalks, kerbs, paint, water, plaza slabs, pads). Landscape doesn't block either.
@@ -111,9 +111,15 @@ class Clearance:
                     for i in range(c.get_instance_count()):
                         t = c.get_instance_transform(i, True)
                         pts = [t.transform_location(p) for p in corners]
-                        self._add((min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts),
-                                   max(p.y for p in pts), min(p.z for p in pts), max(p.z for p in pts)), label)
+                        box = (min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts),
+                               max(p.y for p in pts), min(p.z for p in pts), max(p.z for p in pts))
                         n_inst += 1
+                        # one instance 200 m+ across both ways is terrain too (e.g. promx_ground_banks, ~1 km
+                        # wide, z -3604..-1101): as an obstacle it would block every spot in the city
+                        if box[1] - box[0] > TERRAIN_SPAN and box[3] - box[2] > TERRAIN_SPAN:
+                            terrain.append(label)
+                            continue
+                        self._add(box, label)
                 else:
                     o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
                     if 2 * e.x > TERRAIN_SPAN and 2 * e.y > TERRAIN_SPAN:
@@ -164,11 +170,38 @@ class Clearance:
         ignores your own prefix. Returns None on no hit."""
         if self._ignore is None:
             self._ignore = [a for a in self.eas.get_all_level_actors() if a.get_actor_label().startswith(self.own)]
-        r = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, z_top), unreal.Vector(x, y, -20000.0),
-                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, self._ignore,
-                                                   unreal.DrawDebugTrace.NONE, True)
-        h = hit_of(r)
-        if h is None:
-            return None
-        t = h.to_tuple()
-        return t[5].z if t[0] else None
+        # Dec 11: the first hit over the city was World Partition's HLOD landscape proxy at z 0, 38 m above the
+        # streets (z -3800), so jobs 27 and 32 floated; under trees it was the leaf canopy. Trace again past:
+        #   - HLOD / landscape-proxy actors (render stand-ins, not ground), and
+        #   - a hit partway up an obstacle box (taller than SURFACE_H), such as a tree's leaves; top faces (decks, pads, roofs) count.
+        # Thin things (roads, pavers, slabs, roof slabs) still count as ground, as before.
+        ignore = list(self._ignore)
+        for _ in range(12):
+            r = unreal.SystemLibrary.line_trace_single(self.world, unreal.Vector(x, y, z_top), unreal.Vector(x, y, -20000.0),
+                                                       unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                       unreal.DrawDebugTrace.NONE, True)
+            h = hit_of(r)
+            if h is None:
+                return None
+            t = h.to_tuple()
+            if not t[0]:
+                return None
+            z = t[5].z
+            a = t[9] if len(t) > 9 else None
+            if a is None:
+                return z
+            if a.get_class().get_name().startswith(_SKIP_CLASSES) or "HLOD" in a.get_actor_label() \
+                    or self._obstacle_top(x, y, z):
+                ignore.append(a)
+                continue
+            return z
+        return None
+
+    def _obstacle_top(self, x, y, z, tol=5.0):
+        """True when x, y, z is partway up an obstacle: inside its box, more than SURFACE_H above its bottom and
+        below its top, as on a tree's leaves. A hit on the top face of a box (a deck, a lot pad, a roof) is ground."""
+        for i in self.grid.get((int(math.floor(x / CELL)), int(math.floor(y / CELL))), ()):
+            b, _ = self.boxes[i]
+            if b[0] <= x <= b[1] and b[2] <= y <= b[3] and b[4] + SURFACE_H < z < b[5] - tol:
+                return True
+        return False

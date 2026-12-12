@@ -202,9 +202,17 @@ def build_materials():
 
 
 # ------------------------------------------------------------------ ground
+STREET_RISE = 150.0       # highest ground above street level (CP.G) a piece may stand on, cm
+
+
 def ground_at(clear, x, y):
     """Top z under (x, y), from city_clear's downward trace (it ignores this job's own prefix)."""
-    return clear.ground(x, y)
+    z = clear.ground(x, y)
+    # Dec 11: west of x ~-43000 the coast terrain (bay_coast_terrain) covers the grid's edge, up to 24 m above the
+    # street, and pieces were landing on the hillside. Street pieces belong at street level: no ground up there.
+    if z is not None and z > CP.G + STREET_RISE:
+        return None
+    return z
 
 
 # ------------------------------------------------------------------ pieces
