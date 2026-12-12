@@ -11,7 +11,7 @@ What it does (label prefix coastx_, folder Bay/CoastHouses):
 - Destroys only its own coastx_* actors at the start, then builds again (safe to re-run).
 - Reads every old house instance from the four source prefixes above (their positions, turns, scales and platform
   heights), then HIDES those actors: every component's visibility off, hidden in game and hidden in the editor. They
-  are never destroyed, moved or edited in any other way.
+  are never destroyed or moved; their collision is switched off too, so a hidden house is not an invisible wall.
 - At each old house spot (de-duplicated at 20 m, spots inside the downtown city grid skipped), builds a modern coast
   villa from engine shapes, instanced (one ISM actor per part):
   * a stone plinth down to the traced ground, a white-render two-storey block with cantilevered upper floor, or a
@@ -23,11 +23,16 @@ What it does (label prefix coastx_, folder Bay/CoastHouses):
     where the plot has room; a white garden wall with a dark coping on plots that have no promenade garden.
 - Heights: the villa floor is the old promenade house's own platform (its mesh origin is its floor) or, for the old
   bay cubes, their traced terrain top. The plinth base is the lowest ground traced round the plot.
-- Every villa, terrace and garden wall is checked with city_clear.Clearance first; blocked or too-small spots are
-  skipped and logged. Clearance is created with allow_water=True because the far coast is dry land inside the bay
+- Every villa, terrace and garden wall is checked with city_clear.Clearance first (two-storey height, then single-storey).
+  A villa whose plot has no clear footprint is built single-storey inside the old house's own footprint and under its
+  roof line instead (that volume was the old house's, so nothing new overlaps), so no hidden house leaves a gap; only a
+  spot with no old house volume to build in is skipped and logged. Clearance is created with allow_water=True because the far coast is dry land inside the bay
   water plane's coarse plan rectangle; every spot must still trace ground at least 120 cm over the water line
   (checked and logged), so nothing is ever built in the water.
-- Look: white render, light grey, pale stone, dark glass, black metal, warm lit glass, pool blue. No browns.
+- Look: white render, light grey slab bands, a grey stone plinth, dark glass, black metal, warm lit glass, pool blue.
+  No browns. Plain render, not the bay's office facade instances (they print an office window grid on every face).
+- Ground samples that land on the bay's water plane count as water, not ground; a plot with water on most sides is
+  skipped.
 
 Run in the live editor (PC session only):
     py "Scripts/coast_houses.py"
@@ -65,10 +70,13 @@ MIN_SPACING = 2000.0             # cm between villa anchors (the promenade house
 DRY_MARGIN = 120.0               # lowest ground under a villa must be this far over the water line
 
 # Existing project materials only (every path checked under unreal/Content); new materials are not needed.
+# Not MI_Bay_ConcreteWhite / MI_Bay_Concrete / MI_Bay_StoneWhite: those are tower_city_bay's office facade instances, a
+# world-aligned texture of punched office windows every 1.5 m x 4 m (and beige for the stone one), so every wall, slab and
+# plinth would carry a fake office window grid. Plain render, grey stone and dark stone from city_plazas instead.
 MATS = {
-    "white": "/Game/Bay/MI_Bay_ConcreteWhite",
-    "grey": "/Game/Bay/MI_Bay_Concrete",
-    "stone": "/Game/Bay/MI_Bay_StoneWhite",
+    "white": "/Game/City/Plazas/M_PLZ_White",       # white render, 0.82, rough 0.55
+    "grey": "/Game/City/Plazas/M_PLZ_Stone",        # light grey slab bands, 0.72
+    "stone": "/Game/City/Plazas/M_PLZ_StoneDark",   # grey stone plinth, 0.42
     "pave": "/Game/Bay/MI_Bay_PaveLight",
     "glass": "/Game/Bay/MI_Bay_DarkGlass",
     "glass2": "/Game/Bay/MI_Bay_GlassBlue",
@@ -167,6 +175,12 @@ def hide_actor(a):
             c.set_hidden_in_game(True)
         except Exception as e:  # noqa: BLE001
             log(f"hide {lab}: component visibility failed: {e}")
+    try:
+        # a hidden house must not stay an invisible wall, and the ground traces round the new villa must not land on
+        # its roof (Clearance.ground only skips what its own scan saw, and it never sees a hidden component)
+        a.set_actor_enable_collision(False)
+    except Exception as e:  # noqa: BLE001
+        log(f"hide {lab}: collision off failed: {e}")
 
 
 def read_anchors(acts):
@@ -190,6 +204,7 @@ def read_anchors(acts):
                 continue
             bb = sm.get_bounding_box()
             ex, ey = (bb.max.x - bb.min.x) / 2.0, (bb.max.y - bb.min.y) / 2.0
+            ztop = bb.max.z
             for i in range(c.get_instance_count()):
                 t = c.get_instance_transform(i, True)
                 sx, sy, sz = t.scale3d.x, t.scale3d.y, t.scale3d.z
@@ -202,7 +217,10 @@ def read_anchors(acts):
                 else:
                     floor = z                                       # the promenade house mesh origin is its floor
                 out.append({"x": x, "y": y, "z": z, "yaw": yaw, "w": 2.0 * ex * sx, "d": 2.0 * ey * sy,
-                            "floor": floor, "garden": kind == "house", "kind": kind, "label": lab})
+                            "floor": floor, "garden": kind == "house", "kind": kind, "label": lab,
+                            # top of the old house (its mesh is centred on its floor for the promenade houses), the
+                            # height the in-place fallback villa must stay under
+                            "top": z + ztop * sz if kind == "house" else None})
     return out
 
 
@@ -273,23 +291,40 @@ def build_villa(bt, clear, a, rng, stats, mats):
     # --- footprint: a step bigger than the old house, shrunk until Clearance agrees
     W0 = max(700.0, min(1300.0, a["w"] + 80.0))
     D0 = max(600.0, min(950.0, a["d"] + 60.0))
+    # Each size is tried at two-storey height first, then single-storey (a tree canopy over the plot often blocks the
+    # tall box only). The old house is hidden whatever happens, so a spot must not end up empty: if no size fits, the
+    # villa is built single-storey inside the old house's own footprint and under its own roof line. Whatever is in that
+    # volume was already inside the old house, so nothing new overlaps.
     fit = None
     for sh in (0.0, 60.0, 120.0, 200.0, 300.0):
         w2, d2 = W0 - sh, D0 - sh * 0.7
         if w2 < 620.0 or d2 < 520.0:
             break
-        if local_rect_clear(clear, x, y, yaw, -w2 / 2.0 - 40.0, w2 / 2.0 + 40.0, -d2 / 2.0 - 60.0, d2 / 2.0 + 60.0,
-                            F - 150.0, F + 1050.0, f"villa at {x:.0f},{y:.0f}"):
-            fit = (w2, d2)
+        for top, tall in ((F + 1050.0, True), (F + 700.0, False)):
+            if local_rect_clear(clear, x, y, yaw, -w2 / 2.0 - 20.0, w2 / 2.0 + 20.0, -d2 / 2.0 - 30.0, d2 / 2.0 + 30.0,
+                                F - 150.0, top, f"villa at {x:.0f},{y:.0f}" + ("" if tall else " (single storey)")):
+                fit = (w2, d2, tall, False)
+                break
+        if fit:
             break
+    if fit is None and a.get("top") is not None:
+        # 70 cm under the old footprint each way: the plinth, slab and parapets stand up to 35 cm proud of the walls
+        w2, d2 = min(a["w"], 1300.0) - 70.0, min(a["d"], 950.0) - 70.0
+        if w2 >= 500.0 and d2 >= 450.0 and a["top"] >= F + 440.0:
+            fit = (w2, d2, False, True)
+            stats["in_place"] += 1
+            log(f"villa at {x:.0f},{y:.0f}: no clear footprint round the plot; built single-storey inside the old "
+                f"house's own footprint ({w2:.0f} x {d2:.0f}) and under its roof line ({a['top'] - F:.0f} cm)")
     if fit is None:
         stats["skipped"] += 1
+        log(f"skip villa at {x:.0f},{y:.0f}: no clear footprint and no old house volume to build in (old house hidden, "
+            f"spot left empty)")
         return False
-    W, D = fit
+    W, D, tall, in_place = fit
     hw, hd = W / 2.0, D / 2.0
     stats["villas"] += 1
     r = rng.random()
-    two = r < 0.64
+    two = tall and r < 0.64
     tower = two and hw >= 450.0 and rng.random() < 0.30
     stats["two_storey" if two else "one_storey"] += 1
     if tower:
@@ -382,11 +417,11 @@ def build_villa(bt, clear, a, rng, stats, mats):
         lbox("parapet", -hw - 22.0, -hw - 10.0, -hd - 10.0, hd + 10.0, zp, zp + 52.0, mats["white"])
         lbox("parapet", hw + 10.0, hw + 22.0, -hd - 10.0, hd + 10.0, zp, zp + 52.0, mats["white"])
         lbox("roof_deck", -hw + 8.0, hw - 8.0, -hd + 8.0, hd - 8.0, zp, zp + 2.0, mats["roof"])
-        # pergola on the roof terrace
-        for px in (-hw + 150.0, hw - 150.0):
+        # pergola on the roof terrace (not on an in-place villa: it must stay under the old roof line)
+        for px in (() if in_place and a["top"] < zp + 250.0 else (-hw + 150.0, hw - 150.0)):
             for py in (hd - 500.0, hd - 150.0):
                 lbox("pergola", px - 8.0, px + 8.0, py - 8.0, py + 8.0, zp + 2.0, zp + 232.0, mats["dark"])
-        for i in range(6):
+        for i in (range(6) if not (in_place and a["top"] < zp + 250.0) else ()):
             py = hd - 500.0 + i * 70.0
             lbox("pergola", -hw + 130.0, hw - 130.0, py - 4.0, py + 4.0, zp + 232.0, zp + 244.0, mats["dark"])
         lbox("wall_white", -hw + 100.0, -hw + 280.0, -hd + 100.0, -hd + 190.0, zp + 2.0, zp + 52.0, mats["white"])
@@ -404,7 +439,8 @@ def build_villa(bt, clear, a, rng, stats, mats):
         stats["terrace_built"] += 1
         rects.append((-hw, hw, ty0 - 20.0, ty1))
         lbox("terrace", -hw, hw, ty0, ty1, tF - 25.0, tF, mats["pave"])
-        lbox("terrace_wall", -hw, hw, ty0, ty0 + 18.0, base, tF - 25.0, mats["white"])
+        # a solid white podium under the whole terrace, so the slab never floats over falling ground at its sides
+        lbox("terrace_wall", -hw, hw, ty0, ty1, base, tF - 25.0, mats["white"])
         lbox("rail_glass", -hw + 40.0, hw - 40.0, ty0 + 2.0, ty0 + 5.0, tF, tF + 105.0, mats["rail"], False)
         npst = max(1, int((2.0 * hw - 80.0) / 200.0))
         for k in range(npst + 1):
@@ -442,7 +478,7 @@ def build_villa(bt, clear, a, rng, stats, mats):
     for rx0, rx1, ry0, ry1 in rects:
         bx0, bx1, by0, by1 = local_rect_aabb(x, y, yaw, rx0, rx1, ry0, ry1)
         ax0, ax1, ay0, ay1 = min(ax0, bx0), max(ax1, bx1), min(ay0, by0), max(ay1, by1)
-    clear.claim(ax0, ax1, ay0, ay1, base, F + 1050.0)
+    clear.claim(ax0, ax1, ay0, ay1, base, F + (1050.0 if tall else 700.0))
     return True
 
 
@@ -502,7 +538,13 @@ def run():
             noground += 1
             log(f"skip villa at {x:.0f},{y:.0f}: no ground traced round the plot")
             continue
-        zs = sorted(zs)
+        # a ring point past the shore lands on the bay's water plane (z -3750): that is the water, not the plot's ground
+        dry = [z for z in zs if abs(z - WZ) > 3.0]
+        if len(dry) < len(zs) / 2.0:
+            low += 1
+            log(f"skip villa at {x:.0f},{y:.0f}: {len(zs) - len(dry)} of {len(zs)} ground samples round it are water")
+            continue
+        zs = sorted(dry)
         zmin = zs[0]
         # samples that hit a hedge, wall or hidden roof sit well above the terrain: keep the ground band round the low
         near = [z for z in zs if z <= zmin + 500.0] or zs
@@ -523,13 +565,14 @@ def run():
     k, n = bt.flush()
     log(f"built {n} instanced pieces in {k} {P}* ISM actors")
     log(f"anchors: {len(anchors)} read; {stats['villas']} villas built ({stats['two_storey']} two-storey, "
-        f"{stats['one_storey']} one-storey, {stats['tower']} with a tower); {stats['skipped']} skipped (no clear footprint); "
+        f"{stats['one_storey']} one-storey, {stats['tower']} with a tower, {stats['in_place']} of them in place in the old house's own volume); "
+        f"{stats['skipped']} skipped (old house hidden, spot left empty); "
         f"{in_city} inside the city grid; {close} within {MIN_SPACING:.0f} cm of another; {low} under the water line; "
         f"{noground} with no ground")
     log(f"terraces: {stats['terrace_built']} of {stats['terrace_tried']} tried ({stats['terrace_skipped']} skipped); "
         f"{stats['pools']} pools; {stats['garden_wall_built']} garden walls ({stats['garden_wall_skipped']} skipped)")
     log("pieces: " + ", ".join(f"{k_}={stats[k_]}" for k_ in sorted(stats) if stats[k_] and k_ not in
-                               ("villas", "two_storey", "one_storey", "tower", "skipped", "terrace_built",
+                               ("villas", "two_storey", "one_storey", "tower", "skipped", "in_place", "terrace_built",
                                 "terrace_tried", "terrace_skipped", "pools", "garden_wall_built",
                                 "garden_wall_skipped")))
 
