@@ -36,7 +36,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 25 | `city_plazas` | Plazas and pocket parks on the free block corners | `plzx_` | `City/Plazas` | | done (on main) |
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
-| 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | claimed (Alex) |
+| 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
 | 29 | `city_marina` | Waterfront and marina: pontoons, berths, yachts, a harbour walk | `marx_` | `Bay/Marina` | | open |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
