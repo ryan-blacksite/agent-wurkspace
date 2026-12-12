@@ -1586,9 +1586,65 @@ def ground_under(br, s0, s1):
     return min(zs) if zs else None
 
 
-def bridge_volume_ok(clear, br):
-    """The bridge's deck and fill volume, piece by piece, against everything in the level."""
+def bridge_piers(br):
+    """Along-positions of the plain piers under the deck (spans up to PIER_MAX; none under the bascule span)."""
+    wa, wb = br["deck"]
+    spans = [(wa, wb)]
+    if br["nav"]:
+        n0, n1 = br["nav"]
+        spans = [(wa, n0 - NAV_PIER), (n1 + NAV_PIER, wb)]
+    piers = []
+    for a, b in spans:
+        if b - a < 1.0:
+            continue
+        n = int(math.ceil((b - a) / PIER_MAX))
+        piers += [a + (b - a) * i / n for i in range(1, n)]
+    return piers
+
+
+CABIN_U = (HALF + 60.0, HALF + 340.0)     # the control cabin, outboard of the deck on the first bascule pier
+
+
+def bridge_substructure(br):
+    """(what, x0, x1, y0, y1, z0, z1) of everything build_bridge puts under or beside the deck: pier caps and
+    columns down to the bed, the bascule piers and their cutwaters (wider than the deck) and the control cabin
+    outboard. The preflight checks these as well as the deck."""
     ax, cc = br["axis"], br["c"]
+    bed = WATER_Z - BED_D
+    out = []
+    for s in bridge_piers(br):
+        soff = bridge_z(br, s) - DECK_T
+        out.append(("pier cap at %.0f" % s,) + wrect(ax, s - 60.0, s + 60.0, cc - HALF + 100.0, cc + HALF - 100.0) +
+                   (soff - 60.0, soff))
+        for u in (-900.0, 0.0, 900.0):
+            out.append(("pier at %.0f" % s,) + wrect(ax, s - 45.0, s + 45.0, cc + u - 45.0, cc + u + 45.0) +
+                       (bed, soff - 60.0))
+    if br["nav"]:
+        n0, n1 = br["nav"]
+        for k, s in enumerate((n0 - NAV_PIER / 2, n1 + NAV_PIER / 2)):
+            soff = bridge_z(br, s) - DECK_T
+            out.append(("bascule pier at %.0f" % s,) + wrect(ax, s - NAV_PIER / 2, s + NAV_PIER / 2,
+                                                              cc - HALF - 200.0, cc + HALF + 200.0) + (bed, soff))
+            for sg in (-1, 1):
+                u = cc + sg * (HALF + 200.0)
+                out.append(("cutwater at %.0f" % s,) + wrect(ax, s - NAV_PIER / 2, s + NAV_PIER / 2,
+                                                             u - NAV_PIER / 2, u + NAV_PIER / 2) + (bed, soff))
+            if k == 0:
+                zf = bridge_z(br, s) + 15.0
+                u0, u1 = CABIN_U
+                h = max(NAV_PIER / 2, 140.0)                         # plinth, glass and roof together
+                out.append(("control cabin",) + wrect(ax, s - h, s + h, cc + u0 - 60.0, cc + u1) + (soff, zf + 268.0))
+    return out
+
+
+def bridge_volume_ok(clear, br):
+    """The bridge's deck and fill volume, piece by piece, then its piers, bascule piers, cutwaters and control cabin,
+    against everything in the level. Any one blocked rejects the bridge (the caller logs why)."""
+    ax, cc = br["axis"], br["c"]
+    for what, x0, x1, y0, y1, z0, z1 in bridge_substructure(br):
+        why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+        if why:
+            return False, "%s blocked by %s" % (what, why)
     for s0, s1 in bridge_pieces(br):
         z = max(bridge_z(br, s0), bridge_z(br, s1))
         zl = min(bridge_z(br, s0), bridge_z(br, s1))
@@ -1650,16 +1706,7 @@ def build_bridge(c, br):
                             12.0, 0.7, False)
             d += 900.0
     # piers under the deck (spans up to PIER_MAX; none under the bascule span)
-    spans = [(wa, wb)]
-    if br["nav"]:
-        n0, n1 = br["nav"]
-        spans = [(wa, n0 - NAV_PIER), (n1 + NAV_PIER, wb)]
-    piers = []
-    for a, b in spans:
-        if b - a < 1.0:
-            continue
-        n = int(math.ceil((b - a) / PIER_MAX))
-        piers += [a + (b - a) * i / n for i in range(1, n)]
+    piers = bridge_piers(br)
     bed = WATER_Z - BED_D
     for s in piers:
         soff = bridge_z(br, s) - DECK_T
@@ -1679,7 +1726,7 @@ def build_bridge(c, br):
                 B.cyl("bridge_cutwater", conc, x, y, bed, soff - 0.5, NAV_PIER / 2)   # top under the pier's
             if k == 0:                                               # the control cabin, outboard on this pier
                 zf = bridge_z(br, s) + 15.0
-                u0, u1 = HALF + 60.0, HALF + 340.0
+                u0, u1 = CABIN_U
                 plinth = wrect(ax, s - NAV_PIER / 2, s + NAV_PIER / 2, cc + u0 - 60.0, cc + u1)
                 B.box("bridge_cabin_plinth", conc, plinth[0], plinth[1], plinth[2], plinth[3], soff, zf)
                 cab = wrect(ax, s - 120.0, s + 120.0, cc + u0, cc + u1 - 20.0)
@@ -1710,6 +1757,8 @@ def build_bridge(c, br):
     # claim the bridge (inset 10 cm, so the street, lots and walks that butt it still pass their own checks)
     r = wrect(ax, br["sa"] + 10.0, br["sb"] - 10.0, cc - HALF + 10.0, cc + HALF - 10.0)
     c.clear.claim(r[0], r[1], r[2], r[3], WATER_Z - BED_D, br["asph"] + br["rise"] + 25.0 + RAIL_H + 5.0)
+    for _what, x0, x1, y0, y1, z0, z1 in bridge_substructure(br):    # the bascule piers, cutwaters and cabin
+        c.clear.claim(x0, x1, y0, y1, z0, z1)                         # stand outside the deck's claim
     c.count("bridges")
     log("bridge on %s: %.0f..%.0f, deck over the water %.0f..%.0f, top %.1f (%.0f %% ramps, %.0f m long), %d piers%s, "
         "%d lamps" % (br["name"], br["sa"], br["sb"], wa, wb, br["asph"] + br["rise"], 100 * br["g"], br["lr"] / 100.0,
