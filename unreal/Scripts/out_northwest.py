@@ -28,17 +28,18 @@ district's middle. Heights step down from downtown and Uptown (column E, 9-12 st
 6-9), so the district reads as the bridge between them; column E's street walls are white and pale stone like Uptown's.
   midrise_apartments: a street wall of three 6-12 storey apartment buildings along the block front and two along the
       back, each row on its own plinth and each building with its own height, cladding (white or pale stone, white or
-      grey panel, or glass) and facade: punched windows with stone surrounds and balconies on every other bay, glass with continuous
-      balconies, or ribbon windows with corner balconies. Every balcony has a slab, glass rails with a steel top rail
-      and a glazed door; some have a lit soffit. Ground floors are shops and cafes behind lit glass fronts under fabric
+      grey panel, or glass) and facade: punched windows with stone surrounds and balconies on every other bay, glass
+      with continuous balconies, or ribbon windows with corner balconies. Every balcony has a slab, glass rails with a
+      steel top rail and a glazed door; some have a lit soffit. Ground floors are shops and cafes behind lit glass fronts under fabric
       awnings with their names, and each building has a lit lobby under a canopy with its name and number. Between
       the two rows, a residents' court: lawn, trees, benches, a playground. Roof gardens with trees and planters.
   shops: a 2-3 storey shop row along the front (grocer with produce stands, bakery, cafe, florist with flower
       buckets, wine shop, bookshop, each its own front, awning and sign), cafe tables, a surface car park behind it with
       painted bays, parked cars, lamps and trees, and a 6 storey apartment building over shops along the back.
   park: the district's small park: a round fountain plaza (a two-tier stone fountain in a basin, benches round it),
-      four paths out to the block edges lined with trees and lamps, lawns, a playground, sculptures, trees round the
-      edge.
+      four paths out to the block edges lined with trees and lamps (steps down from the plaza where the ground falls,
+      a path that would need more than 24 risers is skipped and logged), lawns, a playground, sculptures, trees round
+      the edge.
   parking: a 4-6 deck garage (job 24's look) with the block ring round it.
 Every block's ring to the block line is paved and furnished, so job 34's 5 m sidewalks read as wide planted sidewalks:
 street trees in grates with uplights, lamps between them, benches, bike racks and litter bins. Whites, greys, glass,
@@ -503,36 +504,63 @@ def plinth(f, s, mk="plinth", cap="plinth_cap"):
     f.box("plinth_cap", cap, 0.0, 0.0, -6.0, 0.5, w + 8.0, d + 8.0)
 
 
-def steps_down(f, clear, s, side_y, width, lx=0.0, what="steps"):
+def steps_down(f, clear, s, side_y, width, lx=0.0, what="steps", join=False):
     """Steps from the plinth edge at local y = side_y (the -y or +y face) down to the ground in front, when the
-    base stands more than 25 cm above it. Treads 34 cm, risers up to 17 cm."""
+    base stands more than 25 cm above it. Treads 34 cm, risers up to 17 cm. The flight's length follows the ground:
+    the drop is measured at its foot, which moves out as the flight grows (on a slope falling away the foot lands
+    lower than the ground at the plinth). More than 24 risers: capped at 24 (taller risers), or with join=True
+    skipped and logged, since the flight couldn't meet the ground at a walkable pitch."""
     sgn = -1.0 if side_y < 0 else 1.0
     edge = sgn * (s["d"] / 2.0 + RIM)
-    x, y = f.world(lx, edge + sgn * 120.0)
-    gz = clear.ground(x, y)
-    if gz is None:
-        return 0
+    gz = None
+    n = run = 0
+    foot = edge + sgn * 120.0
+    for _ in range(6):                        # foot of the flight <-> its length, until they agree
+        x, y = f.world(lx, foot)
+        g = clear.ground(x, y)
+        if g is None:
+            return 0
+        if gz is not None and abs(g - gz) < 2.0:
+            gz = min(g, gz)
+            break
+        gz = g if gz is None else min(g, gz)
+        drop = s["base"] - gz
+        if drop < 25.0:
+            return 0
+        n = int(math.ceil(drop / 17.0))
+        run = 34.0 * (n - 1)
+        foot = edge + sgn * (run + 17.0)
     drop = s["base"] - gz
     if drop < 25.0:
         return 0
     n = int(math.ceil(drop / 17.0))
     if n > 24:
+        if join:
+            log(f"  {what}: ground falls {drop:.0f} cm in front, more than 24 risers; not joined, skipped")
+            SKIPPED.append(what)
+            return 0
         log(f"  {what}: ground falls {drop:.0f} cm in front; steps capped at 24")
         n = 24
     rise = drop / n
     run = 34.0 * (n - 1)
     if run < 34.0:
         return 0
+    zlo = gz                                  # lowest ground under the flight: treads and cheeks go down past it
+    for k in range(5):
+        x, y = f.world(lx, edge + sgn * run * k / 4.0)
+        g = clear.ground(x, y)
+        if g is not None:
+            zlo = min(zlo, g)
     x0, x1, y0, y1 = rect_bounds(*f.world(lx, edge + sgn * (run / 2.0 + 2.0)), width + 40.0, run - 4.0, f.yaw)
-    if not clear.is_clear(x0, x1, y0, y1, gz - 30.0, s["base"], margin=0.0, what=what):
+    if not clear.is_clear(x0, x1, y0, y1, zlo - 30.0, s["base"], margin=0.0, what=what):
         return 0
     for k in range(n - 1):                    # tread k stands (k + 1) risers below the base; the last one is the ground
         ly = edge + sgn * (34.0 * k + 17.0)
-        f.box("step", "plinth_cap", lx, ly, gz - s["base"] - 30.0, -rise * (k + 1), width, 34.0)
+        f.box("step", "plinth_cap", lx, ly, zlo - s["base"] - 30.0, -rise * (k + 1), width, 34.0)
     for sx in (-1.0, 1.0):                    # cheek walls
-        f.box("step_cheek", "plinth", lx + sx * (width / 2.0 + 20.0), edge + sgn * run / 2.0, gz - s["base"] - 30.0,
+        f.box("step_cheek", "plinth", lx + sx * (width / 2.0 + 20.0), edge + sgn * run / 2.0, zlo - s["base"] - 30.0,
               8.0, 40.0, run)
-    clear.claim(x0, x1, y0, y1, gz - 30.0, s["base"])
+    clear.claim(x0, x1, y0, y1, zlo - 30.0, s["base"])
     bump("step flights")
     return n
 
@@ -794,17 +822,17 @@ def pave_tile(b, clear, f, lx, ly, tx, ty, mk, splits):
                           ("ym", (0, -ty / 2))):
         wx, wy = f.world(lx + ox, ly + oy)
         pts[key] = clear.ground(wx, wy)
-    if any(v is None for v in pts.values()):
-        return 0
-    if max(pts.values()) - min(pts.values()) > 120.0:
-        return 0
     wx, wy = f.world(lx, ly)
     bx0, bx1, by0, by1 = rect_bounds(wx, wy, tx, ty, f.yaw)
-    if clear.blocked_by(bx0, bx1, by0, by1, pts["c"] - 20.0, pts["c"] + 6.0, margin=0.0):
+    if any(v is None for v in pts.values()) or \
+            clear.blocked_by(bx0, bx1, by0, by1, pts["c"] - 20.0, pts["c"] + 6.0, margin=0.0):
+        # a corner on a claim (no ground there) or the tile in one: split it, so the paving runs up to the claim
         if splits <= 0:
             return 0
         return sum(pave_tile(b, clear, f, lx + sx * tx / 4.0, ly + sy * ty / 4.0, tx / 2.0, ty / 2.0, mk, splits - 1)
                    for sx in (-1.0, 1.0) for sy in (-1.0, 1.0))
+    if max(pts.values()) - min(pts.values()) > 120.0:
+        return 0
     pitch = math.degrees(math.atan2(pts["xp"] - pts["xm"], tx))      # pitch up: local x rises
     roll = -math.degrees(math.atan2(pts["yp"] - pts["ym"], ty))     # roll up: local y falls, so negate
     b.box(f"pave_{mk}", mk, wx, wy, pts["c"] - 11.0, tx + 4.0, ty + 4.0, 24.0, f.yaw, pitch, roll)
@@ -1735,6 +1763,10 @@ def build_park(b, clear, rng, block):
     for k in range(4):
         x, y = rel(0.0, 0.0, k * 90.0 + 45.0, P0 / 2.0 - 160.0, 0.0)
         lamp_post(f, x, y, 2.5)
+    for a in (0.0, 90.0, 180.0, 270.0):            # steps from each path up to the plaza, before the site's claim:
+        # the plaza stands on the highest ground + 20 cm, the paths on the ground (frame turned so its +y is the path)
+        steps_down(f.sub(0.0, 0.0, a - 90.0), clear, s, 1.0, 700.0, what=f"plaza steps {block} path {a:.0f}",
+                   join=True)
     claim_site(clear, s)
     BAND = LINE - 390.0                              # the paved perimeter walk runs from here to the block line
     R = P0 / 2.0
