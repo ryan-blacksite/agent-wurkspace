@@ -323,13 +323,45 @@ def local_rect_aabb(x, y, yaw, lx0, lx1, ly0, ly1):
 
 
 # a road, lane, drive, path or pavement under a sample point: by its actor label, component or mesh name.
-# out_promenade lays every lane, drive and gate path in one mesh (promx_ground_surfaces, SM_Prom_Ground).
-ROAD_WORDS = re.compile(r"(?<![a-z])(road|street|lane|asphalt|drive|crosswalk|sidewalk|kerb|curb)|ground_surfaces|"
-                        r"prom_ground(?!_?banks)", re.I)
+ROAD_WORDS = re.compile(r"(?<![a-z])(road|street|lane|asphalt|drive|crosswalk|sidewalk|kerb|curb)", re.I)
+# out_promenade lays every flat surface in ONE mesh (promx_ground_surfaces, SM_Prom_Ground, one material slot; the
+# surface kind is only a part id in its uv): the lanes, drives and outer gate paths, and also each garden's lawn, bark
+# mulch, forecourt, door apron and inner gate path. Its build_plot keeps that garden surface inside the plot round the
+# house (house frame, front -y: x within the wall half width + 150 on the narrower side, y from -(half depth + 420) to
+# half depth + 260) and lays the lanes and drives outside it, so a hit on the mesh counts as a road only outside every
+# old promenade house's garden (see gardens_of).
+PROM_GROUND = re.compile(r"ground_surfaces|prom_ground(?!_?banks)", re.I)
 
 
-def named_road(clear, x, y, z):
-    """True when the surface at x, y, z (Clearance.ground's height there) is named as a road, lane, drive or path."""
+def gardens_of(anchors):
+    """A test (x, y) -> True inside any old promenade house's garden rectangle (out_promenade's build_plot), each from
+    the house's wall footprint, or from its mesh bounds less the 60 cm eaves when the archetype is unknown."""
+    rects = []
+    for a in anchors:
+        if not a.get("garden"):
+            continue
+        hx = (a["wall_w"] / 2.0) if a.get("wall_w") else (a["w"] / 2.0 - 60.0)
+        hy = (a["wall_d"] / 2.0) if a.get("wall_d") else (a["d"] / 2.0 - 60.0)
+        yr = math.radians(a["yaw"])
+        rects.append((a["x"], a["y"], math.cos(yr), math.sin(yr), hx + 150.0, -(hy + 420.0), hy + 260.0,
+                      math.hypot(hx + 150.0, hy + 420.0)))
+
+    def inside(x, y):
+        for x0, y0, ca, sa, gx, gy0, gy1, reach in rects:
+            dx, dy = x - x0, y - y0
+            if abs(dx) > reach or abs(dy) > reach:
+                continue
+            lx, ly = ca * dx + sa * dy, -sa * dx + ca * dy
+            if abs(lx) <= gx and gy0 <= ly <= gy1:
+                return True
+        return False
+    return inside
+
+
+def named_road(clear, x, y, z, garden=None):
+    """True when the surface at x, y, z (Clearance.ground's height there) is named as a road, lane, drive or path. The
+    promenade's ground mesh counts only outside garden (a test from gardens_of), where it is lanes, drives and
+    paths."""
     try:
         r = unreal.SystemLibrary.line_trace_single(clear.world, unreal.Vector(x, y, z + 12.0),
                                                    unreal.Vector(x, y, z - 12.0),
@@ -351,29 +383,33 @@ def named_road(clear, x, y, z):
         sm = getattr(comp, "static_mesh", None)
         if sm is not None:
             names.append(sm.get_name())
-    return bool(ROAD_WORDS.search(" ".join(names)))
+    text = " ".join(names)
+    if PROM_GROUND.search(text):
+        return not (garden is not None and garden(x, y))
+    return bool(ROAD_WORDS.search(text))
 
 
-def ground_kind(clear, x, y, roads="any"):
+def ground_kind(clear, x, y, roads="any", garden=None):
     """(z, kind) of what stands at x, y: kind "water" (the bay's water plane), "road", "ground", or "none" (no hit).
     roads: "any" counts every named road, lane, drive or gate path; "wide" only paving that also runs 120 cm out on all
-    four sides (a 4.5 m lane, a turning head or a parking pad, not a 1.2 m gate path); "off" never looks."""
+    four sides (a 4.5 m lane, a turning head or a parking pad, not a 1.2 m gate path); "off" never looks. garden: see
+    named_road."""
     z = clear.ground(x, y)
     if z is None:
         return None, "none"
     if abs(z - WZ) <= 3.0:
         return z, "water"
-    if roads == "off" or not named_road(clear, x, y, z):
+    if roads == "off" or not named_road(clear, x, y, z, garden):
         return z, "ground"
     if roads == "wide":
         for dx, dy in ((120.0, 0.0), (-120.0, 0.0), (0.0, 120.0), (0.0, -120.0)):
             zn = clear.ground(x + dx, y + dy)
-            if zn is None or not named_road(clear, x + dx, y + dy, zn):
+            if zn is None or not named_road(clear, x + dx, y + dy, zn, garden):
                 return z, "ground"
     return z, "road"
 
 
-def rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n=3, roads="any"):
+def rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n=3, roads="any", garden=None):
     """Ground under an n x n grid on a rotated local rectangle: (heights, first bad kind or None)."""
     ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     zs = []
@@ -381,7 +417,7 @@ def rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n=3, roads="any"):
         for j in range(n):
             lx = lx0 + (lx1 - lx0) * i / (n - 1)
             ly = ly0 + (ly1 - ly0) * j / (n - 1)
-            z, kind = ground_kind(clear, x + ca * lx - sa * ly, y + sa * lx + ca * ly, roads)
+            z, kind = ground_kind(clear, x + ca * lx - sa * ly, y + sa * lx + ca * ly, roads, garden)
             if kind != "ground":
                 return zs, kind
             zs.append(z)
@@ -389,7 +425,7 @@ def rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n=3, roads="any"):
 
 
 # ------------------------------------------------------------------ the villa
-def build_villa(bt, clear, a, rng, stats, mats):
+def build_villa(bt, clear, a, rng, stats, mats, garden=None):
     x, y, yaw = a["x"], a["y"], a["yaw"]
     F, base = a["floor"], a["base"]
     ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
@@ -412,7 +448,7 @@ def build_villa(bt, clear, a, rng, stats, mats):
     def ground_ok(lx0, lx1, ly0, ly1, what, n=3, need=True, roads="any"):
         """Ground under a local rectangle: the traced heights, or None (logged) when a sample is the bay's water, a
         road (see ground_kind's roads), or (with need) has no ground at all."""
-        zs, why = rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n, roads)
+        zs, why = rect_ground(clear, x, y, yaw, lx0, lx1, ly0, ly1, n, roads, garden)
         if why == "none" and not need:
             why = None
         if why:
@@ -873,6 +909,7 @@ def run():
         raise CoastError("no old coast house actors found (promx_house_*, promx_garage_*, promx_basement_*, "
                          "bay_coast_coast_house_*): run tower_city_bay.py and out_promenade.py first")
     anchors = read_anchors(src)
+    garden = gardens_of(anchors)     # out_promenade's ground mesh is lawn inside these, a lane, drive or path outside
     log(f"old coast houses: {len(src)} actors, {len(anchors)} instances read")
     if not anchors:
         raise CoastError("the old coast house actors have no read-able instances (nothing to build on)")
@@ -932,7 +969,7 @@ def run():
             log(f"villa at {x:.0f},{y:.0f}: floor {a['floor']:.0f} vs traced ground {zmed:.0f} (kept the source height)")
         a["base"] = min(zmin, a["floor"]) - 350.0
         rng = random.Random((int(round(x)) * 73856093 ^ int(round(y)) * 19349663) & 0x7FFFFFFF)
-        build_villa(bt, clear, a, rng, stats, mats)
+        build_villa(bt, clear, a, rng, stats, mats, garden)
 
     k, n = bt.flush()
     log(f"built {n} instanced pieces in {k} {P}* ISM actors")
