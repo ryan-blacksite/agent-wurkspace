@@ -20,7 +20,37 @@ checked and run by Bridget, then cleaned up.
    If the push is rejected, someone else has it: delete your local branch and pick the next job.
 3. Work on that branch. Write one script, `unreal/Scripts/<job-id>.py`. Commit it and push the branch.
    Don't open a PR and don't merge; Bridget does.
-4. Reply with the branch, the script path, what it builds, and anything you weren't sure of.
+4. Do the self-review passes below. Then reply with the branch, the script path, what it builds, what each pass found
+   and fixed, and anything you weren't sure of. A hand-in without the passes goes back to you.
+
+## Self-review before you hand in (Ryan, Dec 12)
+Ryan: "Have them do two or three passes of their own scripts. Or at least one pass of their own script. To check for
+their own bugs and do a detailed cleanup after they go through it the first time, and we make them set the bar high."
+
+- **Pass 1, bugs:** read your whole script line by line against the checklist below and fix what you find.
+- **Pass 2, cleanup:** read it again for the look. Would every piece pass for a photo of a real, high-end place up close?
+  Tighten sizes, spacing, materials and detail until it would. No browns in the office. Nothing that reads as a block.
+- **Pass 3 (when you can):** one more full read with fresh eyes.
+- **Hand-in note:** list each pass and what it found and fixed, in plain words. "Nothing found" on every pass of a long
+  script means the pass wasn't done.
+
+Checklist, from bugs that reached Bridget on Dec 11-12:
+1. **Start from current main.** `git fetch origin` and branch from `origin/main`. A stale copy brings back bugs already
+   fixed and misses helpers that changed.
+2. **Sky and ground aren't obstacles.** A clearance scan must skip the sky sphere and the terrain (bounds over 100 m on both
+   axes), or every spot looks blocked and your job builds nothing. Use `city_clear.py` rather than your own scan.
+3. **Floor traces start just above the floor**, never from the sky: a trace from z 60000 hits the roof or a slab above. Pass
+   `[]`, not `None`, for actors to ignore.
+4. **Every name is defined and spelled the same everywhere.** Run `python -m py_compile <script>` and, if you have it,
+   `python -m pyflakes <script>`. A NameError stops the whole run.
+5. **Nothing overlaps and everything stands on what it should.** Plants on shelves sit on the shelf, not the floor. Two
+   pieces never fill the same space. No two surfaces at the same height (they flicker).
+6. **Face the right way.** Match the conventions already in the level: cars drive on the right as `street_traffic.py`
+   does (+y is to the right of +x), chairs face their table or desk, doors open onto a walkway.
+7. **Map Check would be clean.** No empty material slots, no duplicate actors at the same spot, no zero-size or degenerate
+   pieces, no lights casting shadows they don't need.
+8. **Every asset and material path you load exists on main.** Check each one in `unreal/Content/`; a missing one
+   raises and stops your section.
 
 ## What a script looks like
 Copy the style of an existing one, for example `unreal/Scripts/floor1_reception_flip.py` or
