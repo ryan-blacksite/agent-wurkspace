@@ -1148,6 +1148,8 @@ def plan_crossings(net, juncs):
                 out.append({"name": "Gate Avenue north of %s" % j["name"], "axis": "y", "c": X,
                             "band": (y1 + XW0, y1 + XW1),
                             "stop": (X + lo, X + hi, y1 + STOP0, y1 + STOP1)})           # southbound, east half
+        for cr in out:
+            cr.setdefault("k", j["k"])                   # the junction it belongs to
     if not DRIVE_RIGHT:
         raise RuntimeError("this layout paints stop bars for driving on the right only")
     for cr in out:
@@ -1793,11 +1795,12 @@ def promenades(blocks):
 
 def build_blocks(c, blocks):
     lv, B = c.lv, c.B
-    n = 0
+    placed = []
     for b in blocks:
         x0, x1, y0, y1 = b["rect"]
         if not c.ok(b["rect"], lv["q0"], lv["lot"], "lot %s" % b["name"]):
             continue
+        placed.append(b)
         opn = b["open"]
         ix0 = x0 + (EDGE_W if opn["W"] else 0.0)
         ix1 = x1 - (EDGE_W if opn["E"] else 0.0)
@@ -1814,18 +1817,19 @@ def build_blocks(c, blocks):
                                    [(iv, "lot", "lot") for iv in cut(a0, a1, ivs)]:
                 r = (u0, u1, p, q) if o == "v" else (p, q, u0, u1)
                 B.box(key, c.mat[mk], r[0], r[1], r[2], r[3], lv["bot"], lv["lot"])
-        n += 1
-    log("lots: %d of %d laid" % (n, len(blocks)))
+    log("lots: %d of %d laid" % (len(placed), len(blocks)))
+    return placed
 
 
 def build_promenades(c, proms):
     lv, B = c.lv, c.B
     sw = lv["sw"]
-    n = 0
+    placed = []
     for pr in proms:
         x0, x1, y0, y1 = pr["rect"]
         if not c.ok(pr["rect"], lv["q0"], sw, "promenade by block %s" % pr["block"]):
             continue
+        placed.append(pr)
         s = pr["side"]
         out = {"N": (x0, x1, y1 - EDGE_W, y1), "S": (x0, x1, y0, y0 + EDGE_W),
                "E": (x1 - EDGE_W, x1, y0, y1), "W": (x0, x0 + EDGE_W, y0, y1)}[s]
@@ -1843,8 +1847,8 @@ def build_promenades(c, proms):
             x = out[0] - 110.0 if s == "E" else out[1] + 110.0
             for y in spread(y0 + 400.0, y1 - 400.0):
                 place_lamp(c, "promenade", x, y)
-        n += 1
-    log("promenades: %d of %d" % (n, len(proms)))
+    log("promenades: %d of %d" % (len(placed), len(proms)))
+    return placed
 
 
 def plan_west_walk(net, m):
@@ -2050,16 +2054,23 @@ def run():
         if build_piece(c, juncs, p):
             built.append(p)
     juncs_built = [j for j in juncs if build_junction(c, j)]
+    kept = {j["k"] for j in juncs_built}
+    c.cross = [cr for cr in c.cross if cr["k"] in kept]   # no zebra at a junction that wasn't laid
     build_markings(c, built)
     build_street_lamps(c, built)
     walks = build_west_walk(c, plan_west_walk(net, m))
     block_cover(net, blocks, built, juncs_built, walks)
-    proms = promenades(blocks)
-    build_promenades(c, proms)
-    build_blocks(c, blocks)
+    proms = build_promenades(c, promenades(blocks))
+    blocks = build_blocks(c, blocks)
     c.B.flush()
+    # the JSON says "everything as placed": only what passed its clear-spot check goes in
+    cross = [cr for cr in c.cross if c.on_asphalt(*cr["rect"])]
+    drives = [d for d in drives if any(
+        (p["axis"] == "x") == (d["orient"] == "h") and any(abs(p["c"] + sg * ROAD_HALF - d["kerb"]) < 0.5
+                                                            for sg in (-1, 1))
+        and p["s0"] <= d["a0"] and d["a1"] <= p["s1"] for p in built)]
     log("counts: " + ", ".join("%s %d" % kv for kv in sorted(c.st.items())))
-    write_json(plan_json(net, lv, tie_use, channel, built, bridges, juncs, blocks, proms, walks, drives, c.cross,
+    write_json(plan_json(net, lv, tie_use, channel, built, bridges, juncs_built, blocks, proms, walks, drives, cross,
                          c.lamps, notes + bnotes))
     log("skipped %d spots that were not clear" % clear.skipped)
 
