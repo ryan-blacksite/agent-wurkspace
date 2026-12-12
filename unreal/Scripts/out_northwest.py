@@ -30,9 +30,10 @@ district's middle. Heights step down from downtown and Uptown (column E, 9-12 st
       back, each row on its own plinth and each building with its own height, cladding (white or pale stone, white or
       grey panel, or glass) and facade: punched windows with stone surrounds and balconies on every other bay, glass
       with continuous balconies, or ribbon windows with corner balconies. Every balcony has a slab, glass rails with a
-      steel top rail and a glazed door; some have a lit soffit. Ground floors are shops and cafes behind lit glass fronts under fabric
-      awnings with their names, and each building has a lit lobby under a canopy with its name and number. Between
-      the two rows, a residents' court: lawn, trees, benches, a playground. Roof gardens with trees and planters.
+      steel top rail and a glazed door; some have a lit soffit. Ground floors are shops and cafes behind lit glass
+      fronts under fabric awnings with their names, and each building has a lit lobby under a canopy with its name and
+      number. Between the two rows, a residents' court: lawn, trees, benches, a playground. Roof gardens with trees
+      and planters.
   shops: a 2-3 storey shop row along the front (grocer with produce stands, bakery, cafe, florist with flower
       buckets, wine shop, bookshop, each its own front, awning and sign), cafe tables, a surface car park behind it with
       painted bays, parked cars, lamps and trees, and a 6 storey apartment building over shops along the back.
@@ -41,9 +42,9 @@ district's middle. Heights step down from downtown and Uptown (column E, 9-12 st
       a path that would need more than 24 risers is skipped and logged), lawns, a playground, sculptures, trees round
       the edge.
   parking: a 4-6 deck garage (job 24's look) with the block ring round it.
-Every block's ring to the block line is paved and furnished, so job 34's 5 m sidewalks read as wide planted sidewalks:
-street trees in grates with uplights, lamps between them, benches, bike racks and litter bins. Whites, greys, glass,
-brushed and black metal; colour only in fabric, flowers and goods.
+Every block's ring is paved and furnished out to the block line, where it meets job 34's 5 m sidewalk, so the two
+read as one wide planted sidewalk: street trees in grates with uplights, lamps between them, benches, bike racks and
+litter bins. Whites, greys, glass, brushed and black metal; colour only in fabric, flowers and goods.
 
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with onwx_, and nothing else. It never
@@ -54,8 +55,9 @@ Rules this script keeps:
   logged. Ground comes from Clearance.ground (its own traces, from above everything).
 - Every building sits on a stone plinth from under the lowest ground of its footprint and rim to a base above the
   highest, so nothing floats or sinks; every small part stands on the ground traced under it.
-- Buildings stay EDGE_KEEP inside the block line. Forecourt pieces stay LINE_KEEP inside it, so the street, job 34's
-  sidewalks and its lamps stay clear.
+- Buildings stay EDGE_KEEP inside the block line. Forecourt pieces (trees, lamps, furniture) stay LINE_KEEP (60 cm)
+  inside it, so the street, job 34's sidewalks and its lamps stay clear; the paving runs to PAVE_KEEP (3 cm) inside
+  it, so it meets job 34's sidewalk, whose base course ends on the line, with no strip of bare ground between.
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material). Lights cast no
   shadows.
@@ -178,8 +180,8 @@ NAMES = {
                  "Brightwell", "The Arden", "Kestrel House", "The Marlow", "Thorne Court", "The Ellery", "Sable House",
                  "The Wilder", "Northgate House", "The Pellam", "Quillon Court", "The Rowan", "Elmstead House",
                  "The Garnet", "Highcross Court", "The Lisle", "Wexley House"],
-    "ground": ["Pour & Proof", "Cafe Lune", "Ostra Coffee", "Blue Hour Cafe", "Little Kettle", "Cafe Marlo",
-               "Roast Room", "Kettle & Crane", "Sola Espresso", "Halfmoon Coffee", "Corner Pantry", "Linen Lane",
+    "ground": ["Fernway Coffee", "Cafe Alder", "Tallow & Tide", "Pellwood Espresso", "Morrow Espresso", "Cafe Selene",
+               "Wrenfold Coffee", "Quill & Cup", "Ottoline Coffee", "Halfmoon Coffee", "Corner Pantry", "Linen Lane",
                "Sorrel Kitchen", "Oakline Barbers", "Little Market", "Pot & Ladle Deli", "Fennel & Co", "Kindred Goods",
                "The Spice Drawer", "Gather Homewares", "Tidewell Optics", "Sundry & Sons", "Vale Pharmacy",
                "Mira Noodle Bar", "Salt & Ember", "Corewell Pilates", "Hearth & Home", "Glasswing Cycles",
@@ -210,7 +212,8 @@ CONE = "/Engine/BasicShapes/Cone"
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
 PLINTH_BELOW = 100.0   # a plinth starts this far under the lowest ground, so nothing floats (cm)
-LINE_KEEP = 60.0       # forecourt pieces stay this far inside the block line (job 34's sidewalk ends 25 cm in)
+LINE_KEEP = 60.0       # forecourt pieces (trees, lamps, furniture) stay this far inside the block line
+PAVE_KEEP = 3.0        # paving runs to this far inside it: job 34's sidewalk and its base course end on the line
 
 
 def log(msg):
@@ -977,6 +980,7 @@ INNER = 6000.0         # a block's buildable square: 90 m less EDGE_KEEP each si
 HALF = INNER / 2.0
 FACE = HALF + RIM + 50.0
 LINE = HALF + OP.EDGE_KEEP - LINE_KEEP      # local x of the block line, less LINE_KEEP
+PAVE_LINE = HALF + OP.EDGE_KEEP - PAVE_KEEP  # where the paving stops: it meets job 34's sidewalk at the line
 E = 2.0                # paving strips stop this far short of a claim edge
 G_FLOOR = 480.0        # shop storey, floor to floor
 FH = 320.0             # apartment storey, floor to floor
@@ -1400,7 +1404,8 @@ def sidewalk_band(b, clear, rng, f, block, x0, u0, u1, cafe=False):
     """One face of the block from local x0 to the block line, u0..u1 along it: paving, street trees in grates with
     uplights at the line, lamps between, and furniture (benches, bike racks, bins), or cafe tables under the
     awnings when cafe."""
-    pave_strip(b, clear, f, x0, LINE, u0, u1, mk="pavers")
+    pave_strip(b, clear, f, x0, PAVE_LINE, -PAVE_LINE if u0 <= -LINE else u0, PAVE_LINE if u1 >= LINE else u1,
+               mk="pavers")                      # out to job 34's sidewalk, which runs to the block line
     u = u0 + 450.0
     k = 0
     while u < u1 - 300.0:
@@ -1784,8 +1789,8 @@ def build_park(b, clear, rng, block):
     for i, a in enumerate((0.0, 90.0, 180.0, 270.0)):
         wf = Frame(b, cx, cy, 0.0, fy + a)
         pave_strip(b, clear, wf, R + RIM + 20.0, BAND - E, -350.0, 350.0, mk="pavers_light")
-        u_end = LINE if i % 2 == 0 else BAND - E     # the front and back walks take the corners
-        pave_strip(b, clear, wf, BAND, LINE, -u_end, u_end, mk="pavers")
+        u_end = PAVE_LINE if i % 2 == 0 else BAND - E    # the front and back walks take the corners
+        pave_strip(b, clear, wf, BAND, PAVE_LINE, -u_end, u_end, mk="pavers")
         dd = R + 650.0
         k = 0
         while dd < BAND - 300.0:
