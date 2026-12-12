@@ -130,9 +130,11 @@ def build_shell(z):
     # Column-free hall, about 40 m x 78 m, with segmented glass elevations and an open east entrance.
     add("hall floor", (HX0, HX1, HY0, HY1, z, z+20), "floor")
     add("roof", (HX0, HX1, HY0, HY1, z+WALL_H-35, z+WALL_H), "stone")
-    for y in (HY0, HY1-55):
-        add("glazed end", (HX0, HX1, y, y+55, z+80, z+WALL_H-35), "glass")
-        add("end sill", (HX0, HX1, y, y+55, z+20, z+80), "stone")
+    # West end (behind the stage): glass on a stone sill with mullions; the east end is the vestibule below.
+    add("west sill", (HX0, HX0+55, HY0, HY1, z+20, z+80), "stone")
+    add("west glazed end", (HX0, HX0+55, HY0+65, HY1-65, z+80, z+WALL_H-35), "glass")
+    for y in range(int(HY0+950), int(HY1-500), 950):
+        add("west mullion", (HX0-8, HX0+63, y, y+25, z+20, z+WALL_H-35), "metal")
     # Long sides: low continuous sill, glass bays and slender metal mullions.
     for y in (HY0, HY1-65):
         add("side sill", (HX0, HX1, y, y+65, z+20, z+100), "stone")
