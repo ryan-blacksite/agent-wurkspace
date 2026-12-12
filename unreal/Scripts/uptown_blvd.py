@@ -26,13 +26,15 @@ What it builds (label prefix upbx_, folder City/Uptown/Boulevard, new assets onl
   Removes: nothing.
 - Only on job 34's sidewalks and on top of its carriageway's centre line (the median), plus the free strip between
   the boulevard's east end and the Paseo's west sidewalk (the plaza). A stretch where job 34's sidewalk or asphalt
-  isn't there (found by tracing down and reading what the trace stands on: oroadx_road_walk, oroadx_road_asph,
-  oroadx_road_junction) is skipped and logged. Job 34's asphalt, kerbs, lamps and trees and job 35's buildings are
-  never touched: every piece is checked against them with city_clear and goes round them.
+  isn't there (found by tracing down and reading what the trace stands on: out_roads labels its pieces oroadx_<key>,
+  so a sidewalk is oroadx_walk_x, oroadx_walk_y, oroadx_corner_pad or oroadx_fillet_pad, the carriageway any
+  oroadx_asph_ label, and a junction slab oroadx_asph_junction) is skipped and logged. Job 34's asphalt, kerbs,
+  lamps and trees and job 35's buildings are never touched: every piece is checked against them with city_clear and
+  goes round them.
 - Palms: a row of tall palms (SM_ext_palm, 13-15 m) on each sidewalk, about 10 m apart in the furniture strip by the
   kerb, each in a stone-framed grate with an in-grade uplight and a narrow spot washing its trunk. Between the palms,
   black classical lantern posts with warm glass lanterns, and low clipped box hedges in stone-edged beds.
-- Cafe terraces on the back strip of each sidewalk (about 1.4 m, leaving 1.7 m clear to walk): white marble bistro
+- Cafe terraces on the back strip of each sidewalk (about 1.15 m, leaving 1.7 m clear to walk): white marble bistro
   tables, cream and black chairs, square cream umbrellas through the end tables, a cream canvas windscreen with the
   cafe's invented name, a carved stone planter with topiary at each end and, where the air above is clear, string
   lights (warm bulbs every 40 cm on four slim black corner posts, hanging to about 2.85 m, above the umbrellas).
@@ -95,11 +97,18 @@ PAD_N = (-4000.0, 9000.0, 24000.0, 40000.0)      # bay_slab_n (SWARM.md's Outsid
 
 # ------------------------------------------------------------------ job 34's street section (out_roads.py)
 ROADS = "oroadx_"                 # job 34's label prefix: what a trace has to stand on
+# out_roads labels each piece P + its key (ism_actor), so these are the labels a downward trace can stand on:
+WALK_LABELS = tuple(ROADS + k for k in ("walk_x", "walk_y", "corner_pad", "fillet_pad"))   # sidewalk tops
+ASPH_LABEL = ROADS + "asph_"      # carriageway: asph_cross, asph_avenue, asph_paseo, asph_ramp_*, asph_junction
+JUNCTION_LABEL = ROADS + "asph_junction"   # the level slab where two streets cross (a tram road's carriageway
+#                                            carries it too; the boulevard and its avenues aren't tram roads)
+STREET_LABELS = WALK_LABELS + (ASPH_LABEL,)
+SURF_TOL = 25.0                   # how far a slab's box may top out over a piece's foot: 250 cm of slab at 10 %
 HALF_ROAD = 1000.0                # carriageway half width
 KERB_W = 25.0
-WALK_W = 500.0
+WALK_W = 500.0                    # sidewalk width, kerb included (the street box is 2 x (HALF_ROAD + WALK_W))
 D_WALK0 = HALF_ROAD + KERB_W      # 1025: sidewalk from here ...
-D_WALK1 = D_WALK0 + WALK_W        # 1525: ... to here (distance from the street's centre line)
+D_WALK1 = HALF_ROAD + WALK_W      # 1500: ... to the block line (pavers to 1470, base course to 1500)
 D_PROBE = 1275.0                  # where the sidewalk is read (its middle, clear of job 34's lamp and tree line at 1085)
 ZEBRA_IN = 450.0                  # job 34's zebra centre from a built junction's edge
 ZEBRA_BARS = [-880.0 + i * 220.0 for i in range(9)]   # our stone stripes; job 34's 17 painted bars (v -825..825,
@@ -558,7 +567,7 @@ class Site:
             xx, y = k[0] * 25.0, self.vc + sg * D_PROBE
             g = self.ground(xx, y)
             lab = self.under(xx, y, g) if g is not None else None
-            self._w[k] = g if (lab or "").startswith(ROADS + "road_walk") else None
+            self._w[k] = g if (lab or "").startswith(WALK_LABELS) else None
         return self._w[k]
 
     def asph(self, x, v=300.0):
@@ -568,15 +577,30 @@ class Site:
             xx, y = k[0] * 25.0, self.vc + k[1] * 25.0
             g = self.ground(xx, y)
             lab = self.under(xx, y, g) if g is not None else None
-            ok = (lab or "").startswith((ROADS + "road_asph", ROADS + "road_junction"))
+            ok = (lab or "").startswith(ASPH_LABEL)
             self._a[k] = (g, lab) if ok else (None, lab or ("no ground" if g is None else "bare ground"))
         return self._a[k]
 
-    def free(self, x0, x1, y0, y1, z0, z1):
-        return self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0) is None
+    def free(self, x0, x1, y0, y1, z0, z1, on_street=True):
+        return self.why(x0, x1, y0, y1, z0, z1, on_street) is None
 
-    def why(self, x0, x1, y0, y1, z0, z1):
-        return self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+    def why(self, x0, x1, y0, y1, z0, z1, on_street=True):
+        """What city_clear finds in the box (margin 0), or None.
+
+        on_street: the box is for a piece standing on job 34's traced sidewalk or carriageway top, z0 just above it.
+        Then job 34's own sidewalk and carriageway slabs whose box tops out within SURF_TOL of z0 aren't obstacles:
+        city_clear indexes every instance box 40 cm or taller, and on a grade a slab with fill under it is one, its
+        box topping out at the slab's high end, above the foot of a piece standing lower down the same slab."""
+        why = self.C.blocked_by(x0, x1, y0, y1, z0, z1, margin=0.0)
+        if why is None or not on_street or not str(why).startswith(STREET_LABELS):
+            return why
+        q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+        for i in self.C._hits(q, 0.0):
+            b, who = self.C.boxes[i]
+            if str(who).startswith(STREET_LABELS) and b[5] <= q[4] + SURF_TOL:
+                continue
+            return who
+        return None
 
     def claim(self, x0, x1, y0, y1, z0, z1):
         self.C.claim(x0, x1, y0, y1, z0, z1)
@@ -1107,8 +1131,10 @@ def plaza(S, B, M, rng, street, walk_end, stats):
             continue
         top = gmax + 2.0
         if walk_end is not None and gmax - 2.0 <= walk_end and walk_end - gmin <= 150.0:
-            top = walk_end                                    # level with the boulevard's sidewalks
-        why = S.why(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR)
+            # level with the boulevard's sidewalks, 0.5 cm proud of them and of anything job 34 laid under the deck
+            # (its sidewalks run on under it at that same height): no two faces at one height
+            top = max(walk_end, gmax) + 0.5
+        why = S.why(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR, on_street=False)
         if why:
             log(f"plaza {2 * hl / 100.0:.0f} m long: blocked by {why}")
             continue
@@ -1123,7 +1149,7 @@ def plaza(S, B, M, rng, street, walk_end, stats):
         return
     y0, y1, gmin, top = pick
     log(f"plaza: x {px0:.0f}..{px1:.0f}, y {y0:.0f}..{y1:.0f}, deck top {top:.1f} (ground {gmin:.0f}..), "
-        + (f"level with the boulevard's sidewalk ({walk_end:.1f})" if walk_end is not None and abs(top - walk_end) < 0.5
+        + (f"level with the boulevard's sidewalk ({walk_end:.1f})" if walk_end is not None and abs(top - walk_end) < 3.0
            else f"boulevard sidewalk {'not found' if walk_end is None else f'at {walk_end:.1f}'}"))
     S.claim(px0, px1, y0, y1, gmin + 5.0, top + PLAZA_AIR)
     # where the deck stands above the boulevard's sidewalk ends, granite steps down to them across the boulevard's
@@ -1357,8 +1383,8 @@ def run():
         # job 34 builds a junction slab where an avenue crosses; the zebra and stop bar are on legs leaving one
         jw = next((a for a in avenues if abs(a[1] - s0) < 1.0), None)
         je = next((a for a in avenues if abs(a[0] - s1) < 1.0), None)
-        jw_ok = jw is not None and (S.asph((jw[0] + jw[1]) / 2.0)[1] or "").startswith(ROADS + "road_junction")
-        je_ok = je is not None and (S.asph((je[0] + je[1]) / 2.0)[1] or "").startswith(ROADS + "road_junction")
+        jw_ok = jw is not None and (S.asph((jw[0] + jw[1]) / 2.0)[1] or "").startswith(JUNCTION_LABEL)
+        je_ok = je is not None and (S.asph((je[0] + je[1]) / 2.0)[1] or "").startswith(JUNCTION_LABEL)
         mid_top, mid_lab = S.asph((s0 + s1) / 2.0)
         if mid_top is None:
             log(f"{name}: job 34's carriageway isn't here ({mid_lab}); run skipped")
