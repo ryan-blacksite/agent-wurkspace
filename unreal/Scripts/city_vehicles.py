@@ -341,12 +341,13 @@ def drop(kind, x, y, yaw):
 
 
 def build_driving():
-    # Avenues run along y: southbound (yaw 270) on the west half, northbound (yaw 90) on the east half.
+    # Drive on the right, as street_traffic.py does (+y is to the right of +x): avenues go north (yaw 90)
+    # on the west half and south (yaw 270) on the east half.
     for ai, (ax0, ax1, _ay0, _ay1) in enumerate(city_plan.AVENUES):
         xc0 = ax0 + city_plan.SIDEWALK
         lanes = [xc0 + 250.0 + 187.5 + 375.0 * i for i in range(4)]
         for li, lx in enumerate(lanes):
-            yaw = 270.0 if li < 2 else 90.0
+            yaw = 90.0 if li < 2 else 270.0
             outer = li in (0, 3)
             y = -36000.0 + ((ai * 1300.0 + li * 977.0) % 4200.0)
             while True:
@@ -356,12 +357,12 @@ def build_driving():
                 if blocked_span(y, CROSS_Y, 1100.0):
                     continue
                 drop(pick_driving(outer), lx + (rng.random() - 0.5) * 120.0, y, yaw)
-    # Cross streets run along x: eastbound (yaw 0) on the south half, westbound (yaw 180) on the north half.
+    # Cross streets run along x: westbound (yaw 180) on the low-y half, eastbound (yaw 0) on the high-y half.
     for ci, (_cx0, _cx1, cy0, cy1) in enumerate(city_plan.CROSS_STREETS):
         yc0 = cy0 + city_plan.SIDEWALK
         lanes = [yc0 + 250.0 + 187.5 + 375.0 * i for i in range(4)]
         for li, ly in enumerate(lanes):
-            yaw = 0.0 if li < 2 else 180.0
+            yaw = 180.0 if li < 2 else 0.0
             outer = li in (0, 3)
             x = -54000.0 + ((ci * 1700.0 + li * 613.0) % 4200.0)
             while True:
@@ -383,9 +384,9 @@ def build_bus_stops():
         while y < 25000.0:
             if not blocked_span(y, CROSS_Y, 1500.0):
                 if side == 0:
-                    place_bus(xc1 - 160.0, y, 90.0)
+                    place_bus(xc1 - 160.0, y, 270.0)
                 else:
-                    place_bus(xc0 + 160.0, y, 270.0)
+                    place_bus(xc0 + 160.0, y, 90.0)
                 side = 1 - side
             y += 25000.0
 
@@ -395,7 +396,7 @@ def build_parked():
     for ai, (ax0, ax1, _ay0, _ay1) in enumerate(city_plan.AVENUES):
         xc0 = ax0 + city_plan.SIDEWALK
         xc1 = ax1 - city_plan.SIDEWALK
-        for px, yaw in ((xc0 + 150.0, 270.0), (xc1 - 150.0, 90.0)):
+        for px, yaw in ((xc0 + 150.0, 90.0), (xc1 - 150.0, 270.0)):
             y = -34000.0 + ((ai * 2100.0 + px) % 1800.0)
             while True:
                 y += 1500.0 + rng.random() * 900.0
@@ -416,7 +417,7 @@ def build_parked():
     for ci, (_cx0, _cx1, cy0, cy1) in enumerate(city_plan.CROSS_STREETS):
         yc0 = cy0 + city_plan.SIDEWALK
         yc1 = cy1 - city_plan.SIDEWALK
-        for py, yaw in ((yc0 + 150.0, 0.0), (yc1 - 150.0, 180.0)):
+        for py, yaw in ((yc0 + 150.0, 180.0), (yc1 - 150.0, 0.0)):
             x = -54000.0 + ((ci * 1500.0 + py) % 1800.0)
             while True:
                 x += 1500.0 + rng.random() * 900.0
