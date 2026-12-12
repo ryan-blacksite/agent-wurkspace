@@ -831,10 +831,30 @@ def train_ok(clear, st, u_c):
                                    BODY_Z1 + 6.0), margin=10.0, what=f"{st['name']} train")
 
 
-def build_train(B, st, u_c, panto):
+POD_D = (-450.0, 450.0)                 # roof pods, along the track from each car's centre
+
+
+def pods_ok(clear, st, u_c):
+    """The roof pods with room above the train's envelope, as (car index, offset): each pod's own box is checked (it
+    stands 28 cm over the roof, above what train_ok covers); a blocked one is skipped and logged."""
+    fr, ok = st["fr"], set()
+    for k, s_c in enumerate(CAR_S):
+        for d in POD_D:
+            s = s_c + d
+            if clear.is_clear(*fr.aabb(s - 190.0, s + 190.0, u_c - 80.0, u_c + 80.0, BODY_Z1 + 5.0, BODY_Z1 + 34.0),
+                              margin=10.0, what=f"{st['name']} roof pod") and clear.commit():
+                ok.add((k, d))
+            else:
+                clear.rollback()
+                log(f"{st['name']}: roof pod at s {s:+.0f} on track u {u_c:+.0f} skipped (blocked)")
+    return ok
+
+
+def build_train(B, st, u_c, panto, pods):
     """Three cars coupled by dark gangways: white bodies with a dark grey band at the foot, flush lit windows split
-    by dark mullions, two double doors a side, roof equipment pods; a rounded nose with a dark glass windscreen and
-    two lamps at each end; a half pantograph up to the contact wire on the middle car when panto is True."""
+    by dark mullions, two double doors a side, roof equipment pods (those in pods, from pods_ok); a rounded nose with
+    a dark glass windscreen and two lamps at each end; a half pantograph up to the contact wire on the middle car
+    when panto is True."""
     fr = st["fr"]
     zm = (BODY_Z0 + BODY_Z1) / 2.0
     last = len(CAR_S) - 1
@@ -844,7 +864,9 @@ def build_train(B, st, u_c, panto):
         fr.box(B, "car", lo, hi, u_c - CAR_HALF_W, u_c + CAR_HALF_W, BODY_Z0, BODY_Z1)
         fr.box(B, "car_roof", lo + 100.0, hi - 100.0, u_c - 100.0, u_c + 100.0, BODY_Z1 - 1.0, BODY_Z1 + 6.0)
         fr.box(B, "car_skirt", lo + 50.0, hi - 50.0, u_c - 100.0, u_c + 100.0, RAIL_TOP + 5.0, RAIL_TOP + 25.0)
-        for d in (-450.0, 450.0):
+        for d in POD_D:
+            if (k, d) not in pods:
+                continue
             fr.box(B, "car_pod", s_c + d - 190.0, s_c + d + 190.0, u_c - 80.0, u_c + 80.0, BODY_Z1 + 5.0,
                    BODY_Z1 + 34.0)
         if k < last:
@@ -898,7 +920,8 @@ def build_station(B, clear, st, stations):
     if name in TRAIN_STATIONS:
         for u_c in (TRACK_U, -TRACK_U):
             if train_ok(clear, st, u_c) and clear.commit():
-                build_train(B, st, u_c, panto_ok(clear, st, u_c) and clear.commit())
+                pods = pods_ok(clear, st, u_c)
+                build_train(B, st, u_c, panto_ok(clear, st, u_c) and clear.commit(), pods)
                 count("trains")
             else:
                 log(f"{name}: train on track u {u_c:+.0f} skipped (blocked)")
