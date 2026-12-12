@@ -241,6 +241,11 @@ def obox(mb, a0, a1, b0, b1, z0, z1, phi, slot):
             out.append({'z': (a, b), 'b': (a, z), 'a': (b, z)}[ax])
         return out
     U = [uvf(F[0], 'z'), uvf(F[1], 'z'), uvf(F[2], 'b'), uvf(F[3], 'a'), uvf(F[4], 'b'), uvf(F[5], 'a')]
+    # (a, b) -> world goes through (t(phi), u(phi)), whose determinant is -1 (a mirror), so the local winding
+    # above would come out inside out. Reverse each face, and its UV corners with it, when the frame is mirrored.
+    if tt[0] * uu[1] - tt[1] * uu[0] < 0:
+        F = [f[::-1] for f in F]
+        U = [uv[::-1] for uv in U]
     return mb.add(V, F, slot, U)
 
 

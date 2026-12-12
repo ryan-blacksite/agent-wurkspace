@@ -124,7 +124,7 @@ def build_moss():
         for i in range(nx - 1):
             if ins[j, i] or ins[j, i + 1] or ins[j + 1, i] or ins[j + 1, i + 1]:
                 a = j * nx + i
-                faces.append((a, a + nx, a + nx + 1, a + 1))   # normal toward -Y
+                faces.append((a, a + 1, a + nx + 1, a + nx))   # +X then +Z: normal toward -Y, away from the wall
     used = sorted(set(k for f in faces for k in f))
     remap = {k: n for n, k in enumerate(used)}
     V = V[used]

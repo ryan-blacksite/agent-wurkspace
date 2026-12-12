@@ -1,8 +1,10 @@
 """Close-up / raking-light preview renders for the job 77 pieces (not the judge render).
 
 usage: <bpyenv>/bin/python render_view.py out.png cam=x,y,z look=x,y,z [lens=50] [res=900x700] [light=studio|raking|warm]
-                                       [samples=64] glb[@x,y,z[@rotz_deg]] [glb@...] ...
+                                       [samples=64] [backface=red] glb[@x,y,z[@rotz_deg]] [glb@...] ...
 Pieces are placed at the given offsets (metres, Blender Z-up). A neutral floor plane sits at Z=0.
+backface=red is the single-sided check render: Cycles ignores backface culling, so every material but fern
+(meant to be two-sided) renders the back of a face flat red. Any red in the picture is a face pointing the wrong way.
 """
 import math
 import sys
@@ -32,6 +34,19 @@ for g in glbs:
             o.rotation_mode = 'XYZ'
             o.rotation_euler.z += rz
             o.location = o.location + off
+if opt.get('backface') == 'red':
+    for m in bpy.data.materials:
+        if m.name.split('.')[0] in ('fern', 'floor') or not m.use_nodes:
+            continue                      # leaves are meant to be two-sided; judged by name so old glbs show too
+        nt = m.node_tree
+        outn = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        src = outn.inputs['Surface'].links[0].from_socket
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (1, 0, 0, 1); em.inputs[1].default_value = 3
+        mix = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(geo.outputs['Backfacing'], mix.inputs[0])
+        nt.links.new(src, mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], outn.inputs['Surface'])
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(opt['samples'])
 try:
     sc.cycles.use_denoising = True

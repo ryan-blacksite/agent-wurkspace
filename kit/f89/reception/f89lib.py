@@ -88,7 +88,9 @@ def make_material(slot):
     m.use_nodes = True
     nt = m.node_tree
     bsdf = nt.nodes['Principled BSDF']
-    m.use_backface_culling = False
+    # single-sided everywhere except the thin leaf sheets, so an inside-out face shows up as a hole in renders
+    # (and in Unreal) instead of being hidden by a two-sided material
+    m.use_backface_culling = slot != 'fern'
 
     def tex(img, link_to=('Base Color',)):
         t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
@@ -259,7 +261,17 @@ def box(mb, x0, x1, y0, y1, z0, z1, slot, xform=None):
     if xform is not None:
         P = np.array([xform(p) for p in P])
     F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    if signed_volume(P, F) < 0:          # mirrored input range or xform: keep the normals pointing out
+        F = [f[::-1] for f in F]
     return mb.add(P, F, slot)
+
+
+def signed_volume(P, F):
+    P = np.asarray(P, float); c = P.mean(0); v = 0.0
+    for f in F:
+        for k in range(1, len(f) - 1):
+            v += np.dot(P[f[0]] - c, np.cross(P[f[k]] - c, P[f[k + 1]] - c)) / 6.0
+    return v
 
 
 def bevel(ob, width, segments=2, angle_deg=30, clamp=True, harden=True):
