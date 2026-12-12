@@ -46,10 +46,11 @@ Method, as the city rules ask:
 - Additions only: at the start it destroys only its own pkgx_ actors. Nothing else is moved or removed (no
   vegetation clearing: a tree in the way blocks the spot).
 - Ground from downward traces (Clearance.ground) started just above street level. The garage, its tower and its
-  driveway are checked together with city_clear.Clearance (margin 1 m round the garage); if any is blocked, the
-  depth shrinks 10 m (60, 50, 40 m), then the block is skipped and logged. Ground that varies more than 80 cm under
-  a spot also skips it. The ground slab runs from 30 cm below the lowest sample to 15 cm over the highest, so nothing
-  floats or sinks. Built spots are claimed.
+  driveway are checked together with city_clear.Clearance (margin 1 m round the garage), from the ground up to the
+  tops of the roof fixtures (6.2 m over the roof deck for the poles and cars, 6.5 m on the tower for its roof sign); if
+  any is blocked, the depth shrinks 10 m (60, 50, 40 m), then the block is skipped and logged. Ground that varies
+  more than 80 cm under a spot also skips it. The ground slab runs from 30 cm below the lowest sample to 15 cm over the
+  highest, so nothing floats or sinks. Built spots are claimed to the same heights.
 - Every repeated piece is instanced: one InstancedStaticMeshComponent actor per part and material across all garages.
   Lights cast no shadows. New materials only in /Game/City/Parking; existing assets are loaded, not changed. Never
   saves anything.
@@ -97,6 +98,8 @@ SIGN_KEEP = 1000.0           # 10 m clear round a growth block's sign (SWARM job
 DEPTHS = (6000.0, 5000.0, 4000.0)   # 60 m, shrunk 10 m at a time down to 40 m
 GROUND_SPREAD = 80.0         # most the ground may vary under a spot; more: next depth, then skip
 GROUND_TOP = G + 600.0       # ground traces start here
+ROOF_FIX_H = 620.0           # over the roof deck: the light poles (caps at 6.04 m), cars, barrier and fin screen
+TOWER_TOP_H = 650.0          # over the roof deck: the stair tower's roof sign (top at 6.35 m)
 
 # ------------------------------------------------------------------ the garage, local cm: u east from its west edge,
 # v north from its south edge, z world
@@ -1041,15 +1044,16 @@ def find_spot(name, clear, levels):
             continue
         floor0 = hi + 15.0
         top = floor0 + (levels - 1) * DECK_H
-        ok = (clear.is_clear(*g, hi + 5.0, top + 120.0, margin=100.0, what=f"{name} garage {depth / 100:.0f} m")
-              and clear.is_clear(*tw, hi + 5.0, top + 650.0, margin=100.0, what=f"{name} stair tower")
+        g_top, t_top = top + ROOF_FIX_H, top + TOWER_TOP_H          # everything the roof deck carries
+        ok = (clear.is_clear(*g, hi + 5.0, g_top, margin=100.0, what=f"{name} garage {depth / 100:.0f} m")
+              and clear.is_clear(*tw, hi + 5.0, t_top, margin=100.0, what=f"{name} stair tower")
               and clear.is_clear(*dr, hi + 5.0, floor0 + 300.0, margin=50.0, what=f"{name} driveway"))
         if not ok:
             continue
         street = clear.ground(gx0 + (DRIVE[0] + DRIVE[1]) / 2.0, by0 + 60.0, z_top=GROUND_TOP)
         return {"gx0": gx0, "y0": y0, "depth": depth, "floor0": floor0, "z_lo": lo, "by0": by0,
                 "street_z": (street if street is not None else lo) + 1.0,
-                "claims": [(g, hi + 5.0, top + 120.0), (tw, hi + 5.0, top + 650.0), (dr, hi + 5.0, floor0 + 300.0)]}
+                "claims": [(g, hi + 5.0, g_top), (tw, hi + 5.0, t_top), (dr, hi + 5.0, floor0 + 300.0)]}
     log(f"{name}: no clear spot down to {DEPTHS[-1] / 100:.0f} m deep: skipped")
     return None
 
