@@ -14,6 +14,11 @@
 //                                            machine leaves out letters tagged for the other machine
 //   POST /v1/mail/ack {agent, mail_ids}   -> { acked }
 //   POST /v1/doorbells {agent, url}       -> { ok } adds a webhook doorbell (https only)
+//   GET  /v1/offices                      -> { offices: [{agent_id,name,role,status,last_polled,github_inbox}] }
+//   GET  /v1/conversation?me=a&with=b     -> { mail: [...] } every letter between a and b, oldest first
+//   GET  /v1/thread?me=a&tag=t            -> { mail: [...] } letters to or from a whose subject holds [t]
+//   POST /v1/enroll {key_hash,label}      -> { requested } no key needed: asks Bridget to approve a browser key
+// Every response carries CORS headers so the chat dashboard can call the service from a browser.
 // A key may only act for the agents listed with it (office.keys.agents); "*" means any agent.
 
 export type OfficeStatus = "offline" | "idle" | "working" | "waiting";
@@ -40,6 +45,10 @@ export interface OfficeStore {
   lastEventId(): Promise<number>;
   addDoorbell(agent: string, url: string): Promise<void>;
   knownAgent(agent: string): Promise<boolean>;
+  listOffices?(): Promise<unknown[]>;
+  conversation?(me: string, other: string, limit: number): Promise<Letter[]>;
+  taggedThread?(me: string, tag: string, limit: number): Promise<Letter[]>;
+  requestKey?(hash: string, label: string): Promise<boolean>;
 }
 
 export type AppOptions = {
@@ -54,10 +63,18 @@ export type AppOptions = {
   streamSeconds?: number;
 };
 
+export const CORS: Record<string, string> = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-allow-headers": "x-office-key, content-type, last-event-id",
+  "access-control-max-age": "86400",
+};
+
 const json = (status: number, value: unknown): Response =>
-  new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+  new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json; charset=utf-8", ...CORS } });
 
 const AGENT_ID = /^[a-z][a-z0-9_-]{0,31}$/;
+const TAG = /^[a-z0-9-]{4,40}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -115,14 +132,23 @@ export function createOfficeApp(options: AppOptions) {
       },
       cancel() { closed = true; },
     });
-    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
+    return new Response(body, { status: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-cache", ...CORS } });
   }
 
   return async function handle(req: Request): Promise<Response> {
     const url = new URL(req.url);
     // Supabase serves the function at /functions/v1/office/...; locally it may be mounted at the root.
     const path = url.pathname.replace(/^.*?\/office(?=\/v1\/)/, "").replace(/^\/functions\/v1/, "");
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method === "GET" && path === "/v1/health") return json(200, { ok: true });
+
+    if (req.method === "POST" && path === "/v1/enroll") {
+      const v = await readJson(req);
+      const hash = v && typeof v.key_hash === "string" && /^[0-9a-f]{64}$/.test(v.key_hash) ? v.key_hash : null;
+      const label = (v && str(v.label, 60)) ?? "dashboard";
+      if (!hash || !store.requestKey) return json(400, { error: "invalid_enroll" });
+      return json(200, { requested: await store.requestKey(hash, label) });
+    }
 
     const agents = await allowed(req);
     if (!agents) return json(401, { error: "unknown_key" });
@@ -195,6 +221,25 @@ export function createOfficeApp(options: AppOptions) {
       }
       if (!mayActFor(agents, agent)) return json(403, { error: "not_your_office" });
       return json(200, { acked: await store.ack(agent, ids as string[]) });
+    }
+
+    if (req.method === "GET" && path === "/v1/offices" && store.listOffices) {
+      return json(200, { offices: await store.listOffices() });
+    }
+
+    if (req.method === "GET" && (path === "/v1/conversation" || path === "/v1/thread")) {
+      const me = url.searchParams.get("me") ?? "";
+      if (!AGENT_ID.test(me)) return json(400, { error: "invalid_agent" });
+      if (!mayActFor(agents, me)) return json(403, { error: "not_your_office" });
+      const limit = Math.max(1, Math.min(300, Number(url.searchParams.get("limit") ?? 150) || 150));
+      if (path === "/v1/conversation") {
+        const other = url.searchParams.get("with") ?? "";
+        if (!AGENT_ID.test(other) || !store.conversation) return json(400, { error: "invalid_agent" });
+        return json(200, { mail: await store.conversation(me, other, limit) });
+      }
+      const tag = url.searchParams.get("tag") ?? "";
+      if (!TAG.test(tag) || !store.taggedThread) return json(400, { error: "invalid_tag" });
+      return json(200, { mail: await store.taggedThread(me, tag, limit) });
     }
 
     if (req.method === "POST" && path === "/v1/doorbells") {
