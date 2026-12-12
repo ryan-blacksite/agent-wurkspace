@@ -379,8 +379,8 @@ office windows (the east face of the tower, y -1400..1400): put the marina north
 ## 30. `city_outskirts`
 Residential blocks for the outskirts: 4-8 storey apartment buildings in white render and glass with balconies, a row or two
 of modern townhouses, internal courtyards with trees, a small corner shop. Exteriors only (not enterable). **Where:** the
-flat `growth` blocks (`D-N2`, `D-S2`, and `D-S3` only if it isn't `needs_grading` in `city_grid_terrain.json`), the front
-two thirds (job 24 may take the back third). Keep the growth sign where it stands and 10 m clear around it.
+flat `growth` blocks (`D-N2`, and `D-S3` only if it isn't `needs_grading` in `city_grid_terrain.json`; `D-S2` is job
+63's since Dec 12), the front two thirds (job 24 may take the back third). Keep the growth sign where it stands and 10 m clear around it.
 
 ## 31. `city_signage`
 Storefront and street-level signage on what's already built: blade signs, lit lettering over shop doors, awnings, window
@@ -738,7 +738,8 @@ tall glass wall), and a lit spire above. Enterable at the top. Don't move or reb
 roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
 
 ## 63. `conf_center` (needs nothing)
-On `CONF_CENTER_BLOCK` (a downtown growth pad): a conference center for real summits. A long low glass hall with a deep
+On the front two thirds of `CONF_CENTER_BLOCK` (a downtown growth pad; job 24's garage takes its back third and
+serves the venue): a conference center for real summits. A long low glass hall with a deep
 canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
 pre-function foyer with a café, and banner frames on the facade for whatever event is on (job 66's frames). Exteriors
 fully detailed; the main hall and foyer enterable.
