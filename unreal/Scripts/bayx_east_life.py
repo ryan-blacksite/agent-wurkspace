@@ -928,17 +928,17 @@ def graphic(f, M, lx, w, h, zc, motif, ink_a, ink_b, rng, key):
 MOTIFS = ["rings", "chevrons", "bars", "orbit", "wave", "grid"]
 
 
-def holo_panel(B, M, x, y, z0, yaw, w, h, pal, motif, rng, key, frame_mat=None):
-    """A glowing glass panel w wide and h tall, its bottom at z0, facing yaw (both faces carry the graphic), with
-    a thin neon edge on top and bottom."""
+def holo_panel(B, M, x, y, z0, yaw, w, h, pal, motif, rng, key, frame_mat=None, t=3.0, sides=(-1.0, 1.0)):
+    """A glowing glass panel w wide, h tall and t thick, its bottom at z0, facing yaw, with a thin neon edge on top
+    and bottom. sides says which faces carry the graphic (-1 and/or +1 along yaw); a panel laid against a solid case
+    gets its graphic on the outer face only."""
     glass, ink_a, ink_b = pal
     f = Frame(B, x, y, 0.0, yaw)
-    t = 3.0
     f.box(key + "_glass", M["holo_" + glass], 0.0, 0.0, z0 + h / 2.0, t, w, h, shadow=False)
     edge = frame_mat or M["neon_" + glass]
     for zz in (z0 + 0.8, z0 + h - 0.8):
         f.box(key + "_edge", edge, 0.0, 0.0, zz, t + 0.6, w + 1.0, 1.6, shadow=False)
-    for side in (-1.0, 1.0):
+    for side in sides:
         graphic(f, M, side * (t / 2.0 + 0.3), w * 0.9, h * 0.88, z0 + h / 2.0, motif, ink_a, ink_b, rng, key)
 
 
@@ -1158,11 +1158,14 @@ def bus_stop(B, clear, W, r, s, name, idx, rng):
     for ly in (-120.0, 0.0, 120.0):
         f.box("stop_bench_leg", M["darkmetal"], -38.0, ly, 22.0, 30.0, 4.0, 44.0)
     f.box("stop_bench", M["slat"], -36.0, 0.0, 46.0, 36.0, 300.0, 4.0)
-    # the lit panel at the other end: a dark case with a glowing glass graphic on both faces
+    # the lit panel at the other end: a dark case 10 cm thick, and on each of its faces a 1 cm glowing glass sheet
+    # standing 1 mm proud of the case with its graphic on the outer side, so both faces read lit (a glass sheet at
+    # the case's centre sat wholly inside it)
     f.box("stop_panel_case", M["darkmetal"], -2.5, 195.0, 135.0, 122.0, 10.0, 200.0)
-    px, py = f.pt(-2.5, 195.0)
-    holo_panel(B, M, px, py, g + 52.0, yaw + 90.0, 104.0, 168.0, PALETTES[idx % len(PALETTES)],
-               MOTIFS[(idx + 4) % len(MOTIFS)], rng, "stop_panel")
+    for side in (-1.0, 1.0):
+        px, py = f.pt(-2.5, 195.0 + side * 5.6)
+        holo_panel(B, M, px, py, g + 52.0, yaw + 90.0, 104.0, 168.0, PALETTES[idx % len(PALETTES)],
+                   MOTIFS[(idx + 4) % len(MOTIFS)], rng, "stop_panel", t=1.0, sides=(side,))
     B.cyl("stop_totem", M["darkmetal"], tx, ty, g, g + 290.0, 5.0)
     tf = Frame(B, tx, ty, g, yaw)
     tf.box("stop_totem_sign", M["white"], 0.0, 0.0, 262.0, 4.0, 52.0, 52.0)
