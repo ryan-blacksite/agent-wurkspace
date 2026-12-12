@@ -5,6 +5,13 @@ Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want
 Every build-out job is additions only: it never moves, replaces or deletes an actor it didn't make. Before it places
 anything, it asks this module whether the spot is clear, and skips the spot (and logs it) when it isn't.
 
+The one exception (Dec 12, after the first landmark run): a landmark job may clear its own spot of trees and shrubs.
+The PC's run of jobs 60-66 skipped 112 tram pieces for shrubs and lost the conference hall to one street tree. Pass
+clear_vegetation=True and is_clear() says a spot is clear when trees, palms, shrubs, hedges or scrub are the only
+thing in the way, and notes them as pending. Nothing is removed until the job builds there: claim() (or commit())
+removes everything pending and logs it; rollback() forgets it when a later check for the same structure fails, so a
+rejected spot keeps its trees. Buildings, towers, protected areas and the bay still block.
+
     import city_clear as CC
     clear = CC.Clearance(own_prefix="pkgx_", log=log)        # one scan of the level, at the start of the run
     z = clear.ground(x, y)                                   # top of whatever you'd stand on at x, y (or None)
@@ -22,8 +29,12 @@ How it decides:
 - A box blocks when it overlaps yours in plan, grown by `margin` (default 50 cm), and in height.
 - PROTECTED areas (Ryan's tower and plaza, the reception, the bay water) are never clear, whatever is or isn't there.
   Job 29 (marina) is the only job that may build over the water; it passes allow_water=True.
+- Vegetation is any mesh whose actor label, mesh name or component name names a plant (VEG_WORDS: tree, palm,
+  shrub, bush, hedge, scrub, olive, frond, fern, grass, flower, foliage, leaf), unless it also names a man-made
+  thing (NOT_VEG_WORDS: planter, pot, grate, glass, frame, door, sign, canopy, wall, tower). "street" is not a tree.
 """
 import math
+import re
 
 import unreal
 
@@ -41,12 +52,21 @@ WATER = (
     (-2500.0, 6500.0, 6500.0, 60000.0),       # bay water B (north-east)
 )
 
+VEG_WORDS = re.compile(r"(?<!s)tree|palm|shrub|bush|hedge|scrub|olive|frond|fern|grass|flower|foliage|leaf|leaves")
+NOT_VEG_WORDS = re.compile(r"planter|(?<![a-z])pot|grate|glass|frame|door|sign|canopy|wall|tower")
+
 _SKIP_CLASSES = ("Landscape", "LandscapeProxy", "LandscapeStreamingProxy", "WorldPartitionHLOD")
 
 
 def _boxes_overlap(a, b, m=0.0):
     return (a[0] - m < b[1] and b[0] - m < a[1] and a[2] - m < b[3] and b[2] - m < a[3]
             and a[4] < b[5] and b[4] < a[5])
+
+
+def is_vegetation(*names):
+    """True when the names (actor label, mesh name, component name) say plant and not a man-made thing."""
+    t = " ".join(n.lower() for n in names if n)
+    return bool(VEG_WORDS.search(t)) and not NOT_VEG_WORDS.search(t)
 
 
 def hit_of(r):
@@ -62,12 +82,17 @@ def hit_of(r):
 
 
 class Clearance:
-    def __init__(self, own_prefix, log=print, allow_water=False):
+    def __init__(self, own_prefix, log=print, allow_water=False, clear_vegetation=False):
         self.own = own_prefix
         self.log = log
         self.allow_water = allow_water
-        self.boxes = []
+        self.clear_vegetation = clear_vegetation
+        self.boxes = []           # (box, who); box is None once the thing was removed
+        self.refs = []            # per box: (actor, component, instance index or None, is vegetation), or None
+        self.by_comp = {}         # component path -> box indices, to renumber instances after a removal
         self.grid = {}
+        self.cleared = 0          # vegetation pieces removed by this run
+        self.pending = []         # (box, what) cleared by is_clear but not yet removed: claim()/commit() removes them
         self.eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
         self.world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
         self.skipped = 0
@@ -75,11 +100,14 @@ class Clearance:
         self._scan()
 
     # ------------------------------------------------------------------ scan
-    def _add(self, box, who):
+    def _add(self, box, who, ref=None):
         if box[5] - box[4] < SURFACE_H:
             return
         i = len(self.boxes)
         self.boxes.append((box, who))
+        self.refs.append(ref)
+        if ref is not None:
+            self.by_comp.setdefault(ref[1].get_path_name(), []).append(i)
         for cx in range(int(math.floor(box[0] / CELL)), int(math.floor(box[1] / CELL)) + 1):
             for cy in range(int(math.floor(box[2] / CELL)), int(math.floor(box[3] / CELL)) + 1):
                 self.grid.setdefault((cx, cy), []).append(i)
@@ -101,8 +129,12 @@ class Clearance:
             for c in comps:
                 if not c.is_visible():
                     continue
+                sm = c.static_mesh
+                # foliage-tool instances live in the foliage actor's own records; editing them directly corrupts it,
+                # so painted foliage keeps blocking (none of the city jobs paint foliage)
+                veg = not cls.startswith("InstancedFoliageActor") and \
+                    is_vegetation(label, sm.get_name() if sm else "", c.get_name())
                 if isinstance(c, unreal.InstancedStaticMeshComponent):
-                    sm = c.static_mesh
                     if sm is None:
                         continue
                     bb = sm.get_bounding_box()
@@ -119,19 +151,38 @@ class Clearance:
                         if box[1] - box[0] > TERRAIN_SPAN and box[3] - box[2] > TERRAIN_SPAN:
                             terrain.append(label)
                             continue
-                        self._add(box, label)
+                        self._add(box, label, (a, c, i, veg))
                 else:
                     o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
                     if 2 * e.x > TERRAIN_SPAN and 2 * e.y > TERRAIN_SPAN:
                         terrain.append(label)
                         continue
-                    self._add((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z), label)
+                    self._add((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z), label,
+                              (a, c, None, veg))
         self.log(f"city_clear: scanned {n_act} actors, {n_inst} instances; {len(self.boxes)} obstacle boxes "
                  f"(own prefix {self.own} left out); treated as terrain, not obstacles: {sorted(set(terrain)) or 'none'}")
 
     # ------------------------------------------------------------------ queries
-    def blocked_by(self, x0, x1, y0, y1, z0, z1, margin=50.0):
-        """None if the box is clear, else a short reason (what's in the way)."""
+    def _hits(self, q, margin):
+        """Indices of the live boxes overlapping q (grown by margin in plan)."""
+        seen = set()
+        for cx in range(int(math.floor((q[0] - margin) / CELL)), int(math.floor((q[1] + margin) / CELL)) + 1):
+            for cy in range(int(math.floor((q[2] - margin) / CELL)), int(math.floor((q[3] + margin) / CELL)) + 1):
+                for i in self.grid.get((cx, cy), ()):
+                    if i in seen:
+                        continue
+                    seen.add(i)
+                    b = self.boxes[i][0]
+                    if b is not None and _boxes_overlap(q, b, margin):
+                        yield i
+
+    def _is_veg(self, i):
+        r = self.refs[i]
+        return r is not None and r[3]
+
+    def blocked_by(self, x0, x1, y0, y1, z0, z1, margin=50.0, veg_ok=False):
+        """None if the box is clear, else a short reason (what's in the way). With veg_ok, trees and shrubs don't
+        count (is_clear removes them when clear_vegetation is on)."""
         q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
         for name, r in PROTECTED.items():
             if q[0] < r[1] and r[0] < q[1] and q[2] < r[3] and r[2] < q[3]:
@@ -140,20 +191,16 @@ class Clearance:
             for r in WATER:
                 if q[0] < r[1] and r[0] < q[1] and q[2] < r[3] and r[2] < q[3]:
                     return "protected: bay water"
-        seen = set()
-        for cx in range(int(math.floor((q[0] - margin) / CELL)), int(math.floor((q[1] + margin) / CELL)) + 1):
-            for cy in range(int(math.floor((q[2] - margin) / CELL)), int(math.floor((q[3] + margin) / CELL)) + 1):
-                for i in self.grid.get((cx, cy), ()):
-                    if i in seen:
-                        continue
-                    seen.add(i)
-                    b, who = self.boxes[i]
-                    if _boxes_overlap(q, b, margin):
-                        return who
+        for i in self._hits(q, margin):
+            if veg_ok and self._is_veg(i):
+                continue
+            return self.boxes[i][1]
         return None
 
     def is_clear(self, x0, x1, y0, y1, z0, z1, margin=50.0, what=""):
-        why = self.blocked_by(x0, x1, y0, y1, z0, z1, margin)
+        why = self.blocked_by(x0, x1, y0, y1, z0, z1, margin, veg_ok=self.clear_vegetation)
+        if why is None and self.clear_vegetation:
+            self.pending.append(((x0, x1, y0, y1, z0, z1, margin), what))
         if why is not None:
             self.skipped += 1
             if what:
@@ -161,9 +208,99 @@ class Clearance:
             return False
         return True
 
+    def commit(self):
+        """Remove the trees and shrubs in every spot is_clear passed since the last commit/rollback (call it once
+        the structure is being built). Returns True, or False when some couldn't be removed (logged): don't build."""
+        fails = []
+        for (x0, x1, y0, y1, z0, z1, margin), what in self.pending:
+            why = self.clear_vegetation_in(x0, x1, y0, y1, z0, z1, margin, what)
+            if why:
+                fails.append(why)
+                self.log(f"could not clear {what or 'a spot'}: {why}")
+        self.pending = []
+        if fails:
+            self.skipped += 1
+        return not fails
+
+    def rollback(self):
+        """Forget the pending spots (a later check for the same structure failed, so nothing is built there)."""
+        self.pending = []
+
+    def clear_vegetation_in(self, x0, x1, y0, y1, z0, z1, margin=50.0, what=""):
+        """Remove the trees and shrubs overlapping the box. Returns None when it worked, else why it couldn't.
+        Call it only once blocked_by(..., veg_ok=True) has said nothing else is in the way."""
+        q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+        hits = [i for i in self._hits(q, margin) if self._is_veg(i)]
+        if not hits:
+            return None
+        per_comp = {}
+        whole = {}
+        for i in hits:
+            a, c, idx, _ = self.refs[i]
+            if idx is None:
+                whole.setdefault(a.get_path_name(), (a, []))[1].append(i)
+            else:
+                per_comp.setdefault(c.get_path_name(), (a, c, set()))[2].add(idx)
+        labels = sorted({self.boxes[i][1] for i in hits})
+        try:
+            for path, (a, c, idxs) in per_comp.items():
+                a.modify()
+                c.modify()
+                for idx in sorted(idxs, reverse=True):
+                    c.remove_instance(idx)
+                self._renumber(path, idxs)
+            for path, (a, ids) in whole.items():
+                mesh_comps = a.get_components_by_class(unreal.StaticMeshComponent)
+                all_veg = all(is_vegetation(a.get_actor_label(), m.static_mesh.get_name() if m.static_mesh else "",
+                                            m.get_name()) for m in mesh_comps)
+                if all_veg:
+                    self.eas.destroy_actor(a)
+                    for j in self.by_comp_of_actor(path):
+                        self.boxes[j] = (None, self.boxes[j][1])
+                else:
+                    a.modify()
+                    for i in ids:
+                        c = self.refs[i][1]
+                        c.modify()
+                        c.set_visibility(False, True)
+                        c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+                for i in ids:
+                    self.boxes[i] = (None, self.boxes[i][1])
+        except Exception as ex:
+            return f"vegetation that couldn't be removed ({', '.join(labels)}: {ex})"
+        self.cleared += len(hits)
+        self.log(f"cleared {len(hits)} tree/shrub pieces{' for ' + what if what else ''}: {', '.join(labels)}")
+        return None
+
+    def by_comp_of_actor(self, actor_path):
+        """Box indices of every component of the actor (after the actor is deleted, they are all gone)."""
+        out = []
+        for path, ids in self.by_comp.items():
+            if path.startswith(actor_path + "."):
+                out.extend(ids)
+        return out
+
+    def _renumber(self, comp_path, removed):
+        """After removing instances from a component, drop their boxes and shift the later instance numbers down."""
+        removed = sorted(removed)
+        keep = []
+        for i in self.by_comp.get(comp_path, ()):
+            a, c, idx, veg = self.refs[i]
+            if idx in removed:
+                self.boxes[i] = (None, self.boxes[i][1])
+                self.refs[i] = None
+                continue
+            shift = sum(1 for r in removed if r < idx)
+            self.refs[i] = (a, c, idx - shift, veg)
+            keep.append(i)
+        self.by_comp[comp_path] = keep
+
     def claim(self, x0, x1, y0, y1, z0, z1):
-        """Mark a box as taken by this run (so the job's own later pieces don't overlap it)."""
+        """Mark a box as taken by this run (so the job's own later pieces don't overlap it). Building here means the
+        pending trees and shrubs go now. Returns False when they couldn't be removed (don't build there)."""
+        ok = self.commit() if self.pending else True
         self._add((min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)), self.own + "(this run)")
+        return ok
 
     def ground(self, x, y, z_top=60000.0):
         """Top z of what you'd stand on at x, y (landscape, road, slab or roof): a downward complex trace that
@@ -202,6 +339,6 @@ class Clearance:
         below its top, as on a tree's leaves. A hit on the top face of a box (a deck, a lot pad, a roof) is ground."""
         for i in self.grid.get((int(math.floor(x / CELL)), int(math.floor(y / CELL))), ()):
             b, _ = self.boxes[i]
-            if b[0] <= x <= b[1] and b[2] <= y <= b[3] and b[4] + SURFACE_H < z < b[5] - tol:
+            if b is not None and b[0] <= x <= b[1] and b[2] <= y <= b[3] and b[4] + SURFACE_H < z < b[5] - tol:
                 return True
         return False

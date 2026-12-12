@@ -40,31 +40,79 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
-| 29 | `city_marina` | Waterfront and marina: pontoons, berths, yachts, a harbour walk | `marx_` | `Bay/Marina` | | open |
-| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
+| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | claimed (Mac, Dec 12) |
+| 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
-| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | open |
-| 35 | `out_north` | North district: new blocks past the north edge | `onorx_` | `City/Outskirts/North` | | open |
-| 36 | `out_south` | South district: new blocks past the south edge | `osoux_` | `City/Outskirts/South` | | open |
-| 37 | `out_west` | West district: new blocks past the west edge avenue | `owesx_` | `City/Outskirts/West` | | open |
-| 38 | `out_northwest` | Northwest district | `onwx_` | `City/Outskirts/Northwest` | | open |
-| 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
+| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | claimed (Mac, Dec 12) |
+| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | claimed (cloud Haiku, Dec 12): build to the Dec 12 text |
+| 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | open |
+| 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
-| 41 | `bay_inlet` | A natural inlet joining the bay to the ocean (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
-| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | open |
-| 43 | `bayx_east_towers` | East pad: real towers and mid-rises on the new blocks | `bxet_` | `Bay/East/Towers` | 42 | open |
-| 44 | `bayx_east_life` | East pad: cars, palms, lamps, lit shops, waterfront walk | `bxel_` | `Bay/East/Life` | 42, 43 | open |
-| 45 | `bayx_north_streets` | North pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | open |
-| 46 | `bayx_north_towers` | North pad: real towers and mid-rises on the new blocks | `bxnt_` | `Bay/North/Towers` | 45 | open |
-| 47 | `bayx_north_life` | North pad: cars, palms, lamps, lit shops, waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
-| 48 | `bayx_south_streets` | The big empty lot west of the bay: streets tied into the grid and the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
-| 49 | `bayx_south_blocks` | The big empty lot: buildings and a park on the new blocks | `bxsb_` | `Bay/South/Blocks` | 48 | held |
-| 50 | `bayx_mid_park` | The bare strip south of the bayfront park: park extension and a plaza | `bxmp_` | `Bay/MidPark` | | open |
-| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | open |
+| 41 | `bay_inlet` | A natural inlet joining the bay to the ocean, east of the River Walk (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
+| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (Mac, Dec 12) |
+| 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | open |
+| 44 | `bayx_east_life` | The Neon District: invented holographic signs, sports cars, lit palms, people, boats | `bxel_` | `Bay/East/Life` | 43, 69, 70, 71 | open |
+| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | claimed (Mac, Dec 12) |
+| 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | open |
+| 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
+| 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
+| 49 | `bayx_south_blocks` | The big empty lot, east of the River Walk: buildings and a park | `bxsb_` | `Bay/South/Blocks` | 48 | held |
+| 50 | `bayx_mid_park` | The bare strip south of the bayfront park (now the River Walk's ground) | `bxmp_` | `Bay/MidPark` | | replaced by 54-59: stop, do not build on the River Walk ground (x -3290..20000, y -40000..-12400) |
+| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | claimed (Mac, Dec 12) |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
+| 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
+| 55 | `rw_banks` | River Walk: walls, river-level walkways, stairs down, footbridges, the falls overlook | `rwb_` | `City/RiverWalk/Banks` | 54 | open |
+| 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | open |
+| 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | open |
+| 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | open |
+| 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | open |
+| 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | script in (PR #189); runs after its districts |
+| 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | script in (PR #190); runs after its districts |
+| 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | open |
+| 63 | `conf_center` | Conference center on a downtown growth pad | `confx_` | `City/ConfCenter` | 24 | script in (PR #191); runs after its districts |
+| 64 | `strip_arena` | The arena at the west end of the Strip, with bars round it | `arenx_` | `City/Strip/Arena` | 34, 36 | open (write it now; runs after 34 and 36) |
+| 65 | `strip_theater` | The Greek theater mid-Strip | `thtx_` | `City/Strip/Theater` | 34, 36 | script in (PR #192); runs after its districts |
+| 66 | `city_ads` | Rentable billboards and ad frames across the city, most on the Strip | `adsx_` | `City/Ads` | 34-39, 43, 60, 63-65 | script in (PR #193); runs after its districts |
+| 67 | `teleport_marks` | A landmark and spawn point at each district centre | `tpx_` | `City/Landmarks` | PR #180 merged; every district (runs last) | held |
+| 68 | `uptown_blvd` | Uptown's palm boulevard down to the Marina: cafes, topiary, lanterns, a waterfront plaza | `upbx_` | `City/Uptown/Boulevard` | 29, 34, 35 | open |
+| 69 | `neon_globe` | The Neon District's glass globe: five club floors, each its own look and music, in a palm plaza | `nglx_` | `Bay/East/Globe` | 42, 71 | open |
+| 70 | `neon_catwalk` | The Neon District's elevated glass catwalk looping over the district | `ncwx_` | `Bay/East/Catwalk` | 43, 69 | open |
+| 71 | `neon_canal` | The Neon District's lit river through the pad, with bridges (PC Claude session only: cuts the slab) | `ncanx_` | `Bay/East/Canal` | 42 | queued (PC) |
+| 72 | `kit89_glass9` | Floors 8/9 custom: rounded glass office fronts for the floor 9 wall offices (glb) | `f89.` | `kit/f89/glass9` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 73 | `kit89_glass8` | Floors 8/9 custom: one-story curved glass office fronts with wood panels, floor 8 hallways (glb) | `f89.` | `kit/f89/glass8` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 74 | `kit89_moss_arch` | Floors 8/9 custom: the moss arch wall (glb) | `f89.` | `kit/f89/moss_arch` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 75 | `kit89_stage` | Floors 8/9 custom: the low curved wood stage (glb) | `f89.` | `kit/f89/stage` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 76 | `kit89_planter` | Floors 8/9 custom: the round wood planter with its tree bed (glb) | `f89.` | `kit/f89/planter` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | claimed (cloud Bridget's Blender workers, Dec 12) |
+| 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
+
+## City run order (Dec 12): districts first, then what stands on them
+
+The PC's first run of the landmark jobs (60-66) had to come back out: the tram's stations and track, the theater and
+the billboards landed where their districts aren't built yet (empty hills, no ground), and trees and shrubs stopped
+the rest. So the city runs in waves. A job runs only once every job in its Needs is done **and in the level**; the
+numbers are ids, not the run order. The PC builds the runner from this list.
+
+1. **Ground and water** (PC only): 52 `terr_hills`, 41 `bay_inlet`, 54 `rw_river`.
+2. **Streets:** 34 `out_roads`, 42 `bayx_east_streets`, 45 `bayx_north_streets`, 48 `bayx_south_streets` (after 41),
+   59 `rw_streets` (after 54), then 71 `neon_canal` (PC, after 42).
+3. **District buildings:** 35-39 (Uptown, the Strip, Arts, Northwest, the neighborhoods), 43, 46, 49, 55-57, 29, 51.
+4. **District life:** 44, 47, 58, 68, 69, 70.
+5. **Landmarks:** 60 `tram_line`, 61 `port_entry`, 62 `obs_deck`, 63 `conf_center`, 64 `strip_arena`,
+   65 `strip_theater`; then 66 `city_ads`; then 67 `teleport_marks` last.
+
+**Landmarks clear their own spot.** Jobs 60-66 build with `city_clear.Clearance(..., clear_vegetation=True)`: trees,
+palms, shrubs, hedges and scrub inside a piece's box are removed and logged, and the spot counts as clear. Buildings,
+towers, the bay and the protected tower plaza still block, and nothing is removed when they do. Every other job stays
+additions only.
+
+No district sub-levels: `Floor1` is World Partition, which already saves each actor in its own file.
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -302,12 +350,13 @@ it needs a change, ask Bridget.
 
 # City build-out (Dec 11): jobs 24-33
 
-**Which models (Ryan, Dec 11):** "Use all my army outside of Claude, Grok, Muse and ChatGPT. We need to use those fuckers more
-and stop burning my tokens." **Update (Ryan, Dec 12): "We need to use MuseSpark."** Muse Spark is allowed again (Alex and
-Katrina run on it); Claude, Grok and ChatGPT/Codex are still out. Workers on jobs 24-40 use **no Claude (Haiku included), Grok, Muse (Muse CLI, Muse Spark) or
-ChatGPT/Codex models**. Use Luna, Gemini, OpenCode with a non-Muse model (Inkling 2 Mini, DeepSeek and the like), Hermes,
-Zed or Cursor on a non-Claude model, and local models on the Mac (none on the PC while Unreal is open). Bridget only
-reviews and merges.
+**Which models (Ryan, Dec 12, 12:33 AM, replaces the Dec 11 rule):** bulk city work runs on **Claude Haiku** (3-4 worker
+sessions), **ChatGPT Luna** (Codex), **OpenCode Go on the free model**, **Muse Spark** ("We need to use MuseSpark") and the
+**local Qwen4 35B A3B on the Mac**. Each worker does its own second pass before handing in (the self-review rule in `RULES.md`).
+No Grok, no larger Claude models on worker jobs, and no local models on the PC while Unreal is open. **Astra** (Kori) is only
+for faces and office interiors ("Astra is only supposed to be used for critical features"), never city, outside or props.
+Bridget reviews and merges all city and office swarm work (Ryan, Dec 12); Grady keeps FLY/app merges and releases. A hand-in is
+sent back unless it lists what its own second pass fixed, meets the photoreal bar, and adds only inside its own job area.
 
 Ryan (Dec 11): "It doesn't replace the good stuff we recently did, right? I want it to start building out empty areas.
 Also... there are no parking structures in this city!" and "There is a fuck ton that we could do. We have the army of
@@ -355,6 +404,7 @@ builders (`bay_cars_detail.py`) and add new bodies only where needed, in the sam
 leave intersections clear. Gaps only: check each car against `trafx_` / `carx_` with the clear check.
 
 ## 29. `city_marina`
+**Picture to match:** blacksite-comms `references/city/port-of-entry.png`. Falling short of it gets the hand-in sent back.
 A marina in the bay: floating pontoons with cleats and power pedestals, finger piers, a fuel dock, a harbourmaster kiosk in
 white and glass, a harbour walk with railings, and moored yachts (reuse the boat builders in `bay_boats_detail.py`).
 **Where:** on the water along the bay shore, clear of the existing boats (`boatd_`), the ship (`shipx_`), the quay
@@ -365,8 +415,8 @@ office windows (the east face of the tower, y -1400..1400): put the marina north
 ## 30. `city_outskirts`
 Residential blocks for the outskirts: 4-8 storey apartment buildings in white render and glass with balconies, a row or two
 of modern townhouses, internal courtyards with trees, a small corner shop. Exteriors only (not enterable). **Where:** the
-flat `growth` blocks (`D-N2`, `D-S2`, and `D-S3` only if it isn't `needs_grading` in `city_grid_terrain.json`), the front
-two thirds (job 24 may take the back third). Keep the growth sign where it stands and 10 m clear around it.
+flat `growth` blocks (`D-N2`, and `D-S3` only if it isn't `needs_grading` in `city_grid_terrain.json`; `D-S2` is job
+63's since Dec 12), the front two thirds (job 24 may take the back third). Keep the growth sign where it stands and 10 m clear around it.
 
 ## 31. `city_signage`
 Storefront and street-level signage on what's already built: blade signs, lit lettering over shop doors, awnings, window
@@ -395,8 +445,8 @@ Ryan (Dec 11): "Get all those agents working on shit in the city. I want to blas
 Don't tear anything down. Just add new shit where needed. Outskirts of the city to expand the city."
 
 Same rules as jobs 24-33 (the City build-out rules in `RULES.md`): additions only, every spot checked with
-`Scripts/city_clear.py`, scripts only, one shared checkout, no big files. Workers on these follow the model rule above (no Claude, Grok,
-Muse or ChatGPT; local models only on the Mac while Unreal is open on the PC). **Removes: nothing.**
+`Scripts/city_clear.py`, scripts only, one shared checkout, no big files. Workers on these follow the model rule above (Haiku, Luna, OpenCode Go free,
+Muse Spark, local Qwen4 on the Mac; no local models on the PC while Unreal is open). **Removes: nothing.**
 
 The plan is `unreal/Scripts/outskirts_plan.py`: the downtown grid carried outward at the same pitch (90 m blocks,
 30 m streets), so every new street lines up with an existing one. Each district job owns its own blocks
@@ -418,7 +468,13 @@ meets an existing one, butt the asphalt edge to edge at the existing height (no 
 gets steeper than `SLOPE_ROAD` or runs into something; log where.
 
 ## 35-39. District jobs: `out_north`, `out_south`, `out_west`, `out_northwest`, `out_southwest`
-Each fills its own blocks (`outskirts_plan.district_blocks("<district>")`) with a mix close to `outskirts_plan.MIX`:
+**Themes (Ryan, Dec 12; see "The city direction" below).** Each district is now a different night out, so the mix
+below is replaced by its theme: build on `district_plan.theme_blocks("<theme>")` with the uses in
+`district_plan.THEMES["<theme>"]` (35 Uptown, 36 the Strip, 37 the Arts District, 38 the Neon District, 39 the
+neighborhoods; each theme is described under "The city direction" at the end). The building rules in this section still hold: plinths,
+`EDGE_KEEP`, `outskirts_plan.seed(block)`, skip steep lots. Parks and garages are the same as before.
+
+The old generic mix, for reference:
 - **Mid-rise:** 6-14 storey office and apartment buildings, glass and white or grey panel facades, lit lobbies, rooftop
   plant, one to three per block. Exteriors only.
 - **Housing:** 4-8 storey apartment blocks round a courtyard with trees, or rows of modern townhouses with small
@@ -475,7 +531,8 @@ height in the level first** (its water actor or plane), because this reading com
 
 - **Route:** from the bay's -y shore, across the empty pad and through the lowest gap in the hills, to the ocean. Stay at
   x > -3330 (on the bay side of the Paseo), so the channel never touches the downtown grid or the outskirts land
-  (`outskirts_plan.OUTER` ends at x -7330). A gentle, natural curve, not a straight cut.
+  (`outskirts_plan.OUTER` ends at x -7330). A gentle, natural curve, not a straight cut. **Dec 12: also stay east of
+  x 21000**, clear of the River Walk (`district_plan.RW_SITE`, x -3290..20000), which gets the west part of the pad.
 - **Shape:** about 60-120 m wide, wider where it meets the bay and the ocean, banks that slope like a real tidal inlet,
   with rock at the narrow parts and sand or shingle where it's wide. Lower the landscape along the route (landscape spline
   or sculpt on an edit layer, so it can be undone); never touch any other part of the landscape.
@@ -534,14 +591,23 @@ avenue into `bay_ground_south` where the pad meets it (x 24000..30000, y about -
 the same height. Write the block rectangles you made to `unreal/Scripts/bayx_east_blocks.json` (x0, x1, y0, y1, ground z)
 so jobs 43 and 44 build to them.
 
-## 43. `bayx_east_towers` (needs 42)
-On the blocks in `bayx_east_blocks.json`: a waterfront downtown that matches the good side. A mix of glass towers
-(30-60 storeys, curtain walls with mullions and spandrels, set-backs, rooftop plant), 8-15 storey mid-rise offices and
-residences, and podiums with lit, glass ground-floor shops and lobbies. One or two landmark towers. Real floor-to-floor
-heights (3.6-4 m office, 3.1 m residential). Exteriors only. Keep 3 m inside each block line.
+## 43. `bayx_east_towers` (needs 42, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+**Dec 12: the east pad is the Neon District now** (Ryan: "a city across the bay ... a little bit sci-fi, but also still
+realistic"; see the theme under "The city direction"). On the blocks in `bayx_east_blocks.json`, minus the globe block
+(job 69) and the canal (job 71), with the uses in `district_plan.THEMES["neon"]`: sculpted towers that curve and taper
+like sails (white panels and glass, 15-45 storeys, teal and pink light strips running up the edges and round each floor
+plate), one spiral landmark tower wrapped in a pink-lit ribbon, apartment towers with curved balconies on both banks of
+the canal, clubs at the foot of the towers (each a different look, glowing invented signs), a hotel with a rooftop pool
+club, a late-night spa, lounges. Leave a podium terrace on each tower at catwalk height (`district_plan.NEON_SLAB_Z` +
+1500) for job 70 to land on, and log where. Real floor-to-floor heights (3.6-4 m, 3.1 m residential). Exteriors only,
+plus lit lobbies. Keep 3 m inside each block line.
 
-## 44. `bayx_east_life` (needs 42, 43)
-On the east pad's streets and sidewalks: parked and moving cars in the lanes, palms and street trees in grates between the
+## 44. `bayx_east_life` (needs 43, 69, 70, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+Holographic-looking signs over the streets and plazas (glowing glass panels with invented abstract graphics, no
+brands), sports cars on the curving roads and at the club doors, palms with uplit trunks in planters, people, small lit
+boats on the canal, light pooled on the wet-look paving. Then, on the east pad's streets and sidewalks: parked and moving cars in the lanes, palms and street trees in grates between the
 lamps, benches, bins, bus stops, cafe seating outside the lit shops, string lights along the waterfront walk, railings at
 the water edge. Never on crossings or junctions; keep a 2 m walking lane clear.
 
@@ -556,8 +622,8 @@ As job 43, on `bayx_north_blocks.json`.
 As job 44, on the north pad.
 
 ## 48. `bayx_south_streets` (held: needs 41)
-The big empty lot west of the bay (`bay_ground_south`). Job 41's inlet runs across it, so this waits until the channel is
-in. Then: a street grid on the dry land either side of the channel, carried on from the downtown grid's streets and tied
+The big empty lot west of the bay (`bay_ground_south`), **east of x 21000 only** since Dec 12: the River Walk
+(`district_plan.RW_SITE`) takes the west part. Job 41's inlet runs across it, so this waits until the channel is in. Then: a street grid on the dry land either side of the channel, carried on from the downtown grid's streets and tied
 into job 42's avenue, with a bridge (job 41's look) wherever a street crosses the channel. Write
 `unreal/Scripts/bayx_south_blocks.json`.
 
@@ -565,8 +631,8 @@ into job 42's avenue, with a bridge (job 41's look) wherever a street crosses th
 On `bayx_south_blocks.json`: mostly 6-14 storey mid-rise and residential with lit ground floors, one block as a park
 (lawns, paths, trees, a fountain or reflecting pool, benches), and street life as in job 44.
 
-## 50. `bayx_mid_park` (needs nothing)
-The bare strip south of the bayfront park (`bay_ground_mid` south of `bay_lawn`: x -3290..6500, y -40000..-12400): carry
+## 50. `bayx_mid_park` (replaced by 54-59)
+Replaced on Dec 12: this strip is the River Walk's ground now. Kept here for the record. The bare strip south of the bayfront park (`bay_ground_mid` south of `bay_lawn`: x -3290..6500, y -40000..-12400): carry
 the bayfront park on (same grass, paths, tree mix and benches as `parkx_`), with a paved plaza and a water feature where it
 meets the promenade. Stay out of x > 6500 (job 48's lot) and of the inlet's route once job 41 has set it.
 
@@ -584,3 +650,331 @@ and scattered scrub. Don't change the hills' outline as seen from Ryan's office.
 ## 53. `debug_line` (PC Claude session only)
 Find what draws the thin magenta line hanging in the air near the tower in Ryan's Dec 12 aerial shot (a debug draw, a
 spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
+
+---
+
+**Claimed before the Dec 12 rewrite:** workers on 30, 35, 36 and 37 read the job text again before building. Job 30 skips `D-S2` (job 63's). 35, 36 and 37 build the Uptown, Strip and Arts themes from `district_plan.THEMES` and `theme_blocks()`, and leave `D-S4`, `D-S5` and `B-S5` to jobs 64 and 65. Job 50 is gone; take another open job.
+
+# The city direction (Dec 12): jobs 54-67
+
+**Reference pictures (Ryan, Dec 12): "this is the kind of shit that I want don't fall short of it."** Six pictures in
+blacksite-comms `references/city/` set the bar for these jobs: `river-walk.png` (54-59), `strip-at-night.png` (the Strip at night: Bellagio-style fountains and marquees; 36, 64-66),
+`elevated-tram.png` (60; a loose guide, "something like that, but maybe not exactly", so the quality bar, not the layout) `port-of-entry.png` (61, 29), `neon-district.png` (43, 44, 69-71) and `uptown.png` (35, 68). Match each picture's fidelity, night lighting, density and life (people,
+boats, cars, cafe tables, string lights, fountains). Layout still comes from this file and `district_plan.py`. Bridget sends back
+any hand-in that falls short of its picture, and the PC checks its shots against the picture when it runs the script in.
+
+
+Ryan's city planning session (Dec 11-12), written up by Taylor in blacksite-comms PR #36
+(`references/city-planning/city-planning-direction-2026-12-11.md`) and tracked in Wurkit as AWK-32. Read it once before
+you take one of these jobs. The short version: an island city you reach only by boat; "everyone lives like a rock star",
+no run-down streets anywhere; every district a different night out; "everywhere you walk needs to be the fun part";
+"the city should look better at night". **Don't tear down what's built**: these jobs go on empty ground or ride on jobs
+that are still open.
+
+Every place, size and angle below lives in `unreal/Scripts/district_plan.py`. Import it; don't copy numbers out of this
+page. Same rules as jobs 24-53: every spot checked with `Scripts/city_clear.py`, scripts only, the self-review passes,
+whites, greys, glass, brushed and dark metal, **no browns**, real proportions, invented names and no real brands, props
+from the asset kit once it lands. Lit and warm at night is part of every job here: lit windows, lit signs, uplights on
+trees and facades, light on the water.
+
+**The districts** (`district_plan.DISTRICTS`):
+- **The Business District**: downtown as built. Adds the conference center (63) and the observation deck (62).
+- **The River Walk**: the social heart, below street level on the water (54-59).
+- **The Strip**: the Bellagio end of Las Vegas, never the trashy end. The south district (36), arena (64), theater (65).
+- **The Arts District**: galleries, showrooms, market hall, classrooms, daytime energy. The west district (37).
+- **The Neon District**: where the night ends. Clubs, rooftop pool club, late spa, signs glowing. Not a red light district,
+  no strip clubs. The city across the bay, on the east pad (42-44, 69-71).
+- **Uptown**: the classy end of nightlife, an older and richer crowd. Lounges, cigar and jazz, fine pubs, luxury
+  residential towers above, a Rodeo Drive feel by the Marina. The north district (35) and its boulevard (68).
+- **The Marina**: yachts, waterfront condos, Sunday afternoon. The north pad (45-47) and the harbour walk (29).
+- **The neighborhoods**: townhomes and resort apartments, quieter streets, still gorgeous. The southwest district (39).
+
+## River Walk (jobs 54-59)
+Ryan: like San Antonio's River Walk, "but it has to make San Antonio look boring". Super upscale, Dubai-level. Cut an
+inlet from the harbour, a waterfall drop of about 20 feet from the bay down into a lower river that loops in a big circle,
+lounges, pubs, coffee shops and shops on both banks down below with patios on the water, and stairs down from the street.
+"A restaurant is set dressing, a lounge is where real virtual people actually hang out and talk." Don't carve anything
+through the finished downtown.
+
+Where it goes: the empty ground south of the bayfront park and the west part of the big lot (`RW_SITE`). The river loop
+is an ellipse round an island (`LOOP_C`, `LOOP_A`, `LOOP_B`); the rings (`RING`, `ring()`, `at()`) give every edge:
+water, walkway, bank. River level is `RW_WATER_Z` (-4360), walkways `RW_WALK_Z` (-4260), the street -3800.
+
+## 54. `rw_river` (PC Claude session only)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+**Not a worker job**: it lowers the landscape, so the PC Claude session does it in the editor. The ground there is the
+landscape plus the flat `bay_ground_mid` and `bay_ground_south` planes at -3799.3, so the river can only show once both
+are opened up. First take one top-down shot of `RW_SITE` and check it really is empty ground south of the bayfront park;
+if anything built is in the way, stop and tell Bridget.
+- **Landscape:** lower it under the inlet (`INLET`), the plunge pool south of `FALLS_Y`, and the loop between the
+  `outer_walk` and `inner_walk` rings, down to `RW_FLOOR_Z` under the water and `RW_WALK_Z` under the walkways (edit
+  layer, so it can be undone). Nothing outside those shapes.
+- **Ground planes:** hide `bay_ground_mid` and `bay_ground_south` (hide, never delete) and lay new planes at the same
+  height and material that cover exactly what they covered, minus the cut. Log the old and new extents.
+- **Water:** bay water material at `WATER_Z` in the inlet, from the bay's south shore (y -9000) to `FALLS_Y`, so it reads as
+  one sheet with the bay; the lower river at `RW_WATER_Z` round the whole loop and the plunge pool. The inlet crosses the
+  shore deck and `road_bay_drive`: cut them for the inlet's width (hide and re-lay, same rule) and leave the gap; job 55
+  bridges it.
+- **The falls:** a 6.1 m drop the full width of the inlet at `FALLS_Y`: a smooth glassy lip, a white falling sheet (a
+  translucent animated or panning material, not a solid slab), mist and foam where it lands, a stone or dark granite face
+  either side. It's the centrepiece people see from the overlook bridge, so it has to look real.
+- Push what you used as `unreal/Scripts/rw_river.py` and log in `unreal/Scripts/rw_river.txt`.
+
+## 55. `rw_banks` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+The hard edges and the ways down, all from `district_plan`:
+- **Walls:** retaining walls from river level to the street on the outer side of the outer walkway and round the island,
+  light limestone or pale grey stone with a dark coping, set back in short steps where planters go.
+- **Walkways:** 6 m river-level walkways on both banks at `RW_WALK_Z`, pale stone paving with a darker band at the water
+  edge, a low kerb lip, no railing at the water except at the falls and on bridges (San Antonio has none).
+- **Stairs:** `STAIRS_OUTER` from the street down to the outer walkway, `STAIRS_ISLAND` from the island plaza to the island
+  walkway, `STAIR_W` wide, stone treads, glass and steel railings, lit treads. Each landing is a little viewpoint.
+- **Bridges:** street-level footbridges at `BRIDGES` (6 m wide, slim white arch or flat deck, glass balustrade, lit
+  underside); a wider overlook bridge over the inlet at `FALLS_OVERLOOK_Y` facing the falls; a road bridge carrying
+  `road_bay_drive` over the inlet (same lanes and kerbs as the road, the job 41 look).
+
+## 56. `rw_lounges` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+The outer bank, `OUTER_PLOTS` between the `outer_walk` and `outer_bank` rings: a continuous ring of buildings built into
+the bank, so their lowest floor opens onto the river walkway and their upper floors (one to three) face the street above.
+- Mix along the ring: about half **lounges and bars** (each a different vibe: cocktail lounge, wine bar, whisky room,
+  rooftop lounge, piano bar), the rest **pubs, coffee shops and small shops**. Name each one (invented names), lit sign.
+- **River-level fronts:** full-height glass that folds open, a patio on the walkway with seating, an awning or pergola.
+- **Walk-in lounges:** at least six lounges fully enterable at river level: real-scale rooms, a bar, many separate seating
+  groups (sofas, low tables, booths, a fireplace or two) so people can sit and talk, warm low lighting, soft finishes in
+  whites, greys, blacks, deep blues and greens. These are the hangouts; spend the detail here.
+- Upper floors: terraces and roof decks looking over the river, string lights, planters.
+
+## 57. `rw_island` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+The island inside the loop. At river level, `ISLAND_PLOTS` between the `inner_walk` and `island_ring` rings: a ring of
+coffee shops, a gelato bar, small shops and two more walk-in lounges, glass fronts and patios on the island walkway like
+job 56. At street level, inside `island_ring`: the island plaza, a garden with trees and lawns, seating, a large fountain or
+water feature, and at `ISLAND_LANDMARK` the River Walk's landmark (a tall, lit, modern sculpture people would meet under;
+job 67 puts the spawn point beside it).
+
+## 58. `rw_life` (needs 55, 56, 57)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+Everything that makes it lively: patio tables, chairs and umbrellas at every river-level front; string lights zigzagging
+over the river between the banks; planters and climbing green on the walls; uplights on the walls and trees; lights under
+the bridges reflecting on the water; three or four slow open river boats (tour barges with bench seating and canopies) on
+the loop; buskers' spots (an empty small stage or a piano on a landing); benches on the stair landings. Keep a 2.5 m walking
+lane clear on every walkway.
+
+## 59. `rw_streets` (needs 54)
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+The street level round the River Walk: a promenade along the top of the outer wall with railings to look down, trees in
+grates, lamps every 25 m, benches; the street fronts of job 56's upper floors; a plaza where the tram station's stairs
+land on the west side (job 60, station "River Walk", at the Paseo); paths tying into the bayfront park to the north and
+into `road_bay_drive`. Signs at the street entrances with the River Walk's name and a map.
+
+## 60. `tram_line` (needs 34, 35-39, 59: the edge roads and the districts its stations stand in)
+**Picture to match:** blacksite-comms `references/city/elevated-tram.png` (quality bar, not the exact layout). Falling short of it gets the hand-in sent back.
+Ryan: "The tram is elevated. You go up to a station and it runs throughout the city above the streets ... you see the city
+as you go. The ride itself is part of the fun." One loop (`TRAM_LOOP`), two tracks, rail top at `TRAM_RAIL_Z` (9 m up).
+- **Guideway:** a slim white or pale grey concrete box deck `TRAM_GAUGE_W` wide with glass parapets, on single columns every
+  `TRAM_COLUMN_EVERY` (30 m), curved at the corners (no sharp turns, at least 60 m radius). Downtown the columns stand in the
+  Paseo's planted median; outside they stand on the edge roads' centre line. Columns must miss crossings, lamps and trees
+  (check every one with `city_clear.py`; shift along the line, never into a lane).
+- **Stations** (`TRAM_STATIONS`, `TRAM_STATION_LEN` long): an island platform under a long glass canopy, lifts and stairs
+  down to both sides of the street, the station name in lit letters, a route map board (a drawn map of the loop with all
+  eight stations), benches.
+- **Trains:** a sleek three-car train (glass-heavy, white and dark grey, lit inside) at four of the stations, both
+  directions. They don't move yet.
+
+## 61. `port_entry` (needs 29, 42, 45, 46: the bay's pads and harbour, so its search sees the final shoreline)
+**Picture to match:** blacksite-comms `references/city/port-of-entry.png`. Falling short of it gets the hand-in sent back.
+"The only way in is by boat. The port of entry is Ellis Island: you arrive, fill out your information, then enter the
+world." Find a clear spot of open bay water inside `PORT_SEARCH` (water all round, at least 80 m from any shore, pad or
+pier; log it) and build an island of `PORT_ISLAND` size there: a stone seawall edge, a landing plaza with palms, and the
+**arrivals hall**: a grand, bright, modern glass and white-stone hall (think a modern take on a historic immigration hall:
+tall arched windows, a clock), with welcome desks inside where people "fill out their information", seating, and big doors
+out to the plaza. Two ferry piers with two ferries (sleek white passenger ferries). On the mainland, a matching ferry pier
+at `PORT_FERRY_MAINLAND` off the tower's waterfront plaza, a short walk from the "Tower Plaza" tram station.
+
+## 62. `obs_deck` (needs nothing)
+Ryan: "the stupid-tall building in the middle of the city ... with a hangout area at the top." That's the landmark
+supertall on `OBS_TOWER_BLOCK` (job 16's `towx_` landmark, 600 m). Add a crown to it: the top two storeys become a glass
+sky lounge (floor-to-ceiling glass all round, a bar, seating groups facing the view, a walk-round outdoor terrace behind a
+tall glass wall), and a lit spire above. Enterable at the top. Don't move or rebuild the tower; add on top and log the
+roof height you found. At its base, a grand entrance lobby on the street with the deck's name.
+
+## 63. `conf_center` (needs 24: the garage on the same pad)
+On the front two thirds of `CONF_CENTER_BLOCK` (a downtown growth pad; job 24's garage takes its back third and
+serves the venue): a conference center for real summits. A long low glass hall with a deep
+canopy over a front plaza, a main hall (column-free, a stage, rows of seats, two big screens), four breakout rooms, a
+pre-function foyer with a café, and banner frames on the facade for whatever event is on (job 66's frames). Exteriors
+fully detailed; the main hall and foyer enterable.
+
+## 36. The Strip (theme for job 36, plus 64 and 65)
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
+The boulevard is the cross street between rows S4 and S5 (y -49500..-46500), from the Paseo west to the west edge avenue.
+Hotels on the S4 and S5 blocks face it, set back behind **fountain lakes** (a long pool between the hotel and the sidewalk,
+with fountain heads in rows; they don't need to dance yet), lit porte-cocheres, marquee signs, a few low lit malls and
+clubs between. The towers are tall, curved or stepped glass in white, silver and pale grey (no gold, no brown), lit at night.
+`STRIP_ARENA_BLOCKS` and `STRIP_THEATER_BLOCK` are kept for 64 and 65.
+
+## Themes for 35, 37, 38 and 39, the Neon District, and the Marina (45-47, 29)
+- **35 Uptown:** luxury residential towers (slim, tall, glass and white stone, big terraces, a lit crown) over a base of
+  lounges, a cigar lounge, a jazz club and fine pubs with dark glass fronts and warm light. Quieter streets, wide planted
+  sidewalks, valet drop-offs. **Picture to match (Dec 12): `references/city/uptown.png`**, "bougie and gangster",
+  Rodeo Drive / Sunset Boulevard by the Marina. Along every Uptown street, a street wall of 4-7 storey white and cream
+  classical stone buildings (carved cornices, balustraded balconies, tall arched windows, striped awnings over lit
+  boutiques and cafes) with the towers set back behind it; one corner building with a copper-and-verdigris dome (it's in
+  Ryan's picture, so it's the one exception to no browns); red carpets, gold stanchions and a canopy at each hotel and
+  apartment entrance with a luxury car at the kerb; sidewalk cafe seating; topiary in stone planters; and a marble
+  fountain plaza with cherub statues in Uptown's park block. Job 68 does the boulevard down to the Marina.
+- **37 The Arts District:** galleries with big white rooms behind tall glass, furniture and design showrooms (Ryan: walk
+  round a couch instead of looking at website pictures; the ground floor is one big lit showroom with sofas, tables and
+  lamps set out), a market hall with rows of small stalls for trinkets and small sellers, classrooms, two small theaters,
+  and coffee shops. Mostly 3-8 storeys, lots of trees and public art.
+- **The Neon District (Dec 12: moved across the bay to the east pad, jobs 42-44 and 69-71):** Ryan: "a little bit
+  sci-fi, but also still realistic ... neon lights everywhere ... the badass catwalk that runs over the city ... globe in
+  the middle with multiple layers of like clubs where you hang out and hear different kinds of music ... the little river
+  that runs through it ... apartments on the left ... and on the right." Picture: `references/city/neon-district.png`.
+  Clubs (each a different look, glowing signs and light strips on the facades), a hotel with a rooftop pool club, a
+  late-night spa, lounges. It should glow the most of any district after the Strip. Upscale, never seedy: no strip
+  clubs, no red light. Reached across the bay by boat for now.
+- **38 Northwest (Dec 12, Eli):** the bridge between downtown and the outskirts. Build on
+  `district_plan.theme_blocks("northwest")` with `THEMES["northwest"]`: 6-12 storey apartment buildings (glass, white and
+  grey panel, balconies, lit lobbies) over ground-floor shops and cafes with lit glass fronts and awnings, wide sidewalks
+  with street trees, and one small park (lawn, trees, paths, benches, a fountain). **Picture to match:** the street
+  photos in blacksite-comms `references/street/`; falling short of them gets the hand-in sent back.
+- **39 The neighborhoods:** rows of modern townhomes with small gardens and roof terraces, and resort apartment blocks
+  round a big courtyard with a "mini-beach" pool (sand edge, palms, cabanas), gyms and lounges on the ground floor.
+  Quiet, gorgeous streets.
+- **The Marina (45-47, 29):** job 46 builds waterfront condo towers and mid-rises (balconies, glass, white) instead of
+  office towers; job 47 adds yacht berths and a harbour walk with cafés along its water edge, matched to job 29's marina.
+
+## 64. `strip_arena` (needs 34, 36: the Strip's roads and blocks)
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
+On `STRIP_ARENA_BLOCKS` at the west end of the Strip: an arena for game nights and concerts. An oval glass and white
+panel bowl with a lit LED band round the top (showing a generic event graphic), a big forecourt plaza facing the
+boulevard, and a row of sports bars and pubs with patios along the forecourt. Exterior only, plus the main entrance hall.
+
+## 65. `strip_theater` (needs 34, 36: the Strip's roads and blocks)
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
+On `STRIP_THEATER_BLOCK`: Ryan's Greek theater, a rentable stage for lectures and performances. A modern open-air
+amphitheatre: a semicircle of pale stone tiers (real seat height and depth, aisles and handrails), a stage with a slim
+white canopy and a back wall, lighting towers, and a garden round it with olive trees. Seats about 2,000.
+
+## 66. `city_ads` (needs 34-39, 43, 60, 63-65: it hangs frames on what they build)
+**Picture to match:** blacksite-comms `references/city/strip-at-night.png`. Falling short of it gets the hand-in sent back.
+Ryan loves this: billboards and ad space all over the city, rentable later. Build empty, well-made ad frames (lit LED
+screens and backlit poster frames, in sizes: tower-top screens, building-wrap screens, street-level poster frames, bus
+shelter panels) on the Strip first (most of them, big and glowing), then a few in the Neon District, downtown and at the
+tram stations. Show generic invented ads for now (the city's own districts, events at the arena and the conference
+center, the River Walk), never a real brand. Each frame gets a label ending in its size so they can be rented by size.
+
+## 67. `teleport_marks` (held: needs PR #180 merged)
+A teleport landmark at each district centre (`DISTRICTS[...]["centre"]`; the River Walk's is job 57's sculpture): a lit
+landmark people meet at (a sculpture, a clock, a fountain, each different), the district's name on a low stone sign, and a
+spawn point beside it named after the district, made with `launch_spawn_points.py` (the helper the CEO desk spot uses,
+which lands with PR #180). Check every spot with `city_clear.py`; on a district that isn't built yet, put the landmark on
+its centre block's corner and log it.
+
+## 68. `uptown_blvd` (needs 29, 34, 35)
+**Picture to match:** blacksite-comms `references/city/uptown.png`. Falling short of it gets the hand-in sent back.
+Ryan (Dec 12): Uptown is "where all of the rich, bougie, expensive people live ... close to the marina ... a Rodeo Drive
+Sunset Boulevard type feel. Eateries out on the streets ... red fucking carpet into some of the hotels or the apartments."
+Pick the street from `outskirts_plan` that runs from Uptown's blocks east to the bay edge facing the Marina pad (log
+which), and make it the boulevard: a double row of tall palms with uplit trunks, a planted median, warm lanterns on
+black posts, cobble-look crossings, topiary in carved stone planters, sidewalk cafe seating with cream umbrellas, and at
+the water end a fountain plaza looking out over the yachts. Dress the sidewalks and median only; job 34 owns the asphalt
+and kerbs and job 35 the buildings. Every spot checked with `city_clear.py`.
+
+## 69. `neon_globe` (needs 42, 71)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+On the pad block nearest `district_plan.DISTRICTS["neon"]["centre"]` (log which): a glass globe about
+`NEON_GLOBE_D` (50 m) across, on a lit plinth in a round palm plaza beside the canal. A fine grid of glowing teal ribs
+over clear glass, and `NEON_GLOBE_FLOORS` club floors stacked inside, each with its own look (colour, bar, booths, a DJ
+riser, light rig) so you can see them from outside, and a label per floor naming its music (invented club names). A
+grand entrance at plaza level, lifts and a stair in the core. The plaza: palms in lit planters, benches, light in the
+paving.
+
+## 70. `neon_catwalk` (needs 43, 69)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+An elevated glass skywalk that loops over the district at about 15 m: an enclosed glass tube with a white
+structure, teal light strips along both edges, landing on the podium terraces job 43 logged and passing beside the globe.
+Slim curved columns down to the streets where it has to; never on a crossing, junction or the canal's water. People on
+it, benches at the bends.
+
+## 71. `neon_canal` (PC Claude session only, needs 42)
+**Picture to match:** blacksite-comms `references/city/neon-district.png`. Falling short of it gets the hand-in sent back.
+**Not a worker job.** It cuts through the pad's slab, so the PC Claude session does it. A canal about 15-20 m wide running
+through the pad from one bay edge to another in a gentle curve, past the globe block, on one of job 42's interior
+streets (that street becomes canal-side promenades on both banks, cars off it). Water at the bay's height, lit teal from
+below; stone banks with railings, steps down to small boat landings, footbridges and one road bridge where streets cross.
+Hide the slab under the channel (hide, never delete) and log it in `unreal/Scripts/neon_canal.txt`.
+
+## Floors 8/9 custom pieces (jobs 72-79, Ryan, Dec 12)
+**Pictures to match:** blacksite-comms `references/floor8-9/v2/` (the five pictures and `BRIEF.md`). Each job names
+the picture its piece comes from. A piece that doesn't read like the one in its picture goes back.
+
+Ryan said go on a five-step plan: the PC builds the shell, places standard pieces (chairs, sofas, poufs, desks, plants,
+paper lanterns, globe pendants, props) from Fab and Megascans, then lights and dresses the floors. Jobs 72-78 are only
+the custom pieces no library has. The bar is AAA, not a C-grade game. These are not Unreal scripts: the hand-in is glb.
+- **Tools:** Blender (headless, 5.x; in the cloud it's the `bpy` package from PyPI on Python 3.11) or Sculta. Sculta
+  makes no UVs, so any piece modelled there gets its UVs in Blender. `sculta/trial-2026-12-11/` shows the setup.
+- **Who (Dec 12):** cloud Bridget's Blender workers build 72-78. The Mac workers have no Blender and no current copy
+  of the repo, so these jobs moved off them; a worker without Blender and a fresh clone doesn't take a glb job.
+- **Materials:** the PC puts real scanned materials (oak, concrete, moss, glass, black metal) on the pieces in Unreal.
+  So give every piece clean UVs at real-world scale (1 UV unit = 1 m) and one material slot per surface, named after
+  it: `oak`, `oak_fluted`, `oak_dark`, `concrete`, `plaster_white`, `moss`, `fern`, `glass`, `black_metal`, `stone`,
+  `soil`, `led`. Pack preview textures of your own into the glb so the render reads right; they get swapped later.
+- **Format:** glTF 2.0 binary (`.glb`), metres, one piece per file, in your job's folder only. Ids
+  `f89.<arch|furn|decor>.<kind>.<variant>`, used as the file name. Floor pieces sit on Z=0 at their footprint centre;
+  wall pieces have the back face at Y=0, bottom at Z=0, centred on X. Everything faces -Y. No negative scale, no
+  leftover modifiers, bevelled edges (nothing perfectly sharp). Add a `catalog.json` in your folder (id, size, file,
+  material slots, picture it matches).
+- **Preview:** render each piece with `sculta/trial-2026-12-11/tools/judge_render.py` and put the render next to the
+  crop of its picture in `previews/` in your folder.
+- **Self-review:** the passes in `RULES.md` apply: at least one bug pass and one cleanup pass, held against the
+  picture at the photoreal bar. List what each found in your PR.
+- **Hand-in:** a PR from `swarm/<job-id>` that adds files under your folder and nothing else. Bridget reviews and
+  merges it, or sends it back.
+
+## 72. `kit89_glass9` (cloud Blender worker)
+From `floor9-wall-offices.png`: the glass fronts of the floor 9 wall offices. Sections in straight and rounded-corner
+shapes, floor-to-ceiling glass in thin black frames, a glass door per office with a slim black pull. Give each
+section's width, height and corner radius in `catalog.json` so the PC can line them up along the wall.
+
+## 73. `kit89_glass8` (cloud Blender worker, after 72)
+From `floor8-stairs-view.png` and `floor8-offices.png`: the floor 8 hallway office fronts, one story only. Glass in
+thin black frames with warm wood panels below or between the panes, glass doors (single and double), sections that
+follow a curve (give the radius of each, and supply straight ones too). Sized for one story, never two.
+
+## 74. `kit89_moss_arch` (cloud Blender worker)
+From `floor8-stairs-view.png`: the arch in the white wall filled with a moss and fern wall. The white wall section
+with the arched opening, a deep reveal, and the moss panel inside with ferns that stand out from it. Use the arch's
+proportions in the picture; give its width and height in `catalog.json`. **The moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
+
+## 75. `kit89_stage` (cloud Blender worker)
+From `floor8-stairs-view.png`: the low curved wood stage under the moss arch. A shallow curved platform, warm wood
+with real board seams, a small shadow gap at the floor, sized to sit under the arch.
+
+## 76. `kit89_planter` (cloud Blender worker)
+From `floor8-stairs-view.png`: the round wood planter in front of the stage, with its tree bed: a round wood-slatted
+or bent-wood tub, soil, and a ground-cover bed. Leave the tree out; the PC sets a library tree in it. Give the
+opening's diameter in `catalog.json`.
+
+## 77. `kit89_reception` (cloud Blender worker)
+From `floor8-elevator-entry.png`: the curved reception counter with a fluted wood front and a dark top, the white
+wall panel with the half-round moss backdrop set into it, and the Wurkit sign on the moss. The sign uses our logo from
+`unreal/SourceArt/Branding/wurkit_lockup_dark.png` (traced to real 3D letters in Blender), never the logo in the picture. The backdrop's **moss is a living fern wall, not a flat moss surface** (Ryan, Dec 12: the first pass's scanned moss read flat):
+dense, layered ferns and leafy plants sticking out 10-30 cm from a moss base at different depths, at least three fern and
+leaf kinds in a few sizes and greens, no bare flat patch bigger than a hand. Build the clusters in Blender as real leaf
+geometry or alpha leaf cards; moss base on slot `moss`, leaves on `fern`. Render it in raking light beside the picture.
+
+## 78. `kit89_cove` (cloud Blender worker)
+From `floor8-stairs-view.png` and `floor9-open-seating.png`: the wavy cove ceiling sections under and around floor
+9's slab edge: soft curving plaster with a recessed slot for a warm LED line (slot `led`). Sections tile end to end
+along a curve; give their length and radius in `catalog.json`.
+
+## 79. `f89_build` (PC Claude session only)
+**Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
+matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
+lighting pass and dressing, then the shots from each picture's angle.
