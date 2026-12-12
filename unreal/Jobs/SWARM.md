@@ -40,12 +40,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
 | 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
-| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | review (cloud Bridget's workers, Dec 12 night) |
+| 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | done (PR #251) |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Bridget's workers, Dec 12 night) |
 | 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (PR #266) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (PR #263) |
-| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | review (cloud Bridget's workers, Dec 12 night) |
+| 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | done (PR #217/#232) |
 | 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | review (cloud Bridget's workers, Dec 12 night) |
 | 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | review (cloud Bridget's workers, Dec 12 night) |
 | 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | review (cloud Bridget's workers, Dec 12 night) |
@@ -56,7 +56,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | claimed (cloud Bridget's workers, Dec 12 night) |
 | 43 | `bayx_east_towers` | The Neon District (east pad across the bay): sculpted neon-edged towers, apartments on both banks, clubs, pool club hotel | `bxet_` | `Bay/East/Towers` | 42, 71 | done (PR #264) |
 | 44 | `bayx_east_life` | The Neon District: invented holographic signs, sports cars, lit palms, people, boats | `bxel_` | `Bay/East/Life` | 43, 69, 70, 71 | script on main; seam fixes in PR #268 |
-| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | review (cloud Bridget's workers, Dec 12 night) |
+| 45 | `bayx_north_streets` | The Marina pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | done (PR #227/#239) |
 | 46 | `bayx_north_towers` | The Marina pad: waterfront condo towers and mid-rises | `bxnt_` | `Bay/North/Towers` | 45 | claimed (cloud Bridget's workers, Dec 12 night) |
 | 47 | `bayx_north_life` | The Marina pad: cars, palms, lamps, lit shops, yacht berths on the waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | claimed (cloud Bridget's workers, Dec 12 night, after 46) |
 | 48 | `bayx_south_streets` | The big empty lot, east of the River Walk: streets tied into the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
@@ -91,16 +91,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | done (PR #202) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
-| 80 | `uptown_infill` | Uptown: fill the blocks job 35 left empty or skipped (lux towers, lounge rows, a members' club) | `upix_` | `City/Outskirts/North/Infill` | 35 | open |
-| 81 | `strip_infill` | The Strip: fill skipped lots (fountain hotels, marquee malls, a casino-free resort tower) | `stix_` | `City/Outskirts/South/Infill` | 36 | open |
-| 82 | `arts_infill` | The Arts District: fill skipped lots (studio lofts, a design school, a glass gallery pavilion) | `artix_` | `City/Outskirts/West/Infill` | 37 | open |
-| 83 | `northwest_infill` | Northwest: fill skipped lots (mid-rise apartments over shops, a small library) | `nwix_` | `City/Outskirts/Northwest/Infill` | 38 | open |
-| 84 | `hoods_infill` | The neighborhoods: fill skipped lots (townhome rows, a school, a community pool) | `hdix_` | `City/Outskirts/Southwest/Infill` | 39 | open |
-| 85 | `marina_infill` | The Marina pad: fill blocks job 46 left empty (low condos, a yacht club, a chandlery) | `mrix_` | `Bay/North/Infill` | 46 | open |
-| 86 | `neon_infill` | The Neon District: fill empty lots (a night market hall, smaller clubs, a late-night diner) | `neix_` | `Bay/East/Infill` | 43 | open |
-| 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | open |
-| 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | open |
-| 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | open |
+| 80 | `uptown_infill` | Uptown: fill the blocks job 35 left empty or skipped (lux towers, lounge rows, a members' club) | `upix_` | `City/Outskirts/North/Infill` | 35 | claimed (Mac, OpenCode, swarm/<job>) |
+| 81 | `strip_infill` | The Strip: fill skipped lots (fountain hotels, marquee malls, a casino-free resort tower) | `stix_` | `City/Outskirts/South/Infill` | 36 | claimed (Mac, OpenCode, swarm/<job>) |
+| 82 | `arts_infill` | The Arts District: fill skipped lots (studio lofts, a design school, a glass gallery pavilion) | `artix_` | `City/Outskirts/West/Infill` | 37 | claimed (Mac, OpenCode, swarm/<job>) |
+| 83 | `northwest_infill` | Northwest: fill skipped lots (mid-rise apartments over shops, a small library) | `nwix_` | `City/Outskirts/Northwest/Infill` | 38 | claimed (Mac, OpenCode, swarm/<job>) |
+| 84 | `hoods_infill` | The neighborhoods: fill skipped lots (townhome rows, a school, a community pool) | `hdix_` | `City/Outskirts/Southwest/Infill` | 39 | claimed (Mac, OpenCode, swarm/<job>) |
+| 85 | `marina_infill` | The Marina pad: fill blocks job 46 left empty (low condos, a yacht club, a chandlery) | `mrix_` | `Bay/North/Infill` | 46 | claimed (Mac, OpenCode, swarm/<job>) |
+| 86 | `neon_infill` | The Neon District: fill empty lots (a night market hall, smaller clubs, a late-night diner) | `neix_` | `Bay/East/Infill` | 43 | claimed (Mac, OpenCode, swarm/<job>) |
+| 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | claimed (Mac, OpenCode, swarm/<job>) |
+| 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | claimed (Mac, OpenCode, swarm/<job>) |
+| 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | claimed (Mac, OpenCode, swarm/<job>) |
 | 90 | `northwest_life` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open |
 | 91 | `hoods_life` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open |
 | 92 | `out_parks` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open |
