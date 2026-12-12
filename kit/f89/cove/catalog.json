@@ -1,0 +1,434 @@
+[
+  {
+    "id": "f89.arch.cove.straight_120",
+    "file": "f89.arch.cove.straight_120.glb",
+    "size_m": [
+      1.2,
+      0.7,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "straight",
+    "length_m": 1.2,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": null,
+    "radius_led_m": null,
+    "radius_fascia_m": null,
+    "angle_deg": 0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.6,
+        0.0,
+        0.0
+      ],
+      "yaw_deg": 0.0
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.6,
+        0.0,
+        0.0
+      ],
+      "yaw_deg": 0.0
+    },
+    "tris": 1912,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.straight_060",
+    "file": "f89.arch.cove.straight_060.glb",
+    "size_m": [
+      0.6,
+      0.7,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "straight",
+    "length_m": 0.6,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": null,
+    "radius_led_m": null,
+    "radius_fascia_m": null,
+    "angle_deg": 0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.3,
+        0.0,
+        0.0
+      ],
+      "yaw_deg": 0.0
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "yaw_deg": 0.0
+    },
+    "tris": 952,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.convex_r1200",
+    "file": "f89.arch.cove.convex_r1200.glb",
+    "size_m": [
+      1.454,
+      0.791,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "convex",
+    "length_m": 0.9425,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 1.2,
+    "radius_led_m": 1.612,
+    "radius_fascia_m": 1.68,
+    "angle_deg": 45.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.45922,
+        0.09134,
+        0.0
+      ],
+      "yaw_deg": -22.5
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.45922,
+        0.09134,
+        0.0
+      ],
+      "yaw_deg": 22.5
+    },
+    "tris": 5912,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.concave_r1200",
+    "file": "f89.arch.cove.concave_r1200.glb",
+    "size_m": [
+      0.918,
+      0.738,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "concave",
+    "length_m": 0.9425,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 1.2,
+    "radius_led_m": 0.788,
+    "radius_fascia_m": 0.72,
+    "angle_deg": 45.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.45922,
+        -0.09134,
+        0.0
+      ],
+      "yaw_deg": 22.5
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.45922,
+        -0.09134,
+        0.0
+      ],
+      "yaw_deg": -22.5
+    },
+    "tris": 5912,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.convex_r2000",
+    "file": "f89.arch.cove.convex_r2000.glb",
+    "size_m": [
+      1.398,
+      0.768,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "convex",
+    "length_m": 1.0472,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 2.0,
+    "radius_led_m": 2.412,
+    "radius_fascia_m": 2.48,
+    "angle_deg": 30.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.51764,
+        0.06815,
+        0.0
+      ],
+      "yaw_deg": -15.0
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.51764,
+        0.06815,
+        0.0
+      ],
+      "yaw_deg": 15.0
+    },
+    "tris": 3992,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.concave_r2000",
+    "file": "f89.arch.cove.concave_r2000.glb",
+    "size_m": [
+      1.035,
+      0.744,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "concave",
+    "length_m": 1.0472,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 2.0,
+    "radius_led_m": 1.588,
+    "radius_fascia_m": 1.52,
+    "angle_deg": 30.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.51764,
+        -0.06815,
+        0.0
+      ],
+      "yaw_deg": 15.0
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.51764,
+        -0.06815,
+        0.0
+      ],
+      "yaw_deg": -15.0
+    },
+    "tris": 3992,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.convex_r4000",
+    "file": "f89.arch.cove.convex_r4000.glb",
+    "size_m": [
+      1.227,
+      0.734,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "convex",
+    "length_m": 1.0472,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 4.0,
+    "radius_led_m": 4.412,
+    "radius_fascia_m": 4.48,
+    "angle_deg": 15.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.5221,
+        0.03422,
+        0.0
+      ],
+      "yaw_deg": -7.5
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.5221,
+        0.03422,
+        0.0
+      ],
+      "yaw_deg": 7.5
+    },
+    "tris": 2072,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  },
+  {
+    "id": "f89.arch.cove.concave_r4000",
+    "file": "f89.arch.cove.concave_r4000.glb",
+    "size_m": [
+      1.044,
+      0.728,
+      0.545
+    ],
+    "material_slots": [
+      "plaster_white",
+      "led"
+    ],
+    "picture": [
+      "floor8-stairs-view.png",
+      "floor9-open-seating.png"
+    ],
+    "bend": "concave",
+    "length_m": 1.0472,
+    "length_note": "measured along the back line (Y=0 plane, Z=0)",
+    "radius_m": 4.0,
+    "radius_led_m": 3.588,
+    "radius_fascia_m": 3.52,
+    "angle_deg": 15.0,
+    "start_anchor": {
+      "xyz_m": [
+        -0.5221,
+        -0.03422,
+        0.0
+      ],
+      "yaw_deg": 7.5
+    },
+    "end_anchor": {
+      "xyz_m": [
+        0.5221,
+        -0.03422,
+        0.0
+      ],
+      "yaw_deg": -7.5
+    },
+    "tris": 2072,
+    "profile": {
+      "soffit_underside_z_m": 0.0,
+      "fascia_lip_z_m": 0.44,
+      "upper_ceiling_underside_z_m": 0.515,
+      "top_z_m": 0.545,
+      "fascia_face_from_back_m": 0.48,
+      "flange_front_from_back_m": 0.7,
+      "led_slot": {
+        "opening_m": 0.075,
+        "depth_m": 0.08
+      }
+    },
+    "placement": "Ceiling edge piece. Model axes (Blender, Z up): the back face is the plane Y=0 at the section's middle; Z=0 is the underside of the lower (hallway) ceiling, which meets the back face; the open side faces -Y and the upper ceiling's underside is Z=0.515 at the flange's front edge. Chain sections by putting each start_anchor (on the back line, Z=0, yaw = run direction measured from +X) on the previous end_anchor. convex = the fascia bulges toward the open side; concave = it curves away. Alternate them for the wave."
+  }
+]

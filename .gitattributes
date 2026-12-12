@@ -37,3 +37,5 @@
 blender/katrina/assets_hq/*.glb -filter binary
 # Sculta trial props are plain Git for the same reason (written from the cloud).
 sculta/**/*.glb -filter binary
+# Floors 8/9 custom kit pieces are built by the cloud Blender workers, so they are plain Git too.
+kit/f89/**/*.glb -filter binary
