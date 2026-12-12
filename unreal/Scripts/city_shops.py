@@ -93,6 +93,7 @@ def ism_actor(label, sm, mat_list, transforms):
     for i, m_ in enumerate(mat_list):
         if m_ is not None:
             comp.set_material(i, m_)
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
