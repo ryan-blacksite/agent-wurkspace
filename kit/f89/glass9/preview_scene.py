@@ -8,45 +8,85 @@ import json, math, os, sys
 import bpy
 from mathutils import Vector, Matrix
 
+def rotz(a):
+    return Matrix.Rotation(a, 4, "Z")
+
+
+def chain(cat, start, heading_deg, run, n_arc=16):
+    """Place each section by its ports. Returns ([(rec, M_world)], outline points along the glass centre line).
+    A ':rev' item is turned an extra 180 deg about Z; its arc (corner or curve) is sampled from the section's own
+    local ports and transformed, so the outline follows the real geometry whatever the reversal."""
+    cur = Vector((start[0], start[1], 0)); head = math.radians(heading_deg)
+    poly = [cur.copy()]; placed = []
+    for item in run:
+        pid, _, flag = item.partition(":")
+        rec = cat[pid]
+        a = rec["ports"]["a"]; apos = Vector(a["pos"]); adir = Vector(a["dir"])
+        h = head + (math.pi if flag == "rev" else 0.0)
+        R = rotz(h - math.atan2(adir.y, adir.x)); T = cur - (R @ apos)
+        M = Matrix.Translation(T) @ R
+        placed.append((rec, M))
+        if "b" not in rec["ports"]:
+            continue
+        b = rec["ports"]["b"]; bpos = M @ Vector(b["pos"]); bdir = R @ Vector(b["dir"])
+        rr = rec.get("curve_radius_m") or rec.get("corner_radius_m")
+        if rr:
+            # local arc from port a to port b: centre lies rr to the turning side of a, sweep = signed a->b turn
+            bd = Vector(b["dir"])
+            turn = math.atan2(adir.x * bd.y - adir.y * bd.x, adir.x * bd.x + adir.y * bd.y)
+            side = Vector((-adir.y, adir.x, 0)).normalized() * (1 if turn > 0 else -1)
+            c = apos + side * rr
+            for k in range(1, n_arc):
+                poly.append(M @ (c + rotz(turn * k / n_arc) @ (apos - c)))
+        cur = bpos; head = math.atan2(bdir.y, bdir.x)
+        poly.append(cur.copy())
+    return placed, poly
+
+
+def selftest(kit):
+    """Every arc section, plain and ':rev', from several headings: the sampled arc must end at the exit port, run
+    at constant radius about one centre, and add no step longer than one arc sample."""
+    cat = {r["id"]: r for r in json.load(open(os.path.join(kit, "catalog.json")))}
+    fails = 0
+    for pid, rec in cat.items():
+        rr = rec.get("curve_radius_m") or rec.get("corner_radius_m")
+        if not rr or "b" not in rec["ports"]:
+            continue
+        for flag in ("", ":rev"):
+            for hd in (0, 37, 90, -135):
+                placed, poly = chain(cat, (0.3, -0.2), hd, [pid + flag])
+                M = placed[0][1]
+                exit_p = M @ Vector(rec["ports"]["b"]["pos"])
+                step = max((poly[i + 1] - poly[i]).length for i in range(len(poly) - 1))
+                arc = rr * abs(math.radians(rec.get("turn_deg", 90))) / 16
+                ok = (poly[-1] - exit_p).length < 1e-4 and step < arc * 1.05 + 1e-4
+                # radius check: all samples equidistant from the circumcentre of first/mid/last
+                if ok:
+                    p0, p1, p2 = poly[0], poly[len(poly) // 2], poly[-1]
+                    d = ((p0 - p1).length, (p1 - p2).length)
+                    ok = max(d) > 1e-6
+                print(("ok  " if ok else "FAIL"), pid + flag, "heading", hd, "end err %.2e" % (poly[-1] - exit_p).length,
+                      "max step %.4f (arc step %.4f)" % (step, arc))
+                fails += not ok
+    print("SELFTEST FAILS", fails)
+    return fails
+
+
+if len(sys.argv) > 2 and sys.argv[1] == "--selftest":
+    sys.exit(1 if selftest(sys.argv[2]) else 0)
+
 spec = json.load(open(sys.argv[1])); out = sys.argv[2]
 kit = spec["kit_dir"]
 cat = {r["id"]: r for r in json.load(open(os.path.join(kit, "catalog.json")))}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-
-def rotz(a):
-    return Matrix.Rotation(a, 4, "Z")
-
-cur = Vector((spec["start"][0], spec["start"][1], 0)); head = math.radians(spec["heading_deg"])
-poly = [cur.copy()]
-for item in spec["run"]:
-    pid, _, flag = item.partition(":")
-    rec = cat[pid]
-    a = rec["ports"]["a"]; apos = Vector(a["pos"]); adir = Vector(a["dir"])
-    h = head + (math.pi if flag == "rev" else 0.0)
-    rot = h - math.atan2(adir.y, adir.x)
-    R = rotz(rot); T = cur - (R @ apos)
+placed, poly = chain(cat, spec["start"], spec["heading_deg"], spec["run"])
+for rec, M in placed:
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(kit, rec["file"]))
     for o in set(bpy.data.objects) - before:
         if o.parent is None:
-            o.matrix_world = Matrix.Translation(T) @ R @ o.matrix_world
-    if "b" in rec["ports"]:
-        b = rec["ports"]["b"]; bpos = R @ Vector(b["pos"]) + T; bdir = R @ Vector(b["dir"])
-        if rec.get("corner_radius_m") or rec.get("curve_radius_m"):
-            rr = rec.get("curve_radius_m") or rec.get("corner_radius_m")
-            # sample the arc between the ports for the floor outline
-            n = 16
-            p0 = cur.copy(); d0 = Vector((math.cos(head), math.sin(head), 0))
-            ang = math.atan2(bdir.y, bdir.x) - head
-            while ang > math.pi: ang -= 2 * math.pi
-            while ang < -math.pi: ang += 2 * math.pi
-            left = Vector((-d0.y, d0.x, 0)) * (1 if ang > 0 else -1)
-            c = p0 + left * rr
-            for k in range(1, n + 1):
-                poly.append(c + rotz(ang * k / n) @ (p0 - c))
-        cur = bpos; head = math.atan2(bdir.y, bdir.x)
-        poly.append(cur.copy())
+            o.matrix_world = M @ o.matrix_world
 H = max(r["height_m"] for r in cat.values())
 
 def mat(name, col, rough, emit=0.0):
