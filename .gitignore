@@ -18,3 +18,12 @@ blender/**/*.blend1
 blender/**/*.blend@
 # Local build staging
 dist-builds/
+# Downloaded asset packs (Fab, Megascans, other free listings): installed per machine, never committed.
+# Listed with what uses them in unreal/Content/FAB_PACKS.md.
+unreal/Content/Fab/
+unreal/Content/RestaurantScene/
+unreal/Content/Cinematics/
+unreal/Content/Nimikko_Furniture_Chairs_01/
+unreal/Content/Megaplant_Library/
+unreal/Content/FreePBRLampsPack/
+unreal/Content/cafe_table_and_stool/
