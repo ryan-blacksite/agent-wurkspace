@@ -13,11 +13,11 @@ Ryan on the district (SWARM.md theme): "a little bit sci-fi, but also still real
 multiple layers of like clubs".
 
 Needs job 42 (bayx_east_blocks.json: the blocks, the levels and the canal corridor) and job 71 (the canal). The block
-is chosen here from that file, nearest the district centre, and logged; it must agree with the file's globe_block.
+is chosen here from that file, nearest the district centre, and logged (a NOTE if the file's globe_block differs).
 
 What it builds (label prefix nglx_, folder Bay/East/Globe, assets only under /Game/Bay/East/Globe):
 - The venue, "LUMEN ORB" (an invented name), a 50 m glass sphere whose centre stands 17 m over its plinth, so the
-  sphere meets the plinth in an 18.3 m circle and rises 42 m. The skin is a generated mesh of flat glass panels that
+  sphere meets the plinth in a circle 36.7 m across and rises 42 m. The skin is a generated mesh of flat glass panels that
   meet exactly on a grid of 48 meridians and latitude rings every 7.5 degrees (every 3.75 degrees above 45, where the
   cells narrow), closed by a flat glass oculus at 78.75 degrees. A white steel rib runs on every grid line with a
   glowing teal LED strip on its outer face; a white ring beam stands where the sphere meets the plinth.
@@ -25,8 +25,8 @@ What it builds (label prefix nglx_, folder Bay/East/Globe, assets only under /Ga
   the top step washing the glass.
 - The grand entrance at plaza level, on the side facing the canal: an opening four grid cells wide cut in the
   glass, a glass vestibule pushed out through it, four 3.8 m glass doors with brass pulls, steps down to the plaza,
-  a white cantilever canopy with a teal edge line, downlights and the venue name. Inside: the lobby on the plinth top, a host desk, rope stanchions, a lit directory
-  of the five floors.
+  a white cantilever canopy with a teal edge line, downlights and the venue name. Inside: the lobby on the plinth
+  top, a host desk, rope stanchions, a lit directory of the five floors.
 - The core: an open light well with a glass balustrade round each floor's opening, a teak helical stair round a
   white newel (36 treads a floor, a landing at every floor) and two glass lift shafts with lit cars.
 - Five club floors at 6.5 m (NEON_GLOBE_FLOORS), each a generated ring slab inset from the glass with a glowing edge
@@ -44,12 +44,16 @@ What it builds (label prefix nglx_, folder Bay/East/Globe, assets only under /Ga
   eleven teak benches, eleven slim lanterns at the plaza edge (the entrance axis kept clear), and a row of four
   palms and three benches on the forecourt by Harbour Light Drive.
 
-Heights: off the block's lot top in bayx_east_blocks.json, checked against a trace. Block paving +1 cm over the
-lot (0.5 over the sidewalk); plaza rings step up 0.5 cm each to +5; the plinth top is 45 cm over the plaza.
+Heights: off the block's lot top, measured by nine traces on the block (they must agree within 6 cm, and sit within
+50 cm of bayx_east_blocks.json's lot top; a NOTE is logged past 3 cm). Block paving +1 cm over the lot (0.5 over the
+sidewalk); plaza rings step up 0.5 cm each to +5; the plinth top is 45 cm over the plaza; pieces on the plaza stand on
+the ring under them.
 
 Clearance: one city_clear.Clearance(own_prefix="nglx_", allow_water=True: the whole east pad sits inside city_clear's
-bay rectangle). The plaza, the globe and every planter, bench and lantern are checked before they are placed; the
-globe and its floors are built only when the globe's whole footprint is clear. Nothing goes in the canal corridor.
+bay rectangle). The plaza circle must be clear or nothing is built; the block's paving goes down only if the whole
+block is clear; the globe and its floors are built only when the globe's footprint (with the entrance) is clear, and
+are claimed before the plaza's palms, benches and lanterns, each checked before it is placed. Nothing goes in the
+canal corridor.
 Re-run: destroys only nglx_* actors, then rebuilds. No save step.
 
 Run in the live editor (the PC session, after jobs 42 and 71):
@@ -570,7 +574,8 @@ def text_material():
 EXISTING = {"granite": "/Game/City/Grid/MI_Grid_Granite", "pavers": "/Game/City/Grid/MI_Grid_Pavers",
             "border": "/Game/City/StreetLife/M_Lifex_PaverBorder", "soil": "/Game/City/Grid/MI_Grid_Soil",
             "planter": "/Game/City/StreetLife/M_Lifex_PlanterStone", "teak": "/Game/City/StreetLife/M_Lifex_Teak",
-            "concrete": "/Game/City/StreetLife/M_Lifex_PlanterConcrete", "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
+            "concrete": "/Game/City/StreetLife/M_Lifex_PlanterConcrete",
+            "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
             "black": "/Game/City/StreetLife/M_Lifex_Black", "pole": "/Game/City/Traffic/M_Traf_Pole",
             "lens": "/Game/City/Traffic/M_Traf_Lens"}
 
@@ -746,9 +751,9 @@ def build_globe(c, skip, door_m):
         B.obox("base_ring", c.mat["white"], x, y, z["pt"] + 14.5 + lift / 2, am + 90.0, ln + 4.0, 40.0, 31.0 + lift)
     # the oculus: a white ring with a teal line, a little lantern over it
     top = zc + sph(E_CAP, 0.0)[2]
-    B.cyl("oculus_ring", c.m["tube"], c.mat["white"], c.gx, c.gy, top - 20.0, top + 12.0, R * math.cos(math.radians(E_CAP)) + 6)
-    B.cyl("oculus_led", c.m["tube"], c.mat["teal"], c.gx, c.gy, top + 2.0, top + 6.0, R * math.cos(math.radians(E_CAP)) + 7,
-          False)
+    ro = R * math.cos(math.radians(E_CAP))
+    B.cyl("oculus_ring", c.m["tube"], c.mat["white"], c.gx, c.gy, top - 20.0, top + 12.0, ro + 6.0)
+    B.cyl("oculus_led", c.m["tube"], c.mat["teal"], c.gx, c.gy, top + 2.0, top + 6.0, ro + 7.0, False)
     B.cyl("crown_post", c.m["disc"], c.mat["white"], c.gx, c.gy, top - 1.0, top + 220.0, 18.0)
     B.cyl("crown_lamp", c.m["disc"], c.mat["teal"], c.gx, c.gy, top + 220.0, top + 260.0, 34.0, False)
     log("globe: %d rib pieces (each with its teal strip), glass skin, base ring, oculus" % ribs)
@@ -898,7 +903,8 @@ def build_core(c, fl):
         B.obox("lift_car_glass", c.mat["glass"], x, y, zc + 120.0, az, 150.0, 150.0, 224.0, False)
         B.obox("lift_car_roof", c.mat["white"], x, y, zc + 240.0, az, 152.0, 152.0, 8.0)
         B.obox("lift_car_light", c.mat["warm"], x, y, zc + 235.5, az, 120.0, 120.0, 1.0, False)
-    log("core: open light well with glass balustrades, helical stair (%d treads, %d landings), two glass lifts" % (nt - landings, landings))
+    log("core: open light well with glass balustrades, helical stair (%d treads, %d landings), two glass lifts"
+        % (nt - landings, landings))
 
 
 def build_club(c, k, h, rf, plate, rf_next):
