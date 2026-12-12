@@ -38,8 +38,10 @@ What it builds (label prefix bxel_, folder Bay/East/Life, new assets only in /Ga
   ice and gold on tinted glass: no words, names or logos.
 - Palms with uplit trunks: in steel grates between job 42's street lamps on every sidewalk (midway between two lamps,
   or between a lamp and the end of a stretch, 9 m short of every junction), each with an in-ground lens and a
-  shadowless warm uplight; and in stone planters with a teal light lip on the canal promenades, between the
-  lanterns, each with a cool white uplight. Street trees are left out: the Neon theme's tree is the palm, and
+  shadowless warm uplight, moved along the sidewalk where its crown would meet another job's palm (job 69's plaza
+  palms); and in stone planters with a teal light lip on the canal promenades, every 7 m but at least 4.5 m along
+  from job 42's lanterns (a slot nearer one moves off it), so no crown hangs over a lantern head, each with a cool
+  white uplight. Street trees are left out: the Neon theme's tree is the palm, and
   street_traffic.py's broadleaf builder is a long routine this job would have to fork.
 - Benches (pale composite slats, black frames) beside the palms and facing the water on the promenades and the
   waterfront walks, a steel bin beside every street lamp, and four bus stops (glass shelter, lit panel with an
@@ -61,13 +63,15 @@ What it builds (label prefix bxel_, folder Bay/East/Life, new assets only in /Ga
 - Railings at the water edge only where none stands yet, on job 42's coping (out_seawall's edge stone, at
   levels.coping_top): out_seawall's rail already guards the pad's west, north and east edges, so a stainless railing
   goes in only on a stretch with open water traced beyond the coping and no rail found over it (logged either way).
-  The canal's banks and railings are job 71's.
+  A trace hit more than 1 cm over the water level is dry: tower_city_bay's rock apron (top -3746) round the slab's
+  dry south corners is not open water, so no lone railing goes on that dry coping. The canal's banks and railings are
+  job 71's.
 - Wet-look paving: dark, glossy puddles in the gutters along the kerbs, on the sidewalks outside the club doors and
   on the promenades, each traced onto the surface under it, so the neon and the lamps reflect in them.
 - Small lit boats on the canal (water taxis and day cruisers, bay_boats_detail.py's hull meshes and gel coats, a
   warm cabin light line and a white anchor light), only once job 71 has cut the canal: the boats go where open water
   is traced across the hull's whole footprint, between the bridges.
-Left out on purpose: people (there is no person mesh on main, and the house rule is no toy figures); rope lines at
+Left out on purpose: people (left for proper character assets later); rope lines at
 the club doors (they would stand in job 43's forecourts); and any lamp, lantern, bollard, drain or manhole (job 42's
 77 lamps and lanterns, bollards, drains and manholes are already down).
 
@@ -78,7 +82,10 @@ Rules kept:
 - Every piece or group is checked with one city_clear.Clearance (own prefix bxel_) before it is placed and claimed
   after, so it settles round whatever jobs 43, 69, 70 and 71 put down first. The pad stands in city_clear's bay
   rectangle, so the Clearance is made with allow_water=True, as jobs 42, 43 and 69 do; every piece also stands on a
-  traced surface, so nothing lands on open water (the boats float at the water level).
+  traced surface, so nothing lands on open water (the boats float at the water level). Checks for a footprint on
+  the slab (inside the coping) leave out out_seawall's riprap (wallx_stones*, wallx_core): its stones and core
+  panels lie in the water outside the wall face, but their tilted bounding boxes reach up to 1.4 m in over the slab
+  top, past the coping, and would block the string-light posts on the waterfront walks.
 - Ground-following: every piece stands on a traced surface (sidewalk, promenade, coping or asphalt), found by a
   short trace from 20-60 cm above the level job 42 wrote; a spot with no surface there is skipped and logged. The
   traces skip hidden actors, because job 42 hides the old pad towers but leaves their collision on.
@@ -161,7 +168,14 @@ WALK_BENCH_IN = 240.0     # waterfront walk benches from the coping (job 42's la
 RAIL_H = 107.0
 FESTOON_STEP = 1000.0
 WATER_Z = -3750.0         # bay water surface (district_plan.WATER_Z); job 71's canal water is at bay height
-WET_TOL = 6.0             # a trace hit within this of the water level (or no hit) is open water
+WET_TOL = 6.0             # a trace hit down to this under the water level (or no hit) is open water
+DRY_OVER = 1.0            # ... and a hit more than this over it is dry (tower_city_bay's rock apron, top -3746)
+PROM_LANTERN_CLEAR = 450.0   # promenade palm planters at least this far along from job 42's lanterns (crowns ~4.2 m)
+PALM_CROWN = 475.0        # SM_ext_palm's crown radius at scale 1 (its bounds: about 9.5 m across)
+# out_seawall's riprap on the slab's water faces: tilted stones and sloped core panels whose bounding boxes reach up to
+# about 1.4 m in over the slab top, though the stones themselves lie in the water outside the wall face
+RIPRAP = ("wallx_stones", "wallx_core")
+INNER = [None]            # job 42's pad.inner (inside out_seawall's coping), set in run()
 JUNCTION_PAD = 900.0      # sidewalk furniture this far off a junction (its zebras, dropped kerbs and corners)
 CROSS_PAD = 300.0         # ... and off a mid-block crossing, a street end, the canal corridor or another street
 STOP_NAMES = ["LUMEN CANAL", "ORBIT GARDENS", "SOUTH QUAY", "HARBOUR LIGHT"]
@@ -648,9 +662,11 @@ def surface(x, y, ref, up=40.0, down=40.0):
 
 
 def is_water(x, y):
-    """Open water at x, y: nothing to stand on between 3 m over and 3 m under the water level, or a hit at it."""
+    """Open water at x, y: nothing to stand on between 3 m over and 3 m under the water level, or a hit at it. A hit
+    more than DRY_OVER over the water level is dry ground, such as tower_city_bay's rock apron (top -3746) round the
+    slab's dry south corners."""
     h = trace_z(x, y, WATER_Z + 300.0, WATER_Z - 300.0)
-    return h is None or abs(h - WATER_Z) <= WET_TOL
+    return h is None or WATER_Z - WET_TOL <= h <= WATER_Z + DRY_OVER
 
 
 def read_signs():
@@ -850,7 +866,38 @@ def clear_ok(clear, x0, x1, y0, y1, z0, z1, margin=15.0, what=""):
         if STATS["kept_off"] <= 40:
             log("  skip %s: on the %s" % (what, k))
         return False
-    return clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what)
+    x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+    inner = INNER[0]
+    if inner is None or not (inner[0] - 0.5 <= x0 and x1 <= inner[1] + 0.5 and
+                             inner[2] - 0.5 <= y0 and y1 <= inner[3] + 0.5):
+        return clear.is_clear(x0, x1, y0, y1, z0, z1, margin=margin, what=what)
+    # on the slab, inside the coping: out_seawall's riprap lies in the water outside the wall face, and only its
+    # tilted bounding boxes reach in over the slab, so it is left out here (anything else still blocks)
+    q = (x0, x1, y0, y1, min(z0, z1), max(z0, z1))
+    why = clear.blocked_by(*q, margin=margin)
+    if why is not None and str(why).startswith(RIPRAP):
+        why = next((clear.boxes[i][1] for i in clear._hits(q, margin)
+                    if not str(clear.boxes[i][1]).startswith(RIPRAP)), None)
+    if why is None:
+        return True
+    clear.skipped += 1
+    if what:
+        log("skip %s: blocked by %s" % (what, why))
+    return False
+
+
+def crown_clash(clear, x, y, r, z0, z1):
+    """Another job's palm (any obstacle box labelled *palm*) reaching z0..z1 whose crown, taken as a circle as wide as
+    its bounds, meets a crown of radius r at x, y: its label, or None."""
+    q = (x - r - 600.0, x + r + 600.0, y - r - 600.0, y + r + 600.0, z0, z1)
+    for i in clear._hits(q, 0.0):
+        b, who = clear.boxes[i]
+        if "palm" not in str(who):
+            continue
+        ro = min(b[1] - b[0], b[3] - b[2]) / 2.0
+        if math.hypot((b[0] + b[1]) / 2.0 - x, (b[2] + b[3]) / 2.0 - y) < r + ro:
+            return who
+    return None
 
 
 # ------------------------------------------------------------------ holographic graphics
@@ -1048,25 +1095,48 @@ def holo_totem(B, clear, W, x, y, g, yaw, idx, rng, what):
 
 
 # ------------------------------------------------------------------ street furniture
-def palm_grate(B, clear, W, r, s, idx):
-    """A palm in a 1.2 m steel grate with an in-ground lens and a shadowless warm uplight on the trunk."""
+PALM_SHIFTS = (0.0, -350.0, 350.0, -700.0, 700.0)
+
+
+def palm_grate(B, clear, W, r, s, idx, seg=None):
+    """A palm in a 1.2 m steel grate with an in-ground lens and a shadowless warm uplight on the trunk. Where its
+    crown would meet another job's palm (job 69's plaza palms), it moves along the stretch (up to 7 m, and never
+    within 3 m of a lamp). Returns the along position it went in at, or None."""
+    sc = 0.72 + 0.06 * (idx % 3)
+    last = None
+    for d in PALM_SHIFTS:
+        s2 = s + d
+        if d and (seg is not None and not seg[0] + 120.0 <= s2 <= seg[1] - 120.0
+                  or any(abs(s2 - la) < 300.0 for la in r["lamps"])):
+            continue
+        who = crown_clash(clear, *run_pt(r, s2, PALM_IN), PALM_CROWN * sc, W["walk_z"] + 350.0, W["walk_z"] + 800.0)
+        if who is None:
+            if d:
+                log("  palm on %s moved %.0f cm along, its crown clear of %s" % (r["name"], d, last))
+            s = s2
+            break
+        last = who
+    else:
+        x, y = run_pt(r, s, PALM_IN)
+        log("  palm at %.0f,%.0f skipped: its crown meets %s" % (x, y, last))
+        return None
     x, y = run_pt(r, s, PALM_IN)
     g = surface(x, y, W["walk_z"])
     if g is None:
         log("  palm at %.0f,%.0f skipped: no sidewalk traced" % (x, y))
-        return False
+        return None
     if not is_clear_box(clear, x, y, 60.0, 60.0, g + 1.0, g + 700.0, "palm at %.0f,%.0f" % (x, y)):
-        return False
+        return None
     M = W["M"]
     B.box("grate", M["grate"], x - 60.0, x + 60.0, y - 60.0, y + 60.0, g - 2.0, g + 0.8)
-    B.mesh("palm", W["G"]["palm"], x, y, g + 0.8, (s * 0.61 + idx * 47.0) % 360.0, 0.72 + 0.06 * (idx % 3))
+    B.mesh("palm", W["G"]["palm"], x, y, g + 0.8, (s * 0.61 + idx * 47.0) % 360.0, sc)
     lx, ly = run_pt(r, s + 38.0, PALM_IN + 28.0)          # the lens sits in the grate, aimed up the trunk
     B.cyl("grade_uplight_ring", M["steel"], lx, ly, g + 0.8, g + 1.6, 9.0)
     B.cyl("grade_uplight_lens", M["lens"], lx, ly, g + 1.6, g + 2.1, 6.5, shadow=False)
     spot_up("palmup_%d" % idx, lx, ly, g + 6.0, 220.0, 1400.0)
     claim_box(clear, x, y, 60.0, 60.0, g, g + 700.0)
     stat("palms_grate")
-    return True
+    return s
 
 
 def palm_planter(B, clear, W, x, y, g, idx):
@@ -1246,7 +1316,8 @@ def furnish_streets(B, clear, W, rs, rng):
             idx += 1
             if s in taken[r["name"]]:
                 continue
-            palm_grate(B, clear, W, r, s, idx)
+            got = palm_grate(B, clear, W, r, s, idx, seg)
+            s = s if got is None else got
             # the bench 6.5 m from the palm, on whichever side stays on the stretch and 3 m off every lamp
             for d in ((650.0, -650.0) if j % 2 == 0 else (-650.0, 650.0)):
                 sb = s + d
@@ -1344,14 +1415,25 @@ def edge_lanterns(W, e, d_lo, d_hi):
     return sorted(out)
 
 
+def prom_slots(a0, a1, lanterns):
+    """Promenade palm slots on a0..a1: in every stretch at least PROM_LANTERN_CLEAR along from job 42's lanterns,
+    spread evenly about PROM_STEP or more apart (one in the middle of a stretch shorter than that), so no crown hangs
+    over a lantern head."""
+    out = []
+    for a, b in cut_out(a0, a1, [(v, v, PROM_LANTERN_CLEAR) for v in lanterns]):
+        n = int((b - a) // PROM_STEP) + 1
+        out.extend([(a + b) / 2.0] if n == 1 else [a + (b - a) * k / (n - 1) for k in range(n)])
+    return out
+
+
 def furnish_promenades(B, clear, W, proms, rng):
-    """Palms in lit planters every 7 m along the canal promenades (on a line behind job 42's lanterns, so they never
-    meet), a bench facing the water beside each, and a holo totem on every third slot."""
+    """Palms in lit planters along the canal promenades, on a line behind job 42's lanterns and between them (at
+    least 4.5 m along from each, about 7 m or more apart), so no crown hangs over a lantern head; a bench facing the
+    water beside each, and a holo totem on every third slot."""
     idx = 0
     for e in proms:
         face = 90.0 if e["out"] > 0 else 270.0        # toward the water
-        n = int((e["a1"] - e["a0"] - 400.0) // PROM_STEP)
-        slots = [(e["a0"] + e["a1"]) / 2.0 + (i - n / 2.0) * PROM_STEP for i in range(n + 1)]
+        slots = prom_slots(e["a0"] + 200.0, e["a1"] - 200.0, edge_lanterns(W, e, 60.0, 260.0))
         for j, s in enumerate(slots):
             idx += 1
             x, y = edge_pt(e, s, PROM_PLANTER_IN)
@@ -2069,6 +2151,7 @@ def run():
         EAS.destroy_actor(a)
     log("destroyed %d old %s* actors (only my own)" % (len(gone), P))
     W = read_json()
+    INNER[0] = W["inner"]
     keep_off(W)
     clear = CC.Clearance(own_prefix=P, log=log, allow_water=True)
     _IGNORE[:] = hidden_actors()
@@ -2076,7 +2159,7 @@ def run():
     W["M"], W["G"] = load_materials()
     rng = random.Random(SEED)
     B = Batch()
-    log("people: none placed (no person mesh on main, and the house rule is no toy figures)")
+    log("people: left for character assets")
 
     street_lamps = [(x, y) for x, y, k in W["lamps"] if k == "street"]
     rs = sidewalk_runs(W, street_lamps)
