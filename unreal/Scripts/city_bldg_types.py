@@ -4,22 +4,22 @@ new assets in /Game/City/RealBuildings, names M_RBT_* / MI_RBT_*).
 Ryan (Dec 10): "I feel like we need to copy our building in a few places, but change the exterior look slightly, and
 alert the numbers of floors. That way we can have office spaces all over. And i can replace a sky scrapper quickly with
 our real building and more tenants. I also think we need some other real building options."
+Ryan (Dec 12): "I also think we need some other real building options."
 Job 22 (city_hq_kit.py) did the first part (our HQ tower, four looks, any number of floors). This job is "other real
 building options": three more kinds of enterable, empty, lit building, built with building_kit.py / building_types.py:
-    "midrise"      6..12 floors, 50 x 35 m. Stone / terracotta grid facade with deep-set windows (not all glass), a
+    "midrise"      6..12 floors, 50 x 35 m. Pale stone grid facade with deep-set windows (not all glass), a
                    stone base, a double-height glazed entrance with a real open doorway and a deep name canopy, lift
-                   core + stair, empty lit floors, rooftop terrace with planters and a pergola (or a glazed pavilion).
-                   Looks: "terracotta" (terracotta grid, bronze frames, pergola) and "limestone" (pale stone, dark
-                   base, black frames, glazed pavilion).
+                   core + stair, empty lit floors, rooftop terrace with planters and a glazed pavilion. Cool whites,
+                   greys and dark metal replace the inherited warm masonry and bronze colors.
     "retail"       2-3 storeys (floors 3..4: the ground storey is 7.6 m), 70 x 50 m. A ring of 16 shop units on the
                    ground floor (front, both sides, back), each with its own glass shopfront and an open doorway, a lit
-                   sign band with an invented shop name, a coloured awning, an empty lit interior (floor, ceiling,
+                   sign band with an invented shop name, a neutral awning, an empty lit interior (floor, ceiling,
                    white walls). A central entrance hall with a name canopy opens into a lit concourse with the lift
                    core and stair up to an upper floor of 5 larger units (open doorways, TO LET). Roof: plant and a
-                   terrace (deck, planters, pergola, tables). Looks: "limestone" and "brick" (dark terracotta clad).
-    "residential"  10..20 floors, 44 x 28 m. Pale render ("linen") or light stone with timber fins ("oak"), a projecting
-                   balcony with a glass balustrade and a timber soffit for every apartment on every floor, a residents'
-                   lobby with a timber canopy, lift core + stair, each floor split by a corridor into apartments with
+                   terrace (deck, planters, pergola, tables). Both inherited variants use the neutral city palette.
+    "residential"  10..20 floors, 44 x 28 m. Pale render or light stone, a projecting balcony with a glass balustrade
+                   and a dark metal soffit for every apartment on every floor, a residents' lobby with a dark canopy,
+                   lift core + stair, each floor split by a corridor into apartments with
                    open doorways, a roof garden (lawn, planters, trees, pergola).
 Walk-in standard (the kit's): a real open doorway (checked with line traces), slabs every 380 cm with collision and core
 holes, a walkable stair that reaches the roof, panes with collision behind the glass, lit ceilings, an AVAILABLE / TO LET
@@ -27,13 +27,13 @@ plaque. Counts stay low: every repeated piece is an instance of one actor per pa
 
 Where: every city_plan.REAL_BUILDINGS entry whose kind is midrise / retail / residential (kind hq is job 22's, logged and
 skipped). Entries added by this job:
-    B-S3  midrise      "terracotta"  9 floors   KILN COURT
+    B-S3  midrise      "terracotta"  9 floors   KILN COURT (neutralized to pale stone / dark metal)
     C-S3  residential  "linen"       16 floors  THE HALCYON
     C-S2  retail       "limestone"   3 floors   SAFFRON ARCADE
 Entrances face the street on the side toward the HQ / Paseo (building_kit.facing_toward; override with "facing").
-Ground: measured per block with a downward line trace at the block centre (our own bldk_ and the generated towx_ actors
-and HLOD proxies are ignored), so a lot plinth from the city grid job is respected; the value is logged. Blocks that
-city_grid_terrain.json lists as needs_grading are skipped.
+Ground: measured at each block centre with city_clear.ground() so a lot plinth from the city grid job is respected;
+the value is checked and used as the building base. The full footprint and height are checked with city_clear before
+building, then claimed so this run cannot overlap itself. Blocks that city_grid_terrain.json lists as needs_grading are skipped.
 
 Swapping a downtown block to one of these types: add ONE line to REAL_BUILDINGS in city_plan.py, e.g.
     "B-S2": {"kind": "residential", "variant": "oak", "floors": 14, "name": "ASHGROVE HOUSE"},
@@ -53,6 +53,7 @@ Log: city_bldg_types.txt next to this script.
 """
 import importlib
 import json
+import math
 import os
 import sys
 import traceback
@@ -68,13 +69,14 @@ import building_kit as BK  # noqa: E402
 importlib.reload(BK)
 import building_types as BT  # noqa: E402
 importlib.reload(BT)
+import city_clear as CC  # noqa: E402
+ORIGINAL_TYPE_MATERIALS = BT.type_materials
 
 P = "bldk_"
 FOLDER = "City/RealBuildings"
 G = CP.G
 KINDS = ("midrise", "retail", "residential")
 LOG = []
-IGNORE_PREFIXES = ("bldk_", "towx_")     # our own pieces, and the generated tower that stood on the block
 
 
 def log(s):
@@ -111,36 +113,26 @@ def needs_grading():
     return skip
 
 
-def hit_of(r):
-    """The HitResult inside a line_trace_single result (a HitResult, or a tuple holding one)."""
-    if isinstance(r, unreal.HitResult):
-        return r
-    if isinstance(r, (tuple, list)):
-        for x in r:
-            h = hit_of(x)
-            if h is not None:
-                return h
-    return None
-
-
-def ground_top(x, y):
-    """Top of the ground at x, y: a downward complex line trace from 60 m above the plaza level. Our own bldk_ and the
-    generated towx_ actors are ignored (they are replaced); returns (z, what) with what = the actor hit."""
-    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    ignore = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
-              if a.get_actor_label().startswith(IGNORE_PREFIXES)
-              or "HLOD" in a.get_actor_label() or "HLOD" in a.get_class().get_name()]   # HLOD proxies are not ground
-    r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, G + 6000.0), unreal.Vector(x, y, G - 600.0),
-                                               unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
-                                               unreal.DrawDebugTrace.NONE, True)
-    h = hit_of(r)
-    if h is None:
-        return None, "no hit result"
-    t = h.to_tuple()
-    if not t[0]:
-        return None, "no hit"
-    act = t[9]
-    return t[5].z, (act.get_actor_label() if act else "?")
+def neutral_city_materials():
+    """Keep this city pass in the white, grey, glass and dark-metal palette; no warm masonry or timber colors."""
+    mats = ORIGINAL_TYPE_MATERIALS()
+    colors = {
+        "terracotta": ("M_RBT_Terracotta", (0.72, 0.74, 0.76), 0.72),
+        "terracotta_dark": ("M_RBT_TerracottaDark", (0.24, 0.26, 0.29), 0.66),
+        "limestone": ("M_RBT_Limestone", (0.78, 0.80, 0.82), 0.82),
+        "sandstone": ("M_RBT_Sandstone", (0.53, 0.56, 0.59), 0.8),
+        "render": ("M_RBT_Render", (0.70, 0.73, 0.76), 0.92),
+        "timber": ("M_RBT_Timber", (0.20, 0.22, 0.24), 0.55),
+        "timber_light": ("M_RBT_TimberLight", (0.43, 0.46, 0.49), 0.6),
+        "deck": ("M_RBT_Deck", (0.40, 0.43, 0.46), 0.7),
+        "trunk": ("M_RBT_Trunk", (0.20, 0.22, 0.24), 0.8),
+    }
+    for key, (name, rgb, roughness) in colors.items():
+        mats[key] = BK.flat(name, rgb, roughness)
+    awnings = ((0.82, 0.84, 0.86), (0.19, 0.24, 0.29), (0.32, 0.40, 0.47),
+               (0.69, 0.72, 0.75), (0.07, 0.08, 0.10), (0.58, 0.61, 0.64))
+    mats["awnings"] = [BK.flat(f"M_RBT_Awning{i}", c, 0.85) for i, c in enumerate(awnings)]
+    return mats
 
 
 def run():
@@ -151,7 +143,10 @@ def run():
         log(f"REAL_BUILDINGS blocks of another kind (not this job, skipped): {others}")
     log(f"REAL_BUILDINGS kinds {KINDS}: {[(b, e['kind']) for b, e in entries]}")
     skip = needs_grading()
+    # Neutralize the legacy warm palette at the script boundary; keep the reusable kit untouched.
+    BT.type_materials = neutral_city_materials
     BT.begin(P, FOLDER, log)
+    clear = CC.Clearance(own_prefix=P, log=log)
     built = failed = 0
     for block, e in entries:
         try:
@@ -174,14 +169,25 @@ def run():
             fc = BT.forecourt_for(kind)
             origin, yaw = BK.block_origin(block, facing, fc)
             x0, x1, y0, y1 = CP.block(block)
-            z, what = ground_top((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+            cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            z = clear.ground(cx, cy, z_top=G + 1000.0)
             if z is None or not (G - 100.0 <= z <= G + 300.0):
-                log(f"{block}: ground trace gave {z} ({what}); using the plan ground z {G:.0f}")
-                z = G
-            else:
-                log(f"{block}: ground top z {z:.1f} ({z - G:+.1f} cm from plan ground) from a trace that hit {what}")
+                log(f"{block}: skipped; city_clear.ground returned {z}, outside expected lot ground")
+                continue
+            spec = BT.LOOKS[kind][look]
+            half_w, depth = spec["W"] / 2.0 + 300.0, spec["D"] + 300.0
+            # The footprint includes facade overhangs, forecourt and roof edge. Rotate its corners into a world AABB.
+            c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+            corners = [(origin[0] + c * u - s * v, origin[1] + s * u + c * v)
+                       for u in (-half_w, half_w) for v in (-fc, depth)]
+            bx0, bx1 = min(p[0] for p in corners), max(p[0] for p in corners)
+            by0, by1 = min(p[1] for p in corners), max(p[1] for p in corners)
+            top = z + BT.STOREY * floors + 1800.0
+            if not clear.is_clear(bx0, bx1, by0, by1, z - 50.0, top, margin=0.0, what=f"{block} {kind}"):
+                continue
             log(f"{block}: {kind} '{look}' faces {facing} (yaw {yaw:.0f}), forecourt {fc:.0f}, origin {origin[0]:.0f}, {origin[1]:.0f}")
             rep = BT.build(kind, P, block, origin, yaw, floors, look, z, FOLDER, log, name=e.get("name"))
+            clear.claim(bx0, bx1, by0, by1, z - 50.0, top)
             built += 1
             extra = "".join(f", {k} {v}" for k, v in rep.items() if k in ("shops", "awnings", "balconies"))
             log(f"{block}: built {rep['actors']} actors ({rep['instanced']} instanced, {rep['instances']} instances{extra}), "
@@ -199,6 +205,6 @@ except Exception as e:   # noqa: BLE001
 try:
     with open(os.path.splitext(os.path.abspath(__file__))[0] + ".txt", "w", encoding="utf-8") as f:
         f.write("\n".join(LOG))
-except Exception:   # noqa: BLE001
-    pass
+except Exception as e:   # noqa: BLE001
+    unreal.log_error(f"city_bldg_types: could not write log: {e}\n{traceback.format_exc()}")
 unreal.log("CITYBLDGTYPES " + " | ".join(LOG)[-1500:])
