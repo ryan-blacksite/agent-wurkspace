@@ -426,9 +426,9 @@ def lantern_post(label, x, y, base, h=450.0):
     """A black lantern post: base, pole, lit glass lantern and cap."""
     B.cyl("lamp_base", "black", x, y, base, base + 60.0, 30.0)
     B.cyl("lamp_pole", "black", x, y, base + 60.0, base + h, 13.0)
-    B.box("lamp_lantern_frame", "black", x - 20.0, x + 20.0, y - 20.0, y + 20.0, base + h, base + h + 6.0)
+    B.box("lamp_lantern_base", "black", x - 20.0, x + 20.0, y - 20.0, y + 20.0, base + h, base + h + 6.0)
     B.box("lamp_lantern", "lamp", x - 16.0, x + 16.0, y - 16.0, y + 16.0, base + h + 6.0, base + h + 56.0)
-    B.box("lamp_lantern_frame", "black", x - 22.0, x + 22.0, y - 22.0, y + 22.0, base + h + 56.0, base + h + 64.0)
+    B.box("lamp_lantern_cap", "black", x - 22.0, x + 22.0, y - 22.0, y + 22.0, base + h + 56.0, base + h + 64.0)
     B.cyl("lamp_finial", "black", x, y, base + h + 64.0, base + h + 80.0, 10.0)
     LIGHTS.append((label, x, y, base + h + 30.0, (1.0, 0.94, 0.85), 1200.0, 1500.0))
     count("lamp_posts")
@@ -944,7 +944,7 @@ def build_roof(cx, cy):
         B.box("parapet_coping", "stone", a, b, y0 - 5.0, y0 + 45.0, ROOF_TOP + 100.0, ROOF_TOP + 110.0)
     B.box("parapet_coping", "stone", x0 - 5.0, x0 + 45.0, y0 + 45.0, y1 - 45.0, ROOF_TOP + 100.0, ROOF_TOP + 110.0)
     B.box("parapet_coping", "stone", x1 - 45.0, x1 + 5.0, y0 + 45.0, y1 - 45.0, ROOF_TOP + 100.0, ROOF_TOP + 110.0)
-    # glass lanterns over the two roof openings: stone kerb, glass walls with bars, glass top on a black grid
+    # glass lanterns over the two roof openings: stone kerb, glass walls with bars, glass top on a rail-and-member frame
     for h in holes:
         k = (h[0] - 30.0, h[1] + 30.0, h[2] - 30.0, h[3] + 30.0)
         B.box("lantern_kerb", "stone", k[0], k[1], k[2], h[2], ROOF_TOP, ROOF_TOP + 60.0)
@@ -960,7 +960,14 @@ def build_roof(cx, cy):
                       yy + (5.2 if yy > h[3] else -1.2), gz0, gz1)
         for xx in (h[0] - 15.0, h[1] + 15.0):
             B.box("lantern_glass", "glass", xx - 1.2, xx + 1.2, h[2] - 13.8, h[3] + 13.8, gz0, gz1)
-        B.box("lantern_top_frame", "black", h[0] - 20.0, h[1] + 20.0, h[2] - 20.0, h[3] + 20.0, gz1, gz1 + 8.0)
+        # top frame: a 12 cm perimeter rail over the wall glass and 5 cm cross members under the top bars, so the
+        # glass reads clear from the hall below (the south and north rails run the full length and cover the corners)
+        B.box("lantern_top_rail", "black", h[0] - 20.0, h[1] + 20.0, h[2] - 20.0, h[2] - 8.0, gz1, gz1 + 8.0)
+        B.box("lantern_top_rail", "black", h[0] - 20.0, h[1] + 20.0, h[3] + 8.0, h[3] + 20.0, gz1, gz1 + 8.0)
+        B.box("lantern_top_rail", "black", h[0] - 20.0, h[0] - 8.0, h[2] - 8.0, h[3] + 8.0, gz1, gz1 + 8.0)
+        B.box("lantern_top_rail", "black", h[1] + 8.0, h[1] + 20.0, h[2] - 8.0, h[3] + 8.0, gz1, gz1 + 8.0)
+        for v in mx:
+            B.box("lantern_top_member", "black", v - 2.5, v + 2.5, h[2] - 8.0, h[3] + 8.0, gz1, gz1 + 8.0)
         B.box("lantern_top_glass", "glass", h[0] - 10.0, h[1] + 10.0, h[2] - 10.0, h[3] + 10.0, gz1 + 8.0, gz1 + 10.4)
         for v in mx:
             B.box("glazing_bar", "black", v - 2.5, v + 2.5, h[2] - 10.0, h[3] + 10.0, gz1 + 10.4, gz1 + 14.0)
