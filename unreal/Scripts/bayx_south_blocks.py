@@ -26,8 +26,9 @@ block cleanly when a field is missing.
 What it builds (label prefix bxsb_, folder Bay/South/Blocks, new assets only in /Game/Bay/South/Blocks):
 - On every block of bayx_south_blocks.json but the park block, a residential block 3 m inside the block line:
   - a perimeter block of 14 m deep buildings round a courtyard garden when the block is big enough, else two
-    parallel bars round a garden at least 12 m wide, else one bar up to 22 m deep (on a deeper block, a 16 m bar on
-    its avenue or widest street with a garden behind it); each bar is split into buildings 18-45 m wide;
+    parallel bars round a garden at least 12 m wide, else one bar 11-22 m deep (job 48's 20 m narrow plots take a
+    14 m bar; on a deeper block, a 16 m bar on its avenue or widest street with a garden behind it); each bar is
+    split into buildings 18-45 m wide;
   - 6-14 storeys each (5.4 m lit ground floor, then 3.15 m residential floors), corner buildings tallest, no two
     neighbours the same height or the same facade;
   - four facades, all whites, greys, stone, glass and metal: white render frames with stacked balconies (glass
@@ -46,7 +47,7 @@ What it builds (label prefix bxsb_, folder Bay/South/Blocks, new assets only in 
     walking lane); every shop has its own invented name (30 first words x 19 trades);
   - the courtyard garden: lawn beds in stone kerbs, a paved path, ornamental and flowering trees, benches.
 - One block as a park (the json's park block if it names one, else the block with the most water frontage, else the
-  one nearest the lot's middle): a granite sett border, an edge band of lawn with an allee of plane and lime trees,
+  one nearest the lot's middle; job 48's full blocks before its shore strips and narrow plots): a granite sett border, an edge band of lawn with an allee of plane and lime trees,
   a perimeter path, two axial paths from four entrances to a central plaza, four kerbed lawns with groups of oak,
   ornamental and flowering trees, a limestone reflecting pool with a row of lit jets, benches round the pool and
   along the paths, bins, and slim park lanterns with a few shadowless lights. Trees are job 9's park trees (out_park
@@ -54,8 +55,11 @@ What it builds (label prefix bxsb_, folder Bay/South/Blocks, new assets only in 
 - Street life on job 48's streets, as job 44: palms (avenues and waterfront streets) and street trees (the rest) in
   steel grates between the lamps, a bench beside them, bins beside the lamps, glass bus shelters with a lit route
   panel and an invented stop name, cars moving in both lanes and queued at the stop lines (driving on the right,
-  +y right of +x), cars parked at the kerb only where the json marks a street as having parking, and on a waterfront
-  walk string lights and a brushed-steel railing where the trace finds water or a drop beyond its edge. No people (no
+  +y right of +x; on job 48's 20 m carriageways moving cars keep to the middle of the outer lane, off its painted
+  lane lines), cars parked at the kerb where the json marks a street as having parking or, when it says nothing (job
+  48 does not), on every carriageway 18 m or wider (job 48's section has a parking lane each side), and on a
+  waterfront walk or job 48's channel promenades string lights and a brushed-steel railing where the trace finds
+  water or a drop beyond its edge. No people (no
   person mesh on main, and no toy figures). Never on a junction, crossing, driveway or bridge; a 2 m walking lane
   stays clear on every sidewalk.
 
@@ -63,7 +67,9 @@ Where:
 - Only east of x 21000 (the River Walk owns the west: district_plan.RW_SITE ends at x 20000 and the Dec 12 line is
   21000). A block west of it is skipped, a block across it is cut back to it; streets are used only east of it.
 - Off job 41's channel and its banks: the channel or water shapes the json gives (keys channel, inlet, canal or water,
-  as rectangles or a centre line with a width) are kept off, 10 m from water and 3 m from named banks, and every
+  as rectangles, job 48's spans or a centre line with a width) are kept off, 6 m from job 48's spans (they take in
+  the lowered bank's foot, and job 48 keeps its blocks 8 m off them), 10 m from other water shapes and 3 m from named
+  banks, and every
   building footprint is traced on a grid 6 m out round it: a sample with no ground, with water, or with ground more
   than 0.8 m below the lot top (or the street, if lower) skips the building (and the log says where). Actors
   labelled as job 41's inlet are kept off too. The bay's level (-37.5 m) sits half a metre above the lot top
@@ -89,6 +95,7 @@ Log: bayx_south_blocks.txt next to this script.
 import json
 import math
 import os
+import re
 import random
 import sys
 import traceback
@@ -178,13 +185,14 @@ LOBBY_W = 760.0       # residents' lobby bay width
 DEPTH = 1400.0        # building depth (14 m: two flats either side of a corridor)
 MIN_DEPTH = 1100.0
 COURT_MIN = 1200.0    # smallest courtyard worth a perimeter block
-MIN_W = 1800.0        # narrowest building
+MIN_W = 1800.0        # shortest building along its bar
 SEG_W = 3400.0        # target building width along a bar
 STOREYS = (6, 14)
 GROUND_SPREAD = 30.0  # max spread of the traced lot top under one building
 BANK_PAD = 600.0      # every building footprint is traced this far round for water, banks and drops
 BANK_DROP = 80.0      # ground this far below the lot top within BANK_PAD is a bank
 WATER_PAD = 1000.0    # off the json's water shapes (when it names no banks)
+SPAN_PAD = 600.0      # off job 48's channel spans (they take in the lowered bank's foot; its blocks keep 8 m off them)
 NAMED_BANK_PAD = 300.0
 RAIL_H = 107.0
 MAX_LIGHTS = 160      # every light in the job together (none casts shadows)
@@ -713,9 +721,12 @@ def _num(v):
 
 
 def _rect4(v):
-    """A rectangle from [x0, x1, y0, y1] or {x0, x1, y0, y1}; None when it is not one."""
+    """A rectangle from [x0, x1, y0, y1], {x0, x1, y0, y1} or {rect: ...} (job 48's junctions); None when it is not
+    one."""
     if isinstance(v, dict):
-        v = [v.get("x0"), v.get("x1"), v.get("y0"), v.get("y1")]
+        v = v.get("rect") if "rect" in v and "x0" not in v else [v.get("x0"), v.get("x1"), v.get("y0"), v.get("y1")]
+        if isinstance(v, dict):
+            v = [v.get("x0"), v.get("x1"), v.get("y0"), v.get("y1")]
     if not isinstance(v, (list, tuple)) or len(v) != 4:
         return None
     r = [_num(a) for a in v]
@@ -762,8 +773,15 @@ def _street(s, i):
             cw = (r[0], r[1], c - half, c + half)
     if cw is not None and (r[3] - r[2] >= r[1] - r[0]) != (cw[3] - cw[2] >= cw[1] - cw[0]):
         ax = "y" if (cw[3] - cw[2]) >= (cw[1] - cw[0]) else "x"
+    if s.get("axis") in ("x", "y"):    # job 48 says which way each piece runs (a 20 m stub is wider than it is long)
+        ax = s["axis"]
     kind = str(s.get("kind") or "")
-    park = bool(s.get("parking") or s.get("parked") or "parking" in kind)
+    if "parking" in s or "parked" in s:
+        park = bool(s.get("parking") or s.get("parked"))
+    elif "parking" in kind:
+        park = True
+    else:              # job 48 marks none: its streets_note gives every 20 m carriageway a parking lane each side
+        park = cw is not None and ((cw[1] - cw[0]) if ax == "y" else (cw[3] - cw[2])) >= PARK_CW_MIN
     return {"name": name, "kind": kind, "rect": r, "cw": cw, "axis": ax, "parking": park}, None
 
 
@@ -803,12 +821,22 @@ def read_json():
             W["skipped_blocks"].append((name, "no x0/x1/y0/y1 (or rect)"))
             continue
         use = str(b.get("use") or b.get("kind") or b.get("role") or "").lower()
-        W["blocks"].append({"name": name, "rect": r, "z": _num(b.get("z")),
+        W["blocks"].append({"name": name, "rect": r, "z": _num(b.get("z")), "kind": use,
                             "faces": b.get("faces") if isinstance(b.get("faces"), dict) else {},
                             "park": use == "park" or (park_name is not None and str(park_name) == name)})
     for w in d.get("walks") or []:
         if isinstance(w, dict) and _rect4(w.get("rect")) is not None:
             W["walks"].append({"kind": str(w.get("kind") or ""), "rect": _rect4(w.get("rect"))})
+    for pr in d.get("promenades") or []:          # job 48: the 6 m promenade between a block and the channel
+        if isinstance(pr, dict) and _rect4(pr.get("rect")) is not None:
+            W["walks"].append({"kind": "waterfront promenade by block %s" % pr.get("block", "?"),
+                               "rect": _rect4(pr.get("rect"))})
+    wz = _num(lv.get("water"))
+    if wz is not None and 0.5 < abs(wz - WATER_Z) <= 500.0:
+        log("  json: water level %.1f, not %.1f as planned; this run tests water at %.1f" % (wz, WATER_Z, wz))
+        globals()["WATER_Z"] = wz
+    elif wz is not None and abs(wz - WATER_Z) > 500.0:
+        log("  json: water level %.1f is more than 5 m off the plan's %.1f; ignored" % (wz, WATER_Z))
     W["junctions"] = _rects(d.get("junctions") or [])
     W["crossings"] = _rects(d.get("crossings") or [])
     for a in d.get("lamps") or []:
@@ -820,6 +848,8 @@ def read_json():
         if isinstance(dw, dict):
             W["driveways"].append(dict(dw))
     W["water"], W["banks"], W["lines"], W["bridges"] = channel_shapes(d)
+    W["span_water"] = set(span_rects((d.get("channel") or {}).get("spans") if isinstance(d.get("channel"), dict)
+                                     else None, SPAN_STEP))
     if not W["junctions"]:
         W["junctions"] = derived_junctions(W["streets"])
         if W["junctions"]:
@@ -851,10 +881,34 @@ def derived_junctions(streets):
     return out
 
 
+SPAN_STEP = 250.0          # job 48's scan step: each channel span is one 2.5 m row of wet samples
+
+
+def span_rects(spans, step):
+    """Job 48's channel spans ([y, x0, x1] per scan row, the row centred on y) as rectangles, rows with the same x0..x1
+    one above the other merged into one. Wet there means open water or ground lowered below the lot (the banks' foot)."""
+    rows = []
+    for s in spans if isinstance(spans, (list, tuple)) else []:
+        if isinstance(s, (list, tuple)) and len(s) >= 3:
+            y, a, b = _num(s[0]), _num(s[1]), _num(s[2])
+            if y is not None and a is not None and b is not None and abs(b - a) >= 1.0:
+                rows.append((min(a, b), max(a, b), y))
+    rows.sort()
+    out = []
+    for a, b, y in rows:
+        last = out[-1] if out else None
+        if last is not None and abs(last[0] - a) < 0.5 and abs(last[1] - b) < 0.5 and y - step / 2.0 <= last[3] + 0.5:
+            last[3] = y + step / 2.0
+        else:
+            out.append([a, b, y - step / 2.0, y + step / 2.0])
+    return [tuple(r) for r in out]
+
+
 def channel_shapes(d):
     """Job 41's channel as job 48 describes it, in whatever form: under any of the keys channel, inlet, canal or water,
-    rectangles (corridor, water_band, water, rect, rects), bank rectangles (banks, bank) and centre lines (centreline or
-    centerline with a width); bridges under the same key or at the top level."""
+    rectangles (corridor, water_band, water, rect, rects), job 48's spans (one [y, x0, x1] per scan row), bank
+    rectangles (banks, bank) and centre lines (centreline or centerline with a width); bridges under the same key or at
+    the top level. Job 48's extent (the box round the whole channel) is not water and is not read."""
     water, banks, lines, bridges = [], [], [], []
     for key in ("channel", "inlet", "canal", "water"):
         c = d.get(key)
@@ -865,6 +919,7 @@ def channel_shapes(d):
                 water += _rects(c.get(k))
             for k in ("banks", "bank"):
                 banks += _rects(c.get(k))
+            water += span_rects(c.get("spans"), _num(c.get("step")) or SPAN_STEP)
             for k in ("centreline", "centerline", "center_line", "centre_line", "line"):
                 pts = c.get(k)
                 wid = _num(c.get("width")) or _num(c.get("water_width")) or 9000.0
@@ -887,9 +942,14 @@ KEEP = []          # (what, rect): ground no street item goes on
 
 
 def driveway_rects(W):
-    """Job 48's vehicle crossovers, if it writes any (job 42's form: the kerb span on the named street)."""
+    """Job 48's vehicle crossovers: its form (the crossover's rect across the sidewalk) or job 42's (the kerb span on
+    the named street)."""
     out = []
     for dw in W["driveways"]:
+        q = _rect4(dw.get("rect"))
+        if q is not None:
+            out.append(q)
+            continue
         st = next((s for s in W["streets"] if s["name"] == dw.get("street")), None)
         r = st["rect"] if st else None
         if r is None:
@@ -952,8 +1012,8 @@ def _pt_rect_d(x, y, r):
 def channel_conflict(W, r, inlet_boxes):
     """Why rectangle r (a building footprint) is too near the channel by the json's shapes or job 41's actors, or
     None."""
-    pad_w = NAMED_BANK_PAD if W["banks"] else WATER_PAD
     for q in W["water"]:
+        pad_w = SPAN_PAD if q in W["span_water"] else (NAMED_BANK_PAD if W["banks"] else WATER_PAD)
         if overlaps(r, grow(q, pad_w), -1.0):
             return "within %.0f m of the channel water the json gives (%.0f..%.0f, %.0f..%.0f)" % (
                 pad_w / 100.0, q[0], q[1], q[2], q[3])
@@ -1020,6 +1080,15 @@ def hidden_actors():
 WATER_WORDS = ("water", "inlet", "ocean", "sea", "channel", "river", "lake")
 
 
+def water_label(label):
+    """A label naming water: one of WATER_WORDS as a whole word, or a word starting with one of the longer ones (job
+    41's inletx_ prefix, waterbody...). Whole words only, so a seat or a seawall's coping is never taken for the sea."""
+    for w in re.split(r"[^a-z]+", label.lower()):
+        if w in WATER_WORDS or any(w.startswith(k) for k in WATER_WORDS if len(k) >= 5):
+            return True
+    return False
+
+
 def trace_hit(x, y, z_from, z_to):
     """(z, wet) for the first visible thing between z_from and z_to at x, y, skipping our own, hidden and HLOD actors;
     (None, False) on no hit. The landscape counts (job 41 lowers it for the channel). wet: the hit is at the bay's
@@ -1051,8 +1120,7 @@ def trace_hit(x, y, z_from, z_to):
                     cls = a.get_class().get_name().lower()
                 except Exception:  # noqa: BLE001
                     cls = ""
-                lab = a.get_actor_label().lower()
-                wet = "water" in cls or any(w in lab for w in WATER_WORDS)
+                wet = "water" in cls or water_label(a.get_actor_label())
         return z, wet
     return None, False
 
@@ -1244,7 +1312,7 @@ def plan_blocks(W):
         if not overlaps(r, LOT, -1.0):
             log("block %s: outside bay_ground_south east of the River Walk (%.0f..%.0f, %.0f..%.0f); built if its "
                 "ground traces" % (b["name"], r[0], r[1], r[2], r[3]))
-        if min(r[1] - r[0], r[3] - r[2]) < MIN_W + 2 * INSET:
+        if min(r[1] - r[0], r[3] - r[2]) < MIN_DEPTH + 2 * INSET:
             log("block %s skipped: %.0f x %.0f m is too small for a building 3 m inside its line"
                 % (b["name"], (r[1] - r[0]) / 100.0, (r[3] - r[2]) / 100.0))
             continue
@@ -1257,7 +1325,8 @@ def water_frontage(W, b):
     a ring 25 m outside the block every 10 m."""
     r = b["rect"]
     if W["water"] or W["lines"]:
-        d = min([_pt_rect_d((q[0] + q[1]) / 2, (q[2] + q[3]) / 2, r) for q in W["water"]] +
+        d = min([math.hypot(max(q[0] - r[1], r[0] - q[1], 0.0), max(q[2] - r[3], r[2] - q[3], 0.0))
+                 for q in W["water"]] +
                 [min(_pt_rect_d(x, y, r) for x, y in pl) for pl, _h in W["lines"]])
         return 1e6 / (1000.0 + d)
     q = grow(r, 2500.0)
@@ -1278,9 +1347,12 @@ def park_candidates(W, blocks):
     tried only when the ground of the one before it will not take the park."""
     named = [b for b in blocks if b["park"]]
     big = [b for b in blocks if min(b["rect"][1] - b["rect"][0], b["rect"][3] - b["rect"][2]) >= 2600.0]
+
+    def edge(q):                                  # job 48's shore strips and narrow plots go after its full blocks
+        return 1 if q.get("kind") in ("strip", "narrow") else 0
     if named:
         log("park block: %s first (the json names it)" % named[0]["name"])
-        return [named[0]] + [b for b in big if b is not named[0]]
+        return [named[0]] + sorted((b for b in big if b is not named[0]), key=lambda q: (edge(q), q["name"]))
     if not big:
         log("no block is big enough for the park (26 m across); no park")
         return []
@@ -1288,11 +1360,12 @@ def park_candidates(W, blocks):
 
     def mid_d(q):
         return math.hypot((q["rect"][0] + q["rect"][1]) / 2 - cx, (q["rect"][2] + q["rect"][3]) / 2 - cy)
-    scored = sorted(((water_frontage(W, b), b["name"], b) for b in big), key=lambda t: (-t[0], t[1]))
-    if scored[0][0] > 0.0 and (len(scored) == 1 or scored[0][0] > scored[1][0]):
+    scored = sorted(((water_frontage(W, b), b["name"], b) for b in big), key=lambda t: (edge(t[2]), -t[0], t[1]))
+    if scored[0][0] > 0.0 and (len(scored) == 1 or edge(scored[1][2]) > edge(scored[0][2])
+                                or scored[0][0] > scored[1][0]):
         log("park block: %s first (most water frontage)" % scored[0][1])
         return [t[2] for t in scored]
-    order = sorted(big, key=lambda q: (mid_d(q), q["name"]))
+    order = sorted(big, key=lambda q: (edge(q), mid_d(q), q["name"]))
     log("park block: %s first (nearest the lot's middle; no water frontage stands out)" % order[0]["name"])
     return order
 
@@ -1334,7 +1407,7 @@ def layout(r1, rng, front=None):
         else:
             bars, court = [((x0, x0 + D, y0, y1), "y"), ((x1 - D, x1, y0, y1), "y")], (x0 + D, x1 - D, y0, y1)
         return "two bars", [r for br, ax in bars for r in split_bar(br, ax, rng)], court
-    if short < MIN_W:
+    if short < MIN_DEPTH:          # job 48's narrow plots (20 m) take one 14 m bar inside their 3 m insets
         return None
     ax = "x" if w >= h else "y"
     if short <= 2200.0:
@@ -2938,6 +3011,8 @@ def place_car(B, M, G, clear, W, car, what, margin=10.0):
 
 
 PARK_LANE = 230.0         # the kerb lane kept for parked cars on a street the json marks as having parking
+PARK_CW_MIN = 1800.0      # a carriageway this wide has parking when the json does not say (job 48's 20 m section)
+LANE_W = 375.0            # a moving lane (city_grid.LANE; job 48 paints its lane lines on it)
 
 
 def lanes(W):
@@ -2972,7 +3047,10 @@ def lanes(W):
         if s["parking"] and not parking:
             log("  street %s: marked for parking, but its %.1f m carriageway leaves no moving lane beside a parking "
                 "lane; no parked cars" % (s["name"], 2 * half / 100.0))
-        mv = (half - PARK_LANE) / 2.0 if parking else half / 2.0
+        room = half - PARK_LANE if parking else half
+        # job 48 paints two 3.75 m lanes each way (dashed at 3.75 m, the parking edge at 7.5 m): moving cars keep to
+        # the middle of the outer lane, never on a lane line; a narrower carriageway gets the middle of what is left
+        mv = 1.5 * LANE_W if room >= 2.0 * LANE_W - 20.0 else room / 2.0
         if ax == "y":
             c = (cw[0] + cw[1]) / 2.0
             sides = [("NB", cw[0], 1.0, 90.0, -1.0), ("SB", cw[1], -1.0, 270.0, 1.0)]
