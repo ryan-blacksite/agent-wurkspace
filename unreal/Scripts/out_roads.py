@@ -784,7 +784,10 @@ def build_run(B, M, S_, run, rng):
     m1 = b - {"J": LINE_GAP, "T": 300.0 + (WEDGE if wedge_b else 0.0), "cap": 600.0}[run.endB]
     if m1 - m0 > 600.0:
         if st["median"]:
-            median(B, M, S_, run, m0, m1, rng)
+            # the Paseo north's median carries straight on from the downtown Paseo median at the tie
+            med0 = a if (run.endA == "T" and st["name"] == "paseo_n") else m0
+            med1 = b if (run.endB == "T" and st["name"] == "paseo_n") else m1
+            median(B, M, S_, run, med0, med1, rng, cap0=med0 == m0, cap1=med1 == m1)
             for s in (-1, 1):
                 dashes(B, M["white"], run, m0, m1, s * 530.0, 12.0)
         else:
@@ -873,7 +876,7 @@ def railing(B, M, run, s0, s1, sg, ekey):
         k = e + 1
 
 
-def median(B, M, S_, run, m0, m1, rng):
+def median(B, M, S_, run, m0, m1, rng, cap0=True, cap1=True):
     """Raised 2 m median on the centre line (tram columns stand in it): kerbs with finished backs on both faces,
     soil, clipped shrubs, kerbs across both ends."""
     st = run.st
@@ -883,7 +886,9 @@ def median(B, M, S_, run, m0, m1, rng):
         pbox(B, "median_soil", M["soil"], st, a, b, run.z(a) + REVEAL - 2.0, run.z(b) + REVEAL - 2.0,
              -(MED_HALF - KERB_W), MED_HALF - KERB_W, 20.0)
     u = U(st)
-    for s_e, d in ((m0, 1.0), (m1, -1.0)):
+    for s_e, d, cap in ((m0, 1.0, cap0), (m1, -1.0, cap1)):
+        if not cap:
+            continue
         n = (d * u[0], d * u[1])
         flat_line(B, "kerb_free", S_["kerb_free"], M["granite"], XY(st, s_e, -MED_HALF), XY(st, s_e, MED_HALF), n,
                   run.z(s_e + d * 12.0) + REVEAL)
