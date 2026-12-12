@@ -1210,6 +1210,11 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
     w = FS_BAR_W
     # plinths are w + 80 wide and is_clear keeps a 30 cm margin, so centres sit w + 180 apart
     xs = [FS_SQ_HW + 50.0 + w / 2.0, FS_SQ_HW + 50.0 + 1.5 * w + 180.0]
+    # every ground sample is taken before anything on this block is claimed: Clearance.ground() treats this run's
+    # claimed boxes as obstacles, so a sample inside one would skip the terrain and come back None
+    sy0 = ey1 - FS_SQ_DEPTH
+    gr_sq = ground_rect(clear, f, -FS_SQ_HW, FS_SQ_HW, sy0, ey1, n=5)
+    g_walk = ground(clear, *f.w(0.0, hy + 250.0))
     bars = 0
     for s in (-1.0, 1.0):
         for x in xs:
@@ -1225,6 +1230,7 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
                 log(f"skip bar {name}: ground varies {gr[1] - gr[0]:.0f} cm (> {BAR_SLOPE:.0f})")
                 continue
             base = gr[1] + 15.0
+            g_front = ground(clear, *f.w(lx, front + PATIO_D + 120.0))     # where the patio steps land
             wr = f.wrect(fx0, fx1, fy0, ey1)               # the plinth and the step room in front of it
             if not clear.is_clear(wr[0], wr[1], wr[2], wr[3], gr[0] - 80.0, base + 1200.0, margin=30.0,
                                   what=f"bar {name}"):
@@ -1240,7 +1246,6 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
                    gr[0] - 80.0 - base, 0.0)
             build_bar(g, M, rng, name, bars + 6, w=w, d=BAR_D, patio=PATIO_D)
             # steps from the sidewalk side up to the patio, when the plinth stands proud
-            g_front = ground(clear, *f.w(lx, front + PATIO_D + 120.0))
             if g_front is not None and base - g_front > 20.0:
                 n = min(8, int(math.ceil((base - g_front) / 18.0)))     # 8 x 32 cm stays inside the block
                 steps(g.sub(PATIO_D + 40.0, 0.0, -90.0), M, -160.0, 160.0, 0.0, 0.0, g_front - base, n, 32.0,
@@ -1248,8 +1253,7 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
             log(f"bar {name}: ground {gr[0]:.0f}..{gr[1]:.0f}, floor z {base:.0f}")
             bars += 1
     # the square: paving, screen, beer-garden tables, string lights, trees
-    sy0 = ey1 - FS_SQ_DEPTH
-    gr = ground_rect(clear, f, -FS_SQ_HW, FS_SQ_HW, sy0, ey1, n=5)
+    gr = gr_sq
     square = False
     if gr is None or gr[2] < gr[3]:
         log("skip fan square: no ground under part of it")
@@ -1263,7 +1267,6 @@ def build_fan_block(clear, M, rng, block, strip_y, palm_ok, names):
             square = True
             q = Frame(b, f.ox, f.oy, top, f.yaw)
             # when the square stands proud of the Strip sidewalk, steps run down to it inside the square
-            g_walk = ground(clear, *f.w(0.0, hy + 250.0))
             n_sq = 0
             if g_walk is not None and top - g_walk > 25.0:
                 n_sq = min(10, int(math.ceil((top - g_walk) / STEP_MAX_RISE)))
