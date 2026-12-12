@@ -382,10 +382,35 @@ def make_stations(poly, cum):
 
 
 # ------------------------------------------------------------------ deck and columns
-def deck_pass(B, clear, poly, cum):
+def miter_ext(poly, v):
+    """How far a piece must run past loop point v so its outer edge (u = HW) meets the next piece's:
+    HW * tan(half the turn at v). Zero on the straights, about 15 cm on the 75 m corners."""
+    n = len(poly)
+    a, b, c = poly[(v - 1) % n], poly[v], poly[(v + 1) % n]
+    if dist(a, b) < 1.0 or dist(b, c) < 1.0:
+        return 0.0
+    d0, d1 = unit((b[0] - a[0], b[1] - a[1])), unit((c[0] - b[0], c[1] - b[1]))
+    turn = math.acos(max(-1.0, min(1.0, d0[0] * d1[0] + d0[1] * d1[1])))
+    return HW * math.tan(turn / 2.0) + 1.0 if turn > 1e-4 else 0.0
+
+
+def open_spans(s0, s1, mid, stations, total):
+    """The parts of [s0, s1] (piece-local, the piece's centre at arc `mid`) outside every built station's
+    platforms, so the parapets leave the boarding edges open."""
+    spans = [(s0, s1)]
+    for st in stations:
+        d = (st["arc"] - mid + total / 2.0) % total - total / 2.0
+        c0, c1 = d - STATION_HALF, d + STATION_HALF
+        spans = [piece for a, b in spans
+                 for piece in ((a, min(b, c0)), (max(a, c1), b)) if piece[1] - piece[0] > 1.0]
+    return spans
+
+
+def deck_pass(B, clear, poly, cum, total, stations):
     n = len(poly)
     placed = 0
     gaps = []
+    built = [st for st in stations if st["ok"]]
     for i in range(n):
         p = poly[i]
         q = poly[(i + 1) % n]
@@ -397,12 +422,15 @@ def deck_pass(B, clear, poly, cum):
         if not clear.is_clear(*fr.aabb(-hs, hs, -HW, HW, DECK_BOT, PARAPET_TOP + 6.0), margin=10.0):
             gaps.append(cum[i])
             continue
-        fr.box(B, "deck", -hs, hs, -HW, HW, DECK_BOT, DECK_TOP)
+        # run each piece past its ends by the miter, so the offset rails and edges close up on the corners
+        s0, s1 = -hs - miter_ext(poly, i), hs + miter_ext(poly, (i + 1) % n)
+        fr.box(B, "deck", s0, s1, -HW, HW, DECK_BOT, DECK_TOP)
         for u in (-TRACK_U - RAIL_U, -TRACK_U + RAIL_U, TRACK_U - RAIL_U, TRACK_U + RAIL_U):
-            fr.box(B, "rail", -hs, hs, u - 4.0, u + 4.0, DECK_TOP, RAIL_TOP)
-        for side in (-1.0, 1.0):
-            fr.box(B, "parapet", -hs, hs, side * HW - 2.0, side * HW + 2.0, DECK_TOP, PARAPET_TOP)
-            fr.box(B, "parapet_cap", -hs, hs, side * HW - 5.0, side * HW + 5.0, PARAPET_TOP, PARAPET_TOP + 6.0)
+            fr.box(B, "rail", s0, s1, u - 4.0, u + 4.0, DECK_TOP, RAIL_TOP)
+        for a, b in open_spans(s0, s1, cum[i] + hs, built, total):
+            for side in (-1.0, 1.0):
+                fr.box(B, "parapet", a, b, side * HW - 2.0, side * HW + 2.0, DECK_TOP, PARAPET_TOP)
+                fr.box(B, "parapet_cap", a, b, side * HW - 5.0, side * HW + 5.0, PARAPET_TOP, PARAPET_TOP + 6.0)
         placed += 1
     count("deck_pieces", placed)
     count("deck_pieces_blocked", len(gaps))
@@ -641,7 +669,7 @@ def run():
             log(f"station {st['name']}: skipped ({why})")
     log(f"stations ok: {sum(1 for s in stations if s['ok'])} of {len(stations)}")
 
-    deck_pass(B, clear, poly, cum)
+    deck_pass(B, clear, poly, cum, total, stations)
     column_pass(B, clear, poly, cum, total, stations)
     for st in stations:
         if st["ok"]:
