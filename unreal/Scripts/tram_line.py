@@ -789,18 +789,25 @@ def build_board(B, st, stations):
 
 def build_name_signs(B, clear, st):
     """The station name in warm lit letters on dark steel panels: hung from the canopy ribs at SIGN_S over both
-    platforms, facing out to both ends (for people on the platform), and, when the space over the canopy is clear,
-    on panels standing on it at both ends (for the trains) and along both sides (for the street)."""
+    platforms, facing out to both ends (for people on the platform), each where its own box (panel and letters) is
+    clear, since it hangs below the canopy's check; and, when the space over the canopy is clear, on panels standing
+    on it at both ends (for the trains) and along both sides (for the street)."""
     fr = st["fr"]
     nm = st["name"].replace(" ", "_")
     warm = unreal.Color(r=255, g=242, b=220, a=255)
     z0, z1 = CANOPY_BOT - 110.0, CANOPY_BOT - RIB_D + 1.0
     for d, sg in ((SIGN_S[1], 1.0), (SIGN_S[0], -1.0)):
         for side in (-1.0, 1.0):
+            s0, s1 = min(d - 5.0, d + sg * 7.0) - 2.0, max(d + 5.0, d + sg * 7.0) + 2.0     # panel and letters
+            u0, u1 = sorted((side * 500.0, side * 900.0))
+            if not ok_box(clear, fr.aabb(s0, s1, u0, u1, z0, z1), f"{st['name']} platform sign"):
+                log(f"{st['name']}: platform sign at s {d:+.0f}, u {side * 700.0:+.0f} skipped (blocked)")
+                continue
             fr.box(B, "sign", d - 5.0, d + 5.0, side * 500.0, side * 900.0, z0, z1)
             x, y = fr.pt(d + sg * 7.0, side * 700.0)
             text_at(f"plat_{nm}_{'fwd' if sg > 0 else 'back'}_{'l' if side > 0 else 'r'}", st["name"], x, y,
                     (z0 + CANOPY_BOT - RIB_D) / 2.0, fr.yaw if sg > 0 else fr.yaw + 180.0, 40.0, warm)
+            count("platform_signs")
     zt0, zt1 = CANOPY_TOP - 1.0, CANOPY_TOP + 110.0
     if not ok_box(clear, fr.aabb(-STATION_HALF - 10.0, STATION_HALF + 10.0, -PLAT_OUT - 10.0, PLAT_OUT + 10.0,
                                  CANOPY_TOP, zt1 + 10.0), f"{st['name']} roof signs"):
