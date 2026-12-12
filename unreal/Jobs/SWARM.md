@@ -33,15 +33,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 22 | `city_hq_kit` | Our HQ tower as a reusable enterable building, copied to four blocks; one-line swap for a skyscraper | `hqk_` | `City/RealBuildings` | | done (on main) |
 | 23 | `city_bldg_types` | More real building types: mid-rise office, retail podium with walk-in shops, residential block | `bldk_` | `City/RealBuildings` | 22 | done (on main) |
 | 24 | `city_parking` | Parking garages: multi-storey decks with ramps, entries and parked cars inside (Quinn) | `pkgx_` | `City/Parking` | | open (Quinn) |
-| 25 | `city_plazas` | Plazas and pocket parks on the free block corners | `plzx_` | `City/Plazas` | | open |
-| 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | open |
-| 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | open |
-| 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | open |
+| 25 | `city_plazas` | Plazas and pocket parks on the free block corners | `plzx_` | `City/Plazas` | | done (on main) |
+| 26 | `city_shops` | Street-level shops and cafes along the grid streets (not the Paseo) | `cafx_` | `City/Shops` | | done (on main) |
+| 27 | `city_furniture` | Street furniture and lighting on the grid sidewalks | `furnx_` | `City/Furniture` | | done (on main) |
+| 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | claimed (Alex) |
 | 29 | `city_marina` | Waterfront and marina: pontoons, berths, yachts, a harbour walk | `marx_` | `Bay/Marina` | | open |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | open |
-| 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | open |
-| 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | open |
-| 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | open |
+| 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
+| 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (on main) |
+| 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (on main) |
 | 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | open |
 | 35 | `out_north` | North district: new blocks past the north edge | `onorx_` | `City/Outskirts/North` | | open |
 | 36 | `out_south` | South district: new blocks past the south edge | `osoux_` | `City/Outskirts/South` | | open |
@@ -50,6 +50,18 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 39 | `out_southwest` | Southwest district | `oswx_` | `City/Outskirts/Southwest` | | open |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
 | 41 | `bay_inlet` | A natural inlet joining the bay to the ocean (PC Claude session only: landscape edit) | `inletx_` | `Bay/Inlet` | PC polish done | queued (PC) |
+| 42 | `bayx_east_streets` | East pad: hide the old blocky towers, lay a real street grid | `bxes_` | `Bay/East/Streets` | | open |
+| 43 | `bayx_east_towers` | East pad: real towers and mid-rises on the new blocks | `bxet_` | `Bay/East/Towers` | 42 | open |
+| 44 | `bayx_east_life` | East pad: cars, palms, lamps, lit shops, waterfront walk | `bxel_` | `Bay/East/Life` | 42, 43 | open |
+| 45 | `bayx_north_streets` | North pad: hide the old blocky towers, lay a real street grid | `bxns_` | `Bay/North/Streets` | | open |
+| 46 | `bayx_north_towers` | North pad: real towers and mid-rises on the new blocks | `bxnt_` | `Bay/North/Towers` | 45 | open |
+| 47 | `bayx_north_life` | North pad: cars, palms, lamps, lit shops, waterfront walk | `bxnl_` | `Bay/North/Life` | 45, 46 | open |
+| 48 | `bayx_south_streets` | The big empty lot west of the bay: streets tied into the grid and the east pad | `bxss_` | `Bay/South/Streets` | 41 | held |
+| 49 | `bayx_south_blocks` | The big empty lot: buildings and a park on the new blocks | `bxsb_` | `Bay/South/Blocks` | 48 | held |
+| 50 | `bayx_mid_park` | The bare strip south of the bayfront park: park extension and a plaza | `bxmp_` | `Bay/MidPark` | | open |
+| 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | open |
+| 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
+| 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
 
 The reception desk and the CEO office also got a final pass after Bridget's cleanup. Ryan moved it off Kori (Dec 9); Bridget ran it: desk PR #128, CEO office PR #129.
 
@@ -288,7 +300,8 @@ it needs a change, ask Bridget.
 # City build-out (Dec 11): jobs 24-33
 
 **Which models (Ryan, Dec 11):** "Use all my army outside of Claude, Grok, Muse and ChatGPT. We need to use those fuckers more
-and stop burning my tokens." Workers on jobs 24-40 use **no Claude (Haiku included), Grok, Muse (Muse CLI, Muse Spark) or
+and stop burning my tokens." **Update (Ryan, Dec 12): "We need to use MuseSpark."** Muse Spark is allowed again (Alex and
+Katrina run on it); Claude, Grok and ChatGPT/Codex are still out. Workers on jobs 24-40 use **no Claude (Haiku included), Grok, Muse (Muse CLI, Muse Spark) or
 ChatGPT/Codex models**. Use Luna, Gemini, OpenCode with a non-Muse model (Inkling 2 Mini, DeepSeek and the like), Hermes,
 Zed or Cursor on a non-Claude model, and local models on the Mac (none on the PC while Unreal is open). Bridget only
 reviews and merges.
@@ -471,3 +484,100 @@ height in the level first** (its water actor or plane), because this reading com
 - **Additions only, apart from the landscape:** don't move, hide or remove any actor. If the best route runs into something
   built (a park, promenade, a building), route round it or stop and say so. Log what was lowered (area, depth) in
   `unreal/Scripts/bay_inlet.txt`, and push any script you used as `unreal/Scripts/bay_inlet.py`.
+
+---
+
+# Outside cleanup (Dec 12): jobs 42-53
+
+Ryan (Dec 12): "If you got a whole bunch of bots, a fucking swarm of bots working on the outside stuff to continue to clean
+that shit up." And, of the old district across the bay: "We've got the good-looking city and then we've got the bullshit
+shitty part of the city. Which looks fake as fuck and doesn't have any roads in it."
+
+Bridget walked the outside on Dec 12 (aerial, top-down and street shots). The downtown grid, the Paseo, the bayfront park
+and the promenade are the bar: real streets with lanes and cars, sidewalks, palms, lit shop fronts, real-scale towers.
+What falls short:
+
+- **The two old pads in the bay** (`tower_city_bay.py`, labels `bay_b1000`-`bay_b1040`): white boxes with cartoon square
+  windows, plain glass cylinders with domed tops, stepped grey-blue towers, packed on a grey seawall slab with no roads,
+  sidewalks, cars or street life. East pad: `bay_slab_e`, x 24000..40000, y -10000..12000 (`bay_b1000`-`bay_b1022`).
+  North pad: `bay_slab_n`, x -4000..9000, y 24000..40000 (`bay_b1023`-`bay_b1040`). Slab top z -3740.
+- **Empty white lots:** `bay_ground_south` (x 6500..30000, y -40000..-9000), the big flat lot west of the bay with a thin
+  green edge; and the bare part of `bay_ground_mid` south of the bayfront park (x -3290..6500, y -40000..-12400). The bare
+  ground on both sides of the downtown grid (y > 25500 and y < -37500) is already jobs 35 and 36.
+- **The brown hills** round the basin are low-poly with jagged dark facets.
+- **A thin magenta line** hangs in the air near the tower in Ryan's aerial shot.
+- **The far-coast villages** (`promx_house_*`, `bay_coast_coast_house_*`) read as toy houses from the tower and the air.
+
+Same rules as jobs 24-40 (the City build-out rules in `RULES.md`, the model rule above): every spot checked with
+`Scripts/city_clear.py`, scripts only, one shared checkout, no big files, the look of the good side (whites, greys, glass,
+brushed and dark metal, no browns, real proportions, invented names). Downtown streets are 30 m wide (`city_plan.py`); copy
+their layout and their part builders (`city_grid.py`, `street_traffic.py`, `street_life.py`, `city_hq_kit.py`,
+`city_bldg_types.py`, `bay_cars_detail.py`) under your own prefix.
+
+**Props come from the asset kit once it lands** (Ryan, Dec 12: build desks, chairs, planters and the like as assets in
+Blender or Sculpta, not as geometry made in Unreal). Until the kit is in, reuse the existing project meshes and builders
+for cars, palms, lamps and benches; when a kit asset exists for a prop, use it instead. Your script builds only what
+belongs to the level: roads, kerbs, paving, buildings, terrain.
+
+**Hiding, not deleting.** Jobs 42 and 45 are the only ones here that touch existing actors, and only the old pad towers
+listed: hide them (every component's visibility off, actor hidden in game), never delete them, so they come back if the
+new pad is removed. `city_clear.Clearance` skips hidden actors, so the ground is free for jobs 43-44 and 46-47 after that.
+
+## 42. `bayx_east_streets` (needs nothing)
+Hide `bay_b1000`-`bay_b1022` (log each label; stop with an error if none are found on the first run). Then lay a street
+grid on the east pad: blocks about 60-90 m, streets 20-30 m with asphalt, lane markings, kerbs, 5 m sidewalks, zebra
+crossings at every junction, street lamps every 25 m, and a waterfront road or promenade round the pad's edge. Tie one
+avenue into `bay_ground_south` where the pad meets it (x 24000..30000, y about -10000), butting the asphalt edge to edge at
+the same height. Write the block rectangles you made to `unreal/Scripts/bayx_east_blocks.json` (x0, x1, y0, y1, ground z)
+so jobs 43 and 44 build to them.
+
+## 43. `bayx_east_towers` (needs 42)
+On the blocks in `bayx_east_blocks.json`: a waterfront downtown that matches the good side. A mix of glass towers
+(30-60 storeys, curtain walls with mullions and spandrels, set-backs, rooftop plant), 8-15 storey mid-rise offices and
+residences, and podiums with lit, glass ground-floor shops and lobbies. One or two landmark towers. Real floor-to-floor
+heights (3.6-4 m office, 3.1 m residential). Exteriors only. Keep 3 m inside each block line.
+
+## 44. `bayx_east_life` (needs 42, 43)
+On the east pad's streets and sidewalks: parked and moving cars in the lanes, palms and street trees in grates between the
+lamps, benches, bins, bus stops, cafe seating outside the lit shops, string lights along the waterfront walk, railings at
+the water edge. Never on crossings or junctions; keep a 2 m walking lane clear.
+
+## 45. `bayx_north_streets` (needs nothing)
+As job 42, on the north pad: hide `bay_b1023`-`bay_b1040` (including the 315 m spike, `bay_b1032`), lay the grid, tie an
+avenue into the downtown ground at the pad's west edge (x about -4000), and write `unreal/Scripts/bayx_north_blocks.json`.
+
+## 46. `bayx_north_towers` (needs 45)
+As job 43, on `bayx_north_blocks.json`.
+
+## 47. `bayx_north_life` (needs 45, 46)
+As job 44, on the north pad.
+
+## 48. `bayx_south_streets` (held: needs 41)
+The big empty lot west of the bay (`bay_ground_south`). Job 41's inlet runs across it, so this waits until the channel is
+in. Then: a street grid on the dry land either side of the channel, carried on from the downtown grid's streets and tied
+into job 42's avenue, with a bridge (job 41's look) wherever a street crosses the channel. Write
+`unreal/Scripts/bayx_south_blocks.json`.
+
+## 49. `bayx_south_blocks` (held: needs 48)
+On `bayx_south_blocks.json`: mostly 6-14 storey mid-rise and residential with lit ground floors, one block as a park
+(lawns, paths, trees, a fountain or reflecting pool, benches), and street life as in job 44.
+
+## 50. `bayx_mid_park` (needs nothing)
+The bare strip south of the bayfront park (`bay_ground_mid` south of `bay_lawn`: x -3290..6500, y -40000..-12400): carry
+the bayfront park on (same grass, paths, tree mix and benches as `parkx_`), with a paved plaza and a water feature where it
+meets the promenade. Stay out of x > 6500 (job 48's lot) and of the inlet's route once job 41 has set it.
+
+## 51. `coast_houses` (needs nothing)
+The far-coast villages across the water (`promx_house_*`, `promx_garage_*`, `promx_basement_*`, `bay_coast_coast_house_*`):
+build real houses in their place (white render and glass, flat or low roofs, terraces, pools, garden walls, real window
+sizes and storey heights), then hide the old ones (the second exception to "additions only", same rule as 42: hide, never
+delete). They're seen from 300 m and more, so spend the detail on silhouette and windows, not on small parts.
+
+## 52. `terr_hills` (PC Claude session only)
+The brown hills round the basin (`terrx_*` from `out_terrain.py`) show jagged dark facets from the tower and the air. Make
+them read as real hills: a finer mesh or smoothed normals, a rock-and-scrub material with variation instead of flat brown,
+and scattered scrub. Don't change the hills' outline as seen from Ryan's office.
+
+## 53. `debug_line` (PC Claude session only)
+Find what draws the thin magenta line hanging in the air near the tower in Ryan's Dec 12 aerial shot (a debug draw, a
+spline, a stray thin mesh or a cable), and remove or hide it. Log what it was.
