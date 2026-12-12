@@ -1548,7 +1548,9 @@ def build(mats, meshes, terr):
                     if side == "S":
                         return (cx + l0, cx + l1, cy0 - a1, cy0 - a0)
                     return (cx + l0, cx + l1, cy1 + a0, cy1 + a1)
-                sgn = {"W": -1, "E": 1, "S": 1, "N": -1}[side]
+                # approaching lanes when driving on the right (street_traffic: +y is the car's right), e.g. the
+                # E leg's westbound cars drive at -y; the old signs put the bar over the departing lanes
+                sgn = {"W": 1, "E": -1, "S": -1, "N": 1}[side]
                 for k in range(17):                         # zebra: 17 bars 50 wide, 100 pitch, 400 long
                     l0 = -825.0 + 100.0 * k
                     r = R(XW0, XW1, l0, l0 + 50.0)
