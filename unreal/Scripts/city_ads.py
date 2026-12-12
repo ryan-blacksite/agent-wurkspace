@@ -24,8 +24,9 @@ Every actor of a frame is labelled adsx_<place>_<nn>_<part>_<SIZE> (one Instance
 group per actor, as every city job does), so a frame is found by its adsx_<place>_<nn>_ prefix, and every actor
 of it ends in its size: a frame can be rented, moved or re-skinned as a unit, or by size.
 
-Additions only. Destroys only its own adsx_ actors at the start. Every spot is checked with city_clear
-(Clearance / is_clear / claim) and stood on clear.ground; anything not clear is skipped and logged.
+Additions only, except trees and shrubs in its own spot. Destroys only its own adsx_ actors at the start. Every spot
+is checked with city_clear (Clearance / is_clear / claim, clear_vegetation=True) and stood on clear.ground: trees and
+shrubs in the spot are removed and logged; anything else in the way means the spot is skipped and logged.
 Never saves anything.
 
 Run in the live editor (PC session only):   py "Scripts/city_ads.py"
@@ -594,7 +595,7 @@ def run():
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors")
     ad_colors()
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     M = build_materials()
 
     # 1. the Strip first: most of them, big and glowing
@@ -630,7 +631,8 @@ def run():
     spawn_texts()
     made = ", ".join(f"{v} {k[1]}" for k, v in sorted(N.items()))
     log(f"frames by place and size: {made or 'none'}")
-    log(f"skipped {SKIPPED[0]} spots for ground, {clear.skipped} spots that were not clear")
+    log(f"skipped {SKIPPED[0]} spots for ground, {clear.skipped} spots that were not clear, "
+        f"{clear.cleared} tree/shrub pieces cleared")
 
 
 try:

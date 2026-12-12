@@ -9,7 +9,9 @@ What it builds (label prefix tramx_, folder City/Tram; additions only, nothing e
   A pale concrete box deck 9 m wide (TRAM_GAUGE_W), glass parapets with steel caps, rails on the deck, and curves of
   75 m radius at the four corners. Built from 5 m pieces. Single columns every TRAM_COLUMN_EVERY (30 m), each with a
   cap under the deck. Every spot is checked with city_clear before it is placed; a column that is in the way shifts
-  along the line (never into a lane), and a deck piece that is in the way is skipped and logged.
+  along the line (never into a lane), and a deck piece that is in the way is skipped and logged. Trees and shrubs
+  under the line are not "in the way": city_clear (clear_vegetation=True) removes the ones inside a piece's box and
+  logs them.
 - Eight stations (TRAM_STATIONS, 60 m long): side platforms either side of the two tracks (one per track: a centre
   island won't fit between tracks 4.5 m apart without widening the deck), a long glass canopy, two stair-and-lift cores
   to the street on each side of the road (the River Walk station keeps its west side only, because its east side is
@@ -655,7 +657,7 @@ def run():
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors")
 
-    clear = CC.Clearance(own_prefix=P, log=log)
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     MATS.update(build_materials())
     B = Batch()
 
@@ -677,7 +679,7 @@ def run():
     B.flush()
 
     log("placed: " + (", ".join(f"{k} {v}" for k, v in sorted(CNT.items())) or "nothing"))
-    log(f"skipped {clear.skipped} spots that were not clear")
+    log(f"skipped {clear.skipped} spots that were not clear; cleared {clear.cleared} tree/shrub pieces in the way")
 
 
 try:
