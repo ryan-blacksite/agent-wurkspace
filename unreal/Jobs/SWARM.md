@@ -4,6 +4,9 @@ Ryan (Dec 9): go on the office swarm. Read `RULES.md` first. Take the first `ope
 Claim it with a `swarm/<job-id>` branch (see `RULES.md`). PC and Mac workers share this list; the claim branch
 is what stops two workers taking the same job, so always claim before you start.
 
+Before you hand in, do the self-review passes in `RULES.md` (at least one bug pass and one cleanup pass, held to the
+photoreal bar) and list what each pass found. A script handed in without them goes back to the worker.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
