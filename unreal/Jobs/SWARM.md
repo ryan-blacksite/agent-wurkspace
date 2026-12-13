@@ -338,9 +338,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 417 | `audit_ground` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) floating above or sunk into the ground, and write `unreal/Jobs/AUDIT_GROUND.md` | `audgrx_` | `none (read-only)` |  | open |
 | 418 | `par_muscle_beach` | Outdoor beach gyms on the wider beaches: rings, pull-up rigs, a lifting platform, a juice bar, shade sails | `pmbx_` | `City/Paradise/MuscleBeach` |  | open |
 | 419 | `par_pickleball` | Pickleball courts in ring 2 and ring 3: three or four lit courts, a clubhouse bar with a terrace, bleachers | `pplx_` | `City/Paradise/Pickleball` |  | open |
-| 420 | `par_climbing_parks` | Outdoor climbing and bouldering parks: sculpted climbing walls, soft-fall ground, a cafe deck, lights | `pclx_` | `City/Paradise/ClimbingParks` |  | open |
-| 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | open |
-| 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | open |
+| 420 | `par_climbing_parks` | Outdoor climbing and bouldering parks: sculpted climbing walls, soft-fall ground, a cafe deck, lights | `pclx_` | `City/Paradise/ClimbingParks` |  | done |
+| 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | done |
+| 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | done |
 | 423 | `par_waterfall_bars` | Bars tucked beside man-made waterfalls in the big parks: rock falls into a pool, a bar deck behind a glass rail, lanterns | `pwbx_` | `City/Paradise/WaterfallBars` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
