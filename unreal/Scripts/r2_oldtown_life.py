@@ -72,6 +72,11 @@ Palette check: stone, pale stone, white trim, black and dark metal, brushed stee
 green awnings, warm bulbs, lantern glow and car paints only; soil and leaf greens read dark neutral; no brown
 facades, awnings or furniture (the wicker-look basket stays stone grey, never rattan brown).
 
+Fix (job 189, `fix_pass_r2_oldtown_life`): the bike tyres' 10-segment ring started at 0 degrees, so no joint sat
+at the bottom and the lowest chord left the tyre's underside 1.5 cm above the ground. The ring is turned half a
+segment (18 degrees) and sized (0.12 cm larger) so the bottom joint's underside sits exactly at z 0 where
+bike_rack() stands the frame; the wheel centre and rim are unchanged.
+
 Run in the live editor (PC session only, after job 113 r2_oldtown):
     py "Scripts/r2_oldtown_life.py"
 Log: r2_oldtown_life.txt next to this script.
@@ -530,12 +535,13 @@ def cafe_pavilion(b, clear, rng, f, lx, ly, what):
 
 def bike(bf, rng, paint):
     """A bicycle in bf (facing +x): open spoked wheels, a diamond frame, fork, bars, saddle, chain and a basket."""
-    R = 34.0
+    R, TROD = 34.0, 2.5
+    TR = R - TROD * math.cos(math.radians(18.0))   # fix 189: ring radius for z 0 at the bottom joint
     for wx in (-52.0, 52.0):
-        for k in range(10):                    # tyre as a 10-segment ring (outer 34, same ground contact)
-            a0, a1 = math.radians(k * 36.0), math.radians((k + 1) * 36.0)
-            rod_to(bf, "bk_tyre", "tyre", wx + 31.5 * math.cos(a0), 0.0, R + 31.5 * math.sin(a0),
-                   wx + 31.5 * math.cos(a1), 0.0, R + 31.5 * math.sin(a1), 2.5)
+        for k in range(10):                    # tyre: 10-segment ring, half a segment turned (fix 189) for z 0
+            a0, a1 = math.radians(18.0 + k * 36.0), math.radians(18.0 + (k + 1) * 36.0)
+            rod_to(bf, "bk_tyre", "tyre", wx + TR * math.cos(a0), 0.0, R + TR * math.sin(a0),
+                   wx + TR * math.cos(a1), 0.0, R + TR * math.sin(a1), TROD)
         for k in range(8):                     # rim as an 8-segment ring inside the tyre
             a0, a1 = math.radians(k * 45.0), math.radians((k + 1) * 45.0)
             rod_to(bf, "bk_rim", "rim", wx + 26.0 * math.cos(a0), 0.0, R + 26.0 * math.sin(a0),
