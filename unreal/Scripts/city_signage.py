@@ -846,7 +846,7 @@ def district_at(x, y):
         return "business"
     for k, d in OP.DISTRICTS.items():
         if c in d["cols"] and r in d["rows"]:
-            return DISTRICT_OF[k]
+            return DISTRICT_OF.get(k)  # Dec 13: districts added later (hillside) get no wayfinding target
     return None
 
 
