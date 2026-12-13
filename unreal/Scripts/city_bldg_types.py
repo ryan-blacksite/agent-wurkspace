@@ -468,7 +468,32 @@ def footprint(block, origin, yaw, W, D, fc):
             max(min(p[1] for p in pts), min(y0, y1)), min(max(p[1] for p in pts), max(y0, y1)))
 
 
+
+def blocks_with_ours():
+    """Blocks that already carry one of this job's buildings (from the actors' bounds, before they are cleared). A
+    re-run must not lose a building because a later job dressed the street round it: on these blocks a clearance
+    veto is logged and the building goes back up anyway."""
+    ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    out = set()
+    for a in ea.get_all_level_actors():
+        if not a.get_actor_label().startswith(P):
+            continue
+        try:
+            c = a.get_actor_bounds(False)[0]
+        except Exception:   # noqa: BLE001
+            continue
+        for b in CP.blocks():
+            x0, x1, y0, y1 = CP.block(b)
+            if min(x0, x1) <= c.x <= max(x0, x1) and min(y0, y1) <= c.y <= max(y0, y1):
+                out.add(b)
+                break
+    return out
+
+
 def run():
+    had = blocks_with_ours()
+    if had:
+        log(f"blocks that had our building before this run: {sorted(had)}")
     log(f"cleared {BK.clear_prefix(P)} {P} actors")
     entries = [(b, e) for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") in KINDS]
     others = [(b, e.get("kind")) for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") not in KINDS]
@@ -515,7 +540,9 @@ def run():
             qx0, qx1, qy0, qy1 = footprint(block, origin, yaw, spec["W"], spec["D"], fc)
             top = z + floors * CP.STOREY + 2000.0   # roof + mast + aviation ball, with margin
             if not spot_ok(clear, qx0, qx1, qy0, qy1, z - 50.0, top, f"{block} {kind}"):
-                continue
+                if block not in had:
+                    continue
+                log(f"{block}: our building stood here before this run; rebuilding it anyway")
             before = len(BK.K.made)
             b, rep = build_kind(kind, block.replace("-", "").lower(), block, origin, yaw, floors,
                                 look, z, e.get("name"))
