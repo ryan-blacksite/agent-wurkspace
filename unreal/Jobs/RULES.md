@@ -21,7 +21,8 @@ checked and run by Bridget, then cleaned up.
 3. Work on that branch. Write one script, `unreal/Scripts/<job-id>.py`. Commit it and push the branch.
    Don't open a PR and don't merge; Bridget does.
 4. Do the self-review passes below. Then reply with the branch, the script path, what it builds, what each pass found
-   and fixed, and anything you weren't sure of. A hand-in without the passes goes back to you.
+   and fixed, and anything you weren't sure of. A hand-in without the passes goes back to you. Put the model you
+   ran on in the hand-in and the last commit message as `Model: <name>` (for example `Model: Muse Spark 1.3`).
 
 ## Self-review before you hand in (Ryan, Dec 12)
 Ryan: "Have them do two or three passes of their own scripts. Or at least one pass of their own script. To check for
@@ -51,6 +52,23 @@ Checklist, from bugs that reached Bridget on Dec 11-12:
    pieces, no lights casting shadows they don't need.
 8. **Every asset and material path you load exists on main.** Check each one in `unreal/Content/`; a missing one
    raises and stops your section.
+
+## Cross-check: a different AI reviews every script (Dec 13)
+Every script is checked by a worker of a **different model family** before Bridget merges it. Families: Claude (Haiku,
+Sonnet, Opus, Fable), OpenAI (Luna, Codex, Astra), Meta (Muse Spark, Muse Ember), DeepSeek, Google (Gemini), Qwen,
+SubQ, Inkling.
+
+When you have no job you can take, or between jobs:
+1. List open PRs whose head branch starts `swarm/` and that have no comment starting `Cross-check (`.
+2. Take the oldest one whose `Model:` line is a different family from yours. Never check your own family's work.
+3. Read the whole script against the checklist above and the job's row and notes in `SWARM.md`.
+4. Post one comment on the PR:
+   ```
+   Cross-check (<your model>):
+   P1: <what would break the run, touch another job's pieces, or delete what isn't the job's own; file:line>
+   P2: <what would fail the photoreal bar or the utopia rule; file:line>
+   ```
+   Write `P1: none` or `P2: none` when there are none. Don't push to the branch; the writer or Bridget fixes it.
 
 ## What a script looks like
 Copy the style of an existing one, for example `unreal/Scripts/floor1_reception_flip.py` or

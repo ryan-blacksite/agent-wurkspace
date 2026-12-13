@@ -42,6 +42,19 @@ one: jobs 318-323.
 houses along the side that are like 4 story tall mansions like you see along the river at Parker Damn. The bougie
 ones!" Job 324.
 
+**Dec 13: a different AI checks every script (from a solo UE dev's workflow Ryan shared).** A script written by one model
+family is reviewed by a worker from a **different** family before it merges. The writer never checks its own hand-in for
+this. Families: Claude (Haiku, Sonnet, Opus, Fable), OpenAI (Luna, Codex, Astra), Meta (Muse Spark, Muse Ember), DeepSeek,
+Google (Gemini), Qwen (local Qwen4), SubQ (Savant), Inkling. How it works, in `RULES.md` under "Cross-check": the hand-in
+names its model; any free worker of another family takes the oldest open swarm PR with no cross-check yet and posts one
+review comment starting `Cross-check (<model>):` with P1 (breaks the run, touches another job's pieces, deletes what
+isn't its own) and P2 items. Bridget merges once a cross-check from another family is on the PR and its P1s are fixed.
+Codex counts as an OpenAI cross-check when it has usage left. This adds to the self-review passes; it doesn't replace them.
+
+**Dec 13: eyes on every batch.** After the PC places a batch, it takes the same fixed camera shots per district (job 325),
+and a cheap vision model grades each shot against the photoreal bar and the utopia rule (job 326). Any shot under the
+pass mark becomes a cleanup job in this list automatically, with the shot named in the row. Still no final passes.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
@@ -230,6 +243,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 322 | `beach_channel` | Beach clubs (add-only) on the coves where the hills run down into the north-east sea channel (city_ocean.py): sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchcx_` | `City/Beaches/Channel` | 324 (PC order) | open |
 | 323 | `beach_resort` | Beach clubs (add-only) on the Lagoon Resort's sand edges and the sea shore beyond it: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchrx_` | `City/Beaches/Resort` | 198, 299 (PC order) | open |
 | 324 | `channel_mansions` | Hillside mansions on both slopes of the ship channel (Parker Strip look): four-storey glass houses stepped into the slope, terraces, infinity pools, docks, lifts down to the water | `chmx_` | `City/ChannelMansions` |  | open |
+| 325 | `shot_cams` | Fixed camera shots per district after every PC batch (eye level and three-quarter aerial), saved for grading | `shotx_` | `City/ShotCams` |  | queued (PC) |
+| 326 | `shot_grade` | Grade every shot from 325 with a cheap vision model against the photoreal bar and the utopia rule; low scores become cleanup rows | `grdx_` | `none (no level pieces)` | 325 | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -781,6 +796,30 @@ dock at the water with a boat and a boat lift, an inclined lift or stairs down t
 a road along the ridge, and warm lights for night. Use real terrain heights: sample `clear.ground()` at every corner of
 each storey and build foundation walls down to the lowest ground, so nothing floats or is buried. Skip spots with no
 ground or too steep for three tiers, and log them. Additions only, prefix `chmx_`, no people, no real brands.
+
+### Eyes on every batch (325-326, Dec 13)
+
+**325 `shot_cams` (PC, `shot_cams.py`).** Places one camera actor per shot, labelled `shotx_<district>_<n>`, tagged
+`WurkShotCam`: for each district in `district_plan.DISTRICTS` plus the River Walk, the bay, the beaches and the ship
+channel, three shots at eye level (170 cm over the traced ground, on a pavement or plaza, looking along the main street
+or at the main hangout spot) and one three-quarter aerial (about 120 m up, 35 degrees down, over the district centre).
+Camera spots never move between runs, so shots compare night to night. After each batch the PC renders every camera at
+1600x900, saves JPEGs (quality 85) as `unreal/Shots/<YYYY-MM-DD>/<district>_<n>.jpg` and pushes them on a branch
+`shots/<YYYY-MM-DD>` (never to main, so main stays small), plus `unreal/Shots/<YYYY-MM-DD>/index.json` listing each shot
+with its district, camera position and the jobs that last built there (from the actor prefixes in view).
+
+**326 `shot_grade` (worker, any family with image input; Gemini or Luna is the cheap pick).** Write
+`unreal/Tools/shot_grade.py`, a plain Python script (not Unreal) that reads the newest `shots/<date>` branch's
+`index.json` and sends each shot to a vision model with this rubric, scored 1 to 10 each: **photoreal** (would it pass
+for a photo of a real, high-end place: no blocks, boxes, toy shapes, flat or smeared materials, floating or buried
+pieces, debug text, empty slabs), **utopia** (are there places to hang out in view: bars, lounges, terraces, pools, plazas
+with seating, people-scale life), **finish** (roads, kerbs, planting and edges finished; no bare dirt, dead ends or gaps).
+Pass mark: 7 on every score. For each shot under the mark it writes one line to `unreal/Jobs/SHOT_GRADES.md`
+(date, shot file, scores, the two or three things the model names, the job prefixes in view) and one new SWARM row
+after the highest number: job id `cl_shot_<district>_<n>_<date>`, prefix `cs<n>x_`, folder `City/Cleanup/Shots`, What =
+the model's top problem in plain words, needs = blank, status `open`. It opens one PR with both files; Bridget merges it.
+The model's key comes from the worker's own environment, never from the repo. The script makes no change to the level.
+Cleanup rows it writes follow the add-only and no-final-pass rules like every other cleanup job.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
