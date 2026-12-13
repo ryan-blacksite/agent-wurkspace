@@ -115,6 +115,56 @@ DISTRICTS_RING2 = {
 }
 DISTRICTS.update(DISTRICTS_RING2)
 
+# ------------------------------------------------------------------ ring 3 (Dec 13, jobs 190-198)
+# Ryan wants "a whole bunch of new fucking districts in this city looking good". A third ring at the same pitch (90 m
+# blocks, 30 m streets) round ring 2's outer edge roads. Nobody has checked that the landscape reaches it: where
+# Clearance.ground() finds no ground, or only water, skip the spot and log it. Same rules as rings 1 and 2.
+COLS_RING3 = {                     # west of column I; ring 2's outer edge road (x -115330..-112330) sits between I and J
+    "J": (-124330.0, -115330.0),
+    "K": (-136330.0, -127330.0),
+}
+ROWS_RING3 = {                     # north of N7 (past ring 2's north edge road) and south of S8 (past its south edge road)
+    "N8": (85500.0, 94500.0),
+    "N9": (97500.0, 106500.0),
+    "S9": (-106500.0, -97500.0),
+    "S10": (-118500.0, -109500.0),
+}
+ALL_COLS.update(COLS_RING3)
+ALL_ROWS.update(ROWS_RING3)
+OUTER_RING3 = (-139330.0, -7330.0, -121500.0, 109500.0)   # the whole city once ring 3 is built (streets included)
+
+_R2_AVES = [(-103330.0, -100330.0), (-115330.0, -112330.0)]   # ring 2's two avenues (between H and I, its edge road)
+# Ring 3's new streets (job 190 builds all of them, joined to ring 2's edge roads where they meet).
+RING3_AVENUES = [
+    (-127330.0, -124330.0, -121500.0, 109500.0),   # between J and K
+    (-139330.0, -136330.0, -121500.0, 109500.0),   # the new outer edge road
+] + [  # every ring 1 and ring 2 avenue (and the downtown avenues) carried on north and south across ring 3
+    (a[0], a[1], 85500.0, 109500.0) for a in CP.AVENUES + NEW_AVENUES[:3] + _R2_AVES
+] + [
+    (a[0], a[1], -121500.0, -97500.0) for a in CP.AVENUES + NEW_AVENUES[:3] + _R2_AVES
+]
+RING3_CROSS_STREETS = [
+    (-139330.0, -7330.0, 94500.0, 97500.0),        # between N8 and N9
+    (-139330.0, -7330.0, 106500.0, 109500.0),      # the new north edge road
+    (-139330.0, -7330.0, -109500.0, -106500.0),    # between S9 and S10
+    (-139330.0, -7330.0, -121500.0, -118500.0),    # the new south edge road
+] + [  # ring 1's and ring 2's cross streets and edge roads carried west across J and K
+    (-139330.0, -115330.0, c[2], c[3]) for c in CP.CROSS_STREETS + NEW_CROSS_STREETS[:6] + RING2_CROSS_STREETS[:4]
+]
+
+# Ring 3's districts: one job each (191-198), no shared blocks. Themes are in district_plan.THEMES.
+DISTRICTS_RING3 = {
+    "lakeside": {"cols": ["A", "B", "C", "D"], "rows": ["N8", "N9"]},                       # job 191
+    "campus": {"cols": ["E", "F", "G"], "rows": ["N8", "N9"]},                              # job 192
+    "estates": {"cols": ["H", "I", "J", "K"], "rows": ["N8", "N9"]},                        # job 193
+    "fashion": {"cols": ["J", "K"], "rows": ["N1", "N2", "N3", "N4", "N5", "N6", "N7"]},   # job 194
+    "market": {"cols": ["J", "K"], "rows": ["S1", "S2", "S3", "S4"]},                       # job 195
+    "music": {"cols": ["J", "K"], "rows": ["S5", "S6", "S7", "S8"]},                        # job 196
+    "cinema": {"cols": ["A", "B", "C", "D"], "rows": ["S9", "S10"]},                        # job 197
+    "resort": {"cols": ["E", "F", "G", "H", "I", "J", "K"], "rows": ["S9", "S10"]},        # job 198
+}
+DISTRICTS.update(DISTRICTS_RING3)
+
 SLOPE_BUILD = 600.0    # max ground height difference under a building footprint (cm); more than this: skip the lot
 SLOPE_ROAD = 0.10      # max road grade (10 %); a street segment steeper than this stops there
 EDGE_KEEP = 1500.0     # keep buildings 15 m inside their block (sidewalk + setback)

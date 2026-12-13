@@ -201,6 +201,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | open |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | open |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
+| 190 | `ring3_roads` | Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | open |
+| 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | open |
+| 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | open |
+| 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | open |
+| 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | open |
+| 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | open |
+| 196 | `r3_music` | Music Row: a concert hall, live music bar rows with marquees, jazz clubs, record store rows, music lofts | `musx_` | `City/Ring3/Music` | 190 (PC order) | open |
+| 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | open |
+| 198 | `r3_resort` | The Lagoon Resort: a huge lagoon pool with sand edges, resort hotels, cabana rows, a beach club, villas | `rsrx_` | `City/Ring3/Resort` | 190 (PC order) | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -434,6 +443,36 @@ nothing on asphalt or through buildings). 187 `r2_seams` adds new pieces only, i
 sidewalks and districts meet ring 1's edge roads (`outskirts_plan.NEW_AVENUES`, `NEW_CROSS_STREETS`), find gaps, steps
 and overlaps with `city_clear.Clearance` and patch them with kerb, sidewalk, lamp and planting pieces matching
 `out_roads.py`. Never edit another job's script. Every RULES.md pass holds.
+
+### Ring 3: new districts (190-198, Dec 13)
+A third ring round ring 2, laid out in `outskirts_plan.py` (`COLS_RING3`, `ROWS_RING3`, `RING3_AVENUES`,
+`RING3_CROSS_STREETS`, `DISTRICTS_RING3`) with themes in `district_plan.THEMES` and centres in `district_plan.DISTRICTS`.
+Nobody has checked that the landscape reaches ring 3: where `clear.ground(x, y)` finds nothing, or only water, skip that
+spot and log it (a district with nothing to stand on logs that and ends cleanly). Every other rule of 112-118 holds:
+follow the ground, plinths from the lowest ground, `SLOPE_*`, `EDGE_KEEP`, `outskirts_plan.seed(block)`, additions only,
+no people, no real brands, invented names, no browns on facades.
+
+- **190 `ring3_roads`:** build `RING3_AVENUES` and `RING3_CROSS_STREETS` the way `ring2_roads.py` (job 112) does: same
+  asphalt, kerbs, sidewalks, lamps, street trees and crossings, joined cleanly to ring 2's edge roads with no gap, overlap
+  or step. Read `ring2_roads.py` and reuse its look exactly; drop exact repeats in the plan lists as it does.
+- **191-198 districts:** build on `district_plan.theme_blocks("<theme>")` with the uses in `district_plan.THEMES["<theme>"]`,
+  the way `r2_oldtown.py` builds Old Town (read it first; same quality bar). Each must read as its own place:
+  - **191 Lakeside (`lakeside`):** one big lake across the `lake` blocks (dark water, stone edge, a lit promenade with
+    benches and lamps), restaurants on stone and glass decks over the water, a boathouse club, glass lofts.
+  - **192 The Campus (`campus`):** a lawn quad with crossing paths and trees, stone and glass lecture halls, a glass library,
+    a student theatre, a beer garden with long tables and string lights, dorm blocks.
+  - **193 The Estates (`estates`):** big modern mansions (white, glass, flat roofs, pools, lawns, long drives, gates and
+    walls), one per lot, an estate park, a country club with a clubhouse and greens, gatehouses on the entry streets.
+  - **194 Fashion Row (`fashion`):** tall glass flagship stores with lit display windows and invented brand names, boutique
+    rows, a design hotel, rooftop terraces with glass rails.
+  - **195 The Night Market (`market`):** covered market halls (steel and glass roofs), a food hall, street food lanes with
+    lantern strings and stalls, market lofts above shopfronts.
+  - **196 Music Row (`music`):** a concert hall with a glass foyer, live music bar rows with lit marquees, jazz clubs, record
+    store rows, music lofts.
+  - **197 The Cinema Quarter (`cinema`):** grand cinemas with bulb-lit marquees, a studio backlot of facade set streets
+    behind a gate, a rooftop cinema with a screen and loungers, cinema cafe rows, film lofts.
+  - **198 The Lagoon Resort (`resort`):** one huge lagoon pool with sand edges and palms across the `lagoon_pool` blocks,
+    resort hotels round it, cabana rows, a beach club, resort villas.
 
 ## City run order (Dec 12): districts first, then what stands on them
 
