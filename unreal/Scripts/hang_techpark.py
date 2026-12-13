@@ -53,6 +53,25 @@ Where things go (nothing guessed; every spot is validated before a piece is queu
   block (traces hitting tchx_terrace_pave_*) gets a fire-pit talk lounge, when those blocks can be traced;
   otherwise the kinds rotate by block. A block with no clear level spot logs every reason and builds nothing.
 
+Photoreal pass (pass_hang_techpark, job 482, Dec 13): same 10 places, same htpx_ prefix, folder and
+footprints. Moves (each logged at its line): bar stools pulled in to a 30 cm seat gap (roof cocktail
++105 -> +97, cafe terrace -120 -> -97, roof terrace 340 -> 312 from the deck edge); work-lounge talk
+cluster tightened (coffee table -120 -> -195 and turned 90 deg to lie along the sofa, chairs and their
+side table x 90 -> -90); coffee tables in the roof-terrace and fire-lounge clusters turned 90 deg and
+centred between sofa and fire (roof terrace fx-140 -> fx-150, fire lounge fx+150 -> fx+145); work-table
+chairs in from 130 cm to 105 cm off the table centre; festoon sign posts out from +-170 to +-190 cm so
+sign panels overhang them by 20 cm, not 40 (wire endpoints follow); pergola signs lowered 22 cm and the
+roof-cocktail sign set flush to its beam (1 cm float), so no panel is stabbed by the pergola slats.
+Bug fixes: the fire-pit coal bed was a 54 cm cylinder poking through the bowl wall (now a frustum tucked
+into the bowl); dining-table pedestals stopped 2 cm short of the tops; rail glass, shoe and top rail
+ended 1 cm short of every post, leaving light slits (now embedded in the posts); the back-bar light
+strip floated 7 cm below the top (now a pelmet fixed to it) and got under-shelf LED strips; the screen
+lettering floated 6 cm off the glowing face (now 2.5 cm); the umbrella canopy was 12-sided and
+single-sided, invisible from below (now 24-sided on two-sided canvas). Look: rails are translucent lit
+glass in this job's own material, and back-bar bottles are translucent shells over glowing liquid cores
+instead of solid emissive slugs; the work table's lit strip moved from mid-top to its north edge; a
+coffee table joins the roof-cocktail fire cluster. No actor hidden, nothing destroyed but htpx_*.
+
 What it builds (target 10 places, all meshes generated here, instanced):
 - rooftop cocktail bar / rooftop view lounge (on validated lab/glass-wing roofs): paver deck with a dark
   border, glass rail, a bar with a finned front, stone top, footrail and lit back-bar shelves with bottles
@@ -111,7 +130,8 @@ SEED = 27931
 
 PALM = "/Game/Exterior/Props/SM_ext_palm"      # on main: unreal/Content/Exterior/Props/SM_ext_palm.uasset
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"    # on main: unreal/Content/Exterior/Props/SM_ext_shrub.uasset
-GLASS_EXISTING = "/Game/City/Storefronts/MI/MI_SF_Glass"   # on main, used as rail glass by many jobs
+# Rail glass is this job's own translucent lit glass (pass_hang_techpark, job 482), made in build_materials
+# as M_Htpx_RailGlass; the storefront glass on main is kept for the shopfronts it was made for.
 
 # r2_techpark roof slabs, by their ISM actor labels (Batch names actors tchx_<part>_<material>_<mesh>).
 ROOF_LABELS = ("tchx_wing_roof_roof_", "tchx_lab_roof_roof_")
@@ -260,7 +280,7 @@ class Batch:
 
 
 # ------------------------------------------------------------------ materials
-def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
+def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None, opacity=None, two_sided=False):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -268,6 +288,13 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     if m is None:
         raise RuntimeError(f"could not create material {path}")
     mel.delete_all_material_expressions(m)
+    if opacity is not None:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    if two_sided:
+        try:
+            m.set_editor_property("two_sided", True)
+        except Exception as e:  # noqa: BLE001
+            log(f"  note: {name}: two_sided not set ({e})")
     try:
         m.set_editor_property("used_with_instanced_static_meshes", True)
     except Exception as e:  # noqa: BLE001
@@ -285,6 +312,10 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
         mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        o = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 450)
+        o.set_editor_property("r", float(opacity))
+        mel.connect_material_property(o, "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
 
@@ -310,19 +341,25 @@ def build_materials():
         "screen_glow": ("M_Htpx_ScreenGlow", (0.35, 0.55, 0.65), 0.20, 0.0, 1.2),
         "flame": ("M_Htpx_Flame", (1.00, 0.40, 0.06), 0.40, 0.0, 4.0),
         "coal": ("M_Htpx_Coal", (0.50, 0.12, 0.02), 0.80, 0.0, 1.2),
-        "bottle_amber": ("M_Htpx_BottleAmber", (0.35, 0.16, 0.03), 0.15, 0.0, 0.4),
-        "bottle_green": ("M_Htpx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
+        "bottle_amber": ("M_Htpx_BottleAmber", (0.55, 0.28, 0.06), 0.15, 0.0, 0.8),     # liquid cores
+        "bottle_green": ("M_Htpx_BottleGreen", (0.08, 0.30, 0.12), 0.15, 0.0, 0.6),
         "bottle_clear": ("M_Htpx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
     for key, (name, rgb, rough, metal, emit) in specs.items():
-        MAT[key] = make_mat(name, rgb, rough, metal, emit)
+        # the umbrella canvas is two-sided: a one-sided lathe vanishes from below
+        MAT[key] = make_mat(name, rgb, rough, metal, emit, two_sided=(key == "fabric_white"))
         MAT_OK[key] = True
-    if unreal.EditorAssetLibrary.does_asset_exist(GLASS_EXISTING):
-        MAT["glass"] = unreal.load_asset(GLASS_EXISTING)
-        log(f"rail glass: existing {GLASS_EXISTING}")
-    else:
-        MAT["glass"] = make_mat("M_Htpx_Glass", (0.03, 0.045, 0.06), 0.03, 0.4)
-        log("rail glass: own dark glass (storefront glass not found)")
+    # translucent shells over the glowing liquid cores above (solid emissive bottles read as slugs)
+    for key, (name, rgb, emit, opacity) in {
+        "bottle_amber_shell": ("M_Htpx_BottleAmberShell", (0.80, 0.42, 0.10), 0.25, 0.38),
+        "bottle_green_shell": ("M_Htpx_BottleGreenShell", (0.10, 0.35, 0.16), 0.20, 0.38),
+        "bottle_clear_shell": ("M_Htpx_BottleClearShell", (0.75, 0.85, 0.88), 0.15, 0.25),
+    }.items():
+        MAT[key] = make_mat(name, rgb, 0.15, 0.0, emit, opacity=opacity)
+        MAT_OK[key] = True
+    # rails: own translucent lit glass (the passes' rail-glass recipe), never an opaque band
+    MAT["glass"] = make_mat("M_Htpx_RailGlass", (0.35, 0.45, 0.48), 0.05, 0.0, 0.0, opacity=0.18)
+    log("rail glass: own translucent M_Htpx_RailGlass")
     MAT_OK["glass"] = True
     MAT_OK["palm"] = unreal.EditorAssetLibrary.does_asset_exist(PALM)
     MAT_OK["shrub"] = unreal.EditorAssetLibrary.does_asset_exist(SHRUB)
@@ -635,7 +672,7 @@ def m_side_table():
 
 def m_dining_table():
     top = MD().cyl(0.0, 0.0, 72, 78, 58, 32)
-    ped = MD().lathe(0.0, 0.0, [(0.0, 27.0), (5.0, 27.0), (8.0, 12.0), (62.0, 9.0), (70.0, 14.0)], 24, top=True)
+    ped = MD().lathe(0.0, 0.0, [(0.0, 27.0), (5.0, 27.0), (8.0, 12.0), (62.0, 9.0), (72.0, 14.0)], 24, top=True)  # flange meets the top underside at 72 (was 70: a 2 cm float)
     return [("dtable_top", top, "white"), ("dtable_ped", ped, "black_metal")]
 
 
@@ -690,14 +727,20 @@ def m_back_bar(ln):
     shelves = MD()
     for z in (58, 108, 158):                                          # three bottle shelves (tops 62/112/162)
         shelves.box(-16, 17, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.6)
-    strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 196, 199, 0.5)   # warm strip under the top
+    leds = MD()
+    for z in (55, 105, 155):                                          # LED strip under each shelf front edge (top butts the shelf underside)
+        leds.box(14, 17, -ln / 2 + 10, ln / 2 - 10, z, z + 3, 0.5)
+    strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 199, 206, 0.5)   # light pelmet fixed to the top underside (206), 2 cm clear of the top-shelf bottles
     return [(f"back_frame{int(ln)}", frame, "black_metal"), (f"back_shelf{int(ln)}", shelves, "dark_stone"),
-            (f"back_strip{int(ln)}", strip, "glow")]
+            (f"back_led{int(ln)}", leds, "glow"), (f"back_strip{int(ln)}", strip, "glow")]
 
 
 def m_bottle():
+    """A translucent glass shell over a smaller glowing liquid core (materials set per batch below)."""
     prof = [(0.0, 4.2), (20.0, 4.2), (24.0, 3.4), (29.0, 1.5), (32.0, 1.3)]
-    return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), None)]   # material set per batch below
+    shell = MD().lathe(0.0, 0.0, prof, 16, top=True)
+    liquid = MD().lathe(0.0, 0.0, [(0.0, 3.1), (18.0, 3.1), (20.0, 2.4)], 12, top=True)
+    return [("bottle_shell", shell, None), ("bottle_liquid", liquid, None)]
 
 
 def m_pergola(span_y, span_x):
@@ -723,7 +766,7 @@ def m_pergola(span_y, span_x):
 def m_umbrella():
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
-    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 24, top=True)
     canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
     return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"), ("umb_canopy", canopy, "fabric_white")]
 
@@ -754,12 +797,12 @@ def m_planter_box(s=95):
 def m_fire_pit():
     bowl = MD().lathe(0.0, 0.0, [(0.0, 32.0), (8.0, 36.0), (30.0, 52.0), (40.0, 58.0)], 28, top=False, bottom=True)
     rim = MD().tube(0.0, 0.0, 38, 44, 62, 55, 28)                     # brass rim
-    coals = MD().cyl(0.0, 0.0, 18, 34, 54, 24)                        # fills the bowl, plugs the see-through ring
+    coals = MD().lathe(0.0, 0.0, [(14.0, 36.0), (24.0, 47.0), (34.0, 56.0)], 24, top=True)  # frustum tucked into the bowl wall (a 54 cm cylinder poked through it)
     logs = MD()
     for a in (15.0, 75.0, 135.0):
         r = math.radians(a)
         logs.bar((-34 * math.cos(r), -34 * math.sin(r), 36.0), (34 * math.cos(r), 34 * math.sin(r), 38.0), 9.0)
-    flame = MD().lathe(0.0, 0.0, [(34.0, 24.0), (46.0, 15.0), (62.0, 7.0), (78.0, 1.5)], 16, top=False)
+    flame = MD().lathe(0.0, 0.0, [(34.0, 24.0), (46.0, 15.0), (62.0, 7.0), (78.0, 1.5)], 16, top=True)
     return [("fire_bowl", bowl, "black_metal"), ("fire_rim", rim, "brass"), ("fire_coal", coals, "coal"),
             ("fire_logs", logs, "dark_stone"), ("fire_flame", flame, "flame")]
 
@@ -787,13 +830,13 @@ def m_bulb():
 
 def m_work_table():
     """A 340 x 110 cm communal work table: pale stone top at 72..78, panel legs, a steel cable tray under the
-    top and a lit power strip sitting on the top (78..81, no gap)."""
+    top and a lit power strip along the north edge of the top (78..81, no gap), clear of where laptops sit."""
     top = MD().box(-170, 170, -55, 55, 72, 78, 2.0)
     legs = MD()
     for sx in (-145.0, 145.0):
         legs.box(sx - 5, sx + 5, -45, 45, 0, 72, 0.8)
     tray = MD().box(-120, 120, -8, 8, 68, 72, 0.5)   # top abuts the top's underside at 72 (was 64..68, floating 4 cm)
-    strip = MD().box(-60, 60, -4, 4, 78, 81, 0.5)
+    strip = MD().box(-60, 60, 42, 50, 78, 81, 0.5)
     return [("wtable_top", top, "stone"), ("wtable_leg", legs, "black_metal"),
             ("wtable_tray", tray, "steel"), ("wtable_strip", strip, "glow")]
 
@@ -870,13 +913,14 @@ def m_rail(w, d):
                 placed_posts.add(key)
         for a, b in zip(allpts[:-1], allpts[1:]):
             horiz = abs(b[0] - a[0]) > abs(b[1] - a[1])
+            # segment ends run 1 cm past each post centre, embedded in the 6 cm posts (was +4: a 1 cm light slit at every post)
             if horiz:
-                x0, x1 = min(a[0], b[0]) + 4, max(a[0], b[0]) - 4
+                x0, x1 = min(a[0], b[0]) + 1, max(a[0], b[0]) - 1
                 shoe.box(x0, x1, a[1] - 4, a[1] + 4, 0, 13, 0.5)
                 top_rail.box(x0, x1, a[1] - 4.5, a[1] + 4.5, 106, 113, 0.8)
                 glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 13, 106, 0.3)
             else:
-                y0, y1 = min(a[1], b[1]) + 4, max(a[1], b[1]) - 4
+                y0, y1 = min(a[1], b[1]) + 1, max(a[1], b[1]) - 1
                 shoe.box(a[0] - 4, a[0] + 4, y0, y1, 0, 13, 0.5)
                 top_rail.box(a[0] - 4.5, a[0] + 4.5, y0, y1, 106, 113, 0.8)
                 glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 13, 106, 0.3)
@@ -908,8 +952,7 @@ def build_pieces():
         specs[f"sign{int(ln)}"] = m_sign_panel(ln)
     for ln in (200.0, 300.0):
         specs[f"bench{int(ln)}"] = m_bench(ln)
-    bottle_md = m_bottle()[0][1]
-    specs["bottle"] = [("bottle", bottle_md, None)]
+    specs["bottle"] = m_bottle()
     for piece, parts in specs.items():
         PARTS[piece] = []
         for key, md, mk in parts:
@@ -961,12 +1004,14 @@ def bottles_on_shelf(b, cx, cy, z, yaw, ln, shelf_top, rng):
     """A row of lit bottles standing on one back-bar shelf top. The shelf runs along local y; front faces +x.
     Bottle bases sit exactly on the shelf top (the shelf_top values above are the shelf boxes' top faces)."""
     n = max(4, int(ln // 55))
-    sm = PARTS["bottle"][0][1]
     for i in range(n):
         ly = -ln / 2 + 40 + (ln - 80) * (i + 0.5) / n + rng.uniform(-6, 6)
         wx, wy = local(cx, cy, yaw, 2, ly)
         mk = BOTTLE_MATS[rng.randrange(3)]
-        b.mesh("bottle", sm, MAT[mk], mk, wx, wy, z + shelf_top, yaw, rng.uniform(0.9, 1.1), no_shadow=True)
+        sc = rng.uniform(0.9, 1.1)
+        for key, sm, _mk0 in PARTS["bottle"]:      # glass shell over the glowing liquid core, same transform
+            matkey = mk + "_shell" if key == "bottle_shell" else mk
+            b.mesh(key, sm, MAT[matkey], matkey, wx, wy, z + shelf_top, yaw, sc, no_shadow=True)
     b.count("bottle_row", n)
 
 
@@ -1128,20 +1173,21 @@ def build_roof_cocktail(b, cx, cy, zroof, w, d, vyaw, idx, name):
     vput(b, "backbar800", cx, cy, vyaw, z, -60, -d / 2 + 88, 90.0)
     vput(b, "bar800", cx, cy, vyaw, z, -60, bar_y, 90.0)
     for i in range(6):
-        vput(b, "stool", cx, cy, vyaw, z, -60 - 330 + i * 132, bar_y + 105, -90.0)
+        vput(b, "stool", cx, cy, vyaw, z, -60 - 330 + i * 132, bar_y + 97, -90.0)   # seat edge 30 cm off the bar top
     bx, by = local(cx, cy, vyaw, -60, -d / 2 + 88)
     for top in SHELF_TOPS:
         bottles_on_shelf(b, bx, by, z, 90.0 + vyaw, 800.0, top, rng)
     # pergola over the bar, sign on its front beam facing into the venue (+y)
     vput(b, "pergola900x360", cx, cy, vyaw, z, -60, -d / 2 + 205, 0.0)
-    sign_y = -d / 2 + 397   # just off the front beam's +y face
-    vput(b, "sign420", cx, cy, vyaw, z + 248, -60, sign_y, 90.0)
-    vtext(b, f"sign{idx}", name, cx, cy, vyaw, -60, sign_y + 6, z + 264, 90.0, sign_size(name, 420.0))
+    sign_y = -d / 2 + 396   # back face flush on the front beam's +y face (393); panel top 290 meets the slat undersides, never stabbed by them
+    vput(b, "sign420", cx, cy, vyaw, z + 226, -60, sign_y, 90.0)
+    vtext(b, f"sign{idx}", name, cx, cy, vyaw, -60, sign_y + 6, z + 242, 90.0, sign_size(name, 420.0))
     vlight(b, f"bar{idx}", cx, cy, vyaw, -60, bar_y + 40, z + 245, 90.0, 850.0, 2700.0)
     # fire-pit lounge at the centre-north, chairs facing the fire
     fx, fy = -80, d * 0.10
     vput(b, "fire_pit", cx, cy, vyaw, z, fx, fy, 0.0)
     vput(b, "sofa", cx, cy, vyaw, z, fx + 240, fy, 180.0)
+    vput(b, "coffee_table", cx, cy, vyaw, z, fx + 145, fy, 90.0)   # between sofa (front 200) and fire rim (62), long axis along the sofa
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx - 235, fy - 110, 45.0)
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx - 235, fy + 110, -45.0)
     vput(b, "side_table", cx, cy, vyaw, z, fx + 240, fy + 170, 0.0)
@@ -1177,7 +1223,7 @@ def build_roof_terrace(b, cx, cy, zroof, w, d, vyaw, idx, name):
     vput(b, "sofa", cx, cy, vyaw, z, fx - 250, fy, 0.0)
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx + 150, fy - 190, 135.0)
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx + 150, fy + 190, -135.0)
-    vput(b, "coffee_table", cx, cy, vyaw, z, fx - 140, fy, 0.0)
+    vput(b, "coffee_table", cx, cy, vyaw, z, fx - 150, fy, 90.0)   # long axis along the sofa, centred between sofa front (-210) and the fire
     vlight(b, f"fire{idx}", cx, cy, vyaw, fx, fy, z + 110, 65.0, 700.0, 2200.0)
     # pergola shade over the north-west corner lounge
     vput(b, "pergola700x520", cx, cy, vyaw, z, -w / 2 + 470, d / 2 - 380, 0.0)
@@ -1188,11 +1234,11 @@ def build_roof_terrace(b, cx, cy, zroof, w, d, vyaw, idx, name):
     vput(b, "backbar400", cx, cy, vyaw, z, -w / 2 + 70, -d * 0.20, 0.0)
     vput(b, "bar400", cx, cy, vyaw, z, -w / 2 + 215, -d * 0.20, 0.0)
     for i in range(3):
-        vput(b, "stool", cx, cy, vyaw, z, -w / 2 + 340, -d * 0.20 - 130 + i * 130, 180.0)
+        vput(b, "stool", cx, cy, vyaw, z, -w / 2 + 312, -d * 0.20 - 130 + i * 130, 180.0)   # seat edge 30 cm off the bar top
     bx, by = local(cx, cy, vyaw, -w / 2 + 70, -d * 0.20)
     for top in SHELF_TOPS:
         bottles_on_shelf(b, bx, by, z, vyaw, 400.0, top, rng)
-    for oy in (-170, 170):
+    for oy in (-190, 190):   # sign posts at the panel ends (210), 20 cm of panel overhang each side
         vput(b, "festoon_pole", cx, cy, vyaw, z, -w / 2 + 140, -d * 0.20 + oy, 0.0)
     vput(b, "sign420", cx, cy, vyaw, z + 252, -w / 2 + 140, -d * 0.20, 0.0)
     vtext(b, f"sign{idx}", name, cx, cy, vyaw, -w / 2 + 146, -d * 0.20, z + 268, 0.0, sign_size(name, 420.0))
@@ -1207,7 +1253,7 @@ def build_roof_terrace(b, cx, cy, zroof, w, d, vyaw, idx, name):
     # string lights: festoon poles at the corners (the two bar posts double as south-west anchors)
     pole_pts = []
     for (px_, py_) in ((-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210),
-                       (-w / 2 + 140, -d * 0.20 - 170), (-w / 2 + 210, -d / 2 + 210)):
+                       (-w / 2 + 140, -d * 0.20 - 190), (-w / 2 + 210, -d / 2 + 210)):
         pole_pts.append((px_, py_, 5 + 312))
     for (px_, py_, _pz) in (pole_pts[0], pole_pts[1], pole_pts[3]):
         vput(b, "festoon_pole", cx, cy, vyaw, z, px_, py_, 0.0)
@@ -1228,14 +1274,14 @@ def build_cafe_terrace(b, cx, cy, base, top, w, d, vyaw, idx, name):
     vput(b, "backbar600", cx, cy, vyaw, z, kx, d / 2 - 95, -90.0)
     vput(b, "bar600", cx, cy, vyaw, z, kx, ky, -90.0)
     for i in range(4):
-        vput(b, "stool", cx, cy, vyaw, z, kx - 195 + i * 130, ky - 120, 90.0)
+        vput(b, "stool", cx, cy, vyaw, z, kx - 195 + i * 130, ky - 97, 90.0)   # seat edge 30 cm off the bar top
     bx, by = local(cx, cy, vyaw, kx, d / 2 - 95)
     for shelf_top in SHELF_TOPS:
         bottles_on_shelf(b, bx, by, z, -90.0 + vyaw, 600.0, shelf_top, rng)
     vput(b, "pergola900x360", cx, cy, vyaw, z, kx, d / 2 - 205, 0.0)
     # sign on the pergola's south beam, facing south (-y) over the tables: panel just south of the beam face
-    vput(b, "sign600", cx, cy, vyaw, z + 248, kx, d / 2 - 396, 90.0)
-    vtext(b, f"sign{idx}", name, cx, cy, vyaw, kx, d / 2 - 402, z + 264, -90.0, sign_size(name, 600.0))
+    vput(b, "sign600", cx, cy, vyaw, z + 226, kx, d / 2 - 396, 90.0)   # panel top 290 meets the slat undersides (was 312: slats stabbed through it)
+    vtext(b, f"sign{idx}", name, cx, cy, vyaw, kx, d / 2 - 402, z + 242, -90.0, sign_size(name, 600.0))
     vlight(b, f"kiosk{idx}", cx, cy, vyaw, kx, ky - 30, z + 240, 85.0, 850.0, 2700.0)
     dining_set(b, cx, cy, vyaw, z, -w / 2 + 330, -d * 0.18, umbrella_side=1)
     dining_set(b, cx, cy, vyaw, z, w / 2 - 330, -d * 0.18, umbrella_side=-1)
@@ -1263,26 +1309,26 @@ def build_work_lounge(b, cx, cy, base, top, w, d, vyaw, idx, name):
     # (pergola posts at x -510..190, y -200..320: inside an 1100-wide deck with 40 cm to spare at the west edge)
     vput(b, "pergola700x520", cx, cy, vyaw, z, -160, 60, 0.0)
     vput(b, "sofa", cx, cy, vyaw, z, -310, 60, 0.0)
-    vput(b, "coffee_table", cx, cy, vyaw, z, -120, 60, 0.0)
-    vput(b, "lounge_chair", cx, cy, vyaw, z, 90, -90, 180.0)
-    vput(b, "lounge_chair", cx, cy, vyaw, z, 90, 210, 180.0)
-    vput(b, "side_table", cx, cy, vyaw, z, 90, 60, 0.0)
+    vput(b, "coffee_table", cx, cy, vyaw, z, -195, 60, 90.0)   # long axis along the sofa (was across it, floating mid-cluster)
+    vput(b, "lounge_chair", cx, cy, vyaw, z, -90, -90, 180.0)
+    vput(b, "lounge_chair", cx, cy, vyaw, z, -90, 210, 180.0)
+    vput(b, "side_table", cx, cy, vyaw, z, -90, 60, 0.0)   # between the two chairs, as before, pulled in with them
     # communal work table east, chairs facing it from both long sides
     vput(b, "work_table", cx, cy, vyaw, z, 330, 60, 0.0)
     for tx_ in (230.0, 330.0, 430.0):
-        vput(b, "dining_chair", cx, cy, vyaw, z, tx_, 190, -90.0)
-        vput(b, "dining_chair", cx, cy, vyaw, z, tx_, -70, 90.0)
+        vput(b, "dining_chair", cx, cy, vyaw, z, tx_, 165, -90.0)   # seat edge 28 cm off the table edge, both sides
+        vput(b, "dining_chair", cx, cy, vyaw, z, tx_, -45, 90.0)
     vput(b, "power_bollard", cx, cy, vyaw, z, 150, -20, 0.0)
     vput(b, "power_bollard", cx, cy, vyaw, z, 150, 140, 0.0)
     # screen on the north edge facing south into the work area: its glowing face is 8 cm south of its centre,
-    # so the lettering sits 14 cm south of the centre (6 cm proud of the face), facing south
+    # so the lettering sits 10.5 cm south of the centre (2.5 cm proud of the face), facing south
     vput(b, "screen", cx, cy, vyaw, z, 330, d / 2 - 140, -90.0)
-    vtext(b, f"screen{idx}", "WORK LOUNGE", cx, cy, vyaw, 330, d / 2 - 154, z + 150, -90.0, 30.0)
+    vtext(b, f"screen{idx}", "WORK LOUNGE", cx, cy, vyaw, 330, d / 2 - 150.5, z + 150, -90.0, 30.0)
     # bench along the south edge facing north into the venue
     vput(b, "bench300", cx, cy, vyaw, z, -350, -d / 2 + 170, 90.0)
     planter_row(b, cx, cy, vyaw, z, -w / 2 + 220, d / 2 - 105, 50, d / 2 - 105, 1, rng)
     # overhead sign between two festoon posts over the east end, facing west (-x) into the venue
-    for oy in (-170, 170):
+    for oy in (-190, 190):   # posts at the panel ends (210) less 20 cm overhang; clear of the screen panel behind the north post
         vput(b, "festoon_pole", cx, cy, vyaw, z, w / 2 - 180, 60 + oy, 0.0)
     vput(b, "sign420", cx, cy, vyaw, z + 252, w / 2 - 180, 60, 0.0)
     vtext(b, f"sign{idx}", name, cx, cy, vyaw, w / 2 - 186, 60, z + 268, 180.0, sign_size(name, 420.0))
@@ -1294,7 +1340,7 @@ def build_work_lounge(b, cx, cy, base, top, w, d, vyaw, idx, name):
     wires = MD()
     p_nw = (-w / 2 + 100, d / 2 - 100, 5 + 312)
     p_sw = (-w / 2 + 100, -d / 2 + 100, 5 + 312)
-    p_se = (w / 2 - 180, 60 - 170, 5 + 312)
+    p_se = (w / 2 - 180, 60 - 190, 5 + 312)
     for p0, p1 in ((p_nw, p_sw), (p_sw, p_se)):
         wire_run(b, cx, cy, top, vyaw, wires, p0, p1)
     flush_wire(b, wires, cx, cy, top, vyaw, idx)
@@ -1308,7 +1354,7 @@ def build_fire_lounge(b, cx, cy, base, top, w, d, vyaw, idx, name):
     fx, fy = 0.0, 80.0
     vput(b, "fire_pit", cx, cy, vyaw, z, fx, fy, 0.0)
     vput(b, "sofa", cx, cy, vyaw, z, fx + 260, fy, 180.0)
-    vput(b, "coffee_table", cx, cy, vyaw, z, fx + 150, fy, 0.0)
+    vput(b, "coffee_table", cx, cy, vyaw, z, fx + 145, fy, 90.0)   # long axis along the sofa, centred between sofa front (220) and the fire
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx - 250, fy - 170, 35.0)
     vput(b, "lounge_chair", cx, cy, vyaw, z, fx - 250, fy + 170, -35.0)
     vput(b, "side_table", cx, cy, vyaw, z, fx - 250, fy, 0.0)
@@ -1320,7 +1366,7 @@ def build_fire_lounge(b, cx, cy, base, top, w, d, vyaw, idx, name):
         place_palm(b, wx_, wy_, z + 52, 0.55)
     planter_row(b, cx, cy, vyaw, z, -200, -d / 2 + 105, 200, -d / 2 + 105, 1, rng)
     # sign on two festoon posts along the south edge, facing north (+y) into the venue
-    for ox in (-170, 170):
+    for ox in (-190, 190):   # posts at the panel ends (210) less 20 cm overhang
         vput(b, "festoon_pole", cx, cy, vyaw, z, ox, -d / 2 + 170, 0.0)
     vput(b, "sign420", cx, cy, vyaw, z + 252, 0, -d / 2 + 170, 90.0)
     vtext(b, f"sign{idx}", name, cx, cy, vyaw, 0, -d / 2 + 176, z + 268, 90.0, sign_size(name, 420.0))
@@ -1329,8 +1375,8 @@ def build_fire_lounge(b, cx, cy, base, top, w, d, vyaw, idx, name):
     wires = MD()
     p_nw = (-w / 2 + 210, d / 2 - 210, 5 + 312)
     p_ne = (w / 2 - 210, d / 2 - 210, 5 + 312)
-    p_sw = (-170, -d / 2 + 170, 5 + 312)
-    p_se = (170, -d / 2 + 170, 5 + 312)
+    p_sw = (-190, -d / 2 + 170, 5 + 312)
+    p_se = (190, -d / 2 + 170, 5 + 312)
     for p0, p1 in ((p_nw, p_ne), (p_nw, p_sw), (p_ne, p_se)):
         wire_run(b, cx, cy, top, vyaw, wires, p0, p1)
     flush_wire(b, wires, cx, cy, top, vyaw, idx)
@@ -1628,8 +1674,9 @@ def try_ground(clear, block, kind, idx, name, master):
             try:
                 builder(local_b, wx, wy, base, top, w, d, vyaw, idx, name)
             except Exception as e:  # noqa: BLE001
+                # the pad claim stays (that spot is spent), but keep searching the block's other candidates
                 log(f"{what}: build failed, nothing kept: {e}\n{traceback.format_exc()[-1200:]}")
-                return False
+                continue
             master.merge(local_b)
             log(f"venue {idx}: '{name}' ({kind}, {w / 100:.0f} x {d / 100:.0f} m, yaw {vyaw:.0f}) on {block} "
                 f"pad at ({wx:.0f},{wy:.0f}), pad top {top:.0f} (ground {base + 50:.0f}..{top - 6:.0f} under it)")
