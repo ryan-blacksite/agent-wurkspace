@@ -18,7 +18,8 @@ What it does (prefix plzx_, folder City/Plazas, materials in /Game/City/Plazas):
     the step on every side.
   - Planters along the two inner edges: hollow precast concrete walls with an overhanging coping, soil set below
     the rim, low shrubs and a few white flowering clumps, and a real tree in each (root flare, forked trunk, limbs,
-    twigs and leaf-card clusters, the street-tree kit of street_life.py), sized so its crown stays in the square.
+    twigs and leaf-card clusters, the street-tree kit of street_life.py), sized to the planter with the crown
+    allowed a short overhang past the inner edge high above the paving (that airspace is checked clear and claimed).
   - Seating walls: honed concrete with an overhanging stone seat and a warm LED line in the shadow under it.
   - Light bollards along the two street edges: base plate, dark body, a recessed glowing band and a cap.
   - On 30 and 35 m squares, a reflecting pool (stone walls, granite coping, dark slate floor, still dark water,
@@ -40,6 +41,11 @@ What it does (prefix plzx_, folder City/Plazas, materials in /Game/City/Plazas):
 Run in the live editor (PC session only):
     py "Scripts/city_plazas.py"
 Log: city_plazas.txt next to this script.
+
+Dec 13 re-pass (pass_city_plazas_r, same prefix and folder, nothing moved): bench legs now run into the seat
+slats (they floated 0.65 cm below them), and the inner-edge planters on 20/25 m squares now grow their documented
+tree (fit_height used to return None there, leaving shrubs only; the crown may overhang the paving up to 60 cm
+past the inner line at 2.5 m and up, inside the checked and claimed clear airspace).
 """
 import math
 import os
@@ -534,8 +540,8 @@ def bench(b, M, x, y, top, yaw):
     for z in (60.0, 70.0, 80.0):
         f.box("bench_slat", M["slat"], -24.0 - (z - 60.0) * 0.17, 0.0, z, 2.0, 190.0, 7.0, pitch=10.0)
     for s_ in (-86.0, 86.0):
-        f.box("bench_frame", M["black"], 20.0, s_, 21.75, 3.0, 3.5, 44.0)
-        f.box("bench_frame", M["black"], -20.0, s_, 21.75, 3.0, 3.5, 44.0)
+        f.box("bench_frame", M["black"], 20.0, s_, 22.35, 3.0, 3.5, 45.2)   # legs run 0.25 cm into the
+        f.box("bench_frame", M["black"], -20.0, s_, 22.35, 3.0, 3.5, 45.2)  # paving and 0.55 cm into the seat
         f.box("bench_frame", M["black"], -28.0, s_, 62.0, 3.0, 3.5, 36.0, pitch=10.0)
         f.box("bench_frame", M["black"], 0.0, s_, 42.0, 44.0, 2.5, 3.0)     # rails 0.5 cm inside the legs' sides
         f.box("bench_frame", M["black"], 6.0, s_, 63.0, 44.0, 2.5, 2.5)
@@ -698,7 +704,9 @@ def plaza_corner(block, bx0, bx1, by0, by1, cx, cy, sx, sy, clear, b, M, kit):
     for uu in (0.22 * S, 0.50 * S, 0.78 * S):
         u0, u1 = uu - 0.09 * S, uu + 0.09 * S
         x0, x1, y0, y1 = W(u0, u1, v0, v1)
-        planter(b, M, kit, rng, x0, x1, y0, y1, top, PLAZA_SP, (v1 - v0) / 2.0 + EDGE + 20.0 - 12.0)
+        # reach runs to 60 cm past the inner square line: the crown may overhang the paving at 2.5 m and up
+        # (that airspace is checked clear and claimed), so even the smallest square grows its documented tree
+        planter(b, M, kit, rng, x0, x1, y0, y1, top, PLAZA_SP, (S - (v0 + v1) / 2.0) + 60.0)
     u1 = S - EDGE - 20.0
     u0 = u1 - pl
     for vv in (0.30 * S, 0.58 * S):
@@ -706,7 +714,7 @@ def plaza_corner(block, bx0, bx1, by0, by1, cx, cy, sx, sy, clear, b, M, kit):
         if a1 > v0 - 60.0:
             a1 = v0 - 60.0
         x0, x1, y0, y1 = W(u0, u1, a0, a1)
-        planter(b, M, kit, rng, x0, x1, y0, y1, top, PLAZA_SP, (u1 - u0) / 2.0 + EDGE + 20.0 - 12.0)
+        planter(b, M, kit, rng, x0, x1, y0, y1, top, PLAZA_SP, (S - (u0 + u1) / 2.0) + 60.0)
 
     # seating walls in front of the planters, clear of the feature
     sw = v0 - 110.0
