@@ -266,7 +266,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
                                                             new_class=unreal.InstancedStaticMeshComponent,
                                                             blueprint_context=None))
     handle = res[0] if isinstance(res, tuple) else res
-    comp = unreal.SubobjectDataBlueprintFunctionLibrary.k2_find_subobject_data_from_handle(handle)
+    comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
     comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
