@@ -1,5 +1,15 @@
 """hang_rooftops: Downtown rooftop bars on the downtown tower and real-building roofs (job 265 of the office swarm).
 
+Photoreal pass (pass_hang_rooftops, Dec 13, Muse Spark): edited in place, same prefix/folder/placements.
+- Bug fixes: towx_ host matching now needs a "_" boundary (B_N2 no longer matches B_N20_*), in host_match()
+  and the clearance_ok() exception; real-building host match is exact-label (a neighbour's same-height roof no
+  longer counts as the host's); fire-pit coals were wider than the bowl and clipped through its wall, so the
+  coals are now a coal-fill solid tracking 1 cm inside the bowl wall with a domed top, the log pile sits on the
+  fill and the flame rises from it; cocktail venue: north planter run moved 20 cm toward the rail (d/2-85) so the
+  dining chairs on the smallest deck no longer graze it; m_lounge_chair() dead conditional cleaned up.
+- Photoreal: fabric-white, glow and flame materials are now two-sided (the umbrella canopy was invisible from
+  underneath, where the guests sit; the flame cone could vanish at grazing angles).
+
 SWARM.md job 265, word for word:
 "Hangout layer (add-only): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars
 on the downtown tower and real-building roofs"
@@ -183,7 +193,7 @@ def local(x, y, yaw, lx, ly):
 
 
 # ------------------------------------------------------------------ materials
-def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
+def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None, two_sided=False):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -204,6 +214,10 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
     mt = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 250)
     mt.set_editor_property("r", float(metal))
     mel.connect_material_property(mt, "", MP.MP_METALLIC)
+    try:
+        m.set_editor_property("two_sided", bool(two_sided))
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: two_sided not set ({e})")
     if emit:
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
@@ -227,19 +241,21 @@ def build_materials():
         "brass": ("M_Hrtx_Brass", (0.50, 0.36, 0.14), 0.35, 1.0, None),
         "fabric": ("M_Hrtx_FabricLight", (0.62, 0.62, 0.60), 0.92, 0.0, None),
         "slate": ("M_Hrtx_FabricSlate", (0.24, 0.27, 0.31), 0.90, 0.0, None),
-        "fabric_white": ("M_Hrtx_FabricWhite", (0.82, 0.82, 0.80), 0.85, 0.0, None),
+        "fabric_white": ("M_Hrtx_FabricWhite", (0.82, 0.82, 0.80), 0.85, 0.0, None, True),
         "soil": ("M_Hrtx_Soil", (0.030, 0.030, 0.030), 0.95, 0.0, None),
         "tile": ("M_Hrtx_PoolTile", (0.30, 0.52, 0.58), 0.25, 0.0, None),
         "water": ("M_Hrtx_PoolWater", (0.015, 0.16, 0.24), 0.06, 0.0, 0.5),
-        "glow": ("M_Hrtx_GlowWarm", (1.00, 0.62, 0.28), 0.40, 0.0, 3.0),
-        "flame": ("M_Hrtx_Flame", (1.00, 0.40, 0.06), 0.40, 0.0, 4.0),
+        "glow": ("M_Hrtx_GlowWarm", (1.00, 0.62, 0.28), 0.40, 0.0, 3.0, True),
+        "flame": ("M_Hrtx_Flame", (1.00, 0.40, 0.06), 0.40, 0.0, 4.0, True),
         "coal": ("M_Hrtx_Coal", (0.50, 0.12, 0.02), 0.80, 0.0, 1.2),
         "bottle_amber": ("M_Hrtx_BottleAmber", (0.35, 0.16, 0.03), 0.15, 0.0, 0.4),
         "bottle_green": ("M_Hrtx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
         "bottle_clear": ("M_Hrtx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
-    for key, (name, rgb, rough, metal, emit) in specs.items():
-        MAT[key] = make_mat(name, rgb, rough, metal, emit)
+    for key, spec in specs.items():
+        name, rgb, rough, metal, emit = spec[:5]
+        ts = spec[5] if len(spec) > 5 else False
+        MAT[key] = make_mat(name, rgb, rough, metal, emit, ts)
         MAT_OK[key] = True
     # rail glass: the storefronts' glass instance when it is in the project (many jobs use it as rail_glass),
     # otherwise our own dark tinted glass.
@@ -530,8 +546,8 @@ def m_sofa():
 def m_lounge_chair():
     frame = MD()
     frame.box(-45, 45, -42, 42, 16, 34, 2.0)                          # seat frame
-    for sy in (-42, 42):
-        frame.box(-32, 30, sy - 3 if sy < 0 else sy - 3, sy + 3, 34, 58, 1.2)   # arms (sy-3..sy+3 both sides)
+    for sy in (-40.5, 40.5):
+        frame.box(-32, 30, sy - 3, sy + 3, 34, 58, 1.2)                # arms, inset 1.5 from the frame sides
     frame.add(MD().box(-4, 4, -42, 42, -33, 33, 1.5), (-36, 0, 62), pitch=-38.0)  # back shell, tilted
     steel = MD()
     for sx in (-36.0, 36.0):
@@ -680,12 +696,15 @@ def m_planter_box(s=95):
 def m_fire_pit():
     bowl = MD().lathe(0.0, 0.0, [(0.0, 32.0), (8.0, 36.0), (30.0, 52.0), (40.0, 58.0)], 28, top=False, bottom=True)
     rim = MD().tube(0.0, 0.0, 38, 44, 62, 55, 28)                     # brass rim
-    coals = MD().cyl(0.0, 0.0, 18, 34, 54, 24)                        # fills the bowl, plugs the see-through ring
+    # coal fill: a solid tracking ~1 cm inside the bowl wall with a domed top, so the bowl interior reads as
+    # full coals from above (the old straight cylinder stood proud of the flared wall and clipped through it)
+    coals = MD().lathe(0.0, 0.0, [(2.0, 32.0), (8.0, 35.0), (20.0, 43.7), (30.0, 51.0), (36.0, 54.6),
+                                  (38.5, 38.0), (40.0, 22.0), (41.0, 6.0)], 24, top=True)
     logs = MD()
     for a in (15.0, 75.0, 135.0):
         r = math.radians(a)
-        logs.bar((-34 * math.cos(r), -34 * math.sin(r), 36.0), (34 * math.cos(r), 34 * math.sin(r), 38.0), 9.0)
-    flame = MD().lathe(0.0, 0.0, [(34.0, 24.0), (46.0, 15.0), (62.0, 7.0), (78.0, 1.5)], 16, top=False)
+        logs.bar((-34 * math.cos(r), -34 * math.sin(r), 40.0), (34 * math.cos(r), 34 * math.sin(r), 42.0), 9.0)
+    flame = MD().lathe(0.0, 0.0, [(36.0, 22.0), (47.0, 14.0), (62.0, 7.0), (78.0, 1.5)], 16, top=False)
     return [("fire_bowl", bowl, "black_metal"), ("fire_rim", rim, "brass"), ("fire_coal", coals, "coal"),
             ("fire_logs", logs, "dark_stone"), ("fire_flame", flame, "flame")]
 
@@ -1043,8 +1062,9 @@ def build_cocktail(b, cx, cy, zroof, w, d, idx, name):
             chx, chy = local(tx_, ty_, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
             put(b, "dining_chair", cx, cy, z, chx, chy, a + 180.0)
         put(b, "umbrella", cx, cy, z, tx_ - 150, ty_ + 150, 0.0)
-    # planters along the north and west rails
-    planter_row(b, cx, cy, z, -w / 2 + 330, d / 2 - 105, w / 2 - 330, d / 2 - 105, 2, rng)
+    # planters along the north and west rails (north run sits 20 cm off the rail line: the dining chairs on the
+    # smallest deck reach y d/2-130, so a run at d/2-105 grazes them)
+    planter_row(b, cx, cy, z, -w / 2 + 330, d / 2 - 85, w / 2 - 330, d / 2 - 85, 2, rng)
     planter_row(b, cx, cy, z, -w / 2 + 105, -d * 0.05, -w / 2 + 105, d / 2 - 330, 2, rng)
     # string lights: pergola front corners to festoon poles at the north corners, then pole to pole
     for (px_, py_) in ((-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210)):
@@ -1271,10 +1291,13 @@ def block_tag(label):
 
 
 def host_match(who, cluster):
-    """True when a trace hit on `who` is the cluster host's own roof surface."""
+    """True when a trace hit on `who` is the cluster host's own roof surface. towx_ matches need the "_" boundary
+    (block B_N2 must not match B_N20_*); real buildings match their own rooftop slab label exactly, so a trace on a
+    neighbour's same-height roof never counts as the host's."""
     if cluster["kind"] == "real":
-        return roof_class(who) == "real" and who[:4] == cluster["label"][:4]
-    return who.startswith("towx_" + cluster["tag"])
+        return who == cluster["label"]
+    tag = "towx_" + cluster["tag"]
+    return who == tag or who.startswith(tag + "_")
 
 
 def scan(clear):
@@ -1345,7 +1368,7 @@ def clearance_ok(clear, cluster, cx, cy, z, w, d):
         labels = {clear.boxes[i][1] for i in hits if clear.boxes[i][0] is not None}
     except Exception as e:  # noqa: BLE001
         return False, f"towx exception unavailable ({e}); first blocker {why}"
-    bad = sorted(lb for lb in labels if not any(lb.startswith(a) for a in accepted))
+    bad = sorted(lb for lb in labels if not any(lb == a or lb.startswith(a + "_") for a in accepted))
     if bad:
         return False, bad[0]
     return True, ""
