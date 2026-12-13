@@ -488,6 +488,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 567 | `par_chess_plazas` | Chess and games plazas in the old town squares: stone tables with boards, a giant chess set, shade trees, cafe seating, lamps | `pchx_` | `City/Paradise/ChessPlazas` |  | open |
 | 568 | `par_bike_trails` | Bike and scooter trails along the shoreline and the River Walk: a coloured path, rental racks, water stops, rest benches, lights | `pbtx_` | `City/Paradise/BikeTrails` |  | open |
 | 569 | `par_outrigger_beach` | Hawaii-style outrigger beach: outrigger canoes on the sand, a paddle hut, a lei stand, palms, a shave-ice kiosk, tiki torches | `porx_` | `City/Paradise/OutriggerBeach` |  | open |
+| 570 | `fix_rw_bridge_palms` | rw_banks.py road bridge: the PC run found it blocked by `bay_shore_palms` (one instanced actor with every shore palm). Clear just the palm instances on the bridge and ramp spot, then build (hand in `fix_rw_banks.py`) | `rwb_` | `none (script fix)` |  | open |
+| 571 | `fix_enterable_trees` | city_enterable.py: the PC run found B-N1's tower blocked by a plaza tree and B-S1's by a traffic-island tree. Clear trees only from each tower and forecourt box, then build (hand in `fix_city_enterable.py`) | `entx_` | `none (script fix)` |  | open |
+| 572 | `fix_cl_palms_own` | cl_palms.py still wraps 0 harbor palms after #769: the own-palm check fails, so every palm blocks its own wrap. Find out why from the log and fix it (hand in `fix_cl_palms.py`) | `cl235x_` | `none (script fix)` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -2105,6 +2108,24 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### PC blocker fixes (570-572, Dec 13)
+From the PC's run report. Each one edits one script and hands in a `fix_<name>.py` copy that I move over the original.
+Keep the script's prefix, folder, placements and everything else it builds; change only what's named here.
+- **570:** for the road bridge and its approach ramps only (`ROAD_X` on Bay Drive), make a second
+  `city_clear.Clearance(own_prefix=P, log=log, clear_vegetation=True)`, call `is_clear` for the deck and each ramp, and
+  `commit()` once all of them pass, then build (`rollback()` if any fails). That removes only the palm instances inside
+  those boxes, one instance at a time, and leaves the rest of `bay_shore_palms` alone. Log how many palms went. Every
+  other piece in rw_banks keeps its normal clearance.
+- **571:** the same for each tower's tower-plus-forecourt box in `run()` (the `clear.is_clear(... enterable tower and
+  forecourt)` call): clear trees, palms and shrubs only, with `commit()` before `claim()` and `build_tower()`. Anything
+  that isn't a plant still blocks. Log what was cleared on B-N1 and B-S1.
+- **572:** `blocked_except_own` skips own-palm vegetation only when the box centre is within `OWN_SKIP_R` (180 cm) of the
+  palm's axis. A leaning palm's crown, or a palm whose parts are one big box, fails that. First log the blocking label
+  and box for the first ten palms. Then count a vegetation box as the palm's own when its x/y extents contain the axis
+  and it is no wider than 12 m, and let a neighbouring palm's fronds overlap the new crown (crown box only, never the
+  trunk sleeve). It must wrap more than 0 palms; say how many in the hand-in.
+All three are add-or-fix only, keep every RULES.md pass, and the PC re-runs them later. No final pass.
+
 ### Utopia nights out (550-569, Dec 13): add-only
 Ryan (Dec 13): "Tons of places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!) ... just add that
 stuff in everywhere." Same rules as 418-423: additions only, your own prefix and folder, `city_clear.Clearance` before every
