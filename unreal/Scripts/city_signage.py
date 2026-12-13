@@ -849,7 +849,7 @@ def district_at(x, y):
         return "business"
     for k, d in OP.DISTRICTS.items():
         if c in d["cols"] and r in d["rows"]:
-            return DISTRICT_OF[k]
+            return DISTRICT_OF.get(k, k)     # ring 3 keys are district_plan keys too
     return None
 
 

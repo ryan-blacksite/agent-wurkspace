@@ -124,6 +124,21 @@ DISTRICTS = {
                  "centre": (-84000.0, 72000.0)},
     "wellness": {"name": "The Wellness Quarter", "where": "ring 2 north (A-D x N6-N7)", "jobs": [118],
                  "centre": (-30000.0, 72000.0)},
+    # ring 3 (Dec 13): outskirts_plan.DISTRICTS_RING3
+    "lakeside": {"name": "Lakeside", "where": "ring 3 north (A-D x N8-N9)", "jobs": [191], "centre": (-30000.0, 96000.0)},
+    "campus": {"name": "The Campus", "where": "ring 3 north (E-G x N8-N9)", "jobs": [192], "centre": (-72000.0, 96000.0)},
+    "estates": {"name": "The Estates", "where": "ring 3 northwest (H-K x N8-N9)", "jobs": [193],
+                "centre": (-114000.0, 96000.0)},
+    "fashion": {"name": "Fashion Row", "where": "ring 3 west, north (J-K x N1-N7)", "jobs": [194],
+                "centre": (-125830.0, 42000.0)},
+    "market": {"name": "The Night Market", "where": "ring 3 west, south (J-K x S1-S4)", "jobs": [195],
+               "centre": (-125830.0, -24000.0)},
+    "music": {"name": "Music Row", "where": "ring 3 west, far south (J-K x S5-S8)", "jobs": [196],
+              "centre": (-125830.0, -72000.0)},
+    "cinema": {"name": "The Cinema Quarter", "where": "ring 3 south (A-D x S9-S10)", "jobs": [197],
+               "centre": (-30000.0, -108000.0)},
+    "resort": {"name": "The Lagoon Resort", "where": "ring 3 southwest (E-K x S9-S10)", "jobs": [198],
+               "centre": (-96000.0, -108000.0)},
 }
 
 # What fills a themed district's blocks, in place of outskirts_plan.MIX: the fraction of its blocks for each use.
@@ -151,6 +166,22 @@ THEMES = {
                  "park": 0.15},
     "wellness": {"thermal_baths": 0.15, "spa_hotel": 0.20, "yoga_pavilion": 0.10, "garden_cafe_row": 0.20,
                  "wellness_court": 0.15, "park": 0.15, "parking": 0.05},
+    # ring 3 (Dec 13, jobs 191-198), outskirts_plan.DISTRICTS_RING3
+    "lakeside": {"lake": 0.30, "lakeside_restaurant": 0.20, "boathouse_club": 0.10, "lake_lofts": 0.25, "park": 0.10,
+                 "parking": 0.05},
+    "campus": {"quad": 0.15, "lecture_hall": 0.20, "library": 0.10, "student_theater": 0.10, "beer_garden": 0.10,
+               "dorm_block": 0.20, "park": 0.10, "parking": 0.05},
+    "estates": {"mansion": 0.70, "estate_park": 0.15, "country_club": 0.10, "gatehouse": 0.05},
+    "fashion": {"flagship_store": 0.30, "boutique_row": 0.25, "design_hotel": 0.15, "rooftop_terrace": 0.10,
+                "park": 0.10, "parking": 0.10},
+    "market": {"night_market": 0.25, "food_hall": 0.20, "street_food_lane": 0.20, "market_lofts": 0.15, "park": 0.10,
+               "parking": 0.10},
+    "music": {"concert_hall": 0.15, "live_music_row": 0.30, "jazz_club": 0.15, "record_store_row": 0.10,
+              "music_lofts": 0.15, "park": 0.05, "parking": 0.10},
+    "cinema": {"grand_cinema": 0.20, "studio_backlot": 0.20, "rooftop_cinema": 0.10, "cinema_cafe_row": 0.20,
+               "film_lofts": 0.15, "park": 0.05, "parking": 0.10},
+    "resort": {"lagoon_pool": 0.20, "resort_hotel": 0.30, "cabana_row": 0.15, "beach_club": 0.10, "resort_villas": 0.15,
+               "parking": 0.10},
 }
 # The Neon District (Ryan, Dec 12: "a city across the bay"): the old east pad, rebuilt. Job 42 lays its streets and
 # writes the blocks to bayx_east_blocks.json; 43, 44 and 69-71 build on those blocks, not on outskirts blocks.
@@ -205,6 +236,8 @@ def theme_blocks(district):
         raise ValueError("The Neon District is the east pad across the bay now: build on bayx_east_blocks.json")
     key = {"uptown": "north", "northwest": "northwest", "arts": "west", "strip": "south", "neighborhoods": "southwest",
            "oldtown": "oldtown", "sports": "sports", "gardens": "gardens", "techpark": "techpark",
-           "hillside": "hillside", "wellness": "wellness"}[district]
+           "hillside": "hillside", "wellness": "wellness",
+           "lakeside": "lakeside", "campus": "campus", "estates": "estates", "fashion": "fashion", "market": "market",
+           "music": "music", "cinema": "cinema", "resort": "resort"}[district]
     keep = set(STRIP_ARENA_BLOCKS + [STRIP_THEATER_BLOCK])
     return [b for b in OP.district_blocks(key) if b not in keep]
