@@ -159,12 +159,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 145 | `r2_gardens_life` | Garden District life: benches along paths, garden lamps, pergolas, flower carts, pond lily pads and stepping stones | `gdnl_` | `City/Ring2/Gardens/Life` | 115 | open |
 | 146 | `r2_techpark_life` | Tech Park life: courtyard seating, scooter docks, glass bus shelters, lit wayfinding totems, outdoor work pods | `tcpl_` | `City/Ring2/TechPark/Life` | 116 | open |
 | 147 | `r2_hillside_life` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 117 | open |
-| 148 | `r2_wellness_life` | Wellness Quarter life: loungers by the outdoor pools, steam vents, reed planting, lanterns, quiet garden benches | `wlnl_` | `City/Ring2/Wellness/Life` | 118 | open |
-| 149 | `r2_traffic` | Ring 2 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r2tr_` | `City/Ring2/Traffic` | 112 | open |
-| 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | open |
-| 151 | `fix3_bay_lamps_detail` | Third fix on bay_lamps_detail.py (base: main): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | open |
-| 152 | `fix2_arts_life` | Second fix on arts_life.py (base: main): see Fix jobs | `artl_` | `City/Outskirts/West/Life` |  | open |
+| 148 | `r2_wellness_life` | Wellness Quarter life: loungers by the outdoor pools, steam vents, reed planting, lanterns, quiet garden benches | `wlnl_` | `City/Ring2/Wellness/Life` | 118 | done (#344) |
+| 149 | `r2_traffic` | Ring 2 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r2tr_` | `City/Ring2/Traffic` | 112 | done (#338) |
+| 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | done (#343) |
+| 151 | `fix3_bay_lamps_detail` | Third fix on bay_lamps_detail.py (base: main): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | done (#339) |
+| 152 | `fix2_arts_life` | Second fix on arts_life.py (base: main): see Fix jobs | `artl_` | `City/Outskirts/West/Life` |  | done (#340) |
 | 153 | `fix2_r2_hillside` | Second fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` | 134 | open |
+| 154 | `fix_r2_traffic` | Fix on r2_traffic.py (base: main): see Fix jobs | `r2tr_` | `City/Ring2/Traffic` |  | open |
+| 155 | `fix_r2_pockets` | Fix on r2_pockets.py (base: main): see Fix jobs | `r2pk_` | `City/Ring2/Pockets` |  | open |
+| 156 | `fix_r2_wellness_life` | Fix on r2_wellness_life.py (base: main): see Fix jobs | `wlnl_` | `City/Ring2/Wellness/Life` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -312,6 +315,12 @@ over its original name when it merged. For 132 onward, edit the original script 
   220 cm under the middle one and ends up buried (the platform box inverts and is dropped). Set each terrace's height
   from the ground under that terrace, or raise the site base so every step stays above ground.
   Also: the hill hotel's forecourt overlaps the upper wing's platform; move it clear of that platform.
+
+**154 fix_r2_traffic.** Cars on graded ring 2 streets get rejected by the asphalt fill under them (`r2rdx_asph_*` boxes from ring2_roads count as obstacles in Clearance). Leave the supporting road boxes out of the car clearance check (for example skip labels starting `r2rdx_asph`), and keep checking real obstacles.
+
+**155 fix_r2_pockets.** (1) The slide runs along the same line as the swings and goes through the first swing seat. Move the slide off the swing line (for example offset it sideways by the swing frame's width plus 60 cm). (2) The name monolith's text faces the wrong way and starts inside the stone. Put the text on the monolith's broad face, just in front of the surface, facing out.
+
+**156 fix_r2_wellness_life.** `Clearance.ground()` accepts roofs and water as ground, so lanterns and furniture can land on hotel roofs or in pools (for example `gap lantern B-N6 2`). Reject a hit whose actor is a building or water (by label prefix) and skip that spot.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
