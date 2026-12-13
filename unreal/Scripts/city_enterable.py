@@ -48,12 +48,12 @@ Fix 571 (fix_enterable_trees): the PC run found B-N1's tower blocked by a plaza 
 traffic-island tree. The tower-plus-forecourt clearance check in run() now runs with
 clear_vegetation=True: trees, palms and shrubs alone in that box are cleared (instanced pieces removed and
 logged by label) once the check passes, before claim() and build_tower(). Anything that is not a plant
-still blocks the tower. This file is the job-571 hand-in copy; Bridget moves it over city_enterable.py.
+still blocks the tower. Moved over city_enterable.py by Bridget.
 
 Label prefix entx_, folder City/Enterable, new assets in /Game/City/Enterable. Safe to re-run: it deletes every
 entx_ actor first. It does not save anything.
 
-Run:  py "Scripts/fix_city_enterable.py"
+Run:  py "Scripts/city_enterable.py"
 """
 import math
 import json
