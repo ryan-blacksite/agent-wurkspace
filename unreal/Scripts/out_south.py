@@ -1,4 +1,10 @@
-"""out_south: the Strip, the south district's night out (job 36 of the office swarm).
+"""fix_out_south: fix job 119 on out_south.py (base: main), the Strip, the south district's night out.
+
+Fixes the review finding on build_mall: it checked clearance only to block-local x 1050,
+but the marquee reaches x 1480 and the arcade roof x 1270. Both projections are now checked
+before they are queued, and their slabs and columns are claimed. Nothing else changed from
+out_south.py on main: same label prefix osoux_, same folder City/Outskirts/South, same blocks
+(district_plan.theme_blocks("strip")), same builders.
 
 SWARM.md job table, row 36, word for word:
 "The Strip: fountain hotels, marquees, clubs on the boulevard (south district)"
@@ -1332,6 +1338,36 @@ def build_mall(b, clear, rng, block, name):
     mf = site_frame(b, s)
     plinth(mf, s)
     claim_site(clear, s, 40.0)
+    # Fix 119: the arcade roof (front +370, to block-local 1270) and the marquee (front +580,
+    # to block-local 1480) project past the podium claim (margin 40, to mf x 1990). Check the part
+    # past that claim before queuing them, and claim their slabs and columns. The check rects start
+    # 10 cm past the claim so its own boxes don't read as obstacles. When one is in the way it is
+    # skipped and logged; the rest of the mall still goes up.
+    nb_front = int(d // 650.0)
+    bw_front = (d - 200.0) / nb_front
+    col_us = [-d / 2.0 + 100.0 + bw_front * i for i in range(nb_front + 1)]
+    CLAIM_X = w / 2.0 + RIM + 40.0        # mf x the podium claim already reaches (1990)
+    arcade_ok = True
+    ax_cx, ax_cy = mf.world(CLAIM_X + 100.0, 0.0)     # 2000..2180: roof edge and columns
+    ax0, ax1, ay0, ay1 = rect_bounds(ax_cx, ax_cy, 180.0, d, mf.yaw)
+    if not clear.is_clear(ax0, ax1, ay0, ay1, s["base"] - 10.0, s["base"] + g1 + 60.0, margin=10.0,
+                           what=f"mall arcade on {block}"):
+        arcade_ok = False
+        log(f"  mall on {block}: arcade roof and columns skipped (in the way above); shops stay open-fronted")
+    else:
+        clear.claim(ax0, ax1, ay0, ay1, s["base"] + g1 - 30.0, s["base"] + g1 + 50.0)
+        for u in col_us:
+            px, py = mf.world(w / 2.0 + 330.0, u)
+            clear.claim(px - 35.0, px + 35.0, py - 35.0, py + 35.0, s["base"] + 10.0, s["base"] + g1)
+    marquee_ok = True
+    mq_cx, mq_cy = mf.world(CLAIM_X + 220.0, 0.0)     # 2000..2420: marquee, face, bulbs, name
+    mq0, mq1, mq_y0, mq_y1 = rect_bounds(mq_cx, mq_cy, 420.0, 1800.0, mf.yaw)
+    if not clear.is_clear(mq0, mq1, mq_y0, mq_y1, s["base"] + g1 + 10.0, s["base"] + g1 + 180.0, margin=10.0,
+                           what=f"mall marquee on {block}"):
+        marquee_ok = False
+        log(f"  mall on {block}: marquee skipped (in the way above); entrance stays open-fronted")
+    else:
+        clear.claim(mq0, mq1, mq_y0, mq_y1, s["base"] + g1 + 10.0, s["base"] + g1 + 180.0)
     mf.box("mall_core", "white_panel", -300.0, 0.0, 0.0, g1, w - 600.0, d - 600.0)
     for k, (fx, fyy, fyaw, L) in enumerate(((w / 2.0, 0.0, 0.0, d), (0.0, d / 2.0, 90.0, w), (0.0, -d / 2.0, -90.0, w))):
         ff = mf.sub(fx, fyy, fyaw)
@@ -1348,10 +1384,10 @@ def build_mall(b, clear, rng, block, name):
                       lift=0.0 if k == 0 else 0.6)
         for i in range(nb + 1):
             u = -L / 2.0 + 100.0 + bw * i
-            if k == 0:
+            if k == 0 and arcade_ok:
                 ff.cyl("mall_column", "white_panel", 330.0, u, 0.0, g1, 28.0)
             ff.box("mall_pier", "white_panel", 6.0, u, 0.0, g1, 12.0, 60.0)
-        if k == 0:
+        if k == 0 and arcade_ok:
             ff.box("mall_arcade_roof", "white_panel", 180.0, 0.0, g1 - 20.0, g1 + 40.0, 380.0, L)
             ff.box("mall_arcade_soffit", "soffit_glow", 180.0, 0.0, g1 - 22.0, g1 - 20.0, 360.0, L - 20.0)
         ff.box("mall_band", "white_panel", 3.0, 0.0, g1, g1 + 60.0, 8.0, L)
@@ -1372,13 +1408,14 @@ def build_mall(b, clear, rng, block, name):
         ef.box("portal_mullion", "mullion_light", 24.0, -650.0 + 260.0 * k, 0.0, H + 280.0, 6.0, 6.0)
     for zz in (g1, H):
         ef.box("portal_mullion", "mullion_light", 24.0, 0.0, zz - 4.0, zz + 4.0, 6.0, 1300.0)
-    ef.box("marquee", "white_panel", 330.0, 0.0, g1 + 20.0, g1 + 170.0, 500.0, 1700.0)
-    ef.box("marquee_face", "sign_glow", 581.0, 0.0, g1 + 40.0, g1 + 150.0, 2.0, 1660.0)
-    ef.box("marquee_soffit", "soffit_glow", 330.0, 0.0, g1 + 18.0, g1 + 20.0, 480.0, 1680.0)
-    for k in range(40):
-        ef.ell("marquee_bulb", "bulb", 584.0, -820.0 + 1640.0 * k / 39.0, g1 + 160.0, 5.0, 5.0, 5.0)
-        ef.ell("marquee_bulb", "bulb", 584.0, -820.0 + 1640.0 * k / 39.0, g1 + 30.0, 5.0, 5.0, 5.0)
-    ef.text("mall_name", name, 590.0, 0.0, g1 + 95.0, 80.0, (40, 30, 20))
+    if marquee_ok:
+        ef.box("marquee", "white_panel", 330.0, 0.0, g1 + 20.0, g1 + 170.0, 500.0, 1700.0)
+        ef.box("marquee_face", "sign_glow", 581.0, 0.0, g1 + 40.0, g1 + 150.0, 2.0, 1660.0)
+        ef.box("marquee_soffit", "soffit_glow", 330.0, 0.0, g1 + 18.0, g1 + 20.0, 480.0, 1680.0)
+        for k in range(40):
+            ef.ell("marquee_bulb", "bulb", 584.0, -820.0 + 1640.0 * k / 39.0, g1 + 160.0, 5.0, 5.0, 5.0)
+            ef.ell("marquee_bulb", "bulb", 584.0, -820.0 + 1640.0 * k / 39.0, g1 + 30.0, 5.0, 5.0, 5.0)
+        ef.text("mall_name", name, 590.0, 0.0, g1 + 95.0, 80.0, (40, 30, 20))
     ef.text("mall_roof_name", name, 90.0, 0.0, H + 220.0, 160.0, (255, 246, 230))
     ef.light("mall_light", 330.0, 0.0, g1 - 60.0, 800.0, 1600.0)
     # roof plant behind the parapet
