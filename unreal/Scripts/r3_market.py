@@ -1,7 +1,24 @@
-"""r3_market: The Night Market, ring 3 west south (job 195 of the office swarm).
+"""r3_market: The Night Market, ring 3 west south (job 195; fix job 207 applied, PR #436).
 
-SWARM.md job table, row 195, word for word:
-"| 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | open |"
+SWARM.md job table, row 207, word for word:
+"| 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | open |"
+
+SWARM.md, "Fix jobs (119-131)" (the binding rule for fix jobs) and "**207 fix_r3_market**", word for word:
+"Each one fixes review findings in one script. Same prefix and folder as the job it fixes; change nothing else.
+- **Base: main.** Claim `swarm/<fix-id>` from `origin/main` as usual and edit the script on main."
+"- **207 fix_r3_market.** (a) The full-size `loft_core` cube fills the lofts' ground floor up to the facade, hiding the
+recessed shopfronts behind solid render; split it into walls round the openings or move its front back behind the
+shops. (b) On slopes the market hall's entrance steps are always rejected by the hall's own claim (claimed 20 cm
+out, steps start 4 cm out); check the steps before claiming, or claim them together."
+
+What changed in fix 207: exactly those two fixes, nothing else.
+(a) `loft_row` no longer builds the full-size `loft_core` cube: the ground-floor core is a rear block whose front
+sits behind the shop rooms (recess + room + back wall, the way `r2_oldtown.py` insets its `bldg_core`), with
+full-depth piers between the shopfront bays and end walls closing the front strip, so the recessed shopfront
+glass, rooms and doors show. (b) `build_night_market` checks and builds the entrance steps before `claim_site`,
+then claims the site, so the hall's own claim can no longer reject its steps on slopes.
+
+What it builds (unchanged from r3_market.py; label prefix mktx_, folder City/Ring3/Market; engine shapes and
 
 SWARM.md, "Ring 3: new districts (190-198)", word for word (the parts that bind this job):
 "The third ring round ring 2, laid out in `outskirts_plan.py` (`COLS_RING3`, `ROWS_RING3`, `RING3_AVENUES`,
@@ -1112,6 +1129,10 @@ def build_night_market(b, clear, rng, block, fy, pools):
     f = site_frame(b, s)
     plinth(f, s)
     market_hall(b, f, rng, pools)
+    # Fix (b): the entrance steps are checked and built before the hall's claim exists. The claim runs
+    # 20 cm past the plinth while the steps start 4 cm out, so claiming first rejects the steps outright.
+    steps_down(f, clear, s, 1.0, 500.0, what=f"hall steps {block}")
+    steps_down(f, clear, s, -1.0, 500.0, what=f"hall steps {block}")
     claim_site(clear, s, 20.0)
     # court stall rows facing the hall and table rows between them, kept clear of the hall's claim
     for side, yaw in side_yaws(fy).items():
@@ -1126,8 +1147,6 @@ def build_night_market(b, clear, rng, block, fy, pools):
             if z is not None:
                 bistro_set(Frame(b, *cf.world(2000.0, v), z, yaw), rng, 0.0, 0.0, 0.0,
                            umbrella="umbrella", chairs=rng.choice((2, 3)))
-    steps_down(f, clear, s, 1.0, 500.0, what=f"hall steps {block}")
-    steps_down(f, clear, s, -1.0, 500.0, what=f"hall steps {block}")
     forecourt(b, clear, rng, block, fy)
     log(f"market hall on {block}: hall, court stalls and tables")
     return True
@@ -1277,11 +1296,22 @@ def loft_row(f, rng, ly, facing, pools):
     """One five-storey loft slab along x at local ly, its shopfront face toward `facing` (+1 faces +y)."""
     W, D = 5200.0, SW_D
     H = FLOOR_G + 4 * FLOOR_U
-    f.box("loft_core", "render", 0.0, ly, 0.0, FLOOR_G, W, D)
-    f.box("loft_body", "render", 0.0, ly, FLOOR_G, H, W, D)
-    ff = f.sub(0.0, ly + facing * D / 2.0, 90.0 if facing > 0 else -90.0)
     nb = 4
     bw = (W - 160.0) / nb
+    ff = f.sub(0.0, ly + facing * D / 2.0, 90.0 if facing > 0 else -90.0)
+    # Fix (a), no full-size core cube: the ground-floor core is a rear block whose front sits SHOP_BACK
+    # behind the face (past the glass recess, the lit shop room and its back wall, as r2_oldtown insets its
+    # bldg_core), with full-depth piers between the shopfront bays and end walls closing the front strip,
+    # so the recessed shopfront glass, rooms and doors show instead of solid render.
+    SHOP_BACK = 32.0 + ROOM + 30.0   # glass recess + lit room + back wall
+    f.box("loft_core", "render", 0.0, ly - facing * SHOP_BACK / 2.0, 0.0, FLOOR_G, W, D - SHOP_BACK)
+    for i in range(nb + 1):          # piers at every bay line, flush with the face, buried 10 cm into the rear block
+        ff.box("loft_core_pier", "render", -SHOP_BACK / 2.0 - 5.0, -W / 2.0 + 80.0 + bw * i, 0.0,
+               FLOOR_G - 80.0, SHOP_BACK + 10.0, 44.0)
+    for sx in (-1.0, 1.0):           # end walls close the front strip; outer face 2 cm back so it
+        f.box("loft_core_end", "render", sx * (W / 2.0 - 47.0),   # shares no plane with the rear block's end face
+              ly + facing * (D / 2.0 - SHOP_BACK / 2.0 - 21.0), 0.0, FLOOR_G - 80.0, 90.0, SHOP_BACK + 38.0)
+    f.box("loft_body", "render", 0.0, ly, FLOOR_G, H, W, D)
     for i in range(nb):
         u0 = -W / 2.0 + 80.0 + bw * i + 14.0
         u1 = u0 + bw - 28.0
