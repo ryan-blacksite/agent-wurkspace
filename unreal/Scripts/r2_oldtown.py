@@ -1,4 +1,19 @@
-"""r2_oldtown: Old Town, ring 2 south (job 113 of the office swarm).
+"""fix_r2_oldtown: fix job 141, the review findings in r2_oldtown.py (Old Town, job 113). Base: main.
+
+SWARM.md, fix job 141, word for word:
+"141 `fix_r2_oldtown` (`r2_oldtown.py`): on the wine-bar, bistro, hotel and parking blocks the four forecourt strips
+each run out to `PAVE_LINE` (4495) but only to `FACE` (3200) along the street, so every outer corner keeps a 13 x 13 m
+unpaved square: run the strips (or add corner pieces) so the corners are paved too."
+
+What changed (same prefix otwx_, same folder City/Ring2/OldTown, additions only):
+- forecourt()'s paving strip now runs out to PAVE_LINE on its +y end as well as along the street, so each side owns
+  the corner square on its +y hand: the four sides cover all four corners exactly once, the band reaches job 112's
+  sidewalk, and no 13 x 13 m bare square is left at a block corner. The tiles are clearance-checked and laid by the
+  same pave_strip as before, so they share its material, instancing and ground-following.
+
+Everything below is r2_oldtown.py's own docstring, kept word for word.
+
+r2_oldtown: Old Town, ring 2 south (job 113 of the office swarm).
 
 SWARM.md job table, row 113, word for word:
 "| 113 | `r2_oldtown` | Old Town: cobbled squares, wine bar rows, bistro courts, boutique hotels, a clock tower plaza
@@ -1395,7 +1410,10 @@ def forecourt(b, clear, rng, block, side, yaw, use, entrance):
     f = Frame(b, cx, cy, 0.0, yaw)
     line = OP.EDGE_KEEP + HALF - LINE_KEEP
     face = FACE
-    pave_strip(b, clear, f, face, PAVE_LINE, -FACE, FACE, mk="pavers", tile=240.0)
+    # the strip runs out to PAVE_LINE on its +y hand too, so it owns the corner square there: each side owns the
+    # corner on its +y hand, the four sides cover all four corners exactly once, and the band reaches job 112's
+    # sidewalk with no bare 13 x 13 m square at the block corner (fix job 141)
+    pave_strip(b, clear, f, face, PAVE_LINE, -FACE, PAVE_LINE, mk="pavers", tile=240.0)
     gap_u = 0.0 if entrance else None
     u = -HALF + 450.0
     k = 0
