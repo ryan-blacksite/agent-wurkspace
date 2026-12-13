@@ -670,10 +670,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 749 | `par_ramen_alleys` | Ramen and noodle alleys: narrow lanes with counter bars, hanging lanterns, steam vents, stools | `prmnx_` | `City/Paradise/RamenAlleys` |  | done |
 | 750 | `par_sunset_amphitheaters` | Sunset amphitheaters on the west shore: stone tiers facing the water, a small stage, a bar at the top | `psamx_` | `City/Paradise/SunsetAmphitheaters` |  | done |
 | 751 | `par_glass_bottom_bridges` | Glass-bottom footbridges between towers with a lounge in the middle, walkable from both towers | `pgbbx_` | `City/Paradise/GlassBridges` |  | done |
-| 752 | `par_luge_track` | Rideable hillside luge track: a continuous track down a slope with a lift back up and a cafe at the top (rideable) | `plugx_` | `City/Paradise/LugeTrack` |  | open |
+| 752 | `par_luge_track` | Rideable hillside luge track: a continuous track down a slope with a lift back up and a cafe at the top (rideable) | `plugx_` | `City/Paradise/LugeTrack` |  | done |
 | 753 | `par_oyster_bars` | Oyster bars on the piers: open-air raw bars with stools, ice displays, a deck over the water | `poysx_` | `City/Paradise/OysterBars` |  | open |
-| 754 | `par_secret_gardens` | Secret walled gardens downtown: walled courtyards with fountains, climbing flowers, benches, a small tea bar | `psgwx_` | `City/Paradise/SecretGardens` |  | open |
-| 755 | `par_speakeasies` | Speakeasy bars behind shopfronts: a plain shopfront with a hidden door, a dark lounge with a long bar inside | `pspkx_` | `City/Paradise/Speakeasies` |  | open |
+| 754 | `par_secret_gardens` | Secret walled gardens downtown: walled courtyards with fountains, climbing flowers, benches, a small tea bar | `psgwx_` | `City/Paradise/SecretGardens` |  | done |
+| 755 | `par_speakeasies` | Speakeasy bars behind shopfronts: a plain shopfront with a hidden door, a dark lounge with a long bar inside | `pspkx_` | `City/Paradise/Speakeasies` |  | done |
 | 756 | `par_pier_arcades` | Pier arcades and rides: a pier with an arcade hall, a small drop tower, games stalls, a bar at the end | `ppacx_` | `City/Paradise/PierArcades` |  | open |
 | 757 | `par_rooftop_greenhouses` | Rooftop greenhouse restaurants: glass greenhouses on the rooftops with dining tables among plants | `prghx_` | `City/Paradise/RooftopGreenhouses` |  | open |
 | 758 | `par_moon_pools` | Moon pools with night lighting: round lit pools in the resort gardens with swim-up seats and a bar | `pmplx_` | `City/Paradise/MoonPools` |  | open |
