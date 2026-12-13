@@ -20,6 +20,18 @@ a waiting canopy; benches, planters with palms and shrubs, and a few warm shadow
 Every piece or group is checked with city_clear.Clearance(own_prefix="wwhx_") before it is placed, and claimed after.
 Additions only: it destroys only wwhx_* actors at the start, hides nothing and touches nothing else. No save step.
 
+Photoreal pass pass_wonder_wheel_r (Muse Spark; base script by SubQ Savant). Same prefix, folder, site,
+wheel size, cabin count and placements; nothing moved. Changes, all inside the volumes
+the script already checks and claims (or the open-air wheel disc the site check verified clear; the canopy
+get two white latitude bands over the glass, a steel sill ring where the glass meets the floor, a dark rub
+rail round the floor edge and a warm ceiling glow disc, so they read as framed lit cabins, not bare bubbles;
+(b) both bars get warm LED strips under each bottle shelf and under the counter-top nose, plus dark battens
+on the counter face; (c) the kiosk gets a dark plinth, a roof cap with a warm LED under the front lip and a
+lit menu board on its side; (d) the canopy gets a dark fascia round the roof edge and a warm downlight disc
+(its check and claim widen 10 cm to cover the fascia); (e) the boarding rails get warm LED strips under the caps; (f) each leg gets steel cladding round its base and
+one warm shadowless uplight beside the foot (8 point lights total, all shadowless); (g) every queue post gets
+a small warm cap light (emissive only). No browns, no people, no real brands.
+
 Run in the live editor (PC session only):
     py "Scripts/wonder_wheel.py"
 Log: wonder_wheel.txt next to this script. Units are cm, z is up.
@@ -278,6 +290,10 @@ def legs(P):
             plane_piece(P, "leg", M["white"], x, WY, HZ, fy, ZP, 90.0, 90.0)
             P.box("leg_foot", x - 150.0, x + 150.0, fy - 150.0, fy + 150.0, ZP, ZP + 90.0, M["concrete"])
             P.box("leg_bolt", x - 170.0, x + 170.0, fy - 170.0, fy + 170.0, ZP + 90.0, ZP + 96.0, M["steel"])
+            yA = fy + (WY - fy) * 90.0 / HUB_H       # steel cladding round the leg base, following the
+            yB = fy + (WY - fy) * 420.0 / HUB_H      # diagonal up from the foot (the leg drifts ~70 cm
+            plane_piece(P, "leg_collar", M["dark"], x, yA, ZP + 90.0, yB, ZP + 420.0, 140.0, 140.0)
+            LIGHTS.append((x + sx * 300.0, fy, ZP + 80.0, 700.0, 1000.0))
             rect_claim(x - 170.0, x + 170.0, fy - 170.0, fy + 170.0, ZP, ZP + 96.0)
         for h in (1700.0, 3300.0):
             half = LEG_SPREAD * (1.0 - h / HUB_H)
@@ -290,7 +306,8 @@ def legs(P):
         for sy in (-1, 1):
             P.box("leg_tie", WX - 700.0, WX + 700.0, WY + sy * half - 14.0, WY + sy * half + 14.0,
                   ZP + h - 14.0, ZP + h + 14.0, M["steel"])
-    log("wheel legs: 4 splayed legs on concrete feet (bolted), 2 cross braces a side, ground beams, cross ties")
+    log("wheel legs: 4 splayed legs on concrete feet (bolted, dark collars), 2 cross braces a side, "
+        "ground beams, cross ties, 1 warm uplight per foot")
 
 
 def cabins(P):
@@ -302,6 +319,12 @@ def cabins(P):
         pz = HZ + RIM_R * math.sin(a)
         P.box("cab_bracket", WX - 35.0, WX + 35.0, py - 35.0, py + 35.0, pz - 62.0, pz - 8.0, M["steel"])
         P.cyl("cab_roof", WX, py, pz - 52.0, pz - 26.0, 215.0, M["white"])
+        P.cyl("cab_band", WX, py, pz - 166.0, pz - 154.0, 207.0, M["white"])
+        P.cyl("cab_ring", WX, py, pz - 104.0, pz - 96.0, 177.0, M["white"])
+        P.cyl("cab_ring", WX, py, pz - 224.0, pz - 216.0, 177.0, M["white"])
+        P.cyl("cab_sill", WX, py, pz - 276.0, pz - 268.0, 198.0, M["steel"])
+        P.cyl("cab_rub", WX, py, pz - 274.0, pz - 270.0, 202.0, M["dark"])
+        P.cyl("cab_ceiling", WX, py, pz - 72.0, pz - 69.0, 120.0, M["warm"], shadow=False)
         P.add("cab_glass", SPHERE, [M["glass"]], xform(WX, py, pz - 160.0, 0.0, 4.1, 4.1, 2.3))
         P.cyl("cab_glow", WX, py, pz - 248.0, pz - 72.0, 150.0, M["warm"], shadow=False)
         P.cyl("cab_floor", WX, py, pz - 300.0, pz - 272.0, 200.0, M["white"])
@@ -327,6 +350,8 @@ def boarding(P):
         P.box("board_rail_post", x - 5.0, x + 5.0, by1 - 20.0, by1 - 10.0, ZP + 146.0, ZP + 256.0, M["steel"])
         P.box("board_glass", x - 1.5, x + 1.5, by0 + 20.0, by1 - 20.0, ZP + 160.0, ZP + 240.0, M["glass"])
         P.box("board_rail", x - 3.0, x + 3.0, by0 + 10.0, by1 - 10.0, ZP + 240.0, ZP + 246.0, M["steel"])
+        P.box("board_rail_led", x - 1.0, x + 1.0, by0 + 10.0, by1 - 10.0, ZP + 232.0, ZP + 240.0, M["warm"],
+              shadow=False)
     for x in (bx0 + 6.0, bx1 - 6.0):                    # gate posts at the north end
         P.box("board_gate", x - 8.0, x + 8.0, by1 - 4.0, by1 + 12.0, ZP + 146.0, ZP + 300.0, M["white"])
     rect_claim(bx0, bx1, by0 - 120.0, by1, ZP, ZP + 300.0)
@@ -478,9 +503,15 @@ def bar(P, ox, oy, yaw, name, tag):
     lbox(P, "bar_wall", M["white"], ox, oy, yaw, 370.0, 400.0, -220.0, 40.0, ZP + 8.0, ZP + 290.0)
     lbox(P, "bar_counter", M["concrete"], ox, oy, yaw, -320.0, 320.0, -40.0, 40.0, ZP + 8.0, ZP + 104.0)
     lbox(P, "bar_top", M["stone"], ox, oy, yaw, -330.0, 330.0, -50.0, 50.0, ZP + 104.0, ZP + 112.0)
+    lbox(P, "bar_counter_led", M["warm"], ox, oy, yaw, -330.0, 330.0, 50.0, 52.0, ZP + 100.0, ZP + 104.0,
+         shadow=False)
     lbox(P, "bar_rail", M["steel"], ox, oy, yaw, -300.0, 300.0, 62.0, 70.0, ZP + 18.0, ZP + 24.0)
+    for lx in range(-300, 301, 60):                           # crafted battens on the counter face
+        lbox(P, "bar_batten", M["dark"], ox, oy, yaw, lx - 3.0, lx + 3.0, 40.0, 43.0, ZP + 8.0, ZP + 104.0)
     for zz in (150.0, 200.0, 250.0):
         lbox(P, "bar_shelf", M["white"], ox, oy, yaw, -360.0, 360.0, -218.0, -190.0, ZP + zz, ZP + zz + 4.0)
+        lbox(P, "bar_shelf_led", M["warm"], ox, oy, yaw, -360.0, 360.0, -192.0, -190.0, ZP + zz - 2.0, ZP + zz,
+             shadow=False)
         lx = -330.0
         while lx < 320.0:
             h = 18.0 + 8.0 * RNG.random()
@@ -531,6 +562,7 @@ def queue(P):
             for dy in (-115.0, 115.0):
                 P.cyl("queue_post", x, y + dy, ZP, ZP + 92.0, 3.5, M["steel"])
                 P.cyl("queue_base", x, y + dy, ZP, ZP + 3.0, 10.0, M["dark"])
+                P.cyl("queue_cap", x, y + dy, ZP + 92.0, ZP + 96.0, 4.5, M["warm"], shadow=False)
         for dy in (-118.0, 112.0):
             P.box("queue_rope", min(x0, x1), max(x0, x1), y + dy, y + dy + 6.0, ZP + 78.0, ZP + 82.0, M["warm"],
                   shadow=False)
@@ -546,6 +578,7 @@ def queue(P):
             for dx in (-115.0, 115.0):
                 P.cyl("queue_post", WX + dx, y, ZP, ZP + 92.0, 3.5, M["steel"])
                 P.cyl("queue_base", WX + dx, y, ZP, ZP + 3.0, 10.0, M["dark"])
+                P.cyl("queue_cap", WX + dx, y, ZP + 92.0, ZP + 96.0, 4.5, M["warm"], shadow=False)
             y += 250.0
         for dx in (-118.0, 112.0):
             P.box("queue_rope", WX + dx, WX + dx + 6.0, ly0, ly1, ZP + 78.0, ZP + 82.0, M["warm"], shadow=False)
@@ -561,6 +594,14 @@ def kiosk(P):
     if not rect_ok(ox - 280.0, ox + 280.0, oy - 180.0, oy + 180.0, ZP, ZP + 330.0, what, margin=10.0):
         return False
     lbox(P, "kiosk_body", M["white"], ox, oy, yaw, -260.0, 260.0, -160.0, 160.0, ZP, ZP + 300.0)
+    lbox(P, "kiosk_plinth", M["dark"], ox, oy, yaw, -264.0, 264.0, -164.0, 164.0, ZP, ZP + 14.0)
+    lbox(P, "kiosk_cap", M["white"], ox, oy, yaw, -270.0, 270.0, -170.0, 170.0, ZP + 300.0, ZP + 312.0)
+    lbox(P, "kiosk_cap_led", M["warm"], ox, oy, yaw, -260.0, 260.0, 168.0, 170.0, ZP + 296.0, ZP + 300.0,
+         shadow=False)
+    lbox(P, "kiosk_menu", M["dark"], ox, oy, yaw, 260.0, 262.0, -120.0, 120.0, ZP + 110.0, ZP + 250.0)
+    for mz in (150.0, 180.0, 210.0):
+        lbox(P, "kiosk_menu_line", M["warm"], ox, oy, yaw, 262.0, 263.0, -100.0, 100.0, ZP + mz, ZP + mz + 4.0,
+             shadow=False)
     lbox(P, "kiosk_glass", M["glass"], ox, oy, yaw, -230.0, 230.0, 148.0, 156.0, ZP + 90.0, ZP + 270.0)
     lbox(P, "kiosk_counter", M["stone"], ox, oy, yaw, -230.0, 230.0, 120.0, 170.0, ZP + 90.0, ZP + 100.0)
     lbox(P, "kiosk_sign", M["dark"], ox, oy, yaw, -240.0, 240.0, 150.0, 162.0, ZP + 270.0, ZP + 314.0)
@@ -577,18 +618,23 @@ def canopy(P):
     warm LED line underneath, with two benches."""
     ox, oy = WX, -1000.0
     what = "waiting canopy"
-    if not rect_ok(ox - 320.0, ox + 320.0, oy - 220.0, oy + 220.0, ZP, ZP + 340.0, what, margin=10.0):
+    if not rect_ok(ox - 330.0, ox + 330.0, oy - 230.0, oy + 230.0, ZP, ZP + 340.0, what, margin=10.0):
         return False
     for lx in (-290.0, 290.0):
         for ly in (-190.0, 190.0):
             P.box("canopy_post", ox + lx - 5.0, ox + lx + 5.0, oy + ly - 5.0, oy + ly + 5.0, ZP, ZP + 320.0, M["steel"])
     P.box("canopy_roof", ox - 320.0, ox + 320.0, oy - 220.0, oy + 220.0, ZP + 320.0, ZP + 336.0, M["white"])
+    P.box("canopy_fascia", ox - 326.0, ox + 326.0, oy - 226.0, oy - 220.0, ZP + 312.0, ZP + 336.0, M["dark"])
+    P.box("canopy_fascia", ox - 326.0, ox + 326.0, oy + 220.0, oy + 226.0, ZP + 312.0, ZP + 336.0, M["dark"])
+    P.box("canopy_fascia", ox - 326.0, ox - 320.0, oy - 220.0, oy + 220.0, ZP + 312.0, ZP + 336.0, M["dark"])
+    P.box("canopy_fascia", ox + 320.0, ox + 326.0, oy - 220.0, oy + 220.0, ZP + 312.0, ZP + 336.0, M["dark"])
+    P.cyl("canopy_down", ox, oy, ZP + 312.0, ZP + 315.0, 60.0, M["warm"], shadow=False)
     P.box("canopy_led", ox - 300.0, ox + 300.0, oy - 200.0, oy - 190.0, ZP + 316.0, ZP + 320.0, M["warm"], shadow=False)
     P.box("canopy_led", ox - 300.0, ox + 300.0, oy + 190.0, oy + 200.0, ZP + 316.0, ZP + 320.0, M["warm"], shadow=False)
     bench(P, ox - 120.0, oy, 0.0)
     bench(P, ox + 120.0, oy + 30.0, 180.0)
     LIGHTS.append((ox, oy, ZP + 300.0, 900.0, 600.0))
-    rect_claim(ox - 320.0, ox + 320.0, oy - 220.0, oy + 220.0, ZP, ZP + 340.0)
+    rect_claim(ox - 330.0, ox + 330.0, oy - 230.0, oy + 230.0, ZP, ZP + 340.0)
     log(f"waiting canopy at ({ox:.0f}, {oy:.0f}): 6.4 x 4.4 m, 4 posts, lit underside, 2 benches")
     return True
 
