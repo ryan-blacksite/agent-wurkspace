@@ -279,7 +279,7 @@ def mat_fall(name, opacity, bright, speed):
             .replace("$SPEED$", f"{speed:.2f}").replace("$SPEED2$", f"{speed * 1.4:.2f}")
             .replace("$OP$", f"{opacity:.2f}").replace("$BRIGHT$", f"{bright:.2f}"))
     c = custom(m, code, 4, WP=wp, T=t)
-    mel.connect_material_property(mask(m, c), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(mask(m, c), "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(mask(m, c, alpha=True), "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
@@ -301,7 +301,7 @@ float op = pow(f, 1.3) * 0.20 + 0.01;
 float3 col = float3(0.72, 0.77, 0.80);
 return float4(col, op);
 """, 4, WP=wp, N=nv, Cam=cam)
-    mel.connect_material_property(mask(m, c), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(mask(m, c), "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(mask(m, c, alpha=True), "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
@@ -789,7 +789,7 @@ def build_falls(clear, clear_rw, rng):
     B = Batch("crest", shadow=False)
     cb = (INLET_X0 + CHEEK_W, INLET_X1 - CHEEK_W, FALLS_Y + 4.0, FALLS_Y + 12.0, WATER_Z - 1.0, WATER_Z + 2.0)
     if clear.is_clear(*cb, margin=0.0, what="crest line"):
-        B.box("line", "foam", CX, FALLS_Y + 8.0, WATER_Z + 1.0, INLET_X1 - INLET_X0 - 2.0 * CHEEK_W, 5.0, 2.0)
+        B.box("line", MATS["foam"], CX, FALLS_Y + 8.0, WATER_Z + 1.0, INLET_X1 - INLET_X0 - 2.0 * CHEEK_W, 5.0, 2.0)
     B.flush()
 
     # foam on the pool
