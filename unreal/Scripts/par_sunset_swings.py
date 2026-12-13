@@ -17,12 +17,33 @@ AI family)."
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to
 hang out like clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
-What it builds (label prefix pssx_, folder City/Paradise/SunsetSwings; engine shapes and existing
-materials only, no new assets): up to 3 sunset swing nests, each a stone-and-teak deck on a hill edge
-facing the water with two Bali-style giant swings, a small pergola bar, two curtained daybeds, a fire
-pit with loungers, a lounge sofa pair, planters and palms, festoon lights, a brass telescope at the
-view rail and a lit invented-name sign. Every nest faces the water below, so the swings launch out over
-the drop.
+What it builds (label prefix pssx_, folder City/Paradise/SunsetSwings; engine shapes, existing
+materials and existing real kit meshes, no new assets): up to 3 sunset swing nests, each a stone-and-
+teak deck on a hill edge facing the water with two Bali-style giant swings, a small pergola bar, two
+curtained daybeds, a fire pit with loungers, a lounge sofa pair, planters and palms, festoon lights,
+a brass telescope at the view rail and a lit invented-name sign. Every nest faces the water below, so
+the swings launch out over the drop.
+
+Photoreal pass (job 536, pass_par_sunset_swings, mac pi Quinn, Qwen4-35B-A3B-oQ4e-mtp): same prefix,
+folder and placements, raised to the photoreal bar --
+  * the two big corner planters now hold real palms (SM_ext_palm scaled from its loaded bounds to
+    ~4.2 m above the soil): the brief always promised palms and Frame.palm existed, but no builder
+    ever called it; the four small planters keep shrubs.
+  * pots are the real lathe-turned SM_Lifex_RoundPlanter (foot z0, top z50, r61 at scale 1, scaled
+    to the rim) when it loads; the built stone cylinder is the fallback.
+  * shrubs are the real SM_ext_shrub (pivot at the soil) under SM_Lifex_LeafA/B crossed leaf cards
+    (the A/B choice and the turn come from the spot, not an rng) over a leaf core; the leaf
+    ellipsoid is the fallback.
+  * the back-bar bottles are the real CEO bottle meshes (wine, gin, champagne) standing on the
+    shelves (pivot at the base), scaled from their loaded bounds to clear the shelf above; the lit
+    glass cylinders are the fallback.
+  * the view-edge balustrade glass is M_SF_Glass (the loaded-but-unused 'glass' key, with the old
+    M_Roof_Glass as its fallback); the festoon bulbs are small spheres, never cubes.
+  * the fire-pit coals mound 8 cm above the steel collar (they used to end below its rim and read
+    as a sealed pit).
+  * the dead glass_rail() builder and the unused 'granite' and 'sign' material keys are removed.
+No placement moved, nothing hidden, no other file touched.
+
 Where (found at run time, nothing guessed in advance):
 - Ship-channel slopes: both sides of the north-east sea channel city_ocean.py cut (heading HC 40 deg),
   at angular offsets 50 and 56 deg off the centreline -- outside the channel_mansions band (14/18/22),
@@ -104,10 +125,8 @@ MATS = {
     "stonelight": ["/Game/City/Storefronts/M_SF_StoneLight"],
     "darkstone": ["/Game/City/RealBuildings/M_RB_DarkStone"],
     "concrete": ["/Game/City/Plazas/M_PLZ_Concrete"],
-    "granite": ["/Game/City/RealBuildings/M_RB_PathGranite"],
-    "glass": ["/Game/City/Storefronts/M_SF_Glass"],
+    "glass": ["/Game/City/Storefronts/M_SF_Glass", "/Game/City/Rooftops/M_Roof_Glass"],
     "warm": ["/Game/City/Shops/M_SHOP_WarmGlass"],
-    "roofglass": ["/Game/City/Rooftops/M_Roof_Glass"],
     "blackmetal": ["/Game/City/Storefronts/M_SF_BlackMetal"],
     "darkmetal": ["/Game/City/Plazas/M_PLZ_DarkMetal"],
     "steel": ["/Game/City/StreetLife/M_Lifex_BrushedSteel"],
@@ -120,7 +139,6 @@ MATS = {
     "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
-    "sign": ["/Game/City/RealBuildings/M_RBT_PavilionGlow"],
     "teak": ["/Game/City/StreetLife/M_Lifex_Teak"],
     "rattan": ["/Game/City/StreetLife/M_Lifex_Rattan"],
     "deckwood": ["/Game/City/RealBuildings/M_RBT_Deck"],
@@ -129,6 +147,21 @@ MATS = {
 
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Existing real kit meshes the photoreal pass swaps in (all checked under unreal/Content on this
+# branch). A missing mesh is logged once at load and its builder falls back to the built piece.
+MESH_PATHS = {
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",          # strap-leaf shrub, ~1 m, pivot at the soil
+    "leaf_a": "/Game/City/StreetLife/SM_Lifex_LeafA",      # crossed leaf cards, ~100 cm across at scale 1
+    "leaf_b": "/Game/City/StreetLife/SM_Lifex_LeafB",
+    "planter": "/Game/City/StreetLife/SM_Lifex_RoundPlanter",  # lathe pot: foot z0, top z50, r61 at scale 1
+    "bottle_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_wine",
+    "bottle_gin": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_gin",
+    "bottle_champagne": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_champagne",
+}
+REAL = {}           # mesh key -> loaded StaticMesh (only the ones that exist)
+MESH_H = {}         # mesh key -> height in cm at scale 1, read from bounds at load
+PALM_H = [950.0]    # SM_ext_palm height at scale 1 (read from its bounds when it loads)
 
 M = {}
 LOG = []
@@ -170,6 +203,29 @@ def load_materials():
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required asset missing: {path}")
     log(f"materials: {len(M)} existing assets loaded, none created; palm and text material present")
+
+
+def load_real_meshes():
+    """The existing real kit meshes the photoreal pass swaps in, loaded before anything is destroyed
+    (like the materials). Bounds heights are read here so the palm and the bottles scale to real
+    sizes; a missing mesh is logged once and its builder falls back to the built piece."""
+    for key, path in MESH_PATHS.items():
+        sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+        if sm is None:
+            log(f"  note: real mesh {key} missing ({path}): the built piece is used instead")
+            continue
+        REAL[key] = sm
+        try:
+            bb = sm.get_bounding_box()
+            MESH_H[key] = max(bb.max.z - bb.min.z, 1.0)
+        except Exception as e:  # noqa: BLE001
+            log(f"  note: bounds of {key} not read ({e}); scale left conservative")
+    try:
+        bb = unreal.load_asset(PALM).get_bounding_box()
+        PALM_H[0] = max(bb.max.z - bb.min.z, 1.0)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: palm bounds not read ({e}); assuming {PALM_H[0]:.0f} cm")
+    log(f"real meshes: {len(REAL)} of {len(MESH_PATHS)} loaded; palm {PALM_H[0]:.0f} cm at scale 1")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -216,7 +272,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "water", "bulb", "sign", "warm")
+NO_SHADOW = ("glow", "bulb", "warm")
 
 
 class Batch:
@@ -248,6 +304,15 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mesh, x, y, z, yaw=0.0, s=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (its own size and pivot, scale factors about that pivot);
+        the mesh keeps its own material slots."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        if min(s, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, None, xform(x, y, z, yaw, 0.0, 0.0, s, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -360,6 +425,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, zc, intensity, radius, rgb)
 
+    def mesh(self, label, mesh, lx, ly, z, yaw=0.0, s=1.0, sy=None, sz=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh, x, y, z, self.yaw + yaw, s=s, sy=sy, sz=sz)
+
     def palm(self, label, lx, ly, z, s=0.9):
         x, y = self.world(lx, ly)
         self.b._put(label, PALM, None,
@@ -433,17 +502,6 @@ def parapet_y(f, tag, lx, ly0, ly1, ztop, h=55.0):
     f.box(f"{tag}_cap", "limestone", lx, (ly0 + ly1) / 2.0, ztop + h, ztop + h + 8.0, 32.0, abs(ly1 - ly0))
 
 
-def glass_rail(f, tag, lx0, lx1, ly, ztop, step=200.0):
-    """A frameless glass balustrade along local x at (ly): posts, a steel shoe and a glass panel."""
-    n = max(1, int(round(abs(lx1 - lx0) / step)))
-    for i in range(n + 1):
-        lx = lx0 + (lx1 - lx0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 100.0, 8.0, 8.0)
-    f.box(f"{tag}_shoe", "steel", (lx0 + lx1) / 2.0, ly, ztop, ztop + 12.0, abs(lx1 - lx0), 10.0)
-    f.box(f"{tag}_glass", "roofglass", (lx0 + lx1) / 2.0, ly, ztop + 12.0, ztop + 100.0,
-          abs(lx1 - lx0), 4.0)
-
-
 def glass_rail_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
     """A frameless glass balustrade along local y at (lx): posts, a steel shoe and a glass panel."""
     n = max(1, int(round((ly1 - ly0) / step)))
@@ -451,7 +509,7 @@ def glass_rail_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
         ly = ly0 + (ly1 - ly0) * i / n
         f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 100.0, 8.0, 8.0)
     f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, ztop, ztop + 12.0, 10.0, abs(ly1 - ly0))
-    f.box(f"{tag}_glass", "roofglass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 100.0, 4.0, abs(ly1 - ly0))
+    f.box(f"{tag}_glass", "glass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 100.0, 4.0, abs(ly1 - ly0))
 
 
 def pergola(f, tag, cx, cy, w, d, ztop):
@@ -492,12 +550,62 @@ def lounger(f, tag, lx, ly, ztop, yaw=0.0):
     g.box(f"{tag}_frame", "blackmetal", 0.0, 0.0, ztop, ztop + 12.0, 175.0, 60.0)
 
 
-def planter_shrub(f, tag, lx, ly, ztop, big=False):
-    r = 85.0 if big else 45.0
+def _planter_pot(f, tag, lx, ly, ztop, r):
+    """The pot of a planter: the real lathe-turned SM_Lifex_RoundPlanter (foot z0, top z50, r61 at
+    scale 1, scaled to the rim radius) when it loads, else the built stone cylinder. Returns the soil
+    top z: 2 cm below the real rim, 1 cm proud of the built pot as before."""
+    if "planter" in REAL:
+        s = r / 61.0
+        f.mesh(f"{tag}_pot", MESH_PATHS["planter"], lx, ly, ztop,
+               yaw=(lx * 7.0 + ly * 3.0) % 360.0, s=s)
+        bump("planters real")
+        return ztop + 50.0 * s - 2.0
     f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 55.0, r)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 50.0, ztop + 56.0, r - 8.0)
-    f.ell(f"{tag}_bush", "leaf", lx, ly, ztop + 105.0, r * 0.85, r * 0.85, 52.0)
-    f.ell(f"{tag}_bush2", "leafb", lx + r * 0.3, ly - r * 0.2, ztop + 88.0, r * 0.5, r * 0.5, 34.0)
+    bump("planters built")
+    return ztop + 56.0
+
+
+def leaf_clump(f, tag, lx, ly, zc, rx, ry, rz):
+    """A leafy mass about 2*rx wide at (lx, ly, zc): a leaf core with the SM_Lifex_LeafA/B crossed
+    leaf cards over it when they load (the A/B choice and the turn come from the spot, not an rng,
+    so re-runs place the same cards); the core alone is the fallback."""
+    f.ell(f"{tag}_core", "leaf", lx, ly, zc, rx * 0.8, ry * 0.8, rz * 0.8)
+    key = "leaf_a" if int(abs(lx * 3.0 + ly * 7.0)) % 2 else "leaf_b"
+    other = "leaf_b" if key == "leaf_a" else "leaf_a"
+    if key not in REAL and other in REAL:
+        key = other
+    if key in REAL:
+        f.mesh(f"{tag}_cards", MESH_PATHS[key], lx, ly, zc,
+               yaw=(lx * 5.0 + ly * 11.0) % 360.0,
+               s=2.0 * rx / 100.0, sy=2.0 * ry / 100.0, sz=2.0 * rz / 100.0)
+        bump("leaf cards real")
+    else:
+        bump("leaf cards fallback")
+
+
+def planter_shrub(f, tag, lx, ly, ztop):
+    """A shrub in a stone planter: the real pot when it loads, soil just below the rim, the real
+    SM_ext_shrub on the soil (pivot at its base) under a leaf-card crown."""
+    soil = _planter_pot(f, tag, lx, ly, ztop, 45.0)
+    f.cyl(f"{tag}_soil", "soil", lx, ly, soil - 6.0, soil, 37.0)
+    if "shrub" in REAL:
+        f.mesh(f"{tag}_shrub", MESH_PATHS["shrub"], lx, ly, soil - 2.0,
+               yaw=(lx * 7.0 + ly * 3.0) % 360.0, s=0.9)
+        bump("shrubs real")
+    else:
+        f.ell(f"{tag}_bush", "leaf", lx, ly, soil + 32.0, 38.0, 38.0, 30.0)
+        f.ell(f"{tag}_bush2", "leafb", lx + 14.0, ly - 9.0, soil + 16.0, 22.0, 22.0, 17.0)
+        bump("shrubs built")
+    leaf_clump(f, tag, lx, ly, soil + 62.0, 30.0, 30.0, 26.0)
+
+
+def planter_palm(f, tag, lx, ly, ztop):
+    """A tall palm in the big corner planter: the real pot, soil, and SM_ext_palm (pivot at its
+    base) scaled from its loaded bounds to about 4.2 m of palm above the soil."""
+    soil = _planter_pot(f, tag, lx, ly, ztop, 85.0)
+    f.cyl(f"{tag}_soil", "soil", lx, ly, soil - 6.0, soil, 77.0)
+    # the trunk base sinks 2 cm into the soil: no coplanar faces where trunk meets soil
+    f.palm(f"{tag}_palm", lx, ly, soil - 2.0, s=420.0 / PALM_H[0])
 
 
 def telescope(f, tag, lx, ly, ztop):
@@ -526,7 +634,8 @@ def festoon(f, tag, corners, ztop):
                 ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
                 f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang)
             if 0 < i < n and i % 2 == 0:
-                f.box(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                # the bulb top meets the wire (no floating bulb), the glass hangs 10.5 cm below it
+                f.ell(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 6.0, 3.5, 3.5, 4.5)
             prev = p
 
 
@@ -624,12 +733,23 @@ def build_bar(b, f, tag, deck):
     f.box(f"{tag}_bb_post_l", "blackmetal", cx - 160.0, cy + 140.0, deck, deck + 230.0, 12.0, 12.0)
     f.box(f"{tag}_bb_post_r", "blackmetal", cx - 160.0, cy - 140.0, deck, deck + 230.0, 12.0, 12.0)
     f.box(f"{tag}_bb_back", "darkstone", cx - 166.0, cy, deck, deck + 230.0, 8.0, 304.0)
+    bottle_keys = ("bottle_wine", "bottle_gin", "bottle_champagne")
     for z in (deck + 70.0, deck + 120.0):
         f.box(f"{tag}_bb_shelf", "stonelight", cx - 148.0, cy, z, z + 5.0, 40.0, 260.0)
         for j in range(5):
             ly = cy - 100.0 + j * 50.0
-            mk = ("bulb", "warm", "glass")[j % 3]
-            f.cyl(f"{tag}_bottle", mk, cx - 148.0, ly, z + 5.0, z + 32.0, 5.0)
+            bk = bottle_keys[j % 3]
+            if bk in REAL:
+                # a real CEO bottle standing on the shelf (pivot at its base), scaled from its
+                # loaded bounds to clear the shelf above (the tiers are 50 cm apart)
+                s = min(1.0, 40.0 / MESH_H[bk]) if bk in MESH_H else 0.9
+                f.mesh(f"{tag}_bottle", MESH_PATHS[bk], cx - 148.0, ly, z + 5.0,
+                       yaw=float((j * 67) % 360), s=s)
+                bump("bar bottles real")
+            else:
+                mk = ("bulb", "warm", "glass")[j % 3]
+                f.cyl(f"{tag}_bottle", mk, cx - 148.0, ly, z + 5.0, z + 32.0, 5.0)
+                bump("bar bottles built")
     f.box(f"{tag}_bb_glow", "glow", cx - 146.0, cy, deck + 218.0, deck + 224.0, 6.0, 260.0)
 
 
@@ -671,8 +791,9 @@ def build_fire_corner(b, f, tag, deck):
     """A fire pit with two loungers facing the embers, on the view side clear of the swings."""
     cx, cy = 550.0, -480.0
     f.cyl(f"{tag}_fire", "stone", cx, cy, deck, deck + 48.0, 66.0)
-    f.cyl(f"{tag}_embers", "bulb", cx, cy, deck + 40.0, deck + 62.0, 53.0)
     f.cyl(f"{tag}_rim", "steel", cx, cy, deck + 48.0, deck + 58.0, 68.0)
+    # coals mounded 8 cm above the collar: they used to end below the rim top and read as a sealed pit
+    f.cyl(f"{tag}_embers", "bulb", cx, cy, deck + 50.0, deck + 66.0, 53.0)
     lounger(f, tag + "_lg_w", 350.0, -480.0, deck)
     lounger(f, tag + "_lg_e", 750.0, -480.0, deck, yaw=180.0)
 
@@ -681,9 +802,9 @@ def build_dressing(b, f, tag, deck, name):
     """Festoon lights over the back half (clear of the swing ropes), palms, planters, gate piers,
     the telescope at the view rail, the lit name sign and warm night lights."""
     festoon(f, tag, [(-820.0, -610.0), (-820.0, 610.0), (-120.0, 610.0), (-120.0, -610.0)], deck)
-    # big leafy planters at the back corners, clear of the pergola posts and the festoon poles
-    planter_shrub(f, tag + "_palm_n", -730.0, 420.0, deck, big=True)
-    planter_shrub(f, tag + "_palm_s", -730.0, -420.0, deck, big=True)
+    # tall palms in the big corner planters, clear of the pergola posts and the festoon poles
+    planter_palm(f, tag + "_palm_n", -730.0, 420.0, deck)
+    planter_palm(f, tag + "_palm_s", -730.0, -420.0, deck)
     planter_shrub(f, tag + "_g1", -200.0, 585.0, deck)
     planter_shrub(f, tag + "_g2", -200.0, -585.0, deck)
     planter_shrub(f, tag + "_g3", 330.0, 575.0, deck)
@@ -705,6 +826,7 @@ def build_dressing(b, f, tag, deck, name):
 # ------------------------------------------------------------------ run
 def main():
     load_materials()
+    load_real_meshes()
     # The whole coast reach sits inside city_clear's bay water rectangle, so allow_water=True (the
     # par_hilltop_lookouts / par_cliff_bars precedent). Nest sites still need dry traced ground at
     # every sample; any water under a deck skips the site.
