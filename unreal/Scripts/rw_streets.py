@@ -59,6 +59,16 @@ Run in the live editor (PC session only, after job 54 rw_river; it is in wave 2,
 job 56 rw_lounges so the paving fits round the upper floors that were built, and after job 55 rw_banks):
     py "Scripts/rw_streets.py"
 Log: rw_streets.txt next to this script.
+
+Photoreal pass (job 205 `pass_rw_streets`, Dec 13; same prefix rws_, same folder City/RiverWalk/Streets,
+edits this script in place: real thickness and materials, lit glass, no browns, no people). Nothing moves:
+every paving cell, coping, glass run, lamp, tree, bench, planter and sign keeps its exact plan position,
+footprint and top height; the changes only add layering inside the already-checked boxes. Benches lose their
+brown timber for pale-grey composite slats with a steel spine strap; each lamp lantern is a black corner-post
+frame with thin glowing panes round a brighter core instead of one solid block, plus base bolts; planters get
+a pale stone coping cap (top unchanged); cypress trunks get a slight natural lean and a leader tip; the sign
+map gets a glass cover and a steel panel frame. No new asset or folder; two small procedural materials
+(M_RWS_BenchSlat, M_RWS_LanternCore) join the script's own paving/granite/map set.
 """
 import math
 import os
@@ -566,9 +576,11 @@ def build_materials():
                                                                         M["granite"]))
     M["lantern"] = reuse("/Game/Materials/Exterior/M_Ext_WarmStrip", M["paving"])
     M["led"] = M["lantern"]
+    # photoreal pass: a brighter warm core inside the lantern panes, and pale-grey composite bench slats
+    # (no brown timber anywhere on the street)
+    M["core"] = glow_material("M_RWS_LanternCore", (0.95, 0.82, 0.60), (3.2, 2.4, 1.5), 0.4)
+    M["slat"] = glow_material("M_RWS_BenchSlat", (0.52, 0.53, 0.55), (0.0, 0.0, 0.0), 0.55)
     M["soil"] = reuse("/Game/City/StreetLife/M_Lifex_Soil", M["granite"])
-    M["wood"] = reuse("/Game/Bay/ParkDetail/MI_ParkX_BenchWood", reuse("/Game/City/StreetLife/M_Lifex_BenchWood",
-                                                                        M["black"]))
     M["bark"] = reuse("/Game/Bay/ParkDetail/MI_ParkX_BarkDark", reuse("/Game/City/StreetLife/MI_Lifex_BarkDark",
                                                                        M["black"]))
     M["leaf"] = reuse("/Game/Bay/ParkDetail/MI_ParkX_Leaf_oak", None)
@@ -720,7 +732,7 @@ def mesh_actor(label, mb, sub=""):
 
 # ------------------------------------------------------------------ instancing, lights, text
 _sds = [None]
-NO_SHADOW = ("glass", "led", "lantern", "map_panel", "map_water", "map_line", "map_here")
+NO_SHADOW = ("glass", "led", "lantern", "core", "map_panel", "map_water", "map_line", "map_here")
 
 
 def xform(x, y, z, yaw, pitch, sx, sy, sz, roll=0.0):
@@ -1175,11 +1187,21 @@ GRATE_HOLE = GRATE + 1.0
 
 
 def lamp(B, x, y, z, name):
-    """A slim black lamp: base, pole, collar, a warm frosted lantern and its cap; a point light in the lantern."""
+    """A slim black lamp: bolted base plate, pole, collar, and a framed frosted lantern (four black
+    corner posts, four thin glowing panes round a brighter core) under its cap; a point light in the lantern."""
     B.box("black", x, y, z + 22.5, 30.0, 30.0, 45.0, key="lamp_base")
+    for sx in (-10.0, 10.0):
+        for sy in (-10.0, 10.0):
+            B.box("steel", x + sx, y + sy, z + 45.0, 4.0, 4.0, 4.0, key="lamp_bolt")
     B.cyl("black", x, y, z + 45.0, z + LAMP_H, 11.0, key="lamp_pole")
     B.box("black", x, y, z + LAMP_H + 3.0, 30.0, 30.0, 6.0, key="lamp_collar")
-    B.box("lantern", x, y, z + LAMP_H + 33.0, 24.0, 24.0, 54.0, key="lamp_lantern")
+    for sx in (-10.0, 10.0):
+        for sy in (-10.0, 10.0):
+            B.box("black", x + sx, y + sy, z + LAMP_H + 33.0, 4.0, 4.0, 54.0, key="lamp_post")
+    B.box("core", x, y, z + LAMP_H + 32.0, 12.0, 12.0, 44.0, key="lamp_core")
+    for off in (12.0, -12.0):
+        B.box("lantern", x + off, y, z + LAMP_H + 33.0, 1.6, 24.0, 50.0, key="lamp_pane")
+        B.box("lantern", x, y + off, z + LAMP_H + 33.0, 24.0, 1.6, 50.0, key="lamp_pane")
     B.box("black", x, y, z + LAMP_H + 64.0, 36.0, 36.0, 8.0, key="lamp_cap")
     point_light(f"light_{name}", x, y, z + LAMP_H + 33.0, 260.0, 2200.0)
     count("lamps")
@@ -1191,14 +1213,16 @@ def lamp_foot(x, y, yaw):
 
 
 def bench(B, x, y, z, yaw):
-    """A backless bench: two dark granite blocks and five timber slats, its length along yaw."""
+    """A backless bench: two dark granite blocks and five pale-grey composite slats on a slim black steel
+    spine strap; its length along yaw. Same footprint, seat height and gaps as before."""
     f = Fr((x, y), (math.cos(math.radians(yaw)), math.sin(math.radians(yaw))),
            (-math.sin(math.radians(yaw)), math.cos(math.radians(yaw))))
     for s in (-70.0, 70.0):
         f.box(B, "granite", s - 9.0, s + 9.0, -23.0, 23.0, z, z + 40.0, key="bench_block")
+    f.box(B, "black", -79.0, 79.0, -3.0, 3.0, z + 34.0, z + 40.0, key="bench_spine")
     for k in range(5):
         n0 = -23.0 + k * 9.5
-        f.box(B, "wood", -88.0, 88.0, n0, n0 + 8.0, z + 40.0, z + 45.0, key="bench_slat")
+        f.box(B, "slat", -88.0, 88.0, n0, n0 + 8.0, z + 40.0, z + 45.0, key="bench_slat")
     count("benches")
 
 
@@ -1219,12 +1243,19 @@ def tree_frame(x, y, yaw):
               (-math.sin(math.radians(yaw)), math.cos(math.radians(yaw))))
 
 
+# own seeded stream for the photoreal lean/tip detail, so the main stream's crowns and beds are untouched
+_DETAIL = random.Random(5901)
+
+
 def cypress(B, x, y, z_soil, rng, scale=1.0):
-    """A columnar cypress: a short dark trunk and a tall narrow crown of leaf clusters, widest a third of the way up."""
+    """A columnar cypress: a short dark trunk with a slight natural lean and a tall narrow crown of leaf
+    clusters, widest a third of the way up, with a leader tip. The lean and tip draw from their own seeded
+    stream so the crown and bed layout from the main stream stays exactly as before."""
     if MATS.get("leaf") is None:
         return
     th = 230.0 * scale
-    B.add("trunk", TRUNK, "bark", xform(x, y, z_soil + th / 2.0, rng.uniform(0, 360), 0.0, 0.22 * scale,
+    B.add("trunk", TRUNK, "bark", xform(x, y, z_soil + th / 2.0, rng.uniform(0, 360),
+                                        _DETAIL.uniform(-3, 3), 0.22 * scale,
                                         0.22 * scale, th / 100.0))
     h0, h1 = 140.0 * scale, 820.0 * scale
     n = 10
@@ -1236,6 +1267,9 @@ def cypress(B, x, y, z_soil, rng, scale=1.0):
         B.add(f"crown_{mat}", LEAF_MESH[k % 2], mat,
               xform(x + rng.uniform(-5, 5) * scale, y + rng.uniform(-5, 5) * scale, z_soil + h, rng.uniform(0, 360),
                     rng.uniform(-6, 6), w, w * rng.uniform(0.9, 1.1), w * 1.55))
+    B.add("crown_leaf", LEAF_MESH[0], "leaf2",
+          xform(x, y, z_soil + h1 + 28.0 * scale, _DETAIL.uniform(0, 360), 0.0, 0.30 * scale, 0.30 * scale,
+                0.45 * scale))
     count("trees")
 
 
@@ -1267,14 +1301,20 @@ def grate_hole(x, y, yaw):
 
 
 def planter(B, x, y, z, yaw, rng):
-    """A large square planter of dark granite (seat-height rim) with a cypress and low white-flowered planting."""
+    """A large square planter of dark granite (seat-height rim with a pale stone coping cap) with a cypress
+    and low white-flowered planting. Same footprint and top height as before."""
     f = tree_frame(x, y, yaw)
     h, t = 160.0, 24.0
     zt = z + 46.0
-    f.box(B, "granite", -h, h, -h, -h + t, z, zt, key="planter")
-    f.box(B, "granite", -h, h, h - t, h, z, zt, key="planter")
-    f.box(B, "granite", -h, -h + t, -h + t, h - t, z, zt, key="planter")
-    f.box(B, "granite", h - t, h, -h + t, h - t, z, zt, key="planter")
+    f.box(B, "granite", -h, h, -h, -h + t, z, zt - 5.0, key="planter")
+    f.box(B, "granite", -h, h, h - t, h, z, zt - 5.0, key="planter")
+    f.box(B, "granite", -h, -h + t, -h + t, h - t, z, zt - 5.0, key="planter")
+    f.box(B, "granite", h - t, h, -h + t, h - t, z, zt - 5.0, key="planter")
+    # pale stone top course on each wall (same spans, same top: the coping read without moving the footprint)
+    f.box(B, "paving", -h, h, -h, -h + t, zt - 5.0, zt, key="planter_cap")
+    f.box(B, "paving", -h, h, h - t, h, zt - 5.0, zt, key="planter_cap")
+    f.box(B, "paving", -h, -h + t, -h + t, h - t, zt - 5.0, zt, key="planter_cap")
+    f.box(B, "paving", h - t, h, -h + t, h - t, zt - 5.0, zt, key="planter_cap")
     f.box(B, "soil", -h + t, h - t, -h + t, h - t, z, zt - 8.0, key="planter_soil")
     cypress(B, x, y, zt - 8.0, rng, 1.15)
     if MATS.get("leaf2") is not None:
@@ -1346,6 +1386,17 @@ def build_sign(B, name, x, y, z, yaw):
     d0 = SIGN_D / 2.0 + 1.0                       # the panel's face (the panel butts the stone)
     zp0 = z + 12.0 + PANEL_Z
     f.box(B, "map_panel", -PANEL_W / 2.0, PANEL_W / 2.0, SIGN_D / 2.0, d0, zp0, zp0 + PANEL_H, key="map_panel")
+    # slim brushed-steel frame round the panel and a thin glass cover over the lit map
+    f.box(B, "steel", -PANEL_W / 2.0 - 2.5, PANEL_W / 2.0 + 2.5, d0 + 1.4, d0 + 3.0, zp0 - 2.5, zp0 + 0.5,
+          key="sign_frame")
+    f.box(B, "steel", -PANEL_W / 2.0 - 2.5, PANEL_W / 2.0 + 2.5, d0 + 1.4, d0 + 3.0, zp0 + PANEL_H - 0.5,
+          zp0 + PANEL_H + 2.5, key="sign_frame")
+    f.box(B, "steel", -PANEL_W / 2.0 - 2.5, -PANEL_W / 2.0 + 0.5, d0 + 1.4, d0 + 3.0, zp0 - 2.5,
+          zp0 + PANEL_H + 2.5, key="sign_frame")
+    f.box(B, "steel", PANEL_W / 2.0 - 0.5, PANEL_W / 2.0 + 2.5, d0 + 1.4, d0 + 3.0, zp0 - 2.5,
+          zp0 + PANEL_H + 2.5, key="sign_frame")
+    # a thin glass cover over the lit map (in front of the brightest layer, inside the frame)
+    f.box(B, "glass", -PANEL_W / 2.0, PANEL_W / 2.0, d0 + 2.0, d0 + 2.8, zp0, zp0 + PANEL_H, key="map_glass")
     # the map, fitted to the panel with a 6 cm margin, drawn as flat faces just in front of it
     feats = map_features()
 
@@ -1744,6 +1795,8 @@ def run():
     log(f"traces ignore {len(_IGN)} River Walk (jobs 55-59) / HLOD actors")
     clear_rw = CC.Clearance(own_prefix="rw", log=log, allow_water=True)  # the River Walk jobs abut by plan: left out
     MATS.update(build_materials())
+    log("photoreal pass 205: same spots, same tops; benches in composite not timber, framed lantern panes with "
+        "a bright core, planter coping caps, sign glass and steel frame (nothing moved)")
     rng = random.Random(59)
 
     # ---- job 56: which plots it built (or, before it runs, all of them), and which upper floors stand
