@@ -50,7 +50,10 @@ from district_plan.THEMES["techpark"] (whole blocks by share, every use at least
   park: the central park: a raised stone terrace with a long reflecting pool (coping, water, jets), benches and
       lanterns facing it, a small glass pavilion with a green roof, planted borders and steps down; walks out to
       the four streets through lawns with tree groups, clipped hedges, flower beds and lamps.
-  parking: a four-to-five-deck garage with cars on every deck, behind the street trees.
+  hangout plaza (job 313, on every `parking` block, no garage): a paved plaza with a narrow reflecting pool
+      (coping, water, jets), a glass cafe/bar kiosk with a counter and stools, a slatted pergola with string
+      lights, bistro sets with umbrellas, benches facing the water, fire bowls, planter beds, topiary cones,
+      lamps and a lit name sign: somewhere to sit and talk day and night.
   every block's 15 m band to the block line: pale paving out to job 112's sidewalk, an allee of street trees,
       linear planters, benches, bike hoops and clipped cones at the corners.
 
@@ -74,6 +77,11 @@ Run in the live editor (PC session only, after job 112 ring2_roads):
 Log: r2_techpark.txt next to this script.
 
 Fixes vs r2_techpark.py on main (reviewed against the base):
+- job 313 `park_r2_techpark` (Dec 13, edited in place): the `parking` blocks no longer get a garage (Ryan's
+  parking rule: no standalone garage in a district with nothing it serves). Each one gets a hangout plaza
+  instead (the new `hangout_plaza` below: the park builder's pool, paving and planting vocabulary plus seating
+  clusters, a cafe/bar kiosk, a shaded pergola, fire bowls and lights). The `garage` builder and its `car`
+  helper are gone; nothing else moved.
 - terrace hedges (tech_park_block): the border loop unpacked a 90 degree turn (`ya`) and never used it, so hedge()
   built each 3200 cm run along local x from a centre at x +-1520. It crossed the reflecting pool (x +-400) and the
   footbridge (x +-600), and ran out to x +-3120, past the 3400 x 4600 cm terrace. Each run now builds in a sub-frame
@@ -206,6 +214,8 @@ NAMES = {
     "stall": ["Copper Kettle", "Rye & Ember", "The Green Bowl", "Salt Lane", "Two Rivers",
               "Hearth & Vine", "The Daily Loaf", "Smoke & Cedar", "Nori House", "Bright Citrus",
               "The Buttermilk Counter", "Iron Skillet"],
+    "plaza": ["Meridian Court", "The Long Table", "Halcyon Yard", "Vantage Green", "Cobalt Court",
+              "The Ember Yard", "Solstice Court", "Quanta Green"],
 }
 NAME_STEMS = ["Marbeck", "Rosmund", "Haverly", "Deverell", "Brackwell", "Elsmere", "Garrow", "Ivesby", "Jessamy",
               "Lorimer", "Merrow", "Nettlefold", "Oakhurst", "Quenby", "Talmadge", "Wendle", "Ashdown", "Carrick",
@@ -217,7 +227,7 @@ NAME_PATTERNS = {
     "lab": ["{s} Labs", "{s} Research", "The {s} Institute"],
     "bar": ["The {s} Room", "{s} & {t}", "The {s} Terrace"],
     "food": ["The {s} Market", "{s} Hall", "The {s} Provision Co."],
-    "park": ["{s} Green", "{s} Commons"],
+    "plaza": ["{s} Court", "{s} Green", "The {s} Yard"],    "park": ["{s} Green", "{s} Commons"],
     "stall": ["{s} Kitchen", "The {s} Counter", "{s} & {t}"],
 }
 
@@ -682,7 +692,7 @@ def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
 
 
 def car(f, lx, ly, z0, yaw, paint):
-    """A low luxury saloon, 5.0 m x 1.95 m x 1.42 m: shaped body, glasshouse, wheels with rims, lit lamps."""
+    """A low luxury saloon, kept as a part builder (job 313 builds no garage and no parked cars on these blocks)."""
     cf = f.sub(lx, ly, yaw, z0)
     cf.box("car_body", paint, 0.0, 0.0, 22.0, 78.0, 500.0, 192.0)
     cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)          # bonnet
@@ -792,7 +802,7 @@ def glass_rail(f, lx, ly, length, yaw, z0, h=110.0):
     bump("glass rails")
 
 
-# ------------------------------------------------------------------ ground-following paving, spots, garage
+# ------------------------------------------------------------------ ground-following paving and spots
 def pave_strip(b, clear, f, x0, x1, y0, y1, mk="pavers", tile=300.0):
     """Paving tiles over a local rectangle of frame f, each tilted to the ground under it, sunk to stay closed."""
     n = 0
@@ -836,65 +846,119 @@ def spot_ok(clear, f, lx, ly, hx, hy, h, what):
     return z
 
 
-def garage(b, clear, rng, cx, cy, yaw, w, d, decks, what, core_mk="stone_white"):
-    """A 4-6 deck garage (job 24's look): open decks behind metal screens and rails, a column grid, painted bays
-    with parked cars, lit soffits, a ramp along one side and a stone stair core with a lit glass slot. Local x is w."""
-    lh = 320.0
-    h = decks * lh + 160.0
-    s = find_lot(clear, [(cx, cy)], w, d, h, yaw, what)
+# ------------------------------------------------------------------ hangout plaza (job 313: no garage on parking blocks)
+def hangout_plaza(b, clear, rng, block, name):
+    """The parking block's hangout plaza (job 313 replaces the garage): a paved plaza with a narrow reflecting
+    pool, a glass cafe/bar kiosk with a counter and stools, a slatted pergola with string lights, bistro sets
+    with umbrellas, benches facing the water, fire bowls, planter beds, topiary cones, lamps and a lit name
+    sign. Local axes follow front_yaw(block): +x faces the district centre. Returns True when built."""
+    cx, cy = block_inner(block)
+    fy = front_yaw(block)
+    PW, PD = 2600.0, 2600.0
+    s = find_lot(clear, [(cx, cy)], PW, PD, 700.0, fy, f"hangout plaza on {block}")
     if s is None:
-        SKIPPED.append(what)
-        return None
+        SKIPPED.append(f"hangout plaza {block}")
+        return False
     f = site_frame(b, s)
     plinth(f, s)
-    core = (-w / 2.0 + 300.0, d / 2.0 - 300.0, 300.0)            # stair core centre and half size
-    ramp = (w / 2.0 - 200.0, d / 2.0 - 1000.0, 200.0, 600.0)     # ramp centre and half sizes (x, y)
-
-    def free(lx, ly, hx, hy):
-        for ox, oy, ax, ay in ((core[0], core[1], core[2], core[2]), ramp):
-            if abs(lx - ox) < hx + ax + 20.0 and abs(ly - oy) < hy + ay + 20.0:
-                return False
-        return True
-
-    for k in range(decks + 1):
-        z = k * lh
-        f.box("gar_slab", "concrete", 0.0, 0.0, z, z + 30.0, w, d)
-        if k:
-            for sx in (-1.0, 1.0):
-                f.box("gar_screen", "grille", sx * (w / 2.0 - 4.0), 0.0, z + 30.0, z + 140.0, 8.0, d)
-                f.box("gar_screen", "grille", 0.0, sx * (d / 2.0 - 4.0), z + 30.0, z + 140.0, w, 8.0)
-                f.box("gar_rail", "concrete", sx * (w / 2.0 - 10.0), 0.0, z + 140.0, z + 150.0, 20.0, d)
-                f.box("gar_rail", "concrete", 0.0, sx * (d / 2.0 - 10.0), z + 140.0, z + 150.0, w, 20.0)
-    nx = max(2, int(w // 750.0))
-    ny = max(2, int(d // 1100.0))
-    rows = [-d / 2.0 + 550.0 + i * 1100.0 for i in range(ny) if -d / 2.0 + 550.0 + i * 1100.0 < d / 2.0 - 400.0]
-    for k in range(decks):
-        z = k * lh + 30.0
-        for i in range(nx + 1):
-            lx = -w / 2.0 + 120.0 + (w - 240.0) * i / nx
-            for j in range(ny + 1):
-                ly = -d / 2.0 + 120.0 + (d - 240.0) * j / ny
-                if free(lx, ly, 25.0, 25.0) and all(abs(ly - r) > 290.0 for r in rows):
-                    f.box("gar_column", "concrete", lx, ly, z, (k + 1) * lh, 50.0, 50.0)
-        for ly in rows:
-            lx = -w / 2.0 + 400.0
-            while lx < w / 2.0 - 300.0:
-                if free(lx, ly, 100.0, 255.0):
-                    if rng.random() < 0.72:
-                        car(f, lx, ly, z, 90.0 if (ly < 0) else -90.0,
-                            rng.choice(("paint_nero", "paint_perla", "paint_argento", "paint_notte")))
-                    f.box("gar_stripe", "line_white", lx + 140.0, ly, z, z + 0.6, 8.0, 500.0)
-                lx += 280.0
-        f.box("gar_light", "soffit_glow", 0.0, 0.0, (k + 1) * lh - 3.0, (k + 1) * lh, 40.0, d - 400.0)
-    rl = math.hypot(2 * ramp[3], lh)
-    f.boxc("gar_ramp", "concrete", ramp[0], ramp[1], lh / 2.0, 2 * ramp[2], rl, 25.0,
-           roll=-math.degrees(math.atan2(lh, 2 * ramp[3])))
-    f.box("gar_core", core_mk, core[0], core[1], 0.0, h, 2 * core[2], 2 * core[2])
-    f.box("gar_core_glass", "window_lit", core[0] + core[2] + 3.0, core[1], 40.0, h - 60.0, 2.0, 140.0)
+    f.box("plaza_pave", "pavers_light", 0.0, 0.0, 0.0, 2.0, PW, PD)
+    # narrow reflecting pool along local y, slightly south of centre
+    pw, plen, pcy = 600.0, 1500.0, -100.0
+    f.box("plaza_pool_bed", "concrete_dark", 0.0, pcy, 2.0, 22.0, pw, plen)
+    f.box("plaza_pool_water", "water", 0.0, pcy, 22.0, 34.0, pw - 8.0, plen - 8.0)
+    f.box("plaza_pool_coping", "stone_trim", pw / 2.0 + 25.0, pcy, 2.0, 42.0, 50.0, plen + 100.0)
+    f.box("plaza_pool_coping", "stone_trim", -pw / 2.0 - 25.0, pcy, 2.0, 42.0, 50.0, plen + 100.0)
+    f.box("plaza_pool_coping", "stone_trim", 0.0, pcy + plen / 2.0 + 25.0, 2.0, 42.0, pw, 50.0)
+    f.box("plaza_pool_coping", "stone_trim", 0.0, pcy - plen / 2.0 - 25.0, 2.0, 42.0, pw, 50.0)
+    for i in range(7):
+        y = pcy - plen / 2.0 + 130.0 + i * (plen - 260.0) / 6.0
+        f.cyl("plaza_pool_jet", "jet", 0.0, y, 34.0, 62.0, 2.2)
+        f.ell("plaza_pool_jet_head", "water", 0.0, y, 62.0, 7.0, 7.0, 4.0)
+    bump("plaza pools")
+    # benches facing the water: three on the west side, two on the east (clear of the kiosk), one at each end
+    for y in (-500.0, 0.0, 600.0):
+        bench(f, -600.0, y, 2.0, 180.0)
+    for y in (-500.0, 600.0):
+        bench(f, 600.0, y, 2.0, 0.0)
+    bench(f, 0.0, -1080.0, 2.0, -90.0)
+    bench(f, 0.0, 880.0, 2.0, 90.0)
+    # glass cafe/bar kiosk on the east side, facing the pool (unturned: 600 along x, 800 along y)
+    kf = f.sub(950.0, 100.0, 0.0, 2.0)
+    kf.box("kiosk_base", "stone_white", 0.0, 0.0, 0.0, 60.0, 600.0, 800.0)
+    kf.box("kiosk_floor", "interior_floor", 0.0, 0.0, 60.0, 63.0, 560.0, 760.0)
+    wf = kf.sub(-300.0, 0.0, 180.0)
+    shopfront(wf, rng, -330.0, 330.0, 60.0, 360.0, interior="interior_cafe", frame="black", recess=40.0,
+              room=260.0, sill=20.0, door_at=-200.0)
+    sf = kf.sub(0.0, -400.0, -90.0)
+    shopfront(sf, rng, -230.0, 230.0, 60.0, 360.0, interior="interior_cafe", frame="black", recess=40.0,
+              room=260.0, sill=20.0)
+    kf.box("kiosk_roof", "roof_metal", 0.0, 0.0, 380.0, 410.0, 680.0, 880.0)
+    kf.box("kiosk_fascia", "black", -340.0, 0.0, 350.0, 410.0, 8.0, 880.0)
+    kf.text("kiosk_sign", name, -346.0, 0.0, 384.0, 22.0, (255, 235, 205), yaw=180.0)
+    kf.box("kiosk_counter", "stone_grey", -180.0, 0.0, 63.0, 160.0, 70.0, 420.0)
+    kf.box("kiosk_counter_top", "table_top", -180.0, 0.0, 160.0, 168.0, 90.0, 440.0)
+    kf.box("kiosk_back_glow", "soffit_glow", -150.0, 0.0, 168.0, 300.0, 3.0, 400.0)
+    for i in range(4):
+        u = -270.0 + i * 180.0
+        kf.cyl("kiosk_stool_foot", "steel", -360.0, u, 0.0, 3.0, 18.0)
+        kf.cyl("kiosk_stool_stem", "steel", -360.0, u, 3.0, 65.0, 4.0)
+        kf.cyl("kiosk_stool_seat", "chair", -360.0, u, 65.0, 73.0, 21.0)
+    kf.light("kiosk_light", 0.0, 0.0, 320.0, 500.0, 1200.0, (255, 215, 170))
+    bump("kiosks")
+    # slatted pergola on the west side with string lights and cafe sets under it
+    px0, px1, py0, py1 = -1200.0, -500.0, -700.0, 500.0
+    for px in (px0, px1):
+        for py in (py0, py1, -100.0):
+            f.box("plaza_perg_post", "black", px, py, 2.0, 300.0, 12.0, 12.0)
+    for py in (py0, py1):
+        f.box("plaza_perg_beam", "black", (px0 + px1) / 2.0, py, 300.0, 322.0, px1 - px0 + 60.0, 10.0)
+    for px in (px0, px1):
+        f.box("plaza_perg_beam", "black", px, -100.0, 300.0, 322.0, 10.0, py1 - py0 + 60.0)
+    ny = int((py1 - py0) / 42.0)
+    for i in range(ny + 1):
+        y = py0 + (py1 - py0) * i / ny
+        f.box("plaza_perg_slat", "black", (px0 + px1) / 2.0, y, 322.0, 328.0, px1 - px0 + 80.0, 5.0)
+    string_lights(f, px0 + 60.0, py0 + 80.0, px0 + 60.0, py1 - 80.0, 290.0, sag=35.0, n=12)
+    string_lights(f, px1 - 60.0, py0 + 80.0, px1 - 60.0, py1 - 80.0, 290.0, sag=35.0, n=12)
+    bistro_set(f, rng, -850.0, -350.0, 2.0, umbrella=None, chairs=3)
+    bistro_set(f, rng, -850.0, 150.0, 2.0, umbrella=None, chairs=3)
+    f.light("plaza_perg_light", -850.0, -100.0, 270.0, 420.0, 1100.0, (255, 205, 155))
+    bump("pergolas")
+    # open bistro sets with umbrellas at the north and south ends
+    bistro_set(f, rng, -400.0, 1020.0, 2.0, chairs=3)
+    bistro_set(f, rng, 400.0, 1020.0, 2.0, chairs=2)
+    bistro_set(f, rng, -700.0, -1050.0, 2.0, chairs=3)
+    bistro_set(f, rng, 700.0, -1050.0, 2.0, chairs=2)
+    # two fire bowls flanking the south walk
+    for bx in (-450.0, 450.0):
+        f.cyl("fire_bowl_base", "stone_grey", bx, -1050.0, 2.0, 40.0, 42.0)
+        f.cyl("fire_bowl", "black", bx, -1050.0, 40.0, 62.0, 46.0)
+        f.ell("fire_bowl_glow", "bulb", bx, -1050.0, 66.0, 30.0, 30.0, 12.0)
+        f.light("fire_bowl_light", bx, -1050.0, 120.0, 300.0, 800.0, (255, 170, 110))
+    bump("fire bowls", 2)
+    # planting: topiary cones at the four quarters, beds along the north and side edges
+    for lx, ly in ((-1050.0, 750.0), (1050.0, 750.0), (-1050.0, -950.0), (1050.0, -950.0)):
+        topiary(f, lx, ly, 2.0, kind=1, size=1.1)
+    planter_bed(f, rng, 0.0, 1200.0, 2.0, 400.0, 70.0, flowers="flower_white")
+    ebf = f.sub(1250.0, 800.0, 90.0, 2.0)
+    planter_bed(ebf, rng, 0.0, 0.0, 0.0, 300.0, 70.0, flowers="flower_red")
+    wbf = f.sub(-1250.0, 800.0, 90.0, 2.0)
+    planter_bed(wbf, rng, 0.0, 0.0, 0.0, 300.0, 70.0, flowers="flower_white")
+    # lamps at the four corners, string-light poles over the north sets
+    for lx, ly in ((-1150.0, 1150.0), (1150.0, 1150.0), (-1150.0, -1150.0), (1150.0, -1150.0)):
+        lamp_post(f, lx, ly, 2.0)
+    for lx in (-620.0, 620.0):
+        f.cyl("plaza_wire_pole", "black", lx, 1020.0, 2.0, 300.0, 5.0)
+    string_lights(f, -620.0, 1020.0, 620.0, 1020.0, 296.0, sag=30.0, n=12)
+    # lit name sign near the north edge, its face 2 cm proud of the stone, facing the plaza
+    gf = f.sub(750.0, 1150.0, -90.0, 2.0)
+    gf.box("plaza_sign_base", "plinth", 0.0, 0.0, 0.0, 22.0, 140.0, 420.0)
+    gf.box("plaza_sign_body", "stone_white", 0.0, 0.0, 22.0, 120.0, 80.0, 380.0)
+    gf.box("plaza_sign_cap", "plinth_cap", 0.0, 0.0, 120.0, 130.0, 96.0, 400.0)
+    gf.text("plaza_sign_text", name, 42.0, 0.0, 90.0, 20.0, (250, 250, 245), yaw=0.0)
     claim_site(clear, s, 20.0)
-    bump("garage decks", decks)
-    log(f"  {what}: {decks} decks")
-    return s
+    log(f"hangout plaza on {block}: pool, kiosk, pergola, sets, fire bowls, ground {s['mn']:.0f}..{s['mx']:.0f}")
+    return True
 
 
 # ================================================================== Tech Park
@@ -1698,9 +1762,7 @@ def run():
                 elif use == "food_hall":
                     ok = food_hall_block(local, clear, rng, block, pools["food"].pop(), pools["stall"])
                 elif use == "parking":
-                    cx, cy = block_inner(block)
-                    ok = garage(local, clear, rng, cx, cy, front_yaw(block), 2600.0, 2600.0,
-                                rng.randint(4, 5), f"garage on {block}") is not None
+                    ok = hangout_plaza(local, clear, rng, block, pools["plaza"].pop())
                 fy = front_yaw(block)
                 inner = BAND_INNER.get(use, FACE)
                 for side, yaw in side_yaws(fy).items():
