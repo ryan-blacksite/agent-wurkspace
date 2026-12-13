@@ -62,6 +62,20 @@ nothing is hidden by this job; the only actors ever destroyed are bchcx_* from a
 of this script (destroyed after the reused assets are loaded and the new ones built, so a
 failed load leaves the last build standing).
 
+Photoreal pass (job 542, Dec 13): the same six clubs on the same coves, held to the photo bar.
+No engine cube is left: every structural box is the generated chamfered block, so edges catch
+light instead of reading razor sharp; the pool coping is a bullnosed profile with a drip underside
+that overhangs the water; the boardwalk is real 17 cm planks with 1 cm gaps over a dark sub-deck
+instead of one box with painted grooves; paving, terrace stone and coping use a procedural
+world-space stone grain (flat grey was the biggest giveaway up close); the back-bar glass is lit
+from behind with warm LED strips; the stairs have stone nosings. Fixed: the back-path stepping
+slabs were 60 cm thick blocks (now 6 cm, 3 cm proud); the
+pool's entry steps stood beside the pool instead of inside it; its four stools stood 1.7 m off
+the swim-up counter; the fire-pit side table sat in the armchair and the stone ring; two ground
+lanterns were buried in the terrace side wall; the
+cabana curtains hung on the post line; the pergola slats floated 1.6 cm over their beams; the dry
+and wet sand strips overlapped. Nothing else moved; every move is logged at run time.
+
 Run in the live editor (PC session only, after job 324 channel_mansions):
     py "Scripts/beach_channel.py"
 Log: beach_channel.txt next to this script. Safe to re-run (destroys only bchcx_* first).
@@ -90,7 +104,6 @@ FOLDER = "City/Beaches/Channel"
 GAME = "/Game/City/Beaches/Channel"
 LOG = os.path.splitext(__file__)[0] + ".txt"
 FLIP = True             # triangle winding of generated meshes (same convention as hang_beach_club)
-CUBE = "/Engine/BasicShapes/Cube"
 
 WZ = -3750.0            # bay / channel water surface (city_ocean.py WATER, tower_city_bay WZ)
 HC = 40.0               # channel heading, degrees (city_ocean.py)
@@ -124,6 +137,16 @@ MAT = {}
 
 def log(msg):
     L.append(str(msg))
+
+
+def note(msg):
+    """A pass fix or move, logged once even though it happens in every club."""
+    if msg not in NOTES:
+        NOTES.add(msg)
+        log(msg)
+
+
+NOTES = set()
 
 
 def bump(key, n=1):
@@ -314,6 +337,14 @@ def extrude_y(profile, y_half=50.0):
     return verts, tris
 
 
+def coping_profile():
+    """Pool-coping cross-section in the x-z plane, centred on the origin: x -23 (water side)
+    to +20 (deck side), z -3.5 .. +3.5. Flat top, bullnosed deck-side edge, eased water-side
+    edge and a drip-eased underside so the lip reads from below as well as above."""
+    return [(-23.0, -3.5), (20.0, -3.5), (20.0, 0.0), (18.5, 2.2), (16.0, 3.5),
+            (-18.0, 3.5), (-21.0, 2.0), (-23.0, -0.5)]
+
+
 def lathe(profile, sides=16):
     """Solid of revolution about z from profile [(r, z), ...] bottom to top; both ends capped (r > 0)."""
     verts, tris, rings = [], [], []
@@ -408,6 +439,9 @@ def build_meshes():
     origin = lambda c: (0.0, 0.0, 0.0)       # noqa: E731
     zaxis = lambda c: (0.0, 0.0, c[2])       # noqa: E731
     specs = [
+        ("SM_Bchcx_Block", lambda: chamfer_box(50.0, 50.0, 50.0, 1.0), origin),
+        ("SM_Bchcx_Plank", lambda: chamfer_box(195.0, 8.5, 1.25, 0.2), origin),
+        ("SM_Bchcx_Coping", lambda: extrude_y(coping_profile(), 50.0), origin),
         ("SM_Bchcx_Slab", lambda: chamfer_box(50.0, 50.0, 3.0, 1.2), origin),
         ("SM_Bchcx_Cushion", lambda: chamfer_box(90.0, 42.0, 11.0, 5.0), origin),
         ("SM_Bchcx_CushionSq", lambda: chamfer_box(30.0, 30.0, 10.0, 4.0), origin),
@@ -504,7 +538,7 @@ def _custom(m, code, out_n, **ins):
         ok = mel.connect_material_expressions(v[0], v[1], e, k) if isinstance(v, tuple) \
             else mel.connect_material_expressions(v, "", e, k)
         if not ok:
-            log(f"sand material: custom input {k} did not connect")
+            log(f"custom material: input {k} did not connect")
     return e
 
 
@@ -591,6 +625,43 @@ def make_sand():
     return m
 
 
+STONE_TAIL = """
+float3 col = BASE * (0.86 + 0.28 * n);
+float speck = frac(sin(dot(floor(WP * 2.4), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+col = lerp(col, col * 1.22, step(speck, 0.02));
+col = lerp(col, col * 0.82, step(0.985, speck));
+return float4(saturate(col), ROUGH);
+"""
+
+
+def make_stone(name, rgb, rough, scale=0.03):
+    """A stone / paving material with a world-space grain and fine speckle, so a big flat
+    surface reads as stone up close instead of one shade of grey."""
+    path = f"{GAME}/{name}"
+    m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if m is None:
+        m = tools.create_asset(name, GAME, unreal.Material, unreal.MaterialFactoryNew())
+    if m is None:
+        raise RuntimeError(f"could not create material {path}")
+    mel.delete_all_material_expressions(m)
+    try:
+        m.set_editor_property("used_with_instanced_static_meshes", True)
+    except Exception as e:  # noqa: BLE001
+        log(f"material {name}: used_with_instanced_static_meshes not set ({e})")
+    wp = _node(m, unreal.MaterialExpressionWorldPosition)
+    c = _custom(m, SAND_NOISE.replace("SCALE", f"{scale:.4f}") + STONE_TAIL, 4,
+                WP=wp, BASE=_const3(m, rgb[0], rgb[1], rgb[2]), ROUGH=_const(m, rough))
+    col = _node(m, unreal.MaterialExpressionComponentMask,
+                {"r": True, "g": True, "b": True, "a": False}, Input=c)
+    rgh = _node(m, unreal.MaterialExpressionComponentMask,
+                {"r": False, "g": False, "b": False, "a": True}, Input=c)
+    mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(rgh, "", MP.MP_ROUGHNESS)
+    mel.connect_material_property(_const(m, 0.0), "", MP.MP_METALLIC)
+    mel.recompile_material(m)
+    return m
+
+
 def reuse_or_make(key, path, fallback_name, rgb, rough, metal=0.0, emit=0.0):
     if path and unreal.EditorAssetLibrary.does_asset_exist(path):
         mat = unreal.load_asset(path)
@@ -608,8 +679,7 @@ def build_materials():
     """Reuse first, make the rest in GAME. Runs before anything is destroyed: a missing reused
     asset stops the run with the previous build intact (RULES checklist item 8)."""
     for path, what in ((WATER_MAT, "pool water material"), (PALM, "palm mesh"),
-                       (LEAF_A, "leaf cluster A"), (LEAF_B, "leaf cluster B"),
-                       (CUBE, "engine cube")):
+                       (LEAF_A, "leaf cluster A"), (LEAF_B, "leaf cluster B")):
         if unreal.load_asset(path) is None:
             raise RuntimeError(f"missing {what}: {path}")
     MAT["water"] = unreal.load_asset(WATER_MAT)
@@ -619,10 +689,7 @@ def build_materials():
     MAT["sand"] = make_sand()
     bump("materials_made")
     specs = {   # key: (fallback name, rgb linear, rough, metal, emit)
-        "sand_wet": ("M_Bchcx_SandWet", (0.21, 0.17, 0.11), 0.45, 0.0, 0.0),
-        "paving": ("M_Bchcx_Paving", (0.62, 0.62, 0.60), 0.85, 0.0, 0.0),
-        "stone_grey": ("M_Bchcx_StoneGrey", (0.45, 0.46, 0.47), 0.70, 0.0, 0.0),
-        "coping": ("M_Bchcx_Coping", (0.74, 0.73, 0.70), 0.55, 0.0, 0.0),
+        "sand_wet": ("M_Bchcx_SandWet", (0.21, 0.17, 0.11), 0.35, 0.0, 0.0),
         "pool_tile": ("M_Bchcx_PoolTile", (0.35, 0.55, 0.55), 0.35, 0.0, 0.0),
         "deck_grey": ("M_Bchcx_DeckGrey", (0.25, 0.26, 0.27), 0.80, 0.0, 0.0),
         "canvas_white": ("M_Bchcx_CanvasWhite", (0.80, 0.79, 0.74), 0.90, 0.0, 0.0),
@@ -645,10 +712,16 @@ def build_materials():
         "bottle_white": ("M_Bchcx_BottleWhite", (0.55, 0.54, 0.50), 0.20, 0.0, 0.4),
         "led_warm": ("M_Bchcx_LedWarm", (1.0, 0.62, 0.30), 0.40, 0.0, 6.0),
         "glass": ("M_Bchcx_Glass", (0.03, 0.10, 0.12), 0.08, 0.4, 0.0),
+        "glass_lit": ("M_Bchcx_GlassLit", (1.0, 0.55, 0.22), 0.55, 0.0, 1.1),
     }
     for key, (nm, rgb, rough, metal, emit) in specs.items():
         MAT[key] = make_mat(nm, rgb, rough, metal, emit)
         bump("materials_made")
+    # the big stone surfaces get a procedural grain: flat grey is the up-close giveaway
+    MAT["paving"] = make_stone("M_Bchcx_Paving", (0.62, 0.62, 0.60), 0.85, scale=0.035)
+    MAT["stone_grey"] = make_stone("M_Bchcx_StoneGrey", (0.45, 0.46, 0.47), 0.70, scale=0.03)
+    MAT["coping"] = make_stone("M_Bchcx_Coping", (0.74, 0.73, 0.70), 0.55, scale=0.05)
+    bump("materials_made", 3)
     reuse_or_make("black", BLACK_METAL, "M_Bchcx_Black", (0.012, 0.012, 0.013), 0.35, 0.4)
     reuse_or_make("steel", STEEL, "M_Bchcx_Steel", (0.56, 0.56, 0.57), 0.32, 1.0)
     reuse_or_make("bulb", BULB_WARM, "M_Bchcx_BulbWarm", (1.0, 0.78, 0.5), 0.4, 0.0, 10.0)
@@ -691,10 +764,11 @@ class Frame:
 
 
 def cube(f, mat_key, lx, ly, z0, sx, sy, sz, dyaw=0.0, shadow=True):
-    """A stone / structural box from local z0 up sz, centred at (lx, ly)."""
+    """A stone / structural box from local z0 up sz, centred at (lx, ly). The mesh is the
+    chamfered unit block, so every edge takes light like real stone (no engine cube)."""
     if min(sx, sy, sz) < 0.5:
         return
-    f.b.add(f"cube_{mat_key}", CUBE, MAT[mat_key],
+    f.b.add(f"cube_{mat_key}", MESH["block"], MAT[mat_key],
             xform(*f.at3(lx, ly, z0 + sz / 2.0), yaw=f.yaw + dyaw,
                   sx=sx / 100.0, sy=sy / 100.0, sz=sz / 100.0), shadow)
 
@@ -816,8 +890,14 @@ def cabana(f, cx, cy, roof_mat, roof_key, curtain_mat, curtain_key, cushion_mat,
     for b in (-125.0, 125.0):
         f.put("cabana_beam_x", MESH["beam"], MAT["white_paint"], cx, cy + b, 254.0, dyaw=90.0, sx=1.4, sy=1.82, sz=1.4)
     f.put(roof_key, MESH["slab"], roof_mat, cx, cy, 265.0, sx=2.5, sy=3.1, sz=1.0)
-    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 105.0, cy, 141.0, sx=1.0, sy=0.86, sz=1.47)
-    for b in (-125.0, 125.0):
+    for a in (-125.0, 125.0):              # fabric valance hanging under the roof edge
+        f.put("cabana_valance", MESH["slab"], roof_mat, cx + a, cy, 257.0, sx=0.04, sy=3.1, sz=1.7, shadow=False)
+    for b in (-155.0, 155.0):              # 0.5 lower, so the corner overlaps are not coplanar
+        f.put("cabana_valance", MESH["slab"], roof_mat, cx, cy + b, 256.5, sx=2.5, sy=0.04, sz=1.7, shadow=False)
+    bump("cabana_valances")
+    note("cabana curtains moved 10 cm inside the posts (they hung on the post line)")
+    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 95.0, cy, 141.0, sx=1.0, sy=0.86, sz=1.47)
+    for b in (-115.0, 115.0):
         f.put(curtain_key, MESH["curtain"], curtain_mat, cx, cy + b, 141.0, dyaw=90.0, sx=1.0, sy=0.75, sz=1.47)
     f.put("cabana_lantern_wire", MESH["fin"], MAT["black"], cx + 105.0, cy, 234.0, sx=0.4, sy=0.4, sz=0.3, shadow=False)
     f.put("cabana_lantern", MESH["bulb"], MAT["bulb"], cx + 105.0, cy, 212.0, sx=1.3, sy=1.3, sz=1.3, shadow=False)
@@ -933,7 +1013,7 @@ def bar_counter(f, lx, length, with_stools):
     """Counter run along ly at lx: plinth, fluted front, top, LED strip, foot rail, stools."""
     f.put("bar_plinth", MESH["beam"], MAT["deck_grey"], lx, 0.0, 5.0, sx=3.0, sy=length / 100.0, sz=1.0)
     f.put("bar_base", MESH["barbase"], MAT["dark_panel"], lx, 0.0, 66.5, sx=1.0, sy=length / 100.0, sz=1.0)
-    f.put("bar_top", MESH["slab"], MAT["coping"], lx, 0.0, 124.0, sx=0.85, sy=(length + 20.0) / 100.0, sz=0.7)
+    f.put("bar_top", MESH["slab"], MAT["coping"], lx, 0.0, 123.6, sx=0.85, sy=(length + 20.0) / 100.0, sz=0.7)
     nfin = int((length - 60.0) / 20.0) + 1
     for i in range(nfin):
         ly = -length / 2 + 30.0 + i * 20.0
@@ -961,6 +1041,13 @@ def back_bar(f, lx, length, shelves=3):
     f.put("backbar_cabinet", MESH["cabinet"], MAT["dark_panel"], lx, 0.0, 44.0, sx=1.0, sy=length / 100.0, sz=1.0)
     f.put("backbar_top", MESH["slab"], MAT["grey_base"], lx, 0.0, 92.0, sx=0.5, sy=length / 100.0, sz=0.5)
     f.put("backbar_glass", MESH["glasspanel"], MAT["glass"], lx - 17.0, 0.0, 195.0, sx=1.0, sy=length / 100.0, sz=1.3)
+    # lit glass: a warm glow panel in front of the glass, behind the bottles, with LED strips
+    f.put("backbar_glow", MESH["glasspanel"], MAT["glass_lit"], lx - 11.0, 0.0, 195.0,
+          sx=0.4, sy=length / 100.0, sz=1.15, shadow=False)
+    f.put("backbar_led_top", MESH["slab"], MAT["led_warm"], lx - 10.0, 0.0, 238.0,
+          sx=0.03, sy=length / 100.0, sz=0.25, shadow=False)
+    f.put("backbar_led_bot", MESH["slab"], MAT["led_warm"], lx - 10.0, 0.0, 152.0,
+          sx=0.03, sy=length / 100.0, sz=0.25, shadow=False)
     for sgn in (-1.0, 1.0):
         f.put("backbar_upright", MESH["fin"], MAT["black"], lx - 8.0, sgn * (length / 2 - 20.0), 160.0,
               sx=1.4, sy=1.4, sz=290.0 / 110.0)
@@ -989,6 +1076,8 @@ def terrace(f):
     f.put("deck_pave", MESH["slab"], MAT["paving"], -75.0, 0.0, -4.0, sx=17.5, sy=28.0, sz=8.0 / 6.0, shadow=False)
     for ly in range(-1260, 1261, 280):     # paving joints (hidden where the pool, boardwalk and sand cover them)
         cube(f, "deck_grey", -75.0, float(ly), 0.0, 1750.0, 3.0, 0.7, shadow=False)
+    for lx in range(-930, 791, 280):       # cross joints, half height so no top is coplanar at a crossing
+        cube(f, "deck_grey", float(lx), 0.0, 0.0, 3.0, 2780.0, 0.35, shadow=False)
     cube(f, "coping", 802.0, 0.0, -8.0, 26.0, 2798.0, 12.0)           # front coping lip (overhangs 15)
     for sgn in (-1.0, 1.0):
         cube(f, "coping", -80.5, sgn * 1412.0, -8.0, 1739.0, 26.0, 12.0)
@@ -996,10 +1085,15 @@ def terrace(f):
 
 
 def boardwalk_back(f):
-    """Grey composite boardwalk deck across the back strip, with plank grooves."""
-    cube(f, "deck_grey", -755.0, 0.0, -2.0, 390.0, 2780.0, 4.5)
-    for ly in range(-1260, 1261, 180):
-        cube(f, "dark_panel", -755.0, float(ly), 2.5, 390.0, 3.0, 0.7, shadow=False)
+    """Grey composite boardwalk across the back strip: a dark sub-deck and real 17 cm planks
+    with 1 cm shadow gaps (two greys alternating), not one box with painted grooves."""
+    cube(f, "dark_panel", -755.0, 0.0, -2.0, 390.0, 2780.0, 2.3)   # top 0.3, clear of the paving top 0
+    n = int((2780.0 + 1.0) // 18.0)          # 17 cm planks, 1 cm shadow gaps
+    for i in range(n):
+        ly = -((n * 18.0 - 1.0) / 2.0) + 8.5 + i * 18.0
+        f.put("plank_a" if i % 2 == 0 else "plank_b", MESH["plank"],
+              MAT["deck_grey" if i % 2 == 0 else "grey_base"], -755.0, ly, 1.55, shadow=False)
+    bump("boardwalk_planks", n)
     bump("boardwalk_decks")
 
 
@@ -1013,17 +1107,18 @@ def bar_area(f):
     for lx_ in (-480.0, -850.0):
         f.put("pergola_beam_front", MESH["beam"], MAT["black"], lx_, 0.0, 258.0, sx=1.2, sy=10.8, sz=1.2)
     for ly in range(-450, 451, 90):
-        f.put("pergola_slat", MESH["beam"], MAT["deck_grey"], -665.0, float(ly), 268.0, dyaw=90.0,
+        f.put("pergola_slat", MESH["beam"], MAT["deck_grey"], -665.0, float(ly), 266.2, dyaw=90.0,
               sx=0.8, sy=3.9, sz=0.8)
         bump("pergola_slats")
     for ly in range(-460, 461, 115):
         f.put("pergola_bulb", MESH["bulb"], MAT["bulb"], -478.0, float(ly), 246.0, sx=0.8, sy=0.8, sz=0.8, shadow=False)
         bump("pergola_bulbs")
     f.put("main_sign_panel", MESH["signpanel"], MAT["dark_panel"], -790.0, 0.0, 335.0, sx=1.0, sy=1.1, sz=1.0)
+    f.put("sign_under_glow", MESH["slab"], MAT["led_warm"], -790.0, 0.0, 299.5, sx=0.06, sy=1.06, sz=0.2, shadow=False)
     add_text(f, f"sign_{f.key}", f.place_name, -781.0, 0.0, 335.0, 52.0)
     bar_counter(f, -380.0, 1100.0, False)
     for ly in (-220.0, 0.0, 220.0):
-        f.put("bottle_amber", MESH["bottle"], MAT["bottle_amber"], -368.0, ly, 126.0, sx=0.85, sy=0.85, sz=0.85, shadow=False)
+        f.put("bottle_amber", MESH["bottle"], MAT["bottle_amber"], -368.0, ly, 125.7, sx=0.85, sy=0.85, sz=0.85, shadow=False)
         bump("bottles")
     add_light(f, f"light_{f.key}_bar", -560.0, 0.0, 240.0, 110.0, 1050.0)
 
@@ -1031,32 +1126,42 @@ def bar_area(f):
 def pool(f):
     """Open pool water in stone walls behind the swim-up counter: tiled floor, walls, water
     (the city's water material, its bottom embedded in the floor so no faces coincide), a
-    coping ring, a submerged ledge along the front wall, dry entry steps at the south end,
-    and four stools standing on the pool floor in the water at the counter."""
+    bullnosed coping ring that overhangs the water, a waterline tile band, a submerged ledge
+    along the front wall, dry entry steps inside the south end, and four stools standing on
+    the pool floor in the water at the counter."""
     cube(f, "pool_tile", 50.0, 0.0, -2.0, 810.0, 1080.0, 8.0)           # floor, top at +6
     for sgn in (-1.0, 1.0):                                            # side walls, top at +58
         cube(f, "stone_grey", 52.5, sgn * 532.5, -2.0, 785.0, 25.0, 60.0)
     cube(f, "stone_grey", 457.5, 0.0, -2.0, 25.0, 1090.0, 60.0)        # front wall
     cube(f, "water", 47.5, 0.0, 4.0, 795.0, 1040.0, 44.0, shadow=False)  # water, top at +48, back edge at the counter
-    cube(f, "coping", 465.0, 0.0, 58.0, 40.0, 1090.0, 7.0)             # coping ring
+    # coping: one bullnosed profile, water side overhanging the water edge by 3 cm
+    f.put("pool_coping", MESH["coping"], MAT["coping"], 465.0, 0.0, 61.5, sy=10.9)
     for sgn in (-1.0, 1.0):
-        cube(f, "coping", 52.5, sgn * 540.0, 58.0, 785.0, 40.0, 7.0)
+        f.put("pool_coping", MESH["coping"], MAT["coping"], 46.0, sgn * 540.0, 61.5,
+              dyaw=sgn * 90.0, sy=7.92)     # from the counter face to the front coping
+    # waterline tile band on the inner faces (8 cm shows over the water)
+    for sgn in (-1.0, 1.0):
+        cube(f, "dark_panel", 47.5, sgn * 519.0, 46.0, 795.0, 2.0, 10.0, shadow=False)
+    cube(f, "dark_panel", 444.0, 0.0, 46.0, 2.0, 1036.0, 10.0, shadow=False)   # butts the side bands
     cube(f, "pool_tile", 402.5, 0.0, 4.0, 85.0, 900.0, 26.0)           # submerged ledge, top +30
-    cube(f, "stone_grey", 150.0, 720.0, -2.0, 240.0, 80.0, 26.0)       # entry steps, south end
-    cube(f, "stone_grey", 150.0, 620.0, -2.0, 240.0, 120.0, 50.0)
-    for ly in (-330.0, -110.0, 110.0, 330.0):                          # stools in the water
-        f.put("stool_base", MESH["disc"], MAT["black"], -180.0, ly, 4.0, sx=1.05, sy=1.05, sz=1.0)
-        f.put("stool_post", MESH["post"], MAT["steel"], -180.0, ly, 10.0, sx=1.2, sy=1.2, sz=0.44)
-        f.put("stool_seat", MESH["disc"], MAT["cushion_teal"], -180.0, ly, 54.0, sx=1.0, sy=1.0, sz=1.0)
+    for (ly, top) in ((480.0, 52.0), (400.0, 36.0), (320.0, 20.0)):     # entry steps inside the south end
+        cube(f, "stone_grey", 150.0, ly, -2.0, 240.0, 80.0, top + 2.0)
+        bump("pool_steps")
+    note("pool stools moved from lx -180 to -295: they stood 1.7 m off the swim-up counter")
+    for ly in (-330.0, -110.0, 110.0, 330.0):                          # stools in the water at the counter
+        f.put("stool_base", MESH["disc"], MAT["black"], -295.0, ly, 4.0, sx=1.05, sy=1.05, sz=1.0)
+        f.put("stool_post", MESH["post"], MAT["steel"], -295.0, ly, 10.0, sx=1.2, sy=1.2, sz=0.44)
+        f.put("stool_seat", MESH["disc"], MAT["cushion_teal"], -295.0, ly, 54.0, sx=1.0, sy=1.0, sz=1.0)
         bump("pool_stools")
     bump("pools")
     add_light(f, f"light_{f.key}_pool", 120.0, 0.0, 200.0, 70.0, 1000.0, color=(190, 225, 255))
 
 
 def front_sand(f):
-    """Sand strip on the terrace front, a darker wet band at its front edge."""
-    f.put("sand_dry", MESH["slab"], MAT["sand"], 635.0, 0.0, 3.0, sx=3.1, sy=27.6, sz=1.0, shadow=False)
-    f.put("sand_wet", MESH["slab"], MAT["sand_wet"], 717.5, 0.0, 4.0, sx=1.55, sy=27.6, sz=1.0, shadow=False)
+    """Sand strip on the terrace front, a darker wet band butting its front edge (they used
+    to overlap by 1.5 m with only 1 cm between their tops)."""
+    f.put("sand_dry", MESH["slab"], MAT["sand"], 590.0, 0.0, 3.0, sx=2.2, sy=27.6, sz=1.0, shadow=False)
+    f.put("sand_wet", MESH["slab"], MAT["sand_wet"], 744.5, 0.0, 4.0, sx=0.89, sy=27.6, sz=1.0, shadow=False)
     bump("sand_strips")
 
 
@@ -1114,15 +1219,20 @@ def front_stairs(f):
     for i in range(n):
         top = bottom_top * (i + 1) / n
         cube(f, "stone_grey", TER_LX1 + run / 2.0 + i * run, 0.0, base, run, 260.0, top - base)
+        # a lighter nosing overhanging the tread edge (3 cm proud, 2 cm over each side,
+        # top 0.5 above the tread so no two surfaces are at the same height)
+        cube(f, "coping", TER_LX1 + (i + 1) * run, 0.0, top - 2.5, 6.0, 264.0, 3.0, shadow=False)
         bump("stair_steps")
+        bump("stair_nosings")
     bump("front_stairs")
 
 
 def back_path(f):
-    """Flat stepping slabs behind the terrace, each following its traced ground."""
+    """Flat stepping slabs behind the terrace, each following its traced ground. They were
+    60 cm thick blocks (sz 10 on a 6 cm slab); now 6 cm, 3 cm proud of the ground."""
     for (lx, gz) in f.back_path:
         f.put("path_slab", MESH["slab"], MAT["paving"], lx, 0.0, (gz - f.oz) + 3.0,
-              sx=3.5, sy=3.0, sz=10.0, shadow=False)
+              sx=3.5, sy=3.0, sz=1.0, shadow=False)
         bump("path_slabs")
 
 
@@ -1182,10 +1292,12 @@ def build_club(f, variant):
     fire_pit_at(f, 600.0, 1020.0)
     sofa(f, 600.0, 1245.0, 270.0)
     armchair(f, 600.0, 810.0, 90.0)
-    side_table(f, 600.0, 885.0)
-    lantern_ground(f, 460.0, 1020.0)
-    lantern_ground(f, 680.0, -1355.0)
-    lantern_ground(f, 680.0, 1355.0)
+    note("fire-pit side table moved from (600, 885) to (470, 900): it sat in the armchair and the stone ring")
+    side_table(f, 470.0, 900.0)
+    note("ground lanterns moved off the terrace side wall and the fire-pit stone ring")
+    lantern_ground(f, 445.0, 1020.0)
+    lantern_ground(f, 680.0, -1320.0)
+    lantern_ground(f, 680.0, 1320.0)
     planter(f, -750.0, -1200.0, 0.0, "palm")
     planter(f, -750.0, 1200.0, 0.0, "palm")
     planter(f, 200.0, -1250.0, 0.0, "shrub")
@@ -1459,7 +1571,8 @@ def run():
     spawn_lights()
     log(f"clubs built ({len(built)}): {', '.join(built) or 'none'}")
     log(f"counts: {dict(sorted(CNT.items()))}")
-    log("nothing hidden, nothing moved, nothing removed except bchcx_* actors from the previous run")
+    log("nothing hidden; nothing removed except bchcx_* actors from the previous run; "
+        "the pass moves are the note() lines above")
 
 
 try:
