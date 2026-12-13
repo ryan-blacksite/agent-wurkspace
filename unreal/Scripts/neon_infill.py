@@ -855,7 +855,10 @@ def build_diner(B, M, r1, gz, tag):
     f = Face("S", r)
     sign(B, M, f, cx - 900.0, cx + 900.0, gz, "AFTERGLOW DINER", "ice", "neon_ice", "sign_%s_diner" % tag)
     canopy(B, M, f, cx - 600.0, cx + 600.0, gz, "neon_pink", 220.0)
-    B.rbox("club_core", M["white"], grow(r, -(ROOM_D + 14.0)), gz, gz + H1 + 40.0)
+    # fix 122: the old full-height opaque core (grow(r, -(ROOM_D + 14.0)), cx +-836, cy +-136, gz..gz+H1+40)
+    # ran straight through the counter (cy +-90) and its ice neon strip (cy +90..+92). Removed entirely:
+    # the diner interior stays open (counter freestanding, banquettes round the glass), and the solid attic
+    # band below still closes the fascia-to-parapet slot so no gap opens in the roof.
     # a solid attic band closes the 40 cm between the fascia top and the parapet, so no slot opens there
     B.rbox("diner_attic", M["white"], grow(r, -8.0), gz + H1, gz + H1 + 40.0)
     roof_cap(B, M, r, gz + H1 + 40.0, "neon_ice")
