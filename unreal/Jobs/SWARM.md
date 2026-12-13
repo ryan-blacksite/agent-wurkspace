@@ -179,7 +179,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 258 | `cl_hill_triangles` | Cleanup: Hills: smooth slopes, no giant flat faces (PC Claude session only: landscape) | `cl258x_` | `City/Cleanup/Land` | | queued (PC) |
 | 259 | `cl_hill_dirt` | Cleanup: Brown hills: grass, scrub, trees and rock (PC Claude session only: landscape) | `cl259x_` | `City/Cleanup/Land` | | queued (PC) |
 | 260 | `cl_hill_yellow` | Cleanup: Southern hills: grass, plants and rocks (PC Claude session only: landscape) | `cl260x_` | `City/Cleanup/Land` | | queued (PC) |
-| 261 | `cl_boulders_r` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` |  | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 261 | `cl_boulders_r` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` |  | done |
 | 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | done |
 | 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | done |
 | 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | done |
@@ -342,7 +342,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | done |
 | 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | done |
 | 423 | `par_waterfall_bars` | Bars tucked beside man-made waterfalls in the big parks: rock falls into a pool, a bar deck behind a glass rail, lanterns | `pwbx_` | `City/Paradise/WaterfallBars` |  | done |
-| 424 | `pass_par_sky_pools` | Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author (SubQ Savant; Muse Spark and Muse Ember are one family), edits that script | `pskx_` | `City/Paradise/SkyPools` |  | open |
+| 424 | `pass_par_sky_pools` | Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author (SubQ Savant; Muse Spark and Muse Ember are one family), edits that script | `pskx_` | `City/Paradise/SkyPools` |  | done |
 | 425 | `pass_par_island_clubs` | Photoreal pass on par_island_clubs.py (job 371) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pisx_` | `City/Paradise/Islands` |  | done |
 | 426 | `pass_par_party_barges` | Photoreal pass on par_party_barges.py (job 372) by a different AI family from its author, edits that script | `pbgx_` | `City/Paradise/Barges` |  | done |
 | 427 | `pass_par_ziplines` | Photoreal pass on par_ziplines.py (job 378) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pzlx_` | `City/Paradise/Ziplines` |  | done |
@@ -365,7 +365,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 444 | `pass_par_overwater_dining` | Photoreal pass on par_overwater_dining.py (job 398) by a different AI family from its author (SubQ Savant), edits that script | `pwdx_` | `City/Paradise/OverwaterDining` |  | done |
 | 445 | `pass_par_swim_platforms` | Photoreal pass on par_swim_platforms.py (job 397) by a different AI family from its author (SubQ Savant), edits that script | `pspfx_` | `City/Paradise/SwimPlatforms` |  | done |
 | 446 | `pass_par_tropical_trails` | Photoreal pass on par_tropical_trails.py (job 370) by a different AI family from its author (SubQ Savant), edits that script | `ptrx_` | `City/Paradise/Trails` |  | open |
-| 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
+| 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
