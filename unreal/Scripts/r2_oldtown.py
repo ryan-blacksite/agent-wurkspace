@@ -953,7 +953,7 @@ def dormer(f, rng, dy, x_eave, x_ridge, z_eave, z_ridge, w=150.0):
     f.box("dormer_sill", "stone_trim", fx + 8.0, dy, z - 100.0, z - 90.0, 16.0, w + 16.0)
     for sy in (-1.0, 1.0):
         f.boxc("dormer_cap", "roof_slate", fx - 35.0, dy + sy * (w / 4.0 + 6.0), z + 130.0, 150.0, w / 2.0 + 30.0, 8.0,
-               roll=-sy * 32.0)
+               roll=sy * 32.0)  # positive roll drops the +y end: each cap falls to its outer edge
     bump("dormers")
 
 
