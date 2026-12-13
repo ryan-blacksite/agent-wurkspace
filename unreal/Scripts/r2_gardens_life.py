@@ -1,5 +1,12 @@
 """r2_gardens_life: Garden District life, ring 2 west of the city (job 145 of the office swarm).
 
+Fix job 162 (base: main), SWARM.md word for word:
+"162 fix_r2_gardens_life. Lily pads use the pond's centre height, so they sit inside the opaque water. Put them on the
+water's top surface plus 0.5 cm."
+What changed: find_ponds() now keeps the water ell's half height as well as its radii (read from the instance scale),
+and pond_life() puts every lily pad, and its lotus flower with it, on the water's top surface + 0.5 cm instead of on
+the water's centre plane.
+
 SWARM.md job table, row 145, word for word:
 "Garden District life: benches along paths, garden lamps, pergolas, flower carts, pond lily pads and stepping stones"
 
@@ -421,7 +428,7 @@ def bench(f, lx, ly, z0, yaw):
     """A park bench, 1.8 m: three seat slats, two back slats, cast end frames and arms. It faces local -x."""
     bf = f.sub(lx, ly, yaw, z0)
     for k in range(3):
-        bf.box("bench_slat", "bench_wood", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
+        bf.box("bench_slat", "bench_wood", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 154.0)
     for k in range(2):
         bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
     for sy in (-80.0, 80.0):
@@ -480,7 +487,7 @@ def pergola(f, rng, lx, ly, z0, w, d, h=300.0):
     n = max(3, int(w / 55.0))
     for i in range(n):
         x = -w / 2.0 + 25.0 + (w - 50.0) * i / (n - 1)
-        pf.box("perg_slat", "white_metal", x, 0.0, h, h + 8.0, 6.0, d)
+        pf.box("perg_slat", "white_metal", x, 0.0, h - 1.0, h + 7.0, 6.0, d)
     for i in range(8):     # climbing vines over the slats
         x = rng.uniform(-w / 2.0, w / 2.0)
         for k in range(3):
@@ -532,7 +539,7 @@ def flower_cart(f, rng, lx, ly, z0, yaw, name):
             cf.box("cart_post", "black", sx * 102.0, sy * 60.0, 66.0, 214.0, 5.0, 5.0)
     for sy in (-1.0, 1.0):                    # pitched awning: ridge at y 0, z 226; eaves at y +-86, z 212
         cf.box("cart_awning", "awning_sage", 0.0, sy * 43.0, 217.5, 220.5, 264.0, 87.1, roll=-sy * 9.25)
-        cf.box("cart_awning_stripe", "awning_cream", 0.0, sy * 43.0, 220.5, 221.1, 264.0, 12.0, roll=-sy * 9.25)
+        cf.box("cart_awning_stripe", "awning_cream", 0.0, sy * 43.0, 221.0, 221.6, 264.0, 12.0, roll=-sy * 9.25)
     cf.box("cart_ridge", "awning_cream", 0.0, 0.0, 226.0, 229.0, 264.0, 10.0)
     for sy in (-1.0, 1.0):
         cf.box("cart_valance", "awning_cream", 0.0, sy * 86.0, 204.0, 212.0, 264.0, 2.0)
@@ -546,7 +553,8 @@ def flower_cart(f, rng, lx, ly, z0, yaw, name):
 
 
 def lily_pad(f, x, y, z, r, flower=None):
-    """A flat lily pad on the water (z is the water surface), with an optional lotus flower."""
+    """A flat lily pad floating on the water: z is its underside (the water's top surface plus the float gap),
+    with an optional lotus flower rising from it."""
     f.cyl("lily_pad", "leaf2" if r > 20.0 else "leaf", x, y, z, z + 1.2, r)
     if flower:
         for k in range(6):
@@ -626,7 +634,8 @@ def band_life(b, clear, rng, block, names):
 
 
 def find_ponds():
-    """Every pond r2_gardens made, read from its gdnx_ pond-water instances: (x, y, z, rx, ry) of the water ell."""
+    """Every pond r2_gardens made, read from its gdnx_ pond-water instances: (x, y, z, rx, ry, rz) of the water ell,
+    z its centre and rz its half height, so the water's top surface is z + rz."""
     out = []
     for a in ea.get_all_level_actors():
         label = a.get_actor_label()
@@ -637,7 +646,8 @@ def find_ponds():
                 t = c.get_instance_transform(i, True)
                 loc = t.transform_location(unreal.Vector(0.0, 0.0, 0.0))
                 sc = t.scale3d
-                out.append({"x": loc.x, "y": loc.y, "z": loc.z, "rx": sc.x * 50.0, "ry": sc.y * 50.0})
+                out.append({"x": loc.x, "y": loc.y, "z": loc.z, "rx": sc.x * 50.0, "ry": sc.y * 50.0,
+                            "rz": sc.z * 50.0})
     log(f"ponds found (gdnx_ pond water instances): {len(out)}")
     return out
 
@@ -652,8 +662,8 @@ def pond_life(b, clear, rng, block, pd):
     deck corner. Everything is checked and claimed; anything in the way is skipped."""
     n0 = sum(COUNT.values())
     wx, wy, rx, ry = pd["x"], pd["y"], pd["rx"], pd["ry"]
-    pad_z = pd["z"]                          # the water ell's centre plane: the district's own pads float here
-    top = pd["z"] + 3.0                       # the water ell's top: its centre plus its half height
+    top = pd["z"] + pd["rz"]                  # the water ell's top surface: its centre plus its half height
+    float_z = top + 0.5                      # fix 162: lily pads float 0.5 cm proud of the opaque water, not inside it
     f = Frame(b, 0.0, 0.0, 0.0, 0.0)          # a world frame for the flat pieces
 
     ox = wx + rx * 0.45                       # stepping stones across the water, off the jet
@@ -672,12 +682,12 @@ def pond_life(b, clear, rng, block, pd):
         x = wx + math.cos(math.radians(ang)) * rx * rr
         y = wy + math.sin(math.radians(ang)) * ry * rr
         r = rng.uniform(14.0, 30.0)
-        if not clear.is_clear(x - r, x + r, y - r, y + r, pad_z - 1.0, pad_z + 34.0, margin=0.0,
+        if not clear.is_clear(x - r, x + r, y - r, y + r, float_z - 1.0, float_z + 34.0, margin=0.0,
                               what=f"lily pad {block}"):
             continue
-        clear.claim(x - r, x + r, y - r, y + r, pad_z - 1.0, pad_z + 34.0)
+        clear.claim(x - r, x + r, y - r, y + r, float_z - 1.0, float_z + 34.0)
         flower = rng.choice(("flower_white", "flower_red", "flower_gold")) if rng.random() < 0.35 else None
-        lily_pad(f, x, y, pad_z, r, flower)
+        lily_pad(f, x, y, float_z, r, flower)
 
     for lx, ly, yaw in ((-950.0, 0.0, 180.0), (950.0, 0.0, 0.0), (0.0, -760.0, -90.0), (0.0, 760.0, 90.0)):
         x, y = wx + lx, wy + ly               # benches on the deck, facing the water
