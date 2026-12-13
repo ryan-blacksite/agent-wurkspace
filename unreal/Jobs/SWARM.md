@@ -743,7 +743,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 822 | `par_courtyard_jazz` | Courtyard jazz gardens in the old town: a walled garden with a little bandstand, bistro tables, string lights | `pcjzx_` | `City/Paradise/CourtyardJazz` |  | done |
 | 823 | `par_floating_markets` | Floating markets on the canals: moored market boats with fruit, flowers and food, footbridges between them | `pfmkx_` | `City/Paradise/FloatingMarkets` |  | done |
 | 824 | `par_glass_igloos` | Glass igloo lounges on the hilltops: clear domes with sofas and fire tables for night views | `pgigx_` | `City/Paradise/GlassIgloos` |  | done |
-| 825 | `par_poolside_bowling` | Bowling and pool halls with a terrace: lanes, billiard tables, a long bar, a patio over the water | `ppbwx_` | `City/Paradise/BowlingHalls` |  | open |
+| 825 | `par_poolside_bowling` | Bowling and pool halls with a terrace: lanes, billiard tables, a long bar, a patio over the water | `ppbwx_` | `City/Paradise/BowlingHalls` |  | done |
 | 826 | `par_resort_river_rapids` | Rideable rapids river in a resort: a raft ride through rocks and waterfalls with a lift back up (rideable) | `prrrx_` | `City/Paradise/ResortRapids` |  | done |
 | 827 | `par_terrace_vineyard_bars` | Vineyard terrace bars on the south slopes: stepped vines with a glass tasting pavilion and lounge chairs | `ptvbx_` | `City/Paradise/VineyardBars` |  | done |
 | 828 | `par_skydeck_swings` | Skydeck swings on the supertall: a viewing deck with big outdoor swings over the edge behind glass, and a bar | `pssdx_` | `City/Paradise/SkydeckSwings` |  | done |
@@ -754,7 +754,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 833 | `par_hillside_hot_tubs` | Hillside hot tub terraces: stepped stone terraces with hot tubs facing the sunset and a small spa bar | `phhtx_` | `City/Paradise/HillsideHotTubs` |  | done |
 | 834 | `par_dune_buggy_park` | Rideable dune park on the desert edge: a sand track loop for dune buggies, a lookout bar, shade sails (rideable) | `pdbpx_` | `City/Paradise/DuneBuggyPark` |  | done |
 | 835 | `par_jazz_rooftops` | Rooftop jazz lounges downtown: a small stage, low sofas, a long bar, glass rails over the city | `pjrfx_` | `City/Paradise/RooftopJazz` |  | open |
-| 836 | `par_lagoon_pavilions` | Lagoon pavilions over the water: white pavilions on stilts with daybeds, linked by walkways to the shore | `plgpx_` | `City/Paradise/LagoonPavilions` |  | open |
+| 836 | `par_lagoon_pavilions` | Lagoon pavilions over the water: white pavilions on stilts with daybeds, linked by walkways to the shore | `plgpx_` | `City/Paradise/LagoonPavilions` |  | done |
 | 837 | `par_garden_tea_houses` | Garden tea houses by the ponds: glass and stone tea pavilions with water lilies, stepping stones and benches | `pgthx_` | `City/Paradise/TeaHouses` |  | done |
 | 838 | `pass_par_harbor_swim_baths` | Photoreal pass on par_harbor_swim_baths.py (job 790) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `phsbx_` | `City/Paradise/HarborBaths` |  | open |
 | 839 | `pass_par_rooftop_mini_golf` | Photoreal pass on par_rooftop_mini_golf.py (job 792) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `prmgx_` | `City/Paradise/RooftopMiniGolf` |  | open |
