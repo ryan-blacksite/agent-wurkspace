@@ -60,10 +60,32 @@ Rules this script keeps:
   brass trim; colour only in fabric, cushions, tubes, bottles, flowers and the water.
 - A loop whose builder fails is logged with its traceback and its queued pieces are dropped; other loops build.
 
+Photoreal pass (job 596, edits this script in place, same plrx_ prefix and folder; every placement
+kept, no piece moved, nothing hidden or removed but plrx_ actors):
+- the lantern posts are the Bay's real SM_LampX_* cast parts (anchor plate, cast flare, tapered pole,
+  collar, cap) under a lit glass globe with a warm bulb core and the cast cap (was a built globe post);
+- the festoon poles stand on real SM_LampX anchor plates with the real tapered SM_LampX_Pole;
+- the swim-up bar: its stools are the real SM_f9_stool_back kit stools standing on the channel bed
+  facing the counter (the built fallback stools now stand on the bed top too, not buried in it), its
+  back-bar bottles are the CEO kit bottle meshes (wine, gin, champagne), the counter gains three real
+  wine and rocks glasses at the water edge (an addition at the bar's own spot), its foot rail is the
+  real chamfered SM_ParkX_Bar brass on the water side, and each pendant gains a lit glass globe over
+  its warm core;
+- the bridge glass-rail tops and posts, the entry handrail posts, the bar beam and posts and the
+  pergola posts and beams are the real chamfered SM_ParkX_Bar steel instead of plain boxes;
+- the bench seat and back slats are the real SM_ParkX_SlatSeat/SlatBack composite slats on the
+  unchanged black steel frames, and the fire-pit stools are the real kit stools facing the pit;
+- the corner and island planters are the real 100 cm SM_Prom_Planter stone planters scaled to their
+  bed with the soil surface just under the rim (plants now start 8 cm higher than the old built walls);
+- the "bulb" and "candle" materials no longer cast shadows (Map Check: no shadows a light doesn't need).
+Every material stays an existing textured asset from main; no new material is made. Each real-mesh
+upgrade falls back to the old built piece if its mesh is missing at run time, so a missing kit mesh
+only loses its upgrade, never the build.
+
 Run in the live editor (PC session only, after the apartment districts and their amenity jobs in PC order):
     py "Scripts/par_lazy_rivers.py"
 Log: par_lazy_rivers.txt next to this script. Safe to re-run (destroys only plrx_* first).
-Model: Muse Ember 1.1 Free
+Model: Muse Ember 1.1 Free (job 553 original), Qwen4-35B-A3B (job 596 photoreal pass)
 """
 import json
 import math
@@ -137,7 +159,33 @@ MATS = {
 MESH_PATHS = {
     "palm": "/Game/Exterior/Props/SM_ext_palm",
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
+    # Photoreal pass (job 596): real kit meshes for the props (every path checked under
+    # unreal/Content/ on this branch). Lamp parts: anchor plate 16 tall, cast flare 34, tapered pole
+    # 800, collar 22, cap 6.8, pivots at their bottoms (the heights bay_lamps_detail.py documents).
+    "lamp_base": "/Game/Bay/LampsDetail/SM_LampX_Base",
+    "lamp_foot": "/Game/Bay/LampsDetail/SM_LampX_Foot",
+    "lamp_pole": "/Game/Bay/LampsDetail/SM_LampX_Pole",
+    "lamp_collar": "/Game/Bay/LampsDetail/SM_LampX_Collar",
+    "lamp_cap": "/Game/Bay/LampsDetail/SM_LampX_Cap",
+    # SM_f9_stool_back faces +x at yaw 0, pivot at the floor (as the amenity jobs place it).
+    "stool": "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back",
+    # SM_ParkX_SlatSeat is 180 long (y) x 9 deep x 4 thick, SlatBack 180 x 3 x 8, both centred;
+    # SM_ParkX_Bar is a 100 cm chamfered steel bar, 100 cm tall, centred (out_park.py / amen jobs).
+    "slat_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",
+    "slat_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",
+    "bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",
+    # The 100 cm stone planter, centred, about 100 tall at scale 1 (par_tide_pools.py scales it the same way).
+    "planter": "/Game/Bay/PromenadeDetail/SM_Prom_Planter",
+    # CEO kit bottles and glasses at scale 1, pivots at their bases (par_tide_pools.py uses them).
+    "bottle_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_wine",
+    "bottle_gin": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_gin",
+    "bottle_champagne": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_champagne",
+    "glass_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_wine",
+    "glass_rocks": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_rocks",
 }
+BOTTLE_KITS = ("bottle_wine", "bottle_gin", "bottle_champagne")
+GLASS_KITS = ("glass_wine", "glass_rocks")
+LAMP_PARTS = ("lamp_base", "lamp_foot", "lamp_pole", "lamp_collar", "lamp_cap")
 REAL = {}              # mesh key -> True, only the kit meshes that loaded
 PALM_H = [950.0]       # SM_ext_palm height at scale 1 (from its bounds when it loads)
 SHRUB_H = [100.0]      # SM_ext_shrub height at scale 1 (from its bounds when it loads)
@@ -216,6 +264,8 @@ def load_meshes():
             log(f"  note: real mesh {key} missing ({path}): built piece used instead")
             continue
         REAL[key] = True
+        if key not in ("palm", "shrub"):   # only the plants need their scale-1 height read
+            continue
         try:
             bb = unreal.load_asset(path).get_bounding_box()
             h = max(bb.max.z - bb.min.z, 1.0)
@@ -305,7 +355,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen", "glass")   # material keys that never cast
+NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen", "glass", "bulb", "candle")   # material keys that never cast
 
 
 class Batch:
@@ -492,6 +542,22 @@ class Frame:
         """An instance of a real kit mesh at a local spot, turned with the frame."""
         x, y = self.world(lx, ly)
         self.b.mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
+    def bar(self, label, mk, lx, ly, zc, length, thick, along="x"):
+        """A rail, post or beam from the real chamfered SM_ParkX_Bar steel (100 cm cube, centred)
+        when it loads, else a box of the same size. zc is the piece centre; along is "x", "y" or "z"."""
+        if length < thick:
+            return
+        if "bar" in REAL:
+            yaw, pitch = {"x": (0.0, 90.0), "y": (90.0, 90.0), "z": (0.0, 0.0)}[along]
+            self.mesh(label, MESH_PATHS["bar"], mk, lx, ly, zc, yaw, pitch, 0.0,
+                      thick / 100.0, thick / 100.0, length / 100.0)
+        elif along == "x":
+            self.boxc(label, mk, lx, ly, zc, length, thick, thick)
+        elif along == "y":
+            self.boxc(label, mk, lx, ly, zc, thick, length, thick)
+        else:
+            self.boxc(label, mk, lx, ly, zc, thick, thick, length)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -749,24 +815,32 @@ def shrub(f, lx, ly, z0, h=95.0, yaw=0.0):
 
 
 def planter(f, lx, ly, yaw, length, width, kind="shrub", rng=None, z0=0.0):
-    """A hollow stone planter (foot, walled body and lip round visible soil) along local x. kind 'palm'
-    grows a palm from its soil, 'shrub' a row of shrubs. z0 raises it onto a deck (the island deck)."""
+    """A stone planter along local x: the real 100 cm SM_Prom_Planter scaled to the bed with its soil
+    surface just under the rim when it loads, else a hollow stone box (foot, walled body and lip).
+    kind 'palm' grows a palm from its soil, 'shrub' a row of shrubs. z0 raises it onto a deck."""
     pf = f.sub(lx, ly, yaw, z=z0)
-    rect_ring(pf, "planter_wall", "planter", -length / 2.0, length / 2.0, -width / 2.0, width / 2.0,
-              -2.0, 42.0, 10.0)
-    rect_ring(pf, "planter_lip", "plinth_cap", -length / 2.0 - 5.0, length / 2.0 + 5.0,
-              -width / 2.0 - 5.0, width / 2.0 + 5.0, 42.0, 50.0, 12.0)
-    pf.box("planter_soil", "soil", 0.0, 0.0, 34.0, 42.0, length - 16.0, width - 16.0)
+    if "planter" in REAL:
+        pf.mesh("planter", MESH_PATHS["planter"], "planter", 0.0, 0.0, 27.5,
+                sx=length / 100.0, sy=width / 100.0, sz=0.55)     # 55 tall, 0..55 about its base
+        pf.box("planter_soil", "soil", 0.0, 0.0, 44.0, 50.0, length - 16.0, width - 16.0)
+        soil = 50.0
+    else:
+        rect_ring(pf, "planter_wall", "planter", -length / 2.0, length / 2.0, -width / 2.0, width / 2.0,
+                  -2.0, 42.0, 10.0)
+        rect_ring(pf, "planter_lip", "plinth_cap", -length / 2.0 - 5.0, length / 2.0 + 5.0,
+                  -width / 2.0 - 5.0, width / 2.0 + 5.0, 42.0, 50.0, 12.0)
+        pf.box("planter_soil", "soil", 0.0, 0.0, 34.0, 42.0, length - 16.0, width - 16.0)
+        soil = 42.0
     if kind == "palm":
-        palm(pf, rng or random.Random(7), 0.0, 0.0, 42.0, 620.0, uplight=False)
+        palm(pf, rng or random.Random(7), 0.0, 0.0, soil, 620.0, uplight=False)
     else:
         n = max(2, int(length / 85.0))
         flowers = ("flower_white", "flower_red", "flower_gold")
         for i in range(n):
             x = -length / 2.0 + 40.0 + (length - 80.0) * i / max(1, n - 1)
-            shrub(pf, x, 0.0, 42.0, h=88.0, yaw=(x * 7.0) % 360.0)
+            shrub(pf, x, 0.0, soil, h=88.0, yaw=(x * 7.0) % 360.0)
             if i % 2 == 0:      # a flower head at each shrub's south shoulder
-                pf.ell("planter_flower", flowers[i % 3], x + 16.0, -width * 0.3, 112.0, 13.0, 11.0, 9.0)
+                pf.ell("planter_flower", flowers[i % 3], x + 16.0, -width * 0.3, soil + 70.0, 13.0, 11.0, 9.0)
     bump("planters")
 
 
@@ -794,12 +868,19 @@ def umbrella(f, lx, ly, z0, mk="umbrella"):
 
 
 def bench(f, lx, ly, z0, face_yaw):
-    """A park bench 180 long facing face_yaw: steel slats on black frames, feet on the deck."""
+    """A park bench 180 long facing face_yaw: the real SM_ParkX_SlatSeat/SlatBack composite slats on
+    black steel frames, feet on the deck (built slats when the kit is absent)."""
     bf = f.sub(lx, ly, face_yaw + 180.0, z=z0)      # in bf, the sitter faces -x, the back is at +x
     for k in range(3):
-        bf.box("bench_seat", "steel", -16.0 + k * 13.0, 0.0, 42.0, 46.0, 10.0, 180.0)
+        if "slat_seat" in REAL:
+            bf.mesh("bench_seat", MESH_PATHS["slat_seat"], "steel", -16.0 + k * 13.0, 0.0, 44.0)
+        else:
+            bf.box("bench_seat", "steel", -16.0 + k * 13.0, 0.0, 42.0, 46.0, 10.0, 180.0)
     for k in range(2):
-        bf.box("bench_back", "steel", 21.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
+        if "slat_back" in REAL:
+            bf.mesh("bench_back", MESH_PATHS["slat_back"], "steel", 21.0, 0.0, 62.0 + k * 14.0)
+        else:
+            bf.box("bench_back", "steel", 21.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
     for sy in (-78.0, 78.0):
         bf.box("bench_leg", "black", -14.0, sy, 0.0, 42.0, 7.0, 7.0)
         bf.box("bench_post", "black", 28.0, sy, 0.0, 82.0, 7.0, 7.0)     # behind the back slats
@@ -852,11 +933,15 @@ def lifeguard(f, lx, ly, z0, face_yaw):
 
 
 def bottles(bf, rng, lx, ly, z0, length, n=7):
-    """A row of lit-look bottles on a back-bar shelf, along local y."""
+    """A row of bottles on a back-bar shelf, along local y: the CEO kit bottle meshes when they
+    load, else built cylinders with lit-look materials."""
     mks = ("bottle_amber", "bottle_green", "bottle_clear")
     for i in range(n):
         y = -length / 2.0 + length * (i + 0.5) / n
-        bf.cyl("bottle", rng.choice(mks), lx, ly + y, z0, z0 + rng.uniform(24.0, 32.0), 3.2)
+        if all(k in REAL for k in BOTTLE_KITS):
+            bf.mesh("bottle", MESH_PATHS[BOTTLE_KITS[i % 3]], None, lx, ly + y, z0)
+        else:
+            bf.cyl("bottle", rng.choice(mks), lx, ly + y, z0, z0 + rng.uniform(24.0, 32.0), 3.2)
     bump("bottles")
 
 
@@ -871,26 +956,36 @@ def swim_up_bar(f, rng, lx, ly, z0, yaw, width, name):
     bf.box("bar_shelf", "dark_metal", -72.0, 0.0, 52.0, 60.0, 28.0, width - 60.0)
     bottles(bf, rng, -72.0, 0.0, 60.0, width - 90.0, n=max(4, int(width // 150.0)))
     bf.text("bar_name", name, 50.0, 0.0, 84.0, 24.0, (255, 238, 205))   # 4 cm in front of the counter face
-    # brass foot rail on the water side, above the stools
-    bf.box("bar_footrail", "brass", 62.0, 0.0, 30.0, 34.0, 5.0, width - 40.0)
+    # brass foot rail on the water side, above the stools: the real chamfered SM_ParkX_Bar steel
+    bf.bar("bar_footrail", "brass", 62.0, 0.0, 32.0, width - 40.0, 5.0, along="y")
+    # real wine and rocks glasses at the counter's water edge (addition at the bar's own spot)
+    if all(k in REAL for k in GLASS_KITS):
+        for i, u in enumerate((-width * 0.3, 0.0, width * 0.3)):
+            bf.mesh("bar_glass", MESH_PATHS[GLASS_KITS[i % 2]], None, 40.0, u, 104.0)
+        bump("counter glasses")
     for i in range(max(2, int(width // 150.0))):
         u = -width / 2.0 + width * (i + 0.5) / max(2, int(width // 150.0))
-        bf.cyl("bar_stool_seat", "dark_metal", 132.0, u, 72.0, 82.0, 22.0)     # stools stand in the water
-        bf.cyl("bar_stool_stem", "steel", 132.0, u, -10.0, 72.0, 3.0)
-        bf.cyl("bar_stool_foot", "dark_metal", 132.0, u, -10.0, -4.0, 16.0)    # foot disc on the channel bed
+        if "stool" in REAL:   # the real kit stool stands on the channel bed (top at local z 2), facing the counter
+            bf.mesh("bar_stool", MESH_PATHS["stool"], None, 132.0, u, 2.0, yaw=180.0)
+        else:                 # built stool: foot disc on the bed top, stem and seat above the water
+            bf.cyl("bar_stool_seat", "dark_metal", 132.0, u, 74.0, 84.0, 22.0)
+            bf.cyl("bar_stool_stem", "steel", 132.0, u, 8.0, 74.0, 3.0)
+            bf.cyl("bar_stool_foot", "dark_metal", 132.0, u, 2.0, 8.0, 16.0)    # foot disc on the channel bed
     for sgn in (-1.0, 1.0):                       # posts on the island side carry the pendant beam
-        bf.box("bar_post", "dark_metal", -70.0, sgn * (width / 2.0 - 16.0), -10.0, 252.0, 13.0, 13.0)
-    bf.box("bar_beam", "dark_metal", -70.0, 0.0, 252.0, 264.0, 13.0, width - 20.0)
+        bf.bar("bar_post", "dark_metal", -70.0, sgn * (width / 2.0 - 16.0), 121.0, 262.0, 13.0, along="z")
+    bf.bar("bar_beam", "dark_metal", -70.0, 0.0, 258.0, width - 20.0, 13.0, along="y")
     for i in range(3):
         u = -width / 3.0 + i * width / 3.0
         bf.cyl("bar_pendant_rod", "black", -70.0, u, 140.0, 252.0, 2.0)
         bf.ell("bar_pendant", "bulb", -70.0, u, 128.0, 10.0, 10.0, 12.0)
+        bf.ell("bar_pendant_glass", "glass", -70.0, u, 128.0, 12.5, 12.5, 14.5)   # lit glass globe over the core
     bf.light("bar_light", 20.0, 0.0, 200.0, 320.0, 850.0)
     bump("swim-up bars")
 
 
 def fire_pit(f, lx, ly, z0):
-    """A stone fire-pit bowl with glowing coals and three round stools facing it."""
+    """A stone fire-pit bowl with glowing coals and three round stools facing it (the real kit
+    stools when they load, else built stools)."""
     for k in range(10):
         a = k * 36.0
         cx, cy = rel(lx, ly, a, 56.0, 0.0)
@@ -900,20 +995,25 @@ def fire_pit(f, lx, ly, z0):
     for k in range(3):
         a = k * 120.0 + 40.0
         cx, cy = rel(lx, ly, a, 118.0, 0.0)
-        f.cyl("pit_stool_seat", "dark_metal", cx, cy, z0 + 62.0, z0 + 70.0, 26.0)
-        f.cyl("pit_stool_stem", "black", cx, cy, z0 + 4.0, z0 + 62.0, 4.0)
-        f.cyl("pit_stool_foot", "black", cx, cy, z0, z0 + 4.0, 18.0)
+        if "stool" in REAL:   # the kit stool faces +x: turned to face the pit
+            sf = f.sub(cx, cy, a + 180.0, z=z0)
+            sf.mesh("pit_stool", MESH_PATHS["stool"], None, 0.0, 0.0, 0.0)
+        else:
+            f.cyl("pit_stool_seat", "dark_metal", cx, cy, z0 + 62.0, z0 + 70.0, 26.0)
+            f.cyl("pit_stool_stem", "black", cx, cy, z0 + 4.0, z0 + 62.0, 4.0)
+            f.cyl("pit_stool_foot", "black", cx, cy, z0, z0 + 4.0, 18.0)
     f.light("pit_light", lx, ly, z0 + 110.0, 260.0, 700.0, rgb=(255, 190, 120))
     bump("fire pits")
 
 
 def pergola(f, lx, ly, z0, yaw, w, d):
-    """A black-metal pergola: four posts, side beams and top slats."""
+    """A black-metal pergola: four posts, side beams and top slats; posts and beams are the real
+    chamfered SM_ParkX_Bar steel when it loads, else boxes."""
     pf = f.sub(lx, ly, yaw, z=z0)
     for sx, sy in ((-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)):
-        pf.box("perg_post", "black", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, 248.0, 14.0, 14.0)
+        pf.bar("perg_post", "black", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 125.0, 250.0, 14.0, along="z")
     for sy in (-1.0, 1.0):
-        pf.box("perg_beam", "black", 0.0, sy * (d / 2.0 - 8.0), 248.0, 262.0, w + 24.0, 12.0)
+        pf.bar("perg_beam", "black", 0.0, sy * (d / 2.0 - 8.0), 256.0, w + 24.0, 12.0, along="x")
     n = max(3, int(w // 130.0))
     for i in range(n):
         x = -w / 2.0 + w * (i + 0.5) / n
@@ -969,6 +1069,19 @@ def entrance_sign(f, name, lx, ly, yaw):
 
 
 def lantern_post(f, lx, ly, z0):
+    """A path lantern: the Bay's real SM_LampX_* cast parts (anchor plate, cast flare, tapered pole,
+    collar, cap) under a lit glass globe with a warm bulb core; the old built globe post when the
+    kit is absent. Overall top about z0+203, as before."""
+    if all(k in REAL for k in LAMP_PARTS):
+        f.mesh("lantern_base", MESH_PATHS["lamp_base"], "black", lx, ly, z0)
+        f.mesh("lantern_foot", MESH_PATHS["lamp_foot"], "black", lx, ly, z0 + 16.0)
+        f.mesh("lantern_pole", MESH_PATHS["lamp_pole"], "black", lx, ly, z0 + 10.0, sz=140.0 / 800.0)
+        f.mesh("lantern_collar", MESH_PATHS["lamp_collar"], "black", lx, ly, z0 + 150.0)
+        f.ell("lantern_glass", "glass", lx, ly, z0 + 182.0, 11.0, 11.0, 13.0)
+        f.ell("lantern_core", "bulb", lx, ly, z0 + 182.0, 5.5, 5.5, 7.0)
+        f.mesh("lantern_cap", MESH_PATHS["lamp_cap"], "black", lx, ly, z0 + 196.0)
+        bump("lanterns")
+        return
     f.cyl("lantern_base", "black", lx, ly, z0, z0 + 6.0, 14.0)
     f.cyl("lantern_pole", "black", lx, ly, z0 + 6.0, z0 + 168.0, 3.0)
     f.ell("lantern_globe", "bulb", lx, ly, z0 + 178.0, 11.0, 11.0, 12.0)
@@ -1047,9 +1160,9 @@ def build_loop(b, clear, s, rng, name, ride_n):
     for off, top in ((CHAN / 2.0 - 22.0, 62.0), (CHAN / 2.0 - 66.0, 40.0)):
         ef.box("entry_step_dn", "basin_floor", off, 0.0, 12.0, top, 44.0, 250.0)
     for sgn in (-1.0, 1.0):                       # handrail posts flanking the entry, up over the wall
-        ef.box("entry_rail_post", "steel", CHAN / 2.0 + WALL + 110.0, sgn * 132.0, 30.0, 118.0, 5.0, 5.0)
-        ef.box("entry_rail_post", "steel", CHAN / 2.0 + WALL + 22.0, sgn * 132.0, 86.0, 174.0, 5.0, 5.0)
-        ef.box("entry_rail_post", "steel", CHAN / 2.0 - 22.0, sgn * 132.0, 62.0, 150.0, 5.0, 5.0)
+        ef.bar("entry_rail_post", "steel", CHAN / 2.0 + WALL + 110.0, sgn * 132.0, 74.0, 88.0, 5.0, along="z")
+        ef.bar("entry_rail_post", "steel", CHAN / 2.0 + WALL + 22.0, sgn * 132.0, 130.0, 88.0, 5.0, along="z")
+        ef.bar("entry_rail_post", "steel", CHAN / 2.0 - 22.0, sgn * 132.0, 106.0, 88.0, 5.0, along="z")
     bump("entry steps")
     # the pool-deck island: a paver deck inside the inner wall, kept to the rectangle inscribed in the
     # loop's narrowest inner edge so its corners never reach the water
@@ -1086,10 +1199,10 @@ def build_loop(b, clear, s, rng, name, ride_n):
         for sy in (-1.0, 1.0):
             ly_r = sy * 124.0
             bf.box("bridge_glass", "glass", 0.0, ly_r, deck_top, deck_top + 78.0, CHAN + 420.0, 3.0)
-            bf.box("bridge_rail_top", "steel", 0.0, ly_r, deck_top + 78.0, deck_top + 84.0, CHAN + 460.0, 7.0)
+            bf.bar("bridge_rail_top", "steel", 0.0, ly_r, deck_top + 81.0, CHAN + 460.0, 7.0, along="x")
             for k in range(5):
                 lx_r = -(CHAN / 2.0 + 190.0) + (CHAN + 380.0) * k / 4.0
-                bf.box("bridge_rail_post", "steel", lx_r, ly_r, deck_top, deck_top + 84.0, 6.0, 6.0)
+                bf.bar("bridge_rail_post", "steel", lx_r, ly_r, deck_top + 42.0, 84.0, 6.0, along="z")
         for sx in (-1.0, 1.0):                    # steps descend outward from each deck end, butted to it
             end = CHAN / 2.0 + 280.0
             for k, top in enumerate((86.0, 58.0, 30.0)):
@@ -1132,8 +1245,12 @@ def build_loop(b, clear, s, rng, name, ride_n):
     # channel), wires forming a diamond over the loop: they pass over the water and clear every palm crown
     tops = []
     for px2, py2 in ((w / 2.0 - 300.0, 0.0), (0.0, d / 2.0 - 300.0), (-(w / 2.0 - 300.0), 0.0), (0.0, -(d / 2.0 - 300.0))):
-        f.cyl("festoon_pole_base", "black", px2, py2, 0.5, 6.0, 13.0)
-        f.cyl("festoon_pole", "black", px2, py2, 6.0, 380.0, 4.5)
+        if "lamp_base" in REAL and "lamp_pole" in REAL:
+            f.mesh("festoon_pole_base", MESH_PATHS["lamp_base"], "black", px2, py2, 0.5)
+            f.mesh("festoon_pole", MESH_PATHS["lamp_pole"], "black", px2, py2, 10.0, sz=370.0 / 800.0)
+        else:
+            f.cyl("festoon_pole_base", "black", px2, py2, 0.5, 6.0, 13.0)
+            f.cyl("festoon_pole", "black", px2, py2, 6.0, 380.0, 4.5)
         tops.append(f.at3(px2, py2, 380.0))
         bump("festoon poles")
     for i in range(4):
