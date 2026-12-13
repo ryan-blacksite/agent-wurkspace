@@ -16,8 +16,34 @@ by another AI family)."
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang out like
 clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
-What it builds (label prefix phsx_, folder City/Paradise/HotSprings; engine shapes and existing materials only, no
-new assets, nothing hidden, nothing removed except its own prefix):
+Photoreal pass (job 442 `pass_par_hot_springs`, edits this script in place, same phsx_ prefix and folder; every
+placement kept unless listed here): rim and spring boulders are the real SM_Terrx_Rock and SM_Wallx_Stone meshes
+instead of smooth stone ellipsoids, and the pool stone ring goes from 12 faceted segments to 24 butt-jointed ones;
+planter shrubs are the real SM_ext_shrub in the lathe-turned SM_Lifex_RoundPlanter (visible soil under the rim),
+fern clumps are SM_ParkX_LeafA/B card clusters instead of flattened leaf ellipsoids, and the palm planters use the
+same round planter mesh; the terrace retaining walls are ashlar courses of ~170 x 65 cm blocks with 2 cm joints
+butting at the corners (the old single 120 cm cubes stretched the stone texture over metres) and the granite lip,
+lodge back-wall panels, wainscot and name blade are segmented the same way; the lodge glass now meets the roof (it stopped 22 cm short all round, leaving an open
+slot) with sill/head rails and front mullions, the ceiling glow strip is seated on its beams, the skylights sit on
+blackmetal curbs, the back-bar bottles have necks and a bottle material (no glowing bulb bottles), its glow strip
+touches the back panel (it floated 17 cm in front of it), and the bar gains a brass foot rail and stool foot rings;
+the telescope pitch is flipped to -32 with a mount head, eyepiece and objective rim (at +32 the high end pointed
+back at the viewer); festoon bulbs are spheres hanging on the wire between the pergola posts (the old free poles
+stood 1 m from the pergola posts and the cube bulbs floated under the wire); the pergola gains mid posts (a 21 m
+beam on corner posts only); the glass rail is paneled between its posts; the stairs gain steel handrails on both
+cheeks; sofa seat cushions are split in two and their back cushions lean the right way, loungers gain a hinge bar,
+day beds two pillows. Moves (all logged at the call): the pool-band planting loop used fixed local x for every
+band, so the k=1 set floated over bands 2/3 and the k=3 set sank into band 2 (and the band 0 planter at lx -800
+stood in band 1) -- it is now rebuilt band-relative, wholly inside each band and clear of the pools, stairs and
+side walls; the lodge-band palm/planter/lantern moved clear of the front and side walls they straddled; the pool
+entry steps move 5 cm in so they meet the curved ring instead of gapping at the ends; the steam spreads over the
+whole pool instead of one puff cluster in its middle; the view-deck name lettering drops from 42 to 36 cm so the
+longest name fits its blade, seated 2 cm off the stone. No browns, no people, invented names unchanged. There is
+no sun-lounger, sofa, day-bed or telescope mesh in Content (checked), so those pieces keep their assembled
+construction, tightened as above.
+
+What it builds (label prefix phsx_, folder City/Paradise/HotSprings; engine shapes, existing materials and
+existing real meshes only, no new assets, nothing hidden, nothing removed except its own prefix):
 - Up to two hillside hot spring retreats, each on a coastal hill ring site found at run time. A retreat is a stepped
   terrace cut of five bands: the lodge terrace at the top, three raised thermal pools stepping down the slope (each a
   stone-ringed basin with a dark mineral liner, a warm underwater glow, open water, entry steps, a rock spring at the
@@ -50,6 +76,7 @@ Rules this script keeps:
 Run in the live editor (PC session only):
     py "Scripts/par_hot_springs.py"
 Log: par_hot_springs.txt next to this script. Safe to re-run: same sites, same pieces.
+Model: SubQ Savant (job 395 original), Muse Ember 1.1 Free (job 442 photoreal pass)
 """
 import math
 import os
@@ -123,17 +150,24 @@ MATS = {
     "brass": ["/Game/City/Storefronts/M_SF_BrassGold"],
     "cream": ["/Game/City/StreetLife/M_Lifex_UmbCream"],
     "navy": ["/Game/City/StreetLife/M_Lifex_UmbNavy"],
-    "leaf": ["/Game/City/StreetLife/M_Lifex_Leaf"],
-    "leafb": ["/Game/City/StreetLife/M_Lifex_LeafA"],
     "soil": ["/Game/City/StreetLife/M_Lifex_Soil"],
     "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
     "water": ["/Game/City/Plazas/M_PLZ_Water"],
     "steam": ["/Game/City/Plazas/M_PLZ_Jet"],
+    "bottle": ["/Game/City/Storefronts/M_SF_Bottle", "/Game/City/Storefronts/M_SF_Glass"],
+    "leafpk": ["/Game/Bay/ParkDetail/MI_ParkX_Leaf_plane", "/Game/City/StreetLife/M_Lifex_LeafA"],
+    "leafpk2": ["/Game/Bay/ParkDetail/MI_ParkX_Leaf_lime", "/Game/Bay/ParkDetail/MI_ParkX_Leaf_plane"],
 }
 
 PALM = "/Game/Exterior/Props/SM_ext_palm"
+SHRUB = "/Game/Exterior/Props/SM_ext_shrub"            # ~1 m strap-leaf shrub, pivot at the soil
+ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"  # foot at z 0, top z 50, r 61 at scale 1
+LEAF_A = "/Game/Bay/ParkDetail/SM_ParkX_LeafA"         # ~100 cm ball of crossed leaf cards, centred
+LEAF_B = "/Game/Bay/ParkDetail/SM_ParkX_LeafB"
+TERRX_ROCKS = ["/Game/Bay/TerrainDetail/SM_Terrx_Rock1", "/Game/Bay/TerrainDetail/SM_Terrx_Rock2"]  # ~1 m lumpy rocks, centred
+WALLX_STONES = ["/Game/Bay/SeawallDetail/SM_Wallx_Stone%d" % i for i in range(6)]  # ~1 m riprap stones, centred
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 M = {}
@@ -172,10 +206,10 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    for path in (PALM, TEXT_MAT):
+    for path in (PALM, SHRUB, ROUND_PLANTER, LEAF_A, LEAF_B, TEXT_MAT) + tuple(TERRX_ROCKS) + tuple(WALLX_STONES):
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required asset missing: {path}")
-    log(f"materials: {len(M)} existing assets loaded, none created; palm and text material present")
+    log(f"materials: {len(M)} existing assets loaded, none created; required meshes and text material present")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -366,10 +400,25 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, zc, intensity, radius, rgb)
 
-    def palm(self, label, lx, ly, z, s=0.9):
+    def palm(self, label, lx, ly, z, s=0.9, yaw=0.0):
         x, y = self.world(lx, ly)
-        self.b._put(label, PALM, None, xform(x, y, z, self.yaw, 0.0, 0.0, s, s, s))
+        self.b._put(label, PALM, None, xform(x, y, z, self.yaw + yaw, 0.0, 0.0, s, s, s))
         bump("palms")
+
+    def mesh(self, label, mesh, mk, lx, ly, zc, sx=1.0, sy=1.0, sz=1.0, yaw=0.0, pitch=0.0, roll=0.0):
+        """One instance of a real mesh at (lx, ly, zc) in this frame; the mesh's own pivot applies."""
+        x, y = self.world(lx, ly)
+        self.b._put(label, mesh, mk, xform(x, y, zc, self.yaw + yaw, pitch, roll, sx, sy, sz))
+
+    def shrub(self, label, lx, ly, z, s=0.75):
+        """One real SM_ext_shrub at the soil (lx, ly, z); yaw is deterministic per spot."""
+        yaw = float((int(lx * 7) + int(ly * 13)) % 360)
+        self.mesh(label, SHRUB, None, lx, ly, z, s, s, s, yaw=yaw)
+        bump("shrubs")
+
+    def rock(self, label, mesh, mk, lx, ly, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        """One real centred rock mesh (SM_Terrx_Rock / SM_Wallx_Stone) at (lx, ly, zc)."""
+        self.mesh(label, mesh, mk, lx, ly, zc, sx, sy, sz, yaw=yaw, pitch=pitch, roll=roll)
 
     def sub(self, lx, ly, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -482,20 +531,29 @@ def ring_points(cx, cy, rx, ry, n):
 
 
 def glass_rail_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
-    """A frameless glass balustrade along local y at (lx): posts, a steel shoe and a glass panel."""
+    """A frameless glass balustrade along local y at (lx): posts, a steel shoe and one glass
+    panel per bay between the posts (photoreal pass: the old single 24.8 m pane read as one
+    sheet; panels now butt the posts with a 1 cm shadow gap each side)."""
     n = max(1, int(round((ly1 - ly0) / step)))
+    bay = (ly1 - ly0) / n
     for i in range(n + 1):
-        ly = ly0 + (ly1 - ly0) * i / n
+        ly = ly0 + bay * i
         f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 104.0, 8.0, 8.0)
+        if i < n:
+            f.box(f"{tag}_glass", "roofglass", lx, ly + bay / 2.0, ztop + 12.0, ztop + 102.0, 4.0, bay - 10.0)
     f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, ztop, ztop + 12.0, 10.0, abs(ly1 - ly0))
-    f.box(f"{tag}_glass", "roofglass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 102.0, 4.0, abs(ly1 - ly0))
 
 
 def pergola(f, tag, cx, cy, w, d, ztop):
-    """Four dark posts, perimeter beams and open slats over a w (lx) x d (ly) area at (cx, cy)."""
+    """Dark posts (corners plus mid posts splitting the long beams into ~7 m bays:
+    the old corner-only posts left a 21 m beam span), perimeter beams and open slats
+    over a w (lx) x d (ly) area at (cx, cy)."""
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             f.box(f"{tag}_post", "blackmetal", cx + sx * w / 2.0, cy + sy * d / 2.0,
+                  ztop, ztop + 275.0, 14.0, 14.0)
+        for sy in (-1.0, 1.0):       # mid posts at cy +- d/6: three equal bays along each long beam
+            f.box(f"{tag}_post", "blackmetal", cx + sx * w / 2.0, cy + sy * d / 6.0,
                   ztop, ztop + 275.0, 14.0, 14.0)
     f.box(f"{tag}_beam_f", "blackmetal", cx + w / 2.0, cy, ztop + 275.0, ztop + 291.0, 12.0, d + 20.0)
     f.box(f"{tag}_beam_b", "blackmetal", cx - w / 2.0, cy, ztop + 275.0, ztop + 291.0, 12.0, d + 20.0)
@@ -514,14 +572,18 @@ def sofa(f, tag, lx, ly, ztop, yaw=0.0):
     g.box(f"{tag}_back", "blackmetal", -37.0, 0.0, ztop + 38.0, ztop + 85.0, 14.0, 210.0)
     g.box(f"{tag}_arm_l", "blackmetal", 0.0, 101.0, ztop + 38.0, ztop + 62.0, 80.0, 12.0)
     g.box(f"{tag}_arm_r", "blackmetal", 0.0, -101.0, ztop + 38.0, ztop + 62.0, 80.0, 12.0)
-    g.box(f"{tag}_seat", "cream", 2.0, 0.0, ztop + 38.0, ztop + 54.0, 70.0, 196.0)
-    g.box(f"{tag}_cush_l", "cream", -26.0, 50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=-10.0)
-    g.box(f"{tag}_cush_r", "cream", -26.0, -50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=-10.0)
+    # two seat cushions with a shadow gap (photoreal pass: one 196 cm slab read as a block)
+    g.box(f"{tag}_seat_l", "cream", 2.0, 49.0, ztop + 38.0, ztop + 54.0, 70.0, 94.0)
+    g.box(f"{tag}_seat_r", "cream", 2.0, -49.0, ztop + 38.0, ztop + 54.0, 70.0, 94.0)
+    # back cushions lean back: positive pitch tips the top toward -lx (the old -10 leaned them into the seat)
+    g.box(f"{tag}_cush_l", "cream", -26.0, 50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=10.0)
+    g.box(f"{tag}_cush_r", "cream", -26.0, -50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=10.0)
     g.box(f"{tag}_pillow", "navy", -20.0, 60.0, ztop + 54.0, ztop + 86.0, 16.0, 34.0, yaw=18.0)
 
 
 def coffee_table(f, tag, lx, ly, ztop):
     f.box(f"{tag}_top", "stonelight", lx, ly, ztop + 38.0, ztop + 44.0, 110.0, 60.0)
+    f.box(f"{tag}_shelf", "blackmetal", lx, ly, ztop + 12.0, ztop + 17.0, 92.0, 46.0)
     for sx in (-45.0, 45.0):
         for sy in (-22.0, 22.0):
             f.box(f"{tag}_leg", "blackmetal", lx + sx, ly + sy, ztop, ztop + 38.0, 5.0, 5.0)
@@ -536,47 +598,57 @@ def lounger(f, tag, lx, ly, ztop, yaw=0.0):
         for sy in (-26.0, 26.0):
             g.box(f"{tag}_leg", "blackmetal", sx, sy, ztop, ztop + 21.0, 6.0, 6.0)
     g.box(f"{tag}_rest", "cream", -72.0, 0.0, ztop + 44.0, ztop + 80.0, 60.0, 70.0, pitch=-28.0)
+    g.box(f"{tag}_hinge", "blackmetal", -46.0, 0.0, ztop + 40.0, ztop + 52.0, 12.0, 62.0)
 
 
 def side_table(f, tag, lx, ly, ztop):
     f.cyl(f"{tag}_top", "stonelight", lx, ly, ztop + 52.0, ztop + 58.0, 22.0)
+    f.cyl(f"{tag}_collar", "blackmetal", lx, ly, ztop + 42.0, ztop + 52.0, 6.0)
     f.cyl(f"{tag}_ped", "blackmetal", lx, ly, ztop, ztop + 52.0, 3.0)
     f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 14.0)
 
 
 def planter_shrub(f, tag, lx, ly, ztop, big=False):
-    """A stone planter with soil and an irregular multi-cluster shrub (no single smooth ball)."""
+    """The lathe-turned round planter (SM_Lifex_RoundPlanter: foot at z 0, rim top z 50, r 61 at
+    scale 1, scaled to r) with a visible soil disc just under the rim and one real SM_ext_shrub.
+    Photoreal pass: the old solid drum pot held four smooth ellipsoid blobs that read as balls."""
     r = 85.0 if big else 58.0
-    f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 55.0, r)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 50.0, ztop + 56.0, r - 8.0)
-    f.ell(f"{tag}_bush_a", "leaf", lx, ly, ztop + 102.0, r * 0.72, r * 0.72, 46.0)
-    f.ell(f"{tag}_bush_b", "leafb", lx + r * 0.42, ly - r * 0.3, ztop + 84.0, r * 0.46, r * 0.46, 32.0)
-    f.ell(f"{tag}_bush_c", "leaf", lx - r * 0.38, ly + r * 0.34, ztop + 88.0, r * 0.42, r * 0.42, 30.0)
-    f.ell(f"{tag}_bush_d", "leafb", lx + r * 0.1, ly + r * 0.44, ztop + 112.0, r * 0.34, r * 0.34, 26.0)
+    rs = r / 61.0
+    rim = 50.0 * rs
+    f.mesh(f"{tag}_pot", ROUND_PLANTER, "planter", lx, ly, ztop, rs, rs, rs)
+    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + rim - 6.0, ztop + rim - 2.0, r - 10.0)
+    f.shrub(f"{tag}_shrub", lx, ly, ztop + rim - 6.0, 1.02 if big else 0.78)
     bump("planters")
 
 
 def fern_cluster(f, tag, lx, ly, ztop, rng):
-    """A fern clump: a low dark heart with arched leafy fronds in a few greens."""
-    f.ell(f"{tag}_heart", "soil", lx, ly, ztop + 8.0, 30.0, 30.0, 9.0)
-    for k in range(6):
-        a = k * 60.0 + rng.uniform(-14.0, 14.0)
-        rr = rng.uniform(34.0, 52.0)
-        f.ell(f"{tag}_frond", "leaf" if k % 2 else "leafb", lx + rr * 0.5 * math.cos(math.radians(a)),
-              ly + rr * 0.5 * math.sin(math.radians(a)), ztop + rng.uniform(10.0, 22.0),
-              rr, rr * 0.32, rng.uniform(5.0, 9.0), yaw=a)
+    """A fern clump: a low dark heart with three flattened SM_ParkX leaf-card clusters.
+    Photoreal pass: the old six flattened leaf ellipsoids read as green discs."""
+    f.ell(f"{tag}_heart", "soil", lx, ly, ztop + 7.0, 26.0, 26.0, 7.0)
+    for k in range(3):
+        mesh = LEAF_A if rng.random() < 0.5 else LEAF_B
+        mk = "leafpk" if k % 2 == 0 else "leafpk2"
+        s = rng.uniform(0.6, 0.78)
+        f.mesh(f"{tag}_frond", mesh, mk, lx + rng.uniform(-20.0, 20.0), ly + rng.uniform(-20.0, 20.0),
+               ztop + rng.uniform(13.0, 19.0), s, s * rng.uniform(0.9, 1.1), rng.uniform(0.26, 0.34),
+               yaw=rng.uniform(0.0, 360.0))
     bump("ferns")
 
 
 def palm_planter(f, tag, lx, ly, ztop):
-    f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 62.0, 95.0)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 57.0, ztop + 63.0, 87.0)
-    f.palm(tag + "_palm", lx, ly, ztop + 58.0, 0.9)
+    """A palm in the lathe-turned round planter scaled to r 95 (rim top z 78), soil just under
+    the rim, the palm pivot sunk 2 cm into it; turn is deterministic per spot."""
+    rs = 95.0 / 61.0
+    f.mesh(f"{tag}_pot", ROUND_PLANTER, "planter", lx, ly, ztop, rs, rs, rs)
+    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 72.0, ztop + 76.0, 87.0)
+    f.palm(tag + "_palm", lx, ly, ztop + 74.0, 0.9, yaw=float((int(lx * 3) + int(ly * 7)) % 360))
 
 
 def lantern(f, tag, lx, ly, ztop):
-    """A slim path lantern: dark post, glass lamp box, warm core, dark cap."""
+    """A slim path lantern: foot disc, dark post, collar, glass lamp box, warm core, dark cap."""
+    f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 9.0)
     f.cyl(f"{tag}_post", "blackmetal", lx, ly, ztop, ztop + 148.0, 4.0)
+    f.cyl(f"{tag}_collar", "blackmetal", lx, ly, ztop + 138.0, ztop + 148.0, 6.5)
     f.box(f"{tag}_box", "glass", lx, ly, ztop + 148.0, ztop + 190.0, 20.0, 20.0)
     f.box(f"{tag}_core", "bulb", lx, ly, ztop + 152.0, ztop + 186.0, 11.0, 11.0)
     f.cyl(f"{tag}_cap", "blackmetal", lx, ly, ztop + 190.0, ztop + 198.0, 14.0)
@@ -584,10 +656,9 @@ def lantern(f, tag, lx, ly, ztop):
 
 
 def festoon(f, tag, corners, ztop):
-    """Dark poles at corners with sagging lit wires between consecutive pairs (a closed loop)."""
-    for (lx, ly) in corners:
-        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 300.0, 4.5)
-        f.box(f"{tag}_cap", "bulb", lx, ly, ztop + 300.0, ztop + 308.0, 10.0, 10.0)
+    """Sagging lit wires between consecutive corners (a closed loop). The corners are the
+    pergola posts and ztop is their beam underside (photoreal pass: the old free poles at
+    deck+300 stood 1 m from the pergola posts with a glowing cube cap on each)."""
     for k in range(len(corners)):
         p0, p1 = corners[k], corners[(k + 1) % len(corners)]
         span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -596,14 +667,16 @@ def festoon(f, tag, corners, ztop):
         for i in range(n + 1):
             t = i / float(n)
             sag = 60.0 * 4.0 * t * (1.0 - t)
-            p = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, ztop + 300.0 - sag)
+            p = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, ztop - sag)
             if prev is not None:
                 mx, my, mz = (prev[0] + p[0]) / 2.0, (prev[1] + p[1]) / 2.0, (prev[2] + p[2]) / 2.0
                 ln = math.hypot(p[0] - prev[0], p[1] - prev[1])
                 ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
                 f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang)
             if 0 < i < n and i % 2 == 0:
-                f.box(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                # globe bulb on the wire: centre 7 cm under it, top meets the wire
+                # (the old cube bulb floated 2.5 cm clear under the wire)
+                f.ell(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 7.0, 4.5, 4.5, 7.0)
             prev = p
 
 
@@ -612,7 +685,8 @@ def day_bed(f, tag, lx, ly, ztop, yaw=0.0):
     g = f.sub(lx, ly, yaw)
     g.box(f"{tag}_base", "darkstone", 0.0, 0.0, ztop, ztop + 26.0, 220.0, 170.0)
     g.box(f"{tag}_matt", "cream", 0.0, 0.0, ztop + 26.0, ztop + 44.0, 210.0, 160.0)
-    g.box(f"{tag}_pillow", "cream", -80.0, 0.0, ztop + 44.0, ztop + 58.0, 32.0, 132.0)
+    g.box(f"{tag}_pillow_l", "cream", -80.0, 34.0, ztop + 44.0, ztop + 58.0, 32.0, 64.0)
+    g.box(f"{tag}_pillow_r", "cream", -80.0, -34.0, ztop + 44.0, ztop + 58.0, 32.0, 64.0)
     g.box(f"{tag}_throw", "navy", 58.0, 0.0, ztop + 44.0, ztop + 47.0, 88.0, 150.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
@@ -624,49 +698,61 @@ def day_bed(f, tag, lx, ly, ztop, yaw=0.0):
     bump("day beds")
 
 
-def steam(f, tag, lx, ly, ztop, rng, n=4):
-    """Soft layered steam over hot water: flattened unlit puffs rising and spreading."""
+def steam(f, tag, lx, ly, ztop, rng, n=5, spread=(170.0, 190.0)):
+    """Soft layered steam over hot water: flattened unlit puffs rising and spreading over the
+    whole pool (photoreal pass: thinner, wider puffs spread pool-wide instead of one small
+    cluster of thick discs in the middle)."""
     for k in range(n):
-        z = ztop + 20.0 + k * rng.uniform(26.0, 38.0)
-        r = rng.uniform(55.0, 95.0) * (1.0 - 0.11 * k)
-        f.ell(f"{tag}_steam", "steam", lx + rng.uniform(-65.0, 65.0), ly + rng.uniform(-85.0, 85.0),
-              z, r, r * rng.uniform(0.7, 1.0), rng.uniform(9.0, 19.0), yaw=rng.uniform(0.0, 360.0))
+        z = ztop + 18.0 + k * rng.uniform(24.0, 34.0)
+        r = rng.uniform(75.0, 125.0) * (1.0 - 0.09 * k)
+        f.ell(f"{tag}_steam", "steam", lx + rng.uniform(-spread[0], spread[0]),
+              ly + rng.uniform(-spread[1], spread[1]),
+              z, r, r * rng.uniform(0.7, 1.0), rng.uniform(7.0, 14.0), yaw=rng.uniform(0.0, 360.0))
     bump("steam puffs", n)
 
 
-def thermal_pool(f, tag, lx, ly, rx, ry, deck, rng, n=12):
-    """A raised thermal basin on the terrace deck: stone ring wall and cap, rim boulders, dark liner,
-    warm glow, open water, entry steps, a rock spring spilling in, ferns and steam."""
+def thermal_pool(f, tag, lx, ly, rx, ry, deck, rng, n=24):
+    """A raised thermal basin on the terrace deck: stone ring wall and cap (24 butt-jointed
+    segments; the old 12 left wedge gaps at the joints), real-mesh rim boulders on the cap,
+    dark liner, warm glow, open water, entry steps, a rock spring spilling in, ferns and steam.
+    Photoreal pass: the boulders and spring stack are the real SM_Terrx_Rock and SM_Wallx_Stone
+    meshes instead of smooth stone ellipsoids."""
     pts = ring_points(lx, ly, rx, ry, n)
     for i in range(n):
         p0, p1 = pts[i], pts[(i + 1) % n]
         mx, my = (p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0
         ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
         yaw = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
-        f.box(f"{tag}_ring", "darkstone", mx, my, deck, deck + 30.0, ln, 55.0, yaw=yaw)
-        f.box(f"{tag}_cap", "stonelight", mx, my, deck + 30.0, deck + 36.0, ln, 72.0, yaw=yaw)
-        rz = rng.uniform(18.0, 30.0)
-        f.ell(f"{tag}_rock", "stone", p0[0], p0[1], deck + 36.0 + rz, rng.uniform(36.0, 60.0),
-              rng.uniform(36.0, 60.0), rz, yaw=rng.uniform(0.0, 360.0))
+        f.box(f"{tag}_ring", "darkstone", mx, my, deck, deck + 30.0, ln + 5.0, 55.0, yaw=yaw)
+        f.box(f"{tag}_cap", "stonelight", mx, my, deck + 30.0, deck + 36.0, ln + 5.0, 72.0, yaw=yaw)
+        if i % 2 == 0:      # a boulder at every second joint, as the old 12-segment ring had
+            rz = rng.uniform(18.0, 30.0)
+            f.rock(f"{tag}_rock", TERRX_ROCKS[rng.randrange(len(TERRX_ROCKS))], "stone",
+                   p0[0], p0[1], deck + 36.0 + rz, rng.uniform(36.0, 60.0) / 50.0,
+                   rng.uniform(36.0, 60.0) / 50.0, rz / 42.0,
+                   yaw=rng.uniform(0.0, 360.0), pitch=rng.uniform(-8.0, 8.0), roll=rng.uniform(-8.0, 8.0))
     f.cyl(f"{tag}_liner", "darkstone", lx, ly, deck + 2.0, deck + 8.0, rx - 24.0, ry - 24.0)
     f.cyl(f"{tag}_glow", "glow", lx, ly, deck + 8.5, deck + 9.5, (rx - 24.0) * 0.55, (ry - 24.0) * 0.55)
     f.cyl(f"{tag}_water", "water", lx, ly, deck + 10.0, deck + 22.0, rx - 20.0, ry - 20.0)
-    # two stone steps up to the rim on the down-slope side, butting the ring's outer face
+    # two stone steps up to the rim on the down-slope side, seated 5 cm into the ring's outer
+    # face so the straight step meets the curved ring at its ends instead of gapping
     for k in range(2):
-        f.box(f"{tag}_step", "stonelight", lx + rx + 43.5 + k * 32.0, ly,
+        f.box(f"{tag}_step", "stonelight", lx + rx + 38.5 + k * 32.0, ly,
               deck, deck + 24.0 - k * 12.0, 32.0, 190.0)
-    # the spring: a stack of boulders at the back with a thin water sheet running into the pool
+    # the spring: a stack of real riprap stones at the back with a thin water sheet running in;
+    # each stone is scaled a little proud so it nestles onto the one below instead of floating
     z = deck + 36.0
     for k, r in enumerate((52.0, 36.0, 23.0)):
         rz = r * 0.5
-        f.ell(f"{tag}_spring", "darkstone", lx - rx + 12.0 + k * 8.0, ly, z + rz,
-              r, r * 0.8, rz, yaw=rng.uniform(0.0, 360.0))
+        f.rock(f"{tag}_spring", WALLX_STONES[rng.randrange(len(WALLX_STONES))], "darkstone",
+               lx - rx + 12.0 + k * 8.0, ly, z + rz, r / 50.0, r * 0.8 / 50.0, r / 70.0,
+               yaw=rng.uniform(0.0, 360.0), pitch=rng.uniform(-8.0, 8.0), roll=rng.uniform(-8.0, 8.0))
         z += 2.0 * rz
     f.box(f"{tag}_trickle", "water", lx - rx + 30.0, ly, deck + 21.0, deck + 120.0, 8.0, 54.0)
     f.ell(f"{tag}_foam", "white", lx - rx + 34.0, ly, deck + 23.0, 30.0, 34.0, 5.0)
     for k, dy in enumerate((ry + 90.0, -(ry + 90.0))):
         fern_cluster(f, f"{tag}_f{k}", lx + 20.0 - k * 40.0, ly + dy, deck, rng)
-    steam(f, tag, lx, ly, deck + 22.0, rng, 4)
+    steam(f, tag, lx, ly, deck + 22.0, rng, 5, spread=(rx * 0.45, ry * 0.45))
     bump("thermal pools")
 
 
@@ -702,19 +788,63 @@ def pavers(f, tag, lx0, lx1, ly0, ly1, deck, skip=()):
     bump("pavers", laid)
 
 
+def wall_blocks(f, tag, fixed, a, b_, axis, z_bot, z_top, thick=120.0):
+    """One thick retaining wall as ashlar courses (~170 x 65 cm blocks, 2 cm joints,
+    running bond offset half a block on alternate courses, coursed down from z_top). axis 'y'
+    runs along ly at lx=fixed; axis 'x' runs along lx at ly=fixed. Photoreal pass: the old
+    single cubes per wall stretched the stone texture over whole metres and overlapped at the
+    corners; blocks now butt at the corners (the caller stops each run at the next wall's face).
+    One block in nine is darkstone, hashed by course/block so the variation never checkerboards."""
+    courses = []
+    zt = z_top
+    while zt > z_bot + 0.5:
+        zb = max(z_bot, zt - 65.0)
+        courses.append((zb, zt))
+        zt = zb
+    for ci, (zb, zt) in enumerate(courses):
+        segs = []
+        start = a - (85.0 if ci % 2 else 0.0)
+        while start < b_ - 0.5:
+            end = min(b_, start + 170.0)
+            lo, hi = max(a, start), min(b_, end)
+            if hi - lo > 4.0:
+                segs.append([lo, hi])
+            start = end
+        if len(segs) > 1 and segs[0][1] - segs[0][0] < 30.0:      # no sliver blocks at the run ends
+            segs[1][0] = segs[0][0]
+            segs.pop(0)
+        if len(segs) > 1 and segs[-1][1] - segs[-1][0] < 30.0:
+            segs[-2][1] = segs[-1][1]
+            segs.pop()
+        for bi, (lo, hi) in enumerate(segs):
+            mk = "darkstone" if (bi * 7 + ci * 13) % 9 == 4 else "stone"
+            mid, ln = (lo + hi) / 2.0, hi - lo - 2.0
+            if axis == "y":
+                f.box(f"{tag}_block", mk, fixed, mid, zb + 1.0, zt - 1.0 if zt < z_top else zt, thick, ln)
+            else:
+                f.box(f"{tag}_block", mk, mid, fixed, zb + 1.0, zt - 1.0 if zt < z_top else zt, ln, thick)
+
+
 def band_shell(f, tag, lx0, lx1, deck, gmin, stair_gap=None):
-    """Slab, retaining walls and paving for one terrace band. The front wall keeps a gap for the stairs."""
+    """Slab, ashlar retaining walls and the segmented granite lip for one terrace band. The front
+    wall keeps a gap for the stairs. Walls butt at the corners: the front (and back, on the first
+    band) run the full width, the side walls stop at their faces."""
     cx = (lx0 + lx1) / 2.0
     f.box(f"{tag}_slab", "concrete", cx, 0.0, deck - 45.0, deck - 5.0, lx1 - lx0 - 2.0, 2.0 * LY - 2.0)
+    z_bot, z_top = gmin - FOUND_BELOW, deck - 5.0
     runs = [(-LY, LY)] if stair_gap is None else [(-LY, stair_gap[0]), (stair_gap[1], LY)]
     for (a, b_) in runs:
-        f.box(f"{tag}_front", "stone", lx1 - 60.0, (a + b_) / 2.0, gmin - FOUND_BELOW, deck - 5.0,
-              120.0, b_ - a)
+        wall_blocks(f, f"{tag}_front", lx1 - 60.0, a, b_, "y", z_bot, z_top)
+    x_start = lx0 + 120.0 if lx0 <= LX0 + 1.0 else lx0
     for s in (1.0, -1.0):
-        f.box(f"{tag}_side", "stone", cx, s * (LY - 60.0), gmin - FOUND_BELOW, deck - 5.0, lx1 - lx0, 120.0)
+        wall_blocks(f, f"{tag}_side", s * (LY - 60.0), x_start, lx1 - 120.0, "x", z_bot, z_top)
     if lx0 <= LX0 + 1.0:
-        f.box(f"{tag}_back", "stone", lx0 + 60.0, 0.0, gmin - FOUND_BELOW, deck - 5.0, 120.0, 2.0 * LY - 2.0)
-    f.box(f"{tag}_lip", "granite", lx1 - 20.0, 0.0, deck - 5.0, deck + 2.0, 40.0, 2.0 * LY - 120.0)
+        wall_blocks(f, f"{tag}_back", lx0 + 60.0, -LY, LY, "y", z_bot, z_top)
+    ly = -LY + 60.0
+    while ly < LY - 60.0:       # the granite lip as ~170 cm coping blocks with 2 cm joints
+        hi = min(LY - 60.0, ly + 170.0)
+        f.box(f"{tag}_lip", "granite", lx1 - 20.0, (ly + hi) / 2.0, deck - 5.0, deck + 2.0, 40.0, hi - ly - 2.0)
+        ly = hi
     bump("terrace bands")
 
 
@@ -725,11 +855,15 @@ def stair_count(drop, room):
 
 
 def stairs(f, tag, boundary, z_hi, z_lo, ly, room):
-    """Stone steps from the upper deck (at boundary) down into the lower deck, cheeks on both sides.
-    room is how deep the lower band is: the run never overruns it."""
+    """Stone steps from the upper deck (at boundary) down into the lower deck, cheeks on both
+    sides and a steel handrail on each cheek (photoreal pass). The rail tube lies along the
+    nosing line raised 88 cm: pitch 90-a tips its z axis to descend toward +lx at angle a,
+    the same convention as the telescope rod. Posts stand on their tread's cheek top
+    (tread top + 26) and embed into the tube. room is how deep the lower band is."""
     drop = z_hi - z_lo
     n = stair_count(drop, room)
     rise = drop / (n + 1.0)
+    run = n * STEP_RUN
     for i in range(n):
         top = z_hi - (i + 1) * rise
         lx = boundary + (i + 0.5) * STEP_RUN
@@ -737,6 +871,17 @@ def stairs(f, tag, boundary, z_hi, z_lo, ly, room):
         for s in (1.0, -1.0):
             f.box(f"{tag}_cheek", "stone", lx, ly + s * (STAIR_W / 2.0 + 8.0), z_lo - 80.0,
                   top + 26.0, STEP_RUN, 16.0)
+    ang = math.degrees(math.atan2(drop, run))
+    for s in (1.0, -1.0):
+        sly = ly + s * (STAIR_W / 2.0 + 8.0)
+        f.rod(f"{tag}_rail", "steel", boundary + run / 2.0, sly, (z_hi + z_lo) / 2.0 + 88.0,
+              math.hypot(run, drop) + 16.0, 3.5, pitch=90.0 - ang)
+        for t in (0.03, 0.5, 0.97):
+            plx = boundary + t * run
+            i = min(n - 1, max(0, int((plx - boundary) / STEP_RUN)))
+            cheek_top = z_hi - (i + 1) * rise + 24.0
+            rail_z = z_hi - drop * t + 88.0
+            f.cyl(f"{tag}_railpost", "steel", plx, sly, cheek_top, rail_z + 2.0, 3.0)
     bump("stairs")
 
 
@@ -747,44 +892,69 @@ def build_lodge(f, tag, deck):
     cx, cy = (lx0 + lx1) / 2.0, (ly0 + ly1) / 2.0
     H = 320.0
     f.box(f"{tag}_floor", "granite", cx, cy, deck - 2.0, deck + 3.0, lx1 - lx0 + 60.0, ly1 - ly0 + 60.0)
-    f.box(f"{tag}_back", "stone", lx0, cy, deck + 3.0, deck + H, 30.0, ly1 - ly0)
+    ly = ly0                       # back wall as 170 cm stone panels (one slab stretched its texture)
+    while ly < ly1:
+        hi = min(ly1, ly + 170.0)
+        f.box(f"{tag}_back", "stone", lx0, (ly + hi) / 2.0, deck + 3.0, deck + H, 30.0, hi - ly - 2.0)
+        ly = hi
     for s in (1.0, -1.0):
-        f.box(f"{tag}_wain", "stone", cx, s * (ly1 - 15.0), deck + 3.0, deck + 90.0, lx1 - lx0, 30.0)
-        f.box(f"{tag}_glass", "glass", cx, s * (ly1 - 15.0), deck + 92.0, deck + 290.0,
+        wall_blocks(f, f"{tag}_wain", s * (ly1 - 15.0), lx0, lx1, "x", deck + 3.0, deck + 90.0, thick=30.0)
+        # glass now runs to deck+H-8, meeting the fascia (photoreal pass: it stopped at +290,
+        # leaving a 22 cm open slot under the roof all round); sill/head rails frame it
+        f.box(f"{tag}_glass", "glass", cx, s * (ly1 - 15.0), deck + 92.0, deck + H - 8.0,
               lx1 - lx0 - 40.0, 5.0)
+        f.box(f"{tag}_sill", "blackmetal", cx, s * (ly1 - 15.0), deck + 88.0, deck + 96.0,
+              lx1 - lx0 - 40.0, 14.0)
+        f.box(f"{tag}_head", "blackmetal", cx, s * (ly1 - 15.0), deck + H - 16.0, deck + H - 8.0,
+              lx1 - lx0 - 40.0, 14.0)
         for i in range(5):
             lx = lx0 + 20.0 + i * (lx1 - lx0 - 40.0) / 4.0
-            f.box(f"{tag}_mull", "blackmetal", lx, s * (ly1 - 15.0), deck + 88.0, deck + 294.0, 9.0, 14.0)
+            f.box(f"{tag}_mull", "blackmetal", lx, s * (ly1 - 15.0), deck + 88.0, deck + H - 4.0, 9.0, 14.0)
     for s in (1.0, -1.0):
         f.box(f"{tag}_pier", "stone", lx1, s * (ly1 - 40.0), deck + 3.0, deck + H, 40.0, 80.0)
-    f.box(f"{tag}_front_l", "glass", lx1, -525.0, deck + 92.0, deck + 290.0, 5.0, 490.0)
-    f.box(f"{tag}_front_r", "glass", lx1, 525.0, deck + 92.0, deck + 290.0, 5.0, 490.0)
+    f.box(f"{tag}_front_l", "glass", lx1, -525.0, deck + 92.0, deck + H - 8.0, 5.0, 490.0)
+    f.box(f"{tag}_front_r", "glass", lx1, 525.0, deck + 92.0, deck + H - 8.0, 5.0, 490.0)
+    f.box(f"{tag}_front_head", "blackmetal", lx1, 0.0, deck + H - 16.0, deck + H - 8.0, 14.0, ly1 - ly0)
+    for s in (1.0, -1.0):
+        f.box(f"{tag}_front_sill", "blackmetal", lx1, s * 525.0, deck + 88.0, deck + 96.0, 14.0, 490.0)
+        for off in (-122.0, 122.0):
+            f.box(f"{tag}_front_mull", "blackmetal", lx1, s * 525.0 + off, deck + 88.0, deck + H - 4.0, 14.0, 9.0)
     f.box(f"{tag}_roof", "darkmetal", cx, cy, deck + H, deck + H + 22.0, lx1 - lx0 + 180.0, ly1 - ly0 + 180.0)
     f.box(f"{tag}_fascia", "blackmetal", cx, cy, deck + H - 8.0, deck + H, lx1 - lx0 + 190.0, ly1 - ly0 + 190.0)
     for i in range(4):
         lx = lx0 + 60.0 + i * (lx1 - lx0 - 120.0) / 3.0
         f.box(f"{tag}_beam", "darkmetal", lx, cy, deck + H - 22.0, deck + H, 16.0, ly1 - ly0)
-    f.box(f"{tag}_glow", "bulb", cx, 0.0, deck + H - 34.0, deck + H - 28.0, lx1 - lx0 - 80.0, 8.0)
+    # seated on the beam undersides at deck+H-22 (photoreal pass: it hung 6 cm clear of them)
+    f.box(f"{tag}_glow", "bulb", cx, 0.0, deck + H - 28.0, deck + H - 22.0, lx1 - lx0 - 80.0, 8.0)
     for i in range(3):
-        f.box(f"{tag}_sky", "roofglass", lx0 + 160.0 + i * 220.0, cy, deck + H + 22.0, deck + H + 25.0,
+        f.box(f"{tag}_skycblock", "blackmetal", lx0 + 160.0 + i * 220.0, cy, deck + H + 22.0, deck + H + 28.0,
+              170.0, 920.0)
+        f.box(f"{tag}_sky", "roofglass", lx0 + 160.0 + i * 220.0, cy, deck + H + 28.0, deck + H + 31.0,
               150.0, 900.0)
     # the bar, left of the room
     bx, by = -1470.0, -430.0
     f.box(f"{tag}_bar", "blackmetal", bx, by, deck + 3.0, deck + 104.0, 90.0, 520.0)
     f.box(f"{tag}_bartop", "stonelight", bx, by, deck + 104.0, deck + 112.0, 110.0, 540.0)
     f.box(f"{tag}_barglow", "bulb", bx + 46.0, by, deck + 16.0, deck + 24.0, 4.0, 470.0)
+    # brass foot rail on the customer side, bracketed off the counter front
+    f.rod(f"{tag}_footrail", "brass", bx + 85.0, by, deck + 32.0, 440.0, 3.0, roll=90.0)
+    for off in (-180.0, 0.0, 180.0):
+        f.box(f"{tag}_footbrk", "blackmetal", bx + 63.0, by + off, deck + 29.0, deck + 35.0, 40.0, 4.0)
     for j in range(4):
         sy = by - 195.0 + j * 130.0
         f.cyl(f"{tag}_stool", "cream", bx + 130.0, sy, deck + 72.0, deck + 80.0, 21.0)
+        f.cyl(f"{tag}_stoolring", "blackmetal", bx + 130.0, sy, deck + 24.0, deck + 27.0, 16.0)
         f.cyl(f"{tag}_stoolp", "blackmetal", bx + 130.0, sy, deck + 12.0, deck + 72.0, 3.5)
         f.cyl(f"{tag}_stoolf", "blackmetal", bx + 130.0, sy, deck + 3.0, deck + 12.0, 19.0)
     f.box(f"{tag}_bbback", "darkstone", -1712.0, by, deck + 3.0, deck + 240.0, 8.0, 460.0)
     for z in (deck + 70.0, deck + 120.0, deck + 170.0):
         f.box(f"{tag}_bbshelf", "stonelight", -1690.0, by, z, z + 5.0, 36.0, 400.0)
         for j in range(8):
-            mk = ("bulb", "warm", "glass")[j % 3]
+            mk = ("bottle", "warm", "glass")[j % 3]
             f.cyl(f"{tag}_bottle", mk, -1690.0, by - 160.0 + j * 46.0, z + 5.0, z + 34.0, 5.0)
-    f.box(f"{tag}_bbglow", "glow", -1688.0, by, deck + 228.0, deck + 234.0, 6.0, 400.0)
+            f.cyl(f"{tag}_bottle", mk, -1690.0, by - 160.0 + j * 46.0, z + 34.0, z + 43.0, 2.2)
+    # seated on the back panel face (photoreal pass: it floated 17 cm in front of it)
+    f.box(f"{tag}_bbglow", "glow", -1704.0, by, deck + 228.0, deck + 234.0, 6.0, 400.0)
     # two day beds on the right, under the roof
     day_bed(f, tag + "_db1", -1400.0, 380.0, deck + 3.0, yaw=90.0)
     day_bed(f, tag + "_db2", -1400.0, 700.0, deck + 3.0, yaw=90.0)
@@ -811,14 +981,26 @@ def build_view_deck(f, tag, deck, rng, name):
         lounger(f, f"{tag}_lg{i}", 1100.0, ly, deck)
         side_table(f, f"{tag}_st{i}", 1000.0, ly + 160.0, deck)
     f.cyl(f"{tag}_scope_foot", "blackmetal", 980.0, 1120.0, deck, deck + 8.0, 24.0)
-    f.cyl(f"{tag}_scope_post", "blackmetal", 980.0, 1120.0, deck + 8.0, deck + 130.0, 4.0)
-    f.rod(f"{tag}_scope_tube", "brass", 980.0, 1120.0, deck + 138.0, 70.0, 9.0, pitch=32.0)
-    festoon(f, tag + "_fest", [(940.0, -1150.0), (940.0, 1150.0), (1330.0, 1150.0), (1330.0, -1150.0)], deck)
-    planter_shrub(f, tag + "_pv1", 1200.0, -1150.0, deck, big=True)
-    planter_shrub(f, tag + "_pv2", 1200.0, 1150.0, deck)
-    # the retreat's name on a stone blade at the view edge, lit out over the bay
-    f.box(f"{tag}sign_wall", "stone", 1330.0, -600.0, deck, deck + 225.0, 22.0, 420.0)
-    f.text(f"{tag}sign", name, 1345.0, -600.0, deck + 130.0, 42.0, (255, 214, 160))
+    f.cyl(f"{tag}_scope_post", "blackmetal", 980.0, 1120.0, deck + 8.0, deck + 142.0, 4.0)
+    f.box(f"{tag}_scope_head", "blackmetal", 980.0, 1120.0, deck + 142.0, deck + 154.0, 14.0, 14.0)
+    # pitch -32: the tube's +z end rises toward +lx (the view), eyepiece low at the viewer
+    # side (photoreal pass: at +32 the high end pointed back at the viewer and the objective
+    # dipped toward the sea), following the par_lighthouse telescope convention
+    s32, c32 = math.sin(math.radians(32.0)), math.cos(math.radians(32.0))
+    f.rod(f"{tag}_scope_tube", "brass", 980.0, 1120.0, deck + 150.0, 70.0, 9.0, pitch=-32.0)
+    f.rod(f"{tag}_scope_eye", "blackmetal", 980.0 - 40.0 * s32, 1120.0, deck + 150.0 - 40.0 * c32,
+          12.0, 3.5, pitch=-32.0)
+    f.rod(f"{tag}_scope_rim", "blackmetal", 980.0 + 37.0 * s32, 1120.0, deck + 150.0 + 37.0 * c32,
+          5.0, 10.5, pitch=-32.0)
+    # festoon loop hung between the pergola corner posts at their beam underside (deck+275)
+    festoon(f, tag + "_fest", [(940.0, -1050.0), (940.0, 1050.0), (1360.0, 1050.0), (1360.0, -1050.0)], deck + 275.0)
+    # moved in from (1200, +-1150): the pots straddled the side wall top and front lip there
+    planter_shrub(f, tag + "_pv1", 1150.0, -1050.0, deck, big=True)
+    planter_shrub(f, tag + "_pv2", 1150.0, 1050.0, deck)
+    # the retreat's name on a stone blade at the view edge, lit out over the bay; lettering at
+    # 36 cm seated 2 cm off the face so the longest name fits the 420 cm blade
+    wall_blocks(f, f"{tag}sign_wall", 1330.0, -810.0, -390.0, "y", deck, deck + 225.0, thick=22.0)
+    f.text(f"{tag}sign", name, 1343.0, -600.0, deck + 130.0, 36.0, (255, 214, 160))
 
 
 def build_site(b, plan, tag, name, rng):
@@ -842,7 +1024,7 @@ def build_site(b, plan, tag, name, rng):
             stairs(f, f"{tag}b{k}", lx1, decks[k], decks[k + 1], PATH_LY, room)
         if k:
             lantern(f, f"{tag}ln{k}", lx1 - 120.0, PATH_LY - 240.0, decks[k])
-    lantern(f, f"{tag}ln0", -1650.0, 1190.0, decks[0])
+    lantern(f, f"{tag}ln0", -1650.0, 1050.0, decks[0])   # in from ly 1190: the post stood in the side wall
     # the three thermal pools, one per middle band, each with a rill and cascade over the terrace below
     for i, (band, ly, rx, ry) in enumerate(POOLS):
         deck = decks[band]
@@ -853,17 +1035,26 @@ def build_site(b, plan, tag, name, rng):
             cascade(f, f"{tag}cs{i}", plx + rx * 0.9, BANDS[band][1], deck, decks[nb], ly - 150.0)
     build_lodge(f, tag + "lodge_", decks[0])
     build_view_deck(f, tag + "view_", decks[4], rng, name)
-    # planting and side dressing on the pool bands
+    # planting and side dressing on the pool bands, band-relative. Photoreal pass fix: the old
+    # loop used fixed local x on every band, so the k=1 set floated over bands 2/3, the k=3 set
+    # sank into band 2, the lounger straddled the band 2/3 boundary and the palm pot straddled
+    # the side wall; every piece now sits wholly inside its own band, clear of pool, stair
+    # (ly 860..1140 from each band's top edge) and walls. Offsets keep the old k=2 layout's
+    # intent (planters south-west/south-east, fern north-west, palm south-west corner, a
+    # lounger pair north-east of the pool).
     for k in (1, 2, 3):
         deck = decks[k]
-        planter_shrub(f, f"{tag}pl{k}a", -120.0, -950.0, deck, big=True)
-        planter_shrub(f, f"{tag}pl{k}b", 180.0, -720.0, deck)
-        fern_cluster(f, f"{tag}fn{k}", -280.0, 650.0, deck, rng)
-        palm_planter(f, f"{tag}pm{k}", -260.0, -1180.0, deck)
-        lounger(f, f"{tag}lg{k}", 300.0, 700.0, deck)
-        side_table(f, f"{tag}st{k}", 450.0, 700.0, deck)
-    palm_planter(f, f"{tag}pm0", -950.0, -1150.0, decks[0])
-    planter_shrub(f, f"{tag}pl0", -800.0, -800.0, decks[0], big=True)
+        c = (BANDS[k][0] + BANDS[k][1]) / 2.0
+        planter_shrub(f, f"{tag}pl{k}a", c + 40.0, -950.0, deck, big=True)
+        planter_shrub(f, f"{tag}pl{k}b", c + 180.0, -720.0, deck)
+        fern_cluster(f, f"{tag}fn{k}", c - 220.0, 650.0, deck, rng)
+        palm_planter(f, f"{tag}pm{k}", c - 180.0, -1050.0, deck)
+        lounger(f, f"{tag}lg{k}", c + 170.0, 720.0, deck)
+        side_table(f, f"{tag}st{k}", c + 170.0, 777.0, deck)
+    # band 0 corner dressing, inside the band and clear of the lodge floor (ly +-880) and walls:
+    # the old spots straddled the front/side walls (palm) or stood in band 1 on the lodge deck (planter)
+    palm_planter(f, f"{tag}pm0", -1150.0, -1020.0, decks[0])
+    planter_shrub(f, f"{tag}pl0", -1150.0, 1080.0, decks[0], big=True)
     # warm night light, no shadows
     f.light(f"{tag}lt_lodge", -1200.0, -100.0, decks[0] + 280.0, 1800.0, 2800.0)
     f.light(f"{tag}lt_bar", -1450.0, -430.0, decks[0] + 210.0, 900.0, 1500.0)
