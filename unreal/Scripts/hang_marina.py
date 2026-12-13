@@ -66,6 +66,21 @@ the 2 cm expansion-gap margin from city_marina.py. Materials reused from the str
 bay kits on main; new flat materials only in /Game/City/Hangout/Marina. Everything instanced: one ISM
 actor per part and material. Lights are warm, shadowless points (bar pergolas, fire pits, one per patio).
 
+Photoreal pass (pass_hang_marina, job 470, Dec 13): same 11 places, same prefix and folder, same claimed
+footprints. Two placements moved because the originals could never build (each was blocked by this script's
+own clearance claim, proved by simulating the claim sequence): the first planter in every promenade stretch
+moves ly 520 -> 505 and shortens 210 -> 200 cm (its end overlapped the festoon post's claim at ly 640 by 1 cm),
+and the landing's third festoon post moves y 8100 -> 8170 (the fire-lounge claim swallowed its spot; the
+landing deck runs to y 8200). Bug fixes: lounge-chair legs floated 2 cm over the deck and their back cushions
+floated 1 cm in front of the back posts; bar/sign LED strips cast shadows and the sign LEDs floated off their
+panels; the bar-stool footring was a solid disc; the fire coals sat on top of a solid drum and the flames
+inside them; umbrella bulbs floated below their ribs; bottle liquids were sealed inside opaque bodies.
+Look: sunset-deck rails are now translucent glass captured in a steel bottom channel and butted into the
+posts and handrail; bottles are translucent amber/green shells over the glowing liquid cores; shelf LEDs
+under both back-bar shelves, pendant caps, sign hangers and a sunset fascia bracket; table edge bands sit
+0.6 cm below the tops (no near-coplanar faces); cleats claimed and the pontoon claim covers its rub strips.
+Soil is neutral near-black (no browns). No actor hidden, nothing destroyed but hmrx_*.
+
 Run in the live editor (PC session only, after jobs 29 and 47):  py "Scripts/hang_marina.py"
 Log: hang_marina.txt next to this script. Never saves. Safe to re-run: destroys every hmrx_* actor first.
 Units are cm, z is up, +x toward the bay, +y north.
@@ -165,6 +180,7 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("bulb", "wire", "led", "lens", "glow", "leaf", "vine", "lantern", "glass", "flame", "flower", "liquid")
+NO_SHADOW_KEYS = {"rail_glass", "bottle_body", "bottle_neck"}   # glass parts cast no shadow; *_led by suffix below
 
 
 class Batch:
@@ -206,7 +222,8 @@ class Batch:
         for (key, mesh, mname), (mat, ts) in self.q.items():
             names[key] = names.get(key, 0) + 1
             label = key if names[key] == 1 else f"{key}_{mname}"
-            ism_actor(label, mesh, mat, ts, shadow=not key.startswith(NO_SHADOW))
+            ism_actor(label, mesh, mat, ts,
+                      shadow=not (key.startswith(NO_SHADOW) or key.endswith("_led") or key in NO_SHADOW_KEYS))
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
         count("instances", n)
@@ -338,7 +355,7 @@ MAT_SPEC = {
     "black": (LX + "M_Lifex_Black", "M_Hmrx_Black", (0.012, 0.012, 0.013), 0.40, 0.0, 0.0),
     "glass": (SF + "MI_SF_Glass", "M_Hmrx_Glass", (0.03, 0.045, 0.06), 0.03, 0.4, 0.0),
     "glass_dark": ("/Game/Bay/MI_Bay_DarkGlass", "M_Hmrx_DarkGlass", (0.03, 0.05, 0.07), 0.08, 0.35, 0.0),
-    "soil": (LX + "M_Lifex_Soil", "M_Hmrx_Soil", (0.025, 0.022, 0.02), 0.95, 0.0, 0.0),
+    "soil": (LX + "M_Lifex_Soil", "M_Hmrx_Soil", (0.020, 0.020, 0.020), 0.95, 0.0, 0.0),
     "leaf": (LX + "MI_Lifex_Leaf_s1", "M_Hmrx_Leaf", (0.045, 0.08, 0.03), 0.6, 0.0, 0.0),
     "leaf2": (LX + "MI_Lifex_Leaf_shrub_a", "M_Hmrx_Leaf2", (0.04, 0.09, 0.03), 0.6, 0.0, 0.0),
     "bulb": (LX + "M_Lifex_BulbWarm", "M_Hmrx_Bulb", (1.0, 0.78, 0.5), 0.4, 0.0, 12.0),
@@ -346,7 +363,6 @@ MAT_SPEC = {
     "led": (SF + "MI_SF_WarmStrip", "M_Hmrx_WarmStrip", (1.0, 0.6, 0.28), 0.5, 0.0, 10.0),
     "lens": (SF + "MI_SF_WarmDisc", "M_Hmrx_WarmDisc", (1.0, 0.85, 0.65), 0.5, 0.0, 14.0),
     "flame": (SF + "MI_SF_Amber", "M_Hmrx_Flame", (0.8, 0.4, 0.08), 0.15, 0.0, 3.0),
-    "bottle": (SF + "MI_SF_Bottle", "M_Hmrx_Bottle", (0.06, 0.14, 0.10), 0.12, 0.0, 0.0),
     "canvas_cream": (LX + "M_Lifex_UmbCream", "M_Hmrx_CanvasCream", (0.60, 0.57, 0.5), 0.85, 0.0, 0.0),
     "canvas_navy": (LX + "M_Lifex_UmbNavy", "M_Hmrx_CanvasNavy", (0.03, 0.05, 0.10), 0.85, 0.0, 0.0),
     "canvas_sage": (LX + "M_Lifex_UmbSage", "M_Hmrx_CanvasSage", (0.04, 0.16, 0.09), 0.85, 0.0, 0.0),
@@ -372,7 +388,7 @@ MAT_SPEC = {
 CANVASES = ("canvas_navy", "canvas_cream", "canvas_sage", "canvas_white", "canvas_char")
 
 
-def make_mat(name, rgb, rough, metal, emit):
+def make_mat(name, rgb, rough, metal, emit, opacity=None):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -388,6 +404,8 @@ def make_mat(name, rgb, rough, metal, emit):
         m.set_editor_property("two_sided", True)
     except Exception:  # noqa: BLE001
         pass
+    if opacity is not None:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     col = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
     col.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
@@ -401,6 +419,10 @@ def make_mat(name, rgb, rough, metal, emit):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
         mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        o = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 450)
+        o.set_editor_property("r", float(opacity))
+        mel.connect_material_property(o, "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
 
@@ -420,6 +442,12 @@ def build_materials():
         else:
             reused += 1
         M[key] = mat
+    # translucent shells the flat spec cannot express: rail glass (hang_business's rail-glass recipe) and
+    # bottle bodies over the emissive liquid cores (an opaque body hid the liquid completely)
+    M["rail_glass"] = make_mat("M_Hmrx_RailGlass", (0.35, 0.45, 0.48), 0.05, 0.0, 0.0, opacity=0.18)
+    M["bottle_amber"] = make_mat("M_Hmrx_BottleAmber", (0.80, 0.42, 0.10), 0.15, 0.0, 0.25, opacity=0.38)
+    M["bottle_green"] = make_mat("M_Hmrx_BottleGreen", (0.08, 0.32, 0.14), 0.15, 0.0, 0.20, opacity=0.38)
+    made += 3
     log(f"materials: {reused} reused from the street-life, storefront and bay kits, {made} made in {ASSETS}")
     return M
 
@@ -504,14 +532,14 @@ def bistro_chair(f, M, lx, ly, face, weave):
     g.slab("chair_frame", M["bmetal"], -22.0, 22.0, 20.0, 22.0, 43.0, 47.0)
     for sy in (-19.0, 19.0):                                    # back posts rake back a little
         g.rod("chair_frame", M["bmetal"], (-19.0, sy, 46.0), (-24.0, sy, 86.0), 2.2)
-    g.box("chair_back", M[weave], -22.5, 0.0, 74.0, 2.0, 38.0, 20.0, pitch=0.0)
+    g.box("chair_back", M[weave], -22.5, 0.0, 74.0, 2.0, 38.0, 20.0, pitch=7.0)   # raked to meet the back posts
     g.box("chair_frame", M["bmetal"], -24.0, 0.0, 86.0, 2.6, 41.0, 2.6)
 
 
 def table_round(f, M, lx, ly, r=32.0):
     g = f.sub(lx, ly)
     g.cyl("table_top", M["marble"], 0.0, 0.0, 72.0, 75.0, r)
-    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 73.8, 74.8, r + 0.8)
+    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 73.8, 74.4, r + 0.8)
     g.cyl("table_apron", M["bmetal"], 0.0, 0.0, 64.0, 69.0, r * 0.52)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 69.0, 72.0, r * 0.6)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 69.0, 3.2)
@@ -522,7 +550,7 @@ def table_round(f, M, lx, ly, r=32.0):
 def table_square(f, M, lx, ly, s=78.0):
     g = f.sub(lx, ly)
     g.slab("table_top", M["marble"], -s / 2, s / 2, -s / 2, s / 2, 72.0, 75.0)
-    g.slab("table_nosing", M["marble"], -s / 2 - 0.8, s / 2 + 0.8, -s / 2 - 0.8, s / 2 + 0.8, 73.8, 74.8)
+    g.slab("table_nosing", M["marble"], -s / 2 - 0.8, s / 2 + 0.8, -s / 2 - 0.8, s / 2 + 0.8, 73.8, 74.4)
     g.slab("table_apron", M["bmetal"], -s / 2 + 8.0, s / 2 - 8.0, -s / 2 - 8.0, -s / 2 - 8.0, 64.0, 69.0)
     g.slab("table_frame", M["bmetal"], -s / 2 + 4, s / 2 - 4, -s / 2 + 4, s / 2 - 4, 68.0, 72.0)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 68.0, 3.6)
@@ -561,7 +589,8 @@ def umbrella(f, M, lx, ly, fabric, r=118.0, h=228.0):
         rx, ry = r * math.cos(math.radians(ra)), r * math.sin(math.radians(ra))
         g.rod("umbrella_rib", M["steel"], (0.0, 0.0, h + 16.0), (rx * 0.97, ry * 0.97, h + 3.0), 1.2)
         g.rod("umbrella_rib", M["steel"], (0.0, 0.0, h - 30.0), (rx * 0.5, ry * 0.5, h + 9.0), 1.0)
-        g.ell("bulb", M["bulb"], rx * 0.62, ry * 0.62, h + 2.0, 2.6, 2.6, 3.4)
+        g.ell("bulb", M["bulb"], rx * 0.62, ry * 0.62, h + 6.0, 2.6, 2.6, 3.4)
+        g.cyl("bulb_socket", M["black"], rx * 0.62, ry * 0.62, h + 6.0, h + 10.0, 1.1)
     g.cyl("umbrella_finial", M["steel"], 0.0, 0.0, h + 4.0 + apo * math.tan(math.radians(slope)),
           h + 12.0 + apo * math.tan(math.radians(slope)), 7.0)
     _apex = h + 4.0 + apo * math.tan(math.radians(slope))          # the cone's apex at the pole
@@ -574,7 +603,7 @@ def lounge_chair(f, M, lx, ly, face, cushion):
     g = f.sub(lx, ly, face)
     for _sx in (-33.0, 33.0):                                    # legs, not solid sides
         for _sy in (-32.0, 32.0):
-            g.box("lounge_frame", M["bmetal"], _sx, _sy, 12.0, 5.0, 5.0, 20.0)
+            g.box("lounge_frame", M["bmetal"], _sx, _sy, 11.0, 5.0, 5.0, 22.0)   # feet on the deck (was floating 2 cm)
     g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, -35.0, 35.0, 18.0, 22.0)
     for _s in (-1.0, 1.0):                                       # armrests on posts, open underneath
         g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, _s * 31.5, _s * 38.0, 50.0, 56.0)
@@ -584,13 +613,13 @@ def lounge_chair(f, M, lx, ly, face, cushion):
         g.slab("lounge_frame", M["bmetal"], -38.0, -34.0, _s * 28.0, _s * 34.0, 22.0, 72.0)
     g.slab("lounge_frame", M["bmetal"], -38.0, -34.0, -28.0, 28.0, 22.0, 34.0)
     g.slab("lounge_cushion", M[cushion], -33.0, 34.0, -34.0, 34.0, 22.0, 38.0)
-    g.box("lounge_cushion", M[cushion], -27.0, 0.0, 54.0, 12.0, 66.0, 34.0, pitch=0.0)
+    g.box("lounge_cushion", M[cushion], -28.0, 0.0, 54.0, 12.0, 66.0, 34.0, pitch=0.0)   # back face butts the back posts
 
 
 def side_table(f, M, lx, ly):
     g = f.sub(lx, ly)
     g.cyl("table_top", M["marble"], 0.0, 0.0, 44.0, 47.0, 26.0)
-    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 45.8, 46.8, 26.6)
+    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 45.8, 46.4, 26.6)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 44.0, 2.8)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 0.0, 2.0, 20.0)
 
@@ -599,7 +628,13 @@ def bar_stool(f, M, lx, ly):
     g = f.sub(lx, ly)
     g.cyl("stool_base", M["bmetal"], 0.0, 0.0, 0.0, 2.5, 19.0)
     g.cyl("stool_stem", M["steel"], 0.0, 0.0, 2.5, 62.0, 2.6)
-    g.cyl("stool_footring", M["steel"], 0.0, 0.0, 20.0, 22.4, 15.0)
+    for k in range(12):                                       # a real foot ring: 12 segments on spokes, not a solid disc
+        a = math.radians(k * 30.0)
+        g.box("stool_footring", M["steel"], 15.0 * math.cos(a), 15.0 * math.sin(a), 21.2, 7.8, 2.0, 2.2,
+              yaw=k * 30.0 + 90.0)
+    for k in range(4):
+        a = math.radians(k * 90.0)
+        g.rod("stool_footring", M["steel"], (0.0, 0.0, 21.2), (15.0 * math.cos(a), 15.0 * math.sin(a), 21.2), 1.6)
     g.cyl("stool_seat", M["cushion_char"], 0.0, 0.0, 62.0, 67.0, 21.0)
     g.cyl("stool_seatrim", M["bmetal"], 0.0, 0.0, 60.0, 62.4, 21.5)
 
@@ -642,11 +677,11 @@ def fire_pit(f, M, lx, ly):
     g.cyl("fire_bowl", M["bmetal"], 0.0, 0.0, 4.0, 30.0, 47.0)
     g.cyl("fire_rimband", M["granite"], 0.0, 0.0, 28.0, 33.0, 50.0)
     g.cyl("fire_base", M["bmetal"], 0.0, 0.0, 0.0, 5.0, 30.0)
-    g.ell("fire_coals", M["coal"], 0.0, 0.0, 31.0, 34.0, 34.0, 5.0)
-    g.ell("flame_coals", M["flame"], 0.0, 0.0, 33.0, 20.0, 20.0, 4.0)
+    g.cyl("fire_coals", M["coal"], 0.0, 0.0, 30.0, 32.5, 34.0)      # coal bed recessed in the bowl, rim proud of it
+    g.ell("flame_coals", M["flame"], 0.0, 0.0, 34.0, 17.0, 17.0, 3.0)
     for a in (20.0, 80.0, 140.0):
         dx, dy = 30.0 * math.cos(math.radians(a)), 30.0 * math.sin(math.radians(a))
-        g.rod("fire_log", M["coal"], (-dx, -dy, 36.0), (dx, dy, 36.0), 6.0)
+        g.rod("fire_log", M["coal"], (-dx, -dy, 35.0), (dx, dy, 35.0), 6.0)
 
 
 def fire_lounge(f, M, lx, ly, cushion):
@@ -662,9 +697,10 @@ def bottle_row(f, M, ly, z, xs, phase):
     """Lit bottles along a back-bar shelf: glass body and neck over an amber or green liquid."""
     for i, lx in enumerate(xs):
         liq = "liquid_amber" if (i + phase) % 3 else "liquid_green"
-        f.cyl("bottle_body", M["bottle"], lx, ly, z, z + 21.0, 4.4, )
+        body = M["bottle_amber" if liq.endswith("amber") else "bottle_green"]
+        f.cyl("bottle_body", body, lx, ly, z, z + 21.0, 4.4)
         f.cyl("liquid_fill", M[liq], lx, ly, z + 1.0, z + 15.0, 3.7)
-        f.cyl("bottle_neck", M["bottle"], lx, ly, z + 21.0, z + 29.0, 1.7)
+        f.cyl("bottle_neck", body, lx, ly, z + 21.0, z + 29.0, 1.7)
 
 
 def build_bar(f, M, name, tag, cb):
@@ -695,6 +731,7 @@ def build_bar(f, M, name, tag, cb):
         f.box("bar_shelfpost", M["bmetal"], sx, bb + 38.0, 160.0, 5.0, 5.0, 112.0)
     for z in (140.0, 182.0):
         f.slab("bar_shelf", M["granite"], -208.0, 208.0, bb + 26.0, bb + 50.0, z, z + 3.0)
+        f.box("bar_shelf_led", M["led"], 0.0, bb + 25.2, z - 1.0, 416.0, 1.6, 2.0)   # under-shelf strip over the bottles
     f.box("glass_mirror", M["glass_dark"], 0.0, bb + 52.0, 162.0, 416.0, 1.4, 118.0)
     xs = [float(v) for v in range(-190, 191, 24)]
     bottle_row(f, M, cb + 48.0, 112.0, xs[::2], 1)   # service bottles along the back of the counter top
@@ -718,9 +755,12 @@ def build_bar(f, M, name, tag, cb):
     # pendant globes over the counter
     for lx in (-130.0, 0.0, 130.0):
         f.rod("bar_pendant_wire", M["black"], (lx, cb + 27.0, 276.0), (lx, cb + 27.0, 222.0), 1.2)
+        f.cyl("bar_pendant_cap", M["black"], lx, cb + 27.0, 218.0, 224.0, 3.0)
         f.ell("bulb_pendant", M["bulb"], lx, cb + 27.0, 214.0, 7.0, 7.0, 8.0)
     # lit name on the front fascia of the pergola, facing back down the stretch (ends land on the posts)
     f.box("sign_fascia", M["sign_panel"], 0.0, cb - 34.0, 238.0, 416.0, 4.0, 56.0)
+    for lx in (-180.0, 180.0):                                       # steel hangers up to the first slat
+        f.box("sign_hanger", M["bmetal"], lx, cb - 34.0, 270.0, 3.0, 3.0, 18.0)
     f.text(f"{tag}_bar", name, 0.0, cb - 37.5, 238.0, -90.0, 17.0, WHITE_TEXT)
     wx, wy = f.w(0.0, (cb + bb) / 2.0)
     LIGHT_Q.append((f"bar_{tag}", wx, wy, f.oz + 235.0, 900.0, 1300.0))
@@ -779,7 +819,7 @@ def sign_post(f, M, lx, ly, name, tag, width=150.0, size=10.5):
         f.box("sign_post", M["bmetal"], px, ly, 125.0, 5.0, 5.0, 250.0)
         f.cyl("sign_base", M["bmetal"], px, ly, 0.0, 3.0, 11.0)
     f.box("sign_panel", M["sign_panel"], lx, ly, 218.0, width, 4.0, 56.0)
-    f.box("sign_led", M["led"], lx, ly - 3.0, 188.0, width - 16.0, 1.6, 2.0)
+    f.box("sign_led", M["led"], lx, ly - 2.4, 188.0, width - 16.0, 1.6, 2.0)   # sunk 0.4 cm into the panel face, not floating
     f.text(f"{tag}_sign", name, lx, ly - 4.5, 218.0, -90.0, size, WHITE_TEXT)
     rect_claim(f, lx - width / 2.0 - 6.0, lx + width / 2.0 + 6.0, ly - 8.0, ly + 8.0, 1.0, 262.0)
     count("signs")
@@ -880,8 +920,8 @@ def build_prom_stretch(B, M, G, tag, name, origin, yaw, fabric, weave, cushion, 
                 strand(B, M, f, (side_lx, a), (side_lx, b))
                 count("string_strands")
     # planters along the lane edge, a palm at the entrance, the name sign
-    for ly in (520.0, 1420.0):
-        planter(f, M, G, -238.0, ly, 210.0, f"{tag} {ly:.0f}")
+    for ly, plen in ((505.0, 200.0), (1420.0, 210.0)):   # first planter ends clear of the ly 640 post's claim
+        planter(f, M, G, -238.0, ly, plen, f"{tag} {ly:.0f}")
     palm_planter(f, M, G, -218.0, -170.0, f"{tag} entrance", yaw=(flower_seed * 47.0) % 360.0)
     sign_post(f, M, -218.0, -330.0, name, tag)
     wx, wy = f.w(0.0, 1050.0)
@@ -994,7 +1034,7 @@ def build_landing_lounge(B, M, G):
     # festoon posts inside the west rail line, strands along it over the lounge chairs' backs
     wf = Frame(B, 0.0, 0.0, LAND_Z, 0.0)
     built_posts = []
-    for py in (6900.0, 7500.0, 8100.0):
+    for py in (6900.0, 7500.0, 8170.0):   # 8170, not 8100: the fire-lounge claim swallowed the 8100 spot
         if festoon_post(wf, M, 6545.0, py, f"landing {py:.0f}"):
             built_posts.append(py)
     for a, b in zip(built_posts, built_posts[1:]):
@@ -1007,7 +1047,7 @@ def build_landing_lounge(B, M, G):
             wf.box("sign_post", M["bmetal"], px, 6850.0, 125.0, 5.0, 5.0, 250.0)
             wf.cyl("sign_base", M["bmetal"], px, 6850.0, 0.0, 3.0, 11.0)
         wf.box("sign_panel", M["sign_panel"], 6605.0, 6850.0, 218.0, 112.0, 4.0, 56.0)
-        wf.box("sign_led", M["led"], 6605.0, 6847.0, 188.0, 96.0, 1.6, 2.0)
+        wf.box("sign_led", M["led"], 6605.0, 6847.6, 188.0, 96.0, 1.6, 2.0)
         wf.text("landing_sign", "YACHT CLUB LOUNGE", 6605.0, 6845.5, 218.0, -90.0, 8.5, WHITE_TEXT)
         rect_claim(wf, 6548.0, 6662.0, 6840.0, 6860.0, 1.0, 262.0)
         count("signs")
@@ -1034,7 +1074,8 @@ def build_sunset_deck(B, M, G):
         f.slab("sunset_rub", M["rubber"], rx0, rx1, ry0, ry1, -28.0, -8.0)   # proud of the deck faces, never coplanar
     for cy in (240.0, 480.0, 720.0):                 # cleats on the east berthing edge
         f.box("dock_cleat", M["steel_bay"], 2182.0, cy, 3.5, 10.0, 30.0, 7.0)
-    rect_claim(f, 0.0, 2200.0, 0.0, 960.0, -115.0, 0.0)
+    rect_claim(f, -4.0, 2204.0, -4.0, 964.0, -115.0, 0.0)   # claim covers the proud rub strips too
+    rect_claim(f, 2176.0, 2188.0, 220.0, 740.0, 0.0, 7.0)    # and the cleats standing on the deck edge
 
     def glass_rail(run_pts, fixed, axis, skip_end_posts=False):
         """Posts every ~180 cm plus glass bays and a steel handrail along one straight edge.
@@ -1052,12 +1093,14 @@ def build_sunset_deck(B, M, G):
                 f.cyl("rail_post", M["steel"], fixed, p, 0.0, 102.0, 3.2)
                 f.cyl("rail_plate", M["steel"], fixed, p, 0.0, 1.5, 7.0)
         for a, b in zip(all_posts, all_posts[1:]):
-            a2, b2 = a + 7.0, b - 7.0
+            a2, b2 = a + 2.0, b - 2.0   # glass ends embedded in the posts: no open slits beside them
             if axis == "x":
-                f.slab("glass_rail", M["glass"], a2, b2, fixed - 0.7, fixed + 0.7, 14.0, 92.0)
+                f.slab("rail_glass", M["rail_glass"], a2, b2, fixed - 0.7, fixed + 0.7, 12.0, 98.0)
+                f.box("rail_channel", M["steel"], (a + b) / 2.0, fixed, 13.0, b - a + 2.0, 3.6, 6.0)
                 f.box("rail_hand", M["steel"], (a + b) / 2.0, fixed, 100.0, b - a + 2.0, 5.0, 4.0)
             else:
-                f.slab("glass_rail", M["glass"], fixed - 0.7, fixed + 0.7, a2, b2, 14.0, 92.0)
+                f.slab("rail_glass", M["rail_glass"], fixed - 0.7, fixed + 0.7, a2, b2, 12.0, 98.0)
+                f.box("rail_channel", M["steel"], fixed, (a + b) / 2.0, 13.0, 3.6, b - a + 2.0, 6.0)
                 f.box("rail_hand", M["steel"], fixed, (a + b) / 2.0, 100.0, 5.0, b - a + 2.0, 4.0)
 
     glass_rail((8.0, 2192.0), 8.0, "x")           # south edge
@@ -1085,15 +1128,17 @@ def build_sunset_deck(B, M, G):
             f.box("bar_shelfpost", M["bmetal"], 1860.0, float(sy), 160.0, 5.0, 5.0, 112.0)
         for z in (140.0, 182.0):
             f.slab("bar_shelf", M["granite"], 1848.0, 1872.0, 272.0, 688.0, z, z + 3.0)
+            f.box("bar_shelf_led", M["led"], 1847.2, 480.0, z - 1.0, 1.6, 416.0, 2.0)   # under-shelf strip
         f.box("glass_mirror", M["glass_dark"], 1874.0, 480.0, 162.0, 1.4, 416.0, 118.0)
         ys = [float(v) for v in range(290, 671, 24)]
 
         def bottle_row_y(ly, z, phase):
             for i, yy in enumerate(ys):
                 liq = "liquid_amber" if (i + phase) % 3 else "liquid_green"
-                f.cyl("bottle_body", M["bottle"], ly, yy, z, z + 21.0, 4.4)
+                body = M["bottle_amber" if liq.endswith("amber") else "bottle_green"]
+                f.cyl("bottle_body", body, ly, yy, z, z + 21.0, 4.4)
                 f.cyl("liquid_fill", M[liq], ly, yy, z + 1.0, z + 15.0, 3.7)
-                f.cyl("bottle_neck", M["bottle"], ly, yy, z + 21.0, z + 29.0, 1.7)
+                f.cyl("bottle_neck", body, ly, yy, z + 21.0, z + 29.0, 1.7)
 
         bottle_row_y(1700.0, 112.0, 1)   # service bottles along the back of the counter top
         bottle_row_y(1845.0, 107.5, 0)
@@ -1113,9 +1158,12 @@ def build_sunset_deck(B, M, G):
             lx += 28.0
         for ly in (300.0, 480.0, 660.0):
             f.rod("bar_pendant_wire", M["black"], (1680.0, ly, 276.0), (1680.0, ly, 222.0), 1.2)
+            f.cyl("bar_pendant_cap", M["black"], 1680.0, ly, 218.0, 224.0, 3.0)
             f.ell("bulb_pendant", M["bulb"], 1680.0, ly, 214.0, 7.0, 7.0, 8.0)
         # sign on the pergola's west beam line, facing west over the deck and the marina (top meets the beam)
-        f.box("sign_fascia", M["sign_panel"], 1614.0, 480.0, 246.5, 4.0, 420.0, 57.0)
+        f.box("sign_fascia", M["sign_panel"], 1615.0, 480.0, 246.5, 6.0, 420.0, 57.0)
+        for ly in (360.0, 600.0):                                       # brackets tying the fascia top into the west beam
+            f.box("sign_bracket", M["bmetal"], 1619.0, ly, 276.0, 8.0, 3.0, 6.0)
         f.text("sunset_bar", name, 1610.5, 480.0, 246.5, 180.0, 17.0, WHITE_TEXT)
         rect_claim(f, 1565.0, 2010.0, 60.0, 900.0, 1.0, 292.0)
         LIGHT_Q.append(("bar_sunset", 17406.0 + 1750.0, 7520.0 + 480.0, DECK_Z + 235.0, 900.0, 1300.0))
@@ -1156,7 +1204,7 @@ def build_sunset_deck(B, M, G):
             f.box("sign_post", M["bmetal"], 75.0, py, 125.0, 5.0, 5.0, 250.0)
             f.cyl("sign_base", M["bmetal"], 75.0, py, 0.0, 3.0, 11.0)
         f.box("sign_panel", M["sign_panel"], 75.0, 480.0, 218.0, 4.0, 110.0, 56.0)
-        f.box("sign_led", M["led"], 71.0, 480.0, 188.0, 1.6, 94.0, 2.0)
+        f.box("sign_led", M["led"], 72.6, 480.0, 188.0, 1.6, 94.0, 2.0)   # sunk into the panel face (was floating 1.2 cm)
         f.text("sunset_sign", name, 71.5, 480.0, 218.0, 180.0, 10.5, WHITE_TEXT)
         rect_claim(f, 55.0, 95.0, 425.0, 535.0, 1.0, 262.0)
         count("signs")
@@ -1230,6 +1278,9 @@ def main():
     B.flush()
     spawn_texts()
     spawn_lights()
+    log("photoreal pass (pass_hang_marina): planter ly 505 and landing post y 8170 moved (own-claim blocks in "
+        "the original); lounge feet/cushions grounded, LEDs shadowless and butted, footring segmented, coals "
+        "recessed, bottles and rail glass translucent, shelf LEDs, pendant caps, sign hangers")
     log(f"hang_marina: done: {len(built)} of 11 places built ({', '.join(built) or 'none'}); "
         f"{STAT.get('instances', 0)} instanced pieces in {STAT.get('ism_actors', 0)} actors, "
         f"{STAT.get('texts', 0)} name signs, {STAT.get('lights', 0)} point lights, "
