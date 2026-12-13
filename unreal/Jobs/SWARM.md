@@ -227,9 +227,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 306 | `park_bayx_east_towers` | Parking fix on bayx_east_towers.py (base: main): hide the garage; see Parking | `bxet_` | `Bay/East/Towers` |  | done |
 | 307 | `park_out_northwest` | Parking fix on out_northwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `onwx_` | `City/Outskirts/Northwest` |  | done |
 | 308 | `park_out_southwest` | Parking fix on out_southwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `oswx_` | `City/Outskirts/Southwest` |  | done |
-| 309 | `park_out_west` | Parking fix on out_west.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `owesx_` | `City/Outskirts/West` |  | open |
+| 309 | `park_out_west` | Parking fix on out_west.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `owesx_` | `City/Outskirts/West` |  | done |
 | 310 | `park_r2_oldtown` | Parking fix on r2_oldtown.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `otwx_` | `City/Ring2/OldTown` |  | done |
-| 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | open |
+| 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | done |
 | 312 | `park_r2_wellness` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` |  | open |
 | 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | open |
 | 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | open |
