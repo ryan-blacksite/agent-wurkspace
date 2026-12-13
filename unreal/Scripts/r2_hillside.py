@@ -58,6 +58,14 @@ at z 0, so it covers the living level's front (z 0-640) instead of floating at z
 Also from the bug pass: the lookout planters' second soil slab sat at the same top as planter_box's own, so
 one of the two coplanar faces is gone (no flicker).
 
+Fix job 153 (Dec 13, second fix on this script): on flat or gentle lots the lower villa terrace was forced
+220 cm under the middle one, so its platform box inverted and was dropped, leaving the garden level buried
+with nothing under it. Each villa terrace top is now set from the ground under that terrace (local max +
+Z_STEP), never above the base and never above the terrace above it. The hill hotel's forecourt overlapped
+the upper wing's platform (dy 1850 inside the wing's 600..2000 rim); it now sits clear of it at dy 2400
+(its rim tucks 100 cm under the wing rim for a clean step, no gap), with its own height from the ground
+under it and its own clearance check and claim, and the forecourt steps now span the real grade change.
+
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_hillside.py"
 Log: r2_hillside.txt next to this script.
@@ -657,12 +665,19 @@ def build_villa(b, clear, rng, cx, cy, yaw, name, w=1700.0, h=700.0):
         return False
     claim_site(clear, s)
     f = site_frame(b, s)
-    mn = s["mn"] - s["base"]
-    drop = max(0.0, -(mn))                       # how far the ground falls across the site, below the base
-    t1 = -min(drop * 0.45, 520.0)                # middle terrace top (absolute, from base)
-    t2 = -min(drop * 0.9, 1040.0)                # lower terrace top
-    if t2 > t1 - 200.0:
-        t2 = t1 - 220.0
+    # Fix job 153: each terrace top is set from the ground under that terrace (local max + Z_STEP),
+    # never above the base and never above the terrace above it. The old code forced the lower terrace
+    # 220 cm under the middle one, so on flat or gentle lots its platform box inverted (top below bottom)
+    # and was dropped, leaving the garden buried. The upper terrace stays at the base (the living level
+    # stands on it), so only the middle and lower tops come from their own ground.
+    bot = s["mn"] - PLINTH_BELOW - s["base"]
+    tops = [0.0]
+    for dy, dd in ((50.0, 900.0), (-900.0, 900.0)):
+        wx, wy = rel(s["cx"], s["cy"], s["yaw"], 0.0, dy)
+        gs = sample_ground(clear, wx, wy, w, dd, s["yaw"], n=3)
+        top = ((gs[1] + Z_STEP) - s["base"]) if gs is not None else tops[-1]
+        tops.append(max(min(top, tops[-1]), bot + 80.0))
+    t1, t2 = tops[1], tops[2]
     # full platform plinths under each terrace so nothing floats
     for top, dy, dd in ((0.0, 1000.0, 800.0), (t1, 50.0, 900.0), (t2, -900.0, 900.0)):
         g = f.sub(0.0, dy)
@@ -821,7 +836,25 @@ def build_hotel(b, clear, rng, block, name):
     s = find_lot(clear, spots, w, 4600.0, 1900.0, 0.0, f"hotel {name}")
     if s is None:
         return False
+    # Fix job 153: the forecourt used to sit at dy 1850, inside the upper wing's platform (which
+    # spans y 600..2000 with its rim). It now sits clear of it at dy 2400 with a 700 cm depth: its rim
+    # (1900..2900) tucks 100 cm under the wing rim for a clean step with no gap. Its height comes from
+    # the ground under it (a step below the lobby terrace). The forecourt spot is checked BEFORE any
+    # claim is made (claims block later checks, and the wing claim overlaps the forecourt rim); it is
+    # claimed with the site only when clear.
+    fc_dy, fc_w, fc_d = 2400.0, 3600.0, 700.0
+    fc_wx, fc_wy = rel(s["cx"], s["cy"], s["yaw"], 0.0, fc_dy)
+    fgs = sample_ground(clear, fc_wx, fc_wy, fc_w, fc_d, s["yaw"], n=3)
+    top_fc = ((fgs[1] + Z_STEP) - s["base"]) if fgs is not None else -30.0
+    top_fc = min(top_fc, -10.0)
+    top_fc = max(top_fc, s["mn"] - PLINTH_BELOW - s["base"] + 80.0)
+    fx0, fx1, fy0, fy1 = rect_bounds(fc_wx, fc_wy, fc_w + 2 * RIM, fc_d + 2 * RIM, s["yaw"])
+    fc_why = clear.blocked_by(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + top_fc + 700.0)
+    if fc_why is not None:
+        log(f"hotel {name} forecourt skipped: blocked by {fc_why}")
     claim_site(clear, s)
+    if fc_why is None:
+        clear.claim(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + top_fc + 700.0)
     f = site_frame(b, s)
     mn = s["mn"] - s["base"]
     drop = max(0.0, -mn)
@@ -853,19 +886,24 @@ def build_hotel(b, clear, rng, block, name):
     g.box("lobby_soffit", "glow", (w - 600.0) / 2.0 + 200.0, 0.0, 372.0, 380.0, 480.0, 880.0)
     for sy in (-350.0, 350.0):
         g.box("lobby_post", "black_metal", (w - 600.0) / 2.0 + 400.0, sy, 0.0, 380.0, 14.0, 14.0)
-    # forecourt terrace in front of the lobby, a step down (surface -29.5), with pool, pergola and sign
-    g = f.sub(0.0, 1850.0)
-    terrace_platform(g, {"w": 3600.0, "d": 900.0, "mn": s["mn"], "mx": s["mx"], "base": s["base"]}, -30.0)
-    steps_between(f, clear, -1500.0, 220.0, 1500.0, 1700.0, 0.0, -30.0, what=f"hotel {name} forecourt steps")
-    pool(g, -800.0, -50.0, -29.5, 900.0, 700.0)
-    pergola(g, 800.0, -50.0, -30.0, 700.0, 600.0)
-    glass_rail(g, 1740.0, -50.0, 800.0, -30.0, yaw=90.0)
-    sign_board(g, name, 1000.0, 250.0, 200.0, yaw=90.0, zb=-30.0, size=70.0)
-    for k in range(2):
-        bench(g, -200.0 + k * 500.0, 380.0, -30.0, 0.0)
-        lamp_post(g, -200.0 + k * 500.0, 480.0, -30.0)
-        cypress(g, -1650.0, -400.0 + k * 800.0, -30.0, 550.0)
-        cypress(g, 1650.0, -400.0 + k * 800.0, -30.0, 550.0)
+    # Forecourt terrace in front of the lobby (see the probe above claim_site): building starts here,
+    # so the forecourt is only built when its own spot was clear and claimed. The steps span the real
+    # grade change from the wing platform down to the forecourt.
+    if fc_why is None:
+        g = f.sub(0.0, fc_dy)
+        terrace_platform(g, {"w": fc_w, "d": fc_d, "mn": s["mn"], "mx": s["mx"], "base": s["base"]}, top_fc)
+        fc_run = min(max(240.0, -top_fc * 4.0), 1270.0)   # longer run for bigger drops (stays on the wing back to y 800)
+        steps_between(f, clear, -1500.0, 220.0, 2070.0 - fc_run, 2070.0, 0.0, top_fc,
+                      what=f"hotel {name} forecourt steps")
+        pool(g, -800.0, 0.0, top_fc + 0.5, 900.0, 600.0)
+        pergola(g, 800.0, 0.0, top_fc, 700.0, 600.0)
+        glass_rail(g, 1740.0, 0.0, 600.0, top_fc, yaw=90.0)
+        sign_board(g, name, 1000.0, 0.0, 200.0, yaw=90.0, zb=top_fc, size=60.0)
+        for k in range(2):
+            bench(g, -200.0 + k * 500.0, 280.0, top_fc, 0.0)
+            lamp_post(g, -200.0 + k * 500.0, 320.0, top_fc)
+            cypress(g, -1650.0, -300.0 + k * 600.0, top_fc, 550.0)
+            cypress(g, 1650.0, -300.0 + k * 600.0, top_fc, 550.0)
     # rooftop bar on the top wing: pergola, rail, tables, all seated on the roof slab
     g = f.sub(0.0, 1300.0)
     top_hh = 380.0 + 4 * 340.0
@@ -875,7 +913,8 @@ def build_hotel(b, clear, rng, block, name):
         g.cyl("roof_table", "black_metal", -500.0 + k * 330.0, 0.0, top_hh + 40.0, top_hh + 112.0, 8.0)
         g.cyl("roof_top", "bench_wood", -500.0 + k * 330.0, 0.0, top_hh + 112.0, top_hh + 120.0, 55.0)
     f.light("hotel_glow", 0.0, 1300.0, 500.0, 200.0, 5000.0)
-    log(f"block {block} (hill_hotel): {name}, 3 stepped wings + forecourt pool")
+    log(f"block {block} (hill_hotel): {name}, 3 stepped wings" +
+        (" + forecourt pool" if fc_why is None else ", forecourt skipped"))
     bump("hotels")
     return True
 
