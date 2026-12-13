@@ -178,17 +178,19 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 164 | `fix_city_bldg_types` | Fix on city_bldg_types.py (base: main): see Fix jobs | `bldk_` | `City/RealBuildings` |  | done (#369) |
 | 165 | `fix_out_ship` | Fix on out_ship.py (base: main): see Fix jobs | `shipx_` | `Bay/ShipDetail` |  | done (#371) |
 | 166 | `fix_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#379) |
-| 167 | `fix2_hoods_life_r` | Second fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | open |
+| 167 | `fix2_hoods_life_r` | Second fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | done (#392) |
 | 168 | `fix_r2_sports_life` | Fix on r2_sports_life.py (base: main): see Fix jobs | `sptl_` | `City/Ring2/Sports/Life` |  | open |
 | 169 | `pass_ring2_roads` | Photoreal pass on ring2_roads.py (job 112), edits that script | `r2rdx_` | `City/Ring2/Roads` |  | open |
 | 170 | `pass_r2_oldtown` | Photoreal pass on r2_oldtown.py (job 113), edits that script | `otwx_` | `City/Ring2/OldTown` |  | open |
 | 171 | `pass_r2_sports` | Photoreal pass on r2_sports.py (job 114), edits that script | `sptx_` | `City/Ring2/Sports` |  | open |
-| 172 | `pass_r2_gardens` | Photoreal pass on r2_gardens.py (job 115), edits that script | `gdnx_` | `City/Ring2/Gardens` |  | open |
+| 172 | `pass_r2_gardens` | Photoreal pass on r2_gardens.py (job 115), edits that script | `gdnx_` | `City/Ring2/Gardens` |  | done (#394) |
 | 173 | `pass_r2_techpark` | Photoreal pass on r2_techpark.py (job 116), edits that script | `tchx_` | `City/Ring2/TechPark` |  | done (#389) |
-| 174 | `pass_r2_hillside` | Photoreal pass on r2_hillside.py (job 117), edits that script | `hilx_` | `City/Ring2/Hillside` |  | open |
-| 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | open |
-| 176 | `fix_out_seawall` | Fix on out_seawall.py (base: main): see Fix jobs | `wallx_` | `Bay/SeawallDetail` |  | open |
+| 174 | `pass_r2_hillside` | Photoreal pass on r2_hillside.py (job 117), edits that script | `hilx_` | `City/Ring2/Hillside` |  | done (#395) |
+| 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | done (#396) |
+| 176 | `fix_out_seawall` | Fix on out_seawall.py (base: main): see Fix jobs | `wallx_` | `Bay/SeawallDetail` |  | done (#393) |
 | 177 | `fix_out_promenade` | Fix on out_promenade.py (base: main): see Fix jobs | `promx_` | `Bay/PromenadeDetail` |  | open |
+| 178 | `fix_pass_r2_gardens` | Fix on r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | open |
+| 179 | `fix_pass_r2_hillside` | Fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -370,6 +372,10 @@ over its original name when it merged. For 132 onward, edit the original script 
 **176 fix_out_seawall.** The wall-course clearance check runs once over a whole bank edge, so one boat hull touching it (e.g. bay_boat0_hull on the west bank) skips all 155 m of ashlar after the old actors are gone. Check each block, or spans of a few metres, and skip only the blocked ones.
 
 **177 fix_out_promenade.** The new lit-window mask hashes `along - L.x`, mixing a world coordinate with a window-local one, so on turned or scaled houses one pane flickers between lit and unlit strips. Hash the window centre in one space (world centre of the window). Also send the warm interior light to emissive as well as base colour, so lit windows still glow in shade and at dusk.
+
+**178 fix_pass_r2_gardens.** The garage cars' lamp tuples use the lamp height as its z, so sedan and SUV lamps float below the body (body starts at 22/26 cm). Use r2_traffic.py's lamp centres (sedan 62/64 cm, SUV 72/76 cm) and convert centre and height to bottom and top.
+
+**179 fix_pass_r2_hillside.** The lookout's lit ceiling (z 390-395, r 1590) sits inside the solid `lookout_head` cylinder (z 374-396, r 1630), so nobody sees it. Drop the ceiling just under the head's underside, or make the head a ring.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
