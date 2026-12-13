@@ -1,4 +1,7 @@
-"""Job 146 `r2_techpark_life`: Tech Park life (job 146 of the office swarm).
+"""Photoreal pass `pass_r2_techpark_life` on `r2_techpark_life.py` (job 146 of the office swarm, pass job 183).
+
+SWARM.md job table, row 183, word for word:
+"Photoreal pass on r2_techpark_life.py (job 146), edits that script"
 
 SWARM.md job table, row 146, word for word:
 "Tech Park life: courtyard seating, scooter docks, glass bus shelters, lit wayfinding totems, outdoor work pods"
@@ -11,8 +14,8 @@ them, never through them. Stand everything on `clear.ground(x, y)`; stay off asp
 `outskirts_plan.DISTRICTS_RING2` (149 and 150 cover all six). Invented names only, no real brands, no people, no
 browns on furniture. Every RULES.md pass (bug pass, cleanup pass, the photoreal bar) holds."
 
-What it builds (label prefix `tcpl_`, folder `City/Ring2/TechPark/Life`; engine shapes and existing materials only, no
-new assets, no new materials). On the Tech Park blocks (`district_plan.theme_blocks("techpark")`, columns H and I,
+What it builds (label prefix `tcpl_`, folder `City/Ring2/TechPark/Life`; engine shapes and existing project meshes
+and materials only, no new assets, no new materials). On the Tech Park blocks (`district_plan.theme_blocks("techpark")`, columns H and I,
 rows N5..N1), inside the block lines (`LINE_KEEP` inside, so job 112's streets, sidewalks, kerbs and lamps stay clear
 and nothing touches asphalt), dressing round job 116's buildings (found at run time by `Clearance`, never built
 through):
@@ -33,6 +36,36 @@ Fix job 163 (`fix_r2_techpark_life`, Dec 13, edited in place): the scooter dock 
 0.4 cm paint was dropped by Batch.box, which skips anything under 0.5 cm); the bus shelter's ad assembly sits inside the
 +y glass side wall instead of running through it; the shelter bin and the work pod's planter also moved clear of their
 glass side walls (same overlap, found on the bug pass). Nothing else was moved.
+
+Photoreal pass (job 183 `pass_r2_techpark_life`, Dec 13, edits this script in place, same prefix `tcpl_`, same folder
+`City/Ring2/TechPark/Life`: real meshes instead of engine cubes, real thickness and materials, lit glass, no browns,
+no people). Nothing the base job places is moved except the plainly-wrong mounts below (logged). What changed:
+- real meshes: the e-scooter wheels are the Traffic kit's real tyre and rim meshes now (`SM_Traf_Tyre_std`,
+  `SM_Traf_Rim_std` at unit scale with `M_Traf_Tyre` / `M_Traf_Rim_std`, the gardens-pass convention) instead of
+  plain cylinders; `Batch`/`Frame` grow a `mesh()` helper that instances any project mesh. Everything else stays
+  box-built: no kit mesh exists for the chairs, tables, shelters, totems or pods.
+- real thickness and materials: unchanged (every parapet-like rim already breaks material, every sign face already
+  stands proud of its frame, glass sits inset in posts with bottom channels and top mullions).
+- lit glass: unchanged (shelter, pod and kiosk interiors carry warm point lights and glowing soffits/screens, so the
+  plain glazing reads lit at night; totem and kiosk faces are emissive; no new shadow-casting lights).
+- no browns: the palette stays pale stone, cool greys, black metal, steel, glass and planting green (stone-white
+  scooter fenders, cream umbrellas, dark neutral soil; no wood, terracotta or bronze anywhere).
+Moves (plainly wrong, fixed and logged here):
+- umbrella finial floated 4 cm above the canopy apex (250..264 over an apex at 246): it now runs 244..258, mounted
+  into the canopy.
+- shelter ad texts floated 1 mm off their colour faces (10.4 over a face at 10.3, a flicker at distance): they now
+  sit at +-10.9, 0.6 cm proud.
+- totem map back sat exactly coplanar with the lit face outer (both at 17.0): the map now sits at 17.2 with its path,
+  water and dot details shifted out the same 0.2 cm.
+- work-pod sign frame floated 3 cm off the front glass with no mount (152..160 over a glass face at 149): the whole
+  assembly now butt-mounts on the glass (frame 149..157, face 156.8..158.2, text 0.8 proud, dot 0.8 proud).
+- work-pod sign text floated 1.8 cm off its face: it now sits 0.8 cm proud like the other lettering.
+- work-pod glass walls and door jambs floated 2 cm over the stone floor (8..292 over a floor top at 6, with no channel
+  to read as a shadow gap): they now start at 6, butt on the floor like the posts.
+- work-pod task-chair legs floated 2 cm (2..16) while its casters touched the floor: they now run 0..16, meeting the
+  chair post like the cafe chairs meet theirs.
+- work-pod lit soffit floated between the glass walls, reaching none of them: four slim black hangers now tie it
+  to the roof band above (butt both ends), so the ceiling reads suspended, not floating.
 
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with `tcpl_`, and nothing else. It never
@@ -108,6 +141,7 @@ MATS = {
     "roofgreen": [RF + "M_Roof_Green", PK + "MI_ParkX_Grass"],
     "roofmetal": [RF + "M_Roof_Metal", RB + "M_RB_LightMetal"],
     "tyre": [TR + "M_Traf_Tyre", SF + "MI_SF_BlackMetal"],
+    "rim_std": [TR + "M_Traf_Rim_std"],
     "rim": [TR + "M_Traf_Rim_lux", LX + "M_Lifex_BrushedSteel"],
     "screen": [SG + "M_SGN_GlowCool", SF + "MI_SF_GlassUpper"],
     "paint_white": [TR + "M_Traf_Paint_perla", SF + "MI_SF_PaleStone"],
@@ -133,6 +167,10 @@ CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 CONE = "/Engine/BasicShapes/Cone"
+# Real Traffic-kit meshes (shared with street_traffic.py and r2_traffic.py): the e-scooter wheels below are these
+# at unit scale, not engine cylinders. The 100 cm bounding box at scale 1 takes raw scales, unlike box/cyl.
+SCOOT_TYRE = TR + "SM_Traf_Tyre_std"
+SCOOT_RIM = TR + "SM_Traf_Rim_std"
 
 RIM = 150.0            # a pad's stone base runs this far past its footprint on every side (cm)
 LINE_KEEP = 60.0       # every piece stays this far inside the block line (streets, kerbs, lamps stay clear)
@@ -258,6 +296,13 @@ class Batch:
         self._put(label, CYL, mk, xform((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2, yaw,
                                         pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0))
 
+    def mesh(self, label, mesh_path, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """An instance of a real project mesh (a scooter wheel): sx/sy/sz are raw scales (the mesh's own size
+        times the scale), unlike box/cyl which take centimetres."""
+        if mesh_path is None:
+            return
+        self._put(label, mesh_path, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -374,6 +419,11 @@ class Frame:
         self.b.seg(label, mk, self.world(lx0, ly0) + (self.oz + z0,),
                    self.world(lx1, ly1) + (self.oz + z1,), r)
 
+    def mesh(self, label, mesh_path, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """An instance of a real project mesh at a local spot, turned with the frame."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh_path, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def sub(self, lx, ly, yaw=0.0, z=0.0):
         """A frame at a local spot, turned yaw degrees more."""
         x, y = self.world(lx, ly)
@@ -489,7 +539,8 @@ def bistro(f, lx, ly, z0, rng, n=3, umb=True):
             a = k * 45.0
             rx, ry = rel(0.0, 0.0, a, 128.0, 0.0)
             tf.rod2("umb_rib", "steel", 0.0, 0.0, 247.0, rx, ry, 214.0, 1.2)
-        tf.cyl("umb_finial", "black", 0.0, 0.0, 250.0, 264.0, 4.0)
+        tf.cyl("umb_finial", "black", 0.0, 0.0, 244.0, 258.0, 4.0)   # photoreal: was 250..264, floating 4 cm
+        # over the canopy apex (246); now mounted 2 cm into it
     bump("cafe sets")
 
 
@@ -594,8 +645,10 @@ def scooter(f, lx, ly, z0, paint):
     cf.box("scoot_deck_top", "darkmetal", 0.0, 0.0, 19.0, 21.0, 86.0, 15.0)
     cf.box("scoot_led", "glowwhite", 6.0, 0.0, 21.0, 22.0, 66.0, 2.0)
     for dx in (-42.0, 42.0):
-        cf.rod("scoot_tyre", "tyre", dx, 0.0, 13.0, 5.0, 13.0, roll=90.0)
-        cf.rod("scoot_rim", "rim", dx, 0.0, 13.0, 5.6, 8.5, roll=90.0)
+        # photoreal: real Traffic-kit wheel meshes (100 cm bounding box at scale 1, so raw scales for a 26 cm
+        # wheel 5 cm wide), not engine cylinders; same footprint, axle and ground contact as before
+        cf.mesh("scoot_tyre", SCOOT_TYRE, "tyre", dx, 0.0, 13.0, sx=0.26, sy=0.05, sz=0.26)
+        cf.mesh("scoot_rim", SCOOT_RIM, "rim_std", dx, 0.0, 13.0, sx=0.26, sy=0.05, sz=0.26)
     cf.box("scoot_fender_f", paint, 43.0, 0.0, 25.0, 29.0, 22.0, 13.0)
     cf.box("scoot_fender_r", paint, -43.0, 0.0, 24.0, 27.0, 18.0, 12.0)
     cf.b.seg("scoot_stem", "steel", cf.world(34.0, 0.0) + (cf.oz + 18.0,),
@@ -699,8 +752,9 @@ def bus_shelter(b, clear, f, lx, ly, yaw, route, ad, block):
     for s in (-1.0, 1.0):
         sf.box("sh_ad_face", "glowwhite", s * 9.2, ad_y, 20.0, 220.0, 1.2, 100.0)
         sf.box("sh_ad_color", "glowcool" if s > 0 else "glowwarm", s * 9.9, ad_y, 52.0, 210.0, 0.8, 92.0)
-        sf.text("sh_ad_text", ad, s * 10.4, ad_y, 178.0, 9.5, (245, 248, 250), yaw=0.0 if s > 0 else 180.0)
-        sf.text("sh_ad_sub", "MERIDIAN TECH PARK", s * 10.4, ad_y, 112.0, 6.5, (30, 36, 44),
+        # photoreal: was s * 10.4, 1 mm off the colour face (outer 10.3); now 0.6 cm proud, no flicker
+        sf.text("sh_ad_text", ad, s * 10.9, ad_y, 178.0, 9.5, (245, 248, 250), yaw=0.0 if s > 0 else 180.0)
+        sf.text("sh_ad_sub", "MERIDIAN TECH PARK", s * 10.9, ad_y, 112.0, 6.5, (30, 36, 44),
                 yaw=0.0 if s > 0 else 180.0)
     # inside the -y glass side wall (y -290): a bin at -275 with its 32 cm body reached -307 through the glass
     litter_bin(sf, 0.0, -250.0, 0.0)
@@ -731,11 +785,13 @@ def wayfinding(b, clear, f, lx, ly, yaw, title, dests, block):
     tf.box("tot_rule", "black", 17.0, 0.0, 234.0, 235.0, 0.6, 60.0)
     tf.text("tot_dest0", dests[0] + "  >", 17.2, 0.0, 215.0, 6.5, (32, 38, 48), yaw=0.0)
     tf.text("tot_dest1", "<  " + dests[1], 17.2, 0.0, 196.0, 6.5, (32, 38, 48), yaw=0.0)
-    tf.box("tot_map", "concrete", 17.0, 0.0, 80.0, 170.0, 0.8, 56.0)
-    tf.box("tot_map_path", "white", 17.6, 0.0, 96.0, 154.0, 0.6, 4.0)
-    tf.box("tot_map_path", "white", 17.6, -12.0, 120.0, 123.0, 0.6, 26.0)
-    tf.box("tot_map_water", "glowcool", 17.6, 14.0, 132.0, 148.0, 0.6, 10.0)
-    tf.box("tot_map_dot", "glowwarm", 17.7, 0.0, 120.0, 124.0, 0.5, 5.0)
+    # photoreal: the map sat at 17.0, its back exactly coplanar with the lit face outer (16.6); the map and its
+    # details now sit 0.2 cm further out, so no two faces share a plane
+    tf.box("tot_map", "concrete", 17.2, 0.0, 80.0, 170.0, 0.8, 56.0)
+    tf.box("tot_map_path", "white", 17.8, 0.0, 96.0, 154.0, 0.6, 4.0)
+    tf.box("tot_map_path", "white", 17.8, -12.0, 120.0, 123.0, 0.6, 26.0)
+    tf.box("tot_map_water", "glowcool", 17.8, 14.0, 132.0, 148.0, 0.6, 10.0)
+    tf.box("tot_map_dot", "glowwarm", 17.9, 0.0, 120.0, 124.0, 0.5, 5.0)
     tf.cyl("tot_uplight", "lens", 24.0, 0.0, 6.0, 8.0, 7.0)
     bump("wayfinding totems")
     return True
@@ -761,13 +817,13 @@ def work_pod(b, clear, f, lx, ly, yaw, name, block):
     for px in (-150.0, 150.0):
         for py in (-185.0, 185.0):
             pf.box("pod_post", "black", px, py, 6.0, 306.0, 8.0, 8.0)
-    # glass: back wall and two sides, front with a door gap
-    pf.box("pod_glass_back", "glass", -148.0, 0.0, 8.0, 292.0, 2.0, 362.0)
+    # glass: back wall and two sides, front with a door gap (butt on the floor top at 6, like the posts)
+    pf.box("pod_glass_back", "glass", -148.0, 0.0, 6.0, 292.0, 2.0, 362.0)
     for py in (-185.0, 185.0):
-        pf.box("pod_glass_side", "glass", 0.0, py, 8.0, 292.0, 292.0, 2.0)
+        pf.box("pod_glass_side", "glass", 0.0, py, 6.0, 292.0, 292.0, 2.0)
     for s in (-1.0, 1.0):
-        pf.box("pod_glass_front", "glass", 148.0, s * 110.5, 8.0, 292.0, 2.0, 141.0)
-        pf.box("pod_door_jamb", "black", 148.0, s * 40.0, 8.0, 292.0, 4.0, 4.0)
+        pf.box("pod_glass_front", "glass", 148.0, s * 110.5, 6.0, 292.0, 2.0, 141.0)
+        pf.box("pod_door_jamb", "black", 148.0, s * 40.0, 6.0, 292.0, 4.0, 4.0)
     pf.box("pod_door_header", "black", 148.0, 0.0, 292.0, 296.0, 4.0, 80.0)
     pf.box("pod_mullion_back", "black", -148.0, 0.0, 20.0, 292.0, 4.0, 4.0)
     for px in (-75.0, 0.0, 75.0):
@@ -795,7 +851,8 @@ def work_pod(b, clear, f, lx, ly, yaw, name, block):
     cf.box("pod_chair_back", "fabric", -20.0, 0.0, 52.0, 96.0, 5.0, 40.0, pitch=-8.0)
     cf.cyl("pod_chair_post", "black", 0.0, 0.0, 16.0, 44.0, 3.0)
     for dy in (-1.0, 1.0):
-        cf.box("pod_chair_leg", "black", 0.0, dy * 16.0, 2.0, 16.0, 4.0, 4.0)
+        cf.box("pod_chair_leg", "black", 0.0, dy * 16.0, 0.0, 16.0, 4.0, 4.0)   # was 2..16, floating 2 cm
+        # while the casters touched the floor; now butt on the floor, meeting the post
     cf.rod("pod_chair_wheel", "black", 0.0, 0.0, 4.0, 6.0, 4.0, roll=90.0)
     # power bollard and whiteboard
     pf.box("pod_power", "darkmetal", 105.0, 150.0, 6.0, 96.0, 16.0, 16.0)
@@ -803,11 +860,15 @@ def work_pod(b, clear, f, lx, ly, yaw, name, block):
     pf.box("pod_board", "glowwhite", -144.6, 60.0, 150.0, 220.0, 1.4, 120.0)
     pf.box("pod_board_frame", "black", -145.8, 60.0, 146.0, 224.0, 1.6, 126.0)
     pf.box("pod_soffit", "glowwhite", 0.0, 0.0, 292.0, 296.0, 260.0, 330.0)
-    # outside sign over the door
-    pf.box("pod_sign_frame", "black", 156.0, 0.0, 232.0, 272.0, 8.0, 130.0)
-    pf.box("pod_sign_face", "glowwhite", 160.5, 0.0, 236.0, 268.0, 1.4, 122.0)
-    pf.text("pod_sign_text", name, 163.0, 0.0, 258.0, 9.0, (28, 34, 44), yaw=0.0)
-    pf.box("pod_sign_dot", "glowwarm", 161.0, 46.0, 246.0, 254.0, 1.0, 8.0)
+    for hx in (-100.0, 100.0):   # photoreal: the lit ceiling floated between the walls (was the only unmounted
+        for hy in (-130.0, 130.0):   # piece in the pod); four slim hangers tie it to the roof band above, butt both ends
+            pf.box("pod_soffit_hanger", "black", hx, hy, 296.0, 302.0, 3.0, 3.0)
+    # outside sign over the door: butt-mounted on the front glass (face at 149), not floating 3 cm off it
+    # (photoreal: the frame ran 152..160 with no mount); face 1.2 proud of the frame, text 0.8 proud of the face
+    pf.box("pod_sign_frame", "black", 153.0, 0.0, 232.0, 272.0, 8.0, 130.0)
+    pf.box("pod_sign_face", "glowwhite", 157.5, 0.0, 236.0, 268.0, 1.4, 122.0)
+    pf.text("pod_sign_text", name, 159.0, 0.0, 258.0, 9.0, (28, 34, 44), yaw=0.0)
+    pf.box("pod_sign_dot", "glowwarm", 158.5, 46.0, 246.0, 254.0, 1.0, 8.0)
     pf.box("pod_threshold", "granite", 160.0, 0.0, 0.0, 6.5, 20.0, 80.0)
     # inside the -y glass side wall (y -185): at ly -140 the 100 cm planter ran -190..-90 through the glass
     planter_box(pf, 80.0, -120.0, 6.0, length=100.0, width=40.0, flowers="flower_white")
