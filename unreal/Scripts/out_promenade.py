@@ -9,6 +9,16 @@ Run in the live editor (no save step here; Bridget saves):
     py "Scripts/out_promenade.py"
 Log: out_promenade.txt next to this script.
 
+Dec 13 photoreal pass (job 105 `pass_out_promenade_r`, same prefix `promx_`, same folder `Bay/PromenadeDetail`, edits
+this script in place: real meshes instead of engine cubes, real thickness and materials, lit glass, no browns, no
+people). Nothing moves: every paving piece, step, house and garden stays where it was; tops are unchanged. What
+changed: paving is a 4 cm stone slab mesh (SM_Prom_Slab) instead of zero-thickness planes; the border band is real
+granite setts (its own generated diffuse + normal, MI_Prom_PavingBorder) instead of stretched grey slabs; the step
+nosing is a flush dark band in the tread (it was a 5 mm raised strip, a trip edge); the house shader loses its browns
+(slate / blue-grey / grey roofs, anthracite garage doors, neutral soffit and mulch, cool grey bark and stone,
+white-grey walls) and about a fifth of its windows are warmly lit from inside; and three pyflakes findings are fixed
+(an unused leaf material, an unused height, a constant f-string).
+
 Safe to re-run: it destroys every promx_* actor first, then rebuilds. It never saves.
 
 What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3800, water -3750):
@@ -95,9 +105,9 @@ COAST DECISION: rebuild, not hide. The houses stand on the first slopes 430 - 70
 one thing on those hills that looked like boxes. Without houses the hills lose their scale cue. The new houses use the
 coast terrain's own unlit master (M_Bay_Coast: baked low sun on the normal plus aerial haze), so the two roof slopes
 shade differently and the whole village fades into the haze exactly like the ground it stands on. (Round 3 replaced
-that unlit master with the lit M_Prom_House; the level's fog does the haze.) Colours are muted
-(cream, ochre, grey-white, blue-grey walls; terracotta, slate, warm grey roofs). Past 1 km they are just a lighter
-speckle, which is the right answer there.
+that unlit master with the lit M_Prom_House; the level's fog does the haze.) Colours are muted and cool (white, light
+grey and blue-grey walls; slate, blue-grey and grey roofs; no browns). Past 1 km they are just a lighter speckle,
+which is the right answer there.
 
 Hidden (not destroyed): bay_coast_coast_house_a / _b / _c (set hidden in game and in the editor). Their instance
 transforms are read each run (and cached in out_promenade_source.json next to this script in case they are ever removed).
@@ -133,7 +143,7 @@ LOG = os.path.splitext(__file__)[0] + ".txt"
 SRC_JSON = os.path.splitext(__file__)[0] + "_source.json"
 REGEN = bool(os.environ.get("PROM_REGEN"))
 
-CUBE, PLANE = "/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Plane"
+CUBE = "/Engine/BasicShapes/Cube"
 COAST_MASTER = "/Game/Bay/M_Bay_Coast"
 HOUSE_PREFIX = "bay_coast_coast_house_"
 
@@ -294,13 +304,73 @@ def gen_paving(path_d, path_n, seed=7):
             ao = 0.88 + 0.12 * sstep(1.2, 6.0, d)
             jt = 1.0 - sstep(1.0, 2.4, d)
             jc = 0.7 + 0.6 * gr
-            br, bg, bb = 0.50 * (1 + sl[1]) * k * ao, 0.485 * k * ao, 0.45 * (1 - sl[1]) * k * ao
+            br, bg, bb = 0.495 * (1 + sl[1]) * k * ao, 0.49 * k * ao, 0.48 * (1 - sl[1]) * k * ao
             r_, g_, b_ = br * (1 - jt) + 0.16 * jc * jt, bg * (1 - jt) + 0.15 * jc * jt, bb * (1 - jt) + 0.135 * jc * jt
             row += bytes((_s(r_), _s(g_), _s(b_), int(255 * nzl.at(x, y))))
             hrow[x] = 3.0 * sstep(0.9, 3.4, d) + 0.25 * n + 0.1 * gr
         rows.append(row)
     _png(path_d, S, S, rows)
     K = 0.7
+    nrows = []
+    for y in range(S):
+        row = bytearray()
+        hy0, hy1, hc = height[(y - 1) % S], height[(y + 1) % S], height[y]
+        for x in range(S):
+            gx = (hc[(x + 1) % S] - hc[(x - 1) % S]) * 0.5
+            gy = (hy1[x] - hy0[x]) * 0.5
+            nx, ny, nzz = -gx * K, -gy * K, 1.0
+            ln = math.sqrt(nx * nx + ny * ny + nzz * nzz)
+            row += bytes((int((nx / ln * 0.5 + 0.5) * 255 + 0.5), int((ny / ln * 0.5 + 0.5) * 255 + 0.5),
+                          int((nzz / ln * 0.5 + 0.5) * 255 + 0.5), 255))
+        nrows.append(row)
+    _png(path_n, S, S, nrows)
+
+
+def gen_setts(path_d, path_n, seed=13):
+    """512 x 512 = 240 x 240 cm: granite setts 15 x 15 cm in offset courses, ~0.6 cm joints, cool grey with
+    per-sett brightness and hue drift (blue-grey to pearl, no brown). Diffuse alpha = macro variation; normal:
+    image column = world +x, image row = world +y, joints recessed, stone tops softly domed."""
+    if os.path.exists(path_d) and os.path.exists(path_n) and not REGEN:
+        return
+    rng = random.Random(seed)
+    S = 512
+    SW = 32                       # px: one 15 cm sett
+    nz, nz2, nzl = Noise(rng, S, 8), Noise(rng, S, 64), Noise(rng, S, 4)
+    sett = {}
+    height = [[0.0] * S for _ in range(S)]
+    rows = []
+    for y in range(S):
+        r = y // SW
+        off = (SW // 2) if r % 2 else 0
+        jy = y % SW
+        dyj = min(jy + 0.5, SW - jy - 0.5)
+        row = bytearray()
+        hrow = height[y]
+        for x in range(S):
+            xs = (x + off) % S
+            jx = xs % SW
+            dxj = min(jx + 0.5, SW - jx - 0.5)
+            d = min(dxj, dyj)
+            key = (r % 16, xs // SW)
+            sl = sett.get(key)
+            if sl is None:
+                sl = sett[key] = (rng.uniform(0.78, 1.16), rng.uniform(-0.035, 0.035), rng.uniform(0.0, 1.0))
+            n = nz.at(x, y) * 0.6 + nz2.at(x, y) * 0.4
+            gr = rng.random()
+            k = sl[0] * (0.90 + 0.20 * n) * (0.96 + 0.08 * gr)
+            jt = 1.0 - sstep(0.6, 1.7, d)                     # 1 at the joint
+            fl = 0.90 + 0.10 * sstep(0.6, 4.0, d)             # edges a touch darker than the face
+            br, bg, bb = 0.30 * k * fl, 0.305 * k * fl, 0.315 * k * fl
+            hue = sl[1]
+            br, bg, bb = br * (1 + hue), bg, bb * (1 - hue)
+            sp = 1.0 if sl[2] > 0.9 else 0.0                  # a few pale speckles
+            br, bg, bb = br + sp * 0.10, bg + sp * 0.10, bb + sp * 0.10
+            row += bytes((_s(br * (1 - jt) + 0.045 * jt), _s(bg * (1 - jt) + 0.046 * jt), _s(bb * (1 - jt) + 0.05 * jt),
+                          int(255 * nzl.at(x, y))))
+            hrow[x] = 2.0 * sstep(0.5, 3.0, d) + 0.12 * n
+        rows.append(row)
+    _png(path_d, S, S, rows)
+    K = 0.85
     nrows = []
     for y in range(S):
         row = bytearray()
@@ -334,7 +404,7 @@ def gen_stone(path, seed=11):
                 k *= 0.55
             elif gr > 0.985:
                 k *= 1.25
-            row += bytes((_s(0.50 * k), _s(0.485 * k), _s(0.455 * k), int(255 * nzl.at(x, y))))
+            row += bytes((_s(0.49 * k), _s(0.488 * k), _s(0.48 * k), int(255 * nzl.at(x, y))))
         rows.append(row)
     _png(path, S, S, rows)
 
@@ -463,9 +533,12 @@ def world_mapping(m):
 def build_materials():
     os.makedirs(SRC, exist_ok=True)
     gen_paving(os.path.join(SRC, "paving_d.png"), os.path.join(SRC, "paving_n.png"))
+    gen_setts(os.path.join(SRC, "setts_d.png"), os.path.join(SRC, "setts_n.png"))
     gen_stone(os.path.join(SRC, "stone_d.png"))
     t_pd = import_tex("paving_d.png", "T_Prom_Paving_D")
     t_pn = import_tex("paving_n.png", "T_Prom_Paving_N", srgb=False, vector=True)
+    t_std = import_tex("setts_d.png", "T_Prom_Setts_D")
+    t_stn = import_tex("setts_n.png", "T_Prom_Setts_N", srgb=False, vector=True)
     t_sd = import_tex("stone_d.png", "T_Prom_Stone_D")
     mats = {}
     notes = []
@@ -523,8 +596,9 @@ def build_materials():
     pt = {"Tex": t_pd, "Tex2": t_pd, "Nrm": t_pn}
     mats["field"] = new_mic("MI_Prom_PavingField", paving, {"TileSize": 240.0, "Rough": 0.6, "NormalStrength": 1.0},
                             {"Tint": (1.0, 1.0, 1.0)}, pt)
-    mats["border"] = new_mic("MI_Prom_PavingBorder", paving, {"TileSize": 120.0, "Rough": 0.52, "NormalStrength": 1.0},
-                             {"Tint": (0.5, 0.51, 0.54)}, pt)
+    # photoreal pass: the border band is granite setts (15 cm, offset courses, recessed joints), not stretched grey slabs
+    mats["border"] = new_mic("MI_Prom_PavingBorder", paving, {"TileSize": 240.0, "Rough": 0.5, "NormalStrength": 1.0},
+                             {"Tint": (0.78, 0.80, 0.84)}, {"Tex": t_std, "Tex2": t_std, "Nrm": t_stn})
     st = {"Tex": t_sd, "Tex2": t_sd}
     mats["tread"] = new_mic("MI_Prom_Tread", stone, {"TileSize": 160.0, "Rough": 0.55}, {"Tint": (1.06, 1.06, 1.06)}, st)
     mats["riser"] = new_mic("MI_Prom_Riser", stone, {"TileSize": 160.0, "Rough": 0.65}, {"Tint": (0.84, 0.84, 0.85)}, st)
@@ -615,17 +689,17 @@ float2 wq = frac(WP.xy / 2000.0) * 2000.0;
 float top = step(0.7, abs(N.z));
 float grain = H2(floor(L * 0.35 + part * 7.0));
 float dirt = 0.5 + 0.5 * sin(L.x * 0.012 + hh * 40.0) * sin(L.y * 0.019 + hh2 * 40.0);
-float3 rc = lerp(lerp(float3(0.40, 0.17, 0.10), float3(0.16, 0.18, 0.22), step(0.4, hh2)), float3(0.30, 0.26, 0.23), step(0.75, hh2));
+float3 rc = lerp(lerp(float3(0.14, 0.15, 0.16), float3(0.16, 0.18, 0.22), step(0.4, hh2)), float3(0.25, 0.25, 0.24), step(0.75, hh2));
 float3 col = float3(0.5, 0.5, 0.5);
 bool stone = abs(part - 10.0) < 0.5 || abs(part - 16.0) < 0.5;
 if (part < 0.5)
 {
-    // stucco: warm whites and creams (about sRGB 205-225), broad tone drift, a splash band over the plinth and rain
+    // stucco: whites and light greys, broad tone drift, a splash band over the plinth and rain
     // streaks under the sills (z 87 / 357) and under the floor band and eaves (z 268 / 538)
-    float3 w0 = float3(0.78, 0.72, 0.60);
-    float3 w1 = float3(0.76, 0.66, 0.50);
-    float3 w2 = float3(0.70, 0.66, 0.58);
-    float3 w3 = float3(0.80, 0.78, 0.73);
+    float3 w0 = float3(0.76, 0.76, 0.75);
+    float3 w1 = float3(0.67, 0.68, 0.68);
+    float3 w2 = float3(0.72, 0.72, 0.71);
+    float3 w3 = float3(0.80, 0.80, 0.79);
     float3 wc = lerp(lerp(w0, w1, step(0.25, hh)), lerp(w2, w3, step(0.75, hh)), step(0.5, hh));
     float k = (0.93 + 0.14 * grain * fd + 0.07 * (1.0 - fd) * 0.5) * (0.86 + 0.18 * dirt * fm + 0.09 * (1.0 - fm));
     k *= 0.95 + 0.10 * sin(L.x * 0.0021 + hh * 9.0) * sin(L.y * 0.0033 + hh2 * 7.0);
@@ -646,7 +720,7 @@ else if (part < 1.5)
     float cell = floor(L.x / 70.0 + 0.5 * row);
     float br = 0.8 + 0.4 * H2(float2(cell, row));
     float mort = max(step(0.94, frac(L.y / 35.0)), step(0.96, frac(L.x / 70.0 + 0.5 * row)));
-    col = float3(0.24, 0.215, 0.18) * lerp(1.0, br * (1.0 - 0.35 * mort), ft);
+    col = float3(0.22, 0.22, 0.215) * lerp(1.0, br * (1.0 - 0.35 * mort), ft);
 }
 else if (part < 2.5)
 {
@@ -679,6 +753,14 @@ else if (part < 4.5)
     float folds = 0.82 + 0.18 * sin(abs(L.x) * 0.6);
     float3 cc = lerp(float3(0.56, 0.53, 0.46), float3(0.42, 0.44, 0.42), step(0.6, hh2)) * folds;
     g = lerp(g, cc * 0.55 + g * 0.45, curt);
+    // photoreal pass: a fifth of the windows are lit from inside. The id is the window's centre along the wall and
+    // its sill height (both constant across the glass), so a whole window lights, never half of one.
+    float along = abs(N.y) > abs(N.x) ? WP.x : WP.y;
+    float wid = H2(float2(floor((along - L.x) / 9.0), floor((WP.z - L.y) / 9.0)) + hh * 37.0);
+    float lit = step(0.80, wid);
+    float3 warm = lerp(float3(0.98, 0.60, 0.28), float3(1.0, 0.82, 0.55), hh3);
+    float wsh = lerp(0.62, 1.0, smoothstep(0.0, 55.0, L.y)) * lerp(0.78, 1.0, smoothstep(0.0, 30.0, 140.0 - L.y));
+    g = lerp(g, warm * wsh * lerp(1.0, 0.55, curt), lit * 0.9);
     g *= lerp(0.55, 1.0, smoothstep(0.0, 18.0, 140.0 - L.y)) * lerp(0.7, 1.0, smoothstep(0.0, 9.0, L.y));
     col = g;
 }
@@ -705,20 +787,20 @@ else if (part < 7.5)
 }
 else if (part < 8.5)
 {
-    col = float3(0.09, 0.06, 0.04) * 0.82;
+    col = float3(0.055, 0.055, 0.055) * 0.82;
 }
 else if (part < 9.5)
 {
     // sectional garage door, uv in cm (u across, v up from the floor): five 43 cm panels, each with a dark groove at
-    // its foot and a lit lip above it, vertical boards in a stained-wood tone (some houses an anthracite steel door)
+    // its foot and a lit lip above it, vertical boards in a pale composite grey (some houses an anthracite steel door)
     float pf = frac(L.y / 43.0);
     float gr_ = step(pf, 0.035);
     float lip = step(0.035, pf) * step(pf, 0.075);
     float bd = H2(float2(floor(L.x / 11.0), floor(hh * 23.0)));
     float wg = 0.9 + 0.1 * sin(L.y * 0.9 + bd * 6.0) * sin(L.x * 0.31 + bd * 3.0);
-    float3 wood = float3(0.21, 0.12, 0.065) * (0.82 + 0.3 * bd) * wg;
+    float3 panel = float3(0.20, 0.21, 0.22) * (0.82 + 0.3 * bd) * wg;
     float3 steel = float3(0.055, 0.058, 0.062) * (0.95 + 0.08 * dirt);
-    float3 dc = lerp(wood, steel, step(0.68, hh3));
+    float3 dc = lerp(panel, steel, step(0.68, hh3));
     col = dc * (1.0 - 0.6 * gr_) * (1.0 + 0.25 * lip) * lerp(0.75, 1.0, smoothstep(0.0, 25.0, L.y));
 }
 else if (stone)
@@ -733,10 +815,10 @@ else if (stone)
     float bv = H2(frac(id / 97.0) * 97.0);
     float bt = H2(frac(id / 89.0) * 89.0 + 3.1);
     float sg = H2(floor(wq * 0.4 + frac(WP.z / 1000.0) * 77.0));
-    float3 sc = float3(0.20, 0.18, 0.15) * (0.80 + 0.40 * bv);
-    sc *= lerp(float3(0.96, 1.0, 1.05), float3(1.05, 1.0, 0.93), bt);
+    float3 sc = float3(0.20, 0.20, 0.19) * (0.80 + 0.40 * bv);
+    sc *= lerp(float3(0.96, 1.0, 1.05), float3(1.03, 1.0, 0.97), bt);
     float mort = max(step(0.92, frac(cz)), step(0.95, frac(u))) * (1.0 - top);
-    col = lerp(sc, float3(0.10, 0.092, 0.078), mort * ft) * (0.92 + 0.16 * sg * fd);
+    col = lerp(sc, float3(0.10, 0.10, 0.095), mort * ft) * (0.92 + 0.16 * sg * fd);
     float tb = (part > 15.5) ? 0.0 : saturate((L.y + 50.0) / 100.0);
     tb = lerp(tb, 1.0, top);
     float mn = H2(floor(wq / 23.0) + floor(WP.z / 23.0) * 1.7);
@@ -760,7 +842,7 @@ else if (part < 12.5)
 {
     // concrete kerb / edging: 100 cm units along the run
     float j = step(0.985, frac(L.y / 100.0));
-    col = float3(0.36, 0.35, 0.32) * (1.0 - 0.35 * j * ft) * (0.9 + 0.12 * dirt) * (0.94 + 0.12 * grain * fd);
+    col = float3(0.36, 0.36, 0.35) * (1.0 - 0.35 * j * ft) * (0.9 + 0.12 * dirt) * (0.94 + 0.12 * grain * fd);
 }
 else if (part < 13.5)
 {
@@ -770,8 +852,8 @@ else if (part < 13.5)
     float2 pid = float2(floor(pu), r);
     float pv = H2(frac(pid / 97.0) * 97.0);
     float jn = max(step(0.92, frac(L.x / 10.0)), step(0.95, frac(pu)));
-    float3 pc = float3(0.46, 0.44, 0.40) * (0.86 + 0.26 * pv);
-    col = lerp(pc, float3(0.24, 0.23, 0.21), jn * ft) * (0.92 + 0.12 * dirt);
+    float3 pc = float3(0.45, 0.45, 0.44) * (0.86 + 0.26 * pv);
+    col = lerp(pc, float3(0.24, 0.24, 0.24), jn * ft) * (0.92 + 0.12 * dirt);
 }
 else if (part < 14.5)
 {
@@ -788,13 +870,13 @@ else if (part < 15.5)
     // bark mulch beds
     float m1 = H2(floor(wq / 2.5));
     float m2 = H2(floor(wq / 9.0) + 3.7);
-    col = float3(0.085, 0.052, 0.032) * (0.7 + 0.5 * lerp(0.5, m1, fd)) * (0.85 + 0.3 * m2);
+    col = float3(0.095, 0.095, 0.10) * (0.7 + 0.5 * lerp(0.5, m1, fd)) * (0.85 + 0.3 * m2);
 }
 else if (part < 17.5)
 {
     // soffit: dark stained boards along the eave, the shadow line under the roof
     float b = H2(float2(floor(L.y / 12.0), floor(hh * 17.0)));
-    col = float3(0.11, 0.085, 0.065) * (0.85 + 0.3 * b);
+    col = float3(0.10, 0.10, 0.10) * (0.85 + 0.3 * b);
 }
 else if (part < 18.5)
 {
@@ -942,7 +1024,7 @@ def _need(path):
     return REGEN or not os.path.exists(path)
 
 def gen_bark(path, seed=76, S=256):
-    """Grey-brown bark with long vertical furrows, tiles; the trunk meshes carry the UVs."""
+    """Cool-grey bark with long vertical furrows, tiles; the trunk meshes carry the UVs."""
     if not _need(path):
         return
     rng = random.Random(seed)
@@ -958,7 +1040,7 @@ def gen_bark(path, seed=76, S=256):
             d = 0.8 + 0.4 * det.at(u, v)
             p = 0.9 + 0.2 * pl.at(u, v)
             k = val * d * p * (0.92 + 0.16 * rng.random())
-            im.put(x, y, 104 * k, 92 * k, 80 * k)
+            im.put(x, y, 94 * k, 95 * k, 96 * k)
     im.save(path)
 
 def gen_leaf(path_col, path_mask, seed=77, S=512):
@@ -1008,7 +1090,7 @@ def gen_leaf(path_col, path_mask, seed=77, S=512):
             for ox in range(-w, w + 1):
                 for oy in range(-w, w + 1):
                     if ox * ox + oy * oy <= w * w:
-                        col.put(int(x) + ox, int(y) + oy, 70, 56, 40)
+                        col.put(int(x) + ox, int(y) + oy, 60, 63, 60)
                         i = (((int(y) + oy) % S) * S + ((int(x) + ox) % S)) * 4
                         msk.b[i] = msk.b[i + 1] = msk.b[i + 2] = 255
 
@@ -1196,7 +1278,6 @@ def build_tree(bt, mats, meshes, x, y, g, rng, sp, H):
     cx, cy = F[0], F[1]
     rb = H * 0.0215 * rng.uniform(0.9, 1.1)
     bark = mats["bark"]
-    leaf_mat = mats["leaf_" + sp["leaf"]]
     # root flare and trunk
     kb = sp["bark"]
     bt.seg("flare_" + kb, (x, y, g - 10.0), (x, y, g + 60.0), rb * 0.98, meshes["flare"], bark)
@@ -1635,11 +1716,23 @@ def make_house(name, W, D, floors, feats, hip=False):
 BW = 60.0       # border band width
 TB = 30.0       # cross band width
 TS = 1200.0     # cross band spacing
+PAVE_MESH = []
+
+
+def make_slab(name="SM_Prom_Slab"):
+    """A paving slab 100 x 100 cm, 4 cm thick, top at z 0; instances scale it in x / y only, so every top stays
+    exactly where the old zero-thickness plane was and the edge now shows real stone thickness."""
+    g = Geo()
+    g.bx(PAVER, -50.0, 50.0, -50.0, 50.0, -4.0, 0.0)
+    return g.build(name)
 
 
 def pave_bank(bt, mats, axis, field_s, field_t, borders):
     """A paved strip: field slabs between cross bands over (along range field_s, lateral range field_t), plus border pieces
     [(s0, s1, t0, t1), ...]. axis 'x': along = x, lateral = y; axis 'y': along = y, lateral = x. All at PZ, butting."""
+    if not PAVE_MESH:
+        PAVE_MESH.append(make_slab())
+
     def put(key, s0, s1, t0, t1):
         if s1 - s0 < 0.5 or t1 - t0 < 0.5:
             return 0
@@ -1647,7 +1740,7 @@ def pave_bank(bt, mats, axis, field_s, field_t, borders):
             cx, cy, sx, sy = (s0 + s1) / 2, (t0 + t1) / 2, s1 - s0, t1 - t0
         else:
             cx, cy, sx, sy = (t0 + t1) / 2, (s0 + s1) / 2, t1 - t0, s1 - s0
-        bt.add("pave_" + key, PLANE, mats[key], xform(cx, cy, PZ, 0.0, sx / 100, sy / 100, 1.0), False)
+        bt.add("pave_" + key, PAVE_MESH[0], mats[key], xform(cx, cy, PZ, 0.0, sx / 100, sy / 100, 1.0), False)
         return 1
     n = 0
     for b in borders:
@@ -1718,8 +1811,8 @@ def build_steps(bt, mats):
             a_hi, a_lo = a_top - 80.0 * k, a_top - 80.0 * (k + 1)
             t0, t1 = lat(k)
             below = (DECK - 66.0 + TREAD) if k == 0 else G
-            sbox(bt, "step_tread", axis, mats["tread"], a_lo - NOSE, a_hi, t0, t1, zt, zt + TREAD)
-            sbox(bt, "step_nosing_strip", axis, mats["edge"], a_lo - NOSE, a_lo - 1.0, t0, t1, zt + TREAD, zt + TREAD + 0.5, False)
+            sbox(bt, "step_nosing", axis, mats["edge"], a_lo - NOSE, a_lo, t0, t1, zt, zt + TREAD, False)
+            sbox(bt, "step_tread", axis, mats["tread"], a_lo, a_hi, t0, t1, zt, zt + TREAD)
             sbox(bt, "step_riser", axis, mats["riser"], a_lo - RISER, a_lo, t0, t1, below - 1.0, zt - GAP)
             sbox(bt, "step_gap", axis, mats["gap"], a_lo - 0.1, a_lo, t0, t1, zt - GAP, zt)
             n += 4
@@ -2153,7 +2246,6 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
         g = gz(lx, ly)
         if g is not None:
             inner.append(g)
-    outer = [p[2] for pts in prof.values() for p in pts if p[2] is not None]
     if inner:
         srt = sorted(inner)
         P = 0.5 * (srt[(len(srt) - 1) // 2] + srt[len(srt) // 2])           # the median of the plot's ground
@@ -2161,7 +2253,6 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
         st["rise"].append(P - srt[0])
     else:
         P = 0.0
-    zlow = min(inner + outer + [P]) - 60.0
     st["level"].append(P)
 
     def wz(lx, ly, z):
@@ -2747,7 +2838,7 @@ def build_lanes(gm, grs, gr, plots, st):
         return "(%.0f, %.0f)" % (q[0], q[1])
     for p in plots:
         dump = [f"house {p['idx']} at {fmt((p['x'], p['y']))}"]
-        dump.append(f"door landing and step (house mesh) at the door, on the paved forecourt")
+        dump.append("door landing and step (house mesh) at the door, on the paved forecourt")
         if p["path"] is not None:
             dump.append(f"gate stair (gate-stair generator, {p['steps']} treads + landing) bottom tread {fmt(p['stair_xy'])}")
             dump.append(f"gate path {fmt(p['path'][0])} [bottom tread] -> {fmt(p['path'][-1])} [{p['path_to']}]")
@@ -2996,6 +3087,9 @@ def run():
 
     mats, notes = build_materials()
     L.extend(notes)
+    L.append("photoreal pass: paving 4 cm stone slabs (tops unchanged) with a granite-sett border; step nosing flush in "
+             "the tread; house roofs / garage doors / soffit / mulch / bark / stone / walls de-browned; about a fifth of "
+             "the house windows lit from inside")
     bt = Batch()
     npave = build_paving(bt, mats)
     nstep = build_steps(bt, mats)
@@ -3006,7 +3100,7 @@ def run():
     for a in srcs:                                              # hide, do not destroy
         a.set_actor_hidden_in_game(True)
         a.set_is_temporarily_hidden_in_editor(True)
-    L.append("hidden: " + ", ".join(sorted(a.get_actor_label() for a in srcs)))
+    L.append("hidden: " + (", ".join(sorted(a.get_actor_label() for a in srcs)) or "none (old actors already gone)"))
     L.append(f"actors touched this run: {len(touched)}")
 
 
