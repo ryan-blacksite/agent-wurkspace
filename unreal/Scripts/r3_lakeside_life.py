@@ -33,6 +33,24 @@ in the level at run time and dresses it:
 Everything is checked with one city_clear.Clearance (own prefix lakl_) before it is placed and claimed after; a spot
 with no ground, only water, a slope, or something in the way is skipped and logged.
 
+Photoreal pass (job 456 `pass_r3_lakeside_life`, edits this script in place: same lakl_ prefix, same folder, same
+placements unless a piece was plainly wrong, as logged below):
+  - benches are built from the real ParkX meshes (SM_ParkX_SlatSeat/SlatBack slats in M_ParkX_BenchSlat on
+    SM_ParkX_Bar black frames with arms) instead of steel boxes on solid end panels;
+  - planter shrubs are the real SM_ext_shrub mesh on exposed soil (the old stone lip was one solid slab over the
+    soil, so the shrubs grew out of stone); the lip is now four rim pieces round the opening;
+  - cafe umbrellas are one cone canopy with ribs and a rim ring (the old four panels overlapped each other);
+  - bikes have spoked wheels (tyre and rim rings built from tube segments, ten spokes a wheel) and stand in real
+    inverted-U staple racks they are aligned with (they used to stand half a gap away from the posts);
+  - the paddle-wheel stern is completed (its spokes covered only half the wheel) and gains flat paddles, slatted
+    seats and a canopy edge band instead of a black slab on top of the canopy;
+  - kiosk glass fronts gain dark mullions and rails, the cafe kiosk a kick plate, brass foot rail, shelf bottles,
+    a machine drip tray and cushioned stools; bistro chairs are slatted with back posts instead of solid slabs
+    and their tables gain cups; jetty-lamp corner posts stand proud of the glass instead of flush with it, and
+    the life ring's white centre sits half a centimetre proud of its face instead of sticking 3 cm out of it.
+No placement moves except the bikes lining up with their racks (same rack spots, pad widened to hold the wheels)
+and each paddle boat's flagpole moving onto its deck (it floated past the deck edge before).
+
 What it does not do:
 - It never touches an actor it did not make: at the start it destroys only actors labelled lakl_*, and it hides
   nothing. Removes: nothing.
@@ -93,7 +111,8 @@ MATS = {
     "soil": [LX + "M_Lifex_Soil", PLZ + "M_PLZ_Soil"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
     "flower_red": [LX + "M_Lifex_FlowerRed"],
-    "bench_metal": [LX + "M_Lifex_BrushedSteel", RB + "M_RB_LightMetal"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_White"],
+    "bench_black": [PD + "M_ParkX_BlackMetal", SF + "MI_SF_BlackMetal"],
     "table_top": [PLZ + "M_PLZ_White", SF + "MI_SF_PaleStone"],
     "chair": [LX + "M_Lifex_Black", SF + "MI_SF_BlackMetal"],
     "umbrella": [LX + "M_Lifex_UmbCream", SF + "MI_SF_AwningCream"],
@@ -132,6 +151,16 @@ CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 CONE = "/Engine/BasicShapes/Cone"
 
+# Real meshes on main for the photoreal pass (paths verified under unreal/Content/ on this branch; load_materials
+# re-checks them before anything is destroyed). SlatSeat is 180 long (y) x 9 deep (x) x 4 thick (z), centred;
+# SlatBack is 180 x 3 x 8, centred; Bar is a 100 cm chamfered bar, centred, scaled per instance like the cube.
+# SM_ext_shrub is a ~1 m strap-leaf shrub whose pivot is at the soil.
+SLAT_SEAT = PD + "SM_ParkX_SlatSeat"
+SLAT_BACK = PD + "SM_ParkX_SlatBack"
+BAR = PD + "SM_ParkX_Bar"
+SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
+REAL_MESHES = (SLAT_SEAT, SLAT_BACK, BAR, SHRUB)
+
 BLOCK = 9000.0
 HALF = BLOCK / 2.0                    # the block line
 PAVE_LINE = HALF - 3.0                # r3_lakeside's pavement edge, just inside job 190's sidewalk
@@ -149,6 +178,9 @@ def bump(key, n=1):
 def load_materials():
     """Existing materials only, first choice first. A key with nothing loadable stops the run before anything is
     destroyed (RULES checklist item 8)."""
+    for path in REAL_MESHES:
+        if not eal.does_asset_exist(path):
+            raise RuntimeError(f"real mesh for the photoreal pass is missing on main: {path}")
     for key, paths in MATS.items():
         for i, path in enumerate(paths):
             if not eal.does_asset_exist(path):
@@ -269,6 +301,12 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def put_mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """A real mesh instance at raw scale (sx, sy, sz are scale factors, not cm)."""
+        if mk not in MATS:
+            raise KeyError(f"material key {mk!r} is not in MATS")
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -372,6 +410,17 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
+
+    def meshc(self, label, mesh, mk, lx, ly, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        """A centred-origin real mesh sized in cm (like boxc, but a real mesh instead of the engine cube)."""
+        x, y = self.world(lx, ly)
+        self.b.put_mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll,
+                        sx / 100.0, sy / 100.0, sz / 100.0)
+
+    def mesh_base(self, label, mesh, mk, lx, ly, z0, scale, yaw=0.0):
+        """A real mesh whose pivot is at its base (the shrub), placed at local z0 at a uniform scale."""
+        x, y = self.world(lx, ly)
+        self.b.put_mesh(label, mesh, mk, x, y, self.oz + z0, self.yaw + yaw, 0.0, 0.0, scale, scale, scale)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -527,16 +576,20 @@ def tube(f, label, mk, p0, p1, r):
 
 
 def bench(f, lx, ly, z0, yaw):
-    """A promenade bench, 1.8 m: three seat slats, two back slats, cast end frames and arms. Faces local -x."""
+    """A promenade bench, 1.8 m: real ParkX slats (five seat, two back) on chamfered-bar black frames with arms
+    on front posts. Faces local -x: seat front edge at -25.5, back posts behind the back slats at x 26..31.
+    Legs sink 2 cm into the ground; the seat rail sits just under the slats (slat underside z 44)."""
     bf = f.sub(lx, ly, yaw, z0)
-    for k in range(3):
-        bf.box("bench_slat", "bench_metal", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 154.0)
+    for k in range(5):
+        bf.meshc("bench_slat_seat", SLAT_SEAT, "bench_slat", -21.0 + k * 10.5, 0.0, 46.0, 9.0, 180.0, 4.0)
     for k in range(2):
-        bf.box("bench_slat", "bench_metal", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
+        bf.meshc("bench_slat_back", SLAT_BACK, "bench_slat", 25.0, 0.0, 63.0 + k * 11.0, 3.0, 180.0, 8.0)
     for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "black", 0.0, sy, -2.0, 46.0, 46.0, 6.0)     # feet 2 cm into the ground
-        bf.box("bench_frame", "black", 24.0, sy, 46.0, 86.0, 5.0, 6.0)
-        bf.box("bench_arm", "black", 2.0, sy, 46.0, 50.0, 46.0, 5.0)
+        bf.meshc("bench_frame", BAR, "bench_black", -20.0, sy, 21.0, 5.0, 6.0, 46.0)    # front leg, to the slats
+        bf.meshc("bench_frame", BAR, "bench_black", 28.5, sy, 38.0, 5.0, 6.0, 80.0)    # rear leg up as back post
+        bf.meshc("bench_rail", BAR, "bench_black", 1.0, sy, 39.0, 58.0, 4.0, 6.0)      # seat rail under the slats
+        bf.meshc("bench_arm_post", BAR, "bench_black", -20.0, sy, 55.0, 4.0, 5.0, 24.0)
+        bf.meshc("bench_arm", BAR, "bench_black", 2.0, sy, 68.0, 54.0, 5.0, 4.0)       # armrest, post to back post
     bump("benches")
 
 
@@ -548,53 +601,84 @@ def jetty_lamp(f, lx, ly, z0, h=280.0):
     f.box("jlamp_glass", "lantern", lx, ly, z0 + h - 26.0, z0 + h + 8.0, 24.0, 24.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            f.box("jlamp_frame", "black", lx + sx * 11.0, ly + sy * 11.0, z0 + h - 26.0, z0 + h + 8.0, 2.0, 2.0)
+            f.box("jlamp_frame", "black", lx + sx * 12.5, ly + sy * 12.5, z0 + h - 26.0, z0 + h + 8.0, 2.0, 2.0)
     f.cone("jlamp_cap", "black", lx, ly, z0 + h + 6.0, z0 + h + 24.0, 20.0)
     bump("jetty lamps")
 
 
 def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
-    """A round cafe table with bistro chairs facing it and, if umbrella, a square market umbrella over it."""
+    """A round cafe table with slatted bistro chairs facing it, cups on top and, if umbrella, a round cone
+    parasol over it: one canopy (the old four pitched panels overlapped each other), ribs under it, a rim ring."""
     f.cyl("cafe_top", "table_top", lx, ly, z0 + 72.0, z0 + 75.0, 36.0)
+    f.cyl("cafe_apron", "black", lx, ly, z0 + 65.0, z0 + 72.0, 26.0)
     f.cyl("cafe_stem", "black", lx, ly, z0 - 2.0, z0 + 72.0, 3.0)
     f.cyl("cafe_foot", "black", lx, ly, z0 - 1.0, z0 + 2.0, 24.0)
+    for dx, dy in ((18.0, 10.0), (-16.0, -12.0)):
+        f.cyl("cafe_saucer", "stone_white", lx + dx, ly + dy, z0 + 75.0, z0 + 77.0, 6.5)
+        f.cyl("cafe_cup", "stone_white", lx + dx, ly + dy, z0 + 77.0, z0 + 83.0, 4.5)
     for k in range(chairs):
         a = k * 360.0 / chairs + rng.uniform(-10.0, 10.0)
         cf = f.sub(*rel(lx, ly, a, 62.0, 0.0), yaw=a + 180.0, z=z0)   # each chair faces the table
-        cf.box("chair_seat", "chair", 0.0, 0.0, 44.0, 48.0, 42.0, 42.0)
-        cf.box("chair_back", "chair", -20.0, 0.0, 48.0, 88.0, 3.0, 40.0)
+        for sx in (-13.0, 0.0, 13.0):
+            cf.box("chair_seat", "chair", sx, 0.0, 44.0, 47.0, 11.0, 40.0)
+        for zc in (60.0, 76.0):
+            cf.box("chair_back", "chair", -20.0, 0.0, zc, zc + 11.0, 3.0, 40.0)
+        for dy in (-18.0, 18.0):
+            cf.box("chair_post", "black", -22.5, dy, 44.0, 87.0, 3.0, 3.0)   # behind the back slats
+            cf.box("chair_rail", "black", 0.0, dy, 40.0, 44.0, 38.0, 3.0)
         for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
             cf.box("chair_leg", "black", dx, dy, -2.0, 44.0, 2.5, 2.5)
     if umbrella:
         f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 255.0, 2.5)
-        for k in range(4):
-            a = k * 90.0
-            cx, cy = rel(lx, ly, a, 70.0, 0.0)
-            f.boxc("umb_panel", umbrella, cx, cy, z0 + 238.0, 150.0, 210.0, 2.0, yaw=a, pitch=-14.0)
-        f.cyl("umb_finial", "black", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
+        f.cone("umb_canopy", umbrella, lx, ly, z0 + 226.0, z0 + 264.0, 118.0)
+        rim = []
+        for k in range(12):
+            rim.append(rel(lx, ly, k * 30.0, 116.0, 0.0))
+        for k in range(12):
+            p0, p1 = rim[k], rim[(k + 1) % 12]
+            tube(f, "umb_rim", "black", (p0[0], p0[1], z0 + 226.0), (p1[0], p1[1], z0 + 226.0), 1.0)
+        for k in range(6):
+            rx, ry = rel(lx, ly, k * 60.0, 112.0, 0.0)
+            tube(f, "umb_rib", "black", (lx, ly, z0 + 250.0), (rx, ry, z0 + 228.0), 1.1)
+        f.cyl("umb_finial", "black", lx, ly, z0 + 258.0, z0 + 274.0, 3.5)
     bump("cafe tables")
 
 
 def planter_box(f, rng, lx, ly, z0, w=110.0, d=60.0, h=52.0):
-    """A low stone planter with clipped shrubs and a flower edge."""
+    """A low stone planter: four rim pieces round an open soil bed (not one solid slab over the soil), two real
+    SM_ext_shrub shrubs planted on the soil and a flower cluster at their feet."""
     f.box("pl_box", "planter", lx, ly, z0 - 2.0, z0 + h, w, d)
-    f.box("pl_lip", "stone_light", lx, ly, z0 + h, z0 + h + 4.0, w + 8.0, d + 8.0)
-    f.box("pl_soil", "soil", lx, ly, z0 + h - 4.0, z0 + h + 1.0, w - 12.0, d - 12.0)
-    for k in range(3):
-        f.ell("pl_shrub", "box_leaf", lx - w / 3.0 + k * w / 3.0, ly + rng.uniform(-5.0, 5.0),
-              z0 + h + 16.0, 20.0, 15.0, 16.0)
-    f.ell("pl_flower", rng.choice(("flower_white", "flower_red")), lx, ly + d / 3.0, z0 + h + 8.0,
-          12.0, 9.0, 6.0)
+    for sy in (-1.0, 1.0):
+        f.box("pl_lip", "stone_light", lx, ly + sy * d / 2.0, z0 + h, z0 + h + 4.0, w + 8.0, 8.0)
+    for sx in (-1.0, 1.0):
+        f.box("pl_lip", "stone_light", lx + sx * w / 2.0, ly, z0 + h, z0 + h + 4.0, 8.0, d - 8.0)
+    f.box("pl_soil", "soil", lx, ly, z0 + h - 4.0, z0 + h + 1.0, w - 8.0, d - 8.0)
+    for sx in (-1.0, 1.0):
+        f.mesh_base("pl_shrub", SHRUB, "box_leaf", lx + sx * 28.0, ly + rng.uniform(-4.0, 4.0), z0 + h + 1.0,
+                    rng.uniform(0.42, 0.55), yaw=rng.uniform(0.0, 360.0))
+    f.ell("pl_flower", rng.choice(("flower_white", "flower_red")), lx, ly + d / 2.0 - 10.0, z0 + h + 6.0,
+          14.0, 8.0, 6.0)
     bump("planters")
 
 
 def bike(f, lx, ly, z0, yaw, paint):
-    """A city bike on its stand: two wheel discs with rims and hubs, a painted diamond frame, bars, seat."""
+    """A city bike on its stand: two spoked wheels (tyre and rim rings of tube segments, ten spokes each),
+    a painted diamond frame, bars, seat."""
     bf = f.sub(lx, ly, yaw, z0)
     for dx in (-55.0, 55.0):
-        bf.rod("bike_tyre", "tyre", dx, 0.0, 34.0, 5.0, 33.0, roll=90.0)
-        bf.rod("bike_rim", "rim", dx, 0.0, 34.0, 6.0, 26.0, roll=90.0)
-        bf.rod("bike_hub", "black", dx, 0.0, 34.0, 9.0, 5.0, roll=90.0)
+        tyre = [(dx + 33.0 * math.cos(2.0 * math.pi * k / 18.0), 0.0,
+                 34.0 + 33.0 * math.sin(2.0 * math.pi * k / 18.0)) for k in range(18)]
+        for k in range(18):
+            tube(bf, "bike_tyre", "tyre", tyre[k], tyre[(k + 1) % 18], 2.6)
+        rimpts = [(dx + 28.5 * math.cos(2.0 * math.pi * k / 16.0), 0.0,
+                   34.0 + 28.5 * math.sin(2.0 * math.pi * k / 16.0)) for k in range(16)]
+        for k in range(16):
+            tube(bf, "bike_rim", "steel", rimpts[k], rimpts[(k + 1) % 16], 1.1)
+        for k in range(10):
+            a = 2.0 * math.pi * k / 10.0
+            tube(bf, "bike_spoke", "steel", (dx, 0.0, 34.0),
+                 (dx + 27.0 * math.cos(a), 0.0, 34.0 + 27.0 * math.sin(a)), 0.45)
+        bf.rod("bike_hub", "black", dx, 0.0, 34.0, 8.0, 3.5, roll=90.0)
     tube(bf, "bike_frame", paint, (-8.0, 0.0, 38.0), (-38.0, 0.0, 90.0), 2.4)     # seat tube
     tube(bf, "bike_frame", paint, (-8.0, 0.0, 38.0), (50.0, 0.0, 78.0), 2.4)      # down tube
     tube(bf, "bike_frame", paint, (-38.0, 0.0, 90.0), (50.0, 0.0, 78.0), 2.4)     # top tube
@@ -616,7 +700,7 @@ def bike(f, lx, ly, z0, yaw, paint):
 
 
 def bike_rack(b, clear, rng, block, cx, cy, radius, a0):
-    """A black steel staple row for five bikes on a stone strip, with three painted bikes in it."""
+    """A row of five black steel staple racks on a stone strip, with three painted bikes standing in three of them."""
     paints = ("paint_nero", "paint_perla", "paint_argento")
     n, gap = 5, 95.0
     w = n * gap + 60.0
@@ -631,16 +715,13 @@ def bike_rack(b, clear, rng, block, cx, cy, radius, a0):
             continue
         clear.claim(x0, x1, y0, y1, z - 10.0, z + 130.0)
         rf = Frame(b, px, py, z, a)
-        rf.box("rack_pad", "pavers", 0.0, 0.0, -12.0, 2.0, 130.0, w)
+        rf.box("rack_pad", "pavers", 0.0, 0.0, -12.0, 2.0, 190.0, w)
         for i in range(n):
             ly = -(n - 1) * gap / 2.0 + i * gap
-            rf.box("rack_post", "black", 0.0, ly - 3.0, 2.0, 82.0, 7.0, 7.0)
-            rf.box("rack_post", "black", 0.0, ly + 3.0, 2.0, 82.0, 7.0, 7.0)
-            rf.box("rack_top", "black", 0.0, ly, 78.0, 86.0, 7.0, 13.0)
-        for i, paint in enumerate(paints):
-            ly = -142.5 + i * 95.0
-            if abs(ly) > (n - 1) * gap / 2.0:
-                continue
+            tube(rf, "rack_staple", "black", (-35.0, ly, 2.0), (-35.0, ly, 80.0), 3.2)
+            tube(rf, "rack_staple", "black", (-35.0, ly, 80.0), (35.0, ly, 80.0), 3.2)
+            tube(rf, "rack_staple", "black", (35.0, ly, 80.0), (35.0, ly, 2.0), 3.2)
+        for paint, ly in zip(paints, (-95.0, 0.0, 95.0)):   # each bike stands at its own staple
             bike(rf, 0.0, ly, 2.0, 0.0, paint)
         bump("bike racks")
         return True
@@ -648,33 +729,50 @@ def bike_rack(b, clear, rng, block, cx, cy, radius, a0):
 
 
 def paddle_boat(f, paint="boat_white"):
-    """A pedal boat floating on the lake: two white pontoons, a deck, two seats, a cream canopy, steel rails
-    and a paddle wheel at the stern. f is at the water's top surface, local +x the bow."""
+    """A pedal boat floating on the lake: two white pontoons with raked bow and stern caps, a deck, two
+    slatted bench seats on pedestals, pedals for the front bench, a cream canopy with a black edge band,
+    steel rails and a paddle wheel with blades at the stern. f is at the water's top surface, +x the bow."""
     for sy in (-1.0, 1.0):
-        f.box("pb_pontoon", paint, -10.0, sy * 62.0, -8.0, 14.0, 280.0, 42.0)
-        f.box("pb_pontoon", paint, 140.0, sy * 62.0, -4.0, 12.0, 40.0, 30.0)
-        f.box("pb_pontoon", paint, -160.0, sy * 62.0, -4.0, 12.0, 40.0, 30.0)
-        f.box("pb_rubrail", "black", -10.0, sy * 84.0, 6.0, 10.0, 300.0, 4.0)
-    f.box("pb_deck", "stone_light", -10.0, 0.0, 14.0, 20.0, 300.0, 130.0)
+        f.box("pb_pontoon", paint, -10.0, sy * 62.0, -8.0, 14.0, 240.0, 42.0)
+        f.box("pb_pontoon", paint, 145.0, sy * 62.0, -2.0, 16.0, 110.0, 34.0, pitch=28.0)
+        f.box("pb_pontoon", paint, -165.0, sy * 62.0, -2.0, 16.0, 110.0, 34.0, pitch=-28.0)
+        f.box("pb_rubrail", "black", -10.0, sy * 84.0, 6.0, 10.0, 240.0, 4.0)
+    f.box("pb_deck", paint, -10.0, 0.0, 14.0, 20.0, 280.0, 130.0)
     for sx in (-55.0, 40.0):
-        f.box("pb_seat", "black", sx, 0.0, 34.0, 40.0, 44.0, 100.0)
-        f.box("pb_back", "black", sx - 23.0, 0.0, 40.0, 70.0, 5.0, 100.0, pitch=-8.0)
+        f.box("pb_seat_ped", "black", sx, 0.0, 20.0, 36.0, 36.0, 84.0)
+        for k in range(3):
+            f.box("pb_seat", "black", sx - 13.0 + k * 13.0, 0.0, 36.0, 40.0, 11.0, 104.0)
+        for k in range(2):
+            f.box("pb_back", "black", sx - 24.0, 0.0, 44.0 + k * 15.0, 54.0 + k * 15.0, 4.0, 104.0, pitch=-8.0)
+        for sy in (-1.0, 1.0):
+            f.box("pb_back_post", "black", sx - 20.5, sy * 42.0, 40.0, 66.0, 5.0, 5.0)
+    f.rod("pb_crank", "steel", 82.0, 0.0, 32.0, 52.0, 2.0, roll=90.0)
+    for sy in (-1.0, 1.0):
+        f.box("pb_pedal", "black", 82.0, sy * 18.0, 24.0, 40.0, 14.0, 10.0)
+        f.box("pb_crank_post", "black", 82.0, sy * 24.0, 20.0, 32.0, 6.0, 6.0)
     for sx in (-90.0, 90.0):
         for sy in (-58.0, 58.0):
             f.cyl("pb_post", "steel", sx, sy, 20.0, 158.0, 2.5)
-    f.box("pb_canopy", "umbrella", 0.0, 0.0, 158.0, 164.0, 220.0, 150.0)
-    f.box("pb_canopy_trim", "black", 0.0, 0.0, 164.0, 167.0, 224.0, 154.0)
+    f.box("pb_canopy", "umbrella", 0.0, 0.0, 158.0, 165.0, 220.0, 150.0)
+    for sy in (-1.0, 1.0):
+        f.box("pb_canopy_edge", "black", 0.0, sy * 76.0, 157.0, 166.0, 224.0, 5.0)
+    for sx in (-1.0, 1.0):
+        f.box("pb_canopy_edge", "black", sx * 111.0, 0.0, 157.0, 166.0, 5.0, 146.0)
     for sy in (-1.0, 1.0):
         tube(f, "pb_rail", "steel", (-150.0, sy * 66.0, 52.0), (110.0, sy * 66.0, 52.0), 1.6)
         for sx in (-140.0, -40.0, 60.0, 100.0):
             f.cyl("pb_rail_post", "steel", sx, sy * 66.0, 20.0, 52.0, 1.6)
     f.rod("pb_wheel", "steel", -175.0, 0.0, 12.0, 8.0, 22.0, roll=90.0)
-    for k in range(6):
+    for k in range(12):
         a = math.radians(k * 30.0)
         tube(f, "pb_wheel_spoke", "steel", (-175.0, 0.0, 12.0),
              (-175.0 + 20.0 * math.cos(a), 0.0, 12.0 + 20.0 * math.sin(a)), 1.0)
-    f.cyl("pb_flagpole", "steel", 150.0, 0.0, 20.0, 78.0, 1.2)
-    f.box("pb_flag", "flower_red", 150.0, 9.0, 64.0, 76.0, 2.0, 16.0)
+    for k in range(6):
+        a = math.radians(k * 60.0 + 15.0)
+        f.boxc("pb_wheel_blade", "steel", -175.0 + 13.0 * math.cos(a), 0.0, 12.0 + 13.0 * math.sin(a),
+               20.0, 88.0, 2.0, pitch=math.degrees(a))
+    f.cyl("pb_flagpole", "steel", 120.0, 0.0, 20.0, 78.0, 1.2)
+    f.box("pb_flag", "flower_red", 120.0, 9.0, 64.0, 76.0, 2.0, 16.0)
     bump("paddle boats")
 
 
@@ -731,10 +829,22 @@ def cafe_kiosk(f, block, name):
         f.box("kiosk_side", "stone_white", 145.0, sy * 120.0, 0.0, 236.0, 78.0, 8.0)
     f.box("kiosk_glass", "glass", 108.0, 0.0, 108.0, 228.0, 2.0, 238.0)
     f.box("kiosk_glow", "window_lit", 176.0, 0.0, 112.0, 222.0, 2.0, 228.0)
+    for ly in (-79.0, 0.0, 79.0):
+        f.box("kiosk_mullion", "dark_metal", 106.5, ly, 108.0, 228.0, 3.0, 5.0)
+    f.box("kiosk_mullion", "dark_metal", 106.5, 0.0, 164.0, 170.0, 3.0, 238.0)
+    f.box("kiosk_kick", "black", 109.0, 0.0, 0.0, 14.0, 2.0, 240.0)
+    tube(f, "kiosk_rail", "steel", (98.0, -110.0, 28.0), (98.0, 110.0, 28.0), 2.2)
+    for ly in (-80.0, 0.0, 80.0):
+        f.box("kiosk_rail_brk", "black", 103.0, ly, 26.0, 30.0, 14.0, 4.0)
     for sz in (140.0, 178.0, 214.0):
         f.box("kiosk_shelf", "marble", 150.0, 0.0, sz, sz + 4.0, 40.0, 230.0)
+    for j, ly in enumerate((-90.0, -45.0, 0.0, 45.0, 90.0)):
+        f.cyl("kiosk_bottle", "steel" if j % 2 else "black", 162.0, ly, 144.0, 159.0, 3.0)
+        f.cyl("kiosk_bottle", "black" if j % 2 else "steel", 162.0, ly, 182.0, 197.0, 3.0)
     f.box("kiosk_machine", "steel", 140.0, -55.0, 107.0, 152.0, 46.0, 54.0)
     f.box("kiosk_machine_top", "black", 140.0, -55.0, 152.0, 156.0, 40.0, 48.0)
+    f.box("kiosk_tray", "black", 118.0, -55.0, 107.0, 110.0, 26.0, 56.0)
+    f.box("kiosk_portafilter", "black", 112.0, -55.0, 132.0, 140.0, 10.0, 20.0)
     f.cyl("kiosk_grinder", "black", 140.0, 40.0, 107.0, 140.0, 12.0)
     for k in range(4):
         f.cyl("kiosk_cup", "stone_white", 120.0, -84.0 + k * 26.0, 107.0, 117.0, 5.0)
@@ -745,6 +855,7 @@ def cafe_kiosk(f, block, name):
     for sy in (-1.0, 1.0):
         f.cyl("kiosk_stool_leg", "black", 62.0, sy * 55.0, 0.0, 44.0, 3.0)
         f.cyl("kiosk_stool", "marble", 62.0, sy * 55.0, 44.0, 48.0, 16.0)
+        f.cyl("kiosk_stool_pad", "black", 62.0, sy * 55.0, 48.0, 52.0, 15.0)
     bump("cafe kiosks")
 
 
@@ -802,12 +913,15 @@ def paddle_kiosk(f, block, name):
     f.box("pk_top", "marble", -30.0, 0.0, 96.0, 103.0, 44.0, 212.0)
     f.box("pk_glass", "glass", -32.0, 0.0, 103.0, 190.0, 2.0, 190.0)
     f.box("pk_glow", "window_lit", 35.0, 0.0, 110.0, 200.0, 2.0, 200.0)
+    for ly in (-63.0, 0.0, 63.0):
+        f.box("pk_mullion", "dark_metal", -33.5, ly, 103.0, 190.0, 3.0, 5.0)
+    f.box("pk_mullion", "dark_metal", -33.5, 0.0, 145.0, 151.0, 3.0, 190.0)
     f.box("pk_signboard", "black", -34.0, 0.0, 200.0, 228.0, 6.0, 210.0)
     f.text("dock_name_" + block, name, -38.0, 0.0, 214.0, 14.0, (255, 238, 205), yaw=180.0)
     f.box("pk_canopy", "dark_metal", -10.0, 0.0, 240.0, 250.0, 120.0, 250.0)
     f.box("pk_soffit", "warm", -10.0, 0.0, 237.0, 240.0, 100.0, 230.0)
     f.rod("pk_ring", "flower_red", 0.0, -113.0, 150.0, 6.0, 16.0, roll=90.0)
-    f.rod("pk_ring_hole", "stone_white", 0.0, -116.0, 150.0, 6.0, 9.0, roll=90.0)
+    f.rod("pk_ring_hole", "stone_white", 0.0, -115.5, 150.0, 2.0, 9.0, roll=90.0)
     bump("paddle kiosks")
 
 
