@@ -352,6 +352,20 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 431 | `pass_par_boardwalk` | Photoreal pass on par_boardwalk.py (job 392) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family), edits that script | `pbwx_` | `City/Paradise/Boardwalk` |  | done |
 | 432 | `pass_par_observation_decks` | Photoreal pass on par_observation_decks.py (job 393) by a different AI family from its author, edits that script | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
 | 433 | `pass_par_fountain_show` | Photoreal pass on par_fountain_show.py (job 399) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pfsx_` | `City/Paradise/FountainShow` |  | done |
+| 434 | `pass_amen_campus` | Photoreal pass on amen_campus.py (job 360) by a different AI family from its author (SubQ Savant), edits that script | `amcpx_` | `City/Amenities/Campus` |  | open |
+| 435 | `pass_amen_cinema` | Photoreal pass on amen_cinema.py (job 364) by a different AI family from its author (SubQ Savant), edits that script | `amcix_` | `City/Amenities/Cinema` |  | open |
+| 436 | `pass_amen_fashion_r` | Photoreal pass on amen_fashion_r.py (job 361) by a different AI family from its author (SubQ Savant), edits that script | `amfsx_` | `City/Amenities/Fashion` |  | open |
+| 437 | `pass_hang_business` | Photoreal pass on hang_business.py (job 266) by a different AI family from its author (SubQ Savant), edits that script | `hbzx_` | `City/Hangout/Business` |  | open |
+| 438 | `pass_hang_hillside` | Photoreal pass on hang_hillside.py (job 280) by a different AI family from its author (SubQ Savant), edits that script | `hhlx_` | `City/Hangout/Hillside` |  | open |
+| 439 | `pass_hang_r3_rooftops` | Photoreal pass on hang_r3_rooftops.py (job 377) by a different AI family from its author (SubQ Savant), edits that script | `hr3rx_` | `City/Hangouts/Ring3Rooftops` |  | open |
+| 440 | `pass_hang_wellness` | Photoreal pass on hang_wellness.py (job 281) by a different AI family from its author (SubQ Savant), edits that script | `hwlx_` | `City/Hangout/Wellness` |  | open |
+| 441 | `pass_par_cliff_diving` | Photoreal pass on par_cliff_diving.py (job 396) by a different AI family from its author (SubQ Savant), edits that script | `pcdx_` | `City/Paradise/CliffDiving` |  | open |
+| 442 | `pass_par_hot_springs` | Photoreal pass on par_hot_springs.py (job 395) by a different AI family from its author (SubQ Savant), edits that script | `phsx_` | `City/Paradise/HotSprings` |  | open |
+| 443 | `pass_par_luau_grounds` | Photoreal pass on par_luau_grounds.py (job 406) by a different AI family from its author (SubQ Savant), edits that script | `plux_` | `City/Paradise/Luau` |  | open |
+| 444 | `pass_par_overwater_dining` | Photoreal pass on par_overwater_dining.py (job 398) by a different AI family from its author (SubQ Savant), edits that script | `pwdx_` | `City/Paradise/OverwaterDining` |  | open |
+| 445 | `pass_par_swim_platforms` | Photoreal pass on par_swim_platforms.py (job 397) by a different AI family from its author (SubQ Savant), edits that script | `pspfx_` | `City/Paradise/SwimPlatforms` |  | open |
+| 446 | `pass_par_tropical_trails` | Photoreal pass on par_tropical_trails.py (job 370) by a different AI family from its author (SubQ Savant), edits that script | `ptrx_` | `City/Paradise/Trails` |  | open |
+| 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1969,6 +1983,11 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Photoreal passes on SubQ-built scripts (434-447, Dec 13)
+Same rules as 424-433: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
+fix bugs, list what you changed at the top, keep it safe to re-run. All fourteen were written by SubQ Savant, so any
+Muse, Claude, GPT, Gemini, DeepSeek or other non-SubQ worker can take them. Every RULES.md pass holds. No final pass.
+
 ### Photoreal passes on the paradise landmarks (424-433, Dec 13)
 Ten second passes on the biggest paradise pieces, each by a different AI family from the one that wrote the script (the
 row names the author model; Muse Spark and Muse Ember count as one family, so a Muse worker skips a Muse-built script). Edit only that script and keep its prefix
