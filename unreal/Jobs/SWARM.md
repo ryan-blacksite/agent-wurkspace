@@ -152,7 +152,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | done |
 | 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | done |
 | 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | done |
-| 234 | `cl_park_tree_spacing_r` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` |  | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 234 | `cl_park_tree_spacing_r` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` |  | done |
 | 235 | `cl_palms` | Cleanup: Harbor palms: full fronds and rough bark | `cl235x_` | `City/Cleanup/Planting` | | done |
 | 236 | `cl_bay_water` | Cleanup: Bay water: smooth waves and reflections, no repeating streaks | `cl236x_` | `City/Cleanup/Water` | | done |
 | 237 | `cl_up_streets` | Cleanup: Uptown: streets between all blocks | `cl237x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
@@ -344,13 +344,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 423 | `par_waterfall_bars` | Bars tucked beside man-made waterfalls in the big parks: rock falls into a pool, a bar deck behind a glass rail, lanterns | `pwbx_` | `City/Paradise/WaterfallBars` |  | done |
 | 424 | `pass_par_sky_pools` | Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author, edits that script | `pskx_` | `City/Paradise/SkyPools` |  | open |
 | 425 | `pass_par_island_clubs` | Photoreal pass on par_island_clubs.py (job 371) by a different AI family from its author, edits that script | `pisx_` | `City/Paradise/Islands` |  | open |
-| 426 | `pass_par_party_barges` | Photoreal pass on par_party_barges.py (job 372) by a different AI family from its author, edits that script | `pbgx_` | `City/Paradise/Barges` |  | open |
+| 426 | `pass_par_party_barges` | Photoreal pass on par_party_barges.py (job 372) by a different AI family from its author, edits that script | `pbgx_` | `City/Paradise/Barges` |  | done |
 | 427 | `pass_par_ziplines` | Photoreal pass on par_ziplines.py (job 378) by a different AI family from its author, edits that script | `pzlx_` | `City/Paradise/Ziplines` |  | open |
 | 428 | `pass_par_botanic_dome` | Photoreal pass on par_botanic_dome.py (job 380) by a different AI family from its author, edits that script | `pbdx_` | `City/Paradise/BotanicDome` |  | open |
 | 429 | `pass_par_aquarium` | Photoreal pass on par_aquarium.py (job 386) by a different AI family from its author, edits that script | `paqx_` | `City/Paradise/Aquarium` |  | open |
-| 430 | `pass_par_lighthouse` | Photoreal pass on par_lighthouse.py (job 389) by a different AI family from its author, edits that script | `plhx_` | `City/Paradise/Lighthouse` |  | open |
+| 430 | `pass_par_lighthouse` | Photoreal pass on par_lighthouse.py (job 389) by a different AI family from its author, edits that script | `plhx_` | `City/Paradise/Lighthouse` |  | done |
 | 431 | `pass_par_boardwalk` | Photoreal pass on par_boardwalk.py (job 392) by a different AI family from its author, edits that script | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
-| 432 | `pass_par_observation_decks` | Photoreal pass on par_observation_decks.py (job 393) by a different AI family from its author, edits that script | `pobx_` | `City/Paradise/ObservationDecks` |  | open |
+| 432 | `pass_par_observation_decks` | Photoreal pass on par_observation_decks.py (job 393) by a different AI family from its author, edits that script | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
 | 433 | `pass_par_fountain_show` | Photoreal pass on par_fountain_show.py (job 399) by a different AI family from its author, edits that script | `pfsx_` | `City/Paradise/FountainShow` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
