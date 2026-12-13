@@ -36,16 +36,19 @@ additions only: at the start it destroys only rwb_ actors, nothing else is moved
   (brushed steel cap rail) 35 cm back from its face. The lower step and bed stand on the back of the walkway, so no
   ground is cut behind the wall line: the walkway is 5.2 m clear in front of the terraces and the full 6 m at the plots.
   If job 56 / 57 already ran and left a plot empty, the wall closes that plot too (if they have not run yet, the plots
-  are left for them and the log says to re-run this script after them). Where a run meets a building plot a stone
-  end cheek closes the bed. Where job 56's arcade already stands there, the run meets its end pier: the lower step goes
-  on in front of the pier, and over it only the top of the upper wall and the coping (with the glass) go on, to 0.5 cm
-  short of the arcade's end bay (rw_lounges' pier, plinth and bay sizes are mirrored here and must match it).
+  are left for them and the log says to re-run this script after them). Where a run meets a building plot it meets
+  the building job's end pier (job 56's on the outer bank, job 57's on the island: the same arcade), whether that
+  arcade already stands there or has not been built yet (so the jobs fit in either order): the lower step goes on in
+  front of the pier, and over it only the top of the upper wall and the coping (with the glass) go on, to 0.5 cm short
+  of the arcade's end bay (rw_lounges' and rw_island's pier, plinth and bay sizes are mirrored here and must match
+  them). Where that job has run and left a plot end without a pier, the run ends at the boundary with an end cheek.
 - Stairs: eight down from the street to the outer walkway (STAIRS_OUTER) and four from the island plaza to the island
   walkway (STAIRS_ISLAND), each 4 m clear (STAIR_W), set into the bank alongside the wall so the river side is open:
   honed limestone treads with a 3 cm nosing, a dark granite nosing strip and a warm LED line under every nosing, a
   stone cheek wall with a pitched coping and glass balustrade on the river side, a back retaining wall with a steel
   handrail, glass on every edge with a drop. Outer stairs: three flights, the first landing a small glass balcony out
-  over the walkway (2.6 m headroom below); island stairs: two flights. A granite threshold at street level. The stair
+  over the walkway (2.6 m headroom below); island stairs: two flights, each notch placed in its gap between job 57's
+  plots so the end piers either side keep their room. A granite threshold at street level. The stair
   notch cuts into the bank behind the wall line; the PC opens the landscape there (LOWER_LANDSCAPE lines in the log).
 - Footbridges at BRIDGES (0, 180, 270 degrees), street level, outer bank to island: a 6 m deck with a 50 cm camber,
   limestone paving on white concrete, a slim white arch rib under each edge springing from the channel walls (no
@@ -141,6 +144,7 @@ TREAD = 33.0
 LANDING = 150.0
 BOTTOM = 200.0       # bottom landing: its open side is the way out onto the walkway
 HEAD = 120.0          # granite threshold at street level before the first riser
+HEAD_ISLAND = 60.0    # island stairs: each notch, with room for job 57's end piers, fits its 12 degree gap
 STAIR_CLEAR = DP.STAIR_W   # 400
 CHEEK = 30.0          # river-side cheek wall
 BACK0 = CHEEK + STAIR_CLEAR    # 430
@@ -314,11 +318,18 @@ def land_z(x, y, top, bottom):
         if not t[0]:
             return None
         a = t[9] if len(t) > 9 else None
-        if a is not None and ("HLOD" in a.get_class().get_name() or "HLOD" in a.get_actor_label()):
+        if a is not None and ("HLOD" in a.get_class().get_name() or "HLOD" in a.get_actor_label()
+                              or is_water(a, t[5].z)):
             ign.append(a)
             continue
         return t[5].z
     return None
+
+
+def is_water(a, z):
+    """Job 54's water sheets (the inlet at WATER_Z, the river at RIVER_Z) are not ground: traces go on to the bed."""
+    label = a.get_actor_label()
+    return label.startswith("rwr_") and ("water" in label.lower() or abs(z - WATER_Z) < 1.0 or abs(z - RIVER_Z) < 1.0)
 
 
 def channel_state(x, y):
@@ -936,6 +947,7 @@ RWL_PLINTH_HALF = 40.0
 RWL_PLINTH_FRONT = -6.0
 RWL_PLINTH_TOP = DP.RW_WALK_Z + 38.0
 RWL_ZE0 = DP.RW_WALK_Z + 366.0
+PIER_ROOM = RWL_PLINTH_HALF + 10.0          # an island stair's notch keeps this clear of a plot boundary near the wall line
 END_CHEEK = 25.0          # stone end cheek closing the planted bed where a wall run meets a building plot
 
 
@@ -944,48 +956,55 @@ def cm_per_deg(th, off):
     return math.hypot(b[0] - a[0], b[1] - a[1]) / 0.01
 
 
-def pier_frame(a, dirn):
-    """Centre of job 56's end pier at plot boundary a, and the unit tangent pointing into the wall run (dirn +1: the
-    run lies at larger angles)."""
-    c = rp(a, W_OFF + RWL_PIER_O)
+def pier_frame(a, dirn, sgn=1.0):
+    """Centre of the building job's end pier at plot boundary a (job 56's outer, sgn +1; job 57's on the island, sgn
+    -1), and the unit tangent pointing into the wall run (dirn +1: the run lies at larger angles)."""
+    c = rp(a, sgn * (W_OFF + RWL_PIER_O))
     yaw = math.radians(DP.at(a, 0.0)[2] + 90.0)
     t = (math.cos(yaw), math.sin(yaw))
-    p0, p1 = rp(a, W_OFF), rp(a + 0.01, W_OFF)
+    p0, p1 = rp(a, sgn * W_OFF), rp(a + 0.01, sgn * W_OFF)
     if (p1[0] - p0[0]) * t[0] + (p1[1] - p0[1]) * t[1] < 0.0:
         t = (-t[0], -t[1])
     return c, (t[0] * dirn, t[1] * dirn)
 
 
-def has_pier(a, pts):
-    c, _ = pier_frame(a, 1.0)
+def has_pier(a, pts, sgn=1.0):
+    c, _ = pier_frame(a, 1.0, sgn)
     return any(math.hypot(x - c[0], y - c[1]) < 8.0 for x, y in pts)
 
 
-def rwl_bay_end_plane(a, dirn):
-    """The plane job 56's end bay (its entablature, cornice and architrave tiles) stops at, at plot boundary a, moved
-    0.5 cm into the wall run. Must match rw_lounges.py: plan_units (UNIT_TARGET 1750, BAY_TARGET 440, the arc measured
-    over 40 chords on the wall line) and ring_box (pad 1 cm) for the tiles off(0..50), off(-15..55), off(-3..0)."""
-    plot = next((p for p in DP.OUTER_PLOTS if abs((a - p[0] + 180.0) % 360.0 - 180.0) < 1e-6
-                 or abs((a - p[1] + 180.0) % 360.0 - 180.0) < 1e-6), None)
-    if plot is None:
+ISLAND_UNITS = (3, 3, 3, 3, 2, 3, 3, 2)   # job 57's units per island plot (rw_island.py ARC_UNITS): must match it
+
+
+def rwl_bay_end_plane(a, dirn, sgn=1.0):
+    """The plane the building job's end bay (its entablature, cornice, architrave and soffit tiles) stops at, at plot
+    boundary a, moved 0.5 cm into the wall run (sgn +1: job 56, outer bank; -1: job 57, island). Must match
+    rw_lounges.py / rw_island.py: plan_units (job 56: UNIT_TARGET 1750; job 57: ISLAND_UNITS; BAY_TARGET 440, the arc
+    measured over 40 chords on the wall line) and ring_box (pad 1 cm) for the tiles off(0..50), off(-15..55),
+    off(-3..0) and off(20..80)."""
+    plots = DP.OUTER_PLOTS if sgn > 0 else DP.ISLAND_PLOTS
+    pi = next((i for i, p in enumerate(plots) if abs((a - p[0] + 180.0) % 360.0 - 180.0) < 1e-6
+               or abs((a - p[1] + 180.0) % 360.0 - 180.0) < 1e-6), None)
+    if pi is None:
         return None
-    a0, a1 = plot
-    pts = [rp(a0 + (a1 - a0) * i / 40.0, W_OFF) for i in range(41)]
+    a0, a1 = plots[pi]
+    pts = [rp(a0 + (a1 - a0) * i / 40.0, sgn * W_OFF) for i in range(41)]
     arc = sum(math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(40))
-    n = max(1, int(round(arc / 1750.0)))
+    n = max(1, int(round(arc / 1750.0))) if sgn > 0 else ISLAND_UNITS[pi % len(ISLAND_UNITS)]
     nb = max(3, int(round(arc / n / 440.0)))
     bay = (a1 - a0) / n / nb
     at_start = abs((a - a0 + 180.0) % 360.0 - 180.0) < 1e-6
     th0, th1 = (a0, a0 + bay) if at_start else (a1 - bay, a1)
-    m0, m1 = rp(th0, W_OFF + 25.0), rp(th1, W_OFF + 25.0)
+    m0, m1 = rp(th0, sgn * (W_OFF + 25.0)), rp(th1, sgn * (W_OFF + 25.0))
     ln = math.hypot(m1[0] - m0[0], m1[1] - m0[1])
     u = ((m1[0] - m0[0]) / ln, (m1[1] - m0[1]) / ln)
     if at_start:
         u = (-u[0], -u[1])                    # pointing out of the plot, into the wall run
-    ref = rp(a, W_OFF)
+    ref = rp(a, sgn * W_OFF)
     reach = -1e9
-    for o0, o1 in ((0.0, 50.0), (-15.0, 55.0), (-3.0, 0.0)):
-        p00, p10, p01, p11 = rp(th0, W_OFF + o0), rp(th1, W_OFF + o0), rp(th0, W_OFF + o1), rp(th1, W_OFF + o1)
+    for o0, o1 in ((0.0, 50.0), (-15.0, 55.0), (-3.0, 0.0), (20.0, 80.0)):
+        o0, o1 = sgn * (W_OFF + o0), sgn * (W_OFF + o1)
+        p00, p10, p01, p11 = rp(th0, o0), rp(th1, o0), rp(th0, o1), rp(th1, o1)
         q0 = ((p00[0] + p01[0]) / 2.0, (p00[1] + p01[1]) / 2.0)
         q1 = ((p10[0] + p11[0]) / 2.0, (p10[1] + p11[1]) / 2.0)
         lq = math.hypot(q1[0] - q0[0], q1[1] - q0[1])
@@ -1013,7 +1032,7 @@ def side_plane(c, t, s):
 
 def wall_end(mb, a, dirn, sgn, pier, far, f_far):
     """Closes a terraced wall run at the boundary a of a building plot (dirn +1: the run starts at a, -1: it ends
-    there). Without a job 56 pier: the bed gets a 25 cm stone end cheek. With one: the lower step runs on to the
+    there). Without a job 56 / 57 pier: the bed gets a 25 cm stone end cheek. With one: the lower step runs on to the
     boundary in front of the pier, a stone cheek closes the bed in front of the pier, and over the pier only the upper
     wall's top (from the pier top to the coping) and the coping run on, stopping 0.5 cm short of the arcade's
     end bay; the full-height wall stops 0.5 cm clear of the pier and its plinth.
@@ -1044,15 +1063,20 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
         prism("stone", 0.0, TER_T2, BASE, COPING_TOP - 12.0, a, None, tc, fc)
         prism("granite", -4.0, COP_BACK, COPING_TOP - 12.0, COPING_TOP, a, None, tc, fc)
         return tc, fc, None
-    c, t = pier_frame(a, dirn)
+    c, t = pier_frame(a, dirn, sgn)
+    # the arcade's pier and plinth are boxes square to the ring's normal at offset 0, which turns off the wall line's
+    # normal by up to 0.6 degree (most on the island): over the 40 cm in front of the pier their front faces come up
+    # to `slack` cm nearer the walkway than the wall line. What stands in front of them keeps that much further off.
+    turn = (DP.at(a, W)[2] - DP.at(a, 0.0)[2] + 180.0) % 360.0 - 180.0
+    slack = (RWL_PLINTH_HALF + 0.5) * abs(math.tan(math.radians(turn)))
     p40 = side_plane(c, t, RWL_PLINTH_HALF + 0.5)
     p35 = side_plane(c, t, RWL_PIER_HALF + 0.5)
-    pend = rwl_bay_end_plane(a, dirn) or side_plane(c, t, 3.5)
+    pend = rwl_bay_end_plane(a, dirn, sgn) or side_plane(c, t, 3.5)
     t40 = plane_theta(p40, W, a + dirn * (RWL_PLINTH_HALF + 0.5) / per)
     t35 = plane_theta(p35, W, a + dirn * (RWL_PIER_HALF + 0.5) / per)
     tend = plane_theta(pend, W, a + dirn * 2.0 / per)
     if (t40 - far) * dirn >= 0.0:
-        log(f"WARNING: the wall run at {a:.1f} deg is too short to meet job 56's end pier; only its cheek is built")
+        log(f"WARNING: the wall run at {a:.1f} deg is too short to meet the end pier there; only its cheek is built")
         return wall_end(mb, a, dirn, sgn, False, far, f_far)
     # lower step, its LED and coping: on to the boundary, in front of the pier
     prism("granite", WALK_BACK, TER_BED0, BASE, WALK_TOP + 35.0, a, None, t40, p40)
@@ -1060,9 +1084,9 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
     prism("granite", TER_FACE - 4.0, TER_BED0 + 5.0, T1, T1 + 10.0, a, None, t40, p40)
     prism("led", TER_FACE - 2.5, TER_FACE - 0.5, T1 - 2.0, T1 - 0.5, a, None, t40, p40)
     # end cheek closing the bed, in front of the pier face, over the plinth's front
-    prism("stone", TER_BED0, RWL_PLINTH_FRONT - 0.5, BASE, T1, a, None, t40, p40)
-    prism("stone", RWL_PLINTH_FRONT - 0.5, -0.1, RWL_PLINTH_TOP + 0.5, T1, a, None, t40, p40)
-    prism("granite", TER_BED0 + 5.0, -0.1, T1, T1 + 10.0, a, None, t40, p40)
+    prism("stone", TER_BED0, RWL_PLINTH_FRONT - 0.5 - slack, BASE, T1, a, None, t40, p40)
+    prism("stone", RWL_PLINTH_FRONT - 0.5 - slack, -0.1 - slack, RWL_PLINTH_TOP + 0.5, T1, a, None, t40, p40)
+    prism("granite", TER_BED0 + 5.0, -0.1 - slack, T1, T1 + 10.0, a, None, t40, p40)
     # upper wall: over the plinth beside the pier, then over the pier top to the coping
     prism("stone", 0.0, TER_T2, RWL_PLINTH_TOP + 0.5, COPING_TOP - 12.0, t35, p35, t40, p40)
     prism("stone", 0.0, TER_T2, RWL_ZE0 + 0.5, COPING_TOP - 12.0, tend, pend, t35, p35)
@@ -1097,8 +1121,37 @@ class Stair:
     30..430, the back wall 430..500)."""
 
     def __init__(self, th, outer, idx):
+        self._place(th, outer, idx)
+        if not outer:
+            # the island ring is tight: a stair centred on its flight reaches past the next plot's boundary at the back
+            # of its notch (job 57's rooms are radial), and job 57's end piers, plinths and cornices reach PIER_ROOM
+            # past the boundaries near the wall line. Centre that envelope in the gap between the two plots.
+            lo, hi = self.footprint(PIER_ROOM)
+            d = th - (lo + hi) / 2.0
+            if abs(d) > 1e-4:
+                self._place(th + d, outer, idx)
+
+    def footprint(self, pier_room=0.0):
+        """Ring angles (exact, offset by offset) the notch spans, over its corners from the wall line to the back;
+        the corners in the pier zone (the wall line to 65 cm behind it) widened by pier_room cm."""
+        ref = self.th
+        ths = []
+        for sv in (self.s_of(-self.head), self.s_of(self.L + END_W)):
+            for n in (-15.0, 65.0, BACK1 + 10.0):
+                x, y = self.fr.pt(sv, n)
+                o = offset_of(x, y)
+                a, b = LA + o, LB + o
+                t = math.degrees(math.atan2((y - CENTRE[1]) / b, (x - CENTRE[0]) / a)) % 360.0
+                t = ref + (t - ref + 180.0) % 360.0 - 180.0
+                if n < BACK1:
+                    t += math.copysign(pier_room / cm_per_deg(t, o), t - ref)
+                ths.append(t)
+        return min(ths), max(ths)
+
+    def _place(self, th, outer, idx):
         self.th = th
         self.outer = outer
+        self.head = HEAD if outer else HEAD_ISLAND
         self.sgn = 1.0 if outer else -1.0
         self.W = self.sgn * W_OFF
         self.flights = [9, 10, 9] if outer else [14, 14]
@@ -1117,7 +1170,7 @@ class Stair:
         self.s_top = -self.dirn * self.L / 2.0
         self.ok = False
         # where the terraced wall stops either side: planes across the stair at its two ends
-        s_a, s_b = self.s_of(-HEAD), self.s_of(self.L + END_W)
+        s_a, s_b = self.s_of(-self.head), self.s_of(self.L + END_W)
         self.cut_a = (self._theta_for_s(self.fr, s_a), lambda x, y, s=s_a: self.fr.local((x, y))[0] - s)
         self.cut_b = (self._theta_for_s(self.fr, s_b), lambda x, y, s=s_b: self.fr.local((x, y))[0] - s)
         self.span = (min(self.cut_a[0], self.cut_b[0]), max(self.cut_a[0], self.cut_b[0]))
@@ -1148,12 +1201,12 @@ class Stair:
         self.box(B, mat, r - thick / 2.0, r + thick / 2.0, n0, n1, z0, z1, key)
 
     def aabb(self):
-        s0, s1 = self.s_of(-HEAD), self.s_of(self.L + END_W)
+        s0, s1 = self.s_of(-self.head), self.s_of(self.L + END_W)
         return self.fr.aabb(min(s0, s1), max(s0, s1), -BALC - 10.0, BACK1 + 10.0, BASE, G + 130.0)
 
     def in_notch(self, x, y, pad=0.0):
         s, n = self.fr.local((x, y))
-        lo, hi = sorted((self.s_of(-HEAD), self.s_of(self.L + END_W)))
+        lo, hi = sorted((self.s_of(-self.head), self.s_of(self.L + END_W)))
         return lo - pad <= s <= hi + pad and -5.0 - pad <= n <= BACK1 + pad
 
     def coping_lines(self):
@@ -1161,7 +1214,7 @@ class Stair:
         level over the threshold and the landings, parallel to the nosings down each flight. Broken at the outer
         stairs' balcony landing (the balcony has its own glass)."""
         segs = []
-        cur = [(-HEAD, G), (0.0, G)]
+        cur = [(-self.head, G), (0.0, G)]
         r_s, z_s = 0.0, G
         first = True
         i = 0
@@ -1247,8 +1300,8 @@ def build_stair(B, st):
     """One stair (see the docstring and Stair)."""
     led_n0, led_n1 = CHEEK + 2.0, BACK0 - 2.0
     # threshold at street level over a solid header; a granite nose and an LED under it
-    st.box(B, "stone_solid", -HEAD, 0.0, CHEEK, BACK0, BASE, G - 3.0, key="step")
-    st.box(B, "granite", -HEAD, 3.0, CHEEK, BACK0, G - 3.0, G + 1.0, key="threshold")
+    st.box(B, "stone_solid", -st.head, 0.0, CHEEK, BACK0, BASE, G - 3.0, key="step")
+    st.box(B, "granite", -st.head, 3.0, CHEEK, BACK0, G - 3.0, G + 1.0, key="threshold")
     st.box(B, "led", 0.0, 1.5, led_n0, led_n1, G - 5.5, G - 3.5)
     balcony = None
     for s in st.steps:
@@ -1304,8 +1357,8 @@ def build_stair(B, st):
         count("balconies")
     mesh_actor(f"stair_{st.name}_cheek", mb, "/Stairs")
     # back retaining wall, bottom end wall, their copings and glass
-    st.box(B, "stone", -HEAD, st.L, BACK0, BACK1, BASE, G + 3.0, key="backwall")
-    st.box(B, "granite", -HEAD, st.L + END_W, BACK0, BACK1, G + 3.0, COPING_TOP, key="coping")
+    st.box(B, "stone", -st.head, st.L, BACK0, BACK1, BASE, G + 3.0, key="backwall")
+    st.box(B, "granite", -st.head, st.L + END_W, BACK0, BACK1, G + 3.0, COPING_TOP, key="coping")
     st.box(B, "stone", st.L, st.L + END_W, 0.0, BACK1, BASE, G + 3.0, key="endwall")
     st.box(B, "granite", st.L - 4.0, st.L + END_W, -4.0, BACK0, G + 3.0, COPING_TOP, key="coping")
     n_back = (BACK0 + BACK1) / 2.0
@@ -1316,7 +1369,7 @@ def build_stair(B, st):
     st.cross(B, "steel", r_end, CHEEK / 2.0 + 3.0, n_back - 3.5, COPING_TOP + 103.0, COPING_TOP + 108.0, 6.0, key="cap")
     glass_line(B, st, [(st.L + 5.0, COPING_TOP), (st.L + END_W, COPING_TOP)], RAIL_N, 0.0)
     # top end: glass across from the cheek's balustrade to the terraced wall's, over the drop beside the threshold
-    r_top = -HEAD + 1.5
+    r_top = -st.head + 1.5
     st.cross(B, "glass", r_top, CHEEK / 2.0 + 1.0, RAIL_N, G + 15.0, G + 118.0)
     st.cross(B, "steel", r_top, CHEEK / 2.0 + 3.0, RAIL_N, G + 118.0, G + 123.0, 6.0, key="cap")
     count("stairs")
@@ -1872,7 +1925,7 @@ def run():
 
     # ---- who owns what round the loop, and where the channel is carved
     outer_walls, outer_built, rwl_pts = wall_arcs(DP.OUTER_PLOTS, "rwl_", True)
-    island_walls, island_built, _ = wall_arcs(DP.ISLAND_PLOTS, "rwi_", False)
+    island_walls, island_built, rwi_pts = wall_arcs(DP.ISLAND_PLOTS, "rwi_", False)
     chan = {True: sample_channel(True), False: sample_channel(False)}
 
     def walk_at(outer, th):
@@ -1899,7 +1952,7 @@ def run():
             st.ok = True
             buried = notch_buried(st)
             if buried is not None:
-                c = [st.fr.pt(st.s_of(r), n) for r, n in ((-HEAD, 0.0), (-HEAD, BACK1), (st.L + END_W, BACK1),
+                c = [st.fr.pt(st.s_of(r), n) for r, n in ((-st.head, 0.0), (-st.head, BACK1), (st.L + END_W, BACK1),
                                                          (st.L + END_W, 0.0))]
                 log(f"LOWER_LANDSCAPE stair {st.name}: the ground stands up to {buried:.0f} cm over its treads; open it "
                     "(landscape, and any ground plane) inside " + " ".join(f"({x:.0f}, {y:.0f})" for x, y in c)
@@ -1965,13 +2018,16 @@ def run():
             if not (walk_at(outer, arc[0]) or walk_at(outer, (arc[0] + arc[1]) / 2.0) or walk_at(outer, arc[1])):
                 log(f"{side} wall {arc[0]:.1f}-{arc[1]:.1f}: skipped, the channel is not carved there")
                 continue
-            # ends against a building plot: an end cheek, or the meeting with job 56's end pier
+            # ends against a building plot: an end cheek, or the meeting with job 56's / 57's end pier
             main = list(arc)
             for k, dirn in ((0, 1.0), (1, -1.0)):
                 a = arc[k]
                 if not at_plot(a):
                     continue
-                pier = outer and has_pier(a, rwl_pts)
+                # jobs 56 and 57 put an end pier on every plot boundary they build; before they have run, leave room
+                # for one (a re-run after them closes any plot end they leave without one)
+                sib_pts = rwl_pts if outer else rwi_pts
+                pier = not sib_pts or has_pier(a, sib_pts, sgn)
                 mb = MeshB()
                 far = main[1 - k]
                 th, f, fr = wall_end(mb, a, dirn, sgn, pier, far, cuts.at(far))
@@ -1982,7 +2038,7 @@ def run():
                 tag = f"{'o' if outer else 'i'}{ai:02d}{'ab'[k]}"
                 if clear_rw.is_clear(*bx, margin=0.0, what=f"{side} wall end {tag}"):
                     mesh_actor(f"wallend_{tag}", mb, "/Walls")
-                    count("wall_ends_at_job56_piers" if pier else "wall_end_cheeks")
+                    count("wall_ends_at_piers" if pier else "wall_end_cheeks")
                 main[k] = th
                 if f is not None:
                     cuts.add(th, f)
