@@ -77,6 +77,17 @@ so nothing floats or sinks. Island paving follows the traced ground cell by cell
 
 Units cm, z up, +y north, +x toward the bay.
 
+Photoreal pass (job 206, Dec 13, SWARM.md "Detail and props (94-111)"): the balustrades are real meshes now, not
+stretched cubes: a chamfered 1.6 cm glass panel clamped in a steel shoe channel, a brushed steel cap rail with a
+rounded top; the stone copings and the water-edge kerb are swept profiles (chamfered arris, drip groove under the
+coping, bullnose on the kerb) that follow the rings exactly; the planted beds are denser, over a dark gravel mulch
+instead of bare soil; the bridge decks have a granite border. Bugs fixed: job 201's water and falls pieces (rwf_)
+are left out of the ground traces (a water sheet read as ground and skipped the inlet walls, overlook and road
+bridge); the road bridge's asphalt toe sat exactly on the road's paint (it starts 0.8 cm over the road now); the
+stair's bottom tread and the walkway paving were two surfaces at the same height (the tread is 0.5 cm proud now);
+the island edge paving was a one-sided sheet with no clearance check (it has thickness and a clearance check); the
+glass balustrade was placed even where its wall piece had been skipped (it only goes over a built run now).
+
 Run in the live editor (PC session only, after job 54 rw_river, in wave 3 with 56 and 57; best after them):
     py "Scripts/rw_banks.py"
 Log: rw_banks.txt next to this script.
@@ -104,7 +115,8 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 P = "rwb_"
 FOLDER = "City/RiverWalk/Banks"
 ASSETS = "/Game/City/RiverWalk/Banks"
-RW_PREFIXES = ("rwb_", "rwl_", "rwi_", "rwx_", "rws_")    # River Walk jobs 55-59 (traces ignore them; job 54's ground counts)
+RW_PREFIXES = ("rwb_", "rwl_", "rwi_", "rwx_", "rws_", "rwf_")  # River Walk jobs 55-59 and 201's water (traces ignore
+# them: a water sheet is not ground; job 54's ground planes (rwr_) do count)
 CUBE = "/Engine/BasicShapes/Cube"
 FLIP = True          # triangle winding of generated meshes, as tower_city_bay.py / out_seawall.py / city_grid.py
 
@@ -136,6 +148,17 @@ COP_BACK = 74.0       # back edge of the top coping (paving at street level star
 RAIL_N = 35.0         # glass balustrade line on the top coping
 WALK_BACK = TER_FACE - 3.0     # the walkway stops at the plinth
 
+# swept stone sections: closed profiles [(d, z)] (d from the wall line, z absolute) that ring_profile sweeps round the
+# rings, so the copings and the kerb keep exact curves with a chamfered arris and a drip groove.
+COPE_SECTION = [(-4.0, COPING_TOP - 12.0), (-2.8, COPING_TOP - 12.0), (-2.8, COPING_TOP - 10.9),
+                (-2.2, COPING_TOP - 10.9), (-2.2, COPING_TOP - 12.0), (COP_BACK, COPING_TOP - 12.0),
+                (COP_BACK, COPING_TOP - 0.8), (COP_BACK - 0.8, COPING_TOP), (-2.6, COPING_TOP),
+                (-4.0, COPING_TOP - 1.5)]
+LSTEP_SECTION = [(TER_FACE - 4.0, T1), (TER_BED0 + 5.0, T1), (TER_BED0 + 5.0, T1 + 10.0),
+                 (TER_FACE - 2.0, T1 + 10.0), (TER_FACE - 2.0, T1 + 1.0)]
+KERB_SECTION = [(-3.0, WALK_TOP - 10.0), (30.0, WALK_TOP - 10.0), (30.0, KERB_TOP), (2.2, KERB_TOP),
+                (0.6, KERB_TOP - 0.6), (-3.0, KERB_TOP - 2.0)]
+
 # stairs (local frame: r runs down the stair from the street, n into the bank from the wall line)
 TREAD = 33.0
 LANDING = 150.0
@@ -147,6 +170,7 @@ BACK0 = CHEEK + STAIR_CLEAR    # 430
 BACK1 = BACK0 + 70.0           # 500
 END_W = 70.0          # bottom end wall
 BALC = 80.0           # outer stairs: first landing projects this far over the walkway
+NOSE_SECTION = [(-5.0, 0.0), (3.0, 0.0), (3.0, 1.4), (2.4, 2.2), (2.4, 3.5), (1.8, 4.0), (-5.0, 4.0)]  # tread nosing
 
 # footbridges
 BR_W = 600.0
@@ -173,9 +197,10 @@ OV_RISERS = 9
 OV_TREAD = 35.0
 
 MATS = {}
+PARTS = {}         # the repeated small pieces as real meshes (glass panel, cap rail, shoe channel), built in run()
 CNT = {}
 L = []
-_IGN = []          # actors every landscape trace ignores (River Walk jobs 55-59, HLOD stand-ins)
+_IGN = []          # actors every landscape trace ignores (River Walk jobs 55-59, 201's water, HLOD stand-ins)
 _world = [None]
 
 
@@ -675,8 +700,99 @@ class MeshB:
         else:
             T.extend([(b, b + 2, b + 1), (b, b + 3, b + 2)])
 
+    def tri(self, sec, pts, nrms, want):
+        cr = _cross(_sub(pts[1], pts[0]), _sub(pts[2], pts[0]))
+        if abs(cr[0]) + abs(cr[1]) + abs(cr[2]) < 1e-4:
+            return
+        if nrms is None:
+            ln = math.sqrt(_dot(cr, cr))
+            f = 1.0 if _dot(cr, want) >= 0.0 else -1.0
+            nrms = [(f * cr[0] / ln, f * cr[1] / ln, f * cr[2] / ln)] * 3
+        if sec not in self.secs:
+            self.secs[sec] = ([], [], [], [])
+            self.order.append(sec)
+        V, Nn, U, T = self.secs[sec]
+        b = len(V)
+        for p, n in zip(pts, nrms):
+            V.append(p)
+            Nn.append(n)
+            U.append(((p[0] + p[1]) / 100.0, p[2] / 100.0) if abs(n[2]) < 0.7 else (p[0] / 100.0, p[1] / 100.0))
+        T.append((b, b + 1, b + 2) if _dot(cr, want) >= 0.0 else (b, b + 2, b + 1))
+
     def empty(self):
         return not self.order
+
+
+def lbox(mb, sec, x0, x1, y0, y1, z0, z1):
+    """An axis-aligned box in a mesh's local space (for the small parts: shoe jaws, inlays)."""
+    for quad, want in (
+        (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), (0.0, 0.0, 1.0)),
+        (((x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0)), (0.0, 0.0, -1.0)),
+        (((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)), (0.0, -1.0, 0.0)),
+        (((x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0)), (0.0, 1.0, 0.0)),
+        (((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)), (-1.0, 0.0, 0.0)),
+        (((x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)), (1.0, 0.0, 0.0)),
+    ):
+        mb.quad(sec, list(quad), None, want)
+
+
+def _tri2d(prof):
+    """Triangles (index triples) of a simple polygon, ear-clipped (so the concave drip groove closes cleanly too)."""
+    n = len(prof)
+    idx = list(range(n))
+    area = sum(prof[i][0] * prof[(i + 1) % n][1] - prof[(i + 1) % n][0] * prof[i][1] for i in range(n))
+    if area < 0:
+        idx.reverse()
+    out = []
+    while len(idx) > 3:
+        for i in range(len(idx)):
+            ia, ib, ic = idx[i - 1], idx[i], idx[(i + 1) % len(idx)]
+            a, b, c = prof[ia], prof[ib], prof[ic]
+            if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) <= 1e-9:
+                continue
+            if any(not (j in (ia, ib, ic)) and _in_tri(prof[j], a, b, c) for j in idx):
+                continue
+            out.append((ia, ib, ic))
+            idx.pop(i)
+            break
+        else:  # a self-touching profile: stop rather than loop
+            return out
+    if len(idx) == 3:
+        out.append(tuple(idx))
+    return out
+
+
+def _in_tri(p, a, b, c):
+    return ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 1e-9
+            and (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0]) > 1e-9
+            and (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0]) > 1e-9)
+
+
+def profile_solid(mb, sec, prof, length=100.0, along="x"):
+    """A 2D profile [(a, b)] extruded 100 cm (or `length`) along local x (a -> local y, b -> local z) or along local
+    y (a -> local x, b -> local z), both ends closed. For the repeated small parts, which instances then stretch
+    along the extrusion only (the profile never distorts)."""
+    n = len(prof)
+    area = sum(prof[i][0] * prof[(i + 1) % n][1] - prof[(i + 1) % n][0] * prof[i][1] for i in range(n))
+    if area < 0:
+        prof = list(reversed(prof))
+    h0, h1 = -length / 2.0, length / 2.0
+    for i in range(n):
+        a0, b0 = prof[i]
+        a1, b1 = prof[(i + 1) % n]
+        na, nb = b1 - b0, -(a1 - a0)
+        ln = math.hypot(na, nb) or 1.0
+        want = (0.0, na / ln, nb / ln) if along == "x" else (na / ln, 0.0, nb / ln)
+        if along == "x":
+            pts = [(h0, a0, b0), (h1, a0, b0), (h1, a1, b1), (h0, a1, b1)]
+        else:
+            pts = [(a0, h0, b0), (a0, h1, b0), (a1, h1, b1), (a1, h0, b1)]
+        mb.quad(sec, pts, None, want)
+    for h, sgn in ((h1, 1.0), (h0, -1.0)):
+        want = (sgn, 0.0, 0.0) if along == "x" else (0.0, sgn, 0.0)
+        for ia, ib, ic in _tri2d(prof):
+            pts = [(h, *prof[k]) if along == "x" else (prof[k][0], h, prof[k][1]) for k in (ia, ib, ic)]
+            mb.tri(sec, pts, None, want)
 
 
 def ring_prism(mb, sec, ths, o_a, o_b, z0, z1, end0=None, end1=None, bottom=False):
@@ -719,6 +835,57 @@ def ring_prism(mb, sec, ths, o_a, o_b, z0, z1, end0=None, end1=None, bottom=Fals
         w = (m_end[0] - m_in[0], m_end[1] - m_in[1], 0.0)
         mb.quad(sec, [(a[0], a[1], Z0[idx]), (b[0], b[1], Z0[idx]), (b[0], b[1], Z1[idx]), (a[0], a[1], Z1[idx])],
                 None, w)
+
+
+def ring_profile(mb, sec, ths, prof, of, rad=1.0, e0=None, e1=None):
+    """Sweep a closed profile [(d, z)] round a ring over the angles ths: of(d) gives the ring offset of d, rad (+1/-1)
+    the sign d has in that offset. Vertices are shared round the curve so curved faces shade smooth; duplicate a
+    profile point to keep an edge hard. Both ends are capped and are cut flush to the planes e0 / e1."""
+    n = len(prof)
+    area = sum(prof[i][0] * prof[(i + 1) % n][1] - prof[(i + 1) % n][0] * prof[i][1] for i in range(n))
+    if area < 0:
+        prof = list(reversed(prof))
+    pn = []
+    for k in range(n):
+        acc = []
+        for ka in ((k - 1) % n, k):
+            d0, z0 = prof[ka]
+            d1, z1 = prof[(ka + 1) % n]
+            nn, nz = z1 - z0, -(d1 - d0)
+            ln = math.hypot(nn, nz) or 1.0
+            acc.append((nn / ln, nz / ln))
+        v = (acc[0][0] + acc[1][0], acc[0][1] + acc[1][1])
+        ln = math.hypot(*v) or 1.0
+        pn.append((v[0] / ln, v[1] / ln))
+    T = [[t for t in ths] for _ in range(n)]
+    if e0 is not None:
+        for k in range(n):
+            T[k][0] = plane_theta(e0, of(prof[k][0]), ths[0])
+    if e1 is not None:
+        for k in range(n):
+            T[k][-1] = plane_theta(e1, of(prof[k][0]), ths[-1])
+    for i in range(len(ths) - 1):
+        for k in range(n):
+            ka = (k + 1) % n
+            p0, p1 = prof[k], prof[ka]
+            pts, nrms = [], []
+            for tt, pp, nn in ((T[k][i], p0, pn[k]), (T[ka][i], p1, pn[ka]),
+                               (T[ka][i + 1], p1, pn[ka]), (T[k][i + 1], p0, pn[k])):
+                x, y = rp(tt, of(pp[0]))
+                nx, ny = nrm(tt, of(pp[0]))
+                pts.append((x, y, pp[1]))
+                nrms.append((rad * nx * nn[0], rad * ny * nn[0], nn[1]))
+            nx, ny = nrm(T[k][i], of(p0[0]))     # the face's outward side (the winding is chosen from it)
+            want = (rad * nx * pn[k][0], rad * ny * pn[k][0], pn[k][1])
+            mb.quad(sec, pts, nrms, want)
+    for idx, sgn in ((0, -1.0), (len(ths) - 1, 1.0)):
+        want = (sgn * tng(ths[idx], of(0.0))[0], sgn * tng(ths[idx], of(0.0))[1], 0.0)
+        for ia, ib, ic in _tri2d(prof):
+            pts = []
+            for k in (ia, ib, ic):
+                x, y = rp(T[k][idx], of(prof[k][0]))
+                pts.append((x, y, prof[k][1]))
+            mb.tri(sec, pts, None, want)
 
 
 def build_mesh(name, mb):
@@ -830,6 +997,12 @@ class Batch:
             return
         self.add(key or mat, CUBE, mat, xform(x, y, z, yaw, pitch, sx / 100.0, sy / 100.0, sz / 100.0))
 
+    def piece(self, key, part, mat, x, y, z, yaw=0.0, pitch=0.0, sx=1.0, sy=1.0):
+        """A real mesh part (PARTS[part]) at x, y, z, stretched by sx along its x and sy along its y."""
+        if PARTS.get(part) is None or sx < 0.01 or sy < 0.01:
+            return
+        self.add(key, PARTS[part], mat, xform(x, y, z, yaw, pitch, sx, sy, 1.0))
+
     def flush(self):
         n = 0
         seen = {}
@@ -844,6 +1017,38 @@ class Batch:
             n += len(ts)
         count("instances", n)
         self.q = {}
+
+
+def build_parts():
+    """The repeated balustrade pieces as real meshes (stretched along x by each instance, so the section never
+    distorts): a chamfered glass panel, a rounded cap rail and the shoe channel it clamps into. All z from the base."""
+    mb = MeshB()
+    profile_solid(mb, "glass", [(-0.8, 2.0), (0.8, 2.0), (0.8, 110.6), (0.5, 111.0), (-0.5, 111.0), (-0.8, 110.6)])
+    PARTS["glass"] = build_mesh("SM_RWB_PartGlass", mb)
+    mb = MeshB()
+    profile_solid(mb, "steel", [(d, z + 111.0) for d, z in CAP_SECTION])
+    PARTS["cap"] = build_mesh("SM_RWB_PartCapRail", mb)
+    mb = MeshB()
+    lbox(mb, "black", -50.0, 50.0, -3.5, 3.5, 0.0, 2.0)
+    lbox(mb, "black", -50.0, 50.0, -3.5, -0.9, 2.0, 8.0)
+    lbox(mb, "black", -50.0, 50.0, 0.9, 3.5, 2.0, 8.0)
+    PARTS["shoe"] = build_mesh("SM_RWB_PartShoe", mb)
+    mb = MeshB()
+    profile_solid(mb, "granite", NOSE_SECTION, along="y")
+    PARTS["nosing"] = build_mesh("SM_RWB_PartNosing", mb)
+    mb = MeshB()
+    profile_solid(mb, "pale", [(-34.0, 0.0), (34.0, 0.0), (34.0, 17.0), (31.0, 20.0), (-31.0, 20.0), (-34.0, 17.0)])
+    PARTS["coping"] = build_mesh("SM_RWB_PartCoping", mb)
+
+
+def rail_ism(B, x, y, z, yaw, length, pitch=0.0):
+    """A shoe, chamfered glass panel and rounded cap rail, centred on x, y, standing on z (all one 116 cm rail)."""
+    if length < 5.0:
+        return 0
+    B.piece("shoe", "shoe", "black", x, y, z, yaw, pitch, length / 100.0)
+    B.piece("glass", "glass", "glass", x, y, z, yaw, pitch, (length - 0.6) / 100.0)
+    B.piece("cap", "cap", "steel", x, y, z, yaw, pitch, length / 100.0)
+    return 1
 
 
 class Fr:
@@ -1030,6 +1235,12 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
         e0, e1 = (f_near, f_far) if dirn > 0 else (f_far, f_near)
         ring_prism(mb, sec, ths, o(d0), o(d1), z0, z1, e0, e1)
 
+    def prof(sec, pf, t_near, f_near, t_far, f_far):
+        lo, hi = sorted((t_near, t_far))
+        ths = samples(lo, hi, LA + W_OFF, 60.0)
+        e0, e1 = (f_near, f_far) if dirn > 0 else (f_far, f_near)
+        ring_profile(mb, sec, ths, pf, o, sgn, e0, e1)
+
     per = cm_per_deg(a, W)
     if not pier:
         tc, fc = a + dirn * END_CHEEK / per, None
@@ -1037,12 +1248,12 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
             tc, fc = far, f_far
         prism("granite", WALK_BACK, TER_BED0, BASE, WALK_TOP + 35.0, a, None, tc, fc)
         prism("stone", TER_FACE, TER_BED0, WALK_TOP + 35.0, T1, a, None, tc, fc)
-        prism("granite", TER_FACE - 4.0, TER_BED0 + 5.0, T1, T1 + 10.0, a, None, tc, fc)
+        prof("granite", LSTEP_SECTION, a, None, tc, fc)
         prism("led", TER_FACE - 2.5, TER_FACE - 0.5, T1 - 2.0, T1 - 0.5, a, None, tc, fc)
         prism("stone", TER_BED0, 0.0, BASE, T1, a, None, tc, fc)
         prism("granite", TER_BED0 + 5.0, 0.0, T1, T1 + 10.0, a, None, tc, fc)
         prism("stone", 0.0, TER_T2, BASE, COPING_TOP - 12.0, a, None, tc, fc)
-        prism("granite", -4.0, COP_BACK, COPING_TOP - 12.0, COPING_TOP, a, None, tc, fc)
+        prof("granite", COPE_SECTION, a, None, tc, fc)
         return tc, fc, None
     c, t = pier_frame(a, dirn)
     p40 = side_plane(c, t, RWL_PLINTH_HALF + 0.5)
@@ -1057,7 +1268,7 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
     # lower step, its LED and coping: on to the boundary, in front of the pier
     prism("granite", WALK_BACK, TER_BED0, BASE, WALK_TOP + 35.0, a, None, t40, p40)
     prism("stone", TER_FACE, TER_BED0, WALK_TOP + 35.0, T1, a, None, t40, p40)
-    prism("granite", TER_FACE - 4.0, TER_BED0 + 5.0, T1, T1 + 10.0, a, None, t40, p40)
+    prof("granite", LSTEP_SECTION, a, None, t40, p40)
     prism("led", TER_FACE - 2.5, TER_FACE - 0.5, T1 - 2.0, T1 - 0.5, a, None, t40, p40)
     # end cheek closing the bed, in front of the pier face, over the plinth's front
     prism("stone", TER_BED0, RWL_PLINTH_FRONT - 0.5, BASE, T1, a, None, t40, p40)
@@ -1066,7 +1277,7 @@ def wall_end(mb, a, dirn, sgn, pier, far, f_far):
     # upper wall: over the plinth beside the pier, then over the pier top to the coping
     prism("stone", 0.0, TER_T2, RWL_PLINTH_TOP + 0.5, COPING_TOP - 12.0, t35, p35, t40, p40)
     prism("stone", 0.0, TER_T2, RWL_ZE0 + 0.5, COPING_TOP - 12.0, tend, pend, t35, p35)
-    prism("granite", -4.0, COP_BACK, COPING_TOP - 12.0, COPING_TOP, tend, pend, t40, p40)
+    prof("granite", COPE_SECTION, tend, pend, t40, p40)
     return t40, p40, pend
 
 
@@ -1213,10 +1424,39 @@ def extrude(mb, sec, P, rs, ztop, zbot, n0, n1, rdir, ndir, bottom=False):
                 (sgn * rd[0], sgn * rd[1], 0.0))
 
 
+def extrude_profile(mb, sec, P, rs, prof, zb, rdir, ndir):
+    """A closed profile [(dn, dz)] swept along the stations rs with its base z at zb (a list): real glass and cap
+    rail sections for the stair, bridge and overlook balustrades. P / rdir / ndir as in extrude."""
+    n = len(prof)
+    area = sum(prof[i][0] * prof[(i + 1) % n][1] - prof[(i + 1) % n][0] * prof[i][1] for i in range(n))
+    if area < 0:
+        prof = list(reversed(prof))
+    for k in range(n):
+        d0, z0 = prof[k]
+        d1, z1 = prof[(k + 1) % n]
+        nn, nz = z1 - z0, -(d1 - d0)
+        ln = math.hypot(nn, nz) or 1.0
+        want = (ndir[0] * nn / ln, ndir[1] * nn / ln, nz / ln)
+        for i in range(len(rs) - 1):
+            j = i + 1
+            mb.quad(sec, [P(rs[i], d0, zb[i] + z0), P(rs[i], d1, zb[i] + z1),
+                          P(rs[j], d1, zb[j] + z1), P(rs[j], d0, zb[j] + z0)], None, want)
+    for idx, sgn in ((0, -1.0), (len(rs) - 1, 1.0)):
+        want = (sgn * rdir[0], sgn * rdir[1], 0.0)
+        for ia, ib, ic in _tri2d(prof):
+            mb.tri(sec, [P(rs[idx], prof[k][0], zb[idx] + prof[k][1]) for k in (ia, ib, ic)], None, want)
+
+
+GLASS_SECTION = [(-0.8, 0.0), (0.8, 0.0), (0.8, 102.6), (0.5, 103.0), (-0.5, 103.0), (-0.8, 102.6)]
+CAP_SECTION = [(-3.0, 0.0), (3.0, 0.0), (3.0, 2.8), (2.5, 4.1), (1.4, 5.0), (-1.4, 5.0), (-2.5, 4.1), (-3.0, 2.8)]
+
+
 def rail(mb, P, rs, zb, n, rdir, ndir, h=103.0):
-    """Frameless glass (1.5 cm) with a brushed steel cap rail along stations rs, the glass standing on zb (a list)."""
-    extrude(mb, "glass", P, rs, [z + h for z in zb], zb, n - 0.75, n + 0.75, rdir, ndir)
-    extrude(mb, "steel", P, rs, [z + h + 5.0 for z in zb], [z + h for z in zb], n - 3.0, n + 3.0, rdir, ndir, True)
+    """Frameless glass (1.6 cm, chamfered edges) with a brushed steel cap rail (rounded top) along stations rs, the
+    glass standing on zb (a list)."""
+    g = [(n + d, z * h / 103.0) for d, z in GLASS_SECTION]
+    extrude_profile(mb, "glass", P, rs, g, zb, rdir, ndir)
+    extrude_profile(mb, "steel", P, rs, [(n + d, z) for d, z in CAP_SECTION], [z + h for z in zb], rdir, ndir)
 
 
 def clip_down(seg, zmax):
@@ -1234,13 +1474,17 @@ def clip_down(seg, zmax):
 
 
 def glass_line(B, st, pts, n, base_off):
-    """Level frameless glass with a steel cap rail along a polyline of (r, z): glass from z + base_off, 103 cm tall."""
+    """Frameless glass with a steel cap rail along a polyline of (r, z), standing on z + base_off (real mesh parts)."""
+    rd = st.rdir
+    yaw = math.degrees(math.atan2(rd[1], rd[0]))
     for (ra, za), (rb, zb) in zip(pts[:-1], pts[1:]):
         if abs(rb - ra) < 2.0:
             continue
         a, b = ra + 0.5, rb - 0.5
-        st.slope(B, "glass", a, b, n - 0.75, n + 0.75, za + base_off + 103.0, zb + base_off + 103.0, 103.0)
-        st.slope(B, "steel", ra, rb, n - 3.0, n + 3.0, za + base_off + 108.0, zb + base_off + 108.0, 5.0, key="cap")
+        z0, z1 = za + base_off, zb + base_off
+        ds = b - a
+        x, y = st.fr.pt((a + b) / 2.0, n)
+        rail_ism(B, x, y, (z0 + z1) / 2.0, yaw, math.hypot(ds, z1 - z0), math.degrees(math.atan2(z1 - z0, ds)))
 
 
 def build_stair(B, st):
@@ -1253,14 +1497,17 @@ def build_stair(B, st):
     balcony = None
     for s in st.steps:
         r0, r1, z = s["r0"], s["r1"], s["z"]
-        n_lo = -1.5 if s["kind"] == "bottom" else CHEEK
+        n_lo = -3.0 if s["kind"] == "bottom" else CHEEK   # butts the walkway's back edge, no shared surface
         st.box(B, "stone_solid", r0, r1, n_lo, BACK0, BASE, z - 4.0, key="step")
         if s["kind"] == "bottom":
-            st.box(B, "stone_solid", r0, r1, n_lo, BACK0, z - 4.0, z, key="tread")
+            st.box(B, "stone_solid", r0, r1, n_lo, BACK0, z - 4.0, z + 0.5, key="tread")
             continue
         # honed tread with a 3 cm nose; the front 8 cm is the dark granite nosing strip; LED under the nose
         st.box(B, "stone_solid", r0, r1 - 5.0, CHEEK, BACK0, z - 4.0, z, key="tread")
-        st.box(B, "granite", r1 - 5.0, r1 + 3.0, CHEEK, BACK0, z - 4.0, z, key="nosing")
+        nx, ny, nz = st.P(r1, (CHEEK + BACK0) / 2.0, z - 4.0)
+        rd = st.rdir
+        B.piece("nosing", "nosing", "granite", nx, ny, nz, math.degrees(math.atan2(rd[1], rd[0])), 0.0,
+                1.0, (BACK0 - CHEEK) / 100.0)
         st.box(B, "led", r1, r1 + 1.5, led_n0, led_n1, z - 6.5, z - 4.5)
         count("lit_treads")
         if s["kind"] == "landing" and st.outer and balcony is None:
@@ -1273,7 +1520,9 @@ def build_stair(B, st):
         rs = [p[0] for p in seg]
         zl = [p[1] for p in seg]
         extrude(mb, "stone", P, rs, [z - 10.0 for z in zl], [BASE] * len(rs), -1.0, CHEEK, rd, nd)
-        extrude(mb, "granite", P, rs, [z + 15.0 for z in zl], [z - 10.0 for z in zl], -3.0, CHEEK, rd, nd, True)
+        extrude_profile(mb, "granite", P, rs,
+                        [(-3.0, 0.0), (CHEEK, 0.0), (CHEEK, 23.0), (CHEEK - 2.0, 25.0), (-1.0, 25.0), (-3.0, 23.0)],
+                        [z - 10.0 for z in zl], rd, nd)
         rail(mb, P, rs, [z + 15.0 for z in zl], CHEEK / 2.0, rd, nd)
         # steel handrail 90 cm over the nosings, on brackets, where the back wall stands behind it
         hand = [(r, z) for r, z in clip_down(seg, G - 84.0) if r >= 0.0]
@@ -1368,7 +1617,9 @@ def build_bridge(br):
     us = [-br.half + 2.0 * br.half * i / 32 for i in range(33)]
     t = [br.top(u) for u in us]
     extrude(mb, "white", P, us, [z - 3.0 for z in t], [z - BR_THICK for z in t], -hw + 20.0, hw - 20.0, rd, nd, True)
-    extrude(mb, "paving", P, us, t, [z - 3.0 for z in t], -hw + 20.0, hw - 20.0, rd, nd)
+    extrude(mb, "granite", P, us, t, [z - 3.0 for z in t], -hw + 20.0, -hw + 38.0, rd, nd)
+    extrude(mb, "granite", P, us, t, [z - 3.0 for z in t], hw - 38.0, hw - 20.0, rd, nd)
+    extrude(mb, "paving", P, us, t, [z - 3.0 for z in t], -hw + 38.0, hw - 38.0, rd, nd)
     for side in (-1.0, 1.0):
         n0, n1 = (hw - 20.0, hw) if side > 0 else (-hw, -hw + 20.0)
         extrude(mb, "white", P, us, [z + 8.0 for z in t], [z - BR_THICK for z in t], n0, n1, rd, nd, True)
@@ -1413,56 +1664,60 @@ def terrace_chunk(mb, ths, sgn, in_span, e0, e1):
         return W + sgn * d
 
     rp_ = lambda sec, a, b, z0, z1: ring_prism(mb, sec, ths, o(a), o(b), z0, z1, e0, e1)  # noqa: E731
+    rp_prof = lambda sec, pf: ring_profile(mb, sec, ths, pf, o, sgn, e0, e1)  # noqa: E731
     rp_("granite", WALK_BACK, TER_BED0, BASE, WALK_TOP + 35.0)
     rp_("stone", TER_FACE, TER_BED0, WALK_TOP + 35.0, T1)
-    rp_("granite", TER_FACE - 4.0, TER_BED0 + 5.0, T1, T1 + 10.0)
+    rp_prof("granite", LSTEP_SECTION)
     rp_("led", TER_FACE - 2.5, TER_FACE - 0.5, T1 - 2.0, T1 - 0.5)
-    rp_("soil", TER_BED0, 0.0, BASE, T1 - 6.0)
+    rp_("soil", TER_BED0, 0.0, BASE, T1 - 8.0)
+    rp_("granite", TER_BED0, 0.0, T1 - 8.0, T1 - 6.0)          # dark gravel mulch over the soil
     if in_span:
         rp_("stone", 0.0, TER_T2, BASE, BR_END_TOP - BR_THICK - 1.0)
     else:
         rp_("stone", 0.0, TER_T2, BASE, COPING_TOP - 12.0)
-        rp_("granite", -4.0, COP_BACK, COPING_TOP - 12.0, COPING_TOP)
+        rp_prof("granite", COPE_SECTION)
 
 
 LEAF_MESH = ("/Game/Bay/ParkDetail/SM_ParkX_LeafA", "/Game/Bay/ParkDetail/SM_ParkX_LeafB")
 
 
 def plant_bed(B, ths, sgn, rng):
-    """Layered planting in the lower step's bed: two staggered rows of shrubs, white flowers, trailing green."""
+    """Layered planting in the lower step's bed: three staggered rows of shrubs and ground cover, white flowers,
+    trailing green over the lip. Dense enough to read as a planted bed, not a row of dots."""
     leaves = [k for k in ("leaf_a", "leaf_c") if MATS.get(k) is not None]
     if not leaves:
         return 0
     W = sgn * W_OFF
     n = 0
-    soil = T1 - 6.0
+    top = T1 - 6.0
     t0, t1 = ths[0], ths[-1]
     length = math.radians(t1 - t0) * (LA + LB) / 2.0
-    k = max(1, int(length // 55.0))
+    k = max(1, int(length // 30.0))
     for i in range(k):
-        th = t0 + (t1 - t0) * (i + rng.uniform(0.25, 0.75)) / k
-        for row, d in ((0, TER_BED0 + 15.0), (1, -18.0)):
-            if row == 1 and rng.random() < 0.15:
+        th = t0 + (t1 - t0) * (i + rng.uniform(0.2, 0.8)) / k
+        for row, d in ((0, TER_BED0 + 13.0), (1, -9.0), (2, -30.0)):
+            if row and rng.random() < 0.12:
                 continue
-            x, y = rp(th, W + sgn * (d + rng.uniform(-3.0, 3.0)))
-            s = rng.uniform(0.42, 0.6) if row == 0 else rng.uniform(0.55, 0.8)
+            x, y = rp(th, W + sgn * (d + rng.uniform(-3.5, 3.5)))
+            s = rng.uniform(0.4, 0.55) if row == 0 else rng.uniform(0.5, 0.78) if row == 1 else rng.uniform(0.55, 0.72)
             mat = leaves[0] if (rng.random() < 0.78 or len(leaves) == 1) else leaves[1]
-            if row == 1 and rng.random() < 0.18 and MATS.get("leaf_w") is not None:
+            if rng.random() < (0.05 if row == 2 else 0.1) and MATS.get("leaf_w") is not None:
                 mat = "leaf_w"
-            B.add(f"leaf_{mat}", LEAF_MESH[rng.random() < 0.5], mat,
-                  xform(x, y, soil + 50.0 * s * 0.5, rng.uniform(0, 360), rng.uniform(-8, 8),
+            B.add("leaf", LEAF_MESH[rng.random() < 0.5], mat,
+                  xform(x, y, top + 50.0 * s * 0.5, rng.uniform(0, 360), rng.uniform(-8, 8),
                         s, s * rng.uniform(0.9, 1.1), s * rng.uniform(0.75, 0.95)))
             n += 1
-        if rng.random() < 0.55:      # trailing green hanging over the lip of the lower step
-            x, y = rp(th, W + sgn * (TER_FACE - 15.0))
-            B.add("leaf_trail", LEAF_MESH[1], leaves[0], xform(x, y, T1 - 34.0, rng.uniform(0, 360), 0.0,
-                                                               0.28, 0.28, rng.uniform(0.55, 0.65)))
+        if rng.random() < 0.7:      # trailing green hanging over the lip of the lower step
+            x, y = rp(th, W + sgn * (TER_FACE - 12.0))
+            B.add("leaf_trail", LEAF_MESH[1], leaves[0], xform(x, y, T1 - 30.0, rng.uniform(0, 360), 0.0,
+                                                               0.3, 0.3, rng.uniform(0.55, 0.7)))
             n += 1
     return n
 
 
 def wall_rail(B, ths, sgn):
-    """Glass balustrade on the top coping, panels along chords of at most 1.6 m."""
+    """Glass balustrade (real meshes: shoe, chamfered panel, rounded cap) on the top coping, panels along chords of
+    at most 1.6 m."""
     off = sgn * (W_OFF + RAIL_N)
     zb = COPING_TOP
     n = 0
@@ -1473,10 +1728,7 @@ def wall_rail(B, ths, sgn):
         if ln < 5.0:
             continue
         yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        B.box("black", mid[0], mid[1], zb + 4.0, ln, 7.0, 8.0, yaw, key="shoe")
-        B.box("glass", mid[0], mid[1], zb + 8.0 + 51.5, ln - 1.0, 1.5, 103.0, yaw)
-        B.box("steel", mid[0], mid[1], zb + 113.5, ln, 6.0, 5.0, yaw, key="cap")
-        n += 1
+        n += rail_ism(B, mid[0], mid[1], zb, yaw, ln)
     return n
 
 
@@ -1502,15 +1754,14 @@ def plunge_deck(mb, ths, e0, e1):
 
 
 def ring_glass(B, t0, t1, off, zb):
-    """Glass with a steel cap on chords of the ring at this offset, from zb."""
+    """Glass balustrade with a shoe and steel cap on chords of the ring at this offset, standing on zb."""
     ths = samples(t0, t1, LA + off, 150.0)
     for i in range(len(ths) - 1):
         a, b = rp(ths[i], off), rp(ths[i + 1], off)
         mid = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
         ln = math.hypot(b[0] - a[0], b[1] - a[1])
         yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        B.box("glass", mid[0], mid[1], zb + 51.5, ln - 1.0, 1.5, 103.0, yaw)
-        B.box("steel", mid[0], mid[1], zb + 105.5, ln, 6.0, 5.0, yaw, key="cap")
+        rail_ism(B, mid[0], mid[1], zb, yaw, ln)
 
 
 def plunge_walls(B, clear):
@@ -1526,9 +1777,7 @@ def plunge_walls(B, clear):
         xm, ym = (xa + xb) / 2.0, (ya + yb) / 2.0
         B.box("stone", xm, ym, (FLOOR_Z - 30.0 + G + 3.0) / 2.0, xb - xa, yb - ya, G + 3.0 - FLOOR_Z + 30.0, key="wall")
         B.box("granite", xm, ym, (G + 3.0 + COPING_TOP) / 2.0, xb - xa, yb - ya, COPING_TOP - G - 3.0, key="coping")
-        B.box("black", xm, ym, COPING_TOP + 4.0, 7.0, yb - ya, 8.0, key="shoe")
-        B.box("glass", xm, ym, COPING_TOP + 8.0 + 51.5, 1.5, yb - ya - 1.0, 103.0)
-        B.box("steel", xm, ym, COPING_TOP + 113.5, 6.0, yb - ya, 5.0, key="cap")
+        rail_ism(B, xm, ym, COPING_TOP, 90.0, yb - ya)
         clear.claim(*wb)
         count("plunge_walls")
 
@@ -1551,7 +1800,8 @@ def inlet_walls(B, clear):
             xm, ym = (xa + xb) / 2.0, (y + y1) / 2.0
             B.box("stone", xm, ym, (FLOOR_Z - 30.0 + top - 20.0) / 2.0, xb - xa, y1 - y, top - 20.0 - FLOOR_Z + 30.0,
                   key="inlet_wall")
-            B.box("pale", xm + water_side * 2.0, ym, top - 10.0, xb - xa + 8.0, y1 - y, 20.0, key="inlet_coping")
+            B.piece("inlet_coping", "coping", "pale", xm + water_side * 2.0, ym, top - 20.0, 90.0, 0.0,
+                    (y1 - y) / 100.0, 1.0)
             built += 1
     count("inlet_wall_segments", built)
     if blocked:
@@ -1589,9 +1839,7 @@ def overlook(B, clear):
         cx, cy, lx, ly = (a0 + a1) / 2.0, (c0 + c1) / 2.0, a1 - a0, c1 - c0
         B.box("white", cx, cy, (deck_bot + OV_TOP + 4.0) / 2.0, lx, ly, OV_TOP + 4.0 - deck_bot, key="edge_beam")
         along_x = lx >= ly
-        gl = (lx - 1.0, 1.5) if along_x else (1.5, ly - 1.0)
-        B.box("glass", cx, cy, OV_TOP + 4.0 + 51.5, gl[0], gl[1], 103.0)
-        B.box("steel", cx, cy, OV_TOP + 109.5, lx if along_x else 6.0, 6.0 if along_x else ly, 5.0, key="cap")
+        rail_ism(B, cx, cy, OV_TOP + 4.0, 0.0 if along_x else 90.0, lx if along_x else ly)
     # LED lines under the deck edges, over the water only
     for yy in (y1 - BE - 6.0, y0 + BE + 6.0):
         B.box("led", (INLET_X0 + INLET_X1) / 2.0, yy, deck_bot - 0.75, INLET_X1 - INLET_X0 - 40.0, 4.0, 1.5)
@@ -1629,13 +1877,13 @@ def overlook(B, clear):
 
 def road_profile(x):
     xa, xb = INLET_X0 - IW - 4.0, INLET_X1 + IW + 4.0
-    lift = ROAD_END - ROAD_Z - 0.6
+    lift = ROAD_END - ROAD_Z - 0.8
     if x <= xa:
         f = max(0.0, min(1.0, (x - ROAD_X[0]) / (xa - ROAD_X[0])))
-        return ROAD_Z + 0.6 + lift * (1.0 - math.cos(math.pi * f)) / 2.0
+        return ROAD_Z + 0.8 + lift * (1.0 - math.cos(math.pi * f)) / 2.0
     if x >= xb:
         f = max(0.0, min(1.0, (ROAD_X[1] - x) / (ROAD_X[1] - xb)))
-        return ROAD_Z + 0.6 + lift * (1.0 - math.cos(math.pi * f)) / 2.0
+        return ROAD_Z + 0.8 + lift * (1.0 - math.cos(math.pi * f)) / 2.0
     c = (xa + xb) / 2.0
     h = (xb - xa) / 2.0
     return ROAD_END + ROAD_CAMBER * (1.0 - ((x - c) / h) ** 2)
@@ -1716,11 +1964,13 @@ def road_bridge(clear):
 
 
 # ------------------------------------------------------------------ island edge paving
-def island_paving(arcs, stairs):
-    """Limestone paving on the island's street-level edge in its gaps, cell by cell on the traced ground."""
+def island_paving(clear_rw, arcs, stairs):
+    """Limestone paving (3 cm slab, clearance-checked) on the island's street-level edge in its gaps, cell by cell on
+    the traced ground."""
     o_in, o_out = -(W_OFF + COP_BACK), DP.RING["island_ring"]
     cells = 0
     holes = 0
+    blocked = 0
     up = (0.0, 0.0, 1.0)
     for gi, arc in enumerate(arcs):
         mb = MeshB()
@@ -1739,12 +1989,25 @@ def island_paving(arcs, stairs):
                     holes += 1
                     continue
                 zt = z + 3.0
+                cb = (min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners),
+                      max(c[1] for c in corners), z + 0.5, zt)
+                if not clear_rw.is_clear(*cb, margin=0.0, what=f"island edge cell {gi:02d}"):
+                    blocked += 1
+                    continue
                 mb.quad("paving", [(c[0], c[1], zt) for c in corners], [up] * 4, up)
+                for k in range(4):
+                    c0, c1 = corners[k], corners[(k + 1) % 4]
+                    ex, ey = (c0[0] + c1[0]) / 2.0 - mx, (c0[1] + c1[1]) / 2.0 - my
+                    ln = math.hypot(ex, ey) or 1.0
+                    mb.quad("paving", [(c0[0], c0[1], zt), (c1[0], c1[1], zt), (c1[0], c1[1], zt - 2.5),
+                                       (c0[0], c0[1], zt - 2.5)], None, (ex / ln, ey / ln, 0.0))
                 cells += 1
         mesh_actor(f"island_edge_{gi:02d}", mb, "/Island")
     count("island_edge_cells", cells)
     if holes:
         log(f"island edge paving: {holes} cells skipped (no ground near street level there)")
+    if blocked:
+        log(f"island edge paving: {blocked} cells skipped (not clear)")
 
 
 # ------------------------------------------------------------------ run
@@ -1819,7 +2082,7 @@ def build_walkways(clear_rw, outer, chan, walls_here, plots, stairs):
                 for off in (HALF_CH + 15.0, W_OFF - 8.0):
                     t0 = plane_theta(e0, off, piece[0]) if e0 else piece[0]
                     t1 = plane_theta(e1, off, piece[1]) if e1 else piece[1]
-                    ring_glass(PG, t0 + 0.02, t1 - 0.02, off, WALK_TOP + 4.0)
+                    ring_glass(PG, t0 + 0.02, t1 - 0.02, off, WALK_TOP + 4.0)   # on the deck's edge beam
                 count("walkway_falls_deck")
                 continue
             if any(in_arc(mid, s) for s in spans):
@@ -1834,7 +2097,7 @@ def build_walkways(clear_rw, outer, chan, walls_here, plots, stairs):
             if not clear_rw.is_clear(*bx, margin=0.0, what=f"walkway {tag}"):
                 continue
             mb = MeshB()
-            ring_prism(mb, "stone_solid", pt, e_lo - sgn * 3.0, e_hi, WALK_TOP - 10.0, KERB_TOP, e0, e1)
+            ring_profile(mb, "stone_solid", pt, KERB_SECTION, lambda d: sgn * (HALF_CH + d), sgn, e0, e1)
             ring_prism(mb, "granite", pt, e_hi, b_hi, SLAB_BOT, WALK_TOP, e0, e1)
             ring_prism(mb, "paving", pt, b_hi, back, SLAB_BOT, WALK_TOP, e0, e1)
             mesh_actor(f"walk_{tag}", mb, "/Walkways")
@@ -1868,6 +2131,7 @@ def run():
     clear = CC.Clearance(own_prefix=P, log=log, allow_water=True)        # everything else in the level
     clear_rw = CC.Clearance(own_prefix="rw", log=log, allow_water=True)  # leaves the River Walk jobs out (they abut by plan)
     MATS.update(build_materials())
+    build_parts()
     rng = random.Random(55)
 
     # ---- who owns what round the loop, and where the channel is carved
@@ -1965,6 +2229,7 @@ def run():
             if not (walk_at(outer, arc[0]) or walk_at(outer, (arc[0] + arc[1]) / 2.0) or walk_at(outer, arc[1])):
                 log(f"{side} wall {arc[0]:.1f}-{arc[1]:.1f}: skipped, the channel is not carved there")
                 continue
+            n_before = n_ch
             # ends against a building plot: an end cheek, or the meeting with job 56's end pier
             main = list(arc)
             for k, dirn in ((0, 1.0), (1, -1.0)):
@@ -2007,7 +2272,8 @@ def run():
                 if not in_span:
                     count("planting", plant_bed(PB, ths, sgn, rng))
             # glass on the top coping, clipped to the stair / bridge / falls planes and stopping 4 cm short of them
-            for r0, r1 in subtract_all([arc], spans):
+            # (only over a wall run that was really built, so a skipped piece never leaves glass in the air)
+            for r0, r1 in (subtract_all([arc], spans) if n_ch > n_before else []):
                 off = sgn * (W_OFF + RAIL_N)
                 f0, f1 = rail_cuts.at(r0) or cuts.at(r0), rail_cuts.at(r1) or cuts.at(r1)
                 t0 = plane_theta(f0, off, r0) if f0 else r0
@@ -2037,7 +2303,7 @@ def run():
     B.flush()
 
     # ---- the island's street-level edge in its gaps
-    island_paving(list(island_walls), stairs)
+    island_paving(clear_rw, list(island_walls), stairs)
 
     log("placed: " + (", ".join(f"{k} {v}" for k, v in sorted(CNT.items())) or "nothing"))
     log(f"skipped {clear.skipped + clear_rw.skipped} spots that were not clear")
