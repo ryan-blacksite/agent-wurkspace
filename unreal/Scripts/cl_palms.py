@@ -1,6 +1,41 @@
-"""Job 235 `cl_palms`: Harbor palms with full fronds and rough bark (Dec 13 city cleanup; job 344 keep-out fix in).
+"""Job 572 `fix_cl_palms_own` (hand-in `fix_cl_palms.py`, moved over `cl_palms.py` by Bridget).
 
-A copy of job 235 `cl_palms.py` from main whose ONLY change is the keep-out check
+Ryan (SWARM.md row 572, word for word): "cl_palms.py still wraps 0 harbor palms
+after #769: the own-palm check fails, so every palm blocks its own wrap. Find out
+why from the log and fix it (hand in `fix_cl_palms.py`)".
+
+What the PC log on PR #769 showed (Ryan's comment there): with the rect fix in,
+palms are found in the harbor rects but 0 wrap. 8 trunks are blocked by `ext_palm*`
+(tower-plaza palms), 22 crowns by bay pieces (the bay-shore palm rows), 6 trunks by
+`parkx_` / `rwi_` / bay pieces, 30 on protected ground, 83 in the keep-out.
+
+Why: the "palm being wrapped never counts against itself" pass-through in
+`blocked_except_own` only excuses vegetation whose box centre is within
+`OWN_SKIP_R` (180 cm) of the cluster axis. Palms stand in rows and groups whose
+crowns overlap (tower-plaza royals ~600 cm apart, bay-shore rows every 780 cm,
+park and island groups): the wrapped palm's own box is skipped, but each
+NEIGHBOUR palm's crown box overlaps the trunk/crown check boxes with its centre
+metres away, so every palm in a row blocks the rest and nothing wraps. The
+`ext_palm*` blockers are the identical neighbouring palms, which is why they
+"look like the very palms it's wrapping".
+
+Fix (this file only; prefix, folder, seeds and everything else unchanged):
+- `palm_pieces` now also records each palm piece's identity
+  `(actor label, component name, instance index or None)`, and `run` builds the
+  set of ALL palm pieces in the level. `blocked_except_own` lets any of those
+  through, self or neighbour: every old palm in the level is a wrap candidate
+  whose volume this script is allowed to swallow (wraps interleave by design;
+  the old `claim()` boxes are own-prefix and never block later wraps). The
+  vegetation-centre and low-foot-furniture allowances stay as they are, and every
+  non-palm blocker still blocks, so walls, lamps, planters and buildings still
+  skip a wrap exactly as before.
+- This file also carries PR #769's one-line `in_rects` fix (still open): `RECTS`
+  holds `(x0, x1, y0, y1)` but `in_rects` unpacked `(x0, y0, x1, y1)`, so every
+  palm read as outside the harbor rects and the run logged
+  "wrapped 0 palms, skipped 4264". Without it the pass-through fix changes
+  nothing.
+
+A copy of job 235 `cl_palms.py` from main whose ONLY changes are the keep-out check
 below (SWARM.md 342-347): at every point where it places a palm it skips the spot
 when `rw_keepout.rw_keepout(x, y)` is True, and logs the total. Prefix, folder,
 seeds and everything else are unchanged. Moved over `cl_palms.py` by Bridget; the PC
@@ -47,10 +82,11 @@ edits any existing actor, and it hides nothing):
   on anything built, no people, no brands, no lights.
 - Every sleeve, shaft, crown and ring passes one `city_clear.Clearance` (own prefix
   `cl235x_`) before anything is placed; anything not clear is skipped and logged.
-  The palm being wrapped never counts against itself: vegetation centred on its own
-  axis, and the low planter / grate / frame / mulch it grows from, are let through;
-  everything else still blocks. After a palm is queued its boxes are claimed so two
-  wraps never take the same spot.
+  The old palms never count against a wrap: every palm piece in the level (by
+  actor/component/instance identity, self or neighbour) is let through, as is the
+  low planter / grate / frame / mulch the palm grows from; everything else still
+  blocks. After a palm is queued its boxes are claimed so two wraps never take
+  the same spot.
 
 Where: only inside the four rects above. What each palm gets (label prefix `cl235x_`,
 folder `City/Cleanup/Planting`, new materials and meshes only in
@@ -105,7 +141,7 @@ MARGIN = 30.0
 
 
 def in_rects(x, y):
-    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in RECTS)
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, x1, y0, y1 in RECTS)
 
 
 def in_forbidden(x, y):
@@ -453,7 +489,12 @@ def make_meshes():
 
 # ------------------------------------------------------------------ find the old palms
 def palm_pieces():
-    """Every palm instance/component box in the level: (x0, x1, y0, y1, z0, z1)."""
+    """Every palm instance/component box in the level: ((x0, x1, y0, y1, z0, z1), key).
+
+    key is (actor label, component name, instance index or None): the identity
+    `blocked_except_own` uses so the wrapped palm's own pieces -- and the
+    neighbouring palms in its row, which this script swallows too -- never count
+    against a wrap (job 572)."""
     out = []
     for a in ea.get_all_level_actors():
         lab = a.get_actor_label()
@@ -476,22 +517,25 @@ def palm_pieces():
                 for i in range(c.get_instance_count()):
                     t = c.get_instance_transform(i, True)
                     pts = [t.transform_location(p) for p in corners]
-                    out.append((min(p.x for p in pts), max(p.x for p in pts),
-                                min(p.y for p in pts), max(p.y for p in pts),
-                                min(p.z for p in pts), max(p.z for p in pts)))
+                    out.append(((min(p.x for p in pts), max(p.x for p in pts),
+                                 min(p.y for p in pts), max(p.y for p in pts),
+                                 min(p.z for p in pts), max(p.z for p in pts)),
+                                (lab, c.get_name(), i)))
             else:
                 o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
-                out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z))
+                out.append(((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y, o.z - e.z, o.z + e.z),
+                            (lab, c.get_name(), None)))
     return out
 
 
 def cluster(pieces):
-    """Greedy plan-proximity clusters; returns (ax, ay, z0, z1, reach, diag).
+    """Greedy plan-proximity clusters; returns (ax, ay, z0, z1, reach, diag, keys).
 
     reach is the furthest any piece surface gets from the axis (piece-centre
-    distance plus its own half-width), so off-centre frond boxes still count."""
-    groups = []  # [cx, cy, parts, x0, x1, y0, y1, z0, z1, n]
-    for b in pieces:
+    distance plus its own half-width), so off-centre frond boxes still count.
+    keys is the set of palm-piece identities in the cluster (see palm_pieces)."""
+    groups = []  # [cx, cy, parts, x0, x1, y0, y1, z0, z1, n, keys]
+    for b, key in pieces:
         cx, cy = (b[0] + b[1]) / 2.0, (b[2] + b[3]) / 2.0
         hit = None
         for g in groups:
@@ -499,7 +543,7 @@ def cluster(pieces):
                 hit = g
                 break
         if hit is None:
-            groups.append([cx, cy, [b], b[0], b[1], b[2], b[3], b[4], b[5], 1])
+            groups.append([cx, cy, [b], b[0], b[1], b[2], b[3], b[4], b[5], 1, {key}])
         else:
             n = hit[9] + 1
             hit[0] = (hit[0] * hit[9] + cx) / n
@@ -512,22 +556,28 @@ def cluster(pieces):
             hit[7] = min(hit[7], b[4])
             hit[8] = max(hit[8], b[5])
             hit[9] = n
+            hit[10].add(key)
     out = []
-    for cx, cy, parts, x0, x1, y0, y1, z0, z1, _n in groups:
+    for cx, cy, parts, x0, x1, y0, y1, z0, z1, _n, keys in groups:
         reach = 0.0
         for b in parts:
             px, py = (b[0] + b[1]) / 2.0, (b[2] + b[3]) / 2.0
             reach = max(reach, math.hypot(px - cx, py - cy) + max((b[1] - b[0]) / 2.0, (b[3] - b[2]) / 2.0))
-        out.append((cx, cy, z0, z1, reach, math.hypot(x1 - x0, y1 - y0)))
+        out.append((cx, cy, z0, z1, reach, math.hypot(x1 - x0, y1 - y0), frozenset(keys)))
     return out
 
 
 LOW_WORDS = ("planter", "pot", "grate", "soil", "frame", "bed", "mulch", "ring")
 
+PALM_THROUGH = [0]  # palm pieces let through by blocked_except_own (job 572 fix)
 
-def blocked_except_own(clear, x0, x1, y0, y1, z0, z1, ax, ay, base):
-    """Like blocked_by, but the wrapped palm itself never blocks: vegetation centred on
-    its axis, and the small low foot furniture it grows from, are let through."""
+
+def blocked_except_own(clear, x0, x1, y0, y1, z0, z1, ax, ay, base, palmset):
+    """Like blocked_by, but the wrapped palm itself never blocks: its own pieces
+    (by identity, in palmset) are let through, as are the neighbouring palms in
+    its row (also in palmset: their crowns overlap the check boxes, and this
+    script swallows them with their own wraps). Small low foot furniture the palm
+    grows from is let through too; everything else still blocks."""
     q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
     for i in clear._hits(q, MARGIN):
         b, who = clear.boxes[i]
@@ -536,6 +586,14 @@ def blocked_except_own(clear, x0, x1, y0, y1, z0, z1, ax, ay, base):
         if who.startswith(P):
             continue
         ref = clear.refs[i]
+        if ref is not None:
+            try:
+                key = (who, ref[1].get_name(), ref[2])
+            except Exception:  # noqa: BLE001 -- unreadable ref: fall back to the veg test
+                key = None
+            if key is not None and key in palmset:
+                PALM_THROUGH[0] += 1
+                continue
         veg = ref is not None and ref[3]
         cx, cy = (b[0] + b[1]) / 2.0, (b[2] + b[3]) / 2.0
         if veg and math.hypot(cx - ax, cy - ay) < OWN_SKIP_R:
@@ -549,7 +607,7 @@ def blocked_except_own(clear, x0, x1, y0, y1, z0, z1, ax, ay, base):
 
 
 # ------------------------------------------------------------------ build one wrap
-def wrap_palm(clear, bt, M, meshes, idx, ax, ay, base, top, rc, ground):
+def wrap_palm(clear, bt, M, meshes, idx, ax, ay, base, top, rc, ground, palmset):
     r = random.Random(235000 + idx)
     h = top - base
     k = min(1.35, max(0.55, h / 950.0))
@@ -562,11 +620,11 @@ def wrap_palm(clear, bt, M, meshes, idx, ax, ay, base, top, rc, ground):
     crown_z0 = top_attach - 430.0 * k - 40.0   # the down ring's drooping tips hang this low
     crown_z1 = top + 320.0 * k                 # the upright spear stands this far over the top
     why = blocked_except_own(clear, ax - trunk_r, ax + trunk_r, ay - trunk_r, ay + trunk_r,
-                             base - 15.0, top - 130.0, ax, ay, base)
+                             base - 15.0, top - 130.0, ax, ay, base, palmset)
     if why is not None:
         return "trunk blocked by " + why
     why = blocked_except_own(clear, ax - crown_r, ax + crown_r, ay - crown_r, ay + crown_r,
-                             crown_z0, crown_z1, ax, ay, base)
+                             crown_z0, crown_z1, ax, ay, base, palmset)
     if why is not None:
         return "crown blocked by " + why
 
@@ -624,6 +682,9 @@ def run():
     L.append("scanned %d palm pieces" % len(pieces))
     groups = cluster(pieces)
     L.append("clustered into %d palms" % len(groups))
+    palmset = set()
+    for _g in groups:
+        palmset |= set(_g[6])
 
     tex = unreal.load_asset(BARK_TEX)
     if tex is None:
@@ -640,7 +701,7 @@ def run():
     bt = Batch("palms")
     wrapped = skipped = 0
     keepout_skipped = 0
-    for idx, (ax, ay, z0, z1, rc, diag) in enumerate(sorted(groups)):
+    for idx, (ax, ay, z0, z1, rc, diag, _members) in enumerate(sorted(groups, key=lambda g: (g[0], g[1]))):
         tag = "palm %d at (%.0f, %.0f)" % (idx, ax, ay)
         if not in_rects(ax, ay):
             skipped += 1
@@ -678,7 +739,7 @@ def run():
             skipped += 1
             L.append("skip %s: base z %.0f cm, ground z %.0f cm" % (tag, z0, g))
             continue
-        err = wrap_palm(clear, bt, M, meshes, idx, ax, ay, z0, z1, rc, g)
+        err = wrap_palm(clear, bt, M, meshes, idx, ax, ay, z0, z1, rc, g, palmset)
         if err is None:
             wrapped += 1
         else:
@@ -686,6 +747,7 @@ def run():
             L.append("skip %s: %s" % (tag, err))
     bt.flush()
     L.append("wrapped %d palms, skipped %d" % (wrapped, skipped))
+    L.append("let through %d palm pieces (own and neighbouring palms, job 572 fix)" % PALM_THROUGH[0])
     L.append("keep-out: skipped %d palms inside the River Walk keep-out" % keepout_skipped)
     mine = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     L.append("made %d actors" % len(mine))
