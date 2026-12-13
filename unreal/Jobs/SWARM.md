@@ -259,7 +259,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 338 | `night_ring3` | Night lights for ring 3: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl338x_` | `City/Night/Ring3` |  | open |
 | 339 | `fix_rw_keepout` | River Walk keep-out: no trees or palms in the river channel, walkways or inlet, and nothing on Bay Drive where the road bridge lands | `rwkx_` | `none (script fixes)` |  | done |
 | 340 | `fix_city_shops_towers` | city_shops builds no cafes on B-N1 or B-S1: those lots are city_enterable's walk-in towers | `cafx_` | `City/Shops` |  | done |
-| 341 | `rerun_rw_fixes` | PC: after 339 and 340 merge, re-run the fixed tree and palm scripts, city_shops, rw_banks (road bridge), city_enterable, then rw_water_falls (job 201) | `none` | `none` | 339, 340 | queued (PC) |
+| 341 | `rerun_rw_fixes` | PC: after 339 and 340 merge, re-run the fixed tree and palm scripts, city_shops, rw_banks (road bridge), city_enterable, then rw_water_falls (job 201) | `none` | `none` | 339, 340, 342-347 | queued (PC) |
+| 342 | `fix_kp_bay_trees_detail` | Bay shore palms and trees: skip every spot inside the River Walk keep-out (hand in `fix_bay_trees_detail.py`) | `kp342x_` | `none (script fix)` | 339 | open |
+| 343 | `fix_kp_street_life` | Street-life trees and shrubs: skip every spot inside the River Walk keep-out (hand in `fix_street_life.py`) | `kp343x_` | `none (script fix)` | 339 | open |
+| 344 | `fix_kp_cl_palms` | Cleanup palms: skip every spot inside the River Walk keep-out (hand in `fix_cl_palms.py`) | `kp344x_` | `none (script fix)` | 339 | open |
+| 345 | `fix_kp_cl_bay_drive` | Bay Drive cleanup planting: skip every spot inside the River Walk keep-out (hand in `fix_cl_bay_drive.py`) | `kp345x_` | `none (script fix)` | 339 | open |
+| 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | open |
+| 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -888,6 +894,14 @@ The PC dug the River Walk (rw_river.py, job 54) and built jobs 55-59 (PR #548). 
 - **341 `rerun_rw_fixes` (PC).** After 339 and 340 merge: re-run each script 339 changed, then city_shops, rw_banks
   (the road bridge builds once Bay Drive is clear), city_enterable, then `rw_water_falls.py` (job 201, on main since
   PR #478) so the river has water and the boats float.
+
+- **342-347 `fix_kp_<script>`, one per script (added after 339 landed).** Workers can only add their own files, so
+  339 handed in the helper as `unreal/Scripts/rw_keepout.py` (`RWK.rw_keepout(x, y)`, import-safe) and these six jobs
+  apply it. Each hands in `fix_<script>.py`: a copy of that script from main whose only change is, at every point where
+  it places a tree, palm, shrub or planting, `import rw_keepout as RWK` and skip the spot when `RWK.rw_keepout(x, y)` is
+  True, counting the skips and logging the total. Keep the original's prefix, folder, seeds and everything else the same.
+  Bridget moves each over its original on merge. The scripts: bay_trees_detail.py (342), street_life.py (343),
+  cl_palms.py (344), cl_bay_drive.py (345), out_park.py (346), out_promenade.py (347).
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
