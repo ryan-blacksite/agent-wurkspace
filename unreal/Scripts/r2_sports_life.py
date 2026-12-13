@@ -557,8 +557,9 @@ def bulb_string(f, p0, p1, z0, z1, sag=24.0, every=42.0):
         pts.append((p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t,
                     z0 + (z1 - z0) * t - sag * 4.0 * t * (1.0 - t)))
     for k in range(n):
-        f.b.seg("bulb_wire", "wire", (f.ox + pts[k][0], f.oy + pts[k][1], f.oz + pts[k][2]),
-                (f.ox + pts[k + 1][0], f.oy + pts[k + 1][1], f.oz + pts[k + 1][2]), 0.7)
+        # both wire ends go through the frame (fix 168: f.ox + local only translated, so on a turned plaza the
+        # wire floated away from the bulbs; f.seg is the frame helper and rotates the endpoints like f.ell does)
+        f.seg("bulb_wire", "wire", pts[k], pts[k + 1], 0.7)
         if k:
             f.ell("bulb", "bulb", pts[k][0], pts[k][1], pts[k][2] - 5.0, 3.4, 3.4, 4.6)
     bump("bulb strings")
@@ -590,7 +591,7 @@ def team_banner(b, clear, f, lx, ly, yaw, team, idx, block, z_at=None):
         bf.box("bnr_band", team["b"], 2.0, 0.0, zb + 34.0, zb + 58.0, 0.6, cw)
         bf.box("bnr_band", team["b"], 2.0, 0.0, zb - 60.0, zb - 36.0, 0.6, cw)
     elif idx % 3 == 1:                                 # a diagonal sash
-        bf.box("bnr_sash", team["b"], 2.0, 0.0, zb, 0.6, cw * 1.24, 40.0, roll=32.0)
+        bf.box("bnr_sash", team["b"], 2.0, 0.0, zb - 20.0, zb + 20.0, 0.6, cw * 1.24, roll=32.0)
     else:                                              # halves
         bf.box("bnr_half", team["b"], 2.0, cw / 4.0, bz0, z1, 0.6, cw / 2.0)
     for s in (-1.0, 1.0):                               # brass hangers from the crossbar to the cloth
@@ -643,7 +644,7 @@ def ticket_kiosk(b, clear, f, lx, ly, yaw, block, sign):
     kf.box("kio_board", "glowwhite", -10.0, W / 2.0 + 7.5, 118.0, 228.0, 108.0, 1.0)
     kf.box("kio_board_head", "glowwarm", -10.0, W / 2.0 + 8.2, 204.0, 224.0, 100.0, 0.8)
     for k in range(4):
-        kf.box("kio_board_line", "black", -10.0, W / 2.0 + 8.0, 186.0 - k * 16.0, 182.0 - k * 16.0, 88.0, 0.8)
+        kf.box("kio_board_line", "black", -10.0, W / 2.0 + 8.0, 182.0 - k * 16.0, 186.0 - k * 16.0, 88.0, 0.8)
     # queue posts and rope out front, then a bin
     for sy in (-1.0, 1.0):
         kf.cyl("kio_que_post", "brass", D / 2.0 + 60.0, sy * 108.0, 0.0, 88.0, 3.4)
@@ -707,7 +708,7 @@ def food_cart(b, clear, f, lx, ly, yaw, team, name, block):
     ab.box("menu_board", "black", 6.0, 0.0, 20.0, 88.0, 3.0, 58.0, pitch=12.0)
     ab.box("menu_face", "glowwhite", 8.0, 0.0, 24.0, 84.0, 0.8, 50.0, pitch=12.0)
     for k in range(4):
-        ab.box("menu_line", "black", 8.6, 0.0, 76.0 - k * 13.0, 74.0 - k * 13.0, 0.5, 42.0, pitch=12.0)
+        ab.box("menu_line", "black", 8.6, 0.0, 74.0 - k * 13.0, 76.0 - k * 13.0, 0.5, 42.0, pitch=12.0)
     for sy in (-110.0, -40.0):
         cf.cyl("stool_seat", team["b"], 150.0, sy, 66.0, 72.0, 20.0)
         cf.cyl("stool_post", "black", 150.0, sy, 0.0, 66.0, 2.6)
