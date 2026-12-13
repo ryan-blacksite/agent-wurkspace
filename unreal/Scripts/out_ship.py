@@ -9,8 +9,8 @@ stacks with varied colours and ribbed sides.
 Run in the live editor (no save step here: whoever reviews the result saves it):
     py "Scripts/out_ship.py"
 Safe to re-run: destroys every shipx_* actor first, then rebuilds.
-Removes (first run only, read first for position and heading): bay_ship_hull, bay_ship_bridge, bay_ship_cont_*
-(all made by tower_city_bay.py). Nothing else is touched. On a re-run those are already gone: the pose is then read
+Old bay_ship_* actors are only read for position and heading on a first run and are never destroyed.
+Nothing else is touched. On a re-run those are already gone: the pose is then read
 from shipx_hull. Writes out_ship.txt next to this file (what was removed, what was made, any error).
 
 What it builds (label prefix shipx_, folder Bay/ShipDetail, assets in /Game/Bay/ShipDetail):
@@ -39,13 +39,13 @@ pier and dock footprint. The hull mesh also carries plate seams, frame lines, ru
 anchors, draft marks and the invented name "AURELIA STAR" on both bows and the transom; shipx_foam is a waterline foam
 strip, stern turbulence and a small bow wave (a masked foam material, so it draws like an opaque one).
 
-Round 3: round 2's 80 m margin round all 1009 bay_b* parts left no water. Now: 25 m clear of pier / dock footprints and
-of only those tower footprints that reach the water (open water within one grid cell of their bounds), 30 m of water
-each side of the hull, 20 m ahead and astern, scales from 0.75 down. Among the fits, spots that leave open water visible
-left and right of the ship from the office (about (0, 0), z -400) score better. If nothing fits, the round-1 spot
-(15500, 19000) heading 15 is used at the largest scale whose bare hull rectangle is open water (else 0.6), with a
-WARNING in the log. Hull detail offsets (seams, frames, rust, letters, bow wave) now follow the hull's plan normal, so
-they no longer sink into the bow and stern corners.
+Round 4 (photoreal pass, Dec 13): keeps the Round 1-3 placement and every piece where it is (no moves).
+Real-ship upgrades only: lit accommodation glass (warm emissive), navigation lights (masthead, side, stern)
+and warm deck-flood strips as emissive meshes (no light actors), shaped lifeboats with canopies instead of
+plain boxes, double-bitt mooring bollards with cap plates, hatch covers in weathered grey-green steel
+(the old hatch brown is gone), and container colours with no browns (brown / rust / cream boxes replaced by
+slate, silver and charcoal). Old bay_ship_* actors are read for pose but never destroyed (additions-only pass:
+only shipx_* is destroyed, at the start).
 
 Frame. The ship is built in its own frame: lx forward (bow at +lx), ly left, z up from the water surface (z -3750). The
 meshes sit at the ship centre. The heading is chosen by the placement search (broadside to the office where the water allows).
@@ -558,7 +558,7 @@ def house_geo():
         windows(g, x0, x1, hy, z0, z1, 230.0, 280.0)
     z0, z1, x0, x1, hy = WH
     g.box("white", x0, x1, -hy, hy, ZD + z0, ZD + z1)
-    windows(g, x0, x1, hy, z0 - ZD + ZD, z1, 330.0, 360.0, sides="f", z_in=(30.0, 30.0), margin=60.0)
+    windows(g, x0, x1, hy, z0, z1, 330.0, 360.0, sides="f", z_in=(30.0, 30.0), margin=60.0)
     windows(g, x0, x1, hy, z0, z1, 200.0, 250.0, sides="sp", z_in=(30.0, 30.0), margin=200.0)
     windows(g, x0, x1, hy, z0, z1, 250.0, 300.0, sides="b", z_in=(30.0, 30.0), margin=300.0)
     # bridge wings
@@ -573,14 +573,17 @@ def house_geo():
     g.box("dark", -8620.0, -8380.0, -170.0, 170.0, ZD + 2800.0, ZD + 2850.0)             # radar bar
     g.box("white", -9000.0, -8960.0, -20.0, 20.0, ZD + 2160.0, ZD + 2600.0)
     g.box("dark", -9150.0, -8850.0, -60.0, 60.0, ZD + 2600.0, ZD + 2630.0)
-    # lifeboats on the third deck, one a side, with their cradles
+    # lifeboats on the third deck, one a side: a shaped boat (orange hull, white canopy) in its cradle
     for sgn in (-1.0, 1.0):
         ya, yb = (1760.0, 1990.0) if sgn > 0 else (-1990.0, -1760.0)
-        g.box("orange", -9500.0, -8500.0, ya, yb, ZD + 700.0, ZD + 900.0)
-        g.box("dark", -9500.0, -8500.0, ya, yb, ZD + 660.0, ZD + 700.0)
+        yc = (ya + yb) / 2.0
+        g.box("dark", -9520.0, -8480.0, ya - 10.0, yb + 10.0, ZD + 640.0, ZD + 680.0)          # cradle bed
+        g.box("orange", -9480.0, -8520.0, yc - 95.0, yc + 95.0, ZD + 680.0, ZD + 830.0)        # hull
+        g.box("orange", -9360.0, -8640.0, yc - 70.0, yc + 70.0, ZD + 830.0, ZD + 880.0)        # tapered top strake
+        g.box("white", -9400.0, -8600.0, yc - 78.0, yc + 78.0, ZD + 880.0, ZD + 940.0)         # canopy
         for lx in (-9450.0, -8550.0):
             g.box("dark", lx - 20.0, lx + 20.0, (1750.0 if sgn > 0 else -1760.0), (1760.0 if sgn > 0 else -1750.0) + 0.0,
-                  ZD + 640.0, ZD + 700.0)
+                  ZD + 620.0, ZD + 680.0)
     # funnel: oval, tilted back at the top; red, white band, black top
     fx, rx, ry = -9750.0, 480.0, 680.0
     lv = [(1220.0, 1.0, 0.0, "red"), (2050.0, 0.97, -40.0, "red"), (2060.0, 0.97, -40.0, "white"), (2350.0, 0.95, -100.0, "white"),
@@ -614,7 +617,7 @@ MAT_SPECS = {   # key: (asset name, base colour, roughness, metallic)
     "orange": ("M_ShipX_Orange", (0.65, 0.17, 0.02), 0.4, 0.0),
     "red": ("M_ShipX_FunnelRed", (0.30, 0.025, 0.02), 0.45, 0.0),
     "black": ("M_ShipX_FunnelBlack", (0.012, 0.012, 0.014), 0.5, 0.0),
-    "hatch": ("M_ShipX_Hatch", (0.17, 0.065, 0.05), 0.7, 0.0),
+    "hatch": ("M_ShipX_Hatch", (0.16, 0.18, 0.17), 0.7, 0.0),
     "crane": ("M_ShipX_Crane", (0.55, 0.57, 0.58), 0.5, 0.1),
     "rail": ("M_ShipX_Rail", (0.60, 0.61, 0.63), 0.35, 0.8),
     "steel": ("M_ShipX_Steel", (0.20, 0.21, 0.22), 0.5, 0.6),
@@ -623,15 +626,24 @@ MAT_SPECS = {   # key: (asset name, base colour, roughness, metallic)
     "paint": ("M_ShipX_HullWhite", (0.80, 0.81, 0.80), 0.5, 0.0),
     "white2": ("M_ShipX_MastWhite", (0.78, 0.79, 0.80), 0.5, 0.0),
 }
-CONT_COLOURS = {   # name: (colour, weight)
+# Emissive terms (warm lit glass, navigation and deck lights). No browns anywhere on the ship.
+EMIT = {
+    "glass": (1.45, 1.02, 0.58),
+    "navwhite": (6.0, 6.0, 6.0),
+    "navred": (5.0, 0.25, 0.18),
+    "navgreen": (0.25, 5.0, 1.2),
+    "deckwarm": (2.6, 1.85, 1.05),
+}
+CONT_COLOURS = {   # name: (colour, weight); no browns (no brown, rust, cream, tan)
     "red": ((0.30, 0.03, 0.025), 5), "blue": ((0.03, 0.08, 0.22), 5), "orange": ((0.55, 0.20, 0.03), 3),
     "green": ((0.03, 0.20, 0.07), 3), "grey": ((0.33, 0.35, 0.36), 3), "white": ((0.68, 0.70, 0.70), 2),
-    "yellow": ((0.60, 0.45, 0.03), 2), "teal": ((0.02, 0.25, 0.28), 2), "brown": ((0.17, 0.07, 0.04), 3),
-    "navy": ((0.02, 0.03, 0.10), 3), "cream": ((0.55, 0.50, 0.38), 1), "rust": ((0.28, 0.09, 0.04), 2),
+    "yellow": ((0.60, 0.45, 0.03), 2), "teal": ((0.02, 0.25, 0.28), 2),
+    "navy": ((0.02, 0.03, 0.10), 3), "slate": ((0.09, 0.11, 0.14), 3), "silver": ((0.55, 0.57, 0.60), 3),
+    "charcoal": ((0.08, 0.09, 0.10), 3),
 }
 
 
-def flat_material(name, rgb, rough, metal):
+def flat_material(name, rgb, rough, metal, emit=None):
     mel = unreal.MaterialEditingLibrary
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
@@ -646,6 +658,10 @@ def flat_material(name, rgb, rough, metal):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 200 + 100 * row)
         e.set_editor_property("r", float(value))
         mel.connect_material_property(e, "", prop)
+    if emit is not None:
+        e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 400)
+        e.set_editor_property("constant", unreal.LinearColor(emit[0], emit[1], emit[2], 1.0))
+        mel.connect_material_property(e, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     try:
         m.set_editor_property("two_sided", True)
     except Exception:  # noqa: BLE001
@@ -718,9 +734,13 @@ def foam_material():
 def make_materials():
     mats = {}
     for key, (name, rgb, rough, metal) in MAT_SPECS.items():
-        mats[key] = flat_material(name, rgb, rough, metal)
+        mats[key] = flat_material(name, rgb, rough, metal, emit=EMIT.get(key))
     for key, (rgb, _) in CONT_COLOURS.items():
         mats["c_" + key] = flat_material("M_ShipX_Cont_" + key.capitalize(), rgb, 0.55, 0.25)
+    mats["navwhite"] = flat_material("M_ShipX_NavWhite", (0.90, 0.90, 0.90), 0.4, 0.0, emit=EMIT["navwhite"])
+    mats["navred"] = flat_material("M_ShipX_NavRed", (0.55, 0.05, 0.04), 0.4, 0.0, emit=EMIT["navred"])
+    mats["navgreen"] = flat_material("M_ShipX_NavGreen", (0.04, 0.45, 0.18), 0.4, 0.0, emit=EMIT["navgreen"])
+    mats["deckwarm"] = flat_material("M_ShipX_DeckWarm", (0.55, 0.48, 0.36), 0.5, 0.0, emit=EMIT["deckwarm"])
     mats["foam"] = foam_material()
     log(f"made {len(mats)} materials in {ASSETS}")
     return mats
@@ -890,7 +910,6 @@ def build_cranes(P, mats):
     for bx, hd in ((-6350.0, 1.0), (11100.0, -1.0)):
         for by in (-1000.0, 1000.0):
             z0 = ZD
-            yaw = 0.0 if hd > 0 else 180.0
             P.box("crane_body", crane, bx - 150, bx + 150, by - 150, by + 150, z0, z0 + 600.0)
             P.cyl("crane_col", crane, bx, by, z0 + 600.0, z0 + 1700.0, 90.0)
             P.box("crane_body", crane, bx - 110 + hd * 40, bx + 110 + hd * 40, by + (200 if by > 0 else -200) - 100,
@@ -915,8 +934,11 @@ def build_bollards(P, mats):
             continue
         z = deck_z(lx)
         for sgn in (-1.0, 1.0):
-            P.cyl("bollard", mats["steel"], lx, sgn * hw, z, z + 70.0, 18.0)
-            P.cyl("bollard", mats["steel"], lx, sgn * hw, z + 70.0, z + 80.0, 26.0)
+            # double-bitt mooring bollard: two posts, a cap plate and a base plate
+            for off in (-32.0, 32.0):
+                P.cyl("bollard", mats["steel"], lx + off, sgn * hw, z, z + 70.0, 18.0)
+            P.box("bollard", mats["steel"], lx - 55.0, lx + 55.0, sgn * hw - 26.0, sgn * hw + 26.0, z + 70.0, z + 82.0)
+            P.box("bollard", mats["steel"], lx - 60.0, lx + 60.0, sgn * hw - 30.0, sgn * hw + 30.0, z, z + 8.0)
             n += 2
     # foremast
     mx = 13300.0
@@ -930,6 +952,26 @@ def build_bollards(P, mats):
     P.cyl("fore", mats["steel"], 14000.0, -140.0, z2 + 150.0, z2 + 230.0, 45.0)
     P.cyl("fore", mats["steel"], 14000.0, 140.0, z2 + 150.0, z2 + 230.0, 45.0)
     log(f"bollards: {n}, foremast and windlass")
+
+
+def build_navlights(P, mats):
+    """Navigation lights and warm deck floods: small emissive meshes only, no light actors. Same spots at any scale."""
+    # masthead lights: a white fixture capping the foremast, one on the radar-mast top
+    mx = 13300.0
+    mz = deck_z(mx)
+    P.box("navmast", mats["navwhite"], mx - 25.0, mx + 25.0, -25.0, 25.0, mz + 1540.0, mz + 1600.0)
+    P.box("navmast", mats["navwhite"], -8560.0, -8440.0, -60.0, 60.0, ZD + 2850.0, ZD + 2910.0)
+    # side lights on the bridge-wing tips: port red (-y), starboard green (+y), sitting on the wing roofs
+    for sgn, mat in ((-1.0, mats["navred"]), (1.0, mats["navgreen"])):
+        P.box("navside", mat, -7950.0, -7800.0, sgn * 2150.0 - 40.0, sgn * 2150.0 + 40.0, ZD + 2090.0, ZD + 2150.0)
+    # stern light straddling the transom face
+    sx = stern_x(150.0)
+    P.box("navstern", mats["navwhite"], sx - 15.0, sx + 25.0, -15.0, 15.0, 120.0, 180.0)
+    # warm deck floods: three strips on the deckhouse front, between the window bands and the ledge
+    for i in range(3):
+        P.box("deckflood", mats["deckwarm"], -7315.0, -7285.0, -1200.0 + 1200.0 * i, -1050.0 + 1200.0 * i,
+              ZD + 1755.0, ZD + 1785.0)
+    log("navigation lights: 2 masthead, 2 side, 1 stern; 3 warm deck floods")
 
 
 # ------------------------------------------------------------------ placement
@@ -1133,6 +1175,8 @@ def fallback_spot(raw):
 
 
 def clear_actors(acts):
+    """Destroy only this run's own shipx_* actors. Old bay_ship_* actors are read for pose but never destroyed
+    (additions-only photoreal pass)."""
     pat = re.compile(r"^bay_ship_(hull|bridge|cont_.*)$")
     mine = [a for a in acts if a.get_actor_label().startswith(PREFIX + "_")]
     old = [a for a in acts if pat.match(a.get_actor_label())]
@@ -1141,7 +1185,7 @@ def clear_actors(acts):
         if a.get_actor_label() == "bay_ship_hull":
             loc = a.get_actor_location()
             old_pose = (loc.x, loc.y, a.get_actor_rotation().yaw)
-    for a in mine + old:
+    for a in mine:
         eas.destroy_actor(a)
     return len(mine), [a.get_actor_label() for a in old], old_pose
 
@@ -1168,10 +1212,12 @@ def main():
     had_mine = any(a.get_actor_label().startswith(PREFIX + "_") for a in acts)
     n_mine, old, old_pose = clear_actors(acts)
     if not old and not had_mine:
-        log("WARNING: no old bay_ship_* actors to remove; continuing")
-    log(f"destroyed {n_mine} shipx_ actors (earlier run) and {len(old)} old ship actors: {', '.join(old[:3])}{' ...' if len(old) > 3 else ''}")
+        log("WARNING: no old bay_ship_* actors found and no earlier shipx_* run; continuing")
+    log(f"destroyed {n_mine} shipx_ actors (earlier run); read {len(old)} old ship actors (left in place)")
     if old_pose:
-        log(f"old ship was at ({old_pose[0]:.0f}, {old_pose[1]:.0f}) heading {old_pose[2]:.1f}: under the landscape hills, not used")
+        log(f"old ship was at ({old_pose[0]:.0f}, {old_pose[1]:.0f}) heading {old_pose[2]:.1f}: left in place (never destroyed)")
+    if old:
+        log(f"left {len(old)} old ship actors in place: {', '.join(old[:3])}{' ...' if len(old) > 3 else ''}")
     acts = list(eas.get_all_level_actors())
     H, ntr = ground_grid(acts)
     zs = sorted(H.values())
@@ -1243,6 +1289,7 @@ def main():
     build_rails(P, mats)
     build_cranes(P, mats)
     build_bollards(P, mats)
+    build_navlights(P, mats)
     counts = P.flush()
     for key in sorted(counts):
         log(f"actor {PREFIX}_{key}: {counts[key]} instances")
