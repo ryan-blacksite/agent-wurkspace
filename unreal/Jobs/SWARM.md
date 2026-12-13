@@ -65,12 +65,18 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 51 | `coast_houses` | The far-coast villages: toy houses made real | `coastx_` | `Bay/CoastHouses` | | done (PR #244) |
 | 52 | `terr_hills` | The brown hills: smooth the jagged low-poly facets (PC Claude session only) | `hillx_` | `Terrain/Hills` | | queued (PC) |
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
-| 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
+| 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC): now just the dig and ground planes; water and falls moved to 201 |
 | 55 | `rw_banks` | River Walk: walls, river-level walkways, stairs down, footbridges, the falls overlook | `rwb_` | `City/RiverWalk/Banks` | 54 | review (PR #235) |
 | 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | on main (seam fix PR #286); runs in its wave |
 | 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | done (PR #238) |
 | 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | on main; runs in its wave |
 | 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | on main (seam fix PR #284); runs in its wave |
+| 201 | `rw_water_falls` | River Walk FIRST: the water and the 20 ft falls as a script (inlet sheet, lower river, plunge pool, glassy lip, falling sheet, mist, foam, granite faces) | `rwf_` | `City/RiverWalk/Falls` | | open |
+| 202 | `pass_rw_lounges` | River Walk: photoreal pass on rw_lounges.py (job 56): lounges, pubs, coffee shops and shops | `rwl_` | `City/RiverWalk/Lounges` | | open |
+| 203 | `pass_rw_life` | River Walk: photoreal pass on rw_life.py (job 58): patios, string lights, boats, light on the water | `rwx_` | `City/RiverWalk/Life` | | open |
+| 204 | `pass_rw_island` | River Walk: photoreal pass on rw_island.py (job 57): island shops, plaza, fountain, The Halo | `rwi_` | `City/RiverWalk/Island` | | open |
+| 205 | `pass_rw_streets` | River Walk: photoreal pass on rw_streets.py (job 59): the promenade along the top, railings, lamps, signs | `rws_` | `City/RiverWalk/Streets` | | open |
+| 206 | `pass_rw_banks` | River Walk: photoreal pass on rw_banks.py (job 55): walls, walkways, stairs, bridges, the overlook | `rwb_` | `City/RiverWalk/Banks` | | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1087,6 +1093,15 @@ through the finished downtown.
 Where it goes: the empty ground south of the bayfront park and the west part of the big lot (`RW_SITE`). The river loop
 is an ellipse round an island (`LOOP_C`, `LOOP_A`, `LOOP_B`); the rings (`RING`, `ring()`, `at()`) give every edge:
 water, walkway, bank. River level is `RW_WATER_Z` (-4360), walkways `RW_WALK_Z` (-4260), the street -3800.
+
+**Dec 13 (Ryan asked why the River Walk hasn't moved):** 55-59 are all on main but nothing shows until job 54 digs the
+ground. To make 54 smaller, its water and falls are now job 201 `rw_water_falls`, a script any worker can write: job 54
+is only the landscape dig and the hide-and-re-lay of the ground planes. 201 builds, from `district_plan` alone: the inlet
+water at `WATER_Z` from y -9000 to `FALLS_Y` (`INLET` width), the lower river at `RW_WATER_Z` between the `outer_walk` and
+`inner_walk` rings and the plunge pool south of `FALLS_Y`, all as thin water slabs with the bay water material; and the
+falls exactly as job 54's "The falls" bullet says (glassy lip, translucent panning falling sheet, mist and foam, dark
+granite faces either side). It touches no landscape and hides nothing. 202-206 are photoreal passes on 55-59's scripts
+against `references/city/river-walk.png` (blacksite-comms): each edits only its own script. All of 201-206 go first.
 
 ## 54. `rw_river` (PC Claude session only)
 **Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
