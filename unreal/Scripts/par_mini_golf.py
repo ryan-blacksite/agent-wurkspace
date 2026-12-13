@@ -14,8 +14,9 @@ and log it. Invented names, no people, no real brands, no browns on furniture. N
 Ryan's tower or inside another job's footprint; skip and log instead. Every RULES.md pass holds
 (bug pass, cleanup pass, photoreal bar, cross-check by another AI family).
 
-What it builds (label prefix pmgx_, folder City/Paradise/MiniGolf; existing materials and engine
-shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
+What it builds (label prefix pmgx_, folder City/Paradise/MiniGolf; existing materials, engine
+shapes and existing project meshes only, no new assets, nothing hidden, nothing removed except
+its own prefix):
 - Three tropical 18-hole mini-golf courses, one per site, on the first empty flat block centres
   found at run time in leisure districts tried in this order (gardens, resort, lakeside, wellness,
   sports, campus, southwest, west, northwest, oldtown, techpark, cinema, market, music, fashion,
@@ -26,7 +27,7 @@ shapes only, no new assets, nothing hidden, nothing removed except its own prefi
   is logged and the next is tried; a course that cannot be built is skipped whole, never half.
 - Each course: 18 numbered putting lanes (six rows of three, serpentine numbering, stone edging,
   tee mats, cups with flagsticks and numbered tee signs) on a level pad with paved walking paths,
-  benches, bollard path lights and planted beds (mulch, sand, boulders, shrubs, palms in stone
+  benches, bollard path lights and planted beds (gravel, sand, boulders, shrubs, palms in stone
   planters). Obstacles cycle so every course has three rock-cave tunnels the ball putts through,
   three waterfall grottoes (stacked boulders, a falling water sheet, foam and a pond at the cup
   end), three pond hazards with stepping stones, plus boulder chicanes, island boulders, sand
@@ -37,6 +38,39 @@ shapes only, no new assets, nothing hidden, nothing removed except its own prefi
   and chairs, a fire pit, string lights, a putter rack, a ball dispenser and a score lectern.
   A gated entrance with a lit name sign on the street side. Point lights cast no shadows and
   are capped; the rest of the night glow is emissive. No people, no real brands.
+
+PHOTOREAL PASS 526 (Dec 13), kept at the top of the script per SWARM.md 507-549: same prefix
+pmgx_, same folder, same course sites, lane layout and clubhouse volumes. Nothing is moved
+except where the old placement was plainly wrong, and each move is listed here:
+- the cave pillars stood 30 cm inside the putting lane; they now sit at the lane edge (the
+  ball has a clear 160 cm tunnel);
+- the fire bowl was wider than its stone ring; the bowl now nests inside the ring;
+- the pergola slats floated 1 cm over their beams; they are seated on them;
+- the west and east walking paths stopped at the last row's centre; each is carried 1 m on.
+Everything else added sits inside the apron the script already claims.
+Bugs fixed:
+- the festoon wire pitch was negated, so every span tilted against its own sag; the sign is
+  fixed and every bulb now hangs under its wire;
+- the parasol's four overlapping panels read as a lumpy square from below; it is a ribbed cone now;
+- the ISM queue could not be sorted when one label had both a mesh and a material variant;
+- a failing River Walk keep-out check was swallowed; it is logged and the spot is skipped;
+- the clubhouse sign count was bumped twice.
+Real meshes instead of engine cubes:
+- boulders, cave rocks, pond rims and rock clusters: SM_Terrx_Rock1/2 (real lumpy rocks);
+- benches: SM_ParkX_SlatSeat/SlatBack/Bar on M_ParkX_BenchSlat and M_ParkX_BlackMetal;
+- palm pots: the lathe-turned SM_Lifex_RoundPlanter (squashed to the old rim height, so every
+  palm keeps its height and spot).
+No browns: planting beds are grey stone gravel (M_PLZ_StoneDark) inside a pale stone edge,
+and the terracotta accent is gone (sage, navy and cream only).
+Detail added (all inside the claimed apron): parasols are ribbed fabric cones; the ponds
+have liners, stone rims, lily pads and reeds; the waterfall has a wet lip, a second inner
+sheet, layered foam and a rimmed pool; the caves have a dark inner ceiling, a keystone and
+moss; the bunkers have raked ripples; the cups have a metal collar and the flags a hem; the
+tee boxes have markers; the paths have a paver border and the beds a curb; the clubhouse
+deck has an edge fascia, the pavilion has side fascias, wall battens and warm glow behind
+its glass; the bar has a slatted front, a mirror, bottle necks, glassware and a tap tower;
+the stools have footrests; the pergola has rafters, vines and lanterns; the gate has post
+caps and two lanterns. Point lights stay under the existing cap; all new glow is emissive.
 
 Run in the live editor (PC session only):
     py "Scripts/par_mini_golf.py"
@@ -81,7 +115,7 @@ MATS = {
     "turf": [RB + "M_RBT_Lawn", PD + "MI_ParkX_Grass"],
     "pave": [PD + "MI_ParkX_Pave"],
     "kerb": [PD + "MI_ParkX_Kerb"],
-    "mulch": [PD + "MI_ParkX_Mulch"],
+    "gravel": [PLZ + "M_PLZ_StoneDark", PLZ + "M_PLZ_Concrete"],
     "soil": [PLZ + "M_PLZ_Soil", LX + "M_Lifex_Soil"],
     "sand": [BAY + "M_Bay_Sand"],
     "rock": [BAY + "MI_Bay_Rock"],
@@ -104,8 +138,9 @@ MATS = {
     "fabric_cream": [LX + "M_Lifex_UmbCream"],
     "fabric_navy": [LX + "M_Lifex_UmbNavy"],
     "fabric_sage": [LX + "M_Lifex_UmbSage"],
-    "fabric_terracotta": [LX + "M_Lifex_UmbTerracotta"],
     "planter": [LX + "M_Lifex_PlanterStone", PLZ + "M_PLZ_Stone"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_White"],
+    "bench_metal": [PD + "M_ParkX_BlackMetal", LX + "M_Lifex_Black"],
     "bloom": [PD + "M_ParkX_Bloom"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
     "flower_red": [LX + "M_Lifex_FlowerRed"],
@@ -115,11 +150,17 @@ MESHES = {
     "palm": "/Game/Exterior/Props/SM_ext_palm",
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
     "leaf": "/Game/Bay/ParkDetail/SM_ParkX_LeafA",
+    "rock1": "/Game/Bay/TerrainDetail/SM_Terrx_Rock1",       # ~1 m lumpy rock, centred
+    "rock2": "/Game/Bay/TerrainDetail/SM_Terrx_Rock2",
+    "bench_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",  # 180 long y, 9 deep x, 4 thick z
+    "bench_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",  # 180 long y, 3 deep x, 8 tall z
+    "bench_bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",        # 100 x 100 x 100 chamfered bar
+    "round_planter": "/Game/City/StreetLife/SM_Lifex_RoundPlanter",  # foot z 0, rim z 50, r 61
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 COURSE_NAMES = ["LAGOON LINKS", "TIKI TEE CLUB", "CORAL COVE GOLF"]
-ACCENTS = ["fabric_terracotta", "fabric_sage", "fabric_navy"]
+ACCENTS = ["fabric_sage", "fabric_navy", "fabric_cream"]
 DISTRICT_ORDER = ["gardens", "resort", "lakeside", "wellness", "sports", "campus",
                   "southwest", "west", "northwest", "oldtown", "techpark", "cinema",
                   "market", "music", "fashion", "estates", "hillside", "north", "south"]
@@ -148,6 +189,7 @@ eal = unreal.EditorAssetLibrary
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+CONE = "/Engine/BasicShapes/Cone"
 
 
 def log(msg):
@@ -267,6 +309,17 @@ class Batch:
         self._put(label, MESHES[key], None,
                   xform(x, y, z, yaw, 0.0, 0.0, scale, scale, scale))
 
+    def mesh3(self, label, key, x, y, z, yaw, sx, sy, sz, pitch=0.0, roll=0.0, mk=None):
+        """One real mesh with a separate scale per axis (rocks, bench slats, pots)."""
+        if min(sx, sy, sz) <= 0.0:
+            return
+        self._put(label, MESHES[key], mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
+    def cone(self, label, mk, x, y, z, r, h, yaw=0.0):
+        if r < 0.3 or h < 0.3:
+            return
+        self._put(label, CONE, mk, xform(x, y, z, yaw, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -281,7 +334,9 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        # mk may be None (a mesh) while the same label also has a material variant: sort a string key
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
             shadow = not (mk and any(w in mk for w in NO_SHADOW))
             ism_actor(f"{label}_{mk or 'mesh'}_{mesh.rsplit('/', 1)[-1]}", mesh,
                       M[mk] if mk else None, ts, shadow)
@@ -392,6 +447,14 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale)
 
+    def mesh3(self, label, key, lx, ly, z, yaw, sx, sy, sz, pitch=0.0, roll=0.0, mk=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh3(label, key, x, y, self.oz + z, self.yaw + yaw, sx, sy, sz, pitch, roll, mk)
+
+    def cone(self, label, mk, lx, ly, z, r, h, yaw=0.0):
+        x, y = self.world(lx, ly)
+        self.b.cone(label, mk, x, y, self.oz + z, r, h, self.yaw + yaw)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -413,39 +476,51 @@ def land(clear, x, y):
     return z
 
 
+_keepout_err = [False]
+
+
 def keepout(x, y):
-    """True when x, y is inside the River Walk keep-out (never build there)."""
+    """True when x, y is inside the River Walk keep-out (never build there). A failed check is
+    logged once and treated as a keep-out: a site that can't be checked is not built on."""
     if RWK is None:
         return False
     try:
         return bool(RWK.rw_keepout(x, y))
-    except Exception:  # noqa: BLE001
-        return False
+    except Exception as e:  # noqa: BLE001
+        if not _keepout_err[0]:
+            _keepout_err[0] = True
+            log(f"River Walk keep-out check failed ({e}): uncheckable sites are skipped")
+        return True
 
 
 # ------------------------------------------------------------------ small parts
 def bollard(f, lx, ly, z0):
     """A slim black path bollard with a brass band and a warm glowing head under a cap."""
-    f.box("boll_base", "black", lx, ly, z0 - 1.0, z0 + 2.0, 18.0, 18.0)
-    f.cyl("boll_pole", "black", lx, ly, z0, z0 + 66.0, 5.5)
-    f.cyl("boll_band", "brass", lx, ly, z0 + 62.0, z0 + 68.0, 6.5)
-    f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 67.5, z0 + 84.0, 5.0)
-    f.cyl("boll_cap", "black", lx, ly, z0 + 83.5, z0 + 90.0, 7.0)
+    f.box("boll_base", "black", lx, ly, z0 - 1.0, z0 + 3.0, 20.0, 20.0)
+    f.cyl("boll_collar", "darkmetal", lx, ly, z0 + 3.0, z0 + 6.0, 8.0)
+    f.cyl("boll_pole", "black", lx, ly, z0 + 6.0, z0 + 62.0, 5.0)
+    f.cyl("boll_band", "brass", lx, ly, z0 + 58.0, z0 + 64.0, 6.2)
+    f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 64.0, z0 + 80.0, 4.6)
+    f.cyl("boll_cap", "black", lx, ly, z0 + 80.0, z0 + 86.0, 7.0)
+    f.cyl("boll_finial", "brass", lx, ly, z0 + 86.0, z0 + 89.0, 2.5)
     bump("bollard lights")
 
 
 def boulder(f, rng, lx, ly, z0, rx, ry, rz):
-    """One weathered boulder: a squashed, turned rock ellipsoid seated into z0."""
-    f.ell("boulder", "rock", lx, ly, z0 + rz * 0.72,
-          rx * rng.uniform(0.9, 1.1), ry * rng.uniform(0.9, 1.1), rz,
-          yaw=rng.uniform(0.0, 180.0))
+    """One weathered boulder: a real lumpy rock mesh, turned and seated into z0."""
+    sx = rx * rng.uniform(0.9, 1.1)
+    sy = ry * rng.uniform(0.9, 1.1)
+    yaw = rng.uniform(0.0, 180.0)
+    key = "rock1" if (int(abs(lx)) + int(abs(ly))) % 2 else "rock2"
+    f.mesh3("boulder", key, lx, ly, z0 + rz * 0.72, yaw, sx / 50.0, sy / 50.0, rz / 42.0, mk="rock")
     bump("boulders")
 
 
 def palm_at(f, rng, lx, ly, z0, scale=None):
-    """A palm in a low round stone planter ring, with a shrub at its foot."""
+    """A palm in the lathe-turned round planter, with a shrub at its foot."""
     s = scale or rng.uniform(0.95, 1.35)
-    f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
+    f.mesh3("palm_pot", "round_planter", lx, ly, z0, 0.0,
+            78.0 / 61.0, 78.0 / 61.0, 16.0 / 50.0, mk="planter")
     f.cyl("palm_soil", "soil", lx, ly, z0 + 16.0, z0 + 20.0, 66.0)
     f.mesh("palm", "palm", lx, ly, z0 + 18.0, rng.uniform(0.0, 360.0), s)
     f.mesh("shrub", "shrub", lx + 105.0, ly + 40.0, z0, rng.uniform(0.0, 360.0),
@@ -465,37 +540,54 @@ def flower_dot(f, rng, lx, ly, z0):
 
 
 def bench(f, lx, ly, z0, yaw=0.0):
-    """A stone bench: pale slats on steel end frames, backrest on the -ly side."""
+    """A park bench on the real ParkX slat and bar meshes, backrest on the -ly side."""
     bf = f.sub(lx, ly, yaw, z0)
-    for sy in (-24.0, 0.0, 24.0):
-        bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 200.0, 18.0)
-    for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
-        bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 200.0, 6.0)
+    for sy in (-27.0, -9.0, 9.0, 27.0):
+        bf.mesh3("bench_seat", "bench_seat", 0.0, sy, 46.5, 90.0, 1.0, 200.0 / 180.0, 1.0,
+                 mk="bench_slat")
+    for zc in (72.0, 96.0):
+        bf.mesh3("bench_back", "bench_back", 0.0, -36.0, zc, 90.0, 1.0, 200.0 / 180.0, 1.0,
+                 mk="bench_slat")
     for sx in (-88.0, 88.0):
-        bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
-        bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
+        for sy in (-20.0, 20.0):
+            bf.mesh3("bench_leg", "bench_bar", sx, sy, 22.25, 0.0, 0.06, 0.06, 0.445,
+                     mk="bench_metal")
+        bf.mesh3("bench_arm", "bench_bar", sx, 0.0, 52.0, 0.0, 0.05, 0.52, 0.05, mk="bench_metal")
+        bf.mesh3("bench_arm_post", "bench_bar", sx, 20.0, 47.0, 0.0, 0.05, 0.05, 0.05,
+                 mk="bench_metal")
+        bf.mesh3("bench_backpost", "bench_bar", sx, -36.0, 72.5, 0.0, 0.05, 0.05, 0.56,
+                 mk="bench_metal")
     bump("benches")
 
 
 def parasol(f, lx, ly, z0, mk="fabric_cream"):
-    """A market parasol: a black pole, four sloped fabric panels and a brass finial."""
-    f.cyl("par_pole", "black", lx, ly, z0, z0 + 240.0, 2.5)
-    for k in range(4):
-        a = k * 90.0
-        cx, cy = rel(lx, ly, a, 70.0, 0.0)
-        f.boxc("par_panel", mk, cx, cy, z0 + 232.0 + k * 0.12, 150.0, 200.0, 2.0, yaw=a, pitch=-12.0)
-    f.cyl("par_finial", "brass", lx, ly, z0 + 240.0, z0 + 254.0, 3.0)
+    """A market parasol: a black pole, a ribbed fabric canopy and a brass finial."""
+    f.cyl("par_pole", "black", lx, ly, z0, z0 + 250.0, 2.5)
+    f.cone("par_canopy", mk, lx, ly, z0 + 226.0, 172.0, 44.0)
+    for k in range(8):
+        a = k * 45.0
+        cx, cy = rel(lx, ly, a, 92.0, 0.0)
+        f.boxc("par_rib", "black", cx, cy, z0 + 224.5, 160.0, 1.6, 1.6, yaw=a, pitch=-14.0)
+    f.cyl("par_finial", "brass", lx, ly, z0 + 248.0, z0 + 262.0, 3.2)
+    f.ell("par_finial_tip", "brass", lx, ly, z0 + 266.0, 4.5, 4.5, 4.5)
     bump("parasols")
 
 
 def sofa(f, lx, ly, z0, yaw):
-    """A low lounge sofa: concrete base, pale cushion, navy pillows (no browns)."""
+    """A low lounge sofa: concrete base, pale cushions, navy pillows (no browns)."""
     sf = f.sub(lx, ly, yaw, z0)
-    sf.box("sofa_base", "concrete", 0.0, 0.0, 0.0, 45.0, 220.0, 84.0)
+    for sx in (-88.0, 88.0):
+        for sy in (-30.0, 30.0):
+            sf.cyl("sofa_leg", "brass", sx, sy, 0.0, 10.0, 4.0)
+    sf.box("sofa_base", "concrete", 0.0, 0.0, 10.0, 45.0, 220.0, 84.0)
     sf.box("sofa_back", "concrete", 0.0, -33.0, 45.0, 105.0, 220.0, 18.0)
-    sf.box("sofa_cushion", "fabric_cream", 0.0, 4.0, 45.0, 63.0, 200.0, 72.0)
-    sf.box("sofa_pillow", "fabric_navy", -52.0, -12.0, 63.0, 88.0, 84.0, 30.0)
-    sf.box("sofa_pillow_b", "fabric_cream", 52.0, -12.0, 63.0, 88.0, 84.0, 30.0)
+    for sx in (-104.0, 104.0):
+        sf.box("sofa_arm", "concrete", sx, 0.0, 45.0, 78.0, 12.0, 84.0)
+    for sx in (-51.0, 51.0):
+        sf.box("sofa_cushion", "fabric_cream", sx, 4.0, 45.0, 63.0, 96.0, 72.0)
+        sf.box("sofa_back_cushion", "fabric_cream", sx, -22.0, 63.0, 97.0, 96.0, 16.0)
+    sf.box("sofa_pillow", "fabric_navy", -52.0, -8.0, 63.0, 88.0, 84.0, 30.0)
+    sf.box("sofa_pillow_b", "fabric_sage", 52.0, -8.0, 63.0, 88.0, 84.0, 30.0)
     bump("sofas")
 
 
@@ -503,16 +595,21 @@ def chair(f, lx, ly, z0, yaw):
     """A dining chair facing local +x of its own frame."""
     cf = f.sub(lx, ly, yaw, z0)
     cf.box("chair_seat", "fabric_cream", 0.0, 0.0, 45.0, 50.0, 46.0, 44.0)
+    cf.box("chair_cushion", "fabric_cream", 1.0, 0.0, 50.0, 53.0, 42.0, 40.0)
     cf.box("chair_back", "fabric_cream", -21.0, 0.0, 50.0, 92.0, 5.0, 44.0)
+    cf.box("chair_back_cushion", "fabric_cream", -17.5, 0.0, 56.0, 88.0, 4.0, 38.0)
     for sx in (-18.0, 18.0):
         for sy in (-18.0, 18.0):
             cf.cyl("chair_leg", "darkmetal", sx, sy, -2.0, 45.0, 2.2)
+    for sy in (-18.0, 18.0):
+        cf.box("chair_stretcher", "darkmetal", 0.0, sy, 14.0, 16.0, 36.0, 2.0)
     bump("chairs")
 
 
 def dining_table(f, lx, ly, z0, mk):
     f.cyl("dtab_top", "stonewhite", lx, ly, z0 + 72.0, z0 + 78.0, 62.0)
-    f.cyl("dtab_post", "darkmetal", lx, ly, z0, z0 + 72.0, 5.0)
+    f.cyl("dtab_band", "brass", lx, ly, z0 + 70.0, z0 + 72.0, 63.0)
+    f.cyl("dtab_post", "darkmetal", lx, ly, z0, z0 + 70.0, 5.0)
     f.cyl("dtab_foot", "darkmetal", lx, ly, z0, z0 + 6.0, 30.0)
     for a in (45.0, 135.0, 225.0, 315.0):
         cx, cy = rel(lx, ly, a, 105.0, 0.0)
@@ -521,31 +618,39 @@ def dining_table(f, lx, ly, z0, mk):
     for a in (0.0, 120.0, 240.0):
         cx, cy = rel(lx, ly, a, 34.0, 0.0)
         f.cyl("dtab_glass", "glass", cx, cy, z0 + 78.0, z0 + 90.0, 3.4)
+    f.cyl("dtab_candle", "glass", lx + 34.0, ly + 18.0, z0 + 78.0, z0 + 88.0, 5.0)
+    f.ell("dtab_flame", "bulb_warm", lx + 34.0, ly + 18.0, z0 + 92.0, 3.0, 3.0, 4.0)
     bump("dining tables")
 
 
 def coffee_table(f, lx, ly, z0):
     f.box("ctab_top", "stonewhite", lx, ly, z0 + 36.0, z0 + 42.0, 130.0, 65.0)
+    f.box("ctab_shelf", "darkmetal", lx, ly, z0 + 12.0, z0 + 15.0, 110.0, 50.0)
     for sx in (-52.0, 52.0):
         for sy in (-22.0, 22.0):
             f.box("ctab_leg", "darkmetal", lx + sx, ly + sy, z0, z0 + 36.0, 6.0, 6.0)
     f.cyl("ctab_vase", "glass", lx, ly, z0 + 42.0, z0 + 58.0, 7.0)
     f.ell("ctab_bloom", "bloom", lx, ly, z0 + 62.0, 12.0, 12.0, 9.0)
+    f.box("ctab_book", "fabric_navy", lx + 34.0, ly - 10.0, z0 + 42.0, z0 + 45.0, 26.0, 18.0)
+    f.box("ctab_book_b", "stonewhite", lx + 34.0, ly - 10.0, z0 + 45.0, z0 + 47.0, 24.0, 16.0)
     bump("coffee tables")
 
 
 def firepit(f, lx, ly, z0, light_it=True):
-    for k in range(10):
-        a = 360.0 * k / 10.0
-        cx, cy = rel(lx, ly, a, 92.0, 0.0)
-        f.boxc("fire_stone", "stone", cx, cy, z0 + 16.0, 56.0, 30.0, 32.0, yaw=a + 90.0)
-    f.cyl("fire_bowl", "black", lx, ly, z0, z0 + 26.0, 130.0)
-    f.cyl("fire_coal", "black", lx, ly, z0 + 26.0, z0 + 32.0, 100.0)
-    f.box("fire_flame", "bulb_amber", lx, ly, z0 + 32.0, z0 + 72.0, 24.0, 24.0)
-    f.boxc("fire_flame_hi", "bulb_warm", lx, ly, z0 + 84.0, 14.0, 14.0, 26.0)
+    """A stone-ringed fire bowl with layered flames; the bowl nests inside the ring."""
+    for k in range(12):
+        a = 360.0 * k / 12.0
+        cx, cy = rel(lx, ly, a, 100.0, 0.0)
+        f.mesh3("fire_stone", "rock1" if k % 2 else "rock2", cx, cy, z0 + 13.0, a + 90.0,
+                0.62, 0.28, 0.34, mk="stone")
+    f.cyl("fire_bowl", "black", lx, ly, z0 + 6.0, z0 + 24.0, 84.0)
+    f.cyl("fire_bowl_rim", "darkmetal", lx, ly, z0 + 24.0, z0 + 28.0, 90.0)
+    f.cyl("fire_coal", "black", lx, ly, z0 + 28.0, z0 + 32.0, 64.0)
+    f.ell("fire_flame", "bulb_amber", lx, ly, z0 + 48.0, 15.0, 15.0, 20.0)
+    f.ell("fire_flame_hi", "bulb_warm", lx, ly, z0 + 60.0, 7.5, 7.5, 13.0)
     bump("fire pits")
     if light_it:
-        f.light("fire_light", lx, ly, z0 + 150.0, 45.0, 750.0, (255, 150, 80))
+        f.light("fire_light", lx, ly, z0 + 120.0, 45.0, 750.0, (255, 150, 80))
 
 
 def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
@@ -564,7 +669,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
             continue
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0,
@@ -573,39 +678,60 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
 
 
 def tiki_torch(f, lx, ly, z0):
-    """A tiki torch: a dark pole with a wrapped head and a warm flame tip (emissive only)."""
-    f.cyl("torch_pole", "black", lx, ly, z0, z0 + 150.0, 3.2)
+    """A tiki torch: a dark pole with wrapped nodes, a brass collar and a warm flame tip."""
     f.cyl("torch_base", "darkmetal", lx, ly, z0, z0 + 8.0, 14.0)
+    f.cyl("torch_pole", "black", lx, ly, z0 + 8.0, z0 + 150.0, 3.2)
+    for zz in (z0 + 52.0, z0 + 96.0):
+        f.cyl("torch_wrap", "planter", lx, ly, zz, zz + 6.0, 4.6)
+    f.cyl("torch_collar", "brass", lx, ly, z0 + 132.0, z0 + 138.0, 7.0)
     f.cyl("torch_head", "planter", lx, ly, z0 + 138.0, z0 + 166.0, 9.0)
     f.ell("torch_flame", "bulb_amber", lx, ly, z0 + 174.0, 6.0, 6.0, 10.0)
+    f.ell("torch_flame_hi", "bulb_warm", lx, ly, z0 + 182.0, 3.0, 3.0, 5.0)
     bump("tiki torches")
 
 
 # ------------------------------------------------------------------ hole obstacles
 def cave_tunnel(f, rng, xc, yc):
-    """A rock cave across the lane: two boulder pillars and a lintel slab the ball putts under."""
+    """A rock cave across the lane: two boulder pillars and a lintel slab the ball putts under.
+    The pillars sit at the lane edge (they used to stand 30 cm inside the putting line)."""
     for s in (-1.0, 1.0):
-        py = yc + s * 135.0
+        py = yc + s * 175.0
         boulder(f, rng, xc, py, 0.0, 85.0, 58.0, 66.0)
         boulder(f, rng, xc + rng.uniform(-15.0, 15.0), py + rng.uniform(-8.0, 8.0), 82.0,
                 78.0, 54.0, 58.0)
         boulder(f, rng, xc - 55.0, py + s * 30.0, 0.0, 55.0, 42.0, 42.0)
     f.boxc("cave_lintel", "rock", xc, yc, TURF_TOP + 198.0, 180.0, 360.0, 62.0,
            yaw=rng.uniform(-3.0, 3.0))
+    # a shaded roof just under the lintel and a keystone on top: the tunnel reads deep, not open
+    f.boxc("cave_ceiling", "black", xc, yc, TURF_TOP + 164.0, 150.0, 176.0, 2.0)
+    f.mesh3("cave_key", "rock1", xc, yc, TURF_TOP + 245.0, 15.0, 1.35, 1.35, 0.85, mk="rock")
     boulder(f, rng, xc - 40.0, yc - 70.0, TURF_TOP + 222.0, 85.0, 70.0, 42.0)
     boulder(f, rng, xc + 45.0, yc + 80.0, TURF_TOP + 218.0, 75.0, 62.0, 38.0)
     for dx in (-70.0, 0.0, 70.0):
         f.mesh("cave_fern", "leaf", xc + dx, yc - 140.0, TURF_TOP + 228.0,
                rng.uniform(0.0, 360.0), rng.uniform(1.2, 1.7))
+    for s in (-1.0, 1.0):
+        f.mesh3("cave_moss", "leaf", xc + s * 40.0, yc - 60.0, TURF_TOP + 236.0, 90.0 * s,
+                1.0, 1.0, 0.3)
+        f.mesh3("cave_fern_base", "leaf", xc - 95.0, yc + s * 255.0, 0.0, 180.0 + 90.0 * s,
+                1.0, 1.0, 0.9)
     bump("rock caves")
 
 
 def waterfall(f, rng, pond_x, lane_y, occupied):
     """A waterfall grotto north of the lane: stacked boulders, a falling sheet, foam and a pond."""
     pond_y = lane_y + 230.0
-    # pond: stone base disc, smaller water disc on top (tops at different heights, no flicker)
+    # pond: stone base, dark liner, water, and a ring of real rocks round the rim
     f.cyl("pond_base", "stone", pond_x, pond_y, 2.0, 12.0, 185.0, ry=118.0)
-    f.cyl("pond_water", "water", pond_x, pond_y, 12.0, 16.0, 168.0, ry=102.0)
+    f.cyl("pond_liner", "black", pond_x, pond_y, 12.0, 13.0, 170.0, ry=104.0)
+    f.cyl("pond_water", "water", pond_x, pond_y, 13.0, 16.0, 168.0, ry=102.0)
+    for k in range(10):
+        a = math.radians(36.0 * k)
+        rx = 178.0 + 3.0 * (k % 3)
+        ry = 111.0 + 3.0 * (k % 2)
+        f.mesh3("pond_rim", "rock1" if k % 2 else "rock2",
+                pond_x + math.cos(a) * rx, pond_y + math.sin(a) * ry, 10.0, 36.0 * k,
+                0.5 + 0.12 * (k % 3), 0.5, 0.42 + 0.08 * (k % 2), mk="rock")
     # grotto wall of boulders behind the pond (north side), three tiers
     wall_y = lane_y + 362.0
     for dx in (-115.0, 0.0, 115.0):
@@ -615,9 +741,22 @@ def waterfall(f, rng, pond_x, lane_y, occupied):
     boulder(f, rng, pond_x - 170.0, pond_y + 30.0, 0.0, 62.0, 52.0, 48.0)
     boulder(f, rng, pond_x + 175.0, pond_y + 20.0, 0.0, 58.0, 50.0, 44.0)
     f.box("fall_lip", "stone", pond_x, wall_y - 18.0, 188.0, 208.0, 340.0, 84.0)
+    # a wet dark band on the lip's face, under the falling water
+    f.box("fall_lip_wet", "rock", pond_x, wall_y - 58.0, 186.0, 202.0, 320.0, 6.0)
     # the falling sheet: top tucked under the lip, foot buried in the pond water
     f.boxc("fall_sheet", "water", pond_x, lane_y + 316.0, 108.0, 150.0, 5.0, 196.0, roll=-8.0)
-    f.ell("fall_foam", "foam", pond_x, lane_y + 298.0, 16.0, 72.0, 34.0, 7.0)
+    f.boxc("fall_sheet_in", "foam", pond_x + 18.0, lane_y + 319.0, 100.0, 58.0, 3.0, 174.0, roll=-8.0)
+    for k, (dx, w, h) in enumerate(((-44.0, 26.0, 180.0), (40.0, 20.0, 168.0))):
+        f.boxc("fall_strand", "water", pond_x + dx, lane_y + 322.0 + 2.0 * k, 98.0, w, 2.0, h,
+               roll=-8.0)
+    for i, (rz, rr) in enumerate(((5.0, 46.0), (6.0, 32.0), (7.0, 20.0))):
+        f.ell("fall_foam", "foam", pond_x + 12.0 * (i - 1), lane_y + 298.0 + 4.0 * i,
+              16.0 + 0.6 * i, rr, rr * 0.5, rz)
+    for k in range(5):
+        rx, ry = pond_x - 150.0 + 75.0 * k, pond_y - 96.0 + 6.0 * (k % 2)
+        h = 54.0 + 12.0 * (k % 3)
+        f.cyl("reed_stalk", "turf", rx, ry, 12.0, h, 0.8)
+        f.ell("reed_head", "bloom", rx, ry, h + 3.0, 2.2, 2.2, 5.0)
     f.mesh("fall_fern", "leaf", pond_x - 190.0, wall_y - 40.0, 120.0,
            rng.uniform(0.0, 360.0), 1.6)
     f.mesh("fall_fern", "leaf", pond_x + 195.0, wall_y - 40.0, 110.0,
@@ -631,9 +770,26 @@ def pond_hazard(f, rng, pond_x, lane_y, occupied):
     """A still pond beside the lane with stepping stones and a palm at its end."""
     pond_y = lane_y + 230.0
     f.cyl("pond_base", "stone", pond_x, pond_y, 2.0, 12.0, 200.0, ry=115.0)
-    f.cyl("pond_water", "water", pond_x, pond_y, 12.0, 16.0, 182.0, ry=100.0)
+    f.cyl("pond_liner", "black", pond_x, pond_y, 12.0, 13.0, 184.0, ry=102.0)
+    f.cyl("pond_water", "water", pond_x, pond_y, 13.0, 16.0, 182.0, ry=100.0)
+    for k in range(12):
+        a = math.radians(30.0 * k)
+        f.mesh3("pond_rim", "rock1" if k % 2 else "rock2",
+                pond_x + math.cos(a) * (192.0 + 3.0 * (k % 3)),
+                pond_y + math.sin(a) * (108.0 + 2.0 * (k % 2)), 10.0, 30.0 * k,
+                0.48 + 0.1 * (k % 3), 0.45, 0.4 + 0.06 * (k % 2), mk="rock")
     for dx in (-120.0, 0.0, 120.0):
-        f.ell("pond_stone", "stone", pond_x + dx, pond_y, 15.0, 38.0, 30.0, 6.0)
+        f.mesh3("pond_stone", "rock1" if dx else "rock2", pond_x + dx, pond_y, 14.0, 90.0,
+                0.76, 0.6, 0.14, mk="stone")
+    for k in range(4):
+        px, py = pond_x - 90.0 + 60.0 * k, pond_y + 30.0 - 18.0 * k
+        f.cyl("lily_pad", "turf", px, py, 16.2, 16.8, 16.0)
+        if k % 2 == 0:
+            f.ell("lily_flower", "flower_white", px, py, 18.0, 5.0, 5.0, 4.0)
+        h = 58.0 + 8.0 * (k % 2)
+        f.cyl("reed_stalk", "turf", pond_x - 60.0 + 40.0 * k, pond_y + 92.0, 12.0, h, 0.8)
+        f.ell("reed_head", "bloom", pond_x - 60.0 + 40.0 * k, pond_y + 92.0, h + 3.0,
+              2.0, 2.0, 4.5)
     boulder(f, rng, pond_x - 215.0, pond_y, 0.0, 55.0, 48.0, 40.0)
     boulder(f, rng, pond_x + 215.0, pond_y - 40.0, 0.0, 50.0, 44.0, 36.0)
     palm_at(f, rng, pond_x + 285.0, pond_y + 90.0, 4.0, scale=1.0)
@@ -648,6 +804,9 @@ def sand_bunker(f, rng, xc, yc):
     for s in (-1.0, 1.0):
         f.box("bunker_rim_end", "stone", xc + s * 148.0, yc - 28.0, TURF_TOP, TURF_TOP + 10.0,
               16.0, 104.0)
+    for k in range(5):
+        f.box("bunker_rake", "sand", xc - 100.0 + 50.0 * k, yc - 62.0 + 11.0 * k,
+              TURF_TOP + 3.0, TURF_TOP + 3.6, 32.0, 6.0)
     bump("sand bunkers")
 
 
@@ -671,6 +830,9 @@ def build_hole(f, rng, number, x0, x1, yc, play_dir, accent, occupied):
     cx = (x0 + x1) / 2.0
     length = x1 - x0
     f.box("turf", "turf", cx, yc, -6.0, TURF_TOP, length, LANE_W)
+    for s in (-1.0, 1.0):
+        f.box("lane_fringe", "grass", cx, yc + s * (LANE_W / 2.0 - 2.0), TURF_TOP,
+              TURF_TOP + 0.5, length, 4.0)
     # stone edging along both long sides, blocks butted edge to edge
     n = max(2, int(math.ceil(length / 140.0)))
     seg = length / n
@@ -681,19 +843,30 @@ def build_hole(f, rng, number, x0, x1, yc, play_dir, accent, occupied):
     # a stone backstop behind the cup, so the far end of the lane reads finished
     back_x = x1 - 8.0 if play_dir > 0 else x0 + 8.0
     f.box("lane_backstop", "stonewhite", back_x, yc, -4.0, 24.0, 16.0, LANE_W + 36.0)
+    f.box("lane_backstop_cap", "stone", back_x, yc, 24.0, 27.0, 20.0, LANE_W + 40.0)
     # tee mat at the start end, cup and flag at the far end
     if play_dir > 0:
         tee_x, cup_x = x0 + 115.0, x1 - 135.0
     else:
         tee_x, cup_x = x1 - 115.0, x0 + 135.0
     f.box("tee_mat", "stone", tee_x, yc, TURF_TOP, TURF_TOP + 3.0, 210.0, LANE_W - 24.0)
-    f.cyl("cup_rim", "foam", cup_x, yc, TURF_TOP, TURF_TOP + 1.5, 14.0)
-    f.cyl("cup_dark", "black", cup_x, yc, TURF_TOP + 1.5, TURF_TOP + 2.5, 10.5)
-    f.cyl("flag_pole", "steel", cup_x, yc, TURF_TOP, TURF_TOP + 165.0, 1.9)
+    f.cyl("cup_apron", "grass", cup_x, yc, TURF_TOP, TURF_TOP + 0.3, 22.0)
+    for s in (-1.0, 1.0):
+        f.ell("tee_marker", accent, tee_x - play_dir * 90.0, yc + s * (LANE_W / 2.0 - 14.0),
+              TURF_TOP + 4.0, 5.0, 5.0, 4.0)
+    f.cyl("cup_rim", "foam", cup_x, yc, TURF_TOP, TURF_TOP + 0.8, 15.0)
+    f.cyl("cup_collar", "brass", cup_x, yc, TURF_TOP + 0.8, TURF_TOP + 1.6, 13.5)
+    f.cyl("cup_dark", "black", cup_x, yc, TURF_TOP + 1.6, TURF_TOP + 2.2, 11.0)
+    f.cyl("flag_collar", "brass", cup_x, yc, TURF_TOP + 2.2, TURF_TOP + 6.0, 3.2)
+    f.cyl("flag_pole", "steel", cup_x, yc, TURF_TOP + 6.0, TURF_TOP + 165.0, 1.9)
+    f.ell("flag_cap", "brass", cup_x, yc, TURF_TOP + 168.0, 3.0, 3.0, 4.0)
     f.boxc("flag_cloth", accent, cup_x + play_dir * 31.0, yc, TURF_TOP + 148.0, 62.0, 2.0, 34.0)
+    f.box("flag_hem", accent, cup_x + play_dir * 31.0, yc, TURF_TOP + 131.0, TURF_TOP + 133.0,
+          62.0, 2.4)
     # numbered tee sign on the north side, facing back toward the player
     sign_x, sign_y = tee_x, yc + LANE_W / 2.0 + 52.0
-    f.cyl("tee_post", "black", sign_x, sign_y, 0.0, 74.0, 3.2)
+    f.cyl("tee_post", "black", sign_x, sign_y, 0.0, 70.0, 3.2)
+    f.cyl("tee_post_cap", "brass", sign_x, sign_y, 70.0, 74.0, 4.0)
     f.box("tee_plate", "black", sign_x, sign_y, 74.0, 106.0, 4.0, 48.0)
     if play_dir > 0:
         f.text("tee_num", str(number), sign_x - 4.0, sign_y, 90.0, 17.0, (255, 236, 205), yaw=180.0)
@@ -735,93 +908,172 @@ def clubhouse(f, rng, name, accent):
     # raised stone deck (steps down to the bottom-row path on its north side)
     f.box("deck_body", "concrete", 0.0, deck_cy, -30.0, DECK_TOP - 8.0, 5600.0, 580.0)
     f.box("deck_top", "stone", 0.0, deck_cy, DECK_TOP - 8.0, DECK_TOP, 5600.0, 580.0)
+    # dark edge fascia round the deck and a pale nosing on the top, so the slab reads built
+    f.box("deck_fascia_n", "black", 0.0, -1501.0, DECK_TOP - 8.0, DECK_TOP, 5600.0, 4.0)
+    f.box("deck_fascia_s", "black", 0.0, -2079.0, DECK_TOP - 8.0, DECK_TOP, 5600.0, 4.0)
+    for sx in (-2799.0, 2799.0):
+        f.box("deck_fascia_e", "black", sx, deck_cy, DECK_TOP - 8.0, DECK_TOP, 4.0, 580.0)
+    f.box("deck_nose_n", "stonewhite", 0.0, -1509.0, DECK_TOP, DECK_TOP + 0.6, 5600.0, 18.0)
+    f.box("deck_nose_s", "stonewhite", 0.0, -2071.0, DECK_TOP, DECK_TOP + 0.6, 5600.0, 18.0)
+    for sx in (-2791.0, 2791.0):
+        f.box("deck_nose_e", "stonewhite", sx, deck_cy, DECK_TOP, DECK_TOP + 0.6, 18.0, 580.0)
     for (sy, zt) in ((-1485.0, 12.0), (-1455.0, 6.0)):
         f.box("deck_step", "stone", -1600.0, sy, -6.0, zt, 1500.0, 30.0)
         f.box("deck_step", "stone", 1200.0, sy, -6.0, zt, 1500.0, 30.0)
+        f.box("deck_step_nose", "stonewhite", -1600.0, sy + 13.0, zt, zt + 0.6, 1500.0, 4.0)
+        f.box("deck_step_nose", "stonewhite", 1200.0, sy + 13.0, zt, zt + 0.6, 1500.0, 4.0)
     # pavilion footprint over the bar (west half of the deck)
     roof_z0, roof_z1 = DECK_TOP + 282.0, DECK_TOP + 304.0
     f.box("pav_back_wall", "white", -1600.0, -2062.0, DECK_TOP, DECK_TOP + 282.0, 2400.0, 24.0)
     f.box("pav_roof", "concrete", -1600.0, -1810.0, roof_z0, roof_z1, 2500.0, 590.0)
     f.box("pav_fascia", "black", -1600.0, -1510.0, roof_z0 - 26.0, roof_z1, 2500.0, 14.0)
+    f.box("pav_fascia_s", "black", -1600.0, -2100.0, roof_z0 - 26.0, roof_z1, 2500.0, 14.0)
+    for sx in (-2843.0, -357.0):
+        f.box("pav_fascia_e", "black", sx, -1810.0, roof_z0 - 26.0, roof_z1, 14.0, 590.0)
+    f.box("pav_roof_edge", "stonewhite", -1600.0, -1810.0, roof_z1, roof_z1 + 0.8, 2520.0, 610.0)
     for px in (-2780.0, -2200.0, -1600.0, -1000.0, -420.0):
         f.box("pav_post", "black", px, -1545.0, DECK_TOP, roof_z0, 16.0, 16.0)
+        f.box("pav_post_base", "darkmetal", px, -1545.0, DECK_TOP, DECK_TOP + 8.0, 24.0, 24.0)
+    # wall battens on the pavilion's inside face
+    for i in range(9):
+        bx = -2740.0 + i * 220.0
+        f.box("pav_batten", "darkmetal", bx, -2049.0, DECK_TOP, DECK_TOP + 282.0, 4.0, 2.0)
+    f.box("pav_chair_rail", "darkmetal", -1600.0, -2049.0, DECK_TOP + 96.0, DECK_TOP + 100.0,
+          2400.0, 2.0)
     # lit fascia sign facing the course (+y), panel butted to the fascia face
     f.box("pav_sign", "black", -1600.0, -1498.0, DECK_TOP + 238.0, DECK_TOP + 286.0, 1500.0, 10.0)
     f.text("pav_name", name, -1600.0, -1490.0, DECK_TOP + 262.0, 34.0, (255, 236, 205), yaw=90.0)
     # warm glass panels in the back wall's east stretch, visible from the terrace
     for gx in (-760.0, -520.0):
-        f.box("pav_wall_glass", "glass", gx, -2047.0, DECK_TOP + 70.0, DECK_TOP + 215.0, 180.0, 6.0)
-        f.box("pav_wall_glass_top", "black", gx, -2047.0, DECK_TOP + 215.0, DECK_TOP + 223.0,
+        f.box("pav_glass_glow", "glow_warm", gx, -2049.0, DECK_TOP + 72.0, DECK_TOP + 213.0,
+              170.0, 1.0)
+        f.box("pav_wall_glass", "glass", gx, -2045.0, DECK_TOP + 70.0, DECK_TOP + 215.0, 180.0, 6.0)
+        f.box("pav_wall_glass_top", "black", gx, -2045.0, DECK_TOP + 215.0, DECK_TOP + 223.0,
               192.0, 6.0)
-        f.box("pav_wall_glass_sill", "black", gx, -2047.0, DECK_TOP + 62.0, DECK_TOP + 70.0,
+        f.box("pav_wall_glass_sill", "black", gx, -2045.0, DECK_TOP + 62.0, DECK_TOP + 70.0,
               192.0, 6.0)
         for s in (-1.0, 1.0):
-            f.box("pav_wall_glass_jamb", "black", gx + s * 93.0, -2047.0, DECK_TOP + 62.0,
+            f.box("pav_wall_glass_jamb", "black", gx + s * 93.0, -2045.0, DECK_TOP + 62.0,
                   DECK_TOP + 223.0, 6.0, 6.0)
+        f.box("pav_wall_glass_mullion", "black", gx, -2041.5, DECK_TOP + 70.0, DECK_TOP + 215.0,
+              4.0, 2.0)
+        f.box("pav_wall_glass_transom", "black", gx, -2041.5, DECK_TOP + 145.0, DECK_TOP + 148.0,
+              180.0, 2.0)
     # pendant lights hanging from the pavilion roof over the bar
     for px in (-2400.0, -1900.0, -1400.0):
         f.cyl("pendant_rod", "black", px, -1760.0, DECK_TOP + 242.0, roof_z0, 1.8)
         f.ell("pendant_bulb", "bulb_warm", px, -1760.0, DECK_TOP + 236.0, 9.0, 9.0, 12.0)
         f.cyl("pendant_cap", "black", px, -1760.0, DECK_TOP + 246.0, DECK_TOP + 254.0, 10.0)
-    bump("signs")
     # the bar counter, facing north, with stools and a brass rail
     bar_y = -1760.0
     f.box("bar_plinth", "black", -1900.0, bar_y, DECK_TOP, DECK_TOP + 10.0, 1300.0, 84.0)
     f.box("bar_base", "darkmetal", -1900.0, bar_y, DECK_TOP + 10.0, DECK_TOP + 104.0, 1240.0, 70.0)
+    for i in range(20):
+        f.box("bar_slat", "black", -2470.0 + i * 60.0, -1724.0, DECK_TOP + 12.0,
+              DECK_TOP + 92.0, 8.0, 2.0)
+    f.box("bar_kick", "black", -1900.0, -1724.0, DECK_TOP + 10.0, DECK_TOP + 12.0, 1240.0, 2.0)
+    f.box("bar_top_reveal", "black", -1900.0, bar_y, DECK_TOP + 102.0, DECK_TOP + 104.0,
+          1320.0, 90.0)
     f.box("bar_top", "stonewhite", -1900.0, bar_y, DECK_TOP + 104.0, DECK_TOP + 112.0, 1340.0, 96.0)
     f.box("bar_led", "bulb_warm", -1900.0, bar_y + 37.0, DECK_TOP + 94.0, DECK_TOP + 100.0, 1240.0, 4.0)
     for i in range(6):
         sx = -2420.0 + i * 208.0
         f.cyl("bar_stool_seat", "fabric_navy", sx, bar_y + 95.0, DECK_TOP + 62.0,
               DECK_TOP + 72.0, 24.0)
+        f.cyl("bar_stool_cushion", "fabric_cream", sx, bar_y + 95.0, DECK_TOP + 72.0,
+              DECK_TOP + 76.0, 23.0)
         f.cyl("bar_stool_post", "steel", sx, bar_y + 95.0, DECK_TOP + 4.0, DECK_TOP + 62.0, 3.5)
         f.cyl("bar_stool_foot", "steel", sx, bar_y + 95.0, DECK_TOP, DECK_TOP + 4.0, 16.0)
+        f.cyl("bar_stool_ring", "brass", sx, bar_y + 95.0, DECK_TOP + 28.0, DECK_TOP + 32.0, 12.0)
     f.boxc("bar_rail", "brass", -1900.0, bar_y + 52.0, DECK_TOP + 16.0, 1240.0, 4.0, 4.0)
     for i in range(5):
         f.box("bar_rail_bracket", "brass", -2400.0 + i * 250.0, bar_y + 44.0,
               DECK_TOP + 14.0, DECK_TOP + 18.0, 6.0, 18.0)
-    # back bar against the back wall: shelves with bottles, warm glow strip under the top shelf
+    # glassware and a tap tower on the counter
+    f.box("bar_tray", "darkmetal", -2050.0, bar_y - 12.0, DECK_TOP + 112.0, DECK_TOP + 113.5,
+          460.0, 56.0)
+    for i in range(6):
+        f.cyl("bar_glass", "glass", -2240.0 + i * 72.0, bar_y - 12.0, DECK_TOP + 113.5,
+              DECK_TOP + 127.0, 4.2)
+    f.cyl("tap_base", "brass", -2150.0, bar_y - 30.0, DECK_TOP + 112.0, DECK_TOP + 120.0, 10.0)
+    f.cyl("tap_tower", "steel", -2150.0, bar_y - 30.0, DECK_TOP + 120.0, DECK_TOP + 168.0, 4.0)
+    for i in range(3):
+        f.box("tap_handle", "black", -2150.0, bar_y - 30.0 + (i - 1) * 16.0,
+              DECK_TOP + 158.0, DECK_TOP + 172.0, 6.0, 6.0)
+    # back bar against the back wall: a dark panel, mirror, shelves, bottles and warm glow
+    f.box("backbar_panel", "darkmetal", -1900.0, -2030.0, DECK_TOP, DECK_TOP + 240.0, 1700.0, 8.0)
+    f.box("backbar_mirror", "glass", -1900.0, -2025.0, DECK_TOP + 120.0, DECK_TOP + 210.0,
+          1200.0, 2.0)
+    f.box("backbar_mirror_frame", "brass", -1900.0, -2023.5, DECK_TOP + 210.0, DECK_TOP + 212.0,
+          1210.0, 3.0)
+    f.box("backbar_mirror_frame", "brass", -1900.0, -2023.5, DECK_TOP + 118.0, DECK_TOP + 120.0,
+          1210.0, 3.0)
+    for mx in (-2505.0, -1295.0):
+        f.box("backbar_mirror_frame", "brass", mx, -2023.5, DECK_TOP + 118.0, DECK_TOP + 212.0,
+              10.0, 3.0)
     for px in (-2520.0, -1280.0):
         f.box("backbar_post", "black", px, -2010.0, DECK_TOP, DECK_TOP + 230.0, 14.0, 14.0)
+        f.box("backbar_post_foot", "brass", px, -2010.0, DECK_TOP, DECK_TOP + 8.0, 20.0, 20.0)
     for zi, zz in enumerate((DECK_TOP + 105.0, DECK_TOP + 160.0, DECK_TOP + 215.0)):
         f.box("backbar_shelf", "darkmetal", -1900.0, -2010.0, zz, zz + 6.0, 1250.0, 34.0)
+        f.box("backbar_shelf_edge", "brass", -1900.0, -1992.5, zz, zz + 6.5, 1250.0, 1.0)
         for i in range(9):
             bx = -2440.0 + i * 135.0 + (18.0 if zi == 1 else 0.0)
             mk = "bottle" if (i + zi) % 3 else "glass"
             f.cyl("backbar_bottle", mk, bx, -2010.0, zz + 6.0, zz + 31.0, 4.6)
+            f.cyl("backbar_neck", mk, bx, -2010.0, zz + 31.0, zz + 38.0, 1.8)
+            f.cyl("backbar_cap", "brass", bx, -2010.0, zz + 38.0, zz + 40.0, 2.2)
     f.box("backbar_led", "bulb_warm", -1900.0, -1995.0, DECK_TOP + 196.0, DECK_TOP + 201.0,
           1250.0, 4.0)
     f.light("bar_light", -1900.0, -1780.0, DECK_TOP + 240.0, 55.0, 950.0)
     # putter rack and ball dispenser by the bar's east end
     for px in (-1085.0, -855.0):
         f.box("rack_side", "black", px, -1900.0, DECK_TOP, DECK_TOP + 105.0, 10.0, 60.0)
+        f.box("rack_side_foot", "brass", px, -1900.0, DECK_TOP, DECK_TOP + 6.0, 16.0, 66.0)
     f.box("rack_rail", "steel", -970.0, -1900.0, DECK_TOP + 96.0, DECK_TOP + 104.0, 240.0, 8.0)
     for i in range(4):
         px = -1045.0 + i * 50.0
         f.cyl("putter_shaft", "steel", px, -1900.0, DECK_TOP + 4.0, DECK_TOP + 118.0, 1.7)
+        f.cyl("putter_grip", "black", px, -1900.0, DECK_TOP + 96.0, DECK_TOP + 122.0, 2.6)
         f.box("putter_head", "black", px, -1900.0, DECK_TOP, DECK_TOP + 7.0, 16.0, 6.0)
     f.box("ball_dispenser", "black", -1150.0, -1960.0, DECK_TOP, DECK_TOP + 170.0, 90.0, 70.0)
     f.box("ball_slot", "glow_warm", -1150.0, -1923.0, DECK_TOP + 95.0, DECK_TOP + 125.0, 60.0, 4.0)
+    f.box("ball_chute", "steel", -1150.0, -1920.0, DECK_TOP + 70.0, DECK_TOP + 80.0, 44.0, 10.0)
     f.box("ball_tray", "darkmetal", -1150.0, -1895.0, DECK_TOP, DECK_TOP + 6.0, 120.0, 64.0)
     f.ell("ball_pile", accent, -1150.0, -1895.0, DECK_TOP + 10.0, 22.0, 16.0, 9.0)
     # score lectern on the deck's north edge, facing the course
     lc = f.sub(-1600.0, -1530.0, 0.0, DECK_TOP)
     lc.box("lectern_post", "black", 0.0, 0.0, -2.0, 92.0, 10.0, 10.0)
+    lc.cyl("lectern_foot", "darkmetal", 0.0, 0.0, -2.0, 4.0, 18.0)
     # roll tilts the board around x: its north edge drops, so the card faces the course (+y)
     lc.boxc("lectern_top", "darkmetal", 0.0, 4.0, 102.0, 74.0, 52.0, 4.0, roll=-32.0)
     lc.boxc("lectern_card", "foam", 0.0, 6.0, 105.0, 62.0, 42.0, 1.5, roll=-32.0)
     bump("score lecterns")
-    # pergola over the east terrace: posts, beams and slats, seating underneath
+    # pergola over the east terrace: posts, beams, rafters and slats, seating underneath
     perg_top = DECK_TOP + 290.0
     for px in (-250.0, 900.0, 2050.0):
         for py in (-2030.0, -1550.0):
             f.box("perg_post", "black", px, py, DECK_TOP, perg_top, 16.0, 16.0)
+            f.box("perg_post_base", "darkmetal", px, py, DECK_TOP, DECK_TOP + 8.0, 24.0, 24.0)
     for py in (-2030.0, -1550.0):
         f.box("perg_beam", "black", 900.0, py, perg_top, perg_top + 16.0, 2620.0, 16.0)
     for i in range(9):
         px = -150.0 + i * 280.0
-        f.box("perg_slat", "concrete", px, -1790.0, perg_top + 17.0, perg_top + 23.0, 60.0, 560.0)
+        f.box("perg_slat", "concrete", px, -1790.0, perg_top + 16.0, perg_top + 22.0, 60.0, 560.0)
+    for px in (-150.0, 350.0, 850.0, 1350.0, 1850.0):
+        f.box("perg_rafter", "black", px, -1790.0, perg_top + 22.0, perg_top + 26.0, 10.0, 500.0)
+    for px in (-50.0, 550.0, 1150.0, 1750.0):
+        f.cyl("perg_lantern_wire", "black", px, -1790.0, perg_top + 12.0, perg_top + 16.0, 1.0)
+        f.ell("perg_lantern_glow", "bulb_warm", px, -1790.0, perg_top, 7.0, 7.0, 9.0)
+        f.cyl("perg_lantern_cap", "black", px, -1790.0, perg_top + 9.0, perg_top + 12.0, 9.0)
+    for px in (-250.0, 900.0, 2050.0):
+        for py in (-2030.0, -1550.0):
+            for k in range(2):
+                f.mesh3("perg_vine", "leaf", px + 10.0 - 20.0 * k, py + 9.0 - 18.0 * k,
+                        DECK_TOP + 36.0 + 84.0 * k, 40.0 * k, 0.5, 0.5, 0.5)
     f.box("terrace_rug", "fabric_navy", 500.0, -1790.0, DECK_TOP, DECK_TOP + 2.5, 720.0, 420.0)
+    f.box("terrace_rug_border", "fabric_cream", 500.0, -1790.0, DECK_TOP + 2.5, DECK_TOP + 2.9,
+          700.0, 400.0)
     sofa(f, 260.0, -1950.0, DECK_TOP + 2.0, 90.0)
     sofa(f, 760.0, -1630.0, DECK_TOP + 2.0, 270.0)
     coffee_table(f, 510.0, -1790.0, DECK_TOP + 2.0)
@@ -851,24 +1103,39 @@ def build_course(b, cx, cy, pz, name, variant, rng):
     """The whole course on its pad frame (axis-aligned, centre cx, cy, pad top pz)."""
     f = Frame(b, cx, cy, pz, 0.0)
     accent = ACCENTS[variant % len(ACCENTS)]
-    # paved walking paths: along the west and east ends and between the rows
-    f.box("path_west", "pave", -2700.0, -50.0, -2.0, 6.0, 200.0, 3100.0)
-    f.box("path_east", "pave", 2700.0, -50.0, -2.0, 6.0, 200.0, 3100.0)
+    # paved walking paths: along the west and east ends and between the rows, edged in stone
+    f.box("path_west", "pave", -2700.0, -50.0, -2.0, 6.0, 200.0, 3300.0)
+    f.box("path_east", "pave", 2700.0, -50.0, -2.0, 6.0, 200.0, 3300.0)
+    for sx in (-2700.0, 2700.0):
+        for s in (-1.0, 1.0):
+            f.box("path_edge", "stonewhite", sx + s * 94.0, -50.0, 6.0, 7.0, 12.0, 3300.0)
     for i in range(len(ROWS_Y) - 1):
         py = (ROWS_Y[i] + ROWS_Y[i + 1]) / 2.0
         f.box("path_mid", "pave", 0.0, py, -2.0, 6.0, 5800.0, 170.0)
+        for s in (-1.0, 1.0):
+            f.box("path_edge", "stonewhite", 0.0, py + s * 79.0, 6.0, 7.0, 5800.0, 12.0)
     # entrance path: from the grass apron to the south gate gap, with steps up to the deck
     f.box("path_gate", "pave", 2200.0, -2250.0, -4.0, 2.0, 560.0, 300.0)
+    for s in (-1.0, 1.0):
+        f.box("path_gate_edge", "stonewhite", 2200.0 + s * 274.0, -2250.0, 2.0, 3.0, 12.0, 300.0)
     f.box("gate_step", "stone", 2200.0, -2125.0, -6.0, 6.0, 560.0, 30.0)
     f.box("gate_step", "stone", 2200.0, -2095.0, -6.0, 12.0, 560.0, 30.0)
-    # mulch planting beds between the rows (path strips sit 2 cm proud of them)
+    f.box("gate_step_nose", "stonewhite", 2200.0, -2113.0, 6.0, 6.6, 560.0, 4.0)
+    f.box("gate_step_nose", "stonewhite", 2200.0, -2083.0, 12.0, 12.6, 560.0, 4.0)
+    # grey gravel planting beds between the rows, curbed in stone (paths sit 2 cm proud)
     for i in range(len(ROWS_Y) - 1):
         by0, by1 = ROWS_Y[i] + LANE_W / 2.0 + 18.0, ROWS_Y[i + 1] - LANE_W / 2.0 - 18.0
-        f.box("bed_mulch", "mulch", 0.0, (by0 + by1) / 2.0, -6.0, 4.0, 5800.0, by1 - by0)
-    f.box("bed_mulch_n", "mulch", 0.0, ROWS_Y[-1] + LANE_W / 2.0 + 180.0, -6.0, 4.0,
-          5800.0, 330.0)
-    f.box("bed_mulch_s", "mulch", 0.0, ROWS_Y[0] - LANE_W / 2.0 - 110.0, -6.0, 4.0,
-          5800.0, 192.0)
+        f.box("bed_gravel", "gravel", 0.0, (by0 + by1) / 2.0, -6.0, 4.0, 5800.0, by1 - by0)
+        for yy in (by0 + 5.0, by1 - 5.0):
+            f.box("bed_curb", "stonewhite", 0.0, yy, 4.0, 8.5, 5200.0, 10.0)
+    f.box("bed_gravel_n", "gravel", 0.0, ROWS_Y[-1] + LANE_W / 2.0 + 181.5, -6.0, 4.0,
+          5800.0, 327.0)
+    f.box("bed_curb_n", "stonewhite", 0.0, ROWS_Y[-1] + LANE_W / 2.0 + 23.0, 4.0, 8.5, 5200.0, 10.0)
+    f.box("bed_curb_n2", "stonewhite", 0.0, ROWS_Y[-1] + LANE_W / 2.0 + 340.0, 4.0, 8.5, 5200.0, 10.0)
+    f.box("bed_gravel_s", "gravel", 0.0, ROWS_Y[0] - LANE_W / 2.0 - 112.0, -6.0, 4.0,
+          5800.0, 188.0)
+    f.box("bed_curb_s", "stonewhite", 0.0, ROWS_Y[0] - LANE_W / 2.0 - 211.0, 4.0, 8.5, 5200.0, 10.0)
+    f.box("bed_curb_s2", "stonewhite", 0.0, ROWS_Y[0] - LANE_W / 2.0 - 23.0, 4.0, 8.5, 5200.0, 10.0)
     # the 18 holes, serpentine numbering row by row
     occupied = []
     number = 0
@@ -920,10 +1187,18 @@ def build_course(b, cx, cy, pz, name, variant, rng):
     clubhouse(f, rng, name, accent)
     f.box("gate_post", "stone", 1900.0, -2060.0, 0.0, 210.0, 34.0, 34.0)
     f.box("gate_post", "stone", 2500.0, -2060.0, 0.0, 210.0, 34.0, 34.0)
+    for px in (1900.0, 2500.0):
+        f.box("gate_plinth", "stone", px, -2060.0, DECK_TOP, DECK_TOP + 34.0, 50.0, 50.0)
+        f.box("gate_cap", "stonewhite", px, -2060.0, 210.0, 222.0, 42.0, 42.0)
+        f.box("gate_lantern_glow", "bulb_warm", px, -2060.0, 146.0, 174.0, 38.0, 38.0)
+        f.box("gate_lantern_cap", "black", px, -2060.0, 174.0, 180.0, 44.0, 44.0)
+        f.box("gate_lantern_base", "black", px, -2060.0, 140.0, 146.0, 44.0, 44.0)
     f.box("gate_beam", "black", 2200.0, -2060.0, 210.0, 232.0, 640.0, 16.0)
     f.box("gate_sign", "black", 2200.0, -2068.0, 232.0, 282.0, 560.0, 10.0)
+    f.box("gate_sign_trim", "brass", 2200.0, -2068.0, 282.0, 285.0, 562.0, 11.0)
     f.text("gate_name", name, 2200.0, -2076.0, 257.0, 26.0, (255, 236, 205), yaw=270.0)
     f.boxc("gate_lamp", "bulb_warm", 2200.0, -2060.0, 203.0, 30.0, 12.0, 14.0)
+    f.box("gate_mat", "fabric_navy", 2200.0, -2040.0, DECK_TOP, DECK_TOP + 0.8, 420.0, 80.0)
     bump("entrance gates", 1)
     f.light("gate_light", 2200.0, -2060.0, 240.0, 35.0, 750.0)
     return f
