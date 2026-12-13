@@ -34,6 +34,20 @@ prefix):
   benches, bollards, lanterns, planter beds, palms and flowers. Point lights cast no
   shadows and are capped; the rest of the night glow is emissive. No people, no brands.
 
+Photoreal pass (pass_par_pickleball, Dec 13, by a different family from the author):
+same complexes on the same blocks, same footprints, same prefix and folder. Only the
+plainly-wrong bits were fixed or moved (logged at run time): the plaza border bands
+were 0.4 cm thick so Batch.box dropped every one (now 0.6); the scoreboard face sat
+1 cm inside its solid frame (now proud of the frame with a top visor); the clubhouse
+front glass and door posts floated 4 cm above the slab (now run down to the slab);
+the clubhouse threshold overhung the slab by 50 cm (now ends flush with the slab
+edge). Photoreal upgrades, same centrelines: low concrete curb under each fence run
+(posts and panels anchored in it, gap kept at the gate); round stainless tube for the
+bleacher back rail; seat nosing strips and canopy post foot plates; lit ceiling panel
+and brass door pulls in the clubhouse; base plates under light masts and gate posts;
+stone edging round the planting beds; net side tapes and a centre-strap foot.
+No browns on facades, no people, no new footprints.
+
 Run in the live editor (PC session only):
     py "Scripts/par_pickleball.py"
 Log: par_pickleball.txt next to this script. Safe to re-run: it destroys every pplx_
@@ -383,6 +397,19 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, 0.0, 0.0, ry)
 
+    def tube(self, label, mk, a, b, r):
+        """A round tube from local point a to b (each (lx, ly, lz)): rails read as real
+        stainless tube instead of square bars. Same centreline the square rail used."""
+        dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 0.5 or r < 0.5:
+            return
+        yaw = math.degrees(math.atan2(dy, dx))
+        pitch = math.degrees(math.atan2(math.hypot(dx, dy), dz))
+        x, y = self.world((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        self.b.cyl(label, mk, x, y, self.oz + (a[2] + b[2]) / 2.0, ln, r,
+                   self.yaw + yaw, pitch, 0.0)
+
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
@@ -644,6 +671,9 @@ def court(f, cx, cy, pz):
     cf.box("net_mesh", "wire", 0.0, 0.0, 12.0, 85.0, 650.0, 1.0)
     cf.box("net_bottom", "white", 0.0, 0.0, 10.0, 12.0, 650.0, 1.6)
     cf.box("net_strap", "white", 0.0, 0.0, 12.0, 91.0, 5.0, 1.8)
+    for sx in (-325.0, 325.0):
+        cf.box("net_side_tape", "white", sx, 0.0, 12.0, 91.0, 6.0, 1.8)
+    cf.box("net_strap_foot", "stonedark", 0.0, 0.0, 1.0, 10.0, 30.0, 12.0)
     # bench behind the south baseline, paddle on it, balls on the court
     bench(cf, 0.0, -850.0, 1.0, yaw=0.0)
     paddle(cf, 60.0, -850.0, 50.0, "fabric_teal", yaw=0.0)
@@ -682,6 +712,7 @@ def fence_line(f, ax, ay, bx, by, z0, gap=None, height=FENCE_H, first_post=True,
         seg = ln / n - 9.0
         f.box("fen_panel", "wire", mx, my, z0 + 2.0, z0 + height, seg, 1.0, yaw=yaw)
         f.box("fen_rail", "darkmetal", mx, my, z0 + height, z0 + height + 6.0, seg, 3.0, yaw=yaw)
+        f.box("fen_curb", "concrete", mx, my, z0, z0 + 8.0, seg + 8.0, 24.0, yaw=yaw)
         bump("fence panels")
 
 
@@ -702,9 +733,11 @@ def light_pole(f, lx, ly, z0, banner=None):
     """A floodlight mast: concrete footing, steel pole, cross arm, three aimed heads and a
     club banner."""
     f.cyl("lp_base", "concrete", lx, ly, z0, z0 + 24.0, 22.0)
+    f.box("lp_base_plate", "darkmetal", lx, ly, z0 + 24.0, z0 + 27.0, 30.0, 30.0)
     f.cyl("lp_pole", "steel", lx, ly, z0 + 24.0, z0 + 900.0, 8.0)
     f.box("lp_arm", "steel", lx, ly, z0 + 876.0, z0 + 892.0, 300.0, 12.0)
     for dx in (-100.0, 0.0, 100.0):
+        f.box("lp_yoke", "darkmetal", lx + dx, ly, z0 + 892.0, z0 + 898.0, 6.0, 36.0)
         f.boxc("lp_head", "darkmetal", lx + dx, ly, z0 + 904.0, 54.0, 34.0, 16.0, pitch=-28.0)
         f.boxc("lp_lens", "glow_white", lx + dx, ly, z0 + 894.0, 44.0, 28.0, 4.0, pitch=-28.0)
     if banner:
@@ -724,6 +757,7 @@ def bleacher(f, lx, ly, z0, length, rows, facing_yaw=0.0, canopy=False):
         back = -k * 60.0
         bf.box("bl_riser", "concrete", back, 0.0, 0.0, z, 22.0, length)
         bf.box("bl_seat", "steel", back - 5.0, 0.0, z, z + 8.0, 46.0, length)
+        bf.box("bl_nosing", "darkmetal", back + 16.5, 0.0, z + 2.0, z + 8.0, 4.0, length)
     for sy in (-length / 2.0 - 6.0, length / 2.0 + 6.0):
         bf.box("bl_side", "darkmetal", -(rows - 1) * 30.0, sy, 0.0, 45.0 + rows * 45.0,
                rows * 60.0 + 20.0, 12.0)
@@ -734,13 +768,15 @@ def bleacher(f, lx, ly, z0, length, rows, facing_yaw=0.0, canopy=False):
     bump("bleacher towels", 3)
     rail_y = -(rows - 1) * 60.0 - 40.0
     rail_z = 45.0 + (rows - 1) * 45.0 + 8.0
-    bf.box("bl_rail", "steel", rail_y, 0.0, rail_z, rail_z + 6.0, 6.0, length)
+    bf.tube("bl_rail", "steel", (rail_y, -length / 2.0, rail_z + 3.0),
+            (rail_y, length / 2.0, rail_z + 3.0), 3.0)
     for sy in range(int(-length / 2.0 + 50.0), int(length / 2.0), 200):
         bf.box("bl_rail_post", "darkmetal", rail_y, float(sy), 0.0, rail_z, 6.0, 6.0)
     if canopy:
         for sy in (-length / 2.0 + 60.0, length / 2.0 - 60.0):
             for bx in (30.0, -(rows - 1) * 60.0 - 70.0):
                 bf.cyl("cnp_post", "steel", bx, sy, 0.0, 288.0, 5.0)
+                bf.box("cnp_foot", "darkmetal", bx, sy, 0.0, 6.0, 22.0, 22.0)
         bf.box("cnp_beam", "darkmetal", -(rows - 1) * 30.0, 0.0, 288.0, 300.0,
                rows * 60.0 + 160.0, length + 60.0)
         bf.box("cnp_roof", "fabric_cream", -(rows - 1) * 30.0, 0.0, 300.0, 308.0,
@@ -756,10 +792,11 @@ def scoreboard(f, lx, ly, z0, title):
         sf.cyl("sb_foot", "concrete", sx, 0.0, 0.0, 8.0, 12.0)
         sf.cyl("sb_post", "steel", sx, 0.0, 8.0, 250.0, 5.0)
     sf.box("sb_frame", "black", 0.0, 0.0, 250.0, 420.0, 320.0, 16.0)
-    sf.box("sb_face", "glow_cool", 0.0, 9.0, 262.0, 408.0, 290.0, 4.0)
-    sf.text("sb_title", title, 0.0, 14.0, 382.0, 18.0, (8, 26, 36), yaw=90.0)
-    sf.text("sb_home", "6", 0.0, 14.0, 330.0, 34.0, (8, 26, 36), yaw=90.0)
-    sf.text("sb_away", "4", 0.0, 14.0, 282.0, 26.0, (8, 26, 36), yaw=90.0)
+    sf.box("sb_face", "glow_cool", 0.0, 10.0, 262.0, 408.0, 290.0, 4.0)
+    sf.box("sb_visor", "black", 0.0, 14.0, 408.0, 414.0, 310.0, 20.0)
+    sf.text("sb_title", title, 0.0, 13.0, 382.0, 18.0, (8, 26, 36), yaw=90.0)
+    sf.text("sb_home", "6", 0.0, 13.0, 330.0, 34.0, (8, 26, 36), yaw=90.0)
+    sf.text("sb_away", "4", 0.0, 13.0, 282.0, 26.0, (8, 26, 36), yaw=90.0)
     bump("scoreboards")
 
 
@@ -768,6 +805,7 @@ def gate(f, lx, ly, z0, name):
     gf = f.sub(lx, ly, 0.0, z0)
     for sgn in (-1.0, 1.0):
         gf.box("gate_post", "stone", sgn * 190.0, 0.0, 0.0, 240.0, 36.0, 36.0)
+        gf.box("gate_post_base", "stonedark", sgn * 190.0, 0.0, 0.0, 12.0, 48.0, 48.0)
         gf.box("gate_post_cap", "stonedark", sgn * 190.0, 0.0, 240.0, 252.0, 44.0, 44.0)
     gf.box("gate_beam", "black", 0.0, 0.0, 252.0, 276.0, 420.0, 18.0)
     gf.box("gate_sign", "black", 0.0, -4.0, 276.0, 328.0, 360.0, 10.0)
@@ -790,18 +828,22 @@ def clubhouse(f, lx, ly, z0, name):
     cf.box("ch_wall", "white", -hw + 10.0, 0.0, 8.0, 338.0, 20.0, D)
     cf.box("ch_wall", "white", hw - 10.0, 0.0, 8.0, 338.0, 20.0, D)
     for x0, x1 in ((-hw + 30.0, -75.0), (75.0, hw - 30.0)):
-        cf.box("ch_glass", "glass", (x0 + x1) / 2.0, hd - 12.0, 8.0, 320.0, x1 - x0, 4.0)
+        cf.box("ch_glass", "glass", (x0 + x1) / 2.0, hd - 12.0, 4.0, 320.0, x1 - x0, 4.0)
         n = max(2, int((x1 - x0) / 150.0))
         for i in range(1, n):
             mx = x0 + (x1 - x0) * i / n
-            cf.box("ch_mullion", "darkmetal", mx, hd - 7.0, 8.0, 320.0, 6.0, 6.0)
+            cf.box("ch_mullion", "darkmetal", mx, hd - 7.0, 4.0, 320.0, 6.0, 6.0)
     cf.box("ch_beam", "darkmetal", 0.0, hd - 12.0, 320.0, 338.0, W - 40.0, 14.0)
     for sx in (-70.0, 70.0):
-        cf.box("ch_door_post", "darkmetal", sx, hd - 7.0, 8.0, 320.0, 10.0, 6.0)
+        cf.box("ch_door_post", "darkmetal", sx, hd - 7.0, 4.0, 320.0, 10.0, 6.0)
+        cf.cyl("ch_door_pull", "brass", sx + (5.0 if sx < 0 else -5.0), hd - 2.0,
+               120.0, 200.0, 2.0)
     cf.box("ch_door_head", "darkmetal", 0.0, hd - 7.0, 300.0, 320.0, 130.0, 6.0)
-    cf.box("ch_threshold", "stone", 0.0, hd + 30.0, 4.0, 8.0, 200.0, 80.0)
+    cf.box("ch_threshold", "stone", 0.0, hd - 40.0, 4.0, 8.0, 200.0, 80.0)
     cf.box("ch_roof", "concrete", 0.0, 0.0, 338.0, 366.0, W + 120.0, D + 120.0)
     cf.box("ch_fascia", "black", 0.0, hd + 55.0, 290.0, 338.0, W + 120.0, 14.0)
+    cf.box("ch_ceiling", "glow_warm", 0.0, 0.0, 332.0, 334.0, W - 80.0, D - 80.0)
+    cf.cyl("ch_rose", "darkmetal", 0.0, -60.0, 334.0, 338.0, 8.0)
     cf.box("ch_sign", "black", 0.0, hd + 65.0, 294.0, 330.0, 700.0, 6.0)
     cf.box("ch_sign_glow", "glow_warm", 0.0, hd + 63.5, 288.0, 294.0, 680.0, 3.0)
     cf.text("ch_name", name, 0.0, hd + 70.0, 312.0, 24.0, (255, 236, 205), yaw=90.0)
@@ -861,8 +903,13 @@ def terrace(f, lx, ly, z0, rng):
 
 # ------------------------------------------------------------------ one whole complex
 def plant_bed(f, rng, lx, ly, sx, sy, z0, palms=0, shrubs=4, flowers=4, lanterns=0):
-    """A mulch bed with palms, shrubs, flower dots and lanterns spread evenly along it."""
+    """A mulch bed with palms, shrubs, flower dots and lanterns spread evenly along it,
+    held by a low stone edge proud of the mulch."""
     f.box("bed_mulch", "mulch", lx, ly, z0, z0 + 4.0, sx, sy)
+    f.box("bed_edge", "stone", lx, ly + sy / 2.0 + 6.0, z0, z0 + 10.0, sx + 24.0, 12.0)
+    f.box("bed_edge", "stone", lx, ly - sy / 2.0 - 6.0, z0, z0 + 10.0, sx + 24.0, 12.0)
+    f.box("bed_edge", "stone", lx + sx / 2.0 + 6.0, ly, z0, z0 + 10.0, 12.0, sy)
+    f.box("bed_edge", "stone", lx - sx / 2.0 - 6.0, ly, z0, z0 + 10.0, 12.0, sy)
     long_x = sx >= sy
     ln = sx if long_x else sy
     short = sy if long_x else sx
@@ -904,9 +951,9 @@ def build_complex(b, cx, cy, gz, foot, name, club, variant, rng, rot):
     f.box("entry_path", "pave", 450.0, -2575.0, 0.0, PLAZA_H, 300.0, 1450.0)
     f.box("club_pave", "pave", CH_X, -2525.0, 0.0, PLAZA_H, 1600.0, 1350.0)
     # a darker paving border round the plaza so it reads as a designed deck, not a slab
-    for (bx, by, sx, sy) in ((0.0, -1840.0, 4300.0, 20.0), (0.0, 3090.0, 4300.0, 20.0),
+    for (bx, by, sx, sy) in ((0.0, -1840.0, 4260.0, 20.0), (0.0, 3090.0, 4260.0, 20.0),
                              (-2140.0, 625.0, 20.0, 4950.0), (2140.0, 625.0, 20.0, 4950.0)):
-        f.box("plaza_band", "stonedark", bx, by, PLAZA_H, PLAZA_H + 0.4, sx, sy)
+        f.box("plaza_band", "stonedark", bx, by, PLAZA_H, PLAZA_H + 0.6, sx, sy)
     # the clubhouse and its terrace
     clubhouse(f, CH_X, CH_Y, PLAZA_H, club)
     terrace(f, CH_X, TER_Y, PLAZA_H, rng)
@@ -1034,6 +1081,10 @@ def run():
     log(f"removed {len(gone)} old {P}* actors (no other actor touched)")
 
     clear = CC.Clearance(own_prefix=P, log=log)
+    log("pass_par_pickleball: threshold ends flush with the clubhouse slab (moved 50 cm "
+        "south of the old spot); front glass and door posts run down to the slab; "
+        "scoreboard face sits proud of its frame; plaza bands rebuilt at 0.6 cm so they "
+        "render; no complex moved otherwise")
     batch = Batch()
     built = []                  # (ring, district, block, cx, cy)
 
