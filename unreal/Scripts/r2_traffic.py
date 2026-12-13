@@ -26,6 +26,18 @@ How it stays safe (additions only, CITY build-out rules):
 - Driving on the right, as street_traffic.py does (+y is to the right of +x): eastbound keeps the +y half,
   northbound the -x half; parked cars face the travel direction on their side.
 
+Photoreal pass (job 185 `pass_r2_traffic`, Dec 13; same prefix r2tr_, same folder, edits this script in place):
+every car keeps its exact position and heading. The engine-cube lamp and plate stubs become layered
+assemblies with real thickness: a recessed black housing behind each head and tail lens, a thin lit lens, a
+daytime-running strip, amber indicators, reverse lamps, a full-width brake bar between the lamps on the luxury
+cars and a chrome rear garnish on all; number plates get a black surround, a thinner face and a rear plate
+light; the badges are thinner; chrome exhaust tips, door handles and a roof antenna fin. The lit glass is the
+lamp work itself: every head, tail, brake, indicator, reverse and plate lens is a thin emissive pane set in a
+recessed housing. The Traffic kit ships body, glass, trim, tyre and rim car meshes only (there are no lamp,
+plate or badge meshes under Content), so those small parts use the kit's own emissive and metal materials on
+the smallest primitives; no new mesh, material or asset is made. No browns, no people. Every added part stays
+inside the car's claimed box.
+
 Run in the live editor (PC session only, after ring2_roads.py has built the streets it drives on):
     py "Scripts/r2_traffic.py"
 Log: r2_traffic.txt next to this script.
@@ -83,24 +95,32 @@ def wchoice(r, table):
     return table[-1][0]
 
 
-# ------------------------------------------------------------------ cars (street_traffic.py's family, dims only)
+# ------------------------------------------------------------------ cars (street_traffic.py's family)
+# Dims in car-local cm (x forward, y right, z up from the road top). The photoreal detail hangs off them:
+# glass (x0, x1, z0, z1) is the greenhouse, z0 the body underside, roof the roof-panel top.
 KINDS = {
     "sedan": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 33.0,
+              "z0": 22.0, "roof": 142.5, "glass": (-132.0, 92.0, 90.0, 137.0),
               "head": (213.0, 62.0, 8.0), "tail": (-214.5, 64.0, 8.0), "hy": 42.0, "lw": 30.0,
               "plate": (45.0, 48.0), "badge": (55.0, 62.0), "wm": None},
     "hatch": {"len": 392.0, "bw": 88.0, "ax": 122.0, "tw": 22.0, "wheel": "std", "wr": 31.0,
+              "z0": 20.0, "roof": 149.5, "glass": (-186.0, 74.0, 95.0, 144.0),
               "head": (194.0, 62.0, 8.0), "tail": (-195.0, 64.0, 10.0), "hy": 40.0, "lw": 28.0,
               "plate": (44.0, 46.0), "badge": (54.0, 62.0), "wm": None},
     "suv": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 36.0,
+            "z0": 26.0, "roof": 171.0, "glass": (-206.0, 104.0, 104.0, 164.0),
             "head": (213.5, 72.0, 9.0), "tail": (-214.5, 76.0, 12.0), "hy": 42.0, "lw": 30.0,
             "plate": (50.0, 54.0), "badge": (62.0, 90.0), "wm": None},
     "coupe": {"len": 452.0, "bw": 99.0, "ax": 138.0, "tw": 28.0, "wheel": "lux", "wr": 34.0,
+              "z0": 16.0, "roof": 120.5, "glass": (-128.0, 72.0, 88.0, 117.0),
               "head": (224.0, 40.0, 6.0), "tail": (-224.5, 52.0, 8.0), "hy": 60.0, "lw": 46.0,
               "plate": (None, 46.0), "badge": (39.0, 59.0), "wm": 35.0},
     "gt": {"len": 480.0, "bw": 96.0, "ax": 148.0, "tw": 27.0, "wheel": "lux", "wr": 35.0,
+            "z0": 18.0, "roof": 140.5, "glass": (-150.0, 48.0, 100.0, 136.0),
             "head": (238.0, 52.0, 8.0), "tail": (-238.5, 62.0, 8.0), "hy": 60.0, "lw": 46.0,
             "plate": (None, 46.0), "badge": (50.0, 68.0), "wm": 38.0},
     "bigsuv": {"len": 514.0, "bw": 102.0, "ax": 164.0, "tw": 30.0, "wheel": "lux", "wr": 43.0,
+               "z0": 30.0, "roof": 193.0, "glass": (-248.0, 120.0, 120.0, 186.0),
                "head": (255.0, 62.0, 12.0), "tail": (-256.0, 90.0, 14.0), "hy": 64.0, "lw": 48.0,
                "plate": (None, 62.0), "badge": (62.0, 80.0), "wm": 50.0},
 }
@@ -149,7 +169,7 @@ def load_assets():
     for n in paints:
         MATS["paint_" + n] = need(TRAF + "M_Traf_Paint_" + n)
     for key, name in (("glass", "Glass"), ("trim", "Trim"), ("plate", "Plate"), ("chrome", "Chrome"),
-                      ("head", "Head"), ("tail", "Tail"), ("tyre", "Tyre"),
+                      ("head", "Head"), ("tail", "Tail"), ("tyre", "Tyre"), ("lens", "Lens"),
                       ("rim_std", "Rim_std"), ("rim_lux", "Rim_lux")):
         MATS[key] = need(TRAF + "M_Traf_" + name)
     car = {}
@@ -161,7 +181,7 @@ def load_assets():
     for kind in KINDS:
         for n in paints:
             MESHES["body_%s_%s" % (kind, n)] = (car[kind][0], MATS["paint_" + n], True)
-        MESHES["glass_" + kind] = (car[kind][1], MATS["glass"], True)
+        MESHES["glass_" + kind] = (car[kind][1], MATS["glass"], False)   # glass casts no solid shadow
         MESHES["trim_" + kind] = (car[kind][2], MATS["trim"], True)
     for w in ("std", "lux"):
         MESHES["tyre_" + w] = (wheel[w][0], MATS["tyre"], True)
@@ -172,6 +192,8 @@ def load_assets():
     MESHES["plate"] = (cube, MATS["plate"], False)
     MESHES["badge_cyl"] = (cyl, MATS["chrome"], False)
     MESHES["badge_cube"] = (cube, MATS["chrome"], False)
+    MESHES["detail_black"] = (cube, MATS["trim"], False)
+    MESHES["detail_lens"] = (cube, MATS["lens"], False)
 
 
 def spawn_isms():
@@ -210,23 +232,24 @@ def put_box(key, v, lx, ly, lz, len_, wid, hei, pitch=0.0, roll=0.0):
 
 def put_badge(shape, v, lx, lz):
     if shape in ("disc", "oval"):
-        put_box("badge_cyl", v, lx, 0.0, lz, 8.0 if shape == "disc" else 12.0, 8.0 if shape == "disc" else 7.0, 1.2,
+        put_box("badge_cyl", v, lx, 0.0, lz, 8.0 if shape == "disc" else 12.0, 8.0 if shape == "disc" else 7.0, 0.6,
                 pitch=90.0)
     elif shape == "diamond":
-        put_box("badge_cube", v, lx, 0.0, lz, 1.2, 9.0, 9.0, roll=45.0)
+        put_box("badge_cube", v, lx, 0.0, lz, 0.6, 9.0, 9.0, roll=45.0)
     elif shape == "twin":
         for ly in (-3.5, 3.5):
-            put_box("badge_cube", v, lx, ly, lz, 1.2, 2.4, 9.0)
+            put_box("badge_cube", v, lx, ly, lz, 0.6, 2.4, 9.0)
     elif shape == "bar":
-        put_box("badge_cube", v, lx, 0.0, lz, 1.2, 20.0, 3.0)
+        put_box("badge_cube", v, lx, 0.0, lz, 0.6, 20.0, 3.0)
     else:
-        put_box("badge_cube", v, lx, 0.0, lz, 1.2, 8.0, 8.0)
+        put_box("badge_cube", v, lx, 0.0, lz, 0.6, 8.0, 8.0)
 
 
 def build_car(v):
     kind = v["kind"]
     k = KINDS[kind]
     half, bw, ax, tw, wr = k["len"] / 2.0, k["bw"], k["ax"], k["tw"], k["wr"]
+    z0, roof = k["z0"], k["roof"]
     put("body_%s_%s" % (kind, v["paint"]), v, 0.0, 0.0, 0.0)
     put("glass_" + kind, v, 0.0, 0.0, 0.0)
     put("trim_" + kind, v, 0.0, 0.0, 0.0)
@@ -234,21 +257,56 @@ def build_car(v):
         for lx in (-ax, ax):
             put_box("tyre_" + k["wheel"], v, lx, s * (bw + 1.0 - tw / 2.0), wr, 2.0 * wr, tw, 2.0 * wr)
             put_box("rim_" + k["wheel"], v, lx, s * (bw + 1.0 - tw / 2.0), wr, 2.0 * wr, tw, 2.0 * wr)
-    hx, hz, hh = k["head"]
-    tx, tz, th = k["tail"]
-    for ly in (-k["hy"], k["hy"]):
-        put_box("head", v, hx, ly, hz, 6.0, k["lw"], hh)
-        put_box("tail", v, tx, ly, tz, 4.0, k["lw"], th)
+    _hx, hz, hh = k["head"]
+    _tx, tz, th = k["tail"]
+    hy, lw = k["hy"], k["lw"]
+    hxf, hxb = half + 0.4, half - 1.5          # front lens face / housing centre (the KINDS lamp x is inside the body)
+    txf, txb = -half - 0.4, -half + 1.5         # rear lens face / housing centre
+    for ly in (-hy, hy):
+        sg = 1.0 if ly > 0.0 else -1.0
+        # head: a recessed black housing, a thin lit lens, a DRL strip and an amber indicator
+        put_box("detail_black", v, hxb, ly, hz, 4.0, lw + 4.0, hh + 4.0)
+        put_box("head", v, hxf, ly, hz, 1.2, lw, hh)
+        put_box("head", v, hxf + 0.3, ly, hz + hh / 2.0 - 1.4, 0.8, lw - 6.0, 1.2)
+        put_box("detail_lens", v, hxf + 0.5, ly + sg * (lw / 2.0 - 2.0), hz - hh / 2.0 + 1.5, 0.8, 4.0, 2.0)
+        # tail: housing, lens, reverse lamp and indicator
+        put_box("detail_black", v, txb, ly, tz, 4.0, lw + 4.0, th + 4.0)
+        put_box("tail", v, txf, ly, tz, 1.2, lw, th)
+        put_box("head", v, txf - 0.3, ly - sg * (lw / 2.0 - 2.0), tz - th / 2.0 + 1.5, 0.8, 4.0, 2.0)
+        put_box("detail_lens", v, txf - 0.3, ly + sg * (lw / 2.0 - 2.0), tz - th / 2.0 + 1.5, 0.8, 4.0, 2.0)
+    # rear garnish between the lamps, and a full-width brake bar on the luxury cars
+    bar_w = 2.0 * hy - lw - 2.0
+    put_box("badge_cube", v, -half - 0.9, 0.0, tz + th / 2.0 + 2.0, 0.6, bar_w, 1.0)
+    if v["lux"]:
+        put_box("tail", v, -half - 0.8, 0.0, tz + 1.0, 0.6, bar_w, 1.4)
+
+    # plates: black surround, thin face, and a lit rear plate lamp
     zf, zr = k["plate"]
     if zf is not None:
-        put_box("plate", v, half + 0.6, 0.0, zf, 1.2, 52.0, 11.0)
-    put_box("plate", v, -half - 0.6, 0.0, zr, 1.2, 52.0, 11.0)
+        put_box("detail_black", v, half + 0.9, 0.0, zf, 0.8, 56.0, 13.0)
+        put_box("plate", v, half + 1.4, 0.0, zf, 0.6, 52.0, 11.0)
+    put_box("detail_black", v, -half - 0.4, 0.0, zr, 0.8, 56.0, 13.0)
+    put_box("plate", v, -half - 0.9, 0.0, zr, 0.6, 52.0, 11.0)
+    put_box("detail_lens", v, -half - 0.45, 0.0, zr + 7.0, 0.6, 14.0, 1.5)
+
     shape, _name = v["brand"]
     bf, br = k["badge"]
-    put_badge(shape, v, half + 0.8, bf)
+    put_badge(shape, v, half + 0.9, bf)
     put_badge(shape, v, -half - 0.8, br)
     if k["wm"] is not None:
-        put_box("badge_cube", v, -half - 0.7, 0.0, k["wm"], 1.0, 4.2 * WORDMARK[kind], 2.2)
+        put_box("badge_cube", v, -half - 0.7, 0.0, k["wm"], 0.5, 4.2 * WORDMARK[kind], 2.2)
+
+    # door handles, exhaust tips, roof antenna fin
+    handle_x = (30.0, -70.0) if kind in ("sedan", "hatch", "suv", "bigsuv") else (-10.0,)
+    for ly in (-(bw - 0.2), bw - 0.2):
+        for hxx in handle_x:
+            put_box("badge_cube", v, hxx, ly, z0 + 35.0, 9.0, 1.0, 1.6)
+    er = 3.8 if v["lux"] else 3.2
+    for ey in (-(bw * 0.55), bw * 0.55):
+        # a chrome tip at the bumper face; 3.2 long so it stays inside the car's claimed box
+        put_box("badge_cyl", v, -half - 0.4, ey, z0 - 4.0, 2.0 * er, 2.0 * er, 3.2, pitch=90.0)
+    put_box("detail_black", v, (k["glass"][0] + k["glass"][1]) / 2.0 - 30.0, 0.0, roof + 2.0,
+            10.0, 2.2, 5.0)
 
 
 def pick_car(r, x, y, yaw, lux, kind=None):
@@ -522,6 +580,8 @@ def main():
             by_kind[key[5:]] = by_kind.get(key[5:], 0) + len(PARTS[key])
     log("placed %d parked + %d moving cars on %d links; skipped %d blocked, %d off the road; by type %s" %
         (COUNTS["parked"], COUNTS["moving"], COUNTS["links"], COUNTS["skipped"], COUNTS["off_road"], by_kind))
+    total = sum(len(ps) for ps in PARTS.values())
+    log("photoreal detail: %d instanced pieces in %d part batches" % (total, len(PARTS)))
     spawn_isms()
     log("spawned %d instanced part actors" % len(PARTS))
 
