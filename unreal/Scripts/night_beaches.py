@@ -56,7 +56,7 @@ Nothing existing is moved, hidden, re-materialled or deleted; nothing is hidden 
 Run in the live editor (PC session only, after the beach jobs in that stretch):
     py "Scripts/night_beaches.py"
 Log: night_beaches.txt next to this script. Safe to re-run (destroys only nl336x_* first).
-Model: Muse Ember 1.1 Free
+Model: Muse Spark 1.3 Contributor (photoreal pass; no geometry moved, only fixture gauges)
 """
 
 import math
@@ -603,9 +603,10 @@ def build_pool_leds(bt, clear, pools):
                     yaw_i = yaw if long_x else yaw + 90.0
                     x0, x1, y0, y1 = aabb(wx, wy, seg_len / 2.0, 4.0, yaw_i)
                     if clear.is_clear(x0, x1, y0, y1, gz + 0.6, gz + 3.6, margin=5.0):
+                        # LED channel: 4 cm wide emissive strip (the clearance box stays 8 cm, conservative)
                         bt.add("pool_led", MESH["slab"], MAT["led_warm"],
                                xform(wx, wy, gz + 0.6 + 1.5, yaw=yaw_i,
-                                     sx=seg_len / 100.0, sy=0.08, sz=0.5), shadow=False)
+                                     sx=seg_len / 100.0, sy=0.04, sz=0.5), shadow=False)
                         clear.claim(x0, x1, y0, y1, gz + 0.6, gz + 3.6)
                         placed += 1
                         bump("pool_led_segments")
@@ -769,7 +770,8 @@ def build_festoon_bays(bt, clear, anchors, bulbs_xy, supports, pools):
                     pts.append((a3[0] + (b3[0] - a3[0]) * t, a3[1] + (b3[1] - a3[1]) * t,
                                 a3[2] + (b3[2] - a3[2]) * t - sag * math.sin(math.pi * t)))
                 for k in range(4):
-                    seg_world(bt, "festoon_wire", MESH["post"], MAT["black"], pts[k], pts[k + 1], 0.35)
+                    # festoon cable: ~1.2 cm diameter cord (0.12 x the 5 cm post radius), not a rope
+                    seg_world(bt, "festoon_wire", MESH["post"], MAT["black"], pts[k], pts[k + 1], 0.12)
                     bump("festoon_wires")
                 span = math.hypot(b3[0] - a3[0], b3[1] - a3[1])
                 n_bulb = max(2, int(span / 95.0))
