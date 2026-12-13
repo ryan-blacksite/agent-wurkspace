@@ -616,7 +616,7 @@ def m_pergola(span_y, span_x):
 def m_umbrella():
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
-    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 24, top=True)
     canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
     return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"),
             ("umb_canopy", canopy, "fabric_white")]
@@ -1181,10 +1181,12 @@ def build_float(b, cx, cy, zwater, w, d, vyaw, idx, name, gang_L):
             put(b, "float_drum", cx, cy, zwater, vyaw, gx, gy, 0.0)
     for qx, qy in ((-w / 2 + 100, -d / 2 + 100), (w / 2 - 100, -d / 2 + 100),
                    (-w / 2 + 100, d / 2 - 100), (w / 2 - 100, d / 2 - 100)):
-        put(b, "float_pile", cx, cy, zwater, vyaw, qx, qy, 0.0)
-    # gangway to the island: plank butting the deck edge, piles and lamp posts along it
+        # pile tops sit 10 cm under the deck (deck base +40): no stub pokes through the pavers
+        put(b, "float_pile", cx, cy, zwater - 25.0, vyaw, qx, qy, 0.0)
+    # gangway to the island: plank butts the deck edge exactly (no overlap, so no coplanar flicker
+    # with the pavers), piles and lamp posts along it
     for key, sm, mk in gangway_meshes(gang_L):
-        gx, gy = RV(-w / 2 - gang_L / 2 + 100, 0.0, vyaw)
+        gx, gy = RV(-w / 2 - gang_L / 2, 0.0, vyaw)
         b.mesh(key, sm, MAT[mk], cx + gx, cy + gy, zwater, vyaw, 1.0, no_shadow=(mk in NO_SHADOW_MATS))
     count("gangway")
     for t in (0.35, 0.75):
