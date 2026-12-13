@@ -65,6 +65,16 @@ Rules kept:
 
 Units cm, z up, +y north, +x toward the bay.
 
+Photoreal pass (job 203 `pass_rw_life`, Dec 13; same prefix rwx_, same folder, edits this script in place):
+everything keeps its job-58 position and footprint. The troughs become hollow stone walls with visible soil
+under an open coping ring (the soil sat buried inside a solid block); the palm planters become the real
+lathe-turned SM_Lifex_RoundPlanter mesh with visible soil (the old solid drum buried the soil and the trunk
+base), falling back to drums with a rim ring only if that mesh is missing. Lounge chairs lose their solid
+slab sides for legs, armrests and an open back; tables get an inset apron and a proud nosing edge; bistro
+chairs get leg stretchers; umbrellas get a vent cap; the barges get a boot-top strake over the hull seam;
+the canopy fabrics point at the real StreetLife umbrella cloths and the boat deck at the storefront deck
+material. The bridge lenses sit 0.1 cm proud of their housings so no two faces are coplanar.
+
 Run in the live editor (PC session only, in wave 4, after jobs 54-57 are in the level):
     py "Scripts/rw_life.py"
 Log: rw_life.txt next to this script.
@@ -98,6 +108,7 @@ SPHERE = "/Engine/BasicShapes/Sphere"
 LEAF_A = "/Game/City/StreetLife/SM_Lifex_LeafA"
 LEAF_B = "/Game/City/StreetLife/SM_Lifex_LeafB"
 PALM = "/Game/Exterior/Props/SM_ext_palm"
+ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"
 
 # ------------------------------------------------------------------ the plan (district_plan)
 G = DP.G                                  # street, -3800
@@ -444,6 +455,7 @@ BD = "/Game/Bay/BoatsDetail/"
 # key: (existing asset or None, fallback name, rgb, roughness, metallic, emissive)
 MAT_SPEC = {
     "stone": (SF + "MI_SF_StoneLight", "M_Rwx_Stone", (0.70, 0.69, 0.66), 0.60, 0.0, 0.0),
+    "planter": (LX + "M_Lifex_PlanterStone", "M_Rwx_Planter", (0.55, 0.55, 0.53), 0.70, 0.0, 0.0),
     "stone_pale": (SF + "MI_SF_PaleStone", "M_Rwx_PaleStone", (0.62, 0.61, 0.58), 0.62, 0.0, 0.0),
     "granite": (SF + "MI_SF_BlackStone", "M_Rwx_Granite", (0.025, 0.024, 0.026), 0.18, 0.0, 0.0),
     "bmetal": (SF + "MI_SF_BlackMetal", "M_Rwx_BlackMetal", (0.02, 0.02, 0.022), 0.40, 0.85, 0.0),
@@ -460,8 +472,8 @@ MAT_SPEC = {
     "lens": (SF + "MI_SF_WarmDisc", "M_Rwx_WarmDisc", (1.0, 0.85, 0.65), 0.5, 0.0, 14.0),
     "flame": (SF + "MI_SF_Amber", "M_Rwx_Flame", (0.8, 0.4, 0.08), 0.15, 0.0, 2.5),
     "cloth_navy": (SF + "MI_SF_ClothB", "M_Rwx_ClothNavy", (0.07, 0.09, 0.15), 0.80, 0.0, 0.0),
-    "canvas_cream": (SF + "MI_SF_AwningCream", "M_Rwx_CanvasCream", (0.6, 0.57, 0.5), 0.85, 0.0, 0.0),
-    "canvas_green": (SF + "MI_SF_AwningGreen", "M_Rwx_CanvasGreen", (0.04, 0.16, 0.09), 0.85, 0.0, 0.0),
+    "canvas_cream": (LX + "M_Lifex_UmbCream", "M_Rwx_CanvasCream", (0.6, 0.57, 0.5), 0.85, 0.0, 0.0),
+    "canvas_green": (LX + "M_Lifex_UmbSage", "M_Rwx_CanvasGreen", (0.04, 0.16, 0.09), 0.85, 0.0, 0.0),
     "hull_white": (BD + "M_Boatd_GelWhite", "M_Rwx_GelWhite", (0.86, 0.87, 0.88), 0.20, 0.0, 0.0),
     "hull_navy": (BD + "M_Boatd_GelNavy", "M_Rwx_GelNavy", (0.02, 0.035, 0.08), 0.18, 0.0, 0.0),
     "boat_steel": (BD + "M_Boatd_Stainless", "M_Rwx_Stainless", (0.70, 0.71, 0.72), 0.18, 1.0, 0.0),
@@ -472,9 +484,9 @@ MAT_SPEC = {
     "cushion_white": (None, "M_Rwx_CushionWhite", (0.74, 0.73, 0.70), 0.90, 0.0, 0.0),
     "cushion_char": (None, "M_Rwx_CushionCharcoal", (0.08, 0.085, 0.09), 0.92, 0.0, 0.0),
     "canvas_white": (None, "M_Rwx_CanvasWhite", (0.80, 0.80, 0.78), 0.85, 0.0, 0.0),
-    "canvas_navy": (None, "M_Rwx_CanvasNavy", (0.03, 0.05, 0.10), 0.85, 0.0, 0.0),
+    "canvas_navy": (LX + "M_Lifex_UmbNavy", "M_Rwx_CanvasNavy", (0.03, 0.05, 0.10), 0.85, 0.0, 0.0),
     "canvas_char": (None, "M_Rwx_CanvasCharcoal", (0.07, 0.072, 0.078), 0.85, 0.0, 0.0),
-    "deck": (None, "M_Rwx_DeckGrey", (0.38, 0.38, 0.37), 0.70, 0.0, 0.0),
+    "deck": (SF + "MI_SF_Deck", "M_Rwx_DeckGrey", (0.38, 0.38, 0.37), 0.70, 0.0, 0.0),
     "rubber": (None, "M_Rwx_Rubber", (0.015, 0.015, 0.016), 0.75, 0.0, 0.0),
     "lacquer": (None, "M_Rwx_Lacquer", (0.008, 0.008, 0.009), 0.08, 0.0, 0.0),
     "ivory": (None, "M_Rwx_Ivory", (0.83, 0.82, 0.78), 0.30, 0.0, 0.0),
@@ -711,6 +723,10 @@ def bistro_chair(f, M, lx, ly, face, weave):
     for sx in (-18.0, 18.0):
         for sy in (-19.0, 19.0):
             g.box("chair_frame", M["bmetal"], sx, sy, 22.0, 2.2, 2.2, 44.0)
+    for sy in (-19.0, 19.0):                                      # leg stretchers, front and back
+        g.rod("chair_frame", M["bmetal"], (-18.0, sy, 15.0), (18.0, sy, 15.0), 1.6)
+    for sx in (-18.0, 18.0):                                      # ... and along both sides
+        g.rod("chair_frame", M["bmetal"], (sx, -19.0, 15.0), (sx, 19.0, 15.0), 1.6)
     g.slab("chair_seat", M[weave], -21.0, 21.0, -21.0, 21.0, 44.0, 47.5)
     g.slab("chair_frame", M["bmetal"], -22.0, 22.0, -22.0, -20.0, 43.0, 47.0)
     g.slab("chair_frame", M["bmetal"], -22.0, 22.0, 20.0, 22.0, 43.0, 47.0)
@@ -723,6 +739,8 @@ def bistro_chair(f, M, lx, ly, face, weave):
 def table_round(f, M, lx, ly, r=32.0):
     g = f.sub(lx, ly)
     g.cyl("table_top", M["marble"], 0.0, 0.0, 72.0, 75.0, r)
+    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 73.8, 74.8, r + 0.8)
+    g.cyl("table_apron", M["bmetal"], 0.0, 0.0, 64.0, 69.0, r * 0.52)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 69.0, 72.0, r * 0.6)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 69.0, 3.2)
     g.box("table_foot", M["bmetal"], 0.0, 0.0, 1.2, 56.0, 6.0, 2.4)
@@ -732,6 +750,8 @@ def table_round(f, M, lx, ly, r=32.0):
 def table_square(f, M, lx, ly, s=78.0):
     g = f.sub(lx, ly)
     g.slab("table_top", M["marble"], -s / 2, s / 2, -s / 2, s / 2, 72.0, 75.0)
+    g.slab("table_nosing", M["marble"], -s / 2 - 0.8, s / 2 + 0.8, -s / 2 - 0.8, s / 2 + 0.8, 73.8, 74.8)
+    g.slab("table_apron", M["bmetal"], -s / 2 + 8.0, s / 2 - 8.0, -s / 2 + 8.0, s / 2 - 8.0, 64.0, 69.0)
     g.slab("table_frame", M["bmetal"], -s / 2 + 4, s / 2 - 4, -s / 2 + 4, s / 2 - 4, 68.0, 72.0)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 68.0, 3.6)
     g.box("table_foot", M["bmetal"], 0.0, 0.0, 1.2, 62.0, 6.0, 2.4)
@@ -774,15 +794,25 @@ def umbrella(f, M, lx, ly, fabric, r=118.0, h=228.0):
         g.ell("bulb", M["bulb"], rx * 0.62, ry * 0.62, h + 2.0, 2.6, 2.6, 3.4)
     g.cyl("umbrella_finial", M["steel"], 0.0, 0.0, h + 4.0 + apo * math.tan(math.radians(slope)),
           h + 12.0 + apo * math.tan(math.radians(slope)), 7.0)
+    _apex = h + 4.0 + apo * math.tan(math.radians(slope))          # the cone's apex at the pole
+    g.cyl("umbrella_vent", M[fabric], 0.0, 0.0, _apex + 0.3, _apex + 3.9, 20.0)
+    g.cyl("umbrella_vent_cap", M["steel"], 0.0, 0.0, _apex + 3.9, _apex + 4.9, 8.0)
 
 
 def lounge_chair(f, M, lx, ly, face, cushion):
     """A low outdoor lounge chair: black aluminium frame, deep cushions."""
     g = f.sub(lx, ly, face)
-    g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, -38.0, -35.0, 2.0, 58.0)
-    g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, 35.0, 38.0, 2.0, 58.0)
+    for _sx in (-33.0, 33.0):                                    # legs, not solid sides
+        for _sy in (-32.0, 32.0):
+            g.box("lounge_frame", M["bmetal"], _sx, _sy, 12.0, 5.0, 5.0, 20.0)
     g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, -35.0, 35.0, 18.0, 22.0)
-    g.slab("lounge_frame", M["bmetal"], -38.0, -34.0, -35.0, 35.0, 22.0, 72.0)
+    for _s in (-1.0, 1.0):                                       # armrests on posts, open underneath
+        g.slab("lounge_frame", M["bmetal"], -36.0, 36.0, _s * 31.5, _s * 38.0, 50.0, 56.0)
+        for _sx in (-33.0, 33.0):
+            g.box("lounge_frame", M["bmetal"], _sx, _s * 34.75, 36.0, 5.0, 5.0, 28.0)
+    for _s in (-1.0, 1.0):                                       # an open back: two posts and a low rail
+        g.slab("lounge_frame", M["bmetal"], -38.0, -34.0, _s * 28.0, _s * 34.0, 22.0, 72.0)
+    g.slab("lounge_frame", M["bmetal"], -38.0, -34.0, -28.0, 28.0, 22.0, 34.0)
     g.slab("lounge_cushion", M[cushion], -33.0, 34.0, -34.0, 34.0, 22.0, 38.0)
     g.box("lounge_cushion", M[cushion], -27.0, 0.0, 54.0, 12.0, 66.0, 34.0, pitch=0.0)
 
@@ -790,6 +820,7 @@ def lounge_chair(f, M, lx, ly, face, cushion):
 def side_table(f, M, lx, ly):
     g = f.sub(lx, ly)
     g.cyl("table_top", M["marble"], 0.0, 0.0, 44.0, 47.0, 26.0)
+    g.cyl("table_nosing", M["marble"], 0.0, 0.0, 45.8, 46.8, 26.6)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 2.0, 44.0, 2.8)
     g.cyl("table_frame", M["bmetal"], 0.0, 0.0, 0.0, 2.0, 20.0)
 
@@ -931,10 +962,17 @@ def climbing_unit(clear, W, B, M, th, side, rng, tag):
         skip(f"wall spot: {reason(why)}")
         return False
     take(f, x0, x_face - 1.5, -100.0, 100.0, 1.0, 62.0)
-    # the trough: honed stone with a dark coping, soil, a low hedge of shrubs
-    f.slab("trough", M["stone"], x0, x_face - 1.5, -98.0, 98.0, 0.0, 56.0)
-    f.slab("trough_coping", M["granite"], x0 - 2.0, x_face - 1.5, -100.0, 100.0, 56.0, 60.0)
-    f.slab("trough_soil", M["soil"], x0 + 5.0, x_face - 6.0, -93.0, 93.0, 52.0, 53.0)
+    # the trough: hollow stone walls on a floor slab, the soil left visible under an open coping ring
+    f.slab("trough", M["planter"], x0, x_face - 1.5, -98.0, 98.0, 0.0, 8.0)
+    f.slab("trough", M["planter"], x0, x0 + 4.0, -98.0, 98.0, 8.0, 56.0)
+    f.slab("trough", M["planter"], x_face - 5.5, x_face - 1.5, -98.0, 98.0, 8.0, 56.0)
+    f.slab("trough", M["planter"], x0 + 4.0, x_face - 5.5, -98.0, -94.0, 8.0, 56.0)
+    f.slab("trough", M["planter"], x0 + 4.0, x_face - 5.5, 94.0, 98.0, 8.0, 56.0)
+    f.slab("trough_soil", M["soil"], x0 + 4.5, x_face - 6.0, -93.5, 93.5, 50.0, 52.0)
+    f.slab("trough_coping", M["granite"], x0 - 2.0, x0 + 6.0, -100.0, 100.0, 56.0, 60.0)
+    f.slab("trough_coping", M["granite"], x_face - 7.5, x_face - 0.5, -100.0, 100.0, 56.0, 60.0)
+    f.slab("trough_coping", M["granite"], x0 + 6.0, x_face - 7.5, -100.0, -92.0, 56.0, 60.0)
+    f.slab("trough_coping", M["granite"], x0 + 6.0, x_face - 7.5, 92.0, 100.0, 56.0, 60.0)
     for i in range(5):
         s = rng.uniform(0.42, 0.55)
         f.mesh("leaf_trough", LEAF_A if i % 2 else LEAF_B, M["leaf2"], (x0 + x_face) / 2.0, -76.0 + i * 38.0,
@@ -973,6 +1011,20 @@ def climbing_unit(clear, W, B, M, th, side, rng, tag):
     return True
 
 
+_ROUND = [None, False]           # the real lathe-turned planter mesh (or False: fall back to drums)
+
+
+def round_planter():
+    """SM_Lifex_RoundPlanter when it loads, else None (the palm planters fall back to stone drums)."""
+    if _ROUND[1]:
+        return _ROUND[0]
+    _ROUND[1] = True
+    _ROUND[0] = unreal.load_asset(ROUND_PLANTER) if unreal.EditorAssetLibrary.does_asset_exist(ROUND_PLANTER) else None
+    if _ROUND[0] is None:
+        log("round planter mesh missing: palm planters fall back to stone drums")
+    return _ROUND[0]
+
+
 def palm_unit(clear, W, B, M, th, side, rng, tag, palm):
     """A palm in a round stone planter against the wall, with an uplight on its trunk."""
     f0 = wall_frame(B, th, side, 220.0, WALK_Z)
@@ -997,15 +1049,27 @@ def palm_unit(clear, W, B, M, th, side, rng, tag, palm):
         skip("palm: no headroom (balcony, bridge or wall above)")
         return False
     take(f, cx - r, cx + r, -r, r, 1.0, 70.0)
-    f.cyl("palm_planter", M["stone"], cx, 0.0, 0.0, 64.0, r)
-    f.cyl("palm_planter_rim", M["granite"], cx, 0.0, 64.0, 68.0, r + 2.0)
-    f.cyl("palm_soil", M["soil"], cx, 0.0, 64.0, 65.0, r - 4.0)
-    f.mesh("palm", PALM, None, cx, 0.0, 64.0, yaw=rng.uniform(0, 360), s=palm["s"])
+    rm = round_planter()
+    if rm is not None:                                        # the real lathe-turned planter, foot at z 0, lip at z 50
+        rs = r / 61.0
+        f.mesh("palm_planter", rm, M["planter"], cx, 0.0, 0.0, s=rs)
+        f.cyl("palm_soil", M["soil"], cx, 0.0, 50.0 * rs, 52.0, r - 6.0)
+        trunk_z, bed_z = 51.0, 56.0
+    else:                                                     # fallback drums with a rim ring, so the soil still shows
+        f.cyl("palm_planter", M["planter"], cx, 0.0, 0.0, 60.0, r)
+        for k in range(12):
+            am = math.radians(k * 30.0 + 15.0)
+            wx, wy = f.w(cx + (r - 1.0) * math.cos(am), (r - 1.0) * math.sin(am))
+            B.box("palm_planter_rim", M["granite"], wx, wy, f.oz + 64.0, 34.0, 7.0, 8.0,
+                  yaw=f.yaw + k * 30.0 + 15.0 + 90.0)
+        f.cyl("palm_soil", M["soil"], cx, 0.0, 60.2, 61.5, r - 4.0)
+        trunk_z, bed_z = 61.0, 66.0
+    f.mesh("palm", PALM, None, cx, 0.0, trunk_z, yaw=rng.uniform(0, 360), s=palm["s"])
     for k in range(3):
         s = rng.uniform(0.38, 0.5)
         a = k * 120.0 + rng.uniform(-20, 20)
         f.mesh("leaf_palm_bed", LEAF_A if k % 2 else LEAF_B, M["leaf2"], cx + 34.0 * math.cos(math.radians(a)),
-               34.0 * math.sin(math.radians(a)), 70.0, yaw=rng.uniform(0, 360), s=s, sz=s * 0.7)
+               34.0 * math.sin(math.radians(a)), bed_z, yaw=rng.uniform(0, 360), s=s, sz=s * 0.7)
     lx = cx - r - 18.0
     f.cyl("uplight_body", M["black"], lx, 0.0, -0.5, 1.2, 7.0)
     f.cyl("lens_uplight", M["lens"], lx, 0.0, 1.2, 1.5, 4.5)
@@ -1037,7 +1101,7 @@ def stage_unit(clear, W, B, M, th, side, tag):
     take(f, -r, r, -r, r, 1.0, 310.0)
     f.cyl("stage_body", M["granite"], 0.0, 0.0, 0.0, 16.0, r - 6.0)
     f.cyl("led_stage", M["led"], 0.0, 0.0, 12.0, 14.0, r - 5.0)
-    f.cyl("stage_top", M["granite"], 0.0, 0.0, 16.0, 22.0, r)
+    f.cyl("stage_top", M["granite"], 0.0, 0.0, 16.2, 22.0, r)
     # mic stand: weighted base, pole, boom, microphone
     f.cyl("mic_stand", M["black"], -10.0, 0.0, 22.0, 24.0, 14.0)
     f.cyl("mic_stand", M["black"], -10.0, 0.0, 24.0, 150.0, 1.2)
@@ -1357,7 +1421,7 @@ def under_bridges(W, B, M):
             zu = h[2]
             fr = Frame(B, x, y, zu, yaw)
             fr.slab("bridge_lamp", M["black"], -40.0, 40.0, -9.0, 9.0, -6.0, -0.5)
-            fr.slab("lens_bridge", M["lens"], -36.0, 36.0, -6.0, 6.0, -6.5, -6.0)
+            fr.slab("lens_bridge", M["lens"], -36.0, 36.0, -6.0, 6.0, -6.7, -6.1)
             rect_down(f"under_{name.split()[0]}_{int(x)}_{int(y)}", x, y, zu - 8.0, yaw, 80.0, 14.0, 900.0, 1400.0)
             made += 1
         if made:
@@ -1437,6 +1501,7 @@ def build_barge(f, M, name):
     _hull(f, "boat_hull_low", M["hull_navy"], hl, hb, -32.0, 22.0)
     _hull(f, "boat_hull_top", M["hull_white"], hl + 1.5, hb + 1.5, 22.0, 58.0)
     _hull(f, "boat_rubrail", M["rubber"], hl + 4.0, hb + 4.0, 54.0, 60.0)
+    _hull(f, "boat_stripe", M["hull_white"], hl + 2.0, hb + 2.0, 16.0, 26.0)
     _hull(f, "boat_deck", M["deck"], hl - 10.0, hb - 10.0, 58.0, dk)
     _hull_rail(f, "boat_rail", M["boat_steel"], hl - 6.0, hb - 6.0, dk + 48.0, 3.0)
     for k in range(-4, 5):                                         # rail stanchions along both sides
