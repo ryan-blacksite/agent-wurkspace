@@ -725,8 +725,14 @@ def build_chandlery(B, M, rc, gz, tag):
     yard = (rc[0], rc[1], rc[2], rc[2] + 1300.0)                             # the mast yard, full width, south strip
     # stone plinth under the whole half: store walls and yard setts start on its top
     B.rbox("chan_plinth", M["darkstone"], rc, gz, fz)
-    # render walls with white pilasters and a darkstone base on the three closed faces, parapet cap
-    B.rbox("chan_walls", M["render"], body, fz, top - 40.0)
+    # render walls as pieces round the west shopfront opening (never one solid cube: the glass
+    # runs and the door live on the west face, and a solid would bury them and the fit-out inside):
+    # north, south and east perimeter walls, 30 cm thick, butted edge to edge; the west face is only
+    # the glass runs, mullions, riser and door below, open between them. Parapet cap above.
+    WT = 30.0
+    B.rbox("chan_walls", M["render"], (body[0], body[1], body[3] - WT, body[3]), fz, top - 40.0)
+    B.rbox("chan_walls", M["render"], (body[0], body[1], body[2], body[2] + WT), fz, top - 40.0)
+    B.rbox("chan_walls", M["render"], (body[1] - WT, body[1], body[2] + WT, body[3] - WT), fz, top - 40.0)
     B.rbox("chan_base", M["darkstone"], grow(body, 4.0), fz, fz + 60.0)
     for fname in ("N", "E", "S"):
         f = Face(fname, body)
@@ -834,15 +840,15 @@ def build_condo(B, M, block, gz, ws, name, tag):
     skin_box(tag + "_body", M["skin"], rc, fz - 1.0, top - 15.0)
     # stone plinth under the body: walls start on its top, paving butts against its sides
     B.rbox("condo_plinth", M["darkstone"], grow(rc, 40.0), gz, fz)
-    # white floor plates with a 40 cm projection; full-width balconies on the water face
+    # white floor plates with a 40 cm projection: one slab at every H1 + k*FH (the lobby
+    # ceiling at H1, then the top of each of the four residential floors, so 735 cm is covered);
+    # full-width balconies on the water face from the first upper floor up
+    pl = grow(rc, 40.0)
+    B.rbox("condo_plate", M["white"], pl, fz + H1 - 30.0, fz + H1)
     for k in range(1, CONDO_FLOORS + 1):
         zf = fz + H1 + (k - 1) * FH
         wface = "N" if ws > 0 else "S"
-        pl = grow(rc, 40.0)
-        B.rbox("condo_plate", M["white"], pl, zf + FH - 30.0 if k > 1 else fz + H1 - 30.0,
-               zf + FH if k > 1 else fz + H1)
-        if k == 1:
-            continue
+        B.rbox("condo_plate", M["white"], pl, zf + FH - 30.0, zf + FH)
         wf = Face(wface, rc)
         sgn = 1.0 if ws > 0 else -1.0
         yo = wf.F + sgn * 200.0                       # balcony outer edge, 2 m out from the glass
