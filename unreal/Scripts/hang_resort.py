@@ -2,6 +2,17 @@
 Lagoon Resort (Hawaii) hangout layer, add-only: a swim-up bar, beach-club daybeds,
 tiki bars, sunset cabanas, and the other places to sit and talk the utopia rule asks for.
 
+Photoreal pass (SWARM.md job 477, Muse Spark 1.3): edits this script in place, same
+prefix and folder, every place kept where the base script puts it. Changes: (1) bug
+fixes: the pool floor no longer shares a plane with the swim-up water; the deck paver
+overlaps its cap instead of floating 0.5 cm; cabana side beams reach their posts;
+pergola side beams meet their cross beams; canopy slats bed into their beams; the
+swim-up stools moved in to the counter; the tiki sofa and the swim-up sofa turned to
+face their table and pool. (2) photoreal detail: a lit mirror behind every back-bar's
+bottles; dark edge trim under every parasol canopy; cabana curtains and valances
+tucked 2 cm into the roof. No footprints moved, nothing hidden or destroyed beyond the
+script's own hrsx_*.
+
 Ryan (Dec 13, utopia rule, word for word): "We need to remember this needs to be utopia. Tons of
 places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!). Dubai + Vegas +
 Miami + bougie Chicago + Rodeo drive + Hawaii paradise ... all loaded with places to hang out and
@@ -155,6 +166,7 @@ NEW_MATS = {             # key: (asset name, rgb linear, rough, metal, emissive 
     "bottle_teal": ("M_Hrsx_BottleTeal", (0.02, 0.13, 0.10), 0.15, 0.0, 0.7),
     "bottle_amber": ("M_Hrsx_BottleAmber", (0.30, 0.12, 0.02), 0.15, 0.0, 0.7),
     "bottle_clear": ("M_Hrsx_BottleClear", (0.55, 0.54, 0.50), 0.20, 0.0, 0.4),
+    "mirror_lit": ("M_Hrsx_MirrorLit", (0.72, 0.66, 0.55), 0.12, 0.6, 0.9),
 }
 
 # a traced point is a buildable surface only if its actor label names ground and nothing else
@@ -465,6 +477,7 @@ def umbrella(f, lx, ly, mk):
     """A parasol: weighted base, white pole, a cone canopy and a finial ball."""
     f.cyl("grey_base", lx, ly, 0.0, 9.0, 26.0)
     f.cyl("white_paint", lx, ly, 9.0, 245.0, 2.5)
+    f.cyl("black", lx, ly, 227.0, 230.0, 146.0)                       # dark edge binding under the canopy rim
     f.cone(mk, lx, ly, 257.0, 145.0, 55.0)
     f.sph("white_paint", lx, ly, 288.0, 5.0, 5.0, 5.0)
     bump("umbrellas")
@@ -510,14 +523,14 @@ def cabana(f, lx, ly, dyaw, roof_mk, curtain_mk, cushion_mk, pillow_mk):
     for u in (-105.0, 105.0):                                    # beams along v, over the posts
         cf.box("white_paint", u, 0.0, 255.0, 12.0, 262.0, 12.0)
     for v in (-125.0, 125.0):                                    # beams along u, 2 cm lower (no coplanar tops)
-        cf.box("white_paint", 0.0, v, 255.0, 198.0, 12.0, 10.0)
+        cf.box("white_paint", 0.0, v, 255.0, 216.0, 12.0, 10.0)
     cf.box(roof_mk, 0.0, 0.0, 267.0, 266.0, 316.0, 8.0)
-    cf.box(roof_mk, 128.0, 0.0, 240.0, 4.0, 300.0, 27.0)         # front valance under the roof edge
+    cf.box(roof_mk, 128.0, 0.0, 240.0, 4.0, 300.0, 29.0)         # front valance tucked into the roof
     for v in (-152.0, 152.0):
-        cf.box(roof_mk, 0.0, v, 240.0, 240.0, 4.0, 27.0)
-    cf.box(curtain_mk, -118.0, 0.0, 20.0, 3.0, 240.0, 247.0)     # drawn at the back, hem to roof underside
+        cf.box(roof_mk, 0.0, v, 240.0, 240.0, 4.0, 29.0)
+    cf.box(curtain_mk, -118.0, 0.0, 20.0, 3.0, 240.0, 249.0)     # drawn at the back, hem tucked into the roof
     for v in (-142.0, 142.0):                                    # side curtains, front part open
-        cf.box(curtain_mk, -45.0, v, 20.0, 150.0, 3.0, 247.0)
+        cf.box(curtain_mk, -45.0, v, 20.0, 150.0, 3.0, 249.0)
     cf.box("black", 105.0, 0.0, 232.0, 4.0, 4.0, 23.0, shadow=False)   # lantern wire from the front beam
     cf.sph("bulb", 105.0, 0.0, 222.0, 9.0, 9.0, 11.0)
     daybed(cf, 10.0, 0.0, 0.0, cushion=cushion_mk, pillow=pillow_mk)
@@ -579,6 +592,7 @@ def cafe_set(f, lx, ly, umbrella_mk=None):
     bump("cafe tables")
     if umbrella_mk:
         f.cyl("black", lx, ly, 76.0, 250.0, 2.5)
+        f.cyl("black", lx, ly, 234.5, 237.5, 141.0)                   # dark edge binding under the canopy rim
         f.cone(umbrella_mk, lx, ly, 262.0, 140.0, 50.0)
         f.sph("black", lx, ly, 290.0, 4.0, 4.0, 4.0)
         bump("umbrellas")
@@ -616,6 +630,7 @@ def back_bar(f, lx, length):
     f.box("stone_white", lx, 0.0, 96.0, 78.0, length + 16.0, 7.0)
     f.box("dark_panel", lx - 33.0, 0.0, 0.0, 8.0, length, 232.0)
     f.box("brass", lx - 33.0, 0.0, 232.0, 10.0, length, 6.0, shadow=False)
+    f.box("mirror_lit", lx - 27.5, 0.0, 101.0, 5.0, length - 70.0, 129.0, shadow=False)  # lit mirror behind the bottles
     f.box("led_warm", lx + 2.0, 0.0, 186.0, 3.0, length - 90.0, 4.0, shadow=False)   # under the top shelf
     bottle_mks = ("bottle_teal", "bottle_amber", "bottle_clear")
     for zi, shelf_z in enumerate((135.0, 190.0)):
@@ -684,10 +699,10 @@ def build_swim_up(f):
             f.cyl("white_paint", lx, ly, 0.0, 292.0, 6.0)
         f.box("white_paint", lx, 0.0, 292.0, 14.0, 780.0, 12.0)
     for k in range(9):                                            # canopy slats on the beams
-        f.box("white_paint", -365.0, -360.0 + k * 90.0, 304.0, 340.0, 16.0, 6.0)
+        f.box("white_paint", -365.0, -360.0 + k * 90.0, 302.0, 340.0, 16.0, 6.0)
     festoon(f.at3(-210.0, -370.0, 284.0), f.at3(-210.0, 370.0, 284.0), sag=55.0)
     # the pool: floor, four walls, open water, coping ring (never a slab over the water)
-    f.box("pool_floor", 160.0, 0.0, 0.0, 640.0, 700.0, 8.0)
+    f.box("pool_floor", 160.0, 0.0, 0.0, 640.0, 700.0, 7.0)
     f.box("stone", -170.0, 0.0, 0.0, 20.0, 700.0, 62.0)
     f.box("stone", 490.0, 0.0, 0.0, 20.0, 700.0, 62.0)
     for ly in (-360.0, 360.0):
@@ -711,8 +726,8 @@ def build_swim_up(f):
     for by in (-200.0, 0.0, 200.0):
         f.box("brass", -2.0, by, 30.0, 44.0, 6.0, 5.0, shadow=False)
     for sy in (-240.0, -80.0, 80.0, 240.0):
-        stool(f, 55.0, sy, seat_mk="cushion_teal", base_z=8.0, seat_z=60.0)
-    sofa(f, 575.0, 180.0, 0.0)                                    # lounge seating on the front deck
+        stool(f, 30.0, sy, seat_mk="cushion_teal", base_z=8.0, seat_z=60.0)
+    sofa(f, 575.0, 180.0, 180.0)                                     # lounge seating facing the pool
     armchair(f, 575.0, 330.0, -90.0)
     side_table(f, 575.0, -40.0, bottle=False)
     planter(f, -580.0, -360.0, 0.0, "palm")
@@ -734,16 +749,16 @@ def build_tiki(f):
         for ly in (-330.0, 330.0):
             f.cyl("black", lx, ly, 0.0, 288.0, 6.0)
         f.box("black", lx, 0.0, 288.0, 14.0, 700.0, 12.0)
-    for ly in (-330.0, 330.0):                                    # side beams butting the cross beams
-        f.box("black", -210.0, ly, 288.0, 486.0, 14.0, 10.0)
+    for ly in (-330.0, 330.0):                                    # side beams meeting the cross beams
+        f.box("black", -210.0, ly, 288.0, 500.0, 14.0, 12.0)
     for k in range(9):                                            # slatted shade roof
-        f.box("white_paint", -210.0, -340.0 + k * 85.0, 300.0, 540.0, 18.0, 6.0)
+        f.box("white_paint", -210.0, -340.0 + k * 85.0, 298.0, 540.0, 18.0, 6.0)
     f.box("fabric_teal", 49.0, 0.0, 258.0, 4.0, 660.0, 30.0)      # front valance under the beam
     festoon(f.at3(40.0, -330.0, 280.0), f.at3(40.0, 330.0, 280.0), sag=50.0)
     for ly in (-330.0, 330.0):
         tiki_torch(f, 300.0, ly)
         tiki_torch(f, -480.0, ly)
-    sofa(f, 220.0, -170.0, 0.0)
+    sofa(f, 220.0, -170.0, 90.0)                                   # turned to face the table and armchair
     armchair(f, 220.0, 150.0, -90.0)
     f.box("dark_panel", 220.0, 0.0, 0.0, 110.0, 70.0, 38.0)       # low table between them
     f.box("stone_white", 220.0, 0.0, 38.0, 124.0, 84.0, 4.0)
@@ -762,10 +777,10 @@ def build_lounge(f):
         for ly in (-320.0, 320.0):
             f.cyl("white_paint", lx, ly, 0.0, 282.0, 6.0)
         f.box("white_paint", lx, 0.0, 282.0, 14.0, 680.0, 12.0)
-    for ly in (-320.0, 320.0):                                    # side beams butting the cross beams
-        f.box("white_paint", -180.0, ly, 282.0, 586.0, 14.0, 10.0)
+    for ly in (-320.0, 320.0):                                    # side beams meeting the cross beams
+        f.box("white_paint", -180.0, ly, 282.0, 620.0, 14.0, 10.0)
     for k in range(9):
-        f.box("white_paint", -180.0, -300.0 + k * 75.0, 294.0, 640.0, 16.0, 6.0)
+        f.box("white_paint", -180.0, -300.0 + k * 75.0, 292.0, 640.0, 16.0, 6.0)
     festoon(f.at3(120.0, -320.0, 274.0), f.at3(120.0, 320.0, 274.0), sag=50.0)
     sofa(f, -280.0, 0.0, 0.0)
     armchair(f, 110.0, 0.0, 180.0)
@@ -1107,7 +1122,7 @@ def platform(cx, cy, yaw, w, d, mn, mx):
     B.box("stone", cx, cy, (mn - 100.0 + mx + 14.0) / 2.0, w + 2 * RIM, d + 2 * RIM,
           mx + 14.0 - (mn - 100.0), yaw)
     B.box("stone_light", cx, cy, mx + 17.0, w + 2 * RIM + 8.0, d + 2 * RIM + 8.0, 6.0, yaw)
-    B.box("paver", cx, cy, mx + 24.5, w, d, 8.0, yaw)
+    B.box("paver", cx, cy, mx + 24.0, w, d, 9.0, yaw)
     return mx + 28.5
 
 
