@@ -1,4 +1,18 @@
-"""Job 235 `cl_palms`: Harbor palms with full fronds and rough bark (Dec 13 city cleanup).
+"""Job 235 `cl_palms`: Harbor palms with full fronds and rough bark (Dec 13 city cleanup; job 344 keep-out fix in).
+
+A copy of job 235 `cl_palms.py` from main whose ONLY change is the keep-out check
+below (SWARM.md 342-347): at every point where it places a palm it skips the spot
+when `rw_keepout.rw_keepout(x, y)` is True, and logs the total. Prefix, folder,
+seeds and everything else are unchanged. Moved over `cl_palms.py` by Bridget; the PC
+re-runs it under job 341.
+
+SWARM.md 342-347, word for word: "Each hands in `fix_<script>.py`: a copy of that
+script from main whose only change is, at every point where it places a tree, palm,
+shrub or planting, `import rw_keepout as RWK` and skip the spot when
+`RWK.rw_keepout(x, y)` is True, counting the skips and logging the total. Keep the
+original's prefix, folder, seeds and everything else the same."
+
+Original job 235 `cl_palms`: Harbor palms with full fronds and rough bark (Dec 13 city cleanup).
 
 Ryan (CLEANUP_NOTES.md, "Harbor: Palms are low-poly with plain white trunks"):
 "What’s wrong: The fronds are thin sticks and the trunks are smooth and white with
@@ -61,6 +75,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 if HERE and HERE not in sys.path:
     sys.path.insert(0, HERE)
 import city_clear as CC  # noqa: E402
+import rw_keepout as RWK  # noqa: E402 -- import-safe: defines rw_keepout(), audits only as __main__
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -624,11 +639,21 @@ def run():
 
     bt = Batch("palms")
     wrapped = skipped = 0
+    keepout_skipped = 0
     for idx, (ax, ay, z0, z1, rc, diag) in enumerate(sorted(groups)):
         tag = "palm %d at (%.0f, %.0f)" % (idx, ax, ay)
         if not in_rects(ax, ay):
             skipped += 1
             L.append("skip %s: outside the harbor rects" % tag)
+            continue
+        if RWK.rw_keepout(ax, ay):
+            keepout_skipped += 1
+            skipped += 1
+            try:
+                why = "+".join(RWK.rw_keepout_why(ax, ay)) or "keep-out"
+            except Exception:  # noqa: BLE001 -- log text only; the skip itself stands
+                why = "keep-out"
+            L.append("skip %s: inside the River Walk keep-out (%s)" % (tag, why))
             continue
         forbid = in_forbidden(ax, ay)
         if forbid is not None:
@@ -661,6 +686,7 @@ def run():
             L.append("skip %s: %s" % (tag, err))
     bt.flush()
     L.append("wrapped %d palms, skipped %d" % (wrapped, skipped))
+    L.append("keep-out: skipped %d palms inside the River Walk keep-out" % keepout_skipped)
     mine = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     L.append("made %d actors" % len(mine))
 
