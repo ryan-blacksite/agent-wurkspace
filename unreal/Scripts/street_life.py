@@ -1,36 +1,54 @@
-"""Job 19 `street_life`: dress the Paseo promenade and its median so the street feels busy and festive.
+"""Job 343 `fix_kp_street_life`: River Walk keep-out fix on `street_life.py` (base: main).
 
-Ryan (Dec 9): "This whole city is going to be like dubai ... just way better! Think the coolest downtown areas in the
-world." His street photos: an upscale downtown promenade at dusk, warm light everywhere, palms and trees, cafe tables,
-market stalls, string lights.
-SWARM.md job 19: "The Paseo promenade (PASEO_WALK) and median: patterned pavers, bollards, slim modern light poles with
-a warm glow, palms and canopy trees wrapped in string lights, string lights overhead between poles, cafe tables and
-chairs with umbrellas, a few market stalls with awnings, planters, benches. Busy and festive, like the photos."
+Ryan (Dec 13, SWARM.md row 339, word for word): "River Walk keep-out: no trees or
+palms in the river channel, walkways or inlet, and nothing on Bay Drive where the road
+bridge lands".
+
+SWARM.md rows 342-347, word for word: "Each hands in `fix_<script>.py`: a copy of that
+script from main whose only change is, at every point where it places a tree, palm,
+shrub or planting, `import rw_keepout as RWK` and skip the spot when
+`RWK.rw_keepout(x, y)` is True, counting the skips and logging the total. Keep the
+original's prefix, folder, seeds and everything else the same. Bridget moves each over
+its original on merge."
+
+This file is that copy of job 19 `street_life.py` from main. The ONLY change is the
+keep-out check below: at every point where it places a tree, palm, shrub or planting
+(the promenade tree row, the median palms, the long planters, the cafe hedge
+planters and the seating pockets) it skips the spot when `RWK.rw_keepout(x, y)` is
+True, and logs the total. Prefix (`lifex_`), folder (`City/StreetLife`), seeds and
+everything else are unchanged. Bridget moves this over `street_life.py` on merge;
+the PC re-runs it under job 341.
+
+Original job 19 `street_life`: dress the Paseo promenade and its median so the street
+feels busy and festive. Ryan (Dec 9): "This whole city is going to be like dubai ...
+just way better! Think the coolest downtown areas in the world." His street photos:
+an upscale downtown promenade at dusk, warm light everywhere, palms and trees, cafe
+tables, market stalls, string lights.
+SWARM.md job 19: "The Paseo promenade (PASEO_WALK) and median: patterned pavers,
+bollards, slim modern light poles with a warm glow, palms and canopy trees wrapped in
+string lights, string lights overhead between poles, cafe tables and chairs with
+umbrellas, a few market stalls with awnings, planters, benches. Busy and festive,
+like the photos."
 
 Run in the live editor (no save here: Bridget saves):
     py "Scripts/street_life.py"
-Safe to re-run: it destroys every actor labelled `lifex_*` first, then rebuilds. It removes nothing else.
-Needs `unreal/Scripts/city_plan.py` (imported from this folder). Uses the palm from tower_exterior.py
-(/Game/Exterior/Props/SM_ext_palm) when it exists, and builds a stand-in palm when it does not.
+Log: street_life.txt next to this script.
+Safe to re-run: it destroys every actor labelled `lifex_*` first, then rebuilds. It
+removes nothing else. It hides nothing, and moves, re-materials or edits nothing
+that isn't its own.
+Needs `unreal/Scripts/city_plan.py` and `unreal/Scripts/rw_keepout.py` (both
+import-safe) from this folder. Uses the palm from tower_exterior.py
+(/Game/Exterior/Props/SM_ext_palm) when it exists, and builds a stand-in palm when
+it does not.
 
-Layout (cm; promenade x -7330 (shopfronts) .. -5330 (kerb), y -37500 .. 25500; ground G = -3800, job 15's sidewalk
-top is about -3788):
-- Pavers (field top -3787.2, 0.8 cm over the sidewalk): a 90-degree herringbone of grey-beige stone laid by a
-  world-space texture, split into 22 slabs, with a dark granite border and a dark bluestone band across the walk at
-  every light pole (80 cm slabs with joints, mottling, speckle and faint veins; border and band sit 0.6 cm over the
-  field). Two 3 cm aged-bronze inlay lines run along the walk, 0.3 cm proud, stopping at each band.
-- x -7230 .. -6450: cafe clusters, market stalls and bench-and-planter pockets, one per 18 m slot, skipping the six
-  cross-street mouths.
-- x -6450: slim festoon posts. x -6100: palms and canopy trees (alternate, every 15 m), benches and planters between
-  them. x -5700: slim modern light poles every 30 m. x -5420: bollards every 4.5 m (open at the crossings).
-- The median (x -4330): palms every 15 m and twin-arm poles every 30 m.
-- String lights: catenary runs pole to pole along the walk, along the festoon posts, along the median, across the
-  walk (post to pole) and across the carriageway (pole to median pole), plus helix wraps on every trunk.
-Everything repeated is instanced (one InstancedStaticMeshComponent per mesh + material per feature). Real lights are
-few: a point light on every third pole, every stall, every second cafe cluster and an uplight (with a flush in-ground
-fixture) on some palms.
-Planters are honed warm-grey concrete (world-mapped texture, grime darkening toward the base) with chamfered edges
-and a coping rail that overhangs 3 cm; benches have weathered hardwood slats (per-slat grain and tone).
+Layout (cm; promenade x -7330 (shopfronts) .. -5330 (kerb), y -37500 .. 25500; ground
+G = -3800, job 15's sidewalk top is about -3788):
+(same as street_life.py on main: herringbone paver field with granite borders and
+bluestone bands, bronze inlay lines; cafe clusters, stalls and bench-and-planter
+pockets x -7230 .. -6450; festoon posts x -6450; palms and canopy trees x -6100;
+light poles x -5700; bollards x -5420; median palms and twin-arm poles x -4330;
+string-light runs pole to pole, post to pole and across the carriageway, plus helix
+wraps on every trunk. Full detail in street_life.py.)
 Labels `lifex_*`, folder City/StreetLife, new assets in /Game/City/StreetLife.
 """
 import math
@@ -46,6 +64,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 if HERE and HERE not in sys.path:
     sys.path.insert(0, HERE)
 import city_plan as CP  # noqa: E402
+import rw_keepout as RWK  # noqa: E402 -- import-safe: defines rw_keepout(), audits only as __main__
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -78,6 +97,22 @@ rng = random.Random(1909)
 
 def in_gap(y, margin=0.0):
     return any(g0 - margin < y < g1 + margin for g0, g1 in GAPS)
+
+
+KEEPOUT_SKIPPED = [0]      # tree/palm/planter spots skipped inside the River Walk keep-out (job 343)
+
+
+def kept_out(x, y, what):
+    """True when (x, y) is inside the River Walk keep-out: the spot is skipped and counted."""
+    if RWK.rw_keepout(x, y):
+        KEEPOUT_SKIPPED[0] += 1
+        try:
+            why = "+".join(RWK.rw_keepout_why(x, y)) or "keep-out"
+        except Exception:  # noqa: BLE001 -- log text only; the skip itself stands
+            why = "keep-out"
+        L.append("skip %s at (%.0f, %.0f): inside the River Walk keep-out (%s)" % (what, x, y, why))
+        return True
+    return False
 
 
 def to_world(ox, oy, yaw, lx, ly):
@@ -1383,6 +1418,8 @@ def trees(M, A):
 
     for i, y in enumerate(TREE_Y):
         x = X_TREE
+        if kept_out(x, y, "promenade tree"):
+            continue
         if i % 2 == 0:
             palm(x, y, ZW, False)
             palms += 1
@@ -1407,6 +1444,8 @@ def trees(M, A):
         b.cyl(M["bronze"], x, y, ZW, ZW + 1.0, 64.0, shadow=False)
         b.cyl(M["black"], x, y, ZW, ZW + 1.8, 52.0, shadow=False)
     for i, y in enumerate(TREE_Y):               # median: palms only
+        if kept_out(MED_X, y, "median palm"):
+            continue
         palm(MED_X, y, ZM, True)
         palms += 1
     b.flush()
@@ -1483,6 +1522,8 @@ def furniture(M):
         nb += 2
     for k in range(-12, 8):                              # planters on the other gaps (y = 2250 + 3000 k)
         y = 2250.0 + 3000.0 * k
+        if kept_out(X_TREE, y, "planter"):
+            continue
         f = Frame(pb, X_TREE, y, ZW, 0.0)
         planter_box(f, M, 0.0, 0.0, 320.0, 95.0, 55.0, r)
         npl += 1
@@ -1583,7 +1624,8 @@ def street_scene(M):
                 t, c, u = cafe(cb, M, -6825.0, y, r)
                 nt, nc, nu, ncl = nt + t, nc + c, nu + u, ncl + 1
                 # low hedge planter along the edge of the cafe zone
-                planter_box(Frame(pb, -6495.0, y, ZW, 0.0), M, 0.0, 0.0, 900.0, 44.0, 42.0, r)
+                if not kept_out(-6495.0, y, "cafe hedge planter"):
+                    planter_box(Frame(pb, -6495.0, y, ZW, 0.0), M, 0.0, 0.0, 900.0, 44.0, 42.0, r)
                 if ncl % 2 == 0:
                     # 200 cd (was 300): it hangs ~60 cm from two umbrella rims and spotted their canopies
                     point(f"cafelight_{int(y)}", -6825.0, y, ZW + 280.0, 200.0, 1000.0, color=(255, 175, 105))
@@ -1591,8 +1633,9 @@ def street_scene(M):
                 stall(sb, M, -6900.0, y, M["awning"][nst % 3], r)
                 nst += 1
             else:
-                pocket(bb, pb, M, -6900.0, y, r)
-                nse += 1
+                if not kept_out(-6900.0, y, "seating pocket"):
+                    pocket(bb, pb, M, -6900.0, y, r)
+                    nse += 1
         i += 1
         y += 1800.0
     for bt in (cb, sb, bb, pb):
@@ -1621,6 +1664,7 @@ def run():
     trees(M, A)
     furniture(M)
     street_scene(M)
+    L.append(f"River Walk keep-out: skipped {KEEPOUT_SKIPPED[0]} tree/palm/planter spots inside the keep-out")
     L.append(f"real lights: {LIGHTS[0]} point + {LIGHTS[1]} spot")
     mine = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     L.append(f"made {len(mine)} actors")

@@ -1,35 +1,45 @@
-"""fix_out_park (SWARM.md job 125): review fixes for out_park.py (job 9, base: main).
+"""fix_kp_out_park (SWARM.md job 346 of the office swarm): keep-out fix for out_park.py (job 9, base: main).
 
-Ryan (Dec 9): "there's still a lot of work to be done ... details are good in some places and absolute dog shit in
-other places. All you gotta do is look around."
-Job 9: "The bayfront lawn (`bay_lawn`, x -3000..5600, y -12400..-3900, top z -3799, `MI_Bay_Lawn`) reads as flat
-bright-green turf with a hard edge, and its trees (now `treex_*` instances from job 5, the ones inside the lawn)
-look like cartoon blobs scattered at random." / "Build: a designed city park: a real grass material (fine blade
-texture, colour variation, no flat green), a stone or concrete border/kerb round each lawn bed, two or three paved
-paths crossing it (pale stone pavers with joints) with a few benches, and trees planted on purpose: allees along
-the paths and a few groups, realistic crowns (many small leaf clusters, trunk and branches, not one blob), all
-instanced."
+Ryan's request, word for word (SWARM.md row 346): "Outside park trees: skip every
+spot inside the River Walk keep-out (hand in `fix_out_park.py`)".
 
-Dec 12 photoreal pass (job 103 `pass_out_park`, same prefix `parkx_`, same folder `Bay/ParkDetail`,
-edits this script in place: real meshes instead of engine cubes, real thickness and materials, no
-browns, no people). Nothing moves: every walk, kerb, bench, tree, hedge and pit stays exactly where
-it was (tops unchanged); the one fix is logged. What changed: benches are generated meshes now (an
-extruded chamfered-profile slat and a chamfered square bar for the steelwork, SM_ParkX_SlatSeat /
-SM_ParkX_SlatBack / SM_ParkX_Bar) instead of engine cubes, with pale-grey composite slats
-(M_ParkX_BenchSlat) instead of timber; paving and sett borders are 5 cm stone slabs (tops still at
-Z_PATH) instead of zero-thickness planes; bark is a cool grey (no brown) and bench/mulch/stem browns
-are gone; the plaza kerb ring gets one even top (the old ring alternated +/-0.5). No glass in the
-park, so no lit glass to add; lighting stays with the life jobs.
+SWARM.md section 342-347, word for word: "Workers can only add their own files, so
+339 handed in the helper as `unreal/Scripts/rw_keepout.py` (`RWK.rw_keepout(x, y)`,
+import-safe) and these six jobs apply it. Each hands in `fix_<script>.py`: a copy
+of that script from main whose only change is, at every point where it places a
+tree, palm, shrub or planting, `import rw_keepout as RWK` and skip the spot when
+`RWK.rw_keepout(x, y)` is True, counting the skips and logging the total. Keep the
+original's prefix, folder, seeds and everything else the same. Bridget moves each
+over its original on merge."
 
-Dec 13 fix pass (this script, job 125 `fix_out_park`, same prefix `parkx_`, same folder
-`Bay/ParkDetail`): two review findings, nothing else moves (every position, size, top and material is
-exactly as in out_park.py on main; the two fixes are logged):
-(a) bench back slats shared the `bench_slat` batch key with the seat slats, so the one instanced
-actor `parkx_bench_slat` rendered every slat with the seat mesh (SM_ParkX_SlatSeat): the back slats
-get their own key `bench_slat_back` (actor `parkx_bench_slat_back` with SM_ParkX_SlatBack).
-(b) the plaza kerb ring's 26 segments still overlapped: each box was a full chord long, but flat-ended
-boxes on a curve overlap at the inner edge. Each segment is now sized to the inner-edge butt length
-2*(rr-halfwidth)*tan(pi/26), so neighbours meet edge to edge with no overlap and no shared faces.
+This file is that copy of out_park.py from main (this branch's name is
+`swarm/fix_kp_out_park`, so the file keeps the job id; Bridget moves it over
+out_park.py on merge). The ONLY changes from out_park.py on main are:
+(a) `import rw_keepout as RWK` (import-safe: the audit in rw_keepout.py only runs
+as `__main__`);
+(b) every tree placement (the `plan_trees` loop and the plaza specimen oak),
+every hedge-core piece and every hedge leaf clump in `shrub_row`, and the mulch
+disc that goes with a skipped tree (it is inside `build_tree`, which is not
+called for a skipped tree), is skipped when `RWK.rw_keepout(x, y)` is True at
+its planting point, counted in KEEP, and logged as a total;
+(c) this docstring and the keep-out log lines.
+Prefix `parkx_`, folder `Bay/ParkDetail`, seeds (`random.Random(9)` for the plan,
+per-part seeds for the textures and meshes) and every position, size, top and
+material are exactly as in out_park.py on main. Why: the PC found park and
+street trees standing where the River Walk digs (SWARM.md 339); the keep-out
+(row 339, `RW_SITE` x -3290..20000, y -40000..-12400 plus the road-bridge box)
+does not touch the park at all (verified against the real `rw_keepout.py`: none
+of the 80 planned trees, the plaza specimen, the hedge lines, nor any of 29,583
+50 cm park-grid samples is inside it), so the expected skip count is zero, and
+the check is there so a re-run never plants into the dig.
+
+Base history (unchanged from out_park.py on main): job 9 built the designed city
+park; the Dec 12 photoreal pass (job 103 `pass_out_park`) made benches generated
+meshes (SM_ParkX_SlatSeat / SM_ParkX_SlatBack / SM_ParkX_Bar), 5 cm paving slabs,
+cool-grey bark and one even kerb-ring top; the Dec 13 fix (job 125 `fix_out_park`)
+gave the bench back slats their own batch key (`bench_slat_back`) and sized the
+26 plaza kerb-ring segments to the inner-edge butt length so neighbours meet edge
+to edge. Nothing here moves any of that.
 
 What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one instanced actor):
 - Grass: one plane over the whole old lawn at z -3798.4 with M_ParkX_Grass: a generated blade texture (two
@@ -67,6 +77,8 @@ loaded (M_Bay_Surface is the parent of the paving, kerb and mulch instances).
 
 Run in the live editor (no save step here: whoever reviews the result saves it):
     py "Scripts/out_park.py"
+(Bridget moves this file over `Scripts/out_park.py` on merge; after that the run
+line is `py "Scripts/out_park.py"` again.)
 Safe to re-run: it destroys every parkx_ actor first, then rebuilds.
 Env dev aid: PARKX_REGEN=1 regenerates the PNG textures; otherwise PNGs already on disk are reused.
 """
@@ -74,10 +86,16 @@ import math
 import os
 import random
 import struct
+import sys
 import traceback
 import zlib
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import rw_keepout as RWK  # noqa: E402 -- import-safe: the level audit only runs as __main__
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -116,6 +134,20 @@ PIT_R = 260.0
 
 L = []
 touched = []
+
+# River Walk keep-out skips (job 346): planting points inside RWK.rw_keepout are
+# not built. The check itself draws no random numbers; the tree plan
+# (`random.Random(9)`) is untouched, so with zero overlaps the run is
+# bit-identical to out_park.py on main.
+KEEP = {"tree": 0, "shrub": 0}
+
+
+def keep_clear(x, y, kind):
+    """True when (x, y) may be planted: outside the River Walk keep-out. Counts skips."""
+    if RWK.rw_keepout(x, y):
+        KEEP[kind] += 1
+        return False
+    return True
 
 
 def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
@@ -1339,6 +1371,8 @@ def shrub_row(bt, mats, meshes, rng, trees):
     z0 = Z_GRASS
 
     def clump(x, y, z, s_, sz_, tilt_axis=None):
+        if not keep_clear(x, y, "shrub"):   # fix_kp_out_park: never plant into the River Walk dig
+            return
         mesh = meshes["leafA"] if rng.random() < 0.5 else meshes["leafB"]
         tag = "A" if mesh is meshes["leafA"] else "B"
         lk = "shrub_a" if rng.random() < 0.82 else "shrub_c"
@@ -1371,7 +1405,8 @@ def shrub_row(bt, mats, meshes, rng, trees):
                 y2 = max(yl, y - 100.0)
                 hh, ww = size_at((y + y2) / 2.0)
                 xa, xb = sorted((x_at(9.0), x_at(ww - 9.0)))
-                bt.box("hedge_core", xa, xb, y2, y, z0 - 1.0, z0 + hh - 10.0, mats["hedge_core"])
+                if keep_clear((xa + xb) / 2.0, (y + y2) / 2.0, "shrub"):   # fix_kp_out_park: keep-out skip
+                    bt.box("hedge_core", xa, xb, y2, y, z0 - 1.0, z0 + hh - 10.0, mats["hedge_core"])
                 y = y2
             # clumps every ~22 cm: two across the top, two tiers on each long face
             y = yh - 12.0
@@ -1585,19 +1620,28 @@ def run():
         nb += 1
     L.append("benches: %d" % nb)
 
-    # trees
+    # trees (fix_kp_out_park: skip every planting point inside the River Walk keep-out)
     rng = random.Random(9)
     plan, (n_spine, n_cross, n_group, ng) = plan_trees(rng)
     ncl = 0
     kinds_n = {}
-    for (x, y, kk, H) in plan:
+    built = [0, 0, 0]   # spine allee, cross-walk allee, groups: actually built (plan counts stay in n_spine etc.)
+    for idx, (x, y, kk, H) in enumerate(plan):
+        if not keep_clear(x, y, "tree"):
+            continue
         ncl += build_tree(bt, mats, meshes, x, y, Z_GRASS, rng, SPECIES[kk], H)
         kinds_n[kk] = kinds_n.get(kk, 0) + 1
-    ncl += build_tree(bt, mats, meshes, PC[0], PC[1], Z_PIT, rng, SPECIES["oak"], 1500.0, pit=False)
-    L.append("trees: %d in the spine allee, %d along the cross walk, %d in %d groups, 1 specimen in the plaza pit; %s; %d leaf clusters"
-             % (n_spine, n_cross, n_group, ng, kinds_n, ncl))
+        built[0 if idx < n_spine else (1 if idx < n_spine + n_cross else 2)] += 1
+    pit_built = 0
+    if keep_clear(PC[0], PC[1], "tree"):
+        ncl += build_tree(bt, mats, meshes, PC[0], PC[1], Z_PIT, rng, SPECIES["oak"], 1500.0, pit=False)
+        pit_built = 1
+    L.append("trees: built %d spine + %d cross + %d groups + %d plaza specimen (plan %d/%d/%d in %d groups); %s; %d leaf clusters"
+             % (built[0], built[1], built[2], pit_built, n_spine, n_cross, n_group, ng, kinds_n, ncl))
     ns = shrub_row(bt, mats, meshes, rng, plan)
     L.append("hedge leaf clumps along the spine kerbs: %d" % ns)
+    L.append("River Walk keep-out (RWK.rw_keepout): skipped %d trees and %d hedge/shrub pieces inside the dig"
+             % (KEEP["tree"], KEEP["shrub"]))
 
     ka, ni, counts = bt.flush()
     L.append("%d instances in %d actors: %s" % (ni, ka, ", ".join(counts)))

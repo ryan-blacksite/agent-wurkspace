@@ -1,4 +1,30 @@
-"""Promenade detail: stone paving with joints and a border band, real stair treads, and rebuilt far-coast houses.
+"""River Walk keep-out fix on out_promenade.py (job 347 `fix_kp_out_promenade`).
+
+Ryan's request (SWARM.md row 347, word for word): "Promenade trees: skip every spot
+inside the River Walk keep-out (hand in `out_promenade.py`)".
+
+SWARM.md 342-347, word for word: "Workers can only add their own files, so 339 handed in
+the helper as `unreal/Scripts/rw_keepout.py` (`RWK.rw_keepout(x, y)`, import-safe) and these
+six jobs apply it. Each hands in `fix_<script>.py`: a copy of that script from main whose only
+change is, at every point where it places a tree, palm, shrub or planting, `import rw_keepout
+as RWK` and skip the spot when `RWK.rw_keepout(x, y)` is True, counting the skips and logging
+the total. Keep the original's prefix, folder, seeds and everything else the same. Bridget moves
+each over its original on merge."
+
+This file is that copy of out_promenade.py: prefix `promx_`, folder `Bay/PromenadeDetail`,
+seeds and every build unchanged. The ONLY change is the keep-out guard at each of the six
+vegetation placement sites in `build_plot` (two garden trees, front-bed shrubs, planter trees,
+hedge leaf clumps, shrubs against the house): a spot inside `RWK.rw_keepout(x, y)` is skipped
+(not planted), counted in `st["keepout_skipped"]` and logged in the summary. When nothing is
+inside the keep-out the run is identical to the original. Safe to re-run: like the original it
+destroys every `promx_*` actor first, then rebuilds. Bridget moves this over out_promenade.py
+on merge; the PC reruns it as job 341.
+
+Run in the live editor (no save step here; Bridget saves):
+    py "Scripts/out_promenade.py"
+Log: out_promenade.txt next to this script (out_promenade.txt when run under this name).
+
+Promenade detail: stone paving with joints and a border band, real stair treads, and rebuilt far-coast houses.
 
 Job out_promenade (unreal/Jobs/SWARM.md job 13, label prefix promx_, folder Bay/PromenadeDetail). Ryan (Dec 9): "there's
 still a lot of work to be done ... details are good in some places and absolute dog shit in other places. All you gotta
@@ -129,10 +155,21 @@ import math
 import os
 import random
 import struct
+import sys
 import traceback
 import zlib
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+try:
+    import rw_keepout as RWK  # noqa: E402 -- import-safe: no Unreal calls, no build on import
+    _RWK_IMPORT_ERROR = None
+except ImportError as e:  # noqa: BLE001 -- deferred to run() so it lands in the log file
+    RWK = None
+    _RWK_IMPORT_ERROR = e
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -2542,16 +2579,27 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
         for q in range(n):
             bxq = bx0 + (q + 0.5) * (bx1 - bx0) / n
             yq = -hy - 40.0 + rng.uniform(-10, 10)
-            clump(bxq, yq, lz(bxq, yq) + rng.uniform(22.0, 44.0), rng.uniform(0.55, 0.8), "tree")
+            wx, wy = wxy(bxq, yq)
+            if RWK.rw_keepout(wx, wy):
+                st["keepout_skipped"] += 1            # job 347: no planting inside the River Walk keep-out
+            else:
+                clump(bxq, yq, lz(bxq, yq) + rng.uniform(22.0, 44.0), rng.uniform(0.55, 0.8), "tree")
             if q % 2:
                 yq = -hy - 85.0 + rng.uniform(-8, 8)
-                clump(bxq, yq, lz(bxq, yq) + rng.uniform(12.0, 26.0), rng.uniform(0.42, 0.6), "hedge")
+                wx, wy = wxy(bxq, yq)
+                if RWK.rw_keepout(wx, wy):
+                    st["keepout_skipped"] += 1        # job 347: no planting inside the River Walk keep-out
+                else:
+                    clump(bxq, yq, lz(bxq, yq) + rng.uniform(12.0, 26.0), rng.uniform(0.42, 0.6), "hedge")
     for sx in (-1, 1):
         plx = sx * max(170.0, hx * 0.6)
         pz = lz(plx, -hy - 185.0) + 3.0
         px_, py_ = wxy(plx, -hy - 185.0)
         bt.add("planter", meshes["planter"], mats["house"], xform(px_, py_, ground + pz + 27.5, yaw, 0.6, 0.6, 0.55), True)
-        clump(plx, -hy - 185.0, pz + 62.0, rng.uniform(0.5, 0.62), "tree")
+        if RWK.rw_keepout(px_, py_):
+            st["keepout_skipped"] += 1                # job 347: no planting inside the River Walk keep-out
+        else:
+            clump(plx, -hy - 185.0, pz + 62.0, rng.uniform(0.5, 0.62), "tree")
         st["planters"] += 1
 
     def seg_run(a0, a1, step=100.0):
@@ -2581,7 +2629,11 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
             for off, dz, sc in ((0.0, 78.0, rng.uniform(1.0, 1.25)), (-26.0, 34.0, rng.uniform(0.8, 1.0)),
                                 (26.0, 34.0, rng.uniform(0.8, 1.0))):
                 px, py = (a0 + ln * t, (y0 + y1) / 2 + off) if along_x else ((x0 + x1) / 2 + off, a0 + ln * t)
-                clump(px, py, lz(px, py) + dz + rng.uniform(-6, 6), sc)
+                wx, wy = wxy(px, py)
+                if RWK.rw_keepout(wx, wy):
+                    st["keepout_skipped"] += 1        # job 347: no planting inside the River Walk keep-out
+                else:
+                    clump(px, py, lz(px, py) + dz + rng.uniform(-6, 6), sc)
 
     # --- bins on the lawn at the back corner on the driveway side
     for by in (hy - 140.0, hy - 62.0):
@@ -2624,11 +2676,18 @@ def build_plot(bt, gm, grs, mats, meshes, rng, gr, x, y, ground, yaw, hx, hy, bi
     # --- two garden trees on the plain side and three shrubs against the house
     for tx, ty in ((-ds * (hx + 130.0), -hy - 220.0), (-ds * (hx + 165.0), hy + 140.0)):
         wx, wy = wxy(tx, ty)
+        if RWK.rw_keepout(wx, wy):
+            st["keepout_skipped"] += 1                # job 347: no trees inside the River Walk keep-out
+            continue
         build_tree(bt, mats, meshes, wx, wy, ground + lz(tx, ty), rng, TREE_SP, rng.uniform(520.0, 780.0))
         st["trees"] += 1
     for sx_, sy_ in ((-ds * (hx + 45.0), -hy + 40.0), (ds * (hx + 45.0), -hy + 60.0), (-ds * (hx + 45.0), hy - 80.0)):
         for _ in range(6):
             cx_, cy_ = sx_ + rng.uniform(-30, 30), sy_ + rng.uniform(-30, 30)
+            wx, wy = wxy(cx_, cy_)
+            if RWK.rw_keepout(wx, wy):
+                st["keepout_skipped"] += 1            # job 347: no planting inside the River Walk keep-out
+                continue
             clump(cx_, cy_, lz(cx_, cy_) + rng.uniform(25.0, 70.0), rng.uniform(0.55, 0.85), "tree")
     st["clumps"] += nclump[0]
 
@@ -3085,6 +3144,8 @@ def build_houses(bt, mats, houses, ign):
              f"{st['bed_cells']} bed and {st['pave_cells']} paver cells, {st['edgings']} edging faces; {st['beds']} front mulch beds, {st['planters']} planters, {st['bins']} bins; "
              f"{st['garage']} garages, one mesh each in the house's wall colour ({st['garage_skipped']} dropped: too steep); {st['cars']} cars ({st['cars_skipped']} "
              f"dropped: drive too steep)")
+    L.append(f"keep-out (job 347): {st['keepout_skipped']} tree/shrub spots skipped inside the River Walk keep-out "
+             f"(rw_keepout.py); every other spot planted exactly as the original")
     L.append(f"slope: floor vs old anchor (cm) {rng_s(st['level'])}; floor over the plot's lowest ground (cm) {rng_s(st['rise'])}; "
              f"{st['banks']} grass banks; {st['wall_up_runs']} uphill retaining walls ({st['wall_up']} pieces, height cm {rng_s(st['wall_up_h'])}); "
              f"{st['terrace_runs']} low downhill terrace walls ({st['terraces']} pieces, height cm {rng_s(st['wall_down_h'])}); {st['basements']} walk-out "
@@ -3112,6 +3173,9 @@ def build_houses(bt, mats, houses, ign):
 
 # ------------------------------------------------------------------ run
 def run():
+    if RWK is None:
+        raise PromError(f"RW_KEEPOUT_MISSING: could not import rw_keepout.py ({_RWK_IMPORT_ERROR}); "
+                        "job 339's helper must be on main first")
     actors = list(ea.get_all_level_actors())
     mine = [a for a in actors if a.get_actor_label().startswith(P)]
     for a in mine:

@@ -1,4 +1,29 @@
-"""rw_water_falls: the River Walk's water and its 20 ft falls (job 201 of the office swarm).
+"""fix_rw_water_falls: job 348 (`cl_falls_mist`) hand-in - a copy of rw_water_falls.py (job 201)
+with ONLY the mist changed. Bridget moves this over rw_water_falls.py on merge.
+
+SWARM.md job 348, word for word: "River Walk falls: the side mist reads as blobs; make it a fine,
+soft, even spray drifting off the falling sheet (hand in `rw_water_falls.py`, a copy of
+rw_water_falls.py with only the mist changed)".
+
+What was wrong: 26 big translucent spheres (up to ~3.6 m across, fresnel opacity densest through
+the middle) read as solid blobs at the sides of the sheet.
+What this changes, and nothing else:
+- `mat_mist()`: the material is now a soft-edged card material - opacity fades to zero at every
+  card edge and dissolves toward the top of each card, with a fine two-scale animated grain
+  breaking up the surface so no card reads as a solid puff. Still unlit, two-sided, colour on
+  emissive only (as fix #562 set it). A second, fainter grade (`M_Rwf_MistHaze`, ~55% opacity)
+  is made beside it for the higher and farther drift.
+- the mist pieces in `build_falls()`: the 26 big spheres become ~164 small thin vertical cards
+  (70-170 cm wide, 6-8 cm thin, 90-220 cm tall) in crossed pairs near the impact line plus
+  fainter wisps drifting south over the pool and rising to ~4 m. Same checked box, same
+  `clear_rw` check (the other River Walk jobs stay out of it), so the walkways stay clear.
+  Cards draw from a local `random.Random(348)` so the spray below draws the same numbers as before.
+Everything else - prefix `rwf_`, folder, water, lip, sheet, granite, foam, spray, clearance
+boxes, seeds, counts of every other piece - is byte-identical to rw_water_falls.py on main.
+
+Original docstring follows.
+
+rw_water_falls: the River Walk's water and its 20 ft falls (job 201 of the office swarm).
 
 SWARM.md, River Walk, Ryan's words: like San Antonio's River Walk, "but it has to make San Antonio look boring".
 Super upscale, Dubai-level. "... a waterfall drop of about 20 feet from the bay down into a lower river that loops in a
@@ -38,7 +63,9 @@ What this builds (label prefix rwf_, folder City/RiverWalk/Falls; new materials 
     bulging 8 cm at the centre, leaning 26 cm out over the drop, sunk 12 cm into the plunge pool;
   - dark granite faces either side: a rugged, faceted dark granite pier 1 m wide on each side of the sheet from the
     crest down into the pool, wet and glossy at the waterline, with boulders at the foot;
-  - mist: soft haze puffs rising off the plunge pool;
+  - mist: a fine, soft, even spray drifting off the falling sheet - many small thin
+  soft-edged cards (crossed pairs near the impact line, fainter wisps rising and drifting
+  south over the pool), faded at their edges and toward the top, never blobs;
   - foam: a broken foam field on the pool and churned foam lumps at the impact line;
   - spray: fine droplets thrown up round the impact.
 - Nothing else: no landscape edit, nothing hidden, nothing destroyed except its own rwf_ actors at the start of a re-run.
@@ -285,26 +312,52 @@ def mat_fall(name, opacity, bright, speed):
     return m
 
 
+MIST_OP = 0.34      # peak opacity of the near-impact mist cards (soft haze, never solid)
+MIST_HAZE_OP = 0.18  # peak opacity of the higher / farther drift wisps
+
+
 def mat_mist():
-    """Mist: soft haze puffs (denser through the middle, fading at the silhouette), unlit and two-sided."""
-    m = new_material("M_Rwf_Mist")
-    try_prop(m, "blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
-    try_prop(m, "shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
-    try_prop(m, "two_sided", True)
-    wp = node(m, unreal.MaterialExpressionWorldPosition)
-    nv = node(m, unreal.MaterialExpressionVertexNormalWS)
-    cam = node(m, unreal.MaterialExpressionCameraPositionWS)
-    c = custom(m, """
+    """Mist: fine soft spray on thin cards (denser nowhere near solid, faded at every card edge
+    and dissolving toward the top, broken up by a fine animated grain), unlit and two-sided with
+    the colour on emissive only. Also makes the fainter M_Rwf_MistHaze grade for far drift."""
+    for name, op in (("M_Rwf_Mist", MIST_OP), ("M_Rwf_MistHaze", MIST_HAZE_OP)):
+        m = new_material(name)
+        try_prop(m, "blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+        try_prop(m, "shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+        try_prop(m, "two_sided", True)
+        wp = node(m, unreal.MaterialExpressionWorldPosition)
+        uv = node(m, unreal.MaterialExpressionTextureCoordinate)
+        nv = node(m, unreal.MaterialExpressionVertexNormalWS)
+        cam = node(m, unreal.MaterialExpressionCameraPositionWS)
+        t = node(m, unreal.MaterialExpressionTime)
+        c = custom(m, """
+float2 cuv = UV;
+// soft card edges on all four sides, dissolving faster toward the top of the card
+float ex = smoothstep(0.0, 0.30, cuv.x) * (1.0 - smoothstep(0.70, 1.0, cuv.x));
+float ey = smoothstep(0.0, 0.18, cuv.y) * (1.0 - smoothstep(0.55, 1.0, cuv.y));
+float edge = ex * ey;
+// fine two-scale grain drifting slowly up and sideways, so no card reads as one flat puff
+float2 p = WP.xy * 0.11 + float2(T * 3.0, -T * 7.0);
+float n1 = frac(sin(dot(floor(p), float2(12.9898, 78.233))) * 43758.5453);
+float2 q = WP.xy * 0.031 + float2(-T * 1.5, -T * 3.0) + n1 * 7.0;
+float n2 = frac(sin(dot(floor(q), float2(39.7, 11.3))) * 24634.63);
+float body = 0.45 + 0.55 * n2;
+// thin cards edge-on nearly vanish instead of drawing a hard line
 float3 V = normalize(Cam - WP);
-float f = saturate(dot(normalize(N), V));
-float op = pow(f, 1.3) * 0.20 + 0.01;
-float3 col = float3(0.72, 0.77, 0.80);
+float f = abs(dot(normalize(N), V));
+float view = 0.35 + 0.65 * f;
+float op = edge * view * $OP$ * body;
+float3 col = float3(0.82, 0.87, 0.90);
 return float4(col, op);
-""", 4, WP=wp, N=nv, Cam=cam)
-    mel.connect_material_property(mask(m, c), "", MP.MP_EMISSIVE_COLOR)
-    mel.connect_material_property(mask(m, c, alpha=True), "", MP.MP_OPACITY)
-    mel.recompile_material(m)
-    return m
+""".replace("$OP$", f"{op:.2f}"), 4, WP=wp, UV=uv, N=nv, Cam=cam, T=t)
+        mel.connect_material_property(mask(m, c), "", MP.MP_EMISSIVE_COLOR)
+        mel.connect_material_property(mask(m, c, alpha=True), "", MP.MP_OPACITY)
+        mel.recompile_material(m)
+        if name == "M_Rwf_Mist":
+            base = m
+        else:
+            haze = m
+    return base, haze
 
 
 def mat_foam():
@@ -383,7 +436,7 @@ def build_materials():
     MATS["lip"] = mat_lip()
     MATS["fall"] = mat_fall("M_Rwf_Fall", 0.62, 1.0, 2.4)
     MATS["fallbright"] = mat_fall("M_Rwf_FallBright", 0.85, 1.05, 3.6)
-    MATS["mist"] = mat_mist()
+    MATS["mist"], MATS["misthaze"] = mat_mist()
     MATS["foam"] = mat_foam()
     MATS["granite"] = mat_granite()
     log(f"materials: {len(MATS)} new in {ASSETS} (bay water not reused, see M_Rwf_Water)")
@@ -812,18 +865,37 @@ def build_falls(clear, clear_rw, rng):
                         sz=s * rng.uniform(0.25, 0.45)))
     B.flush()
 
-    # mist rising off the pool: haze, not a solid, and the string lights cross this air by plan, so the River
-    # Walk jobs are left out of its check
+    # mist drifting off the sheet: many small thin soft-edged cards in crossed pairs near the
+    # impact line, plus fainter wisps rising higher and drifting south over the pool - a fine even
+    # spray, never blobs. Same checked box and the same clear_rw check as before (the string
+    # lights cross this air by plan, and the River Walk jobs stay out of it), so the walkways
+    # stay clear. Cards draw from a local seed so the spray below is untouched.
     B = Batch("mist", shadow=False)
+    H = Batch("misthaze", shadow=False)
     mbox = (INLET_X0, INLET_X1, -16350.0, -15850.0, RW_Z - 150.0, WATER_Z + 100.0)
     if clear_rw.is_clear(*mbox, margin=0.0, what="mist"):
-        for k in range(26):
-            f = k / 25.0
-            B.add("puff", SPHERE, MATS["mist"],
-                  xform(CX + rng.uniform(-620.0, 620.0), -16075.0 + rng.uniform(-55.0, 55.0) - f * 30.0,
-                        RW_Z + 20.0 + 330.0 * f ** 1.4 + rng.uniform(-30.0, 30.0),
-                        yaw=rng.uniform(0.0, 360.0), sx=1.1 + 2.2 * f + rng.uniform(-0.2, 0.3)))
+        mr = random.Random(348)
+        for _ in range(64):
+            x = CX + mr.uniform(-620.0, 620.0)
+            y = mr.uniform(-16160.0, -16030.0)
+            z = RW_Z + mr.uniform(15.0, 150.0)
+            w = mr.uniform(70.0, 170.0)
+            h = mr.uniform(90.0, 200.0)
+            yaw = mr.uniform(0.0, 180.0)
+            B.box("card", MATS["mist"], x, y, z, w, 7.0, h, yaw=yaw)
+            B.box("cardx", MATS["mist"], x + mr.uniform(-25.0, 25.0), y + mr.uniform(-25.0, 25.0),
+                  z + mr.uniform(0.0, 40.0), w * mr.uniform(0.6, 0.9), 7.0, h * mr.uniform(0.6, 0.9),
+                  yaw=yaw + mr.uniform(55.0, 125.0))
+        for _ in range(36):
+            side = -1.0 if mr.uniform(0.0, 1.0) < 0.5 else 1.0
+            H.box("wisp", MATS["misthaze"], CX + side * mr.uniform(150.0, 660.0),
+                  mr.uniform(-16290.0, -16060.0), RW_Z + mr.uniform(150.0, 380.0),
+                  mr.uniform(50.0, 110.0), 6.0, mr.uniform(80.0, 160.0),
+                  yaw=mr.uniform(0.0, 180.0))
+        count("mist_cards", 64 * 2)
+        count("mist_wisps", 36)
     B.flush()
+    H.flush()
 
     # spray: fine droplets thrown up round the impact
     B = Batch("spray", shadow=False)
