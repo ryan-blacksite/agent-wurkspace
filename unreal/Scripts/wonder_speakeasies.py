@@ -34,6 +34,17 @@ across all sites); materials are existing assets only, loaded before anything is
 brands, invented names only, no browns; at most one shadowless light per site plus emissive bulbs, strips and
 lantern glass.
 
+Photoreal pass (pass_wonder_speakeasies, job 549, Dec 13, by a different model family from the author): edits this
+script in place, same wspx_ prefix, same folder, same six sites and footprints, nothing hidden, nothing destroyed
+but wspx_*. Bug fixes: the peephole was buried in the middle of the door leaf (now on its street face); the sign's
+glow strip was turned 90 degrees and ran into the wall (now a thin underlight along the board, and the board is
+mounted flush); the wall lantern's bracket floated 10 cm off the wall (now on it); the pendant shade flared
+upward like a cup and its bulb hung below it (now a hollow shade opening down with the bulb raised inside); the
+four bar stools stood a metre out from the counter (now at it, logged at run time). Look: a dark metal jamb lining
+the door reveal, a brass lever handle, and a warm lit-glass transom over the door; inside, dark baseboard, chair
+rail and crown, a pair of brass sconces with warm glass, two framed navy prints, and a leather bar mat. Text signs
+are smaller so long names fit their boards.
+
 Run in the live editor (PC session only):
     py "Scripts/wonder_speakeasies.py"
 Log: wonder_speakeasies.txt next to this script.
@@ -79,6 +90,7 @@ MATS = {
     "bulb_amber": [LX + "M_Lifex_BulbAmber"],
     "lantern": ["/Game/City/RealBuildings/M_RB_Lantern"],
     "bottle": [SF + "MI_SF_Bottle"],
+    "art": [LX + "M_Lifex_UmbNavy"],
 }
 
 NAMES = [
@@ -271,13 +283,13 @@ class MD:
         self.quad([corner(p1, i, j) for i, j in ring], face)
         return self
 
-    def lathe(self, cx, cy, prof, n=24, top=True, bottom=False):
-        """A smooth round wall through prof [(z, r)] bottom to top."""
+    def lathe(self, cx, cy, prof, n=24, top=True, bottom=False, inner=False):
+        """A smooth round wall through prof [(z, r)] bottom to top; inner: the wall faces the axis."""
         rows = []
         for (z, r) in prof:
             rows.append([self._vert((cx + r * math.cos(2 * math.pi * j / n), cy + r * math.sin(2 * math.pi * j / n), z),
                                      (j / float(n), z / 100.0)) for j in range(n + 1)])
-        face = ("out", (cx, cy, 0.0))
+        face = ("in" if inner else "out", (cx, cy, 0.0))
         for i in range(len(rows) - 1):
             for j in range(n):
                 a, b, c, d = rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]
@@ -285,6 +297,14 @@ class MD:
         for cap, (z, r), up in ((top, prof[-1], 1.0), (bottom, prof[0], -1.0)):
             if cap and r > 0.01:
                 self.disc(cx, cy, z, r, n, up)
+        return self
+
+    def annulus(self, cx, cy, z, ro, ri, n=24, up=1.0):
+        for j in range(n):
+            a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
+            c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+            self.quad([(cx + ri * c0, cy + ri * s0, z), (cx + ro * c0, cy + ro * s0, z),
+                       (cx + ro * c1, cy + ro * s1, z), (cx + ri * c1, cy + ri * s1, z)], ("dir", (0.0, 0.0, up)))
         return self
 
     def cyl(self, cx, cy, z0, z1, r, n=16, top=True, bottom=False):
@@ -500,7 +520,11 @@ def build_meshes():
     t.bar((0, 0, 0), (0, 0, 74), 1.6)
     mesh_asset("pendant_cord", t, "dark_metal")
     t = MD()
-    t.lathe(0, 0, [(74, 3), (86, 12), (92, 16)], 16, top=True, bottom=True)
+    prof = [(74, 16), (88, 11), (92, 3)]
+    t.lathe(0, 0, prof, 20, top=False, bottom=False)
+    t.lathe(0, 0, [(z, r - 1.4) for (z, r) in reversed(prof)], 20, top=False, bottom=False, inner=True)
+    t.annulus(0, 0, 74, 16, 14.6, 20, -1.0)
+    t.annulus(0, 0, 92, 3, 1.6, 20, 1.0)
     mesh_asset("pendant_shade", t, "dark_metal")
     t = MD()
     t.lathe(0, 0, [(68, 5.5), (74, 5.0)], 12, top=True, bottom=True)
@@ -541,6 +565,74 @@ def build_meshes():
     t = MD()
     t.lathe(0, 0, [(0, 3.6), (2, 3.6), (4, 1.2), (10, 1.2), (13, 2.2), (24, 4.8)], 14, top=True, bottom=True)
     mesh_asset("goblet", t, "glass")
+    # -------------------------------------------------- photoreal pass additions (job 549)
+    # door jamb lining the reveal (dark metal), clear of the swinging leaf
+    t = MD()
+    t.box(-36, -4, -55, -54, 0, 229, 0.8)
+    t.box(-36, -4, 54, 55, 0, 229, 0.8)
+    t.box(-36, -4, -55, 55, 229, 230, 0.8)
+    mesh_asset("door_jamb", t, "dark_metal")
+    # lever handle on the leaf's street face: a brass rose and a bar
+    t = MD()
+    t.box(0, 2.4, -5, 5, -5, 5, 0.8)
+    t.bar((2.4, 0, 0), (4.0, -14, 0), 2.6)
+    mesh_asset("door_handle", t, "brass")
+    # transom over the door: dark frame with two muntins and a warm glass pane behind them
+    t = MD()
+    t.box(-0.6, 3.2, -47, 47, 237, 241, 0.8)
+    t.box(-0.6, 3.2, -47, 47, 269, 273, 0.8)
+    t.box(-0.6, 3.2, -47, -44, 241, 269, 0.8)
+    t.box(-0.6, 3.2, 44, 47, 241, 269, 0.8)
+    t.box(-0.6, 3.2, -1.5, 1.5, 241, 269, 0.6)
+    t.box(-0.6, 3.2, -44, 44, 254, 256, 0.6)
+    mesh_asset("transom_frame", t, "dark_metal")
+    t = MD()
+    t.box(0.4, 2.0, -43, 43, 242, 268, 0.4)
+    mesh_asset("transom_glass", t, "bulb_amber")
+    # interior trim: baseboard, chair rail and crown along both side walls
+    t = MD()
+    t.box(-739, -41, 552, 560.5, -0.5, 14, 0.6)
+    t.box(-739, -41, -560.5, -552, -0.5, 14, 0.6)
+    mesh_asset("baseboard", t, "dark_metal")
+    t = MD()
+    t.box(-739, -41, 553, 560.5, 86, 92, 0.6)
+    t.box(-739, -41, -560.5, -553, 86, 92, 0.6)
+    mesh_asset("chair_rail", t, "dark_metal")
+    t = MD()
+    t.box(-739, -41, 553, 560.5, 366, 379.5, 0.6)
+    t.box(-739, -41, -560.5, -553, 366, 379.5, 0.6)
+    mesh_asset("crown", t, "dark_metal")
+    # wall sconces, one on each side wall: brass plate and arm, warm glass shade, dark cap
+    t = MD()
+    for s in (-1.0, 1.0):
+        y0, y1 = sorted((s * 557, s * 560.5))
+        t.box(-302, -298, y0, y1, 200, 230, 0.5)
+        t.bar((-300, s * 558, 215), (-300, s * 550, 215), 2.0)
+        y0, y1 = sorted((s * 545, s * 552))
+        t.box(-305, -295, y0, y1, 222, 225, 0.5)
+    mesh_asset("sconce_brass", t, "brass")
+    t = MD()
+    for s in (-1.0, 1.0):
+        y0, y1 = sorted((s * 546, s * 552))
+        t.box(-304, -296, y0, y1, 210, 222, 0.8)
+    mesh_asset("sconce_glass", t, "bulb_warm")
+    # framed prints on the side walls: brass frame round a recessed navy panel
+    t = MD()
+    for s in (-1.0, 1.0):
+        y0, y1 = sorted((s * 555.5, s * 560.5))
+        for (x0, x1, z0, z1) in ((-590, -530, 256, 262), (-590, -530, 198, 204),
+                                (-590, -584, 204, 256), (-536, -530, 204, 256)):
+            t.box(x0, x1, y0, y1, z0, z1, 0.5)
+    mesh_asset("art_frame", t, "brass")
+    t = MD()
+    for s in (-1.0, 1.0):
+        y0, y1 = sorted((s * 556.5, s * 558.5))
+        t.box(-585, -535, y0, y1, 203, 257, 0.3)
+    mesh_asset("art_panel", t, "art")
+    # leather bar mat on the counter top, 1 cm thick
+    t = MD()
+    t.box(-34, 34, -170, 170, 107.0, 108.0, 0.4)
+    mesh_asset("bar_mat", t, "black")
     log(f"meshes: {len(MESHES)} built in {ASSETS} (SM_Wspx_*)")
 
 
@@ -721,19 +813,25 @@ def build_site(b, fx, fy, yaw, deck, name, rng):
     put_all(f, ("facade_l", "facade_r", "facade_head", "facade_coping"))
     put_all(f, ("wall_side_p", "wall_side_m", "wall_back", "ceiling"))
     put_all(f, ("stoop",), 0, 0, 0)
-    # door leaf half open on its hinge, with molding, kick plate and peephole riding on it
+    put_all(f, ("door_jamb",))
+    put_all(f, ("transom_frame", "transom_glass"))
+    put_all(f, ("baseboard", "chair_rail", "crown"))
+    put_all(f, ("sconce_brass", "sconce_glass"))
+    put_all(f, ("art_frame", "art_panel"))
+    # door leaf half open on its hinge, with molding, kick plate, handle and peephole riding on it
     hinge = f.sub(-6, -52, DOOR_OPEN, 0)
     put_all(hinge, ("door_leaf", "door_molding", "door_kick"))
-    px, py = hinge.world(0, 50)
+    hinge.mesh("door_handle", 5.6, 78, 108)
+    px, py = hinge.world(5.0, 50)
     b.mesh("peephole_brass", px, py, deck + 150, yaw + DOOR_OPEN)
     b.mesh("peephole_glass", px, py, deck + 150, yaw + DOOR_OPEN)
     bump("doors")
-    # small lit sign over the door: board, brass edge, glow strip, warm lettering
-    put_all(f, ("sign_board", "sign_brass"), 6, 0, 300)
-    f.mesh("strip_glow", 8, 0, 274, yaw=90.0, sy=1.5)
-    f.text("door_name", name, 12, 0, 300, 20, (255, 222, 178))
+    # small lit sign over the door: board flush on the wall, brass edge, underlight, warm lettering
+    put_all(f, ("sign_board", "sign_brass"), 3.2, 0, 300)
+    f.mesh("strip_glow", 6.9, 0, 276.5, yaw=0.0, sx=0.35, sy=1.7)
+    f.text("door_name", name, 7.0, 0, 300, 15, (255, 222, 178))
     # wall lantern beside the door
-    put_all(f, ("lantern_dark", "lantern_glass"), 10, 190, 250)
+    put_all(f, ("lantern_dark", "lantern_glass"), 0.0, 190, 250)
     # pots flanking the door
     for sy in (-260.0, 260.0):
         pf = f.sub(150, sy, rng.uniform(-8, 8))
@@ -742,8 +840,9 @@ def build_site(b, fx, fy, yaw, deck, name, rng):
     # bar counter across the room (its length runs along local y) with four stools facing it
     bf = f.sub(-620, 0, 0.0)
     put_all(bf, ("counter_stone", "counter_top", "counter_dark", "counter_brass"))
+    put_all(bf, ("bar_mat",))
     for sy in (-150.0, -50.0, 50.0, 150.0):
-        sf = f.sub(-470, sy, 180.0 + rng.uniform(-6, 6))
+        sf = f.sub(-535, sy, 180.0 + rng.uniform(-6, 6))
         put_all(sf, ("stool_seat", "stool_frame"))
     bump("stools", 4)
     # back-bar with four lit shelves of bottles
@@ -769,7 +868,8 @@ def build_site(b, fx, fy, yaw, deck, name, rng):
     # pendants over the bar, rug under the tables, one warm light over the room
     for py in (-120.0, 0.0, 120.0):
         put_all(f, ("pendant_cord",), -620, py, 306)
-        put_all(f, ("pendant_shade", "pendant_bulb"), -620, py, 218)
+        put_all(f, ("pendant_shade",), -620, py, 218)
+        put_all(f, ("pendant_bulb",), -620, py, 226)
     bump("pendants", 3)
     f.mesh("rug", -380, 0, 0)
     f.light(-400, 0, 300, 150, 950)
@@ -816,6 +916,7 @@ def run():
     log(f"removed {len(own)} existing {P}* actors")
     build_meshes()
     clear = CC.Clearance(own_prefix=P, log=log)
+    log("photoreal pass: bar stools moved from local x -470 to -535 (they stood 1 m off the counter)")
     b = Batch()
     rng = random.Random(330)
     for block, name in SITES:
