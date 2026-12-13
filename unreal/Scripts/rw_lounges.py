@@ -112,6 +112,7 @@ PIER_W, PIER_D = 70.0, 60.0
 GLASS_O = 40.0                               # glass line, behind the pier face
 PATIO_D = 320.0                              # patio depth on the 6 m walkway: 2.8 m lane left clear (job 58 wants 2.5)
 PZ = WALK_Z + 6.0                            # patio top: a 6 cm raised honed-stone terrace
+WALK55 = WALK_Z + 2.0                        # job 55's walkway paving top (rw_banks.py WALK_TOP): the patio lies on it
 XB_LOUNGE = 1480.0                           # walk-in lounge back wall (local depth from the shopfront line)
 XB_SHALLOW = 760.0                           # pub and coffee back wall
 XB_SHOP = 660.0                              # shop display back wall
@@ -914,11 +915,43 @@ def in_site(x, y):
     return x0 <= x <= x1 and y0 <= y <= y1 and y < -9000.0
 
 
-def first_blocker(clear, boxes, margin=5.0):
+# Job 55's pieces (wall runs and wall ends at a plot boundary, stair cheeks) are curved meshes: their bounds are boxes
+# round a curved piece, so next to a plot they reach well into its first bay in plan, and its walkway is under every
+# patio. The box checks look past them; banks_piece_in() traces where job 55 could really stand in the way.
+BANKS = "rwb_"
+
+
+def first_blocker(clear, boxes, margin=5.0, past=()):
     for b in boxes:
         why = clear.blocked_by(*b, margin=margin)
+        if why and past and why.startswith(past):
+            q = (min(b[0], b[1]), max(b[0], b[1]), min(b[2], b[3]), max(b[2], b[3]), min(b[4], b[5]), max(b[4], b[5]))
+            why = next((clear.boxes[i][1] for i in clear._hits(q, margin) if not clear.boxes[i][1].startswith(past)),
+                       None)
         if why:
             return why
+    return None
+
+
+def banks_piece_in(th0, th1, o0, o1, z_top, z_bot):
+    """Label of a piece of job 55 (rw_banks) that a grid of downward traces over th0..th1 x o0..o1 meets between z_top
+    and z_bot, else None. Everything else is traced past (the box checks see to it)."""
+    met = []
+
+    def banks(a):
+        if a.get_actor_label().startswith(BANKS):
+            met.append(a.get_actor_label())
+            return True
+        return False
+
+    n_th = max(2, int(math.ceil((th1 - th0) / 0.5)) + 1)
+    n_o = max(2, int(math.ceil(abs(o1 - o0) / 60.0)) + 1)
+    for i in range(n_th):
+        th = th0 + (th1 - th0) * i / (n_th - 1)
+        for j in range(n_o):
+            x, y = rp(th, o0 + (o1 - o0) * j / (n_o - 1))
+            if _trace_z(x, y, z_top, z_bot, banks) is not None:
+                return met[-1]
     return None
 
 
@@ -1022,10 +1055,11 @@ def check_unit(clear, u):
             f"covers the room at street level? (on a dug plot, keep job 54's street plane over it)")
         return
     front = ring_aabbs(u.th0, u.th1, off(0.0), off(80.0), FZ + 20.0, CORN0)
-    why = first_blocker(clear, front)
-    if why and not why.startswith("rwb_"):
+    why = first_blocker(clear, front, past=(BANKS,))
+    if why:
         log(f"skip {tag}: shopfront line blocked by {why}")
         return
+    why = banks_piece_in(u.th0 + 0.3, u.th1 - 0.3, off(0.0), off(80.0), CORN0, FZ + 20.0)
     if why:
         log(f"WARNING {tag}: the banks job's wall ({why}) already stands across this shopfront; the front is built on "
             f"the same line, so they overlap. PC: hide that wall span, or rerun rw_banks after rw_lounges so it leaves "
@@ -1039,7 +1073,8 @@ def check_unit(clear, u):
         return
     u.ok = True
     patio = ring_aabbs(u.th0 + 0.5, u.th1 - 0.5, off(-PATIO_D), off(-5.0), PZ + 15.0, FZ + 320.0)
-    why = first_blocker(clear, patio)
+    why = (first_blocker(clear, patio, past=(BANKS,))
+           or banks_piece_in(u.th0 + 0.5, u.th1 - 0.5, off(-PATIO_D), off(-5.0), FZ + 320.0, PZ + 15.0))
     if why:
         log(f"no patio for {tag}: blocked by {why}")
     else:
@@ -1074,8 +1109,9 @@ def pier(th, mk="stone"):
     x, y = rp(th, off(PIER_D / 2.0))
     yaw = nyaw(th) + 90.0
     B.box(mk, x, y, (FZ - 3.0 + ZE0) / 2.0, PIER_W, PIER_D, ZE0 - FZ + 3.0, yaw)
-    bx, by = rp(th, off(PIER_D / 2.0 - 4.5))                # plinth: proud at the front, short of the pier's back
-    B.box("blackstone", bx, by, FZ + 16.0, PIER_W + 10.0, PIER_D + 3.0, 38.0, yaw)
+    bx, by = rp(th, off(PIER_D / 2.0 - 4.5))                # plinth: proud at the front, short of the pier's back,
+    # its foot 0.5 cm over job 55's walkway paving, which its front stands on
+    B.box("blackstone", bx, by, (WALK55 + 0.5 + FZ + 35.0) / 2.0, PIER_W + 10.0, PIER_D + 3.0, FZ + 34.5 - WALK55, yaw)
     sx, sy = rp(th, off(-4.0))
     B.box("bmetal", sx, sy, FZ + 200.0, 14.0, 8.0, 30.0, yaw, shadow=False)
     lx, ly = rp(th, off(-8.2))
@@ -1142,8 +1178,10 @@ def bay(u, k, mode):
                 f.box("steel", g0 - 8.0, g0 - 6.0, uy - 1.2, uy + 1.2, FZ + 85.0, FZ + 160.0, shadow=False)
                 f.box("steel", g0 - 8.0, g0 - 2.5, uy - 1.0, uy + 1.0, FZ + 88.0, FZ + 90.0, shadow=False)
                 f.box("steel", g0 - 8.0, g0 - 2.5, uy - 1.0, uy + 1.0, FZ + 155.0, FZ + 157.0, shadow=False)
-    # threshold and the soffit band behind the glass (closes the curved front against the straight room)
-    ring_box("blackstone", th0, th1, off(0.0), off(GLASS_O + 40.0), FZ - 4.0 + lift / 2, FZ + 0.6 + lift / 2,
+    # threshold and the soffit band behind the glass (closes the curved front against the straight room). The tile's
+    # straight front dips up to 3 cm over the wall line mid-bay, onto job 55's walkway paving: its foot stays 0.5 cm
+    # over that paving (WALK55)
+    ring_box("blackstone", th0, th1, off(0.0), off(GLASS_O + 40.0), WALK55 + 0.5 + lift / 2, FZ + 0.6 + lift / 2,
              shadow=False)
     ring_box("ceiling", th0, th1, off(20.0), off(80.0), CEIL - 5.0 - lift / 2, CEIL + 20.0, shadow=False)
     count("bays")
@@ -1384,8 +1422,9 @@ def shop_room(u):
 def patio(u):
     v, rng = u.v, u.rng
     a, b = u.th0 + 0.5, u.th1 - 0.5
-    ring_slab("stone_lt", a, b, off(-PATIO_D), off(0.0), PZ, 16.0, do=PATIO_D + 1.0)
-    ring_run("blackstone", a, b, 1.5, off(-PATIO_D - 2.0), off(-PATIO_D + 12.0), PZ - 14.0, PZ + 1.5)   # edge band
+    # on job 55's walkway paving (WALK55), 0.5 cm clear of it
+    ring_slab("stone_lt", a, b, off(-PATIO_D), off(0.0), PZ, PZ - WALK55 - 0.5, do=PATIO_D + 1.0)
+    ring_run("blackstone", a, b, 1.5, off(-PATIO_D - 2.0), off(-PATIO_D + 12.0), WALK55 + 0.5, PZ + 1.5)  # edge band
     f = u.f
     nb = len(u.joints) - 1
     # bay centres in the unit frame, and which are entrances
