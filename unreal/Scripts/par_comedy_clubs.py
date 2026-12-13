@@ -23,14 +23,17 @@ bar; the generated sedan kit for the parked cars; exterior palms and shrubs), a 
 front glass (warm ceiling cove, ring chandelier, wall sconces, framed art, a mirrored back-bar,
 warm-glass end windows), real thickness and materials on every counter, table, stage and kerb (marble
 tops, brass nosing and string courses), real asphalt on the drop-off, and no browns (every kit material
-slot is overridden to stone, marble, brass, velvet or dark metal). No people. Bugs fixed in the same
-pass: the blade sign ran through the marquee canopy with its bottom cap buried in it; the door header
-and transom filled the same space; a centre mullion and the sill ran through the double doors; the stage
-door floated off the back wall and the back-vent slats off the vent; the pelmet clipped the stage wall;
-the marquee bulbs were half sunk in the fascia; the cabaret chairs sat 46 cm off their tables; the
-forecourt band ran through the benches; and the stage steps stood 85 cm clear of the stage. Moved
-(logged): the cabaret chairs in to 88 cm from each table centre, the stage steps against the stage, and
-the forecourt paver band clear of the benches.
+slot on the furniture is overridden to stone, marble, brass, velvet or dark metal; the planting keeps its
+own green materials). No people. Bugs fixed in the same pass: the blade sign ran through the marquee
+canopy with its bottom cap buried in it; the door header and transom filled the same space; a centre
+mullion and the sill ran through the double doors; the stage door floated off the back wall and the
+back-vent slats off the vent; the pelmet clipped the stage wall; the marquee bulbs were half sunk in the
+fascia; the cabaret chairs sat 46 cm off their tables; the forecourt band ran through the benches; and
+the stage steps stood 85 cm clear of the stage. Moved (logged): the cabaret chairs in to 88 cm from each
+table centre, the stage steps against the stage, the forecourt paver band clear of the benches, and the
+pylon island up onto the drive. The fresh-eyes pass then fixed the door lanterns running up through the
+marquee, the bar stools facing away from the bar, the back-bar bottles floating 5 cm over their shelves,
+two sconces hanging past the end walls, and the floor inlay being too thin to build.
 
 What it builds (label prefix pcmx_, folder City/Paradise/ComedyClubs; existing materials and kit meshes
 only, engine shapes where the kit has none, no new assets, nothing hidden, nothing removed except its own
@@ -679,7 +682,10 @@ def planter_rect(f, lx, ly, z0):
         f.mesh("pl_flower_r", "flower_r", lx + 20.0, ly + step, z0)
     else:
         f.box("pl_body", "planter", lx, ly, z0, z0 + 55.0, 130.0, 340.0)
-        f.box("pl_cap", "stone_white", lx, ly, z0 + 55.0, z0 + 60.0, 140.0, 350.0)
+        for sy in (-1.0, 1.0):       # a rim, not a lid: the soil strip stays visible
+            f.box("pl_cap", "stone_white", lx, ly + sy * 170.0, z0 + 55.0, z0 + 60.0, 140.0, 10.0)
+        for sx in (-1.0, 1.0):
+            f.box("pl_cap", "stone_white", lx + sx * 65.0, ly, z0 + 55.0, z0 + 60.0, 10.0, 330.0)
         f.box("pl_soil", "soil", lx, ly, z0 + 50.0, z0 + 58.0, 106.0, 316.0)
         for dy, mk in ((-105.0, "leaf"), (0.0, "leafb"), (105.0, "leaf")):
             f.ell("pl_shrub", mk, lx, ly + dy, z0 + 92.0, 58.0, 72.0, 40.0)
@@ -693,20 +699,20 @@ def bench(f, lx, ly, z0, yaw):
         bf.box("bench_seat", "stone_white", -20.0 + i * 10.0, 0.0, 42.0, 47.0, 9.0, 300.0)
     bf.box("bench_rail", "black", 0.0, 0.0, 38.0, 42.0, 46.0, 292.0)
     for i in range(4):                      # four back slats stepping back as they rise
-        bf.box("bench_back", "black", -22.0 - i * 1.5, 0.0, 52.0 + i * 11.0, 60.0 + i * 11.0, 4.0, 300.0)
-    bf.box("bench_top", "brass", -27.0, 0.0, 96.0, 99.0, 7.0, 304.0)
+        bf.box("bench_back", "black", -22.0 - i * 1.5, 0.0, 47.0 + i * 11.0, 56.0 + i * 11.0, 4.0, 300.0)
+    bf.box("bench_top", "brass", -27.0, 0.0, 89.0, 96.0, 7.0, 304.0)
     for sy in (-125.0, 125.0):
         bf.box("bench_leg", "dark_metal", 0.0, sy, 0.0, 38.0, 40.0, 8.0)
         bf.box("bench_leg_foot", "brass", 0.0, sy, 0.0, 3.0, 46.0, 12.0)
     bump("benches")
 
 
-def bar_stool(f, lx, ly, z0):
+def bar_stool(f, lx, ly, z0, yaw=0.0):
     """A bar stool: the Old Town kit's upholstered seat on its metal frame, else a round
-    cushion with a brass rim and a steel stem on a disc foot."""
+    cushion with a brass rim and a steel stem on a disc foot. yaw turns its back."""
     if "stool_frame" in MESH and "stool_seat" in MESH:
-        f.mesh("stool_frame", "stool_frame", lx, ly, z0, 1.25)
-        f.mesh("stool_seat", "stool_seat", lx, ly, z0, 1.25)
+        f.mesh("stool_frame", "stool_frame", lx, ly, z0, 1.25, yaw=yaw)
+        f.mesh("stool_seat", "stool_seat", lx, ly, z0, 1.25, yaw=yaw)
     else:
         f.cyl("stool_seat", "velvet_plum", lx, ly, z0 + 74.0, z0 + 82.0, 19.0)
         f.cyl("stool_rim", "brass", lx, ly, z0 + 72.0, z0 + 75.0, 20.0)
@@ -775,8 +781,8 @@ def standing_table(f, lx, ly, z0):
     f.cyl("stand_foot", "black", lx, ly, z0, z0 + 4.0, 27.0)
     f.cyl("stand_candle", "candle", lx, ly, z0 + 109.0, z0 + 121.0, 3.2)
     f.ell("stand_flame", "bulb_warm", lx, ly, z0 + 124.0, 2.0, 2.0, 3.0)
-    bar_stool(f, lx - 100.0, ly, z0)
-    bar_stool(f, lx + 100.0, ly, z0)
+    bar_stool(f, lx - 100.0, ly, z0, yaw=0.0)      # both face the table
+    bar_stool(f, lx + 100.0, ly, z0, yaw=180.0)
     bump("standing tables")
 
 
@@ -961,7 +967,7 @@ def chandelier(f, lx, ly, z_ring, z_top):
     for i in range(16):
         px, py = rel(lx, ly, 22.5 * i, 140.0, 0.0)
         f.cyl("chand_cup", "brass", px, py, z_ring - 3.0, z_ring, 3.0)
-        f.ell("chand_bulb", "bulb_warm", px, py, z_ring - 10.0, 3.0, 3.0, 5.0)
+        f.ell("chand_bulb", "bulb_warm", px, py, z_ring - 8.0, 3.0, 3.0, 5.0)
     for a in (30.0, 150.0, 270.0):
         px, py = rel(lx, ly, a, 140.0, 0.0)
         f.seg("chand_chain", "brass", (px, py, z_ring + 4.0), (lx, ly, z_top - 5.0), 1.0)
@@ -983,9 +989,9 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
     f.box("pav_floor", "stone", 0.0, 0.0, -6.0, 0.5, W + 120.0, D + 120.0)
     f.box("pav_floor_in", "int_floor", 0.0, 0.0, 0.5, FL, W - 120.0, D - 120.0)
     for sy in (-330.0, 800.0):
-        f.box("floor_inlay", "brass", 270.0, sy, FL, FL + 0.35, 2340.0, 2.5)
+        f.box("floor_inlay", "brass", 270.0, sy, FL, FL + 0.5, 2340.0, 2.5)
     for sx in (-900.0, 1440.0):
-        f.box("floor_inlay", "brass", sx, 235.0, FL, FL + 0.35, 2.5, 1130.0)
+        f.box("floor_inlay", "brass", sx, 235.0, FL, FL + 0.5, 2.5, 1130.0)
     # dark edge band under the roof slab, built as four perimeter bars (a solid box would swallow
     # the hanging ceiling panel and its downlights below it)
     for sy in (-1.0, 1.0):
@@ -1045,8 +1051,11 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
 
     # back (south) wall: limestone outside, the brick stage backdrop inside; stage door and vent outside
     f.box("pav_back", "limestone", 0.0, -(HD - 30.0), FL, WT, W - 120.0, 60.0)
-    f.box("pav_back_base", "stone_dark", 0.0, -(HD + 6.0), FL, FL + 120.0, W - 120.0, 72.0)
-    f.box("pav_back_band", "brass", 0.0, -(HD + 8.0), FL + 120.0, FL + 124.0, W - 120.0, 76.0)
+    # the plinth and its string course are interrupted at the stage door (960..1140), not run behind it
+    f.box("pav_back_base", "stone_dark", -340.0, -(HD + 6.0), FL, FL + 120.0, 2600.0, 72.0)
+    f.box("pav_back_base", "stone_dark", 1390.0, -(HD + 6.0), FL, FL + 120.0, 500.0, 72.0)
+    f.box("pav_back_band", "brass", -340.0, -(HD + 8.0), FL + 120.0, FL + 124.0, 2600.0, 76.0)
+    f.box("pav_back_band", "brass", 1390.0, -(HD + 8.0), FL + 120.0, FL + 124.0, 500.0, 76.0)
     f.box("stage_door", "black", 1050.0, -(HD - 2.0), FL, FL + 255.0, 180.0, 6.0)
     f.box("stage_door_top", "black_metal", 1050.0, -(HD - 5.0), FL + 255.0, FL + 263.0, 196.0, 8.0)
     f.box("stage_door_lamp", "bulb_warm", 1050.0, -(HD + 2.0), FL + 278.0, FL + 288.0, 30.0, 8.0)
@@ -1058,7 +1067,7 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
     # shoes, transom, double doors with kick plates, pulls and jambs
     for sx in (-1.0, 1.0):
         f.box("pav_pier", "limestone", sx * (HW - 80.0), HD - 30.0, FL, WT, 160.0, 180.0)
-        f.box("pav_pier_base", "stone_dark", sx * (HW - 80.0), HD - 22.0, FL, FL + 120.0, 176.0, 196.0)
+        f.box("pav_pier_base", "stone_dark", sx * (HW - 80.0), HD - 21.0, FL, FL + 120.0, 176.0, 194.0)
         f.box("pav_pier_band", "brass", sx * (HW - 80.0), HD - 20.0, FL + 120.0, FL + 124.0, 180.0, 192.0)
     for sx in (-1.0, 1.0):       # the sill runs up to the door bay, not across it (the doors reach the floor)
         f.box("front_sill", "black", sx * 835.0, HD, FL, FL + 55.0, 1410.0, 10.0)
@@ -1074,7 +1083,7 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
     f.box("front_threshold", "brass", 0.0, HD + 6.0, FL, FL + 2.0, 260.0, 8.0)
     for dx in (-62.0, 62.0):
         f.box("front_door", "glass_upper", dx, HD + 6.0, FL, FL + 300.0, 120.0, 6.0)
-        f.box("front_door_kick", "brass", dx, HD + 7.5, FL + 2.0, FL + 26.0, 112.0, 3.0)
+        f.box("front_door_kick", "brass", dx, HD + 8.5, FL + 2.0, FL + 26.0, 112.0, 3.0)
         f.box("front_door_rail_t", "black_metal", dx, HD + 6.0, FL + 296.0, FL + 300.0, 120.0, 8.0)
         for px in (-58.0, 58.0):
             f.box("front_door_stile", "black_metal", dx + px, HD + 6.0, FL + 18.0, FL + 296.0, 4.0, 8.0)
@@ -1133,11 +1142,11 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
         f.ell("pelmet_bulb", "bulb_warm", float(bx), -870.0, FL + 460.0, 5.0, 5.0, 5.0)
     f.box("stage_body", "black", 0.0, -618.0, FL, FL + 65.0, 2300.0, 500.0)
     f.box("stage_top", "dark_metal", 0.0, -618.0, FL + 65.0, FL + 71.0, 2320.0, 520.0)
-    f.box("stage_edge", "brass", 0.0, -371.0, FL + 47.0, FL + 65.0, 2320.0, 6.0)
+    f.box("stage_edge", "brass", 0.0, -370.0, FL + 47.0, FL + 65.0, 2320.0, 6.0)
     f.box("stage_edge_light", "black", 0.0, -362.0, FL + 68.0, FL + 72.0, 2120.0, 10.0)
     for fx in range(-1000, 1001, 200):
-        f.cyl("foot_can", "dark_metal", float(fx), -360.0, FL + 72.0, FL + 80.0, 7.0)
-        f.ell("foot_lens", "bulb_warm", float(fx), -352.0, FL + 76.0, 4.0, 4.0, 3.0)
+        f.cyl("foot_can", "dark_metal", float(fx), -360.0, FL + 71.0, FL + 79.0, 7.0)
+        f.ell("foot_lens", "bulb_warm", float(fx), -352.0, FL + 75.0, 4.0, 4.0, 3.0)
     f.box("stage_step", "dark_metal", 1150.0, -500.0, FL, FL + 43.0, 170.0, 220.0)
     f.box("stage_step", "dark_metal", 1320.0, -500.0, FL, FL + 19.0, 170.0, 220.0)
     mic_stand(f, 120.0, -640.0, FL + 71.0)
@@ -1197,8 +1206,10 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
 
     # ---- lobby bar along the west wall: back-bar with shelves and bottles, counter, stools, pendants
     if "counter_stone" in MESH:
-        for dy in (-250.0, 250.0):
-            cf = f.sub(-1380.0, 250.0 + dy, 0.0)
+        for i, dy in enumerate((-250.0, 250.0)):
+            # the counter top is 530 long on a 500 body, so the second unit sits 0.3 cm higher:
+            # the two tops never share a height where they overlap (no flicker at the seam)
+            cf = f.sub(-1380.0, 250.0 + dy, 0.0, FL + (0.3 if i else 0.0))
             cf.mesh("bar_stone", "counter_stone", 0.0, 0.0, 0.0)
             cf.mesh("bar_top_kit", "counter_top", 0.0, 0.0, 0.0)
             cf.mesh("bar_dark", "counter_dark", 0.0, 0.0, 0.0)
@@ -1219,15 +1230,15 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
         for gy in (-80.0, 120.0, 380.0, 580.0):
             f.cyl("bar_glass", "glass", -1362.0, gy, FL + 116.0, FL + 128.0, 3.2)
     if "backbar_dark" in MESH:
-        bb = f.sub(-1600.0, 250.0)
+        bb = f.sub(-1600.0, 250.0, 0.0, FL)     # standing on the interior floor, like the counter
         s = 1000.0 / 700.0
         bb.mesh("bar_back_kit", "backbar_dark", 0.0, 0.0, 0.0, sy=s)
         bb.mesh("bar_back_shelf_kit", "backbar_shelf", 0.0, 0.0, 0.0, sy=s)
-        bb.box("bar_mirror", "mirror", -16.5, 0.0, FL + 30.0, FL + 226.0, 1.0, 940.0)
-        for sz in (FL + 56.0, FL + 100.0, FL + 144.0, FL + 188.0):
+        bb.box("bar_mirror", "mirror", -14.5, 0.0, 30.0, 226.0, 1.0, 940.0)
+        for sz in (56.0, 100.0, 144.0, 188.0):
             bb.box("bar_strip", "warm_strip", 17.5, 0.0, sz - 8.0, sz - 6.0, 1.0, 940.0)
         rng_b = random.Random(7)
-        for si, sz in enumerate((FL + 61.0, FL + 105.0, FL + 149.0, FL + 193.0)):
+        for si, sz in enumerate((61.0, 105.0, 149.0, 193.0)):
             for i in range(6):
                 bx = -210.0 + i * 84.0 + rng_b.uniform(-10.0, 10.0)
                 bb.mesh("bar_bottle_kit", "bottle2" if (i + si) % 3 == 0 else "bottle",
@@ -1248,7 +1259,7 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
                 f.cyl("bar_bottle", bottle_mks[(i + row) % 3], -1600.0 if row < 2 else -1595.0, by, bz0, bz1, 4.5)
     f.box("bar_neon", neon_mk, -1638.0, 250.0, FL + 330.0, FL + 338.0, 4.0, 1000.0)
     for by in (-150.0, 50.0, 250.0, 450.0, 650.0):
-        bar_stool(f, -1295.0, by, FL)
+        bar_stool(f, -1295.0, by, FL, yaw=180.0)     # facing the counter, west of them
     for py in (-100.0, 250.0, 600.0):
         top = FL + 310.0
         if "pendant" in MESH:
@@ -1266,13 +1277,13 @@ def pavilion(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
         f.box("east_poster", "black", HW - 65.0, py, FL + 235.0, FL + 435.0, 10.0, 300.0)
         f.box("east_poster_face", "panel_cafe" if i % 2 == 0 else "panel_rest", HW - 72.0, py,
               FL + 251.0, FL + 419.0, 4.0, 268.0)
-    for py in (-680.0, 700.0, 1030.0):
+    for py in (-680.0, 700.0):
         sconce(f, HW - 60.0, py, FL + 330.0, 180.0)
     framed_art(f, HW - 61.0, 850.0, FL + 300.0, 120.0, 160.0, 180.0, "art_b")
     f.text("east_neon", name, HW - 70.0, 0.0, FL + 495.0, 34.0, neon_rgb, yaw=180.0)
 
     # west wall above the bar: sconces and art either side of the back-bar
-    for py in (-620.0, 1120.0):
+    for py in (-620.0, 940.0):
         sconce(f, -(HW - 60.0), py, FL + 380.0, 0.0)
     framed_art(f, -(HW - 61.0), 850.0, FL + 300.0, 120.0, 160.0, 0.0, "art_a")
 
@@ -1355,11 +1366,11 @@ def build_club(b, cx, cy, pz, name, act, neon_mk, neon_rgb, rng):
     waste_bin(f, 700.0, 900.0, 0.0)
     for sx in (-1.0, 1.0):
         if "lantern_post" in MESH:
-            f.mesh("door_lantern", "lantern_post", sx * 300.0, 980.0, 0.0)
-            f.mesh("door_lantern_glass", "lantern_glass", sx * 300.0, 980.0, 0.0)
+            f.mesh("door_lantern", "lantern_post", sx * 420.0, 1290.0, 0.0)
+            f.mesh("door_lantern_glass", "lantern_glass", sx * 420.0, 1290.0, 0.0)
         else:
-            f.cyl("door_lantern_fb", "black", sx * 300.0, 980.0, 0.0, 300.0, 3.0)
-            f.ell("door_lantern_glow", "bulb_warm", sx * 300.0, 980.0, 306.0, 8.0, 8.0, 10.0)
+            f.cyl("door_lantern_fb", "black", sx * 420.0, 1290.0, 0.0, 300.0, 3.0)
+            f.ell("door_lantern_glow", "bulb_warm", sx * 420.0, 1290.0, 306.0, 8.0, 8.0, 10.0)
     palm_planter(f, -700.0, 1320.0, 0.0)
     palm_planter(f, 700.0, 1320.0, 0.0)
     posts = []
@@ -1496,7 +1507,8 @@ def run():
     batch = Batch()
     names = Names()
     log("pass 603: kit meshes where loaded; cabaret chairs at 88 cm from the table centres (were 108); "
-        "stage steps against the stage (were 85 cm clear); forecourt paver band at y 1420 (ran through the benches)")
+        "stage steps against the stage (were 85 cm clear); forecourt paver band at y 1420 (ran through the "
+        "benches); pylon island raised onto the drive (1.5 cm)")
     districts = [("music", "music", "Music Row"),
                  ("arts", "west", "Arts District")]
     blocks_by_label = {}
