@@ -12,7 +12,17 @@ SWARM.md, "Ring 2 layer 3 (180-187, Dec 13)", the part that binds this job, word
 "187 `r2_seams` adds new pieces only, in its own folder: where ring 2's roads, sidewalks and districts meet
 ring 1's edge roads (`outskirts_plan.NEW_AVENUES`, `NEW_CROSS_STREETS`), find gaps, steps and overlaps with
 `city_clear.Clearance` and patch them with kerb, sidewalk, lamp and planting pieces matching `out_roads.py`.
-Never edit another job's script. Every RULES.md pass holds."
+Never edit another job's script. Every RULES.md pass holds.
+
+Photoreal pass (pass_r2_seams, Dec 13, Muse Spark — a different family from the script's author SubQ Savant):
+edits only this script, keeps the r2smx_ prefix, the folder and every placement (no piece moved). It raises the
+pieces to the photoreal bar the way jobs 434-447 do, with the same granite/pole/lens/grate materials (no browns,
+no people): the kerb cheek gets an inset granite head course so the top arris reads as a tooled kerb head; the
+threshold band gets a dark-steel nosing strip proud of its step edge; the lamp gets a two-course plinth with a
+flange and bolts, a rain lid over its head and a frame set round its lens; the tree grate gets a dark-steel frame
+ring. It also fixes two small correctness gaps Pass 1 found: the lamp clearance box now covers the head overhang
+(the old box covered the pole column only, while the head reaches 230 cm past it), and the tree trunk claim is
+widened to cover the new grate frame. Safe to re-run: only r2smx_ actors are destroyed, at the start."
 
 What it builds (label prefix r2smx_, folder City/Ring2/Seams; additions only: at the start it destroys only its
 own r2smx_ actors, it moves, hides, rescales or re-materials nothing else, and it makes no new assets):
@@ -409,8 +419,13 @@ def kerb_cheek(B, M, clear, st, sg, sa, sb, top):
         log(f"  kerb {sg:+.0f}: skip: blocked by {why}")
         return False
     clear.claim(x0, x1, y0, y1, z0, z1)
-    pitched_box(B, "cheek", M["granite"], p0, p1, KERB_W, z1 - z0)
+    body = max(z1 - z0 - 7.0, 1.0)
+    q0 = (p0[0], p0[1], p0[2] - 7.0)
+    q1 = (p1[0], p1[1], p1[2] - 7.0)
+    pitched_box(B, "cheek", M["granite"], q0, q1, KERB_W, body)
+    pitched_box(B, "cheek_head", M["granite"], p0, p1, KERB_W - 2.4, 7.0)
     bump("kerb_m", abs(sb - sa) / 100.0)
+    bump("trims", 1)
     return True
 
 
@@ -426,8 +441,15 @@ def threshold_band(B, M, clear, seam, sg, h1, h2):
     z0, z1 = min(h1, h2) + 0.1, max(h1, h2) + 0.3
     if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=0.0, what=f"threshold {sg:+.0f}"):
         return False
-    clear.claim(x0, x1, y0, y1, z0, z1)
+    top = max(h1, h2) + 0.3
+    clear.claim(x0, x1, y0, y1, z0, top + 0.9)
     B.box("threshold", x0, x1, y0, y1, z0, z1, M["granite"])
+    s_edge = seam["s"]
+    if st.ax == "y":
+        B.box("threshold_nosing", x0, x1, s_edge - 2.0, s_edge + 2.0, top - 0.5, top + 0.6, M["pole"])
+    else:
+        B.box("threshold_nosing", s_edge - 2.0, s_edge + 2.0, y0, y1, top - 0.5, top + 0.6, M["pole"])
+    bump("trims", 1)
     return True
 
 
@@ -465,7 +487,13 @@ def build_lamp(bt, bx, by, dx, dy, zg, mats, meshes):
     pole, lens = mats["pole"], mats["lens"]
     top = zg + LAMP_TOP
     yaw = math.degrees(math.atan2(dy, dx))
-    bt.box("lamp_base", bx - 38, bx + 38, by - 38, by + 38, zg + REVEAL - 12.0, zg + REVEAL + 6.0, pole)
+    g0 = zg + REVEAL
+    bt.box("lamp_base", bx - 38, bx + 38, by - 38, by + 38, g0 - 12.0, g0 + 2.0, pole)
+    bt.box("lamp_plinth", bx - 28, bx + 28, by - 28, by + 28, g0 + 2.0, g0 + 8.0, pole)
+    bt.cyl("lamp_flange", bx, by, g0 + 8.0, g0 + 11.0, 16.0, pole)
+    for ox, oy in ((-11.0, -11.0), (11.0, -11.0), (-11.0, 11.0), (11.0, 11.0)):
+        bt.cyl("lamp_bolt", bx + ox, by + oy, g0 + 8.0, g0 + 11.5, 1.3, pole)
+    bump("trims", 6)
     bt.add("lamp_pole", meshes["pole"], pole, xform(bx, by, (zg + top) / 2.0, 0.0, 15.0 / 50.0, 15.0 / 50.0,
                                                     (top - zg) / 100.0))
     bt.cyl("lamp_collar", bx, by, top - 90.0, top - 68.0, 11.5, pole)
@@ -478,6 +506,21 @@ def build_lamp(bt, bx, by, dx, dy, zg, mats, meshes):
     hx, hy, hz = pts[-1]
     bt.add("lamp_housing", CUBE, pole, xform(hx, hy, hz + 6.0, yaw, 1.50, 0.46, 0.14))
     bt.add("lamp_lens", CUBE, lens, xform(hx, hy, hz - 1.5, yaw, 1.30, 0.34, 0.03), False)
+    ax = math.cos(math.radians(yaw))
+    ay = math.sin(math.radians(yaw))
+    qx, qy = -ay, ax
+
+    def head_box(key, lx, ly, sx, sy, z0, z1, mat):
+        cx = hx + ax * lx + qx * ly
+        cy = hy + ay * lx + qy * ly
+        bt.box(key, cx - sx / 2.0, cx + sx / 2.0, cy - sy / 2.0, cy + sy / 2.0, z0, z1, mat, yaw=yaw)
+
+    head_box("lamp_lid", 0.0, 0.0, 156.0, 52.0, hz + 12.0, hz + 15.0, pole)
+    head_box("lamp_frame", 0.0, 19.0, 130.0, 4.0, hz - 4.0, hz + 1.0, pole)
+    head_box("lamp_frame", 0.0, -19.0, 130.0, 4.0, hz - 4.0, hz + 1.0, pole)
+    head_box("lamp_frame", 67.0, 0.0, 4.0, 42.0, hz - 4.0, hz + 1.0, pole)
+    head_box("lamp_frame", -67.0, 0.0, 4.0, 42.0, hz - 4.0, hz + 1.0, pole)
+    bump("trims", 5)
 
 
 def beam_seg(bt, key, p0, p1, w, h, mat):
@@ -586,7 +629,10 @@ def place_lamp(B, M, S_, clear, x, y, dx, dy, tag):
         return
     zg = g - REVEAL
     hx, hy = x + dx * (LAMP_REACH + 40.0), y + dy * (LAMP_REACH + 40.0)
-    box = (min(x - 40, hx - 40), max(x + 40, hx + 40), min(y - 40, hy - 40), max(y + 40, hy + 40),
+    ca, sa = math.cos(math.atan2(dy, dx)), math.sin(math.atan2(dy, dx))
+    ex = 85.0 * abs(ca) + 30.0 * abs(sa)
+    ey = 85.0 * abs(sa) + 30.0 * abs(ca)
+    box = (min(x - 40, hx - ex), max(x + 40, hx + ex), min(y - 40, hy - ey), max(y + 40, hy + ey),
            g + 1.0, zg + LAMP_TOP + 60.0)
     why = clear.blocked_by(*box, margin=10.0)
     if why:
@@ -614,10 +660,15 @@ def place_tree(B, M, S_, clear, x, y, seed, tag):
     if why:
         log(f"  tree {tag}: skip at ({x:.0f}, {y:.0f}): blocked by {why}")
         return
-    clear.claim(*trunk)
+    clear.claim(x - 70, x + 70, y - 70, y + 70, g + 1.0, g + sp["fork_abs"])
     clear.claim(*crown)
     build_tree_core(B, M, S_, x, y, g, rng, sp, H, lk)
     B.box("tree_grate", x - 60.0, x + 60.0, y - 60.0, y + 60.0, g - 2.5, g + 1.5, M["grate"])
+    B.box("tree_frame", x - 68.0, x + 68.0, y - 68.0, y - 60.0, g - 2.0, g + 2.1, M["pole"])
+    B.box("tree_frame", x - 68.0, x + 68.0, y + 60.0, y + 68.0, g - 2.0, g + 2.1, M["pole"])
+    B.box("tree_frame", x - 68.0, x - 60.0, y - 60.0, y + 60.0, g - 2.0, g + 2.1, M["pole"])
+    B.box("tree_frame", x + 60.0, x + 68.0, y - 60.0, y + 60.0, g - 2.0, g + 2.1, M["pole"])
+    bump("trims", 4)
     bump("trees")
     log(f"  tree {tag}: placed at ({x:.0f}, {y:.0f}) on z {g:.0f}, h {H:.0f}")
 
