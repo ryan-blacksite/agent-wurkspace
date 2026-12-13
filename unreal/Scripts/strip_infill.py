@@ -1386,7 +1386,10 @@ def block_is_empty(clear, block):
     """(True, "") when no building stands in the block: the block square is clear from just above its lowest ground
     to 25 m up. The square is sampled out to the block line, where any building has to leave the sidewalk (EDGE_KEEP),
     so a building covering the middle can never pass for empty ground. Paving, lawns and street furniture along the
-    block line are surfaces. (False, what is in the way) otherwise; never a guess."""
+    block line are surfaces. (False, what is in the way) otherwise; never a guess.
+    Fix 120: job 34's sidewalk railing posts stand ~15 cm outside the block line, inside the old 50 cm
+    clearance margin, so railed blocks read as occupied. The test runs with no margin past the block line and
+    ignores oroadx_ pieces outright, so only buildings make a block occupied."""
     x0, x1, y0, y1 = OP.block(block)
     zs = []
     for fx in (0.0, 0.5, 1.0):
@@ -1397,8 +1400,21 @@ def block_is_empty(clear, block):
             zs.append(z)
     lo = min(zs)
     # from just above the ground (so even a low pool coping or a bare plinth counts) to 25 m up
-    why = clear.blocked_by(x0, x1, y0, y1, lo + 10.0, lo + 2500.0)
-    return (why is None), (why or "")
+    z0, z1 = lo + 10.0, lo + 2500.0
+    q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+    for name, r in CC.PROTECTED.items():
+        if q[0] < r[1] and r[0] < q[1] and q[2] < r[3] and r[2] < q[3]:
+            return False, f"protected: {name}"
+    if not clear.allow_water:
+        for w in CC.WATER:
+            if q[0] < w[1] and w[0] < q[1] and q[2] < w[3] and w[2] < q[3]:
+                return False, "protected: bay water"
+    for i in clear._hits(q, 0.0):
+        who = clear.boxes[i][1]
+        if who.startswith("oroadx_"):
+            continue
+        return False, who
+    return True, ""
 
 
 def run():
