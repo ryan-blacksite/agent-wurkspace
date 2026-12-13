@@ -11,6 +11,19 @@ job 67 puts the spawn point beside it)."
 River Walk (SWARM.md): Ryan: like San Antonio's River Walk, "but it has to make San Antonio look boring". Super upscale,
 Dubai-level. "A restaurant is set dressing, a lounge is where real virtual people actually hang out and talk."
 
+Dec 13 photoreal pass (job 204 `pass_rw_island`, same prefix `rwi_`, same folder, this script edited in place): real
+meshes instead of engine cubes, real thickness and materials, lit glass, no browns, no people. Nothing moves: every
+front, room, patio, terrace, paving tile, lawn, bench, fountain jet and blade stays where it was. What changed: the
+lounge sofas, armchairs, rugs, floor lamps, cafe chairs and bar stools are the project's real FurnitureHQ meshes (the
+old built-from-boxes version stays as the fallback when an asset is missing), the linen and charcoal fabrics are
+woven/suede materials with a grazing sheen instead of a flat colour, cafe tables carry a cup, saucer and bud vase,
+lounge tables a candle and a stone bowl, the bar top a row of glasses and a bottle, the cafes a lit menu board, and the
+gallery hangs three framed canvases lit by the wall behind them (the Art/Gallery art materials). Every arcade bay gets
+a proud keystone, a carved spandrel boss and a shadow reveal under the entablature. The one fix: the pergola's back
+string lights used to run to local x 40 (inside the shop) in one
+straight line; each post now has its own swagged string back to the facade. Nothing was hidden or removed, and only
+`rwi_` actors are touched.
+
 What it builds (prefix rwi_, folder City/RiverWalk/Island, new materials only in /Game/City/RiverWalk/Island):
 - Every place comes from district_plan: the loop (LOOP_C, LOOP_A, LOOP_B), the rings (RING, at()), ISLAND_PLOTS (the arcs
   between the island stairs, the bridges and the falls side) and ISLAND_LANDMARK. Nothing here invents its own river.
@@ -97,6 +110,14 @@ PALM = "/Game/Exterior/Props/SM_ext_palm"
 ESPRESSO = "/Game/FurnitureHQ/bsl_floor9/SM_f9_espresso"
 PASTRY = "/Game/FurnitureHQ/bsl_floor9/SM_f9_pastry_case"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"        # the emissive copy of the engine text material (job 18)
+# real furniture meshes (FurnitureHQ) for the soft goods: pivot at the floor, sizes in cm, checked in tower_lobby.py /
+# f10_waiting_area.py's use. The box-built versions stay as the fallback if an asset is missing.
+SOFA_MESH = "/Game/FurnitureHQ/kt_furn_sofa_lounge/kt_furn_sofa_lounge/StaticMeshes/kt_furn_sofa_lounge"
+ARMCHAIR_MESH = "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge"
+RUG_MESH = "/Game/FurnitureHQ/kt_furn_rug_office/kt_furn_rug_office/StaticMeshes/kt_furn_rug_office"
+LAMP_MESH = "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor"
+CHAIR_MESH = "/Game/FurnitureHQ/bsl_floor9/SM_f9_side_chair"     # city_shops.py's cafe chair
+STOOL_MESH = "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back"     # city_shops.py's window-bar stool
 
 # ------------------------------------------------------------------ the plan (all from district_plan)
 SIDE = -1.0                                  # -1: the units sit inward of the shopfront line (the island)
@@ -175,6 +196,11 @@ MAT_SPEC = {
     "plate_display": (SF + "MI_SF_Plate_display2", "M_RWI_PlateDisplay", (0.7, 0.7, 0.68), 0.7, 0.0, 1.5),
     "plate_rack": (SF + "MI_SF_Plate_rack0", "M_RWI_PlateRack", (0.6, 0.6, 0.6), 0.7, 0.0, 1.5),
     "plate_gallery": (SF + "MI_SF_Plate_gallery1", "M_RWI_PlateGallery", (0.8, 0.8, 0.78), 0.7, 0.0, 1.5),
+    # framed art for the gallery's wall: the Art/Gallery canvases (job 89's art), cycled
+    "art_a": ("/Game/Art/Gallery/Materials/MI_Art_canvas_field", "M_RWI_ArtA", (0.55, 0.50, 0.44), 0.75, 0.0, 0.0),
+    "art_b": ("/Game/Art/Gallery/Materials/MI_Art_canvas_forms", "M_RWI_ArtB", (0.40, 0.44, 0.48), 0.75, 0.0, 0.0),
+    "art_c": ("/Game/Art/Gallery/Materials/MI_Art_canvas_gesture", "M_RWI_ArtC", (0.60, 0.56, 0.50), 0.75, 0.0, 0.0),
+    "art_d": ("/Game/Art/Gallery/Materials/MI_Art_photo_sea_dawn", "M_RWI_ArtD", (0.62, 0.58, 0.55), 0.70, 0.0, 0.0),
     "bulb": (LX + "M_Lifex_BulbWarm", "M_RWI_Bulb", (1.0, 0.78, 0.5), 0.4, 0.0, 12.0),
     "leaf": (LX + "MI_Lifex_Leaf_shrub_a", "M_RWI_Leaf", (0.04, 0.09, 0.03), 0.6, 0.0, 0.0),
     "soil": (LX + "M_Lifex_Soil", "M_RWI_Soil", (0.025, 0.022, 0.02), 0.95, 0.0, 0.0),
@@ -210,7 +236,7 @@ FLAVOURS = ("g_pist", "g_straw", "g_lemon", "g_van", "g_mint", "g_berry", "g_man
 M = {}
 
 
-def make_mat(name, rgb, rough, metal, emit):
+def make_mat(name, rgb, rough, metal, emit, soft=False):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -224,7 +250,32 @@ def make_mat(name, rgb, rough, metal, emit):
         log(f"  note: {name}: used_with_instanced_static_meshes not set ({e})")
     col = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
     col.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
-    mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
+    base = col
+    if soft:
+        # a woven/suede surface: fine noise mixes two close tones and a fresnel term lifts the pile at grazing angles
+        noise = mel.create_material_expression(m, unreal.MaterialExpressionNoise, -1000, -100)
+        for k, v in (("scale", 3.0), ("levels", 2), ("output_min", 0.0), ("output_max", 1.0), ("turbulence", True),
+                     ("quality", 2), ("noise_function", unreal.NoiseFunction.NOISEFUNCTION_GRADIENT_ALU)):
+            noise.set_editor_property(k, v)
+        dark = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -1000, -320)
+        dark.set_editor_property("constant", unreal.LinearColor(rgb[0] * 0.70, rgb[1] * 0.70, rgb[2] * 0.70, 1.0))
+        mix = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -720, -100)
+        mel.connect_material_expressions(dark, "", mix, "A")
+        mel.connect_material_expressions(col, "", mix, "B")
+        mel.connect_material_expressions(noise, "", mix, "Alpha")
+        fr = mel.create_material_expression(m, unreal.MaterialExpressionFresnel, -720, 220)
+        fr.set_editor_property("exponent", 3.0)
+        fr.set_editor_property("base_reflect_fraction", 0.0)
+        sheen = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -720, 360)
+        sheen.set_editor_property("constant", unreal.LinearColor(min(1.0, rgb[0] * 1.15 + 0.06),
+                                                                min(1.0, rgb[1] * 1.15 + 0.06),
+                                                                min(1.0, rgb[2] * 1.15 + 0.06), 1.0))
+        lit = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -440, 0)
+        mel.connect_material_expressions(mix, "", lit, "A")
+        mel.connect_material_expressions(sheen, "", lit, "B")
+        mel.connect_material_expressions(fr, "", lit, "Alpha")
+        base = lit
+    mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
     r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 150)
     r.set_editor_property("r", float(rough))
     mel.connect_material_property(r, "", MP.MP_ROUGHNESS)
@@ -251,7 +302,7 @@ def build_materials():
         if mat is None:
             if path:
                 log(f"  material {key}: {path} missing, making {name}")
-            mat = make_mat(name, rgb, rough, metal, emit)
+            mat = make_mat(name, rgb, rough, metal, emit, soft=key in ("linen", "charcoal"))
             made += 1
         else:
             reused += 1
@@ -646,7 +697,15 @@ def legs4(f, mk, x0, x1, y0, y1, z0, z1, t=4.0):
 
 
 def sofa(f, z, length, cloth, cush=None, depth=92.0, back_h=78.0, legs="bmetal"):
-    """Sofa with its seat facing +x: plinth, seat and back cushions with 1 cm gaps, arms, metal legs."""
+    """Sofa with its seat facing +x: the real lounge sofa mesh when it is there, else plinth, seat and back cushions
+    with 1 cm gaps, arms and metal legs."""
+    if length >= 150.0 and unreal.EditorAssetLibrary.does_asset_exist(SOFA_MESH):
+        # kt_furn_sofa_lounge: 210 x 90 x 90, pivot at the floor, its seat faces +y at yaw 0 (tower_lobby.py), so
+        # yaw - 90 faces the frame's +x; its length then runs along the frame's y, as the box sofa's did.
+        x, y = f.w(0.0, 0.0)
+        B.mesh(cloth, SOFA_MESH, x, y, z, yaw=f.yaw - 90.0)
+        count("sofas_real")
+        return
     cush = cush or cloth
     arm = 18.0
     hl = length / 2.0
@@ -666,6 +725,12 @@ def sofa(f, z, length, cloth, cush=None, depth=92.0, back_h=78.0, legs="bmetal")
 
 
 def armchair(f, z, cloth, cush=None):
+    if unreal.EditorAssetLibrary.does_asset_exist(ARMCHAIR_MESH):
+        # kt_furn_armchair_lounge: pivot at the floor, faces +x at yaw 0 (f10_waiting_area.py's face_deg convention)
+        x, y = f.w(0.0, 0.0)
+        B.mesh(cloth, ARMCHAIR_MESH, x, y, z, yaw=f.yaw)
+        count("armchairs_real")
+        return
     sofa(f, z, 88.0, cloth, cush, depth=86.0, back_h=80.0)
 
 
@@ -677,13 +742,35 @@ def low_table(f, z, sx, sy, top="blackstone", base="bmetal", h=40.0, round_=Fals
     else:
         f.box(top, -sx / 2, sx / 2, -sy / 2, sy / 2, z + h - 4.0, z + h)
         f.box(base, -sx / 2 + 12, sx / 2 - 12, -sy / 2 + 12, sy / 2 - 12, z, z + h - 4.0, shadow=False)
+    # what actually sits on a lounge table: a candle in a glass and a shallow stone bowl, both inside the top
+    ox = max(0.0, min(sx * 0.20, sx / 2.0 - 16.0))
+    f.cyl("glass_up", -ox, 0.0, z + h, z + h + 9.0, 4.6, shadow=False)
+    f.cyl("ivory", -ox, 0.0, z + h, z + h + 7.5, 3.6, shadow=False)              # the wax inside the glass
+    f.sph("flame", -ox, 0.0, z + h + 10.5, 1.4, 1.4, 2.5, shadow=False)          # a teardrop flame
+    f.cyl("stone_lt", ox, 0.0, z + h, z + h + 3.0, 9.0, shadow=False)
+    f.cyl("blackstone", ox, 0.0, z + h + 3.0, z + h + 3.2, 7.8, shadow=False)
+    count("table_dressing", 2)
 
 
 def rug(f, x0, x1, y0, y1, z, mk):
+    if unreal.EditorAssetLibrary.does_asset_exist(RUG_MESH):
+        # kt_furn_rug_office: 240 x 160 flat on the floor, pivot at its centre (tower_lobby.py's scale convention)
+        cx, cy = f.w((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+        # 0.5 cm over the floor: the rug is a flat plane and would flicker on the floor slab at the same height
+        B.add(mk, RUG_MESH, tf(cx, cy, z + 0.5, f.yaw, 0.0, 0.0, abs(x1 - x0) / 240.0, abs(y1 - y0) / 160.0, 1.0),
+              False)
+        count("rugs_real")
+        return
     f.box(mk, x0, x1, y0, y1, z + 0.3, z + 1.3, shadow=False)
 
 
 def floor_lamp(f, lx, ly, z, h=165.0):
+    if unreal.EditorAssetLibrary.does_asset_exist(LAMP_MESH):
+        # kt_furn_lamp_floor: 180 tall, pivot at the floor, round; scaled to the height the old lamp had
+        x, y = f.w(lx, ly)
+        B.mesh(None, LAMP_MESH, x, y, z, yaw=f.yaw, s=h / 180.0, shadow=False)
+        count("lamps_real")
+        return
     f.cyl("bmetal", lx, ly, z, z + 2.0, 16.0, shadow=False)
     f.cyl("bmetal", lx, ly, z + 2.0, z + h - 30.0, 1.4, shadow=False)
     f.cyl("linen", lx, ly, z + h - 34.0, z + h, 22.0, shadow=False)
@@ -697,13 +784,25 @@ def pendant(f, lx, ly, ceil_z, drop=95.0, r=16.0, shade="bmetal"):
 
 
 def chair(f, z, seat="charcoal", frame="bmetal"):
-    """Dining or cafe chair facing +x."""
+    """Dining or cafe chair facing +x: the real moulded-shell chair when it is there, else box seat and back."""
+    if unreal.EditorAssetLibrary.does_asset_exist(CHAIR_MESH):
+        # SM_f9_side_chair: +x faces forward at yaw 0 (city_shops.py's kit convention), pivot at the floor
+        x, y = f.w(0.0, 0.0)
+        B.mesh(seat, CHAIR_MESH, x, y, z, yaw=f.yaw)
+        count("chairs_real")
+        return
     legs4(f, frame, -22, 22, -22, 22, z, z + 43, t=3.0)
     f.box(seat, -22, 22, -22, 22, z + 43, z + 49)
     f.box(seat, -24, -19, -21, 21, z + 49, z + 88)
 
 
 def stool(f, z, seat="charcoal", h=76.0):
+    if unreal.EditorAssetLibrary.does_asset_exist(STOOL_MESH):
+        # SM_f9_stool_back: +x faces forward at yaw 0, pivot at the floor
+        x, y = f.w(0.0, 0.0)
+        B.mesh(seat, STOOL_MESH, x, y, z, yaw=f.yaw)
+        count("stools_real")
+        return
     f.cyl("bmetal", 0.0, 0.0, z, z + 1.5, 21.0, shadow=False)
     f.cyl("steel", 0.0, 0.0, z + 1.5, z + h - 6.0, 2.5, shadow=False)
     f.cyl("steel", 0.0, 0.0, z + 24.0, z + 26.0, 16.0, shadow=False)
@@ -752,6 +851,10 @@ def bar(f, z, length, top, front, ceil_z, rng):
         f.box(front, 28, 31, y - 4.0, y + 4.0, z + 12, z + 98, shadow=False)
     f.box(top, -40, 36, -hl - 3, hl + 3, z + 101, z + 106)                   # stone top, 6 cm overhang
     f.box("strip", 31.5, 32.5, -hl + 10, hl - 10, z + 99, z + 100.5, shadow=False)   # glow under the overhang
+    for gy in (-hl + 55.0, -hl + 100.0, hl - 85.0):                          # glasses set out on the counter
+        f.cyl("glass_up", 18.0, gy, z + 106.0, z + 117.0, 3.4, shadow=False)
+        f.cyl("glass", 18.0, gy, z + 117.0, z + 118.0, 3.4, shadow=False)
+    f.cyl("bottle", 8.0, hl - 45.0, z + 106.0, z + 136.0, 3.8, shadow=False)
     f.hcyl("steel", 44, 0.0, z + 22.0, length - 30.0, 2.5)                    # foot rail
     for y in (-hl + 20, 0.0, hl - 20):
         f.box("steel", 30, 44, y - 1.5, y + 1.5, z + 20.5, z + 23.5, shadow=False)
@@ -1455,6 +1558,12 @@ def bay(u, k, mode):
         f.box("stone", 1.0, 33.0, u0, u1 + 0.4, ext_in - 8.0, ZE0 + 2.0)
         if u_out > u_in + 0.1:                              # a recessed fill behind the ring closes the steps
             f.box("stone", 20.0, 33.0, u0, u1 + 0.4, int_in + 0.5, ext_in - 7.0, shadow=False)
+    # the keystone at the crown (its face 1 cm proud of the arch ring), a carved boss in each spandrel, and a
+    # shadow reveal under the entablature
+    f.box("stone_lt", -4.0, 30.0, -16.0, 16.0, CROWN - 1.0, ZE0 + 2.0)
+    for sgn in (-1.0, 1.0):
+        f.hcyl("stone_mid", 0.0, sgn * s * 0.55, CROWN + 18.0, 3.0, 11.0, along="x", shadow=False)
+    ring_box("black", th0, th1, off(0.0), off(1.0), ZE0 - 1.2, ZE0 - 0.2, shadow=False)
     # entablature, architrave fillet and cornice (ring tiles so neighbours close); every other bay sits 0.3-0.6 cm
     # higher, so the overlaps where neighbouring bays meet never share a face
     BAYN[0] += 1
@@ -1666,6 +1775,7 @@ def shallow_room(u):
             c.mesh(None, ESPRESSO, -10.0, -cl / 2 + 70.0, z + 106.0, yaw=180.0)
     for i in range(4):
         pendant(c, 0.0, -cl / 2 + (i + 0.5) * cl / 4, CEIL, drop=100.0, r=14.0, shade="steel")
+    menu_board(u, f, z, XB, pw)
     # tables in front of the counter
     tx = 280.0
     span = 2.0 * hw(u, tx) - 160.0
@@ -1676,6 +1786,12 @@ def shallow_room(u):
         tt.cyl("stone_lt", 0.0, 0.0, z + 70.0, z + 74.0, 34.0)
         tt.cyl("bmetal", 0.0, 0.0, z, z + 70.0, 3.5, shadow=False)
         tt.cyl("bmetal", 0.0, 0.0, z, z + 2.0, 24.0, shadow=False)
+        tt.cyl("ivory", 10.0, 0.0, z + 74.0, z + 74.8, 11.0, shadow=False)       # saucer
+        tt.cyl("ivory", 10.0, 0.0, z + 74.8, z + 79.0, 4.4, shadow=False)        # cup
+        tt.cyl("black", 10.0, 0.0, z + 79.0, z + 79.2, 3.6, shadow=False)        # coffee
+        tt.cyl("steel", -11.0, 0.0, z + 74.0, z + 86.0, 1.5, shadow=False)       # bud vase
+        tt.mesh("bloomw", LEAF_A, -11.0, 0.0, z + 86.0, yaw=rng.uniform(0, 360), s=0.16, sz=0.12, shadow=False)
+        count("cafe_tables")
         for sgn in (-1.0, 1.0):
             chair(tt.sub(0.0, sgn * 58.0, -sgn * 90.0), z, seat="ivory" if gel else "charcoal")
     for sgn in (-1.0, 1.0):
@@ -1683,6 +1799,40 @@ def shallow_room(u):
     f.light(f"l_{u.idx}_a", 300.0, 0.0, CEIL - 45.0, 28.0, 650.0)
     f.light(f"l_{u.idx}_b", 600.0, 0.0, CEIL - 45.0, 24.0, 520.0)
     count(v["kind"])
+
+
+def menu_board(u, f, z, xb, pw):
+    """A black framed menu board on the cafe's back wall over the counter, four lines of warm lit text."""
+    w = min(180.0, pw - 40.0)
+    y0 = -w / 2.0
+    x0 = xb - 9.0
+    f.box("black", x0, xb - 7.0, y0, y0 + w, z + 190.0, z + 262.0, shadow=False)
+    for zz in (188.0, 262.0):
+        f.box("bmetal", x0 - 1.0, xb - 6.0, y0 - 1.0, y0 + w + 1.0, z + zz, z + zz + 2.0, shadow=False)
+    for yy in (y0, y0 + w):
+        f.box("bmetal", x0 - 1.0, xb - 6.0, yy - 1.0, yy + 1.0, z + 188.0, z + 264.0, shadow=False)
+    items = ("GELATO  6.0", "CONE  4.0", "AFFOGATO  7.0") if u.v["kind"] == "gelato" \
+        else ("ESPRESSO  4.5", "POUR OVER  5.5", "PASTRY  4.0")
+    lines = ((u.v["sub"], 15.0), (items[0], 10.0), (items[1], 10.0), (items[2], 10.0))
+    tx, ty = f.w(x0 - 0.6, y0 + w / 2.0)
+    for j, (ln, sz) in enumerate(lines):
+        text_at(f"menu_{u.idx}_{j}", ln, tx, ty, z + 245.0 - j * 16.0, f.yaw + 180.0, sz, color=(235, 225, 205))
+    count("menu_boards")
+
+
+def gallery_art(f, z, x_wall, pw, rng):
+    """Three framed canvases on the gallery's back wall (Art/Gallery materials), recessed in black frames."""
+    arts = ("art_a", "art_b", "art_c", "art_d")
+    for i, ay in enumerate((-pw / 4.0, 0.0, pw / 4.0)):
+        w = min(rng.uniform(90.0, 130.0), pw / 4.0 - 20.0)
+        h = w * rng.uniform(0.72, 0.92)
+        z0 = z + rng.uniform(115.0, 150.0)
+        f.box("bmetal", x_wall - 2.5, x_wall, ay - w / 2.0 - 6.0, ay + w / 2.0 + 6.0, z0 + h, z0 + h + 6.0)
+        f.box("bmetal", x_wall - 2.5, x_wall, ay - w / 2.0 - 6.0, ay + w / 2.0 + 6.0, z0 - 6.0, z0)
+        f.box("bmetal", x_wall - 2.5, x_wall, ay - w / 2.0 - 6.0, ay - w / 2.0, z0, z0 + h)
+        f.box("bmetal", x_wall - 2.5, x_wall, ay + w / 2.0, ay + w / 2.0 + 6.0, z0, z0 + h)
+        f.box(arts[i % len(arts)], x_wall - 2.0, x_wall - 1.0, ay - w / 2.0, ay + w / 2.0, z0, z0 + h, shadow=False)
+        count("artworks")
 
 
 def shop_room(u):
@@ -1696,6 +1846,8 @@ def shop_room(u):
         f.box(v["plate"], XB - 6.0, XB - 1.0, -pw / 2, pw / 2, z + 40.0, z + 330.0, shadow=False)
         f.box("bmetal", XB - 5.0, XB, -pw / 2 - 5.0, pw / 2 + 5.0, z + 34.0, z + 40.0, shadow=False)
     shop_fittings(u, f, z, XB, pw, rng)
+    if v["style"] == "gallery":
+        gallery_art(f, z, XB - 6.0, pw, rng)
     for i in range(3):
         x = 180.0 + i * 160.0
         h = hw(u, x) - 30.0
@@ -1740,6 +1892,8 @@ def patio(u):
                 g.cyl("stone_lt", 0.0, 0.0, PZ + 70.0, PZ + 73.0, 30.0)
                 g.cyl("bmetal", 0.0, 0.0, PZ, PZ + 70.0, 2.8, shadow=False)
                 g.cyl("bmetal", 0.0, 0.0, PZ, PZ + 2.0, 22.0, shadow=False)
+                g.cyl("glass_up", 0.0, 0.0, PZ + 73.0, PZ + 80.0, 4.0, shadow=False)   # a table candle
+                g.sph("flame", 0.0, 0.0, PZ + 81.0, 1.2, 1.2, 2.0, shadow=False)
                 for sgn in (-1.0, 1.0):
                     chair(g.sub(0.0, sgn * 50.0, -sgn * 90.0), PZ)
         else:
@@ -1781,11 +1935,11 @@ def pergola(u, a, b):
             sag = 28.0 * 4.0 * t * (1.0 - t)
             f.sph("bulb", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, top - 10.0 - sag, 3.2, 3.2, 4.2, shadow=False)
             count("bulbs")
-        mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-        for j in range(1, 8):
-            t = j / 8.0
-            sag = 22.0 * 4.0 * t * (1.0 - t)
-            f.sph("bulb", mx + (40.0 - mx) * t * 0.92, my, top - 10.0 - sag, 3.2, 3.2, 4.2, shadow=False)
+    for (lx, ly, th) in posts:                              # each post's string swags back to the facade (x 0)
+        for j in range(1, 9):
+            t = j / 9.0
+            sag = 26.0 * 4.0 * t * (1.0 - t)
+            f.sph("bulb", lx * (1.0 - t), ly, top - 10.0 - sag, 3.2, 3.2, 4.2, shadow=False)
             count("bulbs")
     for (lx, ly, th) in posts:                              # a climbing jasmine at each post
         for j in range(3):
@@ -2094,8 +2248,8 @@ def fountain(zf, rng):
         nx, ny = polar(1336.0, d)
         B.cyl("bmetal", nx, ny, zf + 30.0, zf + 42.0, 4.0, shadow=False)          # nozzle on the rim's inner face
         prev = None
-        for s_i in range(13):
-            s = s_i / 12.0
+        for s_i in range(25):                                  # a smooth arc, not a chunky polyline
+            s = s_i / 24.0
             p = polar(1330.0 - 450.0 * s, d) + (zf + 40.0 + 4.0 * 135.0 * s * (1.0 - s) - 8.0 * s,)
             if prev is not None:
                 seg("jet", CYL, prev, p, 2.6, shadow=False)
