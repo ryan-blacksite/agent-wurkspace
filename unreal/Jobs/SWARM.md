@@ -572,7 +572,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 651 | `par_ziplines` | Ziplines across the hill parks and over a lagoon: launch towers with stairs, steel cables, landing decks, safety nets, a gear hut | `pzipx_` | `City/Paradise/Ziplines` |  | open |
 | 652 | `par_hammock_bars` | Hammock bars on the beaches: palm posts strung with hammocks, a thatched bar, low tables, lanterns, a sand path to the water | `phbsx_` | `City/Paradise/HammockBars` |  | open |
 | 653 | `par_river_beaches` | Town beaches along the River Walk: sand banks with steps into the water, umbrellas, loungers, a kiosk, lifeguard chair | `prvrx_` | `City/Paradise/RiverBeaches` |  | open |
-| 654 | `par_carousels` | Carousels on the piers and plazas: a domed carousel with horses and benches, mirrored centre, bulb lights, a ticket booth | `pcarx_` | `City/Paradise/Carousels` |  | open |
+| 654 | `par_carousels` | Carousels on the piers and plazas: a domed carousel with horses and benches, mirrored centre, bulb lights, a ticket booth | `pcarx_` | `City/Paradise/Carousels` |  | done |
 | 655 | `par_sky_lounges` | Sky lounges on the top floors of the tallest towers on the Strip and downtown: glass walls, a bar, lounge sofas, a telescope deck, warm lights | `pobsx_` | `City/Paradise/SkyLounges` |  | open |
 | 656 | `par_day_spas` | Day spas in the resort and wellness districts: a courtyard with a plunge pool, treatment cabanas, a steam house, reflecting pools, palms | `pspax_` | `City/Paradise/DaySpas` |  | done |
 | 657 | `par_glow_golf` | Glow-in-the-dark mini golf halls in the Neon District: black-lit holes with neon props, a lounge bar, arcade corner | `pgldx_` | `City/Paradise/GlowGolf` |  | done |
