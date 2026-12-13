@@ -1,13 +1,22 @@
-"""fix_r2_techpark: fix review findings in r2_techpark.py (job 116), base branch main (fix job 137 of the office
+"""pass_r2_techpark: photoreal pass on r2_techpark.py (job 116), edits that script in place (job 173 of the office
 swarm).
+
+SWARM.md job table, row 173, word for word:
+"Photoreal pass on r2_techpark.py (job 116), edits that script"
+
+SWARM.md, "Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers", layer 3 ("Detail and props"), word for word:
+"3. **Detail and props (94-111):** photoreal passes on scripts built before the bar. These edit the named script in
+place (same prefix, same folder): real meshes instead of engine cubes, real thickness and materials, lit glass,
+no browns, no people. Keep what it places where it places it unless something is plainly wrong; log any move."
 
 SWARM.md fix job 137, word for word:
 "fix_r2_techpark (r2_techpark.py): the terrace hedges ignore their 90 degree turn and run across the pool and
 footbridge, past the +-1700 cm terrace: turn them along the side borders and keep them inside the checked terrace."
 
 What this script is: the full r2_techpark.py build (label prefix tchx_, folder City/Ring2/TechPark; engine shapes
-and existing materials only) with exactly that fix, and nothing else changed. Same run contract: destroys only
-tchx_* actors at the start, checks every spot with city_clear.Clearance, additions only.
+and existing materials only, no new assets), including the earlier terrace-hedge fix below, plus this photoreal
+pass. Same run contract: destroys only tchx_* actors at the start, checks every spot with city_clear.Clearance,
+additions only.
 
 SWARM.md job table, row 116, word for word:
 "Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park"
@@ -71,6 +80,24 @@ Fixes vs r2_techpark.py on main (reviewed against the base):
   turned by `ya` at the border (f.sub(lx, ly, ya, 2.0)), so it runs along y: length 3200 (y +-1600, kerb +-1603)
   inside the terrace depth (y +-2300), width 70 (x 1481..1559), clear of the pool and coping (x +-425), the
   footbridge (x +-600), the border shrubs (x +-1380, out to 1435) and the corner lamps (y +-2200).
+
+Photoreal pass (job 173, pass_r2_techpark, Dec 13): edits this script in place (same prefix tchx_, same folder).
+Nothing the base job places is moved except the two floating sign mounts below (logged). On top of it:
+- real thickness and materials: every parapet ring (glass wings, lab block, rooftop bar) gets a dark-metal coping
+  cap 8 cm wider than the wall, a material break that reads from the air; the food hall's invented name mounts on
+  a black sign band spanning its portal jambs instead of floating 50 cm off the glass.
+- lit glass: unchanged (curtain walls already carry seeded lit panes, shopfronts have lit rooms and glowing
+  ceilings, stalls have back-wall glow, terraces and halls carry warm point lights). No new shadow-casting lights.
+- no browns: the palette stays pale stone, cool greys, black metal, glass and steel (the `bench_wood` key already
+  loads brushed steel; bark and soil read near-black; awnings are teal, umbrellas cream).
+- no people, no real brands, no new assets (engine shapes and the existing materials only).
+Moves (plainly wrong, fixed and logged here):
+- rooftop bar sign panel floated 3 cm off the stair-core face with its bottom edge on air: it now runs down to
+  z 340 so it mounts on the core face.
+- food hall sign floated 50 cm in front of the portal glass: it now sits 1.5 cm proud of the new sign band
+  (x 13.5, z 500, on the band face at x 12).
+- garage stair-core glass and rooftop-bar stair-core glass sat exactly coplanar with the stone face behind them
+  (Map Check flicker): each now stands 2-3 cm proud of its face.
 """
 import math
 import os
@@ -863,7 +890,7 @@ def garage(b, clear, rng, cx, cy, yaw, w, d, decks, what, core_mk="stone_white")
     f.boxc("gar_ramp", "concrete", ramp[0], ramp[1], lh / 2.0, 2 * ramp[2], rl, 25.0,
            roll=-math.degrees(math.atan2(lh, 2 * ramp[3])))
     f.box("gar_core", core_mk, core[0], core[1], 0.0, h, 2 * core[2], 2 * core[2])
-    f.box("gar_core_glass", "window_lit", core[0] + core[2] + 1.0, core[1], 40.0, h - 60.0, 2.0, 140.0)
+    f.box("gar_core_glass", "window_lit", core[0] + core[2] + 3.0, core[1], 40.0, h - 60.0, 2.0, 140.0)
     claim_site(clear, s, 20.0)
     bump("garage decks", decks)
     log(f"  {what}: {decks} decks")
@@ -921,11 +948,16 @@ def flat_spot(clear, f, lx, ly, w, d, h, what, slope=60.0):
 
 
 def parapet(f, w, d, z0, h=80.0, mk="stone_white", t=14.0):
-    """A parapet ring round a w x d roof at z0."""
+    """A parapet ring round a w x d roof at z0, with a dark-metal coping cap (a real material break that reads
+    from the air; the cap is wider than the wall, so no two faces are coplanar)."""
     f.box("parapet", mk, w / 2.0 - t / 2.0, 0.0, z0, z0 + h, t, d)
     f.box("parapet", mk, -w / 2.0 + t / 2.0, 0.0, z0, z0 + h, t, d)
     f.box("parapet", mk, 0.0, d / 2.0 - t / 2.0, z0, z0 + h, w - 2.0 * t, t)
     f.box("parapet", mk, 0.0, -d / 2.0 + t / 2.0, z0, z0 + h, w - 2.0 * t, t)
+    f.box("parapet_cap", "dark_metal", w / 2.0 - t / 2.0, 0.0, z0 + h, z0 + h + 6.0, t + 8.0, d)
+    f.box("parapet_cap", "dark_metal", -w / 2.0 + t / 2.0, 0.0, z0 + h, z0 + h + 6.0, t + 8.0, d)
+    f.box("parapet_cap", "dark_metal", 0.0, d / 2.0 - t / 2.0, z0 + h, z0 + h + 6.0, w - 2.0 * t, t + 8.0)
+    f.box("parapet_cap", "dark_metal", 0.0, -d / 2.0 + t / 2.0, z0 + h, z0 + h + 6.0, w - 2.0 * t, t + 8.0)
 
 
 def roof_plant(f, lx, ly, z0, label="plant"):
@@ -1255,8 +1287,8 @@ def rooftop_bar_block(b, clear, rng, block, name):
         rf.cyl("heater_head", "black", lx, ly, 210.0, 230.0, 16.0)
         rf.cyl("heater_glow", "bulb", lx, ly, 200.0, 210.0, 10.0)
     rf.box("bar_core", "stone_light", -D / 2.0 + 420.0, W / 2.0 - 420.0, 3.0, 400.0, 620.0, 620.0)
-    rf.box("bar_core_glass", "window_lit", -769.0, W / 2.0 - 420.0, 3.0, 380.0, 2.0, 500.0)
-    rf.box("bar_sign_panel", "black", -763.0, W / 2.0 - 420.0, 400.0, 560.0, 8.0, 560.0)
+    rf.box("bar_core_glass", "window_lit", -767.0, W / 2.0 - 420.0, 3.0, 380.0, 2.0, 500.0)
+    rf.box("bar_sign_panel", "black", -763.0, W / 2.0 - 420.0, 340.0, 560.0, 8.0, 560.0)
     rf.text("bar_sign", name, -751.0, W / 2.0 - 420.0, 480.0, 26.0, (255, 225, 185), yaw=0.0)
     for lx, ly in ((500.0, 0.0), (-500.0, 800.0), (-500.0, -800.0), (900.0, 0.0)):
         rf.light("bar_light", lx, ly, 260.0, 420.0, 1000.0, (255, 200, 150))
@@ -1290,6 +1322,7 @@ def food_hall_block(b, clear, rng, block, name, stall_names):
                   room=300.0, sill=20.0)
     ff.box("hall_portal_glass", "glass", -2.0, 0.0, 90.0, 420.0, 2.0, 300.0)
     ff.box("hall_portal_frame", "black", 4.0, 0.0, 420.0, 440.0, 18.0, 340.0)
+    ff.box("hall_sign_band", "black", 4.0, 0.0, 440.0, 560.0, 16.0, 340.0)   # the hall sign mounts on this band
     for sy in (-1.0, 1.0):
         ff.box("hall_portal_jamb", "black", 4.0, sy * 155.0, 90.0, 420.0, 16.0, 14.0)
     canopy(ff, 0.0, 0.0, 470.0, 300.0, 800.0, yaw=90.0, posts=False, edge="steel")
@@ -1365,7 +1398,7 @@ def food_hall_block(b, clear, rng, block, name, stall_names):
             f.ell("pendant_bulb", "bulb", lx, ly, 632.0, 9.0, 9.0, 10.0)
     f.box("hall_bar", "stone_grey", -300.0, W / 2.0 - 900.0, 94.0, 210.0, 700.0, 150.0)
     f.box("hall_bar_top", "brass", -300.0, W / 2.0 - 900.0, 210.0, 218.0, 740.0, 180.0)
-    ff.text("hall_sign", name, 10.0, 0.0, 520.0, 34.0, (250, 240, 220))
+    ff.text("hall_sign", name, 13.5, 0.0, 500.0, 34.0, (250, 240, 220))
     f.light("hall_light", 0.0, 0.0, 900.0, 900.0, 2200.0, (255, 220, 175))
     claim_site(clear, s, 20.0)
     log(f"food hall on {block}: glass hall, 12 stalls, mezzanine, ground {s['mn']:.0f}..{s['mx']:.0f}")
