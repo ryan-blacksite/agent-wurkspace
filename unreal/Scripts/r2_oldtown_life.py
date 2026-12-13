@@ -37,6 +37,41 @@ Rules this script keeps:
 - Repeated parts are instanced: one InstancedStaticMeshComponent actor per part, mesh and material.
 - Real point lights are few and cast no shadows; bulbs, lanterns and wires are emissive.
 
+Dec 13 photoreal pass (job 180 `pass_r2_oldtown_life`, same prefix `otwl_`, same folder
+`City/Ring2/OldTown/Life`, edits this script in place: real thickness and materials, lit glass, no browns,
+no people). Nothing moves except sub-centimetre seating tweaks logged below; every footprint, height and top
+is unchanged. What changed:
+- market stall sign: the brass edge bar's front face sat coplanar with the black sign board's front face
+  (both at local x 213.5, flicker); the edge bar moved 0.5 cm back so the board sits 0.5 cm proud of it.
+- market stall counter glow strip floated 1 cm off the counter face (face at 120, strip at 121-122); it now
+  sits flush-backed on the face (120-121), 1 cm proud.
+- market stall counter top sat exactly on the counter box (coplanar seat at z 92); it now overlaps 0.5 cm
+  into the counter (91.5-95.5), same top height within half a centimetre.
+- bistro table brass rim sat exactly under the stone top (coplanar ring at z 70); the top now overlaps
+  0.5 cm into the rim (69.5-73.5) with no seat and no gap.
+- flower boxes: the stone lip sat exactly on the trough body (coplanar seat at z 40) and the soil top sat
+  exactly flush with the lip top (coplanar at z 46); the lip now overlaps 0.5 cm into the body and the soil
+  sits 0.5 cm below the lip top, the same fix the gardens pass made to its beds.
+- festoon spans: the wire was 1.6 cm thick; it is now 1.0 cm (0.5 radius), a real cable next to the bulbs.
+- festoon posts: the cap sat exactly on the post top (open seat) and the glowing finial floated 2 cm over the
+  cap; the cap now overlaps 1 cm down the post and the finial sits 4 cm lower with its foot buried in the cap.
+- bistro tables: with the top moved, the umbrella pole foot is buried 0.5 cm in the top (was butt-jointed
+  on the top face).
+- bistro chairs: the legs met the seat underside exactly; they now run 0.5 cm into the seat.
+- market stalls: the counter top dropped 0.5 cm into the counter, so the crates, buckets, stems, blooms and
+  loaves each dropped the same 0.5 cm (loaves 2.5 cm: they floated) and sit on the top again.
+- market stalls: the rear posts could poke ~1 cm through the sloped awning; they now end 1 cm inside it. The
+  brass back rail sat flush with the back wall top (coplanar over 320 cm of wallhead, a flicker line from the
+  air); it now caps the wall 0.5 cm proud.
+- bicycles: the wheels were solid dark discs (a 68 cm cylinder slab) with the rim and spokes buried inside
+  them, invisible; each wheel is now an open spoked wheel that reads as a bicycle up close - a 10-segment
+  tyre ring and an 8-segment rim ring at the same 68 cm outer diameter and the same centres and ground
+  contact, with the four spoke bars shortened to the rim so they show through the open wheel. Frame tubes,
+  fork, bars, saddle, chain and basket are untouched.
+Palette check: stone, pale stone, white trim, black and dark metal, brushed steel, brass, glass, cream/red/
+green awnings, warm bulbs, lantern glow and car paints only; soil and leaf greens read dark neutral; no brown
+facades, awnings or furniture (the wicker-look basket stays stone grey, never rattan brown).
+
 Run in the live editor (PC session only, after job 113 r2_oldtown):
     py "Scripts/r2_oldtown_life.py"
 Log: r2_oldtown_life.txt next to this script.
@@ -418,12 +453,12 @@ def chair(ff):
     ff.box("ch_back", "chair", -19.0, 0.0, 46.0, 88.0, 3.0, 38.0)
     ff.box("ch_back_rail", "brass", -21.5, 0.0, 84.0, 88.0, 2.0, 38.0)
     for dx, dy in ((-17.0, -16.0), (-17.0, 16.0), (17.0, -16.0), (17.0, 16.0)):
-        ff.box("ch_leg", "black", dx, dy, 0.0, 43.0, 2.5, 2.5)
+        ff.box("ch_leg", "black", dx, dy, 0.0, 43.5, 2.5, 2.5)  # 0.5 into the seat: never floating
 
 
 def cafe_table(ff, rng, chairs=3, umbrella=None):
     """A round bistro table with chairs facing it and, if umbrella, a market umbrella over it."""
-    ff.cyl("ct_top", "table_top", 0.0, 0.0, 70.0, 74.0, 38.0)
+    ff.cyl("ct_top", "table_top", 0.0, 0.0, 69.5, 73.5, 38.0)  # 0.5 into the brass rim: no seat, no gap
     ff.cyl("ct_edge", "brass", 0.0, 0.0, 68.0, 70.0, 40.0)
     ff.cyl("ct_stem", "black", 0.0, 0.0, 2.0, 68.0, 3.0)
     ff.cyl("ct_foot", "black", 0.0, 0.0, 0.0, 2.0, 22.0)
@@ -432,7 +467,7 @@ def cafe_table(ff, rng, chairs=3, umbrella=None):
         cf = ff.sub(*rel(0.0, 0.0, a, 64.0, 0.0), yaw=a + 180.0)   # each chair faces the table
         chair(cf)
     if umbrella:
-        ff.cyl("umb_pole", "black", 0.0, 0.0, 74.0, 245.0, 2.2)
+        ff.cyl("umb_pole", "black", 0.0, 0.0, 73.0, 245.0, 2.2)  # foot buried 0.5 in the top: never floating
         for k in range(4):
             a = k * 90.0
             cx, cy = rel(0.0, 0.0, a, 62.0, 0.0)
@@ -447,8 +482,8 @@ def flower_box(b, clear, f, lx, ly, rng, width=180.0, what="flower box"):
     if pf is None:
         return False
     pf.box("fb_body", "planter", 0.0, 0.0, 0.0, 40.0, 40.0, width)
-    pf.box("fb_lip", "stone_trim", 0.0, 0.0, 40.0, 46.0, 46.0, width + 8.0)
-    pf.box("fb_soil", "soil", 0.0, 0.0, 42.0, 46.0, 32.0, width - 12.0)
+    pf.box("fb_lip", "stone_trim", 0.0, 0.0, 39.5, 46.0, 46.0, width + 8.0)  # 0.5 into the body: no coplanar seat
+    pf.box("fb_soil", "soil", 0.0, 0.0, 42.0, 45.5, 32.0, width - 12.0)  # 0.5 below the lip top: no coplanar top
     n = max(2, int(width / 30.0))
     for i in range(n):
         u = -width / 2.0 + 15.0 + (width - 30.0) * i / (n - 1)
@@ -494,15 +529,21 @@ def cafe_pavilion(b, clear, rng, f, lx, ly, what):
 
 
 def bike(bf, rng, paint):
-    """A bicycle in bf (facing +x): tyres, rims, hubs, a diamond frame, fork, bars, saddle, chain and a basket."""
+    """A bicycle in bf (facing +x): open spoked wheels, a diamond frame, fork, bars, saddle, chain and a basket."""
     R = 34.0
     for wx in (-52.0, 52.0):
-        bf.rod("bk_tyre", "tyre", wx, 0.0, R, 4.0, R, roll=90.0)
-        bf.rod("bk_rim", "rim", wx, 0.0, R, 4.6, R - 4.0, roll=90.0)
+        for k in range(10):                    # tyre as a 10-segment ring (outer 34, same ground contact)
+            a0, a1 = math.radians(k * 36.0), math.radians((k + 1) * 36.0)
+            rod_to(bf, "bk_tyre", "tyre", wx + 31.5 * math.cos(a0), 0.0, R + 31.5 * math.sin(a0),
+                   wx + 31.5 * math.cos(a1), 0.0, R + 31.5 * math.sin(a1), 2.5)
+        for k in range(8):                     # rim as an 8-segment ring inside the tyre
+            a0, a1 = math.radians(k * 45.0), math.radians((k + 1) * 45.0)
+            rod_to(bf, "bk_rim", "rim", wx + 26.0 * math.cos(a0), 0.0, R + 26.0 * math.sin(a0),
+                   wx + 26.0 * math.cos(a1), 0.0, R + 26.0 * math.sin(a1), 1.2)
         bf.rod("bk_hub", "chrome", wx, 0.0, R, 6.0, 2.4, roll=90.0)
-        for k in range(4):                       # four spoke bars read as a wheel at 3 m
+        for k in range(4):                       # four diameter bars read as eight spokes through the open wheel
             a = k * 45.0 + 22.5
-            bf.rod("bk_spoke", "chrome", wx, 0.0, R, 2.0 * (R - 6.0), 0.5, pitch=a)
+            bf.rod("bk_spoke", "chrome", wx, 0.0, R, 52.0, 0.5, pitch=a)
     rear, front, bb, st, ht = (-52.0, R), (52.0, R), (0.0, 32.0), (-18.0, 84.0), (36.0, 74.0)
     for a, c in (((rear[0], 0.0, rear[1]), (st[0], 0.0, st[1])),        # seat stays
                  ((rear[0], 0.0, rear[1]), (bb[0], 0.0, bb[1])),        # chain stays
@@ -579,14 +620,14 @@ def market_stall(b, clear, rng, f, lx, ly, yaw, name, kind, tag, what):
         return False
     awning = {"produce": "awning_red", "flower": "awning_green", "bread": "awning_cream"}[kind]
     sf.box("ms_counter", "stone_light", 90.0, 0.0, 0.0, 92.0, 60.0, 330.0)
-    sf.box("ms_top", "table_top", 90.0, 0.0, 92.0, 96.0, 72.0, 340.0)
-    sf.box("ms_counter_glow", "glow", 121.5, 0.0, 36.0, 39.0, 1.0, 300.0)
+    sf.box("ms_top", "table_top", 90.0, 0.0, 91.5, 95.5, 72.0, 340.0)  # 0.5 into the counter: no coplanar seat
+    sf.box("ms_counter_glow", "glow", 120.5, 0.0, 36.0, 39.0, 1.0, 300.0)  # backed on the counter face, 1 cm proud
     sf.box("ms_kick", "dark_metal", 90.0, 0.0, 0.0, 10.0, 62.0, 330.0)
     for sy in (-1.0, 1.0):
-        sf.cyl("ms_post", "dark_metal", -110.0, sy * 160.0, 0.0, 280.0, 4.5)
+        sf.cyl("ms_post", "dark_metal", -110.0, sy * 160.0, 0.0, 277.0, 4.5)  # tops stay inside the awning
         sf.cyl("ms_post_foot", "black", -110.0, sy * 160.0, 0.0, 6.0, 8.0)
     sf.box("ms_back", "dark_metal", -118.0, 0.0, 96.0, 240.0, 4.0, 320.0)
-    sf.box("ms_back_rail", "brass", -116.0, 0.0, 236.0, 240.0, 6.0, 320.0)
+    sf.box("ms_back_rail", "brass", -116.0, 0.0, 236.0, 240.5, 6.0, 320.0)  # a brass cap 0.5 proud: no coplanar top
     for zz in (118.0, 152.0, 186.0, 220.0):
         sf.box("ms_shelf", "stone_white", -95.0, 0.0, zz, zz + 3.0, 20.0, 300.0)
         sf.box("ms_shelf_glow", "bulb_warm", -84.5, 0.0, zz - 1.2, zz, 1.0, 292.0)
@@ -603,27 +644,27 @@ def market_stall(b, clear, rng, f, lx, ly, yaw, name, kind, tag, what):
     if kind == "produce":
         for k in range(4):
             cy = -120.0 + k * 80.0
-            sf.box("ms_crate", "stone_white", 92.0, cy, 96.0, 112.0, 52.0, 64.0)
+            sf.box("ms_crate", "stone_white", 92.0, cy, 95.5, 111.5, 52.0, 64.0)  # feet on the counter top
             for j in range(6):
                 sf.ell("ms_fruit", "flower_red" if (k + j) % 3 else "box_leaf", 92.0 + rng.uniform(-14.0, 14.0),
-                       cy + rng.uniform(-22.0, 22.0), 118.0, 7.0, 7.0, 6.0)
+                       cy + rng.uniform(-22.0, 22.0), 117.5, 7.0, 7.0, 6.0)
     elif kind == "flower":
         for k in range(5):
             cy = -120.0 + k * 60.0
-            sf.cyl("ms_bucket", "steel", 92.0, cy, 96.0, 122.0, 12.0)
+            sf.cyl("ms_bucket", "steel", 92.0, cy, 95.5, 121.5, 12.0)  # feet on the counter top
             for j in range(4):
-                sf.cyl("ms_stem", "box_leaf", 92.0, cy, 118.0, 142.0, 0.7)
+                sf.cyl("ms_stem", "box_leaf", 92.0, cy, 117.5, 141.5, 0.7)
                 sf.ell("ms_bloom", "flower_white" if (k + j) % 2 else "flower_red", 92.0,
-                       cy + rng.uniform(-7.0, 7.0), 148.0, 6.0, 6.0, 6.0)
+                       cy + rng.uniform(-7.0, 7.0), 147.5, 6.0, 6.0, 6.0)
     else:
         for k in range(6):
-            sf.ell("ms_loaf", "table_top", 92.0, -130.0 + k * 52.0, 104.0, 16.0, 9.0, 6.0)
+            sf.ell("ms_loaf", "table_top", 92.0, -130.0 + k * 52.0, 101.5, 16.0, 9.0, 6.0)  # bellies on the top
     for zz in (130.0, 164.0, 198.0):
         for k in range(5):
             sf.ell("ms_jar", rng.choice(("flower_red", "flower_white", "box_leaf")), -90.0,
                    -110.0 + k * 55.0, zz + 11.0, 6.0, 6.0, 8.0)
     sf.box("ms_sign", "black", 211.0, 0.0, 220.0, 242.0, 5.0, 190.0)
-    sf.box("ms_sign_edge", "brass", 210.0, 0.0, 220.0, 222.0, 7.0, 190.0)
+    sf.box("ms_sign_edge", "brass", 209.5, 0.0, 220.0, 222.0, 7.0, 190.0)  # board front 0.5 proud: no coplanar face
     sf.box("ms_sign_arm", "dark_metal", 202.0, 0.0, 242.0, 244.0, 18.0, 6.0)
     sf.text(f"ms_sign_text_{tag}", name, 216.0, 0.0, 231.0, 11.0, (255, 226, 186))
     sf.light(f"ms_light_{int(sf.ox)}_{int(sf.oy)}", 0.0, 0.0, 200.0, 180.0, 520.0, (255, 186, 120))
@@ -661,7 +702,7 @@ def festoon(b, clear, f, x0, y0, wz0, x1, y1, wz1, sag=60.0, step=250.0, what="b
     # width/depth, in the frame's local z), so spans came out as metre-long rods at the wrong height.
     wpts = [f.world(px, py) + (pz,) for px, py, pz in pts]
     for a, c in zip(wpts, wpts[1:]):
-        b.seg("fst_wire", "wire", a, c, 0.8)
+        b.seg("fst_wire", "wire", a, c, 0.5)  # a real 1 cm cable next to the bulbs
     for i, p in enumerate(pts[1:-1]):
         f.cyl("fst_holder", "black", p[0], p[1], p[2] - 2.7 - f.oz, p[2] - f.oz, 1.6)
         f.ell("fst_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 9.0 - f.oz, 4.0, 4.0, 5.5)
@@ -675,8 +716,8 @@ def festoon_post(b, clear, f, lx, ly, what, h=430.0):
     if rf is None:
         return None
     rf.cyl("fp_post", "black", 0.0, 0.0, -2.0, h - 20.0, 5.0)
-    rf.cyl("fp_cap", "black", 0.0, 0.0, h - 20.0, h - 12.0, 8.0)
-    rf.ell("fp_finial", "bulb_warm", 0.0, 0.0, h - 4.0, 5.0, 5.0, 6.0)
+    rf.cyl("fp_cap", "black", 0.0, 0.0, h - 21.0, h - 12.0, 8.0)  # 1 cm over the post top: no open seat
+    rf.ell("fp_finial", "bulb_warm", 0.0, 0.0, h - 8.0, 5.0, 5.0, 6.0)  # foot buried in the cap: never floating
     bump("festoon posts")
     return lx, ly, rf.oz + h - 14.0
 
