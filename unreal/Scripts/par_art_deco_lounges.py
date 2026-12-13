@@ -29,6 +29,42 @@ deco crown fins), a round-canopy bar with stools and a lit back-bar, four lounge
 table and two umbrellas, corner planters with palms and shrubs, festoon lights, a lit
 invented-name sign and warm shadowless night lights.
 
+Photoreal pass (job 507, pass_par_art_deco_lounges): edits this script in place, same prefix
+padx_, same folder City/Paradise/ArtDecoLounges. The author was Muse Spark (Meta family); this
+pass is by Qwen4 (a different family), per the SWARM row. Spots, candidates and every placement
+stay where the 411 author put them, except the one plainly-wrong find below (the wall across
+the step-on). The Content kit has no lounger, umbrella or bar mesh to reuse (the same situation
+pass_night_marina found for its props), so those stay turned assemblies of the engine shapes at
+real proportions; the one kit mesh that fits, the lathe-turned SM_Lifex_RoundPlanter, replaces
+the engine-cylinder pots. What changed:
+  1. P1 (bug): the curved back wall ran straight across the step-on root (the arc's crown sits
+     at local lx 0; the root rect is lx 0..80, ly +-160), so every pavilion was sealed and no
+     guest could ever walk in. The two crown segments are now skipped, leaving a ~186 cm door
+     opening: dark jambs frame it, a pastel header closes over it, a neon lintel runs under the
+     header and a neon crown piece keeps the trim line unbroken over the door. The 180 deg deco
+     fin stays (it reads as the crest over the door, now bedded 2 cm into the header). The
+     invented-name sign moved from the wall's water face (where the door now is) to the
+     header's shore face, so it greets arrivals off the promenade instead of hanging over water.
+  2. P2: planters are the real lathe-turned SM_Lifex_RoundPlanter mesh (r 61, top z 50 at scale
+     1, the street_life kit mesh used by city_shops/par_fountain_show/amen_music_r) scaled to
+     r 95 (palm planters) and r 85/58 (shrub planters) in M_Lifex_PlanterStone, with the soil
+     showing below the rim and the palm/shrub rooted through it; the engine-cylinder pot stays
+     as the logged fallback if the mesh is ever missing.
+  3. P2: lit portholes: a warm emissive disc inside every porthole behind the glass disc.
+  4. P2: the bar counter gets a fluted deco front (8 steel reeds); its glow strip moved from
+     mid-front (where it crossed nothing and lit nothing) to under the top lip; the back-bar
+     shelves and glow strip are bedded into the back panel (they used to float 3-21 cm off it)
+     and the bottles bedded 1 cm into the shelves; the foot rail hangs on two steel arms out of
+     the counter (it floated).
+  5. P2: loungers get a rolled bolster pillow at the head, peach/aqua to match each side's
+     umbrella. Festoon bulbs now hang from steel sockets under the wire (they floated 2.5 cm
+     below it) and the pole caps are bedded 2 cm into the poles.
+  6. P2: exact-coplanar butts bedded 1-5 cm instead of touching face to face (canopy hub into
+     the canopy, stool post into foot and seat, table pedestal into foot and top, counter into
+     the top, rail lamp post into base and globe, festoon cap into pole); every wall segment
+     now stands on a dark base plinth proud of the wall, so the pastel meets the deck on a
+     shadow line.
+
 Where (found at run time, nothing guessed in advance): deck rectangles starting at the
 coping's water face (west: x 6500..7900; south: y -9000..-7600), 22 m along the shore, with a
 step-on root butted edge-on at the coping. Every candidate must pass, in order: River Walk
@@ -104,6 +140,10 @@ MATS = {
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+# The lathe-turned street-life kit planter (foot z 0, top z 50, r 61 at scale 1; the same mesh
+# city_shops, par_fountain_show and amen_music_r use). Optional: the cylinder pot is the fallback.
+ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"
+RP = [False]   # whether ROUND_PLANTER loaded at run time
 
 M = {}
 LOG = []
@@ -183,7 +223,9 @@ def load_materials():
     for path in (PALM, SHRUB, TEXT_MAT):
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required asset missing: {path}")
-    log(f"materials: {len(M)} existing assets loaded, none created yet; palm, shrub and text present")
+    RP[0] = eal.does_asset_exist(ROUND_PLANTER)
+    log(f"materials: {len(M)} existing assets loaded, none created yet; palm, shrub and text present; "
+        f"round planter mesh {'present' if RP[0] else 'MISSING - cylinder pots instead'}")
 
 
 def _node(mat, cls):
@@ -318,8 +360,8 @@ class Batch:
             return
         self._put(label, CONE, mk, xform(x, y, z, yaw, 0.0, 0.0, 2.0 * r / 100.0, 2.0 * r / 100.0, h / 100.0))
 
-    def mesh(self, label, mesh_path, x, y, z, yaw=0.0, s=1.0):
-        self._put(label, mesh_path, None, xform(x, y, z, yaw, 0.0, 0.0, s, s, s))
+    def mesh(self, label, mesh_path, x, y, z, yaw=0.0, s=1.0, mk=None):
+        self._put(label, mesh_path, mk, xform(x, y, z, yaw, 0.0, 0.0, s, s, s))
         bump("props")
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
@@ -631,7 +673,7 @@ def build_rails(f, t):
 
 def rail_lamp(f, lx, ly, t):
     f.cyl("lamp_base", "darkmetal", lx, ly, t, t + 14.0, 17.0)
-    f.cyl("lamp_post", "black", lx, ly, t + 14.0, t + 280.0, 6.0)
+    f.cyl("lamp_post", "black", lx, ly, t + 12.0, t + 282.0, 6.0)   # bedded 2 cm into base and globe
     f.ell("lamp_globe", "bulb", lx, ly, t + 296.0, 17.0, 17.0, 19.0)
     f.cyl("lamp_cap", "darkmetal", lx, ly, t + 312.0, t + 318.0, 23.0)
     bump("lamps")
@@ -655,58 +697,87 @@ def arc_segments():
     return segs
 
 
+# The two crown wall segments (centres at ly +-49) are skipped for the door; the kept neighbours'
+# butt ends land at ly +-93, so the opening is ~186 cm wide and the step-on (ly +-160) reaches it.
+DOOR_SKIP_LY = 100.0
+
+
 def build_wall(f, tag, t, pastel, neon, name):
-    """Pastel half-round wall with portholes, streamline bands, neon crown trim and the name sign."""
+    """Pastel half-round wall with portholes, streamline bands, neon crown trim, a door at the
+    crown (the step-on lands there) and the name sign over the door on the shore face."""
     for (lx, ly, yaw, half) in arc_segments():
+        if abs(ly) < DOOR_SKIP_LY:
+            continue
         g = f.sub(lx, ly, yaw)
-        g.box("wall", pastel, 0.0, 0.0, t, t + 330.0, half * 2.0, 30.0)
+        g.box("wall_base", "darkmetal", 0.0, 0.0, t, t + 14.0, half * 2.0 + 2.0, 34.0)
+        g.box("wall", pastel, 0.0, 0.0, t + 12.0, t + 330.0, half * 2.0, 30.0)
         g.box("band_lo", "cream", 0.0, 16.0, t + 90.0, t + 102.0, half * 2.0, 3.0)
         g.box("band_hi", "cream", 0.0, 16.0, t + 250.0, t + 262.0, half * 2.0, 3.0)
         # Porthole: dark rim ring through the wall (axis along local y, the wall normal) with
-        # the glass disc proud of the rim on both faces so the glazing reads.
+        # the glass disc proud of the rim on both faces so the glazing reads, and a warm emissive
+        # disc inside it so the port reads lit from the terrace at night.
         g.rod("port_ring", "darkmetal", 0.0, 0.0, t + 175.0, 36.0, 52.0, roll=90.0)
         g.rod("port_glass", "glass", 0.0, 0.0, t + 175.0, 40.0, 44.0, roll=90.0)
+        g.rod("port_glow", "bulb", 0.0, 0.0, t + 175.0, 32.0, 30.0, roll=90.0)
         g.box("neon", neon, 0.0, 0.0, t + 326.0, t + 334.0, half * 2.0, 34.0)
         g.box("glow", neon, 0.0, 16.5, t + 222.0, t + 228.0, half * 2.0, 3.0)
-    # Deco crown fins sit on the wall top (never floating: their bases overlap the wall top).
+    # Door at the crown, where the step-on root lands: dark jambs framing the opening, a pastel
+    # header over it, a neon lintel under the header and a neon crown piece keeping the trim line
+    # unbroken. Jambs and header stand proud of the wall faces (36-44 cm deep vs the wall's 30),
+    # so no face is coplanar with a neighbour's; every joint is bedded 1-2 cm, never exact.
+    for s in (1.0, -1.0):
+        f.box("door_jamb", "darkmetal", 2.0, s * 100.0, t, t + 242.0, 36.0, 26.0)
+    f.box("door_header", pastel, 2.0, 0.0, t + 240.0, t + 328.0, 40.0, 230.0)
+    f.box("door_lintel", neon, 2.0, 0.0, t + 231.0, t + 238.0, 44.0, 236.0)
+    f.box("door_crown", neon, 2.0, 0.0, t + 326.0, t + 334.0, 36.0, 192.0)
+    # Deco crown fins sit on the wall top / header top (never floating: their bases overlap).
     for a_deg in (150.0, 180.0, 210.0):
         a = math.radians(a_deg)
         lx, ly = ARC_CX + ARC_R * math.cos(a), ARC_R * math.sin(a)
-        f.box("fin", pastel, lx, ly, t + 330.0, t + 430.0, 90.0, 26.0, yaw=a_deg + 90.0)
+        f.box("fin", pastel, lx, ly, t + 326.0, t + 430.0, 90.0, 26.0, yaw=a_deg + 90.0)
         f.box("fin_neon", neon, lx, ly, t + 428.0, t + 438.0, 94.0, 30.0, yaw=a_deg + 90.0)
-    # Name sign: lit letters floating just off the wall's water face at the arc middle.
-    a = math.radians(180.0)
-    sx, sy = ARC_CX + (ARC_R - 15.0) * math.cos(a), (ARC_R - 15.0) * math.sin(a)
-    f.text(f"{tag}_sign", name, sx + 14.0, sy, t + 295.0, 52.0, (255, 240, 220))
+    # Name sign: lit letters on the header's shore face over the door, so it greets arrivals
+    # off the promenade (the water face used to be where the door now is).
+    f.text(f"{tag}_sign", name, -23.0, 0.0, t + 284.0, 52.0, (255, 240, 220), yaw=180.0)
 
 
 def build_bar(f, t, pastel, neon):
     """Round-canopy bar: disc canopy on posts with a neon rim, counter, stools, lit back-bar."""
     for (px, py) in ((300.0, -300.0), (300.0, 300.0), (800.0, -300.0), (800.0, 300.0)):
-        f.cyl("can_post", "steel", px, py, t, t + 290.0, 7.0)
+        f.cyl("can_post", "steel", px, py, t, t + 292.0, 7.0)   # bedded 2 cm into the canopy
     f.cyl("canopy", "white", 550.0, 0.0, t + 290.0, t + 308.0, 450.0)
     f.cyl("canopy_rim", neon, 550.0, 0.0, t + 282.0, t + 290.0, 458.0)
-    f.cyl("canopy_hub", "steel", 550.0, 0.0, t + 270.0, t + 290.0, 30.0)
-    f.box("counter", pastel, 550.0, 0.0, t, t + 105.0, 110.0, 560.0)
+    f.cyl("canopy_hub", "steel", 550.0, 0.0, t + 270.0, t + 294.0, 30.0)   # bedded 4 cm into the canopy
+    f.box("counter", pastel, 550.0, 0.0, t, t + 107.0, 110.0, 560.0)       # bedded 2 cm into the top
     f.box("ctop", "baystone", 550.0, 0.0, t + 105.0, t + 115.0, 126.0, 580.0)
-    f.box("cstrip", "glowwarm", 608.0, 0.0, t + 50.0, t + 56.0, 6.0, 480.0)
+    # Fluted deco front: 8 steel reeds standing half-proud of the counter's water face, heads
+    # 3 cm under the glow strip (no two surfaces meet exactly).
+    for ly in (-210.0, -150.0, -90.0, -30.0, 30.0, 90.0, 150.0, 210.0):
+        f.cyl("c_flute", "steel", 607.0, ly, t + 12.0, t + 96.0, 3.5)
+    # Glow strip under the top lip (it used to float mid-front at t+50), 1 cm proud of the
+    # counter face and bedded 1 cm into the top's underside.
+    f.box("cstrip", "glowwarm", 609.0, 0.0, t + 99.0, t + 106.0, 6.0, 480.0)
     f.rod("footrail", "steel", 630.0, 0.0, t + 58.0, 520.0, 4.0, roll=90.0)
+    for ly in (-180.0, 180.0):   # the rail hangs on two arms out of the counter (it floated)
+        f.rod("footrail_arm", "steel", 618.0, ly, t + 58.0, 32.0, 3.0, pitch=90.0)
     for ly in (-195.0, -65.0, 65.0, 195.0):
         f.cyl("stool_seat", "cream", 700.0, ly, t + 72.0, t + 80.0, 21.0)
-        f.cyl("stool_post", "darkmetal", 700.0, ly, t + 8.0, t + 72.0, 3.5)
+        f.cyl("stool_post", "darkmetal", 700.0, ly, t + 7.0, t + 74.0, 3.5)   # bedded into foot and seat
         f.cyl("stool_foot", "darkmetal", 700.0, ly, t, t + 8.0, 20.0)
-    # Back-bar shelf behind the counter with lit bottles and a glow strip.
+    # Back-bar shelf behind the counter with lit bottles and a glow strip, all bedded into the
+    # back panel (the shelves and strip used to float 3-21 cm off it).
     f.box("bb_back", "black", 300.0, 0.0, t, t + 230.0, 10.0, 440.0)
     for z in (t + 130.0, t + 180.0):
-        f.box("bb_shelf", "baystone", 330.0, 0.0, z, z + 5.0, 44.0, 380.0)
+        f.box("bb_shelf", "baystone", 325.0, 0.0, z, z + 5.0, 44.0, 380.0)   # 2 cm into the panel
         for j in range(7):
             mk = ("bulb", "glass", "glowwarm")[j % 3]
-            f.cyl("bottle", mk, 330.0, -150.0 + j * 50.0, z + 5.0, z + 33.0, 5.0)
-    f.box("bb_glow", "glowwarm", 330.0, 0.0, t + 218.0, t + 224.0, 8.0, 380.0)
+            f.cyl("bottle", mk, 330.0, -150.0 + j * 50.0, z + 4.0, z + 33.0, 5.0)   # bedded 1 cm in
+    f.box("bb_glow", "glowwarm", 307.0, 0.0, t + 218.0, t + 224.0, 6.0, 380.0)   # 1 cm into the panel
 
 
-def lounger(f, lx, ly, ztop, yaw=0.0):
-    """A sun lounger facing +lx (the water): cushion on a dark frame, backrest raised at the back."""
+def lounger(f, lx, ly, ztop, yaw=0.0, canvas="cream"):
+    """A sun lounger facing +lx (the water): cushion on a dark frame, backrest raised at the
+    back and a rolled bolster pillow at the head in the side's umbrella canvas."""
     g = f.sub(lx, ly, yaw)
     g.box("lg_bed", "cream", 0.0, 0.0, ztop + 30.0, ztop + 44.0, 185.0, 70.0)
     g.box("lg_frame", "darkmetal", 0.0, 0.0, ztop + 21.0, ztop + 30.0, 178.0, 62.0)
@@ -714,6 +785,7 @@ def lounger(f, lx, ly, ztop, yaw=0.0):
         for sy in (-26.0, 26.0):
             g.box("lg_leg", "darkmetal", sx, sy, ztop, ztop + 21.0, 6.0, 6.0)
     g.box("lg_rest", "peach", -72.0, 0.0, ztop + 44.0, ztop + 80.0, 60.0, 70.0, pitch=-28.0)
+    g.rod("lg_bolster", canvas, -40.0, 0.0, ztop + 50.0, 56.0, 7.0, roll=90.0)   # bedded 1 cm into the bed
 
 
 def umbrella(f, lx, ly, ztop, canvas):
@@ -724,26 +796,42 @@ def umbrella(f, lx, ly, ztop, canvas):
     f.ell("um_finial", "bulb", lx, ly, ztop + 352.0, 9.0, 9.0, 11.0)
 
 
+def _planter_pot(f, lx, ly, ztop, r):
+    """The pot under a planter: the lathe-turned SM_Lifex_RoundPlanter (r 61, top z 50 at scale
+    1) scaled to r when the kit mesh is there, else the engine-cylinder pot. Returns the soil
+    top z (above ztop) so the planting roots through it. Soil shows below the rim."""
+    if RP[0]:
+        sc = r / 61.0
+        x, y = f.world(lx, ly)
+        f.b.mesh("pot", ROUND_PLANTER, x, y, ztop, f.yaw, sc, mk="planter")
+        rim = 50.0 * sc
+        f.cyl("soil", "soil", lx, ly, ztop + rim - 8.0, ztop + rim - 1.0, r - 9.0)
+        return rim - 1.0
+    f.cyl("pot", "planter", lx, ly, ztop, ztop + 55.0 + r * 0.08, r)
+    f.cyl("soil", "soil", lx, ly, ztop + 50.0 + r * 0.06, ztop + 56.0 + r * 0.08, r - 8.0)
+    return 56.0 + r * 0.08
+
+
 def planter_palm(f, lx, ly, ztop, s=0.75):
-    f.cyl("pot", "planter", lx, ly, ztop, ztop + 62.0, 95.0)
-    f.cyl("soil", "soil", lx, ly, ztop + 57.0, ztop + 63.0, 87.0)
-    f.palm("palm", lx, ly, ztop + 58.0, s)
+    soil_top = _planter_pot(f, lx, ly, ztop, 95.0)
+    x, y = f.world(lx, ly)
+    f.b.mesh("palm", PALM, x, y, ztop + soil_top - 5.0, f.yaw, s)   # trunk roots 5 cm into the soil
+    bump("palms")
 
 
 def planter_shrub(f, lx, ly, ztop, big=False):
     r = 85.0 if big else 58.0
-    f.cyl("pot", "planter", lx, ly, ztop, ztop + 55.0, r)
-    f.cyl("soil", "soil", lx, ly, ztop + 50.0, ztop + 56.0, r - 8.0)
-    f.ell("bush_a", "leaf", lx, ly, ztop + 102.0, r * 0.72, r * 0.72, 46.0)
-    f.ell("bush_b", "leafb", lx + r * 0.42, ly - r * 0.3, ztop + 84.0, r * 0.46, r * 0.46, 32.0)
-    f.ell("bush_c", "leaf", lx - r * 0.38, ly + r * 0.34, ztop + 88.0, r * 0.42, r * 0.42, 30.0)
+    soil_top = _planter_pot(f, lx, ly, ztop, r)
+    f.ell("bush_a", "leaf", lx, ly, ztop + soil_top + 46.0, r * 0.72, r * 0.72, 46.0)
+    f.ell("bush_b", "leafb", lx + r * 0.42, ly - r * 0.3, ztop + soil_top + 28.0, r * 0.46, r * 0.46, 32.0)
+    f.ell("bush_c", "leaf", lx - r * 0.38, ly + r * 0.34, ztop + soil_top + 32.0, r * 0.42, r * 0.42, 30.0)
 
 
 def festoon(f, corners, ztop):
     """Dark poles at corners with sagging lit wires between consecutive pairs (a closed loop)."""
     for (lx, ly) in corners:
         f.cyl("fest_pole", "darkmetal", lx, ly, ztop, ztop + 300.0, 4.5)
-        f.box("fest_cap", "bulb", lx, ly, ztop + 300.0, ztop + 308.0, 10.0, 10.0)
+        f.box("fest_cap", "bulb", lx, ly, ztop + 298.0, ztop + 308.0, 10.0, 10.0)   # bedded 2 cm into the pole
     for k in range(len(corners)):
         p0, p1 = corners[k], corners[(k + 1) % len(corners)]
         span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -760,7 +848,8 @@ def festoon(f, corners, ztop):
                 g = f.sub(mx, my, ang)
                 g.box("fest_wire", "black", 0.0, 0.0, mz - 1.5, mz + 1.5, ln + 4.0, 2.0)
             if 0 < i < n and i % 2 == 0:
-                f.box("fest_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                f.b.cyl("fest_socket", "darkmetal", p[0], p[1], p[2] - 3.5, 5.0, 1.8)   # wire to bulb
+                f.box("fest_bulb", "bulb", p[0], p[1], p[2] - 13.0, p[2] - 5.0, 7.0, 7.0)
             prev = p
 
 
@@ -775,9 +864,9 @@ def build_pavilion(b, tag, plan, name, pastel, neon):
     build_wall(f, tag, t, pastel, neon, name)
     build_bar(f, t, pastel, neon)
     for ly in (-750.0, -250.0, 250.0, 750.0):
-        lounger(f, 1050.0, ly, t)
+        lounger(f, 1050.0, ly, t, canvas=("peach" if ly < 0.0 else "aqua"))   # bolster matches the umbrella
     f.cyl("table_top", "baystone", 1050.0, 0.0, t + 52.0, t + 58.0, 30.0)
-    f.cyl("table_ped", "darkmetal", 1050.0, 0.0, t, t + 52.0, 4.0)
+    f.cyl("table_ped", "darkmetal", 1050.0, 0.0, t + 5.0, t + 54.0, 4.0)   # bedded into foot and top
     f.cyl("table_foot", "darkmetal", 1050.0, 0.0, t, t + 6.0, 18.0)
     umbrella(f, 1050.0, -500.0, t, "peach")
     umbrella(f, 1050.0, 500.0, t, "aqua")
