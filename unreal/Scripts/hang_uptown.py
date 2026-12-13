@@ -49,6 +49,42 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 35, 80 and 87):
     py "Scripts/hang_uptown.py"
 Log: hang_uptown.txt next to this script.
+
+Photoreal pass (pass_hang_uptown, Dec 13; edits this script in place, same hupx_ prefix, same
+folder City/Hangout/Uptown). Every place stays in the spot the first pass chose; only plainly
+wrong detail moves (logged here). No new assets, no new materials, no people, no brands:
+  P1 (would break the run or fail Map Check):
+  1. lounge_set used material key "candle", which is not in MATS: Batch._put raises KeyError at
+     flush, so the whole run failed and nothing was ever placed. The candle glow uses "glow" now.
+  2. Coffee table: the black base sat entirely inside the stone top (overlapping solids) and the
+     legs stood outside the base. Legs now run 8..38 with the top butt-jointed on them at 38..44.
+  3. Fire pit: the ring and inner tops were coplanar at z 46 (flicker). Inner top is 44 now, the
+     ember bed mounds to 50.
+  4. Planters were solid stone with the soil buried inside and shrubs starting above it. They are
+     four walls round a visible soil bed 5 cm below the wall top now, shrubs seated on the soil;
+     the cone shrub is three butt-jointed stepped slabs, and the twin-ball stems reach the soil.
+  5. Blade-sign posts pierced the panel and the text plane, and size-44 names spilled past the
+     220 cm panel. Panel is 400 cm now, posts stand outside it on base plates with tie arms, text
+     is size 30 (longest name ~360 cm) 2 cm proud of the face.
+  6. The VALET podium text spilled past its 60 cm sign; size 30 -> 18.
+  7. The bar foot rail floated 14 cm off the bar front. It sits at 34 now on bracket arms off the
+     body, with brass flutes butt-jointed along the bar front.
+  8. View-terrace loungers faced sideways (yaw 90); they face the view now (yaw 180, raised back
+     inland).
+  9. Windscreen posts overlapped the glass and the rail missed them; posts stand 7 cm behind the
+     glass with a widened rail covering both. Glass ("glass", covers dark_glass/car_glass) casts
+     no shadow now, like the other lit/emissive keys.
+  10. The JAZZ NIGHTLY text floated 12 cm off its panel; 3 cm now. The lux roof overlapped the
+     glasshouse top and the sill overlapped the body; both butt-jointed now.
+  11. Festoon end bulbs floated above the straight wire; every bulb hangs on a socket drop from
+     the wire now. Removed the unused MATS key "interior".
+  P2 (photoreal bar):
+  12. Back-bar end posts, valet canopy lit front edge, awning pole base discs, dining chairs with
+      slatted backs on stiles, twin speakers with glow dots flanking the jazz stage, and a bar-
+      height cocktail table between the jazz stools.
+  Moves logged: loungers rotate in place to face the view; windscreen posts shift 7 cm patio-side
+  of the glass; blade-sign posts move out past the wider panel; stage text nudges 9 cm onto its
+  panel face. Nothing else moves.
 """
 import math
 import os
@@ -97,7 +133,6 @@ MATS = {
     "glow": ["/Game/City/Signage/M_SGN_GlowWarm", LX + "M_Lifex_BulbWarm"],
     "backbar": [SF + "MI_SF_DrumGlow", SF + "MI_SF_Panel_restaurant"],
     "bottle": [SF + "MI_SF_Bottle", "/Game/City/Signage/M_SGN_GlowWarm"],
-    "interior": [SF + "MI_SF_Panel_restaurant"],
     "blade": ["/Game/City/Signage/M_SGN_Black", LX + "M_Lifex_Black"],
     "carpet": ["/Game/City/RealBuildings/M_RBT_Awning2", LX + "M_Lifex_AwningRed"],
     "umbrella": [LX + "M_Lifex_UmbCream", SF + "MI_SF_AwningCream"],
@@ -190,7 +225,8 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("bulb", "uplight", "lantern", "glow", "backbar", "bottle", "soffit", "head_lamp", "tail_lamp")
+NO_SHADOW = ("bulb", "uplight", "lantern", "glow", "backbar", "bottle", "soffit", "head_lamp", "tail_lamp",
+             "glass")  # "glass" covers glass, dark_glass and car_glass: windscreens and glasshouses read as glass
 
 
 class Batch:
@@ -348,12 +384,11 @@ def lounge_set(f, rng, lx, ly, yaw, rug=True):
             sf.box("sofa_arm", "cream", ex, sy, 48.0, 78.0, 14.0, 90.0)
         for cx in (-45.0, 45.0):
             sf.box("sofa_cushion", "green", cx, sy, 48.0, 60.0, 80.0, 84.0)
-    sf.box("coffee_top", "table_top", 0.0, 0.0, 8.0, 44.0, 120.0, 60.0)
-    sf.box("coffee_base", "black", 0.0, 0.0, 8.0, 40.0, 100.0, 8.0)
+    sf.box("coffee_top", "table_top", 0.0, 0.0, 38.0, 44.0, 120.0, 60.0)
     for ex in (-40.0, 40.0):
         for ey in (-20.0, 20.0):
-            sf.box("coffee_leg", "black", ex, ey, 8.0, 40.0, 4.0, 4.0)
-    sf.box("coffee_glow", "candle", 0.0, 0.0, 44.0, 58.0, 14.0, 14.0)
+            sf.box("coffee_leg", "black", ex, ey, 8.0, 38.0, 4.0, 4.0)
+    sf.box("coffee_candle", "glow", 0.0, 0.0, 44.0, 56.0, 14.0, 14.0)
     bump("lounge sets")
 
 
@@ -378,7 +413,10 @@ def dining_set(f, rng, lx, ly, yaw, umbrella=True, z0=6.0):
         a = k * 90.0 + rng.uniform(-8.0, 8.0)
         cf = df.sub(*rel(0.0, 0.0, a, 92.0, 0.0), yaw=a + 180.0)
         cf.box("dchair_seat", "rattan", 0.0, 0.0, 44.0, 48.0, 44.0, 44.0)
-        cf.box("dchair_back", "rattan", -20.0, 0.0, 48.0, 92.0, 4.0, 42.0)
+        for dz in (-19.0, 19.0):
+            cf.box("dchair_stile", "rattan", -20.0, dz, 48.0, 94.0, 4.0, 4.0)
+        for zb0, zb1 in ((58.0, 66.0), (80.0, 88.0)):
+            cf.box("dchair_slat", "rattan", -20.0, 0.0, zb0, zb1, 4.0, 42.0)
         for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
             cf.box("dchair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
     if umbrella:
@@ -396,8 +434,16 @@ def bar_counter(f, lx, ly, yaw, length, z0=6.0):
     bf = f.sub(lx, ly, yaw, z0)
     bf.box("bar_body", "black", 0.0, 0.0, 0.0, 108.0, length, 60.0)
     bf.box("bar_glow", "glow", 0.0, 31.0, 8.0, 100.0, 2.0, length - 20.0)
+    nfl = max(3, int(length / 60.0))
+    for i in range(nfl):
+        fx = -length / 2.0 + 30.0 + (length - 60.0) * i / max(1, nfl - 1)
+        bf.box("bar_flute", "brass", fx, 31.0, 12.0, 96.0, 6.0, 2.0)
     bf.box("bar_top", "table_top", 0.0, 0.0, 108.0, 114.0, length + 20.0, 80.0)
-    bf.rod("bar_rail", "brass", 0.0, 44.0, 24.0, length - 40.0, 1.8, pitch=90.0)
+    bf.rod("bar_rail", "brass", 0.0, 34.0, 24.0, length - 40.0, 1.8, pitch=90.0)
+    nbr = max(2, int(length / 90.0))
+    for i in range(nbr):
+        bx = -length / 2.0 + 45.0 + (length - 90.0) * i / max(1, nbr - 1)
+        bf.box("bar_bracket", "black", bx, 32.0, 14.0, 24.0, 5.0, 8.0)
     n = max(2, int(length / 130.0))
     for i in range(n):
         x = -length / 2.0 + 65.0 + (length - 130.0) * i / max(1, n - 1)
@@ -411,6 +457,8 @@ def back_bar(f, lx, ly, yaw, length, z0=6.0):
     """A back-bar: dark panel, two glass shelves of lit bottles, warm glow strip on top."""
     bf = f.sub(lx, ly, yaw, z0)
     bf.box("back_panel", "backbar", 0.0, 0.0, 0.0, 250.0, length, 24.0)
+    for ex in (-1.0, 1.0):
+        bf.box("back_post", "black", ex * (length / 2.0 - 6.0), 0.0, 0.0, 250.0, 12.0, 28.0)
     bf.box("back_top", "glow", 0.0, 0.0, 250.0, 258.0, length, 26.0)
     for z in (90.0, 170.0):
         bf.box("back_shelf", "glass", 0.0, 16.0, z, z + 3.0, length - 30.0, 30.0)
@@ -426,8 +474,8 @@ def fire_pit(f, lx, ly, z0=6.0):
     """A round stone fire pit with dark coals and a warm ember bed, four armchairs round it."""
     ff = f.sub(lx, ly, 0.0, z0)
     ff.cyl("fire_ring", "stone", 0.0, 0.0, 0.0, 46.0, 70.0)
-    ff.cyl("fire_inner", "black", 0.0, 0.0, 40.0, 46.0, 56.0)
-    ff.cyl("fire_ember", "glow", 0.0, 0.0, 42.0, 48.0, 48.0)
+    ff.cyl("fire_inner", "black", 0.0, 0.0, 38.0, 44.0, 56.0)
+    ff.cyl("fire_ember", "glow", 0.0, 0.0, 42.0, 50.0, 48.0)
     for k in range(4):
         a = k * 90.0 + 45.0
         armchair(ff, *rel(0.0, 0.0, a, 170.0, 0.0), yaw=a + 180.0, z0=0.0)
@@ -438,19 +486,28 @@ def planter_topiary(f, lx, ly, kind=0, size=1.0, z0=6.0):
     """A carved stone planter with a clipped shrub ball, cone or two-ball stack."""
     pf = f.sub(lx, ly, 0.0, z0)
     s = 80.0 * size
+    rim0 = 72.0 * size  # wall top; lip runs rim0..rim0+10, soil 5 cm below the wall top
     pf.box("planter_base", "planter", 0.0, 0.0, -2.0, 12.0, s + 16.0, s + 16.0)
-    pf.box("planter_body", "planter", 0.0, 0.0, 12.0, 72.0 * size, s, s)
-    pf.box("planter_lip", "planter", 0.0, 0.0, 72.0 * size, 82.0 * size, s + 12.0, s + 12.0)
-    pf.box("planter_soil", "soil", 0.0, 0.0, 76.0 * size, 80.0 * size, s - 4.0, s - 4.0)
-    top = 80.0 * size
+    for sy in (-1.0, 1.0):
+        pf.box("planter_wall", "planter", 0.0, sy * (s / 2.0 + 4.0), 12.0, rim0, s + 16.0, 8.0)
+        pf.box("planter_lip", "planter", 0.0, sy * (s / 2.0 + 4.0), rim0, rim0 + 10.0, s + 16.0, 8.0)
+    for sx in (-1.0, 1.0):
+        pf.box("planter_wall", "planter", sx * (s / 2.0 + 4.0), 0.0, 12.0, rim0, 8.0, s)
+        pf.box("planter_lip", "planter", sx * (s / 2.0 + 4.0), 0.0, rim0, rim0 + 10.0, 8.0, s)
+    pf.box("planter_soil", "soil", 0.0, 0.0, rim0 - 12.0, rim0 - 5.0, s, s)
     if kind == 0:
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 48.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
+        pf.ell("topiary", "leaf", 0.0, 0.0, rim0 + 37.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
     elif kind == 1:
-        pf.box("topiary_cone", "leaf", 0.0, 0.0, top - 5.0, top + 150.0 * size, 84.0 * size, 84.0 * size)
+        step = 45.0 * size
+        pf.box("topiary_step", "leaf", 0.0, 0.0, rim0 - 5.0, rim0 - 5.0 + step, 88.0 * size, 88.0 * size)
+        pf.box("topiary_step", "leaf", 0.0, 0.0, rim0 - 5.0 + step, rim0 - 5.0 + 2.0 * step,
+               62.0 * size, 62.0 * size)
+        pf.box("topiary_step", "leaf", 0.0, 0.0, rim0 - 5.0 + 2.0 * step, rim0 - 5.0 + 2.9 * step,
+               38.0 * size, 38.0 * size)
     else:
-        pf.cyl("topiary_stem", "bark", 0.0, 0.0, top - 5.0, top + 70.0 * size, 3.0)
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
+        pf.cyl("topiary_stem", "bark", 0.0, 0.0, rim0 - 5.0, rim0 + 90.0 * size, 3.0)
+        pf.ell("topiary", "leaf", 0.0, 0.0, rim0 + 29.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
+        pf.ell("topiary", "leaf", 0.0, 0.0, rim0 + 82.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
     bump("planters")
 
 
@@ -488,7 +545,9 @@ def pergola(f, rng, lx, ly, yaw, w, d, lights=True, z0=6.0):
             for i in range(m + 1):
                 x = -w / 2.0 + 15.0 + (w - 30.0) * i / m
                 sag = 26.0 * math.sin(math.pi * i / m)
-                pf.ell("festoon", "bulb", x, y, h - 22.0 - sag, 3.2, 3.2, 4.2)
+                bz = h - 40.0 - sag
+                pf.cyl("festoon_drop", "black", x, y, bz + 4.0, h - 30.0, 1.2)
+                pf.ell("festoon", "bulb", x, y, bz, 3.2, 3.2, 4.2)
             pf.rod("festoon_wire", "black", 0.0, y, h - 30.0, w - 30.0, 0.8, pitch=90.0)
         pf.light("pergola", 0.0, 0.0, h - 60.0, 900.0, 1100.0)
     bump("pergolas")
@@ -501,8 +560,9 @@ def awning(f, lx, ly, length, depth):
     af.box("awn_fabric", "cream", depth / 2.0, 0.0, 300.0, 346.0, depth + 30.0, length, pitch=-12.0)
     drop = (depth + 30.0) / 2.0 * 0.208
     for sy in (-1.0, 1.0):
-        f.cyl("awn_pole", "brass", lx + depth - 5.0, ly + sy * (length / 2.0 - 20.0), 6.0,
-              329.0 - drop, 3.0)
+        px, py = lx + depth - 5.0, ly + sy * (length / 2.0 - 20.0)
+        f.cyl("awn_base", "black", px, py, 6.0, 10.0, 8.0)
+        f.cyl("awn_pole", "brass", px, py, 10.0, 329.0 - drop, 3.0)
     bump("awnings")
 
 
@@ -510,10 +570,12 @@ def blade_sign(f, name, lx, ly, z0=6.0):
     """A lit sign board facing the street: black blade broad-face out, warm lettering, glow cap, brass posts."""
     sf = f.sub(lx, ly, 0.0, z0)
     for sy in (-1.0, 1.0):
-        sf.cyl("sign_post", "brass", 0.0, sy * 90.0, 0.0, 300.0, 3.5)
-    sf.box("sign_blade", "blade", 0.0, 0.0, 170.0, 290.0, 8.0, 220.0)
-    sf.box("sign_cap", "glow", 0.0, 0.0, 290.0, 296.0, 10.0, 224.0)
-    sf.text("sign_" + name.lower().replace(" ", "_").replace("'", "")[:24], name, 6.0, 0.0, 230.0, 44.0,
+        sf.cyl("sign_base", "black", 0.0, sy * 208.0, 0.0, 6.0, 14.0)
+        sf.cyl("sign_post", "brass", 0.0, sy * 208.0, 6.0, 300.0, 3.5)
+        sf.box("sign_arm", "brass", 0.0, sy * 204.0, 226.0, 234.0, 6.0, 16.0)
+    sf.box("sign_blade", "blade", 0.0, 0.0, 170.0, 290.0, 8.0, 400.0)
+    sf.box("sign_cap", "glow", 0.0, 0.0, 290.0, 296.0, 10.0, 404.0)
+    sf.text("sign_" + name.lower().replace(" ", "_").replace("'", "")[:24], name, 6.0, 0.0, 230.0, 30.0,
             (255, 214, 170))
     bump("blade signs")
 
@@ -524,7 +586,7 @@ def valet_stand(f, lx, ly, yaw, z0=6.0):
     vf.box("valet_body", "black", 0.0, 0.0, 0.0, 110.0, 90.0, 60.0)
     vf.box("valet_top", "table_top", 0.0, 0.0, 110.0, 116.0, 100.0, 70.0)
     vf.box("valet_sign", "glow", 0.0, 31.0, 70.0, 100.0, 2.0, 60.0)
-    vf.text("valet_sign", "VALET", 0.0, 33.0, 85.0, 30.0, (255, 214, 170))
+    vf.text("valet_sign", "VALET", 0.0, 33.0, 85.0, 18.0, (255, 214, 170))
     vf.cyl("valet_pole", "black", -30.0, 0.0, 116.0, 250.0, 2.5)
     vf.boxc("valet_umb", "umbrella", -30.0, 0.0, 232.0, 170.0, 200.0, 2.5, pitch=-13.0)
     bump("valet stands")
@@ -537,8 +599,8 @@ def lux_car(f, lx, ly, yaw, paint, z0=0.0):
     cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)
     cf.box("car_body", paint, -190.0, 0.0, 70.0, 90.0, 110.0, 186.0)
     cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
-    cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
-    cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
+    cf.box("car_roof", paint, -35.0, 0.0, 128.0, 142.0, 170.0, 160.0)
+    cf.box("car_sill", "black", 0.0, 0.0, 14.0, 22.0, 430.0, 196.0)
     for dx in (-160.0, 158.0):
         for dy in (-84.0, 84.0):
             cf.rod("car_tyre", "tyre", dx, dy, 36.0, 26.0, 36.0, roll=90.0)
@@ -632,11 +694,17 @@ def build_jazz_patio(b, f, rng, name):
     f.box("stage", "granite", -280.0, -350.0, 6.0, 46.0, 420.0, 500.0)
     f.box("stage_back", "black", -480.0, -350.0, 46.0, 260.0, 420.0, 16.0)
     f.box("stage_glow", "glow", -470.0, -350.0, 200.0, 210.0, 400.0, 4.0)
-    f.text("stage_" + name.lower().replace(" ", "_")[:20], "JAZZ  NIGHTLY", -460.0, -350.0, 150.0, 30.0,
+    f.text("stage_" + name.lower().replace(" ", "_")[:20], "JAZZ  NIGHTLY", -469.0, -350.0, 150.0, 30.0,
            (255, 214, 170))
     for i, dx in enumerate((-360.0, -200.0)):
         f.cyl("stool_seat", "cream", dx, -80.0, 74.0, 80.0, 22.0)
         f.cyl("stool_stem", "black", dx, -80.0, 8.0, 74.0, 2.5)
+    f.cyl("cocktail_top", "table_top", -280.0, -80.0, 96.0, 100.0, 30.0)
+    f.cyl("cocktail_stem", "black", -280.0, -80.0, 8.0, 96.0, 3.0)
+    f.cyl("cocktail_foot", "black", -280.0, -80.0, 8.0, 11.0, 20.0)
+    for sx in (-420.0, -140.0):
+        f.box("speaker", "black", sx, -350.0, 46.0, 166.0, 60.0, 60.0)
+        f.box("speaker_dot", "glow", sx + 31.0, -350.0, 100.0, 112.0, 2.0, 24.0)
     bar_counter(f, 240.0, 380.0, -90.0, 460.0)
     pergola(f, rng, 180.0, 380.0, 0.0, 620.0, 480.0)
     dining_set(f, rng, -160.0, 420.0, -30.0)
@@ -652,6 +720,7 @@ def build_valet_lounge(b, f, rng, name):
     red_carpet(f, 300.0, -280.0, 400.0, yaw=0.0)
     f.box("canopy", "black", 300.0, -280.0, 316.0, 338.0, 340.0, 620.0)
     f.box("canopy_soffit", "soffit", 300.0, -280.0, 314.0, 316.0, 310.0, 590.0)
+    f.box("canopy_edge", "glow", 468.0, -280.0, 312.0, 316.0, 4.0, 600.0)
     for sx in (-1.0, 1.0):
         f.cyl("canopy_post", "brass", 300.0 + sx * 140.0, -560.0, 6.0, 316.0, 6.0)
     lounge_set(f, rng, -160.0, 300.0, 90.0)
@@ -666,12 +735,12 @@ def build_view_terrace(b, f, rng, name):
     """Skyline-view terrace: low glass windscreen on the view side, loungers facing it, fire pit, bar."""
     deck_pad(f, 1000.0, 1400.0)
     f.box("screen_glass", "glass", 430.0, 0.0, 6.0, 116.0, 3.0, 1340.0)
-    f.box("screen_rail", "brass", 430.0, 0.0, 116.0, 122.0, 6.0, 1340.0)
+    f.box("screen_rail", "brass", 426.5, 0.0, 116.0, 122.0, 12.0, 1340.0)
     for i in range(9):
         y = -600.0 + i * 150.0
-        f.box("screen_post", "steel", 430.0, y, 6.0, 116.0, 5.0, 5.0)
+        f.box("screen_post", "steel", 423.0, y, 6.0, 116.0, 5.0, 5.0)
     for i, y in enumerate((-420.0, -140.0, 140.0, 420.0)):
-        lf = f.sub(180.0, y, 90.0, 6.0)
+        lf = f.sub(180.0, y, 180.0, 6.0)
         lf.box("lounger", "cream", 0.0, 0.0, 30.0, 48.0, 170.0, 70.0)
         lf.box("lounger_back", "cream", 70.0, 0.0, 48.0, 110.0, 60.0, 70.0, pitch=-28.0)
         lf.box("lounger_frame", "black", 0.0, 0.0, 0.0, 30.0, 170.0, 70.0)
@@ -688,10 +757,10 @@ def build_view_cocktails(b, f, rng, name):
     """Skyline-view cocktail patio: bar and stools facing the water, umbrellas, lanterns."""
     deck_pad(f, 1000.0, 1300.0)
     f.box("screen_glass", "glass", 430.0, 0.0, 6.0, 116.0, 3.0, 1240.0)
-    f.box("screen_rail", "brass", 430.0, 0.0, 116.0, 122.0, 6.0, 1240.0)
+    f.box("screen_rail", "brass", 426.5, 0.0, 116.0, 122.0, 12.0, 1240.0)
     for i in range(8):
         y = -525.0 + i * 150.0
-        f.box("screen_post", "steel", 430.0, y, 6.0, 116.0, 5.0, 5.0)
+        f.box("screen_post", "steel", 423.0, y, 6.0, 116.0, 5.0, 5.0)
     bar_counter(f, 180.0, 0.0, 90.0, 560.0)
     back_bar(f, -120.0, -420.0, 0.0, 440.0)
     pergola(f, rng, 40.0, -40.0, 0.0, 680.0, 560.0, lights=True)
