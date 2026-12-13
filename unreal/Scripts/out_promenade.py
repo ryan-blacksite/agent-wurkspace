@@ -19,6 +19,11 @@ nosing is a flush dark band in the tread (it was a 5 mm raised strip, a trip edg
 white-grey walls) and about a fifth of its windows are warmly lit from inside; and three pyflakes findings are fixed
 (an unused leaf material, an unused height, a constant f-string).
 
+Dec 13 fix (job 177 `fix_out_promenade`): the lit-window hash mixed a world coordinate with the window-local uv, so on
+turned or scaled houses one pane could split into lit and unlit strips. It now hashes the window's CENTRE in world
+space (the local offset stepped back along the wall tangent by its world length, read from screen derivatives) and the
+sill height; and the warm interior light also feeds emissive, so lit windows glow in shade and at dusk.
+
 Safe to re-run: it destroys every promx_* actor first, then rebuilds. It never saves.
 
 What it builds (Unreal cm, z up; deck top z -3700 (planks at -3699.4), ground -3800, water -3750):
@@ -608,10 +613,15 @@ def build_materials():
     m = new_material("M_Prom_House")
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     uvn = node(m, unreal.MaterialExpressionTextureCoordinate)
-    base = custom(m, HOUSE_HLSL, 3, UV=uvn, WP=node(m, unreal.MaterialExpressionWorldPosition),
-                  OP=node(m, unreal.MaterialExpressionObjectPositionWS), Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
-                  N=node(m, unreal.MaterialExpressionVertexNormalWS))
+    wp = node(m, unreal.MaterialExpressionWorldPosition)
+    op = node(m, unreal.MaterialExpressionObjectPositionWS)
+    nn = node(m, unreal.MaterialExpressionVertexNormalWS)
+    base = custom(m, HOUSE_HLSL, 3, UV=uvn, WP=wp,
+                  OP=op, Cam=node(m, unreal.MaterialExpressionCameraPositionWS),
+                  N=nn)
     mel.connect_material_property(base, "", MP.MP_BASE_COLOR)
+    # fix job 177: the lit windows also feed emissive, so they glow in shade and at dusk (same lit mask as the base colour)
+    mel.connect_material_property(custom(m, HOUSE_EMIT, 3, UV=uvn, WP=wp, OP=op, N=nn), "", MP.MP_EMISSIVE_COLOR)
     mel.connect_material_property(custom(m, HOUSE_ROUGH, 1, UV=uvn), "", MP.MP_ROUGHNESS)
     mel.connect_material_property(custom(m, HOUSE_SPEC, 1, UV=uvn), "", MP.MP_SPECULAR)
     mel.recompile_material(m)
@@ -674,6 +684,31 @@ def build_materials():
 
 
 # ------------------------------------------------------------------ house shader (HLSL for the Custom node)
+# The lit-window id, shared by the base-colour shader and the emissive one (fix job 177): one hash of the window's
+# CENTRE in world space and its sill height, so a whole window lights, never half of one. The glass uv u (L.x) is cm
+# from the window centre along the wall, but the house instances are turned and scaled, so the local offset is stepped
+# back along the wall tangent by its WORLD length: the world-per-local scale is read from screen derivatives (the wall
+# is planar, so it is the same over the whole window), which keeps the centre fixed across a pane on any house.
+# Needs part, L, WP, N, hh, hh3 and curt (curtains) in scope.
+HOUSE_LIT = """
+    float2 wt = float2(-N.y, N.x);
+    float wl = length(wt);
+    wt = wl > 1e-4 ? wt / wl : float2(1.0, 0.0);
+    float dxl = ddx(L.x);
+    float dyl = ddy(L.x);
+    float dxw = ddx(dot(WP.xy, wt));
+    float dyw = ddy(dot(WP.xy, wt));
+    float dl = abs(dxl) > abs(dyl) ? dxl : dyl;
+    float dw = abs(dxl) > abs(dyl) ? dxw : dyw;
+    float ws = abs(dl) > 1e-3 ? clamp(dw / dl, -2.0, 2.0) : 1.0;
+    float2 wc = WP.xy - wt * (L.x * ws);
+    float wid = H2(float2(floor(wc.x / 9.0) + floor(wc.y / 9.0) * 7.31, floor((WP.z - L.y) / 9.0)) + hh * 37.0);
+    float lit = step(0.80, wid);
+    float3 warm = lerp(float3(0.98, 0.60, 0.28), float3(1.0, 0.82, 0.55), hh3);
+    float wsh = lerp(0.62, 1.0, smoothstep(0.0, 55.0, L.y)) * lerp(0.78, 1.0, smoothstep(0.0, 30.0, 140.0 - L.y));
+    float3 glow = warm * wsh * lit * lerp(1.0, 0.55, curt);
+"""
+
 HOUSE_HLSL = """
 #define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
 float part = floor(UV.x / 4.0);
@@ -753,13 +788,7 @@ else if (part < 4.5)
     float folds = 0.82 + 0.18 * sin(abs(L.x) * 0.6);
     float3 cc = lerp(float3(0.56, 0.53, 0.46), float3(0.42, 0.44, 0.42), step(0.6, hh2)) * folds;
     g = lerp(g, cc * 0.55 + g * 0.45, curt);
-    // photoreal pass: a fifth of the windows are lit from inside. The id is the window's centre along the wall and
-    // its sill height (both constant across the glass), so a whole window lights, never half of one.
-    float along = abs(N.y) > abs(N.x) ? WP.x : WP.y;
-    float wid = H2(float2(floor((along - L.x) / 9.0), floor((WP.z - L.y) / 9.0)) + hh * 37.0);
-    float lit = step(0.80, wid);
-    float3 warm = lerp(float3(0.98, 0.60, 0.28), float3(1.0, 0.82, 0.55), hh3);
-    float wsh = lerp(0.62, 1.0, smoothstep(0.0, 55.0, L.y)) * lerp(0.78, 1.0, smoothstep(0.0, 30.0, 140.0 - L.y));
+""" + HOUSE_LIT + """
     g = lerp(g, warm * wsh * lerp(1.0, 0.55, curt), lit * 0.9);
     g *= lerp(0.55, 1.0, smoothstep(0.0, 18.0, 140.0 - L.y)) * lerp(0.7, 1.0, smoothstep(0.0, 9.0, L.y));
     col = g;
@@ -888,6 +917,25 @@ else
     col = rc * 0.48 * (0.9 + 0.15 * dirt);
 }
 return col;
+"""
+
+# The warm lit-window light as emissive (fix job 177): the glass branch of HOUSE_HLSL already tints lit windows in the
+# base colour; this adds the same warm light to emissive so they still glow in shade and at dusk. Same HOUSE_LIT code,
+# so the mask can never drift from the base colour's.
+HOUSE_EMIT = """
+#define H2(p) frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453)
+float part = floor(UV.x / 4.0);
+float2 L = float2(UV.x - 4.0 * part - 2.0, UV.y) * 1000.0;
+float hh = H2(OP.xy * 0.01);
+float hh3 = frac(hh * 53.7 + 0.71);
+float3 e = float3(0.0);
+if (part > 3.5 && part < 4.5)
+{
+    float curt = step(60.0 - (18.0 + 16.0 * hh3), abs(L.x));
+""" + HOUSE_LIT + """
+    e = glow * 1.05;
+}
+return e;
 """
 
 
