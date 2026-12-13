@@ -264,8 +264,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 343 | `fix_kp_street_life` | Street-life trees and shrubs: skip every spot inside the River Walk keep-out (hand in `fix_street_life.py`) | `kp343x_` | `none (script fix)` | 339 | done |
 | 344 | `fix_kp_cl_palms` | Cleanup palms: skip every spot inside the River Walk keep-out (hand in `fix_cl_palms.py`) | `kp344x_` | `none (script fix)` | 339 | done |
 | 345 | `fix_kp_cl_bay_drive` | Bay Drive cleanup planting: skip every spot inside the River Walk keep-out (not needed: cl_bay_drive.py lays the road, no planting, and its road must butt the bridge with no gap; the hand-in was not moved over) | `kp345x_` | `none (script fix)` | 339 | done |
-| 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | open |
-| 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | open |
+| 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | done (#572, moved #577) |
+| 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | done (#573, moved #577) |
 | 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
