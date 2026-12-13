@@ -102,16 +102,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | done (PR #288; fix job 124) |
 | 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | done (fixed version merged in #325; follow-up 152) |
 | 90 | `northwest_life_r` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open (re-issued Dec 13) |
-| 91 | `hoods_life_r` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open (re-issued Dec 13) |
+| 91 | `hoods_life_r` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | done (#347) |
 | 92 | `out_parks_r` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open (re-issued Dec 13) |
-| 93 | `city_buses_r` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open (re-issued Dec 13) |
+| 93 | `city_buses_r` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | done (#350) |
 | 94 | `pass_city_towers` | Photoreal pass on city_towers.py (job 16), edits that script | `towx_` | `City/Towers` |  | claimed (Katrina, Mac) |
 | 95 | `pass_street_storefronts` | Photoreal pass on street_storefronts.py (job 18), edits that script | `shopx_` | `City/Storefronts` |  | committed on the Mac (Katrina); needs a push |
 | 96 | `pass_street_life` | Photoreal pass on street_life.py (job 19), edits that script | `lifex_` | `City/StreetLife` |  | claimed (Zane) |
 | 97 | `pass_street_traffic` | Photoreal pass on street_traffic.py (job 20), edits that script | `trafx_` | `City/Traffic` |  | claimed (Quinn) |
 | 98 | `pass_city_outskirts` | Photoreal pass on city_outskirts.py (job 30), edits that script | `resx_` | `City/Outskirts` |  | claimed (Max) |
 | 99 | `pass_city_enterable` | Photoreal pass on city_enterable.py (job 17), edits that script | `entx_` | `City/Enterable` |  | done (fixed version merged in #326) |
-| 100 | `pass_city_hq_kit_r` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 100 | `pass_city_hq_kit_r` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | done (#349) |
 | 101 | `pass_city_bldg_types_r` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
 | 102 | `pass_city_plazas_r` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open (re-issued Dec 13) |
 | 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | done (PR #291; fixed in #299) |
@@ -164,10 +164,14 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | done (#343) |
 | 151 | `fix3_bay_lamps_detail` | Third fix on bay_lamps_detail.py (base: main): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | done (#339) |
 | 152 | `fix2_arts_life` | Second fix on arts_life.py (base: main): see Fix jobs | `artl_` | `City/Outskirts/West/Life` |  | done (#340) |
-| 153 | `fix2_r2_hillside` | Second fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` | 134 | open |
-| 154 | `fix_r2_traffic` | Fix on r2_traffic.py (base: main): see Fix jobs | `r2tr_` | `City/Ring2/Traffic` |  | open |
+| 153 | `fix2_r2_hillside` | Second fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` | 134 | done (#348) |
+| 154 | `fix_r2_traffic` | Fix on r2_traffic.py (base: main): see Fix jobs | `r2tr_` | `City/Ring2/Traffic` |  | done (#351) |
 | 155 | `fix_r2_pockets` | Fix on r2_pockets.py (base: main): see Fix jobs | `r2pk_` | `City/Ring2/Pockets` |  | open |
 | 156 | `fix_r2_wellness_life` | Fix on r2_wellness_life.py (base: main): see Fix jobs | `wlnl_` | `City/Ring2/Wellness/Life` |  | open |
+| 157 | `fix_hoods_life_r` | Fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | open |
+| 158 | `fix3_r2_hillside` | Third fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | open |
+| 159 | `fix_city_hq_kit` | Fix on city_hq_kit.py (base: main): see Fix jobs | `hqk_` | `City/RealBuildings` |  | open |
+| 160 | `fix_city_buses_r` | Fix on city_buses_r.py (base: main): see Fix jobs | `busx_` | `City/Buses` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -321,6 +325,14 @@ over its original name when it merged. For 132 onward, edit the original script 
 **155 fix_r2_pockets.** (1) The slide runs along the same line as the swings and goes through the first swing seat. Move the slide off the swing line (for example offset it sideways by the swing frame's width plus 60 cm). (2) The name monolith's text faces the wrong way and starts inside the stone. Put the text on the monolith's broad face, just in front of the surface, facing out.
 
 **156 fix_r2_wellness_life.** `Clearance.ground()` accepts roofs and water as ground, so lanterns and furniture can land on hotel roofs or in pools (for example `gap lantern B-N6 2`). Reject a hit whose actor is a building or water (by label prefix) and skip that spot.
+
+**157 fix_hoods_life_r.** (1) Pool loungers can land on water: the out_southwest lagoon water (ellipse 860 x 660 cm) counts as ground in Clearance. Check every lounger footprint corner is outside the water ellipse and on the deck. (2) Car lamps and number plates use yaw 0, so on north/south cars they stick out sideways. Pass the car's yaw and grade to those boxes like the body.
+
+**158 fix3_r2_hillside.** Hotel forecourt: if any forecourt ground sample is None, skip the forecourt. If the ground under the forecourt rises above the deck, skip it (don't clamp the deck under the terrain).
+
+**159 fix_city_hq_kit.** The roof railing is a rectangle inset 70 cm, but the bronze tower's roof has 250 cm chamfered corners, so the corner posts float. Build the railing along the chamfered roof outline.
+
+**160 fix_city_buses_r.** (1) After a stopped bus slides to a fallback spot, recheck its whole footprint with clear_of_juncs() so it never sits in a junction. (2) BUS STOP text faces the wrong way and sits inside the sign blade; put it on the blade's broad faces, just in front of each surface.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
