@@ -14,8 +14,8 @@ estates, fashion, market, music, cinema, resort), plus the River Walk, marina an
 clubs where the row says so. Lights cast no shadows, and each job places at most 150 real light actors; the
 rest is emissive."
 
-What it builds (label prefix nl334x_, folder City/Night/Strip; engine shapes and existing materials only, no
-new assets, no text). Everything is found in the level at run time inside exactly two areas - the Strip
+What it builds (label prefix nl334x_, folder City/Night/Strip; runtime-generated smooth meshes and existing
+materials only, no text). Everything is found in the level at run time inside exactly two areas - the Strip
 (outskirts_plan "south" district, cols A-D x rows S4-S6, boulevard centre y -48000) and the Neon District
 (district_plan.NEON_PAD, x 24000..40000, y -10000..12000) - by scanning the instanced actors of the jobs that
 built the hangout spots there (hang_strip hstx_, hang_neon hnex_, out_south osoux_, strip_life stl_,
@@ -64,6 +64,38 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 36/88/268 on the Strip and 43/69/269 in the Neon District):
     py "Scripts/night_strip.py"
 Log: night_strip.txt next to this script.
+
+Photoreal pass (job 504, pass_night_strip): edits this script in place, same prefix nl334x_, same folder
+City/Night/Strip. Every anchor, every piece's x/y and every real light actor stays where job 334 put it; only
+the fixtures' detail and materials, the claim boxes, and the checks that kept a piece outside the job's area
+change. Nothing hidden, no file moved, no people, no brands, no browns.
+What changed:
+  1. P1: three skip logs nested a single-quoted f-string inside a single-quoted f-string
+     (f'... {p['bot']} ...'), which Unreal's Python 3.11 cannot parse, so the whole script failed before it
+     ran. The values are hoisted out of the string (the planter, pool and fountain-lake ground guards).
+  2. P1: materials and meshes are built before the old nl334x_ actors are destroyed, so a missing asset stops
+     the run with the old build still standing (RULES checklist item 8).
+  3. P1: festoon bulbs were bare spheres with no cable: string lights floating in the air. The sagging cable
+     now runs anchor to anchor through the bulbs (still in the same clearance-checked thirds), and every bulb
+     is a capped glass bulb in a steel socket. The swag's clearance box is its bulb span, not the anchors:
+     with the anchor inside it, every swag between two newly built posts was blocked by this run's own post
+     claims.
+  4. P1: new pieces are now checked against the job's area rectangle itself (the 250 cm pad is gone), and the
+     festoon post's claim covers its full base and finial (it was a 9 cm square round a 22 cm base).
+  5. P2: the engine Cube, Cylinder and Sphere are gone. Every piece is a runtime-generated smooth mesh under
+     /Game/City/Night/Strip (SM_NL334_*): a 24-side drum, a lathed sphere, a turned festoon post (bedded
+     flange, tapered shaft, collar, finial), the festoon bulb, the bollard body, its glass head, its stepped
+     cap, and unit profiles for the pool rail and the shelf channel.
+  6. P2: the bollard lantern is a turned base and body, a glass head with a lit bulb inside and four cage bars,
+     and a stepped drip cap; it was four stacked cylinders with a solid lit disc for a head.
+  7. P2: the pool edge is an aluminium rail bedded on the coping with an inset lit strip (warm on the Strip,
+     teal in the Neon District), butted round the basin; it was one glowing slab.
+  8. P2: the shelf glow is a dark channel with an inset warm LED strip under the shelf; it was one glowing bar.
+  9. P2: materials that read at night, all existing on main: M_Lifex_Wire for the cable, MI_SF_Glass for the
+     lantern head, MI_SF_WarmStrip for the warm pool strip. None created.
+ 10. Cleanup: every ISM actor label carries its mesh name, so two parts with the same material can never
+     share one label (Map Check duplicate-label warning), and actors are labelled before their instances are
+     added, so a failure can never leave an unlabelled actor behind for the next run to miss.
 """
 import math
 import os
@@ -81,12 +113,14 @@ import outskirts_plan as OP  # noqa: E402
 
 P = "nl334x_"
 FOLDER = "City/Night/Strip"
+ASSETS = "/Game/City/Night/Strip"     # runtime-generated SM_NL334_* meshes (created in the editor, never saved here)
 
 LX = "/Game/City/StreetLife/"
 PL = "/Game/City/Plazas/"
 SF = "/Game/City/Storefronts/"
 SFM = SF + "MI/"
 SG = "/Game/City/Signage/"
+RB = "/Game/City/RealBuildings/"
 # Existing materials only, first choice first (every path checked under unreal/Content on main). A key with
 # no loadable path stops the run before anything is destroyed (RULES.md checklist item 8).
 MATS = {
@@ -94,15 +128,13 @@ MATS = {
     "bulb_b": [LX + "M_Lifex_BulbAmber", LX + "M_Lifex_BulbWarm"],
     "lens": [LX + "M_Lifex_UplightLens", LX + "M_Lifex_BulbWarm"],
     "shelfglow": [LX + "M_Lifex_ShelfGlow", LX + "M_Lifex_BulbWarm"],
-    "pooledge_warm": [LX + "M_Lifex_BulbWarm"],
+    "pooledge_warm": [SFM + "MI_SF_WarmStrip", LX + "M_Lifex_BulbWarm"],
     "pooledge_teal": [SFM + "MI_SF_NeonCyan", SF + "M_SF_NeonCyan"],
     "steel": [LX + "M_Lifex_BrushedSteel", PL + "M_PLZ_Steel"],
     "black": [LX + "M_Lifex_Black", SFM + "MI_SF_Black"],
+    "wire": [LX + "M_Lifex_Wire", LX + "M_Lifex_Black"],
+    "glass": [SFM + "MI_SF_Glass", RB + "M_RB_Glass", PL + "M_PLZ_Glow"],
 }
-
-CUBE = "/Engine/BasicShapes/Cube"
-CYL = "/Engine/BasicShapes/Cylinder"
-SPHERE = "/Engine/BasicShapes/Sphere"
 
 # The two areas this job may build in (SWARM.md row 334): the Strip (south district) and the Neon District.
 _south = OP.DISTRICTS["south"]
@@ -115,11 +147,16 @@ LIGHT_MAX = 120        # real point-light actors this run may queue (the job cap
 POST_H = 300.0         # new festoon post height
 POST_EXCL = 35.0       # keep a new post this far clear of anything already standing (poles, planters, palms)
 BULB_STEP = 48.0       # festoon bulb spacing along a swag
+WIRE_R = 0.6           # festoon cable radius
 
 LOG = []
 COUNT = {}
 M = {}
+MESH = {}              # part key -> generated StaticMesh
+PMESH = {}             # box size -> generated StaticMesh
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+mel = unreal.MaterialEditingLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
 
 
 def log(msg):
@@ -147,25 +184,167 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created")
 
 
-# ------------------------------------------------------------------ areas
-def in_rect(x, y, rect, pad=0.0):
-    return rect[0] - pad <= x <= rect[1] + pad and rect[2] - pad <= y <= rect[3] + pad
+# ------------------------------------------------------------------ runtime meshes (photoreal pass: no engine primitives)
+FLIP = True      # triangle winding of the generated meshes (as hang_strip.py / street_life.py)
 
 
-def in_area(x, y, pad=250.0):
-    return in_rect(x, y, STRIP_RECT, pad) or in_rect(x, y, NEON_RECT, pad)
+def build_mesh(name, verts, uvs, tris, centre_of):
+    """A static mesh asset ASSETS/name from raw triangles (street_life.py's recipe). Every triangle is turned to
+    face away from centre_of(its centroid), and the caller need not care about winding."""
+    path = ASSETS + "/" + name
+    sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if sm is None:
+        sm = tools.create_asset(name, ASSETS, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError("could not create mesh " + path)
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(verts))
+    d.reserve_new_vertex_instances(len(verts))
+    d.reserve_new_triangles(len(tris))
+    vi = []
+    for (x, y, z), (u, v) in zip(verts, uvs):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for a, b, c in tris:
+        pa, pb, pc = verts[a], verts[b], verts[c]
+        u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+        v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+        nrm = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        cen = ((pa[0] + pb[0] + pc[0]) / 3.0, (pa[1] + pb[1] + pc[1]) / 3.0, (pa[2] + pb[2] + pc[2]) / 3.0)
+        o = centre_of(cen)
+        if nrm[0] * (cen[0] - o[0]) + nrm[1] * (cen[1] - o[1]) + nrm[2] * (cen[2] - o[2]) < 0.0:
+            b, c = c, b
+        d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    for _ in range(max(sm.get_num_sections(0), 1) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    return sm
 
 
-def is_neon(x, y, pad=250.0):
-    return in_rect(x, y, NEON_RECT, pad)
+def taper_data(rings, sides, vrep=1.0):
+    """A z-up round bar centred on the origin; rings [(z, radius)] bottom to top, seam vertices doubled for UVs,
+    flat caps at both ends (street_life.py's)."""
+    verts, uvs, tris = [], [], []
+    n = len(rings)
+    zlo, zhi = rings[0][0], rings[-1][0]
+    for (z, r) in rings:
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+            uvs.append((j / float(sides), vrep * (z - zlo) / (zhi - zlo) if zhi > zlo else 0.0))
+    w = sides + 1
+    for i in range(n - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            c, e = a + w, b + w
+            tris.append((a, b, e))
+            tris.append((a, e, c))
+    zt, rt = rings[-1]                       # top cap fan
+    base = len(verts)
+    verts.append((0.0, 0.0, zt + 0.02 * rt))
+    uvs.append((0.5, vrep))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rt * math.cos(a), rt * math.sin(a), zt))
+        uvs.append((0.5 + 0.5 * math.cos(a), vrep))
+    for j in range(sides):
+        tris.append((base, base + 1 + j, base + 1 + (j + 1) % sides))
+    zb, rb = rings[0]                        # bottom cap fan, reversed
+    base = len(verts)
+    verts.append((0.0, 0.0, zb - 0.02 * rb))
+    uvs.append((0.5, 0.0))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rb * math.cos(a), rb * math.sin(a), zb))
+        uvs.append((0.5 + 0.5 * math.cos(a), 0.0))
+    for j in range(sides):
+        tris.append((base, base + 1 + (j + 1) % sides, base + 1 + j))
+    return verts, uvs, tris
+
+
+def chamfer_box_data(sx, sy, sz, e):
+    """A box sx x sy x sz centred on the origin with every edge chamfered by e (street_life.py's)."""
+    a, b, c = sx / 2.0, sy / 2.0, sz / 2.0
+    A, B, C = a - e, b - e, c - e
+    verts, uvs, tris = [], [], []
+
+    def quad(ps):
+        i = len(verts)
+        verts.extend(ps)
+        uvs.extend([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+        tris.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+    for s in (-1.0, 1.0):
+        quad([(s * a, -B, -C), (s * a, B, -C), (s * a, B, C), (s * a, -B, C)])
+        quad([(-A, s * b, -C), (A, s * b, -C), (A, s * b, C), (-A, s * b, C)])
+        quad([(-A, -B, s * c), (A, -B, s * c), (A, B, s * c), (-A, B, s * c)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            quad([(s1 * a, s2 * B, -C), (s1 * A, s2 * b, -C), (s1 * A, s2 * b, C), (s1 * a, s2 * B, C)])
+            quad([(s1 * a, -B, s2 * C), (s1 * A, -B, s2 * c), (s1 * A, B, s2 * c), (s1 * a, B, s2 * C)])
+            quad([(-A, s1 * b, s2 * C), (-A, s1 * B, s2 * c), (A, s1 * B, s2 * c), (A, s1 * b, s2 * C)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            for s3 in (-1.0, 1.0):
+                i = len(verts)
+                verts.extend([(s1 * a, s2 * B, s3 * C), (s1 * A, s2 * b, s3 * C), (s1 * A, s2 * B, s3 * c)])
+                uvs.extend([(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+                tris.append((i, i + 1, i + 2))
+    return verts, uvs, tris
+
+
+def box_mesh(sx, sy, sz):
+    """The chamfered box at its real size, cached by rounded size: a unit profile stretched along one axis keeps
+    its cross-section detail, while a 100 cm cube stretched to a 13 m deck would smear its edges."""
+    e = min(2.2, 0.10 * min(sx, sy, sz))
+    e = max(0.2, min(e, 0.45 * min(sx, sy, sz)))
+    rx, ry, rz = max(1, round(sx)), max(1, round(sy)), max(1, round(sz))
+    key = "b_%d_%d_%d" % (rx, ry, rz)
+    if key not in PMESH:
+        vs, uvs, ts = chamfer_box_data(rx, ry, rz, round(e, 1))
+        PMESH[key] = build_mesh("SM_NL334_" + key, vs, uvs, ts, lambda c: (0.0, 0.0, 0.0))
+        bump("custom_meshes")
+    return PMESH[key]
+
+
+def build_meshes():
+    """Every fixture mesh, built once before the old actors are destroyed. Local units are centimetres."""
+    zaxis = lambda c: (0.0, 0.0, c[2])          # noqa: E731
+    MESH["drum"] = build_mesh("SM_NL334_Drum", *taper_data([(-50.0, 50.0), (50.0, 50.0)], 24), centre_of=zaxis)
+    MESH["sphere"] = build_mesh("SM_NL334_Sphere", *taper_data(
+        [(-50.0, 1.0), (-42.0, 26.0), (-28.0, 41.0), (-12.0, 49.0), (0.0, 50.0), (12.0, 49.0), (28.0, 41.0),
+         (42.0, 26.0), (50.0, 1.0)], 20), centre_of=zaxis)
+    MESH["post"] = build_mesh("SM_NL334_Post", *taper_data([
+        (0.0, 11.0), (1.6, 11.0), (2.6, 8.0), (4.0, 5.2), (8.0, 4.2), (150.0, 3.6), (280.0, 3.2),
+        (288.0, 3.0), (290.0, 4.8), (294.0, 4.2), (297.0, 2.4), (300.0, 1.2)], 16), centre_of=zaxis)
+    MESH["bulb"] = build_mesh("SM_NL334_Bulb", *taper_data([
+        (-9.0, 0.5), (-8.2, 1.8), (-6.6, 2.5), (-4.2, 2.6), (-1.8, 1.6), (-0.5, 0.9)], 12), centre_of=zaxis)
+    MESH["boll_body"] = build_mesh("SM_NL334_BollardBody", *taper_data([
+        (0.0, 8.0), (0.6, 10.0), (1.8, 10.0), (2.6, 8.2), (4.0, 5.6), (8.0, 4.8), (70.0, 4.4),
+        (72.0, 5.6), (78.0, 6.0)], 16), centre_of=zaxis)
+    MESH["boll_head"] = build_mesh("SM_NL334_BollardHead", *taper_data([
+        (0.0, 6.2), (1.5, 7.0), (10.0, 7.0), (12.5, 6.2), (14.0, 5.0)], 16), centre_of=zaxis)
+    MESH["boll_cap"] = build_mesh("SM_NL334_BollardCap", *taper_data([
+        (0.0, 8.4), (1.0, 8.6), (2.6, 6.4), (3.6, 3.0), (4.0, 1.2)], 16), centre_of=zaxis)
+    MESH["pool_rail"] = box_mesh(100.0, 10.0, 2.0)
+    MESH["pool_glow"] = box_mesh(100.0, 5.0, 1.0)
+    MESH["shelf_rail"] = box_mesh(100.0, 3.0, 1.0)
+    MESH["shelf_glow"] = box_mesh(100.0, 2.0, 1.0)
+    log("meshes: " + ", ".join(sorted(MESH)) + f" (+{len(PMESH)} chamfered box sizes)")
 
 
 # ------------------------------------------------------------------ transforms and instancing (hang_strip pattern)
 def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
     sy = sx if sy is None else sy
     sz = sx if sz is None else sz
-    return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
-                            unreal.Vector(sx, sy, sz))
+    return unreal.Transform(unreal.Vector(float(x), float(y), float(z)),
+                            unreal.Rotator(roll=float(roll), pitch=float(pitch), yaw=float(yaw)),
+                            unreal.Vector(float(sx), float(sy), float(sz)))
 
 
 _sds = [None]
@@ -175,7 +354,11 @@ _flagged = set()
 def ism_actor(label, mesh, mat, transforms, shadow=True):
     if isinstance(mesh, str):
         mesh = unreal.load_asset(mesh)
+    if mesh is None:
+        raise RuntimeError("missing mesh for " + label)
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.set_actor_label(P + label)      # first: a failure below still leaves an nl334x_ actor to clean up
+    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -187,21 +370,21 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(mesh)
     comp.set_material(0, mat)
-    comp.set_editor_property("cast_shadow", shadow)
+    comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts
     try:
         base = mat.get_base_material()
         if base.get_path_name() not in _flagged:
             _flagged.add(base.get_path_name())
-            unreal.MaterialEditingLibrary.set_base_material_usage(
-                base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     except Exception:  # noqa: BLE001
         pass
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     return a
+
+
+NO_SHADOW = ("bulb", "lens", "glass", "shelfglow", "pooledge", "wire")
 
 
 class Batch:
@@ -216,21 +399,32 @@ class Batch:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
-    def box(self, label, mk, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
-        if min(sx, sy, sz) < 0.5:
-            return
-        self._put(label, CUBE, mk, xform(x, y, z, yaw, sx / 100.0, sy / 100.0, sz / 100.0, pitch, roll))
+    def part(self, label, mesh_key, mk, x, y, z, yaw=0.0, sx=1.0, sy=1.0, sz=1.0, pitch=0.0, roll=0.0):
+        if mesh_key not in MESH:
+            raise KeyError(f"mesh key {mesh_key!r} is not built")
+        self._put(label, MESH[mesh_key], mk, xform(x, y, z, yaw, sx, sy, sz, pitch, roll))
 
     def cyl(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0):
-        """A cylinder centred on (x, y, z), `length` tall, radius `r` (hang_strip convention)."""
+        """A smooth drum centred on (x, y, z), `length` tall, radius `r` (the centred engine cylinder's place)."""
         if r < 0.3 or length < 0.3:
             return
-        self._put(label, CYL, mk, xform(x, y, z, yaw, r / 50.0, r / 50.0, length / 100.0, pitch, roll))
+        self._put(label, MESH["drum"], mk, xform(x, y, z, yaw, r / 50.0, r / 50.0, length / 100.0, pitch, roll))
 
     def ell(self, label, mk, x, y, z, rx, ry, rz, yaw=0.0):
         if min(rx, ry, rz) < 0.3:
             return
-        self._put(label, SPHERE, mk, xform(x, y, z, yaw, rx / 50.0, ry / 50.0, rz / 50.0))
+        self._put(label, MESH["sphere"], mk, xform(x, y, z, yaw, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def wire(self, label, p0, p1, mk="wire", r=WIRE_R):
+        """A straight cable segment from p0 to p1 (a drum turned onto the segment)."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1.0:
+            return
+        pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        yaw = math.degrees(math.atan2(dy, dx))
+        self.cyl(label, mk, (p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
+                 ln, r, yaw=yaw, pitch=pitch)
 
     def light(self, label, x, y, z, intensity, radius, rgb=(255, 205, 150)):
         """Queue a shadowless point light, unless the run's light budget is spent. Returns True if queued."""
@@ -242,9 +436,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        no_shadow = ("bulb", "lens", "neon", "shelfglow", "pooledge")
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            ism_actor(f"{label}_{mk}", mesh, M[mk], ts, shadow=not any(w in mk for w in no_shadow))
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][2], kv[0][1].get_name())):
+            ism_actor(f"{label}_{mk}_{mesh.get_name()}", mesh, M[mk], ts,
+                      shadow=not any(w in mk for w in NO_SHADOW))
             n += len(ts)
         for li in self.lights:
             light_now(*li)
@@ -255,6 +450,8 @@ class Batch:
 def light_now(label, x, y, z, intensity, radius, rgb):
     """A small warm point light, no shadows (Map Check: no shadows a light doesn't need)."""
     a = ea.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER + "/Lights")
     c = a.point_light_component
     try:
         c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
@@ -264,8 +461,6 @@ def light_now(label, x, y, z, intensity, radius, rgb):
     c.set_editor_property("attenuation_radius", float(radius))
     c.set_editor_property("light_color", unreal.Color(r=rgb[0], g=rgb[1], b=rgb[2], a=255))
     c.set_editor_property("cast_shadows", False)
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER + "/Lights")
     bump("lights")
 
 
@@ -321,6 +516,8 @@ def collect(prefixes, pred):
         for c in a.get_components_by_class(unreal.StaticMeshComponent):
             if not isinstance(c, unreal.InstancedStaticMeshComponent):
                 continue
+            if not c.is_visible():
+                continue
             sm = c.static_mesh
             if sm is None:
                 continue
@@ -357,6 +554,18 @@ def existing_lights():
 
 
 # ------------------------------------------------------------------ small geometry / clearance helpers
+def in_rect(x, y, rect, pad=0.0):
+    return rect[0] - pad <= x <= rect[1] + pad and rect[2] - pad <= y <= rect[3] + pad
+
+
+def in_area(x, y, pad=0.0):
+    return in_rect(x, y, STRIP_RECT, pad) or in_rect(x, y, NEON_RECT, pad)
+
+
+def is_neon(x, y, pad=0.0):
+    return in_rect(x, y, NEON_RECT, pad)
+
+
 def local_xy(r, x, y):
     dx, dy = x - r["cx"], y - r["cy"]
     return dx * r["ex"][0] + dy * r["ex"][1], dx * r["ey"][0] + dy * r["ey"][1]
@@ -408,7 +617,10 @@ def no_open_water(clear, x, y, gz, what):
 
 # ------------------------------------------------------------------ festoon strings over the hangout decks
 def swag(b, clear, anchors, tag, neon):
-    """Bulbs on a sagging line between two anchor tops, in three clearance-checked thirds."""
+    """Bulbs on a sagging line between two anchor tops, in three clearance-checked thirds.
+
+    Photoreal pass: the cable itself is built through the bulbs (it was missing, so the bulbs floated),
+    and each bulb is a capped glass bulb in a steel socket. Every bulb keeps its place."""
     (x0, y0, z0), (x1, y1, z1) = anchors
     dist = math.hypot(x1 - x0, y1 - y0)
     nb = max(2, int(dist / BULB_STEP))
@@ -417,25 +629,34 @@ def swag(b, clear, anchors, tag, neon):
     for i in range(1, nb):
         t = i / float(nb)
         sag = math.sin(math.pi * t) * sag_max
-        p = (i, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t - sag)
-        chunks[min(2, int(t * 3.0))].append(p)   # each bulb in exactly one third: never queued twice
+        chunks[min(2, int(t * 3.0))].append((i, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t - sag))
     built = 0
-    for chunk in chunks:
+    prev = (x0, y0, z0)
+    for ci, chunk in enumerate(chunks):
         if not chunk:
             continue
-        cxs = [p[1] for p in chunk]
-        cys = [p[2] for p in chunk]
-        czs = [p[3] for p in chunk]
+        pts = [(p[1], p[2], p[3]) for p in chunk]
+        path = ([prev] if prev is not None else []) + pts + ([(x1, y1, z1)] if ci == 2 else [])
+        xs = [q[0] for q in pts]
+        ys = [q[1] for q in pts]
+        zs = [q[2] for q in pts]
         what = f"{tag} festoon swag at ({(x0 + x1) / 2.0:.0f},{(y0 + y1) / 2.0:.0f})"
-        if not clear.is_clear(min(cxs) - 9.0, max(cxs) + 9.0, min(cys) - 9.0, max(cys) + 9.0,
-                               min(czs) - 9.0, max(czs) + 9.0, margin=6.0, what=what):
+        # The anchors themselves are left out of the box: a post or pole is already there (and claimed), and
+        # the short lead from it to the first bulb ties onto it by design. Before this pass the anchor was in
+        # the box, so every swag between two newly built posts was blocked by the run's own post claims.
+        if not clear.is_clear(min(xs) - 9.5, max(xs) + 9.5, min(ys) - 9.5, max(ys) + 9.5,
+                               min(zs) - 9.5, max(zs) + 9.5, margin=6.0, what=what):
+            prev = None
             continue
+        for q0, q1 in zip(path[:-1], path[1:]):
+            b.wire("festoon_wire", q0, q1)
         for i, px, py, pz in chunk:
             mk = "pooledge_teal" if neon else ("bulb_b" if i % 3 == 0 else "bulb")
-            b.ell("festoon_bulb", mk, px, py, pz, 4.5, 4.5, 4.5)
+            b.part("festoon_bulb", "bulb", mk, px, py, pz)
+            b.cyl("festoon_socket", "black", px, py, pz + 1.4, 4.0, 1.5)
             bump("festoon bulbs")
-        clear.claim(min(cxs) - 9.0, max(cxs) + 9.0, min(cys) - 9.0, max(cys) + 9.0,
-                    min(czs) - 9.0, max(czs) + 9.0)
+        clear.claim(min(xs) - 9.5, max(xs) + 9.5, min(ys) - 9.5, max(ys) + 9.5, min(zs) - 9.5, max(zs) + 9.5)
+        prev = pts[-1]
         built += 1
     if built:
         bump("festoon swags")
@@ -443,13 +664,17 @@ def swag(b, clear, anchors, tag, neon):
 
 
 def bollard(b, clear, x, y, gz, what):
-    """One dark bollard lantern: base plate, body, glowing head, steel cap. Checked and claimed as one piece."""
+    """One dark bollard lantern: turned base and body, glass head with a lit bulb and cage bars, stepped cap.
+    Checked and claimed as one piece."""
     if not clear.is_clear(x - 10.0, x + 10.0, y - 10.0, y + 10.0, gz, gz + 96.0, margin=10.0, what=what):
         return False
-    b.cyl("bollard_base", "steel", x, y, gz + 2.0, 4.0, 10.0)
-    b.cyl("bollard_body", "black", x, y, gz + 43.0, 78.0, 7.0)
-    b.cyl("bollard_lens", "lens", x, y, gz + 87.0, 10.0, 7.5)
-    b.cyl("bollard_cap", "steel", x, y, gz + 93.5, 3.0, 9.5)
+    b.part("bollard_body", "boll_body", "black", x, y, gz)
+    b.part("bollard_head", "boll_head", "glass", x, y, gz + 77.9)
+    b.ell("bollard_bulb", "lens", x, y, gz + 85.0, 2.2, 2.2, 2.6)
+    for k in range(4):
+        a = math.radians(45.0 + 90.0 * k)
+        b.cyl("bollard_cage", "steel", x + 8.0 * math.cos(a), y + 8.0 * math.sin(a), gz + 85.0, 13.0, 0.5)
+    b.part("bollard_cap", "boll_cap", "steel", x, y, gz + 91.8)
     clear.claim(x - 10.0, x + 10.0, y - 10.0, y + 10.0, gz, gz + 96.0)
     bump("bollard lanterns")
     return True
@@ -476,7 +701,7 @@ def build_decks(b, clear, lights):
         tag = f"deck{idx}"
         cx, cy, top = d["cx"], d["cy"], d["top"]
         ex, ey, hx, hy = d["ex"], d["ey"], d["hx"], d["hy"]
-        neon = is_neon(cx, cy, 0.0)
+        neon = is_neon(cx, cy)
 
         # Anchors: this deck's own string-light poles if it has them, else new posts on its corners.
         anchors = []
@@ -490,19 +715,24 @@ def build_decks(b, clear, lights):
                     px = cx + ex[0] * sx * (hx - 55.0) + ey[0] * sy * (hy - 55.0)
                     py = cy + ex[1] * sx * (hx - 55.0) + ey[1] * sy * (hy - 55.0)
                     what = f"{tag} festoon post at ({px:.0f},{py:.0f})"
+                    if not in_area(px, py):
+                        log(f"skip {what}: outside the job's area")
+                        continue
                     gz = clear.ground(px, py)
-                    if gz is None or abs(gz - top) > 25.0:
-                        log(f"skip {what}: ground {'missing' if gz is None else f'at {gz:.0f}, deck top {top:.0f}'}")
+                    if gz is None:
+                        log(f"skip {what}: no ground")
+                        continue
+                    if abs(gz - top) > 25.0:
+                        log(f"skip {what}: ground at {gz:.0f}, deck top {top:.0f}")
                         continue
                     if not no_open_water(clear, px, py, gz, what):
                         continue
-                    if not clear.is_clear(px - 9.0, px + 9.0, py - 9.0, py + 9.0, gz, gz + POST_H,
+                    if not clear.is_clear(px - 9.0, px + 9.0, py - 9.0, py + 9.0, gz, gz + POST_H + 4.0,
                                            margin=POST_EXCL, what=what):
                         continue
-                    b.box("festoon_postbase", "black", px, py, gz + 2.0, 22.0, 22.0, 4.0)
-                    b.box("festoon_post", "steel", px, py, gz + POST_H / 2.0, 8.0, 8.0, POST_H)
-                    b.ell("festoon_finial", "lens", px, py, gz + POST_H + 5.0, 5.5, 5.5, 5.5)
-                    clear.claim(px - 9.0, px + 9.0, py - 9.0, py + 9.0, gz, gz + POST_H)
+                    b.part("festoon_post", "post", "steel", px, py, gz)
+                    b.ell("festoon_finial", "lens", px, py, gz + POST_H + 1.0, 2.2, 2.2, 2.2)
+                    clear.claim(px - 11.0, px + 11.0, py - 11.0, py + 11.0, gz, gz + POST_H + 4.0)
                     anchors.append((px, py, gz + POST_H))
                     bump("festoon posts")
         if len(anchors) >= 2:
@@ -538,13 +768,16 @@ def build_decks(b, clear, lights):
             while s <= line_half - 90.0 + 1.0:
                 px, py = lx + axis[0] * s, ly + axis[1] * s
                 what = f"{tag} bollard lantern at ({px:.0f},{py:.0f})"
-                gz = clear.ground(px, py)
-                if gz is None:
-                    log(f"skip {what}: no ground")
-                elif abs(gz - top) > 90.0:
-                    log(f"skip {what}: ground at {gz:.0f}, {abs(gz - top):.0f} cm off the deck top {top:.0f}")
-                elif no_open_water(clear, px, py, gz, what):
-                    bollard(b, clear, px, py, gz, what)
+                if not in_area(px, py):
+                    log(f"skip {what}: outside the job's area")
+                else:
+                    gz = clear.ground(px, py)
+                    if gz is None:
+                        log(f"skip {what}: no ground")
+                    elif abs(gz - top) > 90.0:
+                        log(f"skip {what}: ground at {gz:.0f}, {abs(gz - top):.0f} cm off the deck top {top:.0f}")
+                    elif no_open_water(clear, px, py, gz, what):
+                        bollard(b, clear, px, py, gz, what)
                 s += 270.0
 
         # One warm light for the deck itself, only if the hangout builder left it dark.
@@ -567,17 +800,23 @@ def build_uplights(b, clear, lights):
         px = p["cx"] + p["ex"][0] * sx * (p["hx"] + 27.0) + p["ey"][0] * sy * (p["hy"] + 27.0)
         py = p["cy"] + p["ex"][1] * sx * (p["hx"] + 27.0) + p["ey"][1] * sy * (p["hy"] + 27.0)
         what = f"palm uplight at ({px:.0f},{py:.0f})"
+        if not in_area(px, py):
+            log(f"skip {what}: outside the job's area")
+            continue
         gz = clear.ground(px, py)
-        if gz is None or abs(gz - p["bot"]) > 50.0:
-            log(f"skip {what}: ground {'missing' if gz is None else f'at {gz:.0f}, planter base {p['bot']:.0f}'}")
+        if gz is None:
+            log(f"skip {what}: no ground")
+            continue
+        if abs(gz - p["bot"]) > 50.0:
+            log(f"skip {what}: ground at {gz:.0f}, planter base {p['bot']:.0f}")
             continue
         if not no_open_water(clear, px, py, gz, what):
             continue
         if not clear.is_clear(px - 15.0, px + 15.0, py - 15.0, py + 15.0, gz, gz + 6.0,
                                margin=0.0, what=what):
             continue
-        b.cyl("uplight_ring", "steel", px, py, gz + 1.5, 3.0, 14.0)
-        b.cyl("uplight_lens", "lens", px, py, gz + 4.0, 2.0, 11.0)
+        b.cyl("uplight_rim", "steel", px, py, gz + 1.2, 2.4, 14.0)
+        b.ell("uplight_lens", "lens", px, py, gz + 2.0, 11.0, 11.0, 1.5)
         clear.claim(px - 15.0, px + 15.0, py - 15.0, py + 15.0, gz, gz + 6.0)
         bump("palm uplights")
         if i % 4 == 0 and not any(math.hypot(p["cx"] - lx, p["cy"] - ly) < 260.0 and abs(lz - (p["bot"] + 130.0)) < 400.0
@@ -591,7 +830,7 @@ def build_pools(b, clear, lights):
     pools = [r for r in collect(("osoux_", "stl_", "hstx_", "bxet_"),
                                 lambda l: "water" in l and ("pool" in l or "lake" in l or "_pf_" in l or "_fb_" in l))
              if min(r["hx"], r["hy"]) >= 65.0 and max(r["hx"], r["hy"]) <= 4200.0
-             and r["top"] - r["bot"] <= 70.0 and in_area(r["cx"], r["cy"], 300.0)]
+             and r["top"] - r["bot"] <= 70.0 and in_area(r["cx"], r["cy"])]
     pools = dedupe(pools, 90.0, 40.0)
     log(f"pools and fountain lakes found: {len(pools)}")
     bump("pools found", len(pools))
@@ -599,7 +838,7 @@ def build_pools(b, clear, lights):
     for idx, p in enumerate(pools):
         tag = f"pool{idx}"
         cx, cy, ex, ey, hx, hy = p["cx"], p["cy"], p["ex"], p["ey"], p["hx"], p["hy"]
-        mk = "pooledge_teal" if is_neon(cx, cy, 0.0) else "pooledge_warm"
+        mk = "pooledge_teal" if is_neon(cx, cy) else "pooledge_warm"
         round_pool = "cyl" in p["mesh"].lower() and abs(hx - hy) <= max(20.0, 0.08 * max(hx, hy))
         if round_pool:
             r = (hx + hy) / 2.0
@@ -607,17 +846,24 @@ def build_pools(b, clear, lights):
                 a = math.radians(22.5 + 45.0 * k)
                 px, py = cx + (r + 20.0) * math.cos(a), cy + (r + 20.0) * math.sin(a)
                 what = f"{tag} pool edge block at ({px:.0f},{py:.0f})"
+                if not in_area(px, py):
+                    log(f"skip {what}: outside the job's area")
+                    continue
                 gz = clear.ground(px, py)
-                if gz is None or abs(gz - p["bot"]) > 140.0:
-                    log(f"skip {what}: ground {'missing' if gz is None else f'at {gz:.0f}, pool base {p['bot']:.0f}'}")
+                if gz is None:
+                    log(f"skip {what}: no ground")
+                    continue
+                if abs(gz - p["bot"]) > 140.0:
+                    log(f"skip {what}: ground at {gz:.0f}, pool base {p['bot']:.0f}")
                     continue
                 if not no_open_water(clear, px, py, gz, what):
                     continue
                 if not clear.is_clear(px - 26.0, px + 26.0, py - 26.0, py + 26.0, gz, gz + 3.0,
                                        margin=0.0, what=what):
                     continue
-                b.box("pool_edge_block", mk, px, py, gz + 1.25, 46.0, 10.0, 2.5,
-                      yaw=math.degrees(a) + 90.0)
+                yaw = math.degrees(a) + 90.0
+                b.part("pool_edge_rail", "pool_rail", "black", px, py, gz + 1.0, yaw=yaw, sx=0.46)
+                b.part("pool_edge_glow", "pool_glow", mk, px, py, gz + 1.8, yaw=yaw, sx=0.42)
                 clear.claim(px - 26.0, px + 26.0, py - 26.0, py + 26.0, gz, gz + 3.0)
                 bump("pool edge blocks")
         else:
@@ -631,9 +877,15 @@ def build_pools(b, clear, lights):
                 if length < 120.0:
                     continue
                 what = f"{tag} pool edge strip at ({mx:.0f},{my:.0f})"
+                if not in_area(mx, my):
+                    log(f"skip {what}: outside the job's area")
+                    continue
                 gz = clear.ground(mx, my)
-                if gz is None or abs(gz - p["top"]) > 160.0:
-                    log(f"skip {what}: ground {'missing' if gz is None else f'at {gz:.0f}, water top {p['top']:.0f}'}")
+                if gz is None:
+                    log(f"skip {what}: no ground")
+                    continue
+                if abs(gz - p["top"]) > 160.0:
+                    log(f"skip {what}: ground at {gz:.0f}, water top {p['top']:.0f}")
                     continue
                 flat = True
                 for tt in (-0.25, 0.25):
@@ -650,11 +902,16 @@ def build_pools(b, clear, lights):
                 yaw = math.degrees(math.atan2(axis[1], axis[0]))
                 for off, seglen in segs:
                     px, py = mx + axis[0] * off, my + axis[1] * off
+                    if not in_area(px, py):
+                        log(f"skip {what}: outside the job's area")
+                        continue
                     if not no_open_water(clear, px, py, gz, what):
                         continue
                     if not clear_rot(clear, px, py, axis, perp, seglen / 2.0, 5.0, gz, gz + 2.5, 0.0, what):
                         continue
-                    b.box("pool_edge_strip", mk, px, py, gz + 1.25, seglen, 10.0, 2.5, yaw=yaw)
+                    b.part("pool_edge_rail", "pool_rail", "black", px, py, gz + 1.0, yaw=yaw, sx=seglen / 100.0)
+                    b.part("pool_edge_glow", "pool_glow", mk, px, py, gz + 1.8, yaw=yaw,
+                           sx=max(0.02, (seglen - 4.0) / 100.0))
                     claim_rot(clear, px, py, axis, perp, seglen / 2.0, 5.0, gz, gz + 2.5)
                     bump("pool edge strips")
 
@@ -681,8 +938,11 @@ def build_shelves(b, clear):
         if not clear_rot(clear, s["cx"], s["cy"], s["ex"], s["ey"], length / 2.0, width / 2.0,
                          s["bot"] - 3.0, s["bot"] - 1.2, 0.0, what):
             continue
-        b.box("shelf_glow", "shelfglow", s["cx"], s["cy"], s["bot"] - 2.1, length, width, 1.8,
-              yaw=math.degrees(math.atan2(s["ex"][1], s["ex"][0])))
+        yaw = math.degrees(math.atan2(s["ex"][1], s["ex"][0]))
+        b.part("shelf_rail", "shelf_rail", "black", s["cx"], s["cy"], s["bot"] - 1.8, yaw=yaw,
+               sx=length / 100.0, sy=width / 3.0)
+        b.part("shelf_glow", "shelf_glow", "shelfglow", s["cx"], s["cy"], s["bot"] - 2.5, yaw=yaw,
+               sx=length / 100.0, sy=width / 3.0)
         claim_rot(clear, s["cx"], s["cy"], s["ex"], s["ey"], length / 2.0, width / 2.0,
                   s["bot"] - 3.0, s["bot"] - 1.2)
         bump("shelf glow strips")
@@ -699,6 +959,7 @@ def phase(name, fn):
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     load_materials()
+    build_meshes()
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
