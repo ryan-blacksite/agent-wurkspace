@@ -17,6 +17,8 @@ What this fix does (the whole quarter is otherwise unchanged):
 (c) the aquatic roof's arc ribs passed their length as the x size, so every "rib" was a 5 m beam along the hall that
     overlapped its neighbours at all bay lines. The length now runs across the arch (y), 8 cm thick in x.
 (d) the gable ribs were 8 cm blocks at each chord's midpoint. They now run the chord's full length, sloped like it.
+(e) fix job 142: the aquatic roof's glass bays, arc ribs and gable ribs passed `ang` as roll, but a positive roll
+    turns local +y toward -z, so every chord sloped the wrong way; they now use `-ang` and join their chord.
 
 The Sports Quarter it builds (job 114), unchanged:
 
@@ -1460,7 +1462,7 @@ def build_aquatic(b, clear, rng, block, name):
             ln = math.hypot(y1 - y0, z1 - z0)
             ang = math.degrees(math.atan2(z1 - z0, y1 - y0))
             f.boxc("aq_roof_glass", "glass", x, (y0 + y1) / 2.0, wall_h + (z0 + z1) / 2.0,
-                   L / nx - 2.0, ln + 2.0, 3.0, roll=ang)
+                   L / nx - 2.0, ln + 2.0, 3.0, roll=-ang)
     for j in range(na + 1):                        # purlins along the hall
         a = math.pi * j / na
         y, z = HW * math.cos(a), rise * math.sin(a)
@@ -1474,7 +1476,7 @@ def build_aquatic(b, clear, rng, block, name):
             ln = math.hypot(y1 - y0, z1 - z0)
             ang = math.degrees(math.atan2(z1 - z0, y1 - y0))
             f.boxc("aq_roof_rib", "mullion", x, (y0 + y1) / 2.0, wall_h + (z0 + z1) / 2.0, 8.0, ln + 2.0, 6.0,
-                   roll=ang)
+                   roll=-ang)
     for sx in (-1.0, 1.0):                         # gable glass filling the vault's ends
         for j in range(na):
             a0, a1 = math.pi * j / na, math.pi * (j + 1) / na
@@ -1486,7 +1488,7 @@ def build_aquatic(b, clear, rng, block, name):
             f.box("aq_gable_glass", "glass", sx * (L / 2.0 - 1.0 - (0.5 if j % 2 else 0.0)),
                   (y0 + y1) / 2.0, wall_h, wall_h + zt, 3.0, math.hypot(y1 - y0, z1 - z0) + 3.0)
             f.boxc("aq_gable_rib", "mullion", sx * (L / 2.0 + 2.0), (y0 + y1) / 2.0,
-                   wall_h + (z0 + z1) / 2.0, 6.0, ln + 2.0, 6.0, roll=ang)
+                   wall_h + (z0 + z1) / 2.0, 6.0, ln + 2.0, 6.0, roll=-ang)
     # entrance porch on the -y side
     porch = f.sub(0.0, -HW, 0.0)
     porch.box("porch_deck", "pavers_light", 0.0, -350.0, -8.0, 4.0, 1800.0, 700.0)
