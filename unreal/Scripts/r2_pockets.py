@@ -39,6 +39,10 @@ materials only, no new assets, nothing hidden, nothing removed except its own pr
 Run in the live editor (PC session only, after jobs 112-118 whose buildings it dresses around):
     py "Scripts/r2_pockets.py"
 Log: r2_pockets.txt next to this script. Safe to re-run: it destroys every r2pk_ actor first.
+
+Fix 155 (SWARM.md "Fix jobs"): (1) the slide line is offset 200 cm sideways of the
+swing line so the chute cannot run through a swing seat; (2) the name monolith is
+turned broad-face to the street corner with its text 4 cm off that face, facing out.
 """
 
 import math
@@ -217,6 +221,9 @@ LAWN_UP = 12.0      # lawn top above the highest ground under the site
 FOOT_DN = 40.0      # kerb / plinth footing below the lowest ground
 PATH_W = 240.0      # cross path width
 KERB_W = 30.0       # kerb ring width
+SLIDE_OFF = 200.0   # fix 155: slide line sits this far sideways (local +y) of the swing
+                    # line: the A-frame legs span 140 cm, plus 60 cm clearance, so the
+                    # chute and rails never cross a swing seat
 TREES = [(-880.0, -880.0), (880.0, -880.0), (-880.0, 880.0), (880.0, 880.0)]
 
 
@@ -341,8 +348,11 @@ def build_play(bt, cx, cy, gz, yaw, half_s=350.0):
                    shadow=False)
         bt.box("play_seat", sx - 26.0, sx + 26.0, sy - 13.0, sy + 13.0, gz + 56.0, gz + 62.0,
                M["black"], yaw=yaw)
-    # slide: ladder, platform, sloped chute with side rails, steel
-    bx, by = cx - dx * 250.0, cy - dy * 250.0
+    # slide: ladder, platform, sloped chute with side rails, steel. Fix 155: the whole
+    # slide stands off the swing line by SLIDE_OFF sideways, so the chute cannot run
+    # through a swing seat. Every slide part below is shifted by (ox, oy).
+    ox, oy = px * SLIDE_OFF, py * SLIDE_OFF
+    bx, by = cx - dx * 250.0 + ox, cy - dy * 250.0 + oy
     plat_z = gz + 150.0
     for w in (-30.0, 30.0):
         lx, ly = bx + px * w, by + py * w
@@ -351,7 +361,9 @@ def build_play(bt, cx, cy, gz, yaw, half_s=350.0):
         z = gz + 30.0 + i * 32.0
         bt.seg("play_ladder", (bx - px * 30.0, by - py * 30.0, z), (bx + px * 30.0, by + py * 30.0, z),
                3.0, M["brushed"])
-    bt.box("play_platform", bx - 45.0, bx + 45.0, by - 45.0, by + 45.0, plat_z - 8.0, plat_z,
+    # platform 80 wide (160..240 sideways of the play centre): flush with the safety
+    # surface edge, which spans +-240, so nothing overhangs the lawn
+    bt.box("play_platform", bx - 40.0, bx + 40.0, by - 40.0, by + 40.0, plat_z - 8.0, plat_z,
            M["brushed"])
     ex, ey = bx + dx * 260.0, by + dy * 260.0
     ln = math.hypot(260.0, plat_z - gz)
@@ -449,9 +461,13 @@ def build_park(bt, texts, clear, block, sx0, sx1, sy0, sy1, corner, idx, distric
         qx, qy, fyaw = sx0 + 250.0, sy1 - 250.0, 315.0
     else:
         qx, qy, fyaw = sx1 - 250.0, sy1 - 250.0, 45.0
+    # name monolith at the street corner. Fix 155: the stone is turned so its broad
+    # (140 cm) face fronts the street corner, and the name sits just off that face
+    # (half-thickness 18 + 4 cm gap), facing out. Before, the text sat 21 cm along the
+    # stone's long axis (half-length 70), i.e. inside the stone and facing the narrow end.
     bt.box("sign_base", qx - 70.0, qx + 70.0, qy - 18.0, qy + 18.0, pz, pz + 100.0, M["stone"],
-           yaw=fyaw)
-    texts.append((qx + math.cos(math.radians(fyaw)) * 21.0, qy + math.sin(math.radians(fyaw)) * 21.0,
+           yaw=(fyaw - 90.0) % 360.0)
+    texts.append((qx + math.cos(math.radians(fyaw)) * 22.0, qy + math.sin(math.radians(fyaw)) * 22.0,
                   pz + 62.0, fyaw))
     clear.claim(sx0, sx1, sy0, sy1, foot, top)
     log("built %s %s (%s, lawn %.0f)" % (block, corner, feat, lawn))
