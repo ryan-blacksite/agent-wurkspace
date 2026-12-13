@@ -1,16 +1,15 @@
-"""fix_hoods_infill: fix review findings in hoods_infill.py (job 84), base branch swarm/hoods_infill (job 128
-of the office swarm).
+"""fix2_hoods_infill: second fix on hoods_infill.py (job 84), main branch (job 133 of the office swarm).
 
-SWARM.md fix job 128, word for word:
-"fix_hoods_infill (hoods_infill.py, base swarm/hoods_infill): (a) the pool house is built in world coordinates
-(lands near world -1500, 1600, z 30): build it with mf.sub(cx, cy, z=30.0) in the pool's frame. (b) the plinth cap
-covers the lap pool: leave an opening over the basin. (c) the spa body is a solid cylinder over the water: make it a
-wall round a lower floor so the water shows."
+SWARM.md fix job 133, word for word:
+"133 fix2_hoods_infill (hoods_infill.py): build_school() claims the school site out to local x 370 before
+school_yard(), but the play court starts at x 350 and level_pad() checks it with a 10 cm margin, so the court is
+always rejected. Start the court past the claim (x 390 or more) or check it before the school claim."
 
-What this script is: the full hoods_infill.py build (label prefix hdix_, folder
-City/Outskirts/Southwest/Infill; engine shapes and existing materials only) with exactly those three fixes, and
-nothing else changed. Same run contract: destroys only hdix_* actors at the start, checks every spot with
-city_clear.Clearance, additions only.
+What this script is: the job 84 neighborhoods infill build (label prefix hdix_, folder
+City/Outskirts/Southwest/Infill; engine shapes and existing materials only), as merged on main after the job 128
+fix. This second fix starts the play court past the school's claim and clear of the entrance steps' claim, and
+widens the walk to match, so the court builds on every school site. Nothing else is changed. Same run contract:
+destroys only hdix_* actors at the start, checks every spot with city_clear.Clearance, additions only.
 
 SWARM.md job table, row 84, word for word:
 "The neighborhoods: fill skipped lots (townhome rows, a school, a community pool)"
@@ -63,15 +62,18 @@ Run in the live editor (PC session only, after job 39 out_southwest has run):
     py "Scripts/hoods_infill.py"
 Log: hoods_infill.txt next to this script.
 
-Fixes vs hoods_infill.py on swarm/hoods_infill (reviewed against the base):
-- (a) pool_house: the house frame was Frame(b, cx, cy, 30.0, 0.0), i.e. world (-1500, 1600, z 30). It is now
+Fix history (all merged on main):
+- job 128: (a) pool_house: the house frame was Frame(b, cx, cy, 30.0, 0.0), i.e. world (-1500, 1600, z 30). It is now
   mf.sub(cx, cy, z=30.0), so the house stands on its pad on the pool's plinth.
-- (b) pool_block: the generic plinth() laid one solid cap over the whole footprint, burying the lap pool basin
-  (its body fills the basin too). The pool now stands on pool_plinth(), whose body and cap are each built as four
-  boxes round a shaft left open over the basin's outer faces, so the basin walls, floor and water show.
-- (c) spa_pool: the spa body was a solid stone cylinder with the water disc buried inside it. It is now a stone
-  floor slab with an elliptical stone wall ring on it; the water, benches, jet and lights sit inside the open ring
-  and the water shows from above.
+- job 128: (b) pool_block: the generic plinth() laid one solid cap over the whole footprint, burying the lap pool
+  basin (its body fills the basin too). The pool now stands on pool_plinth(), whose body and cap are each built as
+  four boxes round a shaft left open over the basin's outer faces, so the basin walls, floor and water show.
+- job 128: (c) spa_pool: the spa body was a solid stone cylinder with the water disc buried inside it. It is now a
+  stone floor slab with an elliptical stone wall ring on it; the water, benches, jet and lights sit inside the open
+  ring and the water shows from above.
+- job 133: school_yard: the play court started at the plinth edge (x 350), inside the school's 20 cm claim checked
+  with level_pad's 10 cm margin, so it was always rejected; it also ran into the entrance steps' claim. It now runs
+  x 390..3020, y -3020..-500, and the walk is widened to y -500..450 to meet it.
 """
 import math
 import os
@@ -1549,8 +1551,12 @@ def school_yard(b, clear, rng, f, block):
     YX = SCH_LOT[0] + SCH_W / 2.0 + RIM                 # the plinth's front edge, 350
     PX0 = SCH_LOT[0] - SCH_W / 2.0 - RIM                # the plinth's back edge, -2550
     PY0, PY1 = SCH_LOT[1] - SCH_D / 2.0 - RIM, SCH_LOT[1] + SCH_D / 2.0 + RIM   # -2350..2350
-    cx, ccy = (YX + 3020.0) / 2.0, (-3020.0 - 450.0) / 2.0
-    cw, cd = 3020.0 - YX, 2570.0
+    # The court starts 40 cm past the plinth's edge: the school's claim reaches x 370 and level_pad checks with a
+    # 10 cm margin, so anything from x 350 is rejected (SWARM.md fix job 133). It ends at y -500, clear of the
+    # entrance steps: their claim is y -470..470 and their cheek walls reach y -490.
+    CX0, CY1 = YX + 40.0, -500.0
+    cx, ccy = (CX0 + 3020.0) / 2.0, (-3020.0 + CY1) / 2.0
+    cw, cd = 3020.0 - CX0, CY1 + 3020.0
     z = level_pad(b, clear, f, cx, ccy, cw, cd, 4.0, "play_pad", f"play court {block}")
     if z is not None:
         # painted lines on the pad: the boundary, a centre line and a centre circle
@@ -1571,7 +1577,7 @@ def school_yard(b, clear, rng, f, block):
         basketball_hoop(f, cx, -520.0, z, -90.0)
         bump("courts")
     # the walk to the door, between the court and the lawn
-    pave_strip(b, clear, f, YX, 3020.0, -450.0, 450.0, mk="pavers_light")
+    pave_strip(b, clear, f, YX, 3020.0, CY1, 450.0, mk="pavers_light")
     # the lawn, with the playground's pad cut out of it
     hole = playground(b, clear, f, 2100.0, 1900.0, block)
     lawn_around(b, clear, f, YX, 3020.0, 450.0, 3020.0, hole)
