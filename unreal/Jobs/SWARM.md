@@ -314,6 +314,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 393 | `par_observation_decks` | Cantilevered glass observation decks on 3 or 4 of the tallest business towers, each with a bar and loungers | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
 | 394 | `par_water_taxis` | Water taxi stops around the bay and up the ship channel: floating docks, a covered kiosk with seats, two or three moored taxi boats each | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
 | 395 | `par_hot_springs` | Terraced hot spring pools stepping down a hillside, steam cards, stone edges, a lodge with a bar and day beds | `phsx_` | `City/Paradise/HotSprings` |  | open |
+| 396 | `par_cliff_diving` | A cliff-diving cove where the coast hills meet deep water: three jump platforms at different heights, a ladder back up, a rock-ledge bar | `pcdx_` | `City/Paradise/CliffDiving` |  | open |
+| 397 | `par_swim_platforms` | Floating swim platforms moored off the beaches: sun decks, a slide into the water, a diving board, buoy lines | `pspfx_` | `City/Paradise/SwimPlatforms` |  | open |
+| 398 | `par_overwater_dining` | Over-water dining decks on stilts along the ship channel and quiet bay coves: tables, a glass-walled kitchen bar, lanterns, steps down to a boat landing | `pwdx_` | `City/Paradise/OverwaterDining` |  | open |
+| 399 | `par_fountain_show` | A dancing-fountain lake in front of The Strip (`out_south.py`): rows of jets and underwater lights, a viewing promenade with seating and two bars (jets stand still; PC animates later) | `pfsx_` | `City/Paradise/FountainShow` |  | open |
+| 400 | `par_drive_in` | A retro drive-in cinema at the edge of ring 3: a big screen, parked classic cars facing it, a chrome diner with a patio, string lights | `pdix_` | `City/Paradise/DriveIn` |  | open |
+| 401 | `par_glamping` | Luxury glamping on the far coast: safari tents on decks, fire pits, hammocks, a lantern-lit bar tent, a path down to the beach | `pglx_` | `City/Paradise/Glamping` |  | open |
+| 402 | `par_neon_arcades` | Neon-lit covered arcades over pedestrian lanes in the Neon District (`bayx_east_towers.py`): new freestanding canopies with neon signs (invented names), bar kiosks and lounge seating underneath | `pnax_` | `City/Paradise/NeonArcades` |  | open |
+| 403 | `par_splash_pads` | Splash pads in ring 2 and ring 3 parks: ground jets, water arches, shade sails, a cafe kiosk, benches | `pspdx_` | `City/Paradise/SplashPads` |  | open |
+| 404 | `par_beach_volleyball` | Beach volleyball courts on the wider beaches: nets, court lines, small bleachers, a beach bar beside each set of courts | `pbvx_` | `City/Paradise/BeachVolleyball` |  | open |
+| 405 | `par_lawn_games` | Lawn game gardens in ring 2: bocce courts, giant chess, croquet lawn, a pergola bar, lounge chairs | `pbcx_` | `City/Paradise/LawnGames` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1931,6 +1941,18 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Water and Vegas touches (396-405, Dec 13): add-only
+Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
+every piece, stand on `clear.ground(x, y)` (on the water's surface for 397's platforms), and where that finds nothing
+usable, skip the spot and log it. Invented names, no people, no real brands, no browns on furniture. Never build on
+Ryan's tower or inside another job's footprint; skip and log instead. 396, 397, 398 and 401 stay off the River Walk
+keep-out (`rw_keepout.py`), shipping lanes, the port piers and the marina berths, and never cut a beach built by 318-323
+or a pier from 392. 399 sits in open ground in front of The Strip's hotels and leaves their doors and drives clear. 402
+canopies stand on their own posts and never touch a building. 400, 403 and 405 read blocks from `outskirts_plan.py` and
+stay off asphalt; 400's cars stand inside its own lot. 404 courts sit on sand only. 396 keeps clear of the cliff bars
+(383) and hot springs (395). Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by another AI
+family).
+
 ### Play and wonder (386-395, Dec 13): add-only
 Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
 every piece, stand on `clear.ground(x, y)` (on the water's surface for 394), and where that finds nothing usable, skip
