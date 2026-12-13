@@ -68,6 +68,17 @@ Run in the live editor (PC session only, after job 193 r3_estates):
     py "Scripts/hang_estates.py"
 Log: hang_estates.txt next to this script.
 Model: Muse Ember 1.1 Free
+
+Photoreal pass (pass_hang_estates, job 466) by Muse Spark 1.3 Contributor: same prefix (hesx_),
+same folder, same seven places at the same spots; ground sampling and Clearance checks kept, no piece
+moved past its already-claimed box, no new lights. What changed: (1) bar and plaza sign poles now stand
+just outside the sign panel ends (the panels were wider than the pole spacing, so the poles clipped the
+panel); (2) fountain-plaza planter claim boxes now match the planters' rotated footprint (they were
+transposed: claimed long-in-x for every rotation); (3) run() resets the log, counts and light/wire
+budgets so a second run in the same editor session rebuilds identically instead of skipping its lights;
+(4) bar counters get a warm LED slot under the stone top and the back-bar shelves get brass front rails;
+(5) umbrella canopies get a hanging valance lip; pergola posts get steel base plates; sign panels get
+brass cap rails. No browns, no people, no new footprints.
 """
 import math
 import os
@@ -644,8 +655,9 @@ def m_bar_counter(ln):
         y += 18.0
     fins.box(38, 44, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)           # footrail
     top = MD().box(-46, 46, -ln / 2 - 6, ln / 2 + 6, 104, 111, 1.5)   # stone top, overhang both faces
+    led = MD().box(34.0, 37.5, -ln / 2 + 8, ln / 2 - 8, 94, 99, 0.4)   # warm slot under the top's front lip
     return [(f"bar_body{int(ln)}", body, "black_metal"), (f"bar_fins{int(ln)}", fins, "steel"),
-            (f"bar_top{int(ln)}", top, "stone")]
+            (f"bar_top{int(ln)}", top, "stone"), (f"bar_led{int(ln)}", led, "glow")]
 
 
 def m_back_bar(ln):
@@ -657,9 +669,12 @@ def m_back_bar(ln):
     shelves = MD()
     for z in (58, 108, 158):                                          # three bottle shelves
         shelves.box(-16, 17, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.6)
+    rails = MD()
+    for z in (58, 108, 158):                                          # brass label rail on each shelf front
+        rails.box(17, 20, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.5)
     strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 196, 199, 0.5)   # warm strip under the top
     return [(f"back_frame{int(ln)}", frame, "black_metal"), (f"back_shelf{int(ln)}", shelves, "dark_stone"),
-            (f"back_strip{int(ln)}", strip, "glow")]
+            (f"back_rail{int(ln)}", rails, "brass"), (f"back_strip{int(ln)}", strip, "glow")]
 
 
 def m_bottle():
@@ -669,9 +684,12 @@ def m_bottle():
 
 def m_pergola(span_y, span_x):
     posts = MD()
+    plates = MD()
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             posts.box(sx * span_x / 2 - 7, sx * span_x / 2 + 7, sy * span_y / 2 - 7, sy * span_y / 2 + 7, 0, 282, 1.2)
+            plates.box(sx * span_x / 2 - 10, sx * span_x / 2 + 10, sy * span_y / 2 - 10,
+                       sy * span_y / 2 + 10, 0, 6, 0.5)               # steel base plate under each post
     beams = MD()
     for sy in (-1.0, 1.0):                                            # front/back beams along x (full width)
         beams.box(-span_x / 2 - 10, span_x / 2 + 10, sy * span_y / 2 - 8, sy * span_y / 2 + 8, 272, 290, 1.2)
@@ -683,6 +701,7 @@ def m_pergola(span_y, span_x):
         slats.box(x, x + 9, -span_y / 2 - 14, span_y / 2 + 14, 290, 298, 0.8)
         x += 34.0
     return [(f"perg_post{int(span_x)}x{int(span_y)}", posts, "black_metal"),
+            (f"perg_base{int(span_x)}x{int(span_y)}", plates, "steel"),
             (f"perg_beam{int(span_x)}x{int(span_y)}", beams, "black_metal"),
             (f"perg_slat{int(span_x)}x{int(span_y)}", slats, "dark_stone")]
 
@@ -690,7 +709,8 @@ def m_pergola(span_y, span_x):
 def m_umbrella():
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
-    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    canopy = MD().lathe(0.0, 0.0, [(214.0, 178.5), (230.0, 176.0), (242.0, 122.0), (252.0, 62.0),
+                                    (260.0, 10.0)], 12, top=True)   # short valance lip hanging off the edge
     canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
     return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"), ("umb_canopy", canopy, "canvas")]
 
@@ -771,7 +791,11 @@ def m_bench(ln=200):
 
 
 def m_sign_panel(ln):
-    return [(f"sign{int(ln)}", MD().box(-3, 3, -ln / 2, ln / 2, -32, 64, 0.8), "dark_stone")]
+    panel = MD().box(-3, 3, -ln / 2, ln / 2, -32, 64, 0.8)
+    rails = MD()
+    rails.box(-4.5, 4.5, -ln / 2 - 4, ln / 2 + 4, 58, 66, 0.5)        # brass cap rail over the panel top
+    rails.box(-4.5, 4.5, -ln / 2 - 4, ln / 2 + 4, -38, -30, 0.5)      # and under its bottom edge
+    return [(f"sign{int(ln)}", panel, "dark_stone"), (f"signrail{int(ln)}", rails, "brass")]
 
 
 def m_festoon_pole():
@@ -1030,7 +1054,7 @@ def bar_run(b, cx, cy, z, bx, by, fwd_yaw, ln, idx, name, rng):
     for sz_ in (62, 112, 162):
         bottles_on_shelf(b, cx + backx, cy + backy, z, fwd_yaw, ln, sz_, rng)
     signx, signy = bx - fx * 75, by - fy * 75
-    for lat in (-170.0, 170.0):
+    for lat in (-ln / 2 - 30.0, ln / 2 + 30.0):   # poles stand just outside the panel ends, clear of it
         put(b, "festoon_pole", cx, cy, z, signx + px * lat, signy + py * lat, 0.0)
     put(b, "sign420", cx, cy, z + 248, signx, signy, fwd_yaw)
     size = 36.0 if len(name) <= 16 else 30.0
@@ -1326,7 +1350,9 @@ def build_fountain_plaza(b, clear, pcx, pcy, rot, idx, name, rng):
     putp("dining_chair", 850, -458, 90.0, 60, 60, 95, "plaza dining chair")
     for sgn in (-1.0, 1.0):
         wx, wy = at(700 * sgn, -1180)
-        gz = plaza_spot(clear, wx, wy, 260, 70, rot, 60, "plaza planter")
+        # planter_long runs 240 on its local y; turned by rot its long side lies along x when |sin rot| ~ 1
+        phx, phy = (270.0, 80.0) if abs(math.sin(math.radians(rot))) > 0.5 else (80.0, 270.0)
+        gz = plaza_spot(clear, wx, wy, phx, phy, rot, 60, "plaza planter")
         if gz is not None:
             place(b, "planter_long", wx, wy, gz - 1.5, rot)
             for off in (-70, 0, 70):
@@ -1335,7 +1361,7 @@ def build_fountain_plaza(b, clear, pcx, pcy, rot, idx, name, rng):
     # sign between two festoon poles on the plaza edge behind the sofa, facing out over the park walk
     pole_gzs = []
     for sgn in (-1.0, 1.0):
-        wx, wy = at(260 * sgn, -1220)
+        wx, wy = at(330 * sgn, -1220)   # poles stand just outside the 600 cm panel ends, clear of it
         gz = plaza_spot(clear, wx, wy, 40, 40, rot, 320, "plaza sign pole")
         if gz is not None:
             place(b, "festoon_pole", wx, wy, gz - 1.5, rot)
@@ -1405,6 +1431,11 @@ def rollback_spawned():
 # ------------------------------------------------------------------ run
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
+    del L[:]                 # a second run in the same editor session starts its log, counts and budgets fresh
+    placed.clear()
+    LIGHTS[0] = 0
+    WIRE_N[0] = 0
+    CUR_SPAWNED.clear()
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
