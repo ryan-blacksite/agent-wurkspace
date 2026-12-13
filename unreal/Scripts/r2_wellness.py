@@ -53,6 +53,24 @@ Rules this script keeps:
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_wellness.py"
 Log: r2_wellness.txt next to this script.
+
+Dec 13 photoreal pass (job 175 `pass_r2_wellness`, same prefix `wlnx_`, same folder `City/Ring2/Wellness`,
+edits this script in place: real thickness and materials, lit glass, no browns, no people). Nothing moves
+except the logged fixes below; every block keeps its use, footprint and height. What changed:
+- spa hotel roof: the shaft used to end 112 cm under the roof slab with an open see-through slot round the
+  whole crown; a white frieze band now closes the shaft top to the slab, flush with the glass, and the roof
+  slab grew to the parapet line so the crown, parapet, pool, planter and topiaries all stand on it.
+- thermal baths: the pergola walk ran ~100 cm past the plinth's south edge (end posts in the air); shortened
+  to 1000 cm and centred inside the checked site. The rear tree row stood ~100 cm outside the checked box;
+  moved inside it (hedge unchanged).
+- wellness court + park sign walls were 60 wide x 600 deep bars sticking past the plinth with their text on
+  the narrow end facing along the wall; both are now 600 wide x 60 deep with the name on the broad face,
+  5 cm proud, facing out (park wall shifted beside the cross path so it never blocks it).
+- wellness court benches faced away from the fountain; they now face each other across it.
+- yoga mat stacks floated ~44 cm over the terrace (deck-top height beside the deck); they now stack from the
+  terrace top.
+Materials, palette and lighting are unchanged: already neutral stone/limestone/white/glass with lit windows,
+signs and lanterns, no browns, no wood.
 """
 import math
 import os
@@ -794,7 +812,10 @@ def build_hotel(b, clear, rng, block, name):
         else:
             curtain_wall(face, rng, -W / 2.0 + 200.0, W / 2.0 - 200.0, 480.0, 480.0 + floors * 340.0, 340.0, 320.0)
     top = 480.0 + floors * 340.0
-    f.box("hotel_roof", "roof", 0.0, 0.0, top + 112.0, top + 120.0, W - 200.0, D - 200.0)
+    for sgn in (-1.0, 1.0):                      # frieze band closes the shaft top to the roof slab (no open
+        f.box("hotel_frieze_ns", "white", 0.0, sgn * (D / 2.0), top, top + 112.0, W + 50.0, 10.0)  # slot under
+        f.box("hotel_frieze_ew", "white", sgn * (W / 2.0 + 20.0), 0.0, top, top + 112.0, 10.0, D + 10.0)  # the roof
+    f.box("hotel_roof", "roof", 0.0, 0.0, top + 112.0, top + 120.0, W + 40.0, D + 40.0)  # full deck: crown,
     for sgn in (-1.0, 1.0):                      # lit crown band: glow walls proud of the shaft, ringed by a parapet
         f.box("hotel_crown_ns", "crown_glow", 0.0, sgn * (D / 2.0 - 60.0), top + 120.0, top + 200.0, W - 100.0, 8.0)
         f.box("hotel_crown_ew", "crown_glow", sgn * (W / 2.0 - 60.0), 0.0, top + 120.0, top + 200.0, 8.0, D - 100.0)
@@ -874,14 +895,14 @@ def build_baths(b, clear, rng, block, name):
     pool(f, 950.0, oy - D / 2.0 - 1150.0, 0.0, 900.0, 700.0, name="plunge")
     for i, px in enumerate((-1900.0, -1500.0, 1900.0, 1500.0)):
         lounger(f, px, oy - D / 2.0 - 2000.0, 0.0, 180.0 if i < 2 else 0.0)
-    pergola_walk(f, -950.0, oy - D / 2.0 - 2150.0, 0.0, 1400.0, yaw=90.0)
+    pergola_walk(f, -950.0, oy - D / 2.0 - 1950.0, 0.0, 1000.0, yaw=90.0)  # inside the plinth and the checked site
     for px, py in ((-1750.0, oy - D / 2.0 - 1150.0), (1750.0, oy - D / 2.0 - 1150.0),
                    (0.0, oy - D / 2.0 - 1750.0)):
         f.cyl("pool_uplight", "uplight", px, py, -1.0, 30.0, 14.0)
         f.light(f"pool_glow_{block}", px, py, 120.0, 600.0, 800.0, (255, 200, 150))
     hedge_run(f, -2000.0, 2000.0, oy - D / 2.0 - 2500.0, 0.0)
     for i in range(4):
-        tree(f, rng, -1800.0 + i * 1200.0, oy - D / 2.0 - 2700.0, 0.0, rng.uniform(650.0, 850.0),
+        tree(f, rng, -1800.0 + i * 1200.0, oy - D / 2.0 - 2580.0, 0.0, rng.uniform(650.0, 850.0),  # inside the site
              leaf="leaf2" if i % 2 else "leaf")
     claim_site(clear, s, 20.0)
     bump("thermal baths")
@@ -919,10 +940,10 @@ def build_pavilion(b, clear, rng, block):
         f.box("yoga_sky_glass", "roof_glass", i * 600.0, 0.0, 660.0, 662.0, 260.0, D - 440.0)
     f.box("yoga_room", "interior_warm", 0.0, 0.0, 44.0, 200.0, W - 60.0, D - 60.0)
     f.box("yoga_room_top", "interior_warm", 0.0, 0.0, 200.0, 204.0, W - 60.0, D - 60.0)
-    # mat stacks on the lawn: neat piles of sage and cream mats, nothing laid out
+    # mat stacks on the terrace: neat piles of sage and cream mats, nothing laid out (deck-top height)
     for mx, mk, nmat in ((-W / 2.0 - 800.0, "mat_sage", 8), (W / 2.0 + 800.0, "mat_cream", 8)):
         for k in range(nmat):
-            f.box("yoga_mat", mk, mx, -200.0 + k * 4.0, 44.0 + k * 7.0, 44.0 + k * 7.0 + 6.0, 180.0, 62.0)
+            f.box("yoga_mat", mk, mx, -200.0 + k * 4.0, 2.5 + k * 7.0, 2.5 + k * 7.0 + 6.0, 180.0, 62.0)
     hedge_run(f, -W / 2.0 - 900.0, W / 2.0 + 900.0, -D / 2.0 - 800.0, 0.0)
     hedge_run(f, -W / 2.0 - 900.0, W / 2.0 + 900.0, D / 2.0 + 800.0, 0.0)
     for i in range(6):
@@ -997,13 +1018,13 @@ def build_court(b, clear, rng, block, name):
         f.cyl("court_uplight", "uplight", qx, qy, -1.0, 30.0, 14.0)
     hedge_run(f, -1650.0, 1650.0, -1650.0, 0.0)
     hedge_run(f, -1650.0, 1650.0, 1400.0, 0.0)      # inside the pergola walk along the north edge
-    bench(f, -700.0, -900.0, 0.0, 0.0)
-    bench(f, 700.0, 900.0, 0.0, 180.0)
+    bench(f, -700.0, -900.0, 0.0, 180.0)   # the pair faces each other across the fountain
+    bench(f, 700.0, 900.0, 0.0, 0.0)
     lamp_post(f, -1500.0, 0.0, 0.0)
     lamp_post(f, 1500.0, 0.0, 0.0)
     pergola_walk(f, 0.0, 1650.0, 2.5, 2200.0)       # along the court edge, inside the plinth
-    f.box("court_sign_wall", "stone", 0.0, -1750.0, 0.0, 220.0, 60.0, 600.0)
-    f.text(f"court_sign_{block}", name, 35.0, -1750.0, 150.0, 90, (255, 226, 185))
+    f.box("court_sign_wall", "stone", 0.0, -1750.0, 0.0, 220.0, 600.0, 60.0)  # broad face to the street
+    f.text(f"court_sign_{block}", name, 0.0, -1785.0, 150.0, 90, (255, 226, 185), yaw=-90.0)
     claim_site(clear, s, 20.0)
     bump("wellness courts")
     log(f"  wellness court {block}: fountain + pergola, '{name}'")
@@ -1054,8 +1075,8 @@ def build_park(b, clear, rng, block, name):
     lamp_post(f, 0.0, -2400.0, 0.0)
     planter_bed(f, rng, 1200.0, -300.0, 0.0, 1000.0, 100.0)
     planter_bed(f, rng, -1200.0, 300.0, 0.0, 1000.0, 100.0)
-    f.box("park_sign_wall", "stone", 0.0, -2500.0, 0.0, 220.0, 60.0, 600.0)
-    f.text(f"park_sign_{block}", name, 35.0, -2500.0, 150.0, 90, (255, 236, 200))
+    f.box("park_sign_wall", "stone", 400.0, -2200.0, 0.0, 220.0, 60.0, 600.0)  # beside the cross path, broad
+    f.text(f"park_sign_{block}", name, 435.0, -2200.0, 150.0, 90, (255, 236, 200))  # face east, clear of the path
     claim_site(clear, s, 20.0)
     bump("parks")
     log(f"  park {block}: lawns + pond, '{name}'")
