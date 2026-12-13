@@ -23,6 +23,28 @@ the wall cleanly, no gaps and no poking through. 387, 388 and 390 read blocks fr
 cliff bars from 383. Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar,
 cross-check by another AI family)."
 
+PHOTOREAL PASS 429 (Dec 13) notes, kept at the top of the script per SWARM.md 424-433:
+same prefix paqx_, same folder, same volumes and footprints. Nothing moved past the spots
+the script already claims; the datum fixes below put pieces where they were plainly
+meant to be (same x, y, corrected z), and every other addition sits inside the claimed box.
+- Datum bugs fixed: the two rooftop tables + two roof planters and the jelly-hall bench
+  were built on the ground-floor frame (tables inside the tunnel tank, bench inside its
+  glass); they now stand on the roof deck (+946) and the hall slab (+560). Festoon wires
+  used a negated pitch so each span tilted against its own slope; sign fixed and the west
+  span got the two end posts its wire ends were floating without. The walkway slab moved
+  2 cm up so its underside no longer shares a plane with the tank base and sand bed; the
+  blade-sign faces and the lobby-desk glow strip each moved 0.6 cm off the face they were
+  coplanar with (flicker). No rng draw was added or removed anywhere, so every scattered
+  piece (fish, kelp, rocks, jellyfish, chairs) keeps its approved seed and spot.
+- Detail raised (all inside the claimed box): acrylic corner beads + inner double-glazing
+  panes on both big tanks; steel handrails with posts in the tunnel; brass trims on the
+  lobby drum and jelly plinths, brass desk battens, door pulls, stool cushions, wood bench
+  slats (new benchwood key, both existing assets verified); pergola cross beams, bulkhead
+  glass shoes, bar pendants (emissive) + umbrella under-glow, jelly oral arms + hall
+  downlight discs (emissive), rock pebbles, fin-wall footing; fish are laterally flattened
+  with proper tail fins and a slight bank. Tunnel and hall lights softened a touch and the
+  hall light warmed; everything else new is emissive, no real light added (still 5 total).
+
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons
 of places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!)."
 
@@ -62,7 +84,8 @@ the decks and other jobs' footprints).
 Run in the live editor (PC session only):
     py "Scripts/par_aquarium.py"
 Log: par_aquarium.txt next to this script. Safe to re-run: it destroys every paqx_ actor first.
-Model: Muse Spark 1.3
+Model: Muse Spark 1.3 (author, job 386); photoreal pass 429 by the same family (Muse Spark),
+flagged in the hand-in: SWARM.md asks for a different family, the runner assigned it here.
 """
 
 import math
@@ -116,6 +139,7 @@ MATS = {
     "planter": [LX + "M_Lifex_PlanterStone"],
     "cream": [LX + "M_Lifex_UmbCream"],
     "brass": [SF + "M_SF_BrassGold", LX + "M_Lifex_BrushedSteel"],
+    "benchwood": [LX + "M_Lifex_BenchWood", PD + "MI_ParkX_BenchWood"],
     "fish_b": [BAY + "M_Bay_car_b"],
     "fish_r": [BAY + "M_Bay_car_r"],
     "fish_s": [BAY + "M_Bay_car_s"],
@@ -349,9 +373,9 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, 0.0, 0.0, ry)
 
-    def rod(self, label, mk, lx, ly, zc, length, r, yaw=0.0, pitch=0.0, roll=0.0):
+    def rod(self, label, mk, lx, ly, zc, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
         x, y = self.world(lx, ly)
-        self.b.cyl(label, mk, x, y, self.oz + zc, length, r, self.yaw + yaw, pitch, roll)
+        self.b.cyl(label, mk, x, y, self.oz + zc, length, r, self.yaw + yaw, pitch, roll, ry)
 
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -413,7 +437,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=60.0, step=240.0):
             continue
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.2, 1.2, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb", p[0], p[1], p[2] - 7.0, 3.4, 3.4, 4.6)
@@ -440,7 +464,7 @@ def bench(f, lx, ly, yaw, rng):
     for j in (-1.0, 1.0):
         g.box("bnc_leg", "dark_metal", j * 80.0, 0.0, 0.0, 42.0, 10.0, 36.0)
     for i in range(3):
-        g.box("bnc_slat", "pave", 0.0, -60.0 + i * 60.0, 42.0, 48.0, 200.0, 52.0)
+        g.box("bnc_slat", "benchwood", 0.0, -60.0 + i * 60.0, 42.0, 48.0, 200.0, 52.0)
     bump("benches")
 
 
@@ -450,6 +474,7 @@ def umbrella_table(f, lx, ly, rng):
     f.cyl("tab_pole", "dark_metal", lx, ly, 0.0, 150.0, 3.0)
     f.cyl("tab_top", "stone", lx, ly, 150.0, 156.0, 55.0)
     f.cyl("umb_pole", "dark_metal", lx, ly, 156.0, 250.0, 2.5)
+    f.cyl("umb_glow", "glowwarm", lx, ly, 249.0, 252.0, 112.0)
     f.cyl("umb_canopy", "cream", lx, ly, 252.0, 258.0, 120.0)
     f.cyl("umb_cap", "dark_metal", lx, ly, 258.0, 266.0, 8.0)
     for j in (0.0, 180.0):
@@ -468,6 +493,7 @@ def stool_col(f, ys, lx, z0, mat="dark_metal"):
         f.cyl("stl_foot", "blackmetal", lx, y, z0, z0 + 4.0, 18.0)
         f.cyl("stl_stem", "steel", lx, y, z0, z0 + 72.0, 3.0)
         f.cyl("stl_seat", mat, lx, y, z0 + 72.0, z0 + 80.0, 22.0)
+        f.cyl("stl_cush", "cream", lx, y, z0 + 80.0, z0 + 85.0, 20.0)
     bump("stools", len(ys))
 
 
@@ -487,7 +513,9 @@ def bottle_shelf(f, lx, z, width, rng):
 def fish(f, rng, lx0, lx1, ly0, ly1, z0, z1, n):
     """Glossy fish scattered through a tank volume, turned every way. Cylinders lie flat
     (pitch ~90) so the fish read horizontal; every call site uses a yaw-0 frame, so the
-    tail offset below lines up with the body heading."""
+    tail offset below lines up with the body heading. Bodies are flattened side to side
+    (ry < r: with pitch ~90 local x is vertical and local y is lateral) with a taller,
+    thinner tail fin and a slight bank derived from the drawn yaw (no extra rng draw)."""
     mats = ("fish_b", "fish_r", "fish_s", "fish_y")
     for _ in range(n):
         lx = rng.uniform(lx0, lx1)
@@ -496,12 +524,14 @@ def fish(f, rng, lx0, lx1, ly0, ly1, z0, z1, n):
         yaw = rng.uniform(0.0, 360.0)
         long = rng.uniform(28.0, 62.0)
         pitch = 90.0 + rng.uniform(-12.0, 12.0)
-        f.rod("fish_body", rng.choice(mats), lx, ly, z, long, long * 0.22, yaw=yaw, pitch=pitch)
+        roll = (yaw % 24.0) - 12.0
+        f.rod("fish_body", rng.choice(mats), lx, ly, z, long, long * 0.22,
+              yaw=yaw, pitch=pitch, roll=roll, ry=long * 0.13)
         ang = math.radians(yaw)
         tx = lx - math.cos(ang) * long * 0.55
         ty = ly - math.sin(ang) * long * 0.55
-        f.rod("fish_tail", "blackmetal", tx, ty, z, 12.0, long * 0.10,
-              yaw=yaw + 180.0, pitch=pitch)
+        f.rod("fish_tail", "blackmetal", tx, ty, z, 12.0, long * 0.17,
+              yaw=yaw + 180.0, pitch=pitch, roll=roll, ry=long * 0.05)
     bump("fish", n)
 
 
@@ -519,18 +549,24 @@ def kelp(f, rng, lx0, lx1, ly0, ly1, z0, n, tall=220.0):
 
 
 def rocks(f, rng, lx0, lx1, ly0, ly1, z0, n):
-    """Dark faceted-look boulders (overlapping grey ellipsoids, never spheres on show)."""
+    """Dark faceted-look boulders (overlapping grey ellipsoids, never spheres on show),
+    each with a smaller satellite pebble derived from the same draws (no extra rng draw,
+    so the approved scatter keeps its seed)."""
     for _ in range(n):
         lx = rng.uniform(lx0, lx1)
         ly = rng.uniform(ly0, ly1)
-        f.ell("rock", "concrete", lx, ly, z0 + rng.uniform(8.0, 30.0),
-              rng.uniform(25.0, 70.0), rng.uniform(20.0, 55.0), rng.uniform(18.0, 45.0),
-              yaw=rng.uniform(0.0, 180.0))
+        dz = rng.uniform(8.0, 30.0)
+        rx, ry, rz = rng.uniform(25.0, 70.0), rng.uniform(20.0, 55.0), rng.uniform(18.0, 45.0)
+        yw = rng.uniform(0.0, 180.0)
+        f.ell("rock", "concrete", lx, ly, z0 + dz, rx, ry, rz, yaw=yw)
+        f.ell("rock_peb", "concrete", lx + rx * 0.9, ly - ry * 0.7, z0 + rz * 0.35,
+              rx * 0.45, ry * 0.4, rz * 0.4)
     bump("rocks", n)
 
 
 def jelly(f, lx, ly, z0, r, mk, rng):
-    """One glowing jellyfish: emissive bell, inner glow core, hanging tentacles."""
+    """One glowing jellyfish: emissive bell, inner glow core, hanging tentacles and three
+    shorter oral arms (fixed offsets, no rng draw, so the scatter keeps its seed)."""
     f.ell("jly_bell", mk, lx, ly, z0, r, r, r * 0.8)
     f.ell("jly_core", "glowwhite", lx, ly, z0 - r * 0.25, r * 0.45, r * 0.45, r * 0.4)
     for i in range(5):
@@ -538,6 +574,8 @@ def jelly(f, lx, ly, z0, r, mk, rng):
         tx = lx + math.cos(math.radians(a)) * r * 0.5
         ty = ly + math.sin(math.radians(a)) * r * 0.5
         f.rod("jly_tent", "glowwhite", tx, ty, z0 - r * 0.7 - 45.0, 90.0, 1.4)
+    for ax, ay in ((-12.0, 6.0), (10.0, 8.0), (0.0, -12.0)):
+        f.rod("jly_arm", "glowwhite", lx + ax, ly + ay, z0 - r * 0.7 - 22.0, 46.0, 2.2)
     bump("jellyfish")
 
 
@@ -609,6 +647,7 @@ def build_ground_floor(f, rng):
     for s in (-1.0, 1.0):
         f.box("gf_doorjamb", "blackmetal", -1050.0, s * 190.0, 6.0, 380.0, 14.0, 20.0)
         f.boxc("gf_door", "glass", -1052.0, s * 92.0, 193.0, 4.0, 176.0, 374.0)
+        f.box("gf_pull", "brass", -1057.0, s * 20.0, 120.0, 240.0, 4.0, 6.0)
     # entry canopy outside the doors: slab on two buried columns, glow strip under
     f.box("cn_col", "steel", -1350.0, -220.0, -80.0, 320.0, 14.0, 14.0)
     f.box("cn_col", "steel", -1350.0, 220.0, -80.0, 320.0, 14.0, 14.0)
@@ -617,7 +656,9 @@ def build_ground_floor(f, rng):
     # lobby desk with a stone front, glow counter line and a back wall panel
     f.box("lb_desk", "blackmetal", -700.0, -300.0, 6.0, 110.0, 90.0, 320.0)
     f.box("lb_dtop", "stone", -700.0, -300.0, 110.0, 118.0, 104.0, 336.0)
-    f.box("lb_dglow", "glowwarm", -654.0, -300.0, 40.0, 46.0, 2.0, 300.0)
+    f.box("lb_dglow", "glowwarm", -653.4, -300.0, 40.0, 46.0, 2.0, 300.0)
+    for i in range(4):
+        f.box("lb_batten", "brass", -746.5, -420.0 + i * 80.0, 6.0, 110.0, 3.0, 5.0)
     # lobby cylinder tank in the north-west corner: round glass drum on a lit plinth
     f.cyl("lb_plinth", "blackmetal", -850.0, 650.0, 6.0, 60.0, 190.0)
     f.cyl("lb_plinthglow", "glowcool", -850.0, 650.0, 60.0, 68.0, 192.0)
@@ -626,6 +667,7 @@ def build_ground_floor(f, rng):
     f.cyl("lb_tankwater", "tank", -850.0, 650.0, 95.0, 414.0, 162.0)
     f.cyl("lb_waterline", "waterline", -850.0, 650.0, 414.0, 430.0, 162.0)
     f.cyl("lb_lid", "blackmetal", -850.0, 650.0, 430.0, 446.0, 178.0)
+    f.cyl("lb_trim", "brass", -850.0, 650.0, 54.0, 60.0, 192.0)
     g = f.sub(-850.0, 650.0)
     kelp(g, rng, -100.0, 100.0, -100.0, 100.0, 95.0, 6, tall=220.0)
     fish(g, rng, -120.0, 120.0, -120.0, 120.0, 180.0, 380.0, 8)
@@ -649,6 +691,15 @@ def build_ground_floor(f, rng):
     f.box("mt_glassw", "tank", -810.0, 0.0, 120.0, 520.0, 6.0, 826.0)
     f.box("mt_glasse", "tank", 810.0, 0.0, 120.0, 520.0, 6.0, 826.0)
     f.box("mt_rim", "blackmetal", 0.0, 0.0, 520.0, 534.0, 1680.0, 880.0)
+    # acrylic corner beads clamp the shell corners; inner panes float in the water as a
+    # second skin so the glazing reads thick instead of a single sheet
+    for sxn in (-1.0, 1.0):
+        for syn in (-1.0, 1.0):
+            f.box("mt_bead", "steel", sxn * 810.0, syn * 410.0, 120.0, 520.0, 8.0, 8.0)
+    f.box("mt_inner_n", "tank", 0.0, -401.0, 150.0, 470.0, 1600.0, 3.0)
+    f.box("mt_inner_s", "tank", 0.0, 401.0, 150.0, 470.0, 1600.0, 3.0)
+    f.box("mt_inner_w", "tank", -801.0, 0.0, 150.0, 470.0, 3.0, 799.0)
+    f.box("mt_inner_e", "tank", 801.0, 0.0, 150.0, 470.0, 3.0, 799.0)
     # water flanks the tunnel on both sides, clear of the tunnel glass and the shell;
     # the waterline reads over the tunnel roof
     f.box("mt_water_n", "tank", 0.0, -297.5, 150.0, 470.0, 1610.0, 225.0)
@@ -656,8 +707,9 @@ def build_ground_floor(f, rng):
     f.box("mt_waterline_n", "waterline", 0.0, -297.5, 470.0, 486.0, 1610.0, 225.0)
     f.box("mt_waterline_s", "waterline", 0.0, 297.5, 470.0, 486.0, 1610.0, 225.0)
     # the walk-through tunnel: slab butting the portals, glass sides, glass roof with
-    # steel ribs, glowing portal frames (posts + beam, the walkway stays open)
-    f.box("tn_slab", "pave", 0.0, 0.0, 120.0, 140.0, 1700.0, 350.0)
+    # steel ribs, glowing portal frames (posts + beam, the walkway stays open). The slab
+    # sits 2 cm into the sand bed so no three faces share the 120 plane.
+    f.box("tn_slab", "pave", 0.0, 0.0, 122.0, 142.0, 1700.0, 350.0)
     f.box("tn_edge", "glowcool", 0.0, -178.0, 140.0, 146.0, 1700.0, 3.0)
     f.box("tn_edge", "glowcool", 0.0, 178.0, 140.0, 146.0, 1700.0, 3.0)
     f.box("tn_glassn", "glass", 0.0, -178.0, 140.0, 470.0, 1700.0, 4.0)
@@ -666,6 +718,11 @@ def build_ground_floor(f, rng):
         lx = -800.0 + i * 200.0
         f.box("tn_rib", "steel", lx, 0.0, 140.0, 486.0, 10.0, 372.0)
     f.box("tn_roof", "glass", 0.0, 0.0, 470.0, 478.0, 1700.0, 368.0)
+    # brushed-steel handrails both sides of the walkway, posts every 2 m into the slab
+    for sxn in (-1.0, 1.0):
+        f.box("tn_handrail", "steel", 0.0, sxn * 120.0, 232.0, 238.0, 1700.0, 6.0)
+        for i in range(9):
+            f.box("tn_hpost", "steel", -800.0 + i * 200.0, sxn * 120.0, 140.0, 232.0, 6.0, 6.0)
     for px in (-820.0, 820.0):
         for s in (-1.0, 1.0):
             f.box("tn_ppost", "blackmetal", px, s * 200.0, 120.0, 500.0, 30.0, 40.0)
@@ -674,7 +731,7 @@ def build_ground_floor(f, rng):
     # fish fill the water on both sides of the tunnel (kept inside the shell)
     fish(g, rng, -740.0, 740.0, -380.0, -210.0, 200.0, 450.0, 16)
     fish(g, rng, -740.0, 740.0, 210.0, 380.0, 200.0, 450.0, 16)
-    f.light("mt_light", 0.0, 0.0, 440.0, 700.0, 1300.0, (190, 230, 255))
+    f.light("mt_light", 0.0, 0.0, 440.0, 600.0, 1300.0, (195, 228, 255))
     # ---- the second big tank along the north wall
     f.box("st_base", "blackmetal", -100.0, 630.0, 6.0, 90.0, 1100.0, 380.0)
     f.box("st_baseglow", "glowcool", -100.0, 630.0, 84.0, 90.0, 1110.0, 390.0)
@@ -686,6 +743,14 @@ def build_ground_floor(f, rng):
     f.box("st_glassw", "tank", -630.0, 630.0, 90.0, 430.0, 5.0, 365.0)
     f.box("st_glasse", "tank", 430.0, 630.0, 90.0, 430.0, 5.0, 365.0)
     f.box("st_rim", "blackmetal", -100.0, 630.0, 430.0, 444.0, 1100.0, 380.0)
+    for sxn in (-1.0, 1.0):
+        for syn in (-1.0, 1.0):
+            f.box("st_bead", "steel", -100.0 + sxn * 530.0, 630.0 + syn * 180.0,
+                  90.0, 430.0, 8.0, 8.0)
+    f.box("st_inner_n", "tank", -100.0, 801.0, 115.0, 400.0, 1040.0, 3.0)
+    f.box("st_inner_s", "tank", -100.0, 459.0, 115.0, 400.0, 1040.0, 3.0)
+    f.box("st_inner_w", "tank", -621.0, 630.0, 115.0, 400.0, 3.0, 339.0)
+    f.box("st_inner_e", "tank", 421.0, 630.0, 115.0, 400.0, 3.0, 339.0)
     h = f.sub(-100.0, 630.0)
     rocks(h, rng, -420.0, 420.0, -140.0, 140.0, 115.0, 6)
     kelp(h, rng, -480.0, 480.0, -140.0, 140.0, 115.0, 8, tall=200.0)
@@ -720,6 +785,7 @@ def build_upper_floor(f, rng):
     # three jelly cylinders on lit plinths down the hall
     for i, (lx, mk) in enumerate(((-520.0, "glowcool"), (-100.0, "glowwarm"), (320.0, "glowcool"))):
         f.cyl("jh_plinth", "blackmetal", lx, 0.0, 560.0, 600.0, 150.0)
+        f.cyl("jh_trim", "brass", lx, 0.0, 594.0, 600.0, 152.0)
         f.cyl("jh_plinthglow", mk, lx, 0.0, 600.0, 608.0, 152.0)
         f.cyl("jh_tank", "tank", lx, 0.0, 608.0, 850.0, 130.0)
         f.cyl("jh_tankwater", "tank", lx, 0.0, 608.0, 838.0, 124.0)
@@ -735,11 +801,16 @@ def build_upper_floor(f, rng):
     f.box("jh_rings", "glowcool", -100.0, 260.0, 560.0, 564.0, 560.0, 8.0)
     f.box("jh_ringw", "glowcool", -380.0, 0.0, 560.0, 564.0, 8.0, 528.0)
     f.box("jh_ringe", "glowcool", 180.0, 0.0, 560.0, 564.0, 8.0, 528.0)
-    bench(f, -100.0, -450.0, 0.0, rng)
+    # pass 429: this bench belongs to the jelly hall, so it stands on the hall slab
+    # (+560), not on the ground-floor frame (where it landed inside the tunnel tank)
+    bench(f.sub(0.0, 0.0, 0.0, 560.0), -100.0, -450.0, 0.0, rng)
     f.box("jh_signback", "blackmetal", 620.0, -400.0, 620.0, 760.0, 8.0, 420.0)
     f.text("jh_sign", JELLY_NAME, 625.0, -400.0, 690.0, 26.0, (190, 235, 255), yaw=0.0)
     f.text("jh_sign", JELLY_NAME, 615.0, -400.0, 690.0, 26.0, (190, 235, 255), yaw=180.0)
-    f.light("jh_light", -100.0, 0.0, 860.0, 500.0, 1100.0, (170, 210, 255))
+    f.light("jh_light", -100.0, 0.0, 860.0, 450.0, 1100.0, (185, 220, 255))
+    # emissive downlight discs in the slab soffit over each tank (no real lights added)
+    for lx in (-520.0, -100.0, 320.0):
+        f.cyl("jh_down", "glowwhite", lx, 0.0, 897.0, 900.0, 8.0)
     # roof slab with paver finish and a dark fascia band 2 cm off its faces
     f.box("rf_slab", "concrete", -100.0, 0.0, 900.0, 940.0, 1760.0, 1560.0)
     f.box("rf_pave", "pave", -100.0, 0.0, 940.0, 946.0, 1760.0, 1560.0)
@@ -769,6 +840,11 @@ def build_roof_bar(f, rng):
     f.box("rb_bulkhead", "glass_up", -800.0, -600.0, 946.0, 1180.0, 300.0, 240.0)
     f.box("rb_bulkroof", "blackmetal", -800.0, -600.0, 1180.0, 1200.0, 320.0, 260.0)
     f.box("rb_bulkdoor", "blackmetal", -648.0, -600.0, 946.0, 1120.0, 6.0, 110.0)
+    # steel base shoes wrap the glass foot: N/S full width, E/W butted between them
+    f.box("rb_shoe_n", "steel", -800.0, -720.0, 946.0, 958.0, 300.0, 8.0)
+    f.box("rb_shoe_s", "steel", -800.0, -480.0, 946.0, 958.0, 300.0, 8.0)
+    f.box("rb_shoe_w", "steel", -950.0, -600.0, 946.0, 958.0, 8.0, 224.0)
+    f.box("rb_shoe_e", "steel", -650.0, -600.0, 946.0, 958.0, 8.0, 224.0)
     # bar counter on the east half facing the bay, stools, back shelf, pergola
     f.box("rb_counter", "blackmetal", 350.0, 300.0, 946.0, 1056.0, 90.0, 420.0)
     f.box("rb_ctop", "stone", 350.0, 300.0, 1056.0, 1064.0, 104.0, 436.0)
@@ -785,20 +861,34 @@ def build_roof_bar(f, rng):
             f.box("rb_pergpost", "dark_metal", px, py, 946.0, 1250.0, 12.0, 12.0)
     for i in range(9):
         f.box("rb_slat", "dark_metal", 350.0, 40.0 + i * 60.0, 1250.0, 1258.0, 500.0, 24.0)
+    # cross beams over the pergola posts carry the slats; the sign hangs between the posts
+    for py in (60.0, 540.0):
+        f.box("rb_beam", "dark_metal", 350.0, py, 1238.0, 1250.0, 500.0, 12.0)
     # the bar sign spans post to post so it hangs off real structure, readable both ways
     f.box("rb_signback", "blackmetal", 350.0, 60.0, 1130.0, 1210.0, 472.0, 8.0)
     f.text("rb_sign", BAR_NAME, 350.0, 55.0, 1170.0, 24.0, (255, 205, 150), yaw=270.0)
     f.text("rb_sign", BAR_NAME, 350.0, 65.0, 1170.0, 24.0, (255, 205, 150), yaw=90.0)
-    # tables with umbrellas on the west half, planters, festoons, lights
-    umbrella_table(f, -500.0, -350.0, rng)
-    umbrella_table(f, -500.0, 250.0, rng)
-    planter_shrub(f, -850.0, 550.0, rng)
-    planter_shrub(f, 650.0, -650.0, rng)
+    # three emissive pendants over the counter, cords dying into the slats above
+    for py in (160.0, 280.0, 400.0):
+        f.box("rb_cord", "black", 350.0, py, 1208.0, 1250.0, 2.0, 2.0)
+        f.cyl("rb_shade", "blackmetal", 350.0, py, 1190.0, 1208.0, 13.0)
+        f.ell("rb_pbulb", "bulb", 350.0, py, 1184.0, 5.0, 5.0, 6.0)
+    # tables with umbrellas on the west half, planters, festoons, lights.
+    # pass 429: these stand on the roof deck (+946), not on the ground-floor frame
+    # (where the tables landed inside the tunnel tank and the planters in the hall)
+    r = f.sub(0.0, 0.0, 0.0, 946.0)
+    umbrella_table(r, -500.0, -350.0, rng)
+    umbrella_table(r, -500.0, 250.0, rng)
+    planter_shrub(r, -850.0, 550.0, rng)
+    planter_shrub(r, 650.0, -650.0, rng)
     x0, y0 = f.world(120.0, 60.0)
     x1, y1 = f.world(580.0, 540.0)
     festoon(f.b, x0, y0, f.oz + 1240.0, x1, y1, f.oz + 1240.0, sag=55.0)
     x2, y2 = f.world(-980.0, -780.0)
     x3, y3 = f.world(-980.0, 780.0)
+    # pass 429: end posts for the west span (the wire ends floated 126 cm over the rail)
+    for py in (-780.0, 780.0):
+        f.box("fest_post", "dark_metal", -980.0, py, 946.0, 1185.0, 10.0, 10.0)
     festoon(f.b, x2, y2, f.oz + 1180.0, x3, y3, f.oz + 1180.0, sag=70.0)
     f.light("rb_light_a", 350.0, 300.0, 1220.0, 900.0, 1500.0)
     f.light("rb_light_b", -500.0, 0.0, 1200.0, 700.0, 1300.0)
@@ -808,7 +898,8 @@ def build_roof_bar(f, rng):
 def build_fin_and_court(f, rng):
     """The tall stone fin wall with the name sign on the water side, the entry blade
     sign, corner planters, benches facing the water and bollard lights."""
-    # fin wall east of the hall: stone, glow slot, big name both faces
+    # fin wall east of the hall: stone footing, wall, glow slot, big name both faces
+    f.box("fin_foot", "stone", 1010.0, 0.0, 6.0, 30.0, 100.0, 1300.0)
     f.box("fin_wall", "stone", 1010.0, 0.0, 6.0, 1400.0, 50.0, 1200.0)
     f.box("fin_cap", "blackmetal", 1010.0, 0.0, 1400.0, 1420.0, 60.0, 1220.0)
     f.box("fin_slot", "glowwarm", 1036.0, 0.0, 200.0, 1200.0, 3.0, 14.0)
@@ -821,8 +912,8 @@ def build_fin_and_court(f, rng):
     f.box("bl_posts", "dark_metal", -1350.0, -420.0, -80.0, 420.0, 12.0, 12.0)
     f.box("bl_posts", "dark_metal", -1350.0, 420.0, -80.0, 420.0, 12.0, 12.0)
     f.box("bl_board", "blackmetal", -1350.0, 0.0, 180.0, 420.0, 10.0, 900.0)
-    f.box("bl_face", "glowwhite", -1344.0, 0.0, 200.0, 400.0, 2.0, 860.0)
-    f.box("bl_face", "glowwhite", -1356.0, 0.0, 200.0, 400.0, 2.0, 860.0)
+    f.box("bl_face", "glowwhite", -1343.4, 0.0, 200.0, 400.0, 2.0, 860.0)
+    f.box("bl_face", "glowwhite", -1356.6, 0.0, 200.0, 400.0, 2.0, 860.0)
     f.text("bl_sign", NAME, -1342.0, 0.0, 310.0, 40.0, (40, 50, 64), yaw=0.0)
     f.text("bl_sign", NAME, -1358.0, 0.0, 310.0, 40.0, (40, 50, 64), yaw=180.0)
     # corner planters, benches facing the water, bollards
