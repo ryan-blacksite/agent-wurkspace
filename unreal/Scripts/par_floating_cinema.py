@@ -19,7 +19,7 @@ frame on columns with back cladding, top truss with a lit STARLIGHT TIDE sign, L
 strips, speaker stacks, floodlight glow heads, cleats, fenders, mooring piles with
 lines), nine floating daybed pods in two arcs facing the screen (white pontoon hulls with
 rub strakes, navy daybeds with cream towels and pillows, side tables with lanterns, tie
-lines between neighbours), a floating snack dock (REEL BITES counter with bronze edge,
+lines between neighbours), a floating snack dock (REEL BITES counter with a steel edge,
 back bar with cups and menu board, navy canopy with LED strip, stools, cooler, planters,
 corner light poles, swim ladder), a projector float behind the audience (booth, projector
 with glowing lens aimed at the screen), four marker piles with anchor lights at the field
@@ -32,8 +32,31 @@ jobs 29/371/372; is_clear/claim for the field and every structure) and rw_keepou
 (every site corner is kept out of the River Walk). Look follows par_party_barges.py
 (pontoon hulls, rub strips, bar building, festoon strands) and par_drive_in.py (screen
 face proud of a black frame, back cladding, lit sign, floodlight glow). Engine shapes
-only, no generated meshes. New flat materials only in /Game/City/Paradise/FloatingCinema;
-everything else reuses bay/kit materials verified under unreal/Content/ on this branch.
+plus the project's own kit meshes; no generated meshes. New flat materials only in
+/Game/City/Paradise/FloatingCinema; everything else reuses bay/kit materials verified
+under unreal/Content/ on this branch.
+
+Pass 606 (photoreal pass in place, same prefix and folder; base build by Muse Spark):
+- Real kit meshes instead of engine shapes where the kit has one: festoon bulbs are
+  SM_Hbcx_Bulb, planter shrubs are SM_ext_shrub on the soil, the daybed seat is a
+  SM_Hbcx_Cushion, its back cushions SM_Hbcx_BackCush and its pillow
+  SM_Hbcx_CushionSq (chamfered, not cubes).
+- Materials: the brown "bronze" counter edge is now real stainless
+  (M_Boatd_Stainless); the lantern glass is lit warm glass; the screen is brighter.
+- Real thickness and detail: the barge and snack-dock decks are laid in 60 cm boards
+  over a dark subdeck (caulk shadow lines, no flat slab), the barge has a stainless
+  perimeter handrail and a vented AV cabinet under the screen, the pods have a
+  chamfered multi-stage pontoon profile, a stern grab rail and a boot stripe, the snack
+  counter has a recessed plinth, a steel reveal, a foot rail, an under-counter LED
+  line and bar-height stools, the canopy has rafters and warm downlights, the mooring
+  piles have reflective bands.
+- Bugs fixed: the screen frame's side bars ran 390 cm below the deck and stopped
+  halfway up the screen (now 225..1065, matching the top and bottom bars) and their
+  LED strips with them; the screen face left a 10 cm gap under the top bar (now a
+  clean 3 cm bezel reveal all round). Moves, all logged: the menu board and its text
+  sat buried behind the back-bar shelf and moved above it; the festoon strand ends
+  that floated 5..65 cm off the sign posts and projector roof now land on them; the
+  sign LED strip no longer floats 1 cm off the panel.
 
 Safety: the only actors ever destroyed are pfcx_* from a previous run. Nothing existing is
 moved, hidden, re-materialled or deleted; nothing is hidden by this job.
@@ -41,7 +64,7 @@ moved, hidden, re-materialled or deleted; nothing is hidden by this job.
 Run in the live editor (PC session only):  py "Scripts/par_floating_cinema.py"
 Log: par_floating_cinema.txt next to this script. Never saves. Safe to re-run (destroys
 only pfcx_* first). Units are cm, z is up. Water surface z -3750.
-Model: Muse Spark 1.3
+Model: SubQ Savant 1.4 Free (pass 606; base build by Muse Spark 1.3)
 """
 
 import math
@@ -68,6 +91,12 @@ ASSETS = "/Game/City/Paradise/FloatingCinema"
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+# Project kit meshes reused instead of engine shapes (all verified under unreal/Content/).
+BULB = "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb"          # lathe festoon bulb, 7 cm across
+SHRUB = "/Game/Exterior/Props/SM_ext_shrub"                 # strap-leaf shrub, pivot at the soil
+CUSHION = "/Game/City/Hangout/BeachClub/SM_Hbcx_Cushion"    # 180 x 84 x 22 chamfered cushion
+CUSHION_SQ = "/Game/City/Hangout/BeachClub/SM_Hbcx_CushionSq"   # 60 x 60 x 20 chamfered cushion
+BACKCUSH = "/Game/City/Hangout/BeachClub/SM_Hbcx_BackCush"  # 22 x 180 x 60 chamfered back cushion
 
 WZ = -3750.0            # bay water surface (tower_city_bay.WZ)
 DECK = WZ + 75.0        # screen barge / snack dock deck top, 75 cm over the water
@@ -142,6 +171,16 @@ def xform(x, y, z, yaw=0.0, pitch=0.0, sx=1.0, sy=None, sz=None, roll=0.0):
 
 
 _sds = [None]
+_MESHES = {}
+
+
+def mesh_asset(path):
+    """The cached kit mesh at path, or None when it is missing (the caller falls back to an engine shape)."""
+    if path not in _MESHES:
+        _MESHES[path] = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if _MESHES[path] is None:
+            log(f"  mesh {path} missing on this branch: the engine-shape fallback is used")
+    return _MESHES[path]
 
 
 def ism_actor(label, sm, mat, transforms, shadow=True):
@@ -209,6 +248,17 @@ class Batch:
             return
         self._add(key, SPHERE, mat, xform(x, y, z, yaw, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, key, sm, mat, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """Queue a kit mesh (a path or a loaded asset). False when it is missing: the caller falls back."""
+        if isinstance(sm, str):
+            sm = mesh_asset(sm)
+        if sm is None:
+            return False
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        self._add(key, sm, mat, xform(x, y, z, yaw, pitch, sx, sy, sz, roll))
+        return True
+
     def flush(self):
         names = {}
         for (key, _mesh, _mname) in self.q:
@@ -255,6 +305,10 @@ class Frame:
     def ell(self, key, mat, lx, ly, lz, rx, ry, rz, yaw=0.0):
         x, y = self.w(lx, ly)
         self.b.ell(key, mat, x, y, self.oz + lz, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, key, sm, mat, lx, ly, lz, yaw=0.0, sx=1.0, sy=None, sz=None):
+        x, y = self.w(lx, ly)
+        return self.b.mesh(key, sm, mat, x, y, self.oz + lz, self.yaw + yaw, sx=sx, sy=sy, sz=sz)
 
     def rod(self, key, mat, a, b, w, h=None):
         """A straight bar of square section w (x h) from local point a to b (each (lx, ly, lz))."""
@@ -337,14 +391,14 @@ MAT_SPEC = {
     "hull": ("/Game/Bay/M_Bay_Steel", "M_Pfcx_HullSteel", (0.16, 0.17, 0.18), 0.45, 0.85, 0.0),
     "white": ("/Game/Bay/M_Bay_BoatWhite", "M_Pfcx_White", (0.84, 0.85, 0.86), 0.35, 0.0, 0.0),
     "black": ("/Game/Materials/Exterior/M_Ext_Black", "M_Pfcx_Black", (0.012, 0.012, 0.013), 0.40, 0.0, 0.0),
-    "glass": ("/Game/Bay/M_Bay_BoatGlass", "M_Pfcx_Glass", (0.02, 0.035, 0.06), 0.05, 0.30, 0.0),
+    "glass_lit": (None, "M_Pfcx_GlassLit", (1.0, 0.80, 0.52), 0.15, 0.0, 2.6),
     "bulb": ("/Game/City/StreetLife/M_Lifex_BulbWarm", "M_Pfcx_Bulb", (1.0, 0.78, 0.5), 0.4, 0.0, 12.0),
     "navy": ("/Game/City/StreetLife/M_Lifex_UmbNavy", "M_Pfcx_Navy", (0.03, 0.05, 0.10), 0.85, 0.0, 0.0),
     "cream": ("/Game/City/StreetLife/M_Lifex_UmbCream", "M_Pfcx_Cream", (0.80, 0.78, 0.72), 0.90, 0.0, 0.0),
-    "bronze": ("/Game/City/StreetLife/M_Lifex_Bronze", "M_Pfcx_Bronze", (0.35, 0.22, 0.10), 0.35, 0.9, 0.0),
+    "steel": ("/Game/Bay/BoatsDetail/M_Boatd_Stainless", "M_Pfcx_Stainless", (0.62, 0.63, 0.65), 0.25, 1.0, 0.0),
     "stone": ("/Game/City/Plazas/M_PLZ_StoneDark", "M_Pfcx_Stone", (0.05, 0.05, 0.055), 0.5, 0.0, 0.0),
     "marble": ("/Game/City/Plazas/M_PLZ_White", "M_Pfcx_CounterTop", (0.86, 0.86, 0.84), 0.14, 0.0, 0.0),
-    "screen": (None, "M_Pfcx_Screen", (0.72, 0.80, 0.87), 0.55, 0.0, 0.55),
+    "screen": (None, "M_Pfcx_Screen", (0.78, 0.85, 0.92), 0.50, 0.0, 1.35),
     "led": (None, "M_Pfcx_Led", (0.30, 0.65, 1.0), 0.4, 0.0, 6.0),
     "rope": (None, "M_Pfcx_Rope", (0.72, 0.72, 0.69), 0.90, 0.0, 0.0),
     "leaf": (None, "M_Pfcx_Leaf", (0.045, 0.08, 0.03), 0.6, 0.0, 0.0),
@@ -391,12 +445,15 @@ def make_mat(name, rgb, rough, metal, emit):
 def build_materials():
     M = {}
     reused = made = 0
+    refresh = ("screen",)   # this pass changed these values: rebuild them even when the asset exists
     for key, (path, name, rgb, rough, metal, emit) in MAT_SPEC.items():
         mat = None
         if path and unreal.EditorAssetLibrary.does_asset_exist(path):
             mat = unreal.load_asset(path)
-        if mat is None:
-            if path:
+        if mat is None or key in refresh:
+            if mat is not None:
+                log(f"  material {key}: refreshing {name} (its values changed in this pass)")
+            elif path:
                 log(f"  material {key}: {path} missing, making {name}")
             mat = make_mat(name, rgb, rough, metal, emit)
             made += 1
@@ -409,34 +466,38 @@ def build_materials():
 
 # ------------------------------------------------------------------ furniture
 def bar_stool(f, M, lx, ly, z0=0.0):
+    """A bar-height stool (83 cm seat, 32 cm under the 115 cm counter top): base, stem, seat."""
     g = f.sub(lx, ly, dz=z0)
-    g.cyl("stool_base", M["black"], 0.0, 0.0, 0.0, 2.5, 19.0)
-    g.cyl("stool_stem", M["hull"], 0.0, 0.0, 2.5, 62.0, 2.6)
-    g.cyl("stool_seat", M["navy"], 0.0, 0.0, 62.0, 67.0, 21.0)
+    g.cyl("stool_base", M["black"], 0.0, 0.0, -1.0, 2.5, 19.0)
+    g.cyl("stool_stem", M["hull"], 0.0, 0.0, 2.5, 78.0, 2.6)
+    g.cyl("stool_seat", M["navy"], 0.0, 0.0, 78.0, 83.0, 21.0)
 
 
 def lantern(f, M, lx, ly, z):
+    """A small table lantern with warm lit glass, a dark base and cap, and a bright core."""
     g = f.sub(lx, ly)
     g.cyl("lantern_base", M["black"], 0.0, 0.0, z, z + 1.5, 6.5)
-    g.cyl("lantern_glass", M["glass"], 0.0, 0.0, z + 1.5, z + 17.0, 5.5)
+    g.cyl("lantern_glass", M["glass_lit"], 0.0, 0.0, z + 1.5, z + 17.0, 5.5)
     g.cyl("lantern_flame", M["bulb"], 0.0, 0.0, z + 2.0, z + 8.0, 2.0)
     g.cyl("lantern_cap", M["black"], 0.0, 0.0, z + 17.0, z + 18.5, 5.0)
 
 
 def planter_box(f, M, lx, ly, length, dz=0.0):
-    """A hollow steel planter with soil and leafy shrubs (checked by the caller)."""
+    """A hollow steel planter with soil and real kit shrubs (checked by the caller)."""
     hw = length / 2.0
-    f.box("planter_wall", M["hull"], lx - 18.0, ly, 28.0 + dz, 4.0, length, 56.0)
-    f.box("planter_wall", M["hull"], lx + 18.0, ly, 28.0 + dz, 4.0, length, 56.0)
-    f.box("planter_wall", M["hull"], lx, ly - hw + 2.0, 28.0 + dz, 40.0, 4.0, 56.0)
-    f.box("planter_wall", M["hull"], lx, ly + hw - 2.0, 28.0 + dz, 40.0, 4.0, 56.0)
+    f.box("planter_wall", M["hull"], lx - 18.0, ly, 27.5 + dz, 4.0, length, 57.0)
+    f.box("planter_wall", M["hull"], lx + 18.0, ly, 27.5 + dz, 4.0, length, 57.0)
+    f.box("planter_wall", M["hull"], lx, ly - hw + 2.0, 27.5 + dz, 40.0, 4.0, 57.0)
+    f.box("planter_wall", M["hull"], lx, ly + hw - 2.0, 27.5 + dz, 40.0, 4.0, 57.0)
     f.slab("planter_soil", M["soil"], lx - 16.0, lx + 16.0, ly - hw + 4.0, ly + hw - 4.0,
            42.0 + dz, 48.0 + dz)
     f.box("planter_coping", M["white"], lx - 18.0, ly, 58.0 + dz, 7.0, length + 4.0, 4.0)
     f.box("planter_coping", M["white"], lx + 18.0, ly, 58.0 + dz, 7.0, length + 4.0, 4.0)
     for i, dy in enumerate((-hw / 3.0, 0.0, hw / 3.0)):
-        f.ell("leaf_shrub", M["leaf"], lx, ly + dy, 72.0 + dz, 22.0, 22.0, 26.0,
-              yaw=(i * 120.0) % 360.0)
+        if not f.mesh("leaf_shrub", SHRUB, None, lx, ly + dy, 48.0 + dz,
+                      yaw=(i * 120.0) % 360.0, sx=0.55, sy=0.55, sz=0.5):
+            f.ell("leaf_shrub", M["leaf"], lx, ly + dy, 72.0 + dz, 22.0, 22.0, 26.0,
+                  yaw=(i * 120.0) % 360.0)
     count("planters")
 
 
@@ -457,8 +518,9 @@ def strand(b, M, f, a, b_, top_a, top_b):
         world_rod(b, "wire", M["black"], pts[j], pts[j + 1], 0.6)
         if 0 < j < n:
             x, y, z = pts[j]
-            b.ell("bulb", M["bulb"], x, y, z - 5.0, 3.0, 3.0, 4.2)
-            b.cyl("bulb_socket", M["black"], x, y, z - 2.0, z + 0.6, 1.2)
+            if not b.mesh("bulb", BULB, M["bulb"], x, y, z - 5.5, sx=0.8, sy=0.8, sz=0.8):
+                b.ell("bulb", M["bulb"], x, y, z - 5.0, 3.0, 3.0, 4.2)
+            b.cyl("bulb_socket", M["black"], x, y, z - 1.5, z + 0.5, 1.2)
             count("string_bulbs")
 
 
@@ -482,6 +544,7 @@ def drive_pile(b, M, x, y, z_top, tag):
     fz = floor_z(x, y)
     z0 = (fz - 50.0) if fz is not None else (WZ - 300.0)
     b.cyl("moor_pile", M["hull"], x, y, z0, z_top, 18.0)
+    b.cyl("moor_band", M["white"], x, y, z_top - 40.0, z_top - 15.0, 19.0)
     b.cyl("moor_cap", M["black"], x, y, z_top, z_top + 8.0, 21.0)
     count("piles")
     return z_top
@@ -512,11 +575,25 @@ def build_screen_barge(b, M, clear, f, tag):
     sb.slab("hull", M["hull"], -600.0, 600.0, -1250.0, 1250.0, -150.0, 60.0)
     sb.slab("hull_strake", M["black"], -608.0, 608.0, -1258.0, -1250.0, 20.0, 40.0)
     sb.slab("hull_strake", M["black"], -608.0, 608.0, 1250.0, 1258.0, 20.0, 40.0)
-    sb.slab("deck", M["deck"], -600.0, 600.0, -1250.0, 1250.0, 60.0, 75.0)
+    # deck in 60 cm boards over a dark subdeck: real caulk shadow lines, not one flat slab
+    sb.slab("deck_base", M["black"], -600.0, 600.0, -1250.0, 1250.0, 59.0, 73.6)
+    for k in range(41):
+        by0 = -1250.0 + k * (2500.0 / 41)
+        sb.slab("deck_plank", M["deck"], -600.0, 600.0, by0, by0 + (2500.0 / 41) - 0.8, 73.0, 75.0)
     sb.slab("deck_edge", M["led"], -600.0, 600.0, -1254.0, -1250.0, 71.0, 74.0)
     sb.slab("deck_edge", M["led"], -600.0, 600.0, 1250.0, 1254.0, 71.0, 74.0)
     for sy in (-1250.0, 1250.0):
         sb.box("hull_boot", M["white"], 0.0, sy + math.copysign(0.5, sy), 5.0, 1200.0, 2.0, 10.0)
+    # stainless perimeter handrail round the working deck (open at the screen end)
+    for px in range(-540, 541, 180):
+        for py in (-1240.0, 1240.0):
+            sb.cyl("rail_post", M["steel"], px, py, 75.0, 168.0, 2.0)
+    for py in range(-1060, 1061, 180):
+        sb.cyl("rail_post", M["steel"], -590.0, py, 75.0, 168.0, 2.0)
+    for hz in (120.0, 165.0):
+        for sy in (-1240.0, 1240.0):
+            sb.box("rail_bar", M["steel"], -20.0, sy, hz, 1160.0, 4.0, 3.0)
+        sb.box("rail_bar", M["steel"], -590.0, 0.0, hz, 4.0, 2480.0, 3.0)
     # lit portholes along both hull sides (warm dots at the waterline at night)
     for px in range(-500, 501, 250):
         for sy in (-1251.0, 1251.0):
@@ -530,27 +607,34 @@ def build_screen_barge(b, M, clear, f, tag):
     for py in (-750.0, -250.0, 250.0, 750.0):
         sb.box("scr_rib", M["hull"], 563.0, py, 595.0, 24.0, 8.0, 880.0)
     sb.box("scr_beam_top", M["hull"], 550.0, 0.0, 1210.0, 60.0, 2600.0, 40.0)
-    # the glowing face, 20 x 8 m, its foot 1.5 m over the deck, proud of the columns
-    sb.box("screen_face", M["screen"], 530.0, 0.0, 625.0, 8.0, 2000.0, 800.0)
+    # the glowing face, 20 x 8 m, its foot 1.5 m over the deck, proud of the columns; a
+    # 3 cm black bezel reveal all round (it used to leave a 10 cm gap under the top bar)
+    sb.box("screen_face", M["screen"], 530.0, 0.0, 630.0, 8.0, 1994.0, 804.0)
     # black frame round the face, the face proud of the frame backs
     sb.box("scr_frame_top", M["black"], 534.0, 0.0, 1065.0, 12.0, 2060.0, 60.0)
     sb.box("scr_frame_bot", M["black"], 534.0, 0.0, 195.0, 12.0, 2060.0, 60.0)
     for sy in (-1.0, 1.0):
-        sb.box("scr_frame_side", M["black"], 534.0, sy * 1030.0, 225.0, 12.0, 60.0, 900.0)
-    # cool LED edge strips on the frame front, facing the pods
+        # the side bars run from the bottom bar to the top bar (they used to hang 390 cm
+        # below the deck and stop halfway up)
+        sb.box("scr_frame_side", M["black"], 534.0, sy * 1030.0, 630.0, 12.0, 60.0, 870.0)
+    # cool LED edge strips on the frame front, facing the pods, a continuous outline
     sb.box("screen_led_top", M["led"], 526.0, 0.0, 1065.0, 2.0, 2040.0, 3.0)
     sb.box("screen_led_bot", M["led"], 526.0, 0.0, 195.0, 2.0, 2040.0, 3.0)
     for sy in (-1.0, 1.0):
-        sb.box("screen_led_side", M["led"], 526.0, sy * 1030.0, 225.0, 2.0, 3.0, 900.0)
+        sb.box("screen_led_side", M["led"], 526.0, sy * 1030.0, 630.0, 2.0, 3.0, 870.0)
     # stub legs grounding the bottom frame to the deck
     for py in (-800.0, 0.0, 800.0):
         sb.box("scr_leg", M["hull"], 534.0, py, 120.0, 24.0, 24.0, 90.0)
+    # AV rack under the screen: a dark vented cabinet with steel vent slots
+    sb.box("av_rack", M["black"], 430.0, 0.0, 135.0, 60.0, 700.0, 120.0)
+    for py in range(-300, 301, 75):
+        sb.box("av_vent", M["steel"], 399.0, py, 135.0, 2.0, 45.0, 6.0)
 
     # top truss with the lit invented-name sign facing the pods (-lx)
     for sy in (-700.0, 700.0):
         sb.box("sign_post", M["hull"], 550.0, sy, 1250.0, 8.0, 8.0, 130.0)
     sb.box("sign_panel", M["black"], 552.0, 0.0, 1315.0, 10.0, 1500.0, 120.0)
-    sb.box("sign_led", M["led"], 545.0, 0.0, 1258.0, 2.0, 1480.0, 3.0)
+    sb.box("sign_led", M["led"], 546.0, 0.0, 1258.0, 2.0, 1480.0, 3.0)
     sb.text(f"{tag}_screen", "STARLIGHT TIDE", 544.0, 0.0, 1315.0, 180.0, 55.0, WHITE_TEXT)
     count("signs")
     # white anchor lights on the sign posts, red/green at the outer (east) corners
@@ -561,10 +645,10 @@ def build_screen_barge(b, M, clear, f, tag):
 
     # speaker stacks flanking the screen: dark boxes with steel grille lines
     for sy in (-1175.0, 1175.0):
-        for z in (75.0, 165.0, 255.0):
-            sb.box("speaker_box", M["black"], 450.0, sy, z + 45.0, 90.0, 70.0, 90.0)
-            sb.box("speaker_grille", M["hull"], 404.0, sy, z + 45.0, 2.0, 60.0, 70.0)
-        sb.box("speaker_base", M["hull"], 450.0, sy, 75.0, 110.0, 90.0, 12.0)
+        for zc in (119.5, 209.0, 298.5):
+            sb.box("speaker_box", M["black"], 450.0, sy, zc, 90.0, 70.0, 89.0)
+            sb.box("speaker_grille", M["hull"], 404.0, sy, zc, 2.0, 60.0, 69.0)
+        sb.box("speaker_base", M["hull"], 450.0, sy, 81.0, 110.0, 90.0, 12.0)
 
     # floodlight glow: emissive heads on short posts in front, aimed at the face
     for py in (-600.0, 0.0, 600.0):
@@ -589,7 +673,7 @@ def build_screen_barge(b, M, clear, f, tag):
     LIGHT_Q.append((f"deck_{tag}", wx, wy, WZ + 350.0, 900.0, 2200.0))
     clear.claim(x0, x1, y0, y1, WZ - 260.0, WZ + 1400.0)
     count("screen_barges")
-    log(f"screen barge {tag}: built, deck top {DECK:.0f}")
+    log(f"screen barge {tag}: built, deck top {DECK:.0f}; moved: sign LED strip 1 cm back onto the sign panel")
     return True
 
 
@@ -602,31 +686,42 @@ def build_pod(b, M, clear, f, lx, ly, tag):
     if not clear.is_clear(x0, x1, y0, y1, WZ - 100.0, WZ + 260.0, margin=MARGIN, what=what):
         return None
 
-    # pontoon hull with rub strake and pale deck
-    pf.cyl("pod_hull", M["white"], 0.0, 0.0, -25.0, 45.0, 260.0)
-    pf.cyl("pod_rub", M["black"], 0.0, 0.0, 28.0, 38.0, 266.0)
-    pf.cyl("pod_deck", M["deck"], 0.0, 0.0, 45.0, 51.0, 250.0)
+    # chamfered pontoon: dark lower hull, white freeboard, black rub strake, a deck ledge
+    pf.cyl("pod_hull_low", M["hull"], 0.0, 0.0, -25.0, 9.0, 244.0)
+    pf.cyl("pod_hull", M["white"], 0.0, 0.0, 8.0, 40.0, 260.0)
+    pf.cyl("pod_rub", M["black"], 0.0, 0.0, 27.0, 36.0, 266.0)
+    pf.cyl("pod_ledge", M["white"], 0.0, 0.0, 36.0, 45.0, 258.0)
+    pf.cyl("pod_deck", M["deck"], 0.0, 0.0, 44.0, 51.5, 250.0)
     pf.cyl("hull_boot", M["navy"], 0.0, 0.0, 4.0, 12.0, 262.0)
 
-    # daybed facing the screen: base, navy cushion, upright back with pillow, cream towel
+    # daybed facing the screen: base, a real chamfered seat cushion, upright back, pillow, towel
     pf.box("daybed_base", M["white"], 0.0, 0.0, 68.5, 190.0, 90.0, 35.0)
-    pf.box("daybed_cushion", M["navy"], 0.0, 0.0, 93.0, 184.0, 86.0, 14.0)
+    if not pf.mesh("daybed_cushion", CUSHION, M["navy"], 0.0, 0.0, 92.5, sz=0.6):
+        pf.box("daybed_cushion", M["navy"], 0.0, 0.0, 93.0, 184.0, 86.0, 14.0)
     pf.box("daybed_back_frame", M["white"], -80.0, 0.0, 130.0, 30.0, 90.0, 90.0)
-    pf.box("daybed_back", M["navy"], -62.0, 0.0, 130.0, 8.0, 84.0, 80.0)
-    pf.box("daybed_pillow", M["cream"], -54.0, 0.0, 150.0, 10.0, 60.0, 18.0)
-    pf.box("daybed_towel", M["cream"], 30.0, 0.0, 101.5, 90.0, 60.0, 3.0)
+    if not all(pf.mesh("daybed_back", BACKCUSH, M["navy"], -62.0, 0.0, zc,
+                       sx=0.35, sy=0.45, sz=0.6) for zc in (112.0, 148.5)):
+        pf.box("daybed_back", M["navy"], -62.0, 0.0, 130.0, 8.0, 84.0, 80.0)
+    if not pf.mesh("daybed_pillow", CUSHION_SQ, M["cream"], -55.0, 0.0, 152.0,
+                   sx=0.7, sy=0.7, sz=0.6):
+        pf.box("daybed_pillow", M["cream"], -54.0, 0.0, 150.0, 10.0, 60.0, 18.0)
+    pf.box("daybed_towel", M["cream"], 30.0, 0.0, 99.6, 90.0, 60.0, 3.0)
 
     # side table with a lantern (kept low and to the side, clear of the screen view)
     pf.cyl("table_stem", M["hull"], 0.0, 100.0, 51.0, 105.0, 3.0)
     pf.cyl("table_top", M["marble"], 0.0, 100.0, 105.0, 109.0, 28.0)
     lantern(pf, M, 0.0, 100.0, 109.0)
-    # popcorn box and cups on the table
-    pf.box("popcorn", M["cream"], 12.0, 92.0, 117.0, 14.0, 14.0, 16.0)
+    # popcorn box and cups on the table, clear of the lantern
+    pf.box("popcorn", M["cream"], 14.0, 90.0, 117.0, 14.0, 14.0, 16.0)
     pf.cyl("cup", M["white"], -12.0, 108.0, 109.0, 119.0, 4.0)
 
     # stern bollard light (emissive only, no glare toward the screen)
     pf.cyl("pod_bollard", M["hull"], -180.0, -150.0, 51.0, 111.0, 5.0)
     pf.ell("bulb_bollard", M["bulb"], -180.0, -150.0, 115.0, 5.0, 5.0, 6.0)
+    # stern grab rail so people can step aboard at the back
+    for py in (-120.0, 120.0):
+        pf.cyl("pod_rail_post", M["steel"], -190.0, py, 51.0, 130.0, 1.8)
+    pf.box("pod_rail", M["steel"], -190.0, 0.0, 130.0, 3.0, 244.0, 3.0)
     # bow cleat for the tie lines to the neighbouring pods
     pf.box("cleat", M["hull"], 200.0, 0.0, 53.0, 30.0, 10.0, 8.0)
 
@@ -644,17 +739,25 @@ def build_snack_dock(b, M, clear, f, tag):
     if not clear.is_clear(x0, x1, y0, y1, WZ - 200.0, WZ + 700.0, margin=MARGIN, what=what):
         return False
 
-    # pontoon hull and deck
+    # pontoon hull and a deck in 60 cm boards over a dark subdeck (caulk shadow lines)
     sd.slab("dock_hull", M["hull"], -750.0, 750.0, -350.0, 350.0, -120.0, 60.0)
-    sd.slab("dock_deck", M["deck"], -750.0, 750.0, -350.0, 350.0, 60.0, 75.0)
+    sd.slab("dock_deck_base", M["black"], -750.0, 750.0, -350.0, 350.0, 59.0, 73.6)
+    for k in range(12):
+        by0 = -350.0 + k * (700.0 / 12)
+        sd.slab("dock_deck", M["deck"], -750.0, 750.0, by0, by0 + (700.0 / 12) - 0.8, 73.0, 75.0)
     sd.slab("dock_edge", M["led"], -750.0, 750.0, -354.0, -350.0, 71.0, 74.0)
     for px in (-500.0, 0.0, 500.0):
         sd.box("fender", M["white"], px, -358.0, 15.0, 60.0, 18.0, 50.0)
 
-    # counter with bronze edge and white top, back bar with shelf, cups and menu board
-    sd.box("snack_counter", M["stone"], 0.0, 67.0, 127.5, 800.0, 55.0, 105.0)
-    sd.box("snack_top", M["marble"], 0.0, 67.0, 183.0, 840.0, 71.0, 6.0)
-    sd.box("snack_bronze", M["bronze"], 0.0, 39.0, 178.0, 800.0, 2.0, 6.0)
+    # counter: recessed plinth, stone body with a steel reveal, marble top, foot rail, LED
+    sd.box("counter_plinth", M["black"], 0.0, 67.0, 82.25, 760.0, 45.0, 16.5)
+    sd.box("snack_counter", M["stone"], 0.0, 67.0, 136.0, 800.0, 55.0, 92.0)
+    sd.box("snack_top", M["marble"], 0.0, 67.0, 186.0, 840.0, 71.0, 8.0)
+    sd.box("counter_reveal", M["steel"], 0.0, 38.8, 136.0, 780.0, 1.6, 88.0)
+    sd.box("counter_led", M["led"], 0.0, 38.5, 88.0, 760.0, 2.0, 2.0)
+    sd.rod("foot_rail", M["steel"], (-380.0, 18.0, 120.0), (380.0, 18.0, 120.0), 4.0)
+    for bx in (-300.0, 0.0, 300.0):
+        sd.box("foot_rail_arm", M["steel"], bx, 29.0, 120.0, 3.0, 22.0, 3.0)
     sd.box("snack_backcab", M["stone"], 0.0, 300.0, 125.0, 700.0, 40.0, 100.0)
     sd.box("snack_backtop", M["marble"], 0.0, 300.0, 176.5, 720.0, 50.0, 3.0)
     sd.slab("snack_shelf", M["stone"], -350.0, 350.0, 290.0, 310.0, 240.0, 243.0)
@@ -664,14 +767,22 @@ def build_snack_dock(b, M, clear, f, tag):
         sd.cyl("cup", M["white"], cx, 300.0, 243.0, 253.0, 4.0)
         if i % 3 == 0:
             sd.box("popcorn", M["cream"], cx + 32.0, 300.0, 251.0, 14.0, 14.0, 16.0)
-    sd.box("menu_panel", M["black"], 0.0, 321.0, 279.0, 600.0, 6.0, 202.0)
-    sd.text(f"{tag}_menu", "POPCORN  SODA  CANDY  ICE", 0.0, 317.0, 300.0, 270.0, 14.0, WHITE_TEXT)
+    # menu board above the shelf (it used to sit buried behind it), hung from the canopy
+    sd.box("menu_panel", M["black"], 0.0, 331.0, 300.0, 600.0, 6.0, 140.0)
+    sd.text(f"{tag}_menu", "POPCORN  SODA  CANDY  ICE", 0.0, 327.0, 300.0, 270.0, 14.0, WHITE_TEXT)
+    for mx in (-280.0, 280.0):
+        sd.box("menu_hanger", M["steel"], mx, 331.0, 395.0, 3.0, 3.0, 50.0)
 
-    # canopy: four posts, navy roof slab, fascia with the lit name facing the pods (-ly)
+    # canopy: four posts, rafters, navy roof slab, downlights, fascia with the lit name
     for px in (-470.0, 470.0):
         for py in (30.0, 340.0):
-            sd.box("canopy_post", M["white"], px, py, 247.5, 8.0, 8.0, 345.0)
+            sd.box("canopy_post", M["white"], px, py, 249.5, 8.0, 8.0, 349.0)
+    for py in range(20, 351, 55):
+        sd.box("canopy_rafter", M["white"], 0.0, py, 418.0, 1010.0, 6.0, 6.0)
     sd.box("canopy_roof", M["navy"], 0.0, 185.0, 426.0, 1040.0, 370.0, 12.0)
+    for px in (-350.0, 0.0, 350.0):
+        for py in (90.0, 240.0):
+            sd.cyl("canopy_downlight", M["bulb"], px, py, 412.0, 414.5, 5.0)
     sd.box("canopy_fascia", M["white"], 0.0, 5.0, 402.0, 1040.0, 8.0, 44.0)
     sd.box("canopy_led", M["led"], 0.0, 0.5, 383.0, 1020.0, 2.0, 2.0)
     sd.text(f"{tag}_snack", "REEL BITES", 0.0, 0.0, 402.0, 270.0, 30.0, WHITE_TEXT)
@@ -692,10 +803,11 @@ def build_snack_dock(b, M, clear, f, tag):
     # four corner light poles with warm bulbs; one real light over the counter
     for px in (-700.0, 700.0):
         for py in (-300.0, 300.0):
-            sd.cyl("dock_pole", M["black"], px, py, 75.0, 595.0, 2.5)
-            sd.ell("bulb_pole", M["bulb"], px, py, 600.0, 7.0, 7.0, 7.0)
+            sd.cyl("dock_pole", M["black"], px, py, 75.0, 590.0, 2.5)
+            sd.cyl("pole_fixture", M["black"], px, py, 590.0, 598.0, 7.0)
+            sd.ell("bulb_pole", M["bulb"], px, py, 601.0, 5.0, 5.0, 5.0)
     wx, wy = sd.w(0.0, 180.0)
-    LIGHT_Q.append((f"snack_{tag}", wx, wy, WZ + 450.0, 700.0, 1200.0))
+    LIGHT_Q.append((f"snack_{tag}", wx, wy, WZ + 380.0, 700.0, 1200.0))
 
     # swim ladder on the pod side, cleats, mooring piles with lines
     for lx in (-30.0, 30.0):
@@ -710,7 +822,9 @@ def build_snack_dock(b, M, clear, f, tag):
 
     clear.claim(x0, x1, y0, y1, WZ - 200.0, WZ + 700.0)
     count("snack_docks")
-    log(f"snack dock {tag}: built, deck top {DECK:.0f}")
+    log(f"snack dock {tag}: built, deck top {DECK:.0f}; moved: menu board from behind the shelf"
+        f" to above it (ly 321 -> 331, z 279 -> 300), the pendant light from WZ+450 (above the"
+        f" canopy roof) to WZ+380 under it")
     return True
 
 
@@ -718,7 +832,7 @@ def build_snack_dock(b, M, clear, f, tag):
 def build_projector(b, M, clear, f, tag):
     """The projector float behind the audience: pontoon, booth, projector with glowing lens."""
     pj = f.sub(-2300.0, 0.0)
-    x0, x1, y0, y1 = f.aabb(-2650.0, -1950.0, -300.0, 300.0)
+    x0, x1, y0, y1 = f.aabb(-2680.0, -1920.0, -330.0, 330.0)
     what = "projector float"
     if not clear.is_clear(x0, x1, y0, y1, WZ - 200.0, WZ + 500.0, margin=MARGIN, what=what):
         return False
@@ -734,6 +848,11 @@ def build_projector(b, M, clear, f, tag):
     pj.box("proj_stand", M["black"], 0.0, -50.0, 130.0, 100.0, 80.0, 140.0)
     pj.box("projector", M["black"], 0.0, -50.0, 235.0, 130.0, 70.0, 70.0)
     pj.box("proj_lens", M["lens"], 69.0, -50.0, 235.0, 8.0, 30.0, 30.0)
+    # operator desk with a lit glass monitor and a cable coil
+    pj.box("proj_desk", M["stone"], 0.0, 60.0, 141.0, 110.0, 70.0, 6.0)
+    pj.box("proj_monitor", M["black"], 0.0, 60.0, 162.0, 44.0, 8.0, 36.0)
+    pj.box("proj_glass", M["glass_lit"], 0.0, 55.8, 162.0, 36.0, 1.2, 26.0)
+    pj.cyl("cable_coil", M["black"], -100.0, 80.0, 59.5, 66.0, 22.0)
     pj.ell("bulb_booth", M["bulb"], -100.0, 0.0, 374.0, 6.0, 6.0, 6.0)
     for px, py in ((-230.0, 180.0), (230.0, 180.0), (-230.0, -180.0), (230.0, -180.0)):
         pj.box("cleat", M["hull"], px, py, 62.0, 30.0, 10.0, 8.0)
@@ -852,19 +971,24 @@ def try_site(b, M, clear, cx, cy, yaw):
             # cleat world points: pod-local (200, 0) at deck height
             ax, ay = f.w(p[0] + 200.0, p[1])
             bx, by = f.w(q[0] + 200.0, q[1])
-            world_rod(b, "rope", M["rope"], (ax, ay, WZ + 60.0), (bx, by, WZ + 60.0), 2.5)
+            world_rod(b, "rope", M["rope"], (ax, ay, WZ + 56.0), (bx, by, WZ + 56.0), 2.5)
             count("tie_lines")
 
-    # festoon strands high over the field: edges, screen top, snack poles, projector roof
+    # festoon strands high over the field: edges, screen top, snack poles, projector roof.
+    # Ends land on real anchors (sign panel top 1372..1376, projector roof 392): they used
+    # to float 5..65 cm off them.
     strand(b, M, f, (-2700.0, 1900.0), (2400.0, 1900.0), 155.0, 155.0)
     strand(b, M, f, (-2700.0, -1900.0), (2400.0, -1900.0), 155.0, 155.0)
     strand(b, M, f, (-2700.0, 1900.0), (-400.0, 2400.0), 155.0, 595.0)
-    strand(b, M, f, (2400.0, -1900.0), (2050.0, -760.0), 155.0, 1380.0)
-    strand(b, M, f, (2050.0, 760.0), (1000.0, 2400.0), 1380.0, 595.0)
-    strand(b, M, f, (-2300.0, 0.0), (-2700.0, 1900.0), 400.0, 155.0)
-    strand(b, M, f, (-2300.0, 0.0), (-2700.0, -1900.0), 400.0, 155.0)
-    strand(b, M, f, (2050.0, 0.0), (-2300.0, 0.0), 1380.0, 400.0)
+    strand(b, M, f, (2400.0, -1900.0), (2052.0, -745.0), 155.0, 1372.0)
+    strand(b, M, f, (2052.0, 745.0), (1000.0, 2400.0), 1372.0, 595.0)
+    strand(b, M, f, (-2300.0, 0.0), (-2700.0, 1900.0), 392.0, 155.0)
+    strand(b, M, f, (-2300.0, 0.0), (-2700.0, -1900.0), 392.0, 155.0)
+    strand(b, M, f, (2052.0, 0.0), (-2300.0, 0.0), 1376.0, 392.0)
     count("string_strands", 8)
+    log("moved: two festoon ends from the mid-air (2050,+-760) 1380 to the sign panel top corners"
+        " (2052,+-745) 1372; one from 1380 to the sign panel top 1376; two from 400 to the"
+        " projector roof 392")
 
     clear.claim(x0, x1, y0, y1, WZ - 260.0, WZ + 1400.0)
     log(f"{what}: built with {len(pods)} pods")
