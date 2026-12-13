@@ -124,8 +124,11 @@ STREET_NAMES = {
 }
 DISTRICT_OF = {"north": "uptown", "south": "strip", "west": "arts", "northwest": "northwest",
                "southwest": "neighborhoods"}
+DISTRICT_OF.update({k: k for k in OP.DISTRICTS_RING2})      # ring 2's keys are already district_plan keys
 PLACE_NAMES = {"uptown": "UPTOWN", "strip": "THE STRIP", "arts": "ARTS DISTRICT", "northwest": "NORTHWEST",
-               "neighborhoods": "NEIGHBORHOODS", "business": "DOWNTOWN"}
+               "neighborhoods": "NEIGHBORHOODS", "business": "DOWNTOWN",
+               "oldtown": "OLD TOWN", "sports": "SPORTS QUARTER", "gardens": "GARDEN DISTRICT",
+               "techpark": "TECH PARK", "hillside": "HILLSIDE", "wellness": "WELLNESS QUARTER"}
 
 # Sign dimensions (cm)
 POLE_R = 3.0                     # 6 cm galvanised sign pole

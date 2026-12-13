@@ -94,9 +94,7 @@ RING2_AVENUES = [
     (a[0], a[1], 61500.0, 85500.0) for a in CP.AVENUES + NEW_AVENUES[:3]
 ] + [
     (a[0], a[1], -97500.0, -73500.0) for a in CP.AVENUES + NEW_AVENUES[:3]
-] + [
-    (-91330.0, -88330.0, 61500.0, 85500.0), (-91330.0, -88330.0, -97500.0, -73500.0),   # ring 1's outer edge road on
-]
+]   # NEW_AVENUES[:3] already carries ring 1's outer edge road (x -91330..-88330) across ring 2
 RING2_CROSS_STREETS = [
     (-115330.0, -7330.0, 70500.0, 73500.0),       # between N6 and N7
     (-115330.0, -7330.0, 82500.0, 85500.0),       # the new north edge road
