@@ -230,7 +230,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 309 | `park_out_west` | Parking fix on out_west.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `owesx_` | `City/Outskirts/West` |  | done |
 | 310 | `park_r2_oldtown` | Parking fix on r2_oldtown.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `otwx_` | `City/Ring2/OldTown` |  | done |
 | 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | done |
-| 312 | `park_r2_wellness_r` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` | | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 312 | `park_r2_wellness_r` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` | | done |
 | 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | done |
 | 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | done |
 | 315 | `park_r3_cinema` | Parking fix on r3_cinema.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `cinx_` | `City/Ring3/Cinema` |  | done |
@@ -369,15 +369,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 448 | `pass_night_r3_lights` | Photoreal pass on night_r3_lights.py (job 376) by a different AI family from its author (SubQ Savant), edits that script | `nr3lx_` | `City/Night/Ring3` |  | open |
 | 449 | `pass_night_ring2` | Photoreal pass on night_ring2.py (job 337) by a different AI family from its author (SubQ Savant), edits that script | `nl337x_` | `City/Night/Ring2` |  | open |
 | 450 | `pass_r2_seams` | Photoreal pass on r2_seams.py (job 187) by a different AI family from its author (SubQ Savant), edits that script | `r2smx_` | `City/Ring2/Seams` |  | done |
-| 451 | `pass_r3_campus` | Photoreal pass on r3_campus.py (job 192) by a different AI family from its author (SubQ Savant), edits that script | `cmpx_` | `City/Ring3/Campus` |  | open |
+| 451 | `pass_r3_campus` | Photoreal pass on r3_campus.py (job 192) by a different AI family from its author (SubQ Savant), edits that script | `cmpx_` | `City/Ring3/Campus` |  | done |
 | 452 | `pass_r3_campus_life` | Photoreal pass on r3_campus_life.py (job 350) by a different AI family from its author (SubQ Savant), edits that script | `cmpl_` | `City/Ring3/Campus/Life` |  | done |
 | 453 | `pass_r3_estates_life` | Photoreal pass on r3_estates_life.py (job 351) by a different AI family from its author (SubQ Savant), edits that script | `estl_` | `City/Ring3/Estates/Life` |  | done |
-| 454 | `pass_r3_fashion_life` | Photoreal pass on r3_fashion_life.py (job 352) by a different AI family from its author (SubQ Savant), edits that script | `fshl_` | `City/Ring3/Fashion/Life` |  | open |
-| 455 | `pass_r3_lakeside` | Photoreal pass on r3_lakeside.py (job 191) by a different AI family from its author (SubQ Savant), edits that script | `lakx_` | `City/Ring3/Lakeside` |  | open |
+| 454 | `pass_r3_fashion_life` | Photoreal pass on r3_fashion_life.py (job 352) by a different AI family from its author (SubQ Savant), edits that script | `fshl_` | `City/Ring3/Fashion/Life` |  | done |
+| 455 | `pass_r3_lakeside` | Photoreal pass on r3_lakeside.py (job 191) by a different AI family from its author (SubQ Savant), edits that script | `lakx_` | `City/Ring3/Lakeside` |  | done |
 | 456 | `pass_r3_lakeside_life` | Photoreal pass on r3_lakeside_life.py (job 349) by a different AI family from its author (SubQ Savant), edits that script | `lakl_` | `City/Ring3/Lakeside/Life` |  | done |
-| 457 | `pass_r3_market_life` | Photoreal pass on r3_market_life.py (job 353) by a different AI family from its author (SubQ Savant), edits that script | `mktl_` | `City/Ring3/Market/Life` |  | open |
-| 458 | `pass_r3_resort` | Photoreal pass on r3_resort.py (job 198) by a different AI family from its author (SubQ Savant), edits that script | `rsrx_` | `City/Ring3/Resort` |  | open |
-| 459 | `pass_wonder_cablecar` | Photoreal pass on wonder_cablecar.py (job 329) by a different AI family from its author (SubQ Savant), edits that script | `wccx_` | `City/Wonders/CableCar` |  | open |
+| 457 | `pass_r3_market_life` | Photoreal pass on r3_market_life.py (job 353) by a different AI family from its author (SubQ Savant), edits that script | `mktl_` | `City/Ring3/Market/Life` |  | done |
+| 458 | `pass_r3_resort` | Photoreal pass on r3_resort.py (job 198) by a different AI family from its author (SubQ Savant), edits that script | `rsrx_` | `City/Ring3/Resort` |  | done |
+| 459 | `pass_wonder_cablecar` | Photoreal pass on wonder_cablecar.py (job 329) by a different AI family from its author (SubQ Savant), edits that script | `wccx_` | `City/Wonders/CableCar` |  | done |
 | 460 | `pass_wonder_skybridges` | Photoreal pass on wonder_skybridges.py (job 327) by a different AI family from its author (SubQ Savant), edits that script | `wsbx_` | `City/Wonders/SkyBridges` |  | open |
 | 461 | `pass_wonder_wheel` | Photoreal pass on wonder_wheel.py (job 328) by a different AI family from its author (SubQ Savant), edits that script | `wwhx_` | `City/Wonders/Wheel` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
