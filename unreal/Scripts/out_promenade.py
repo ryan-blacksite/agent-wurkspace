@@ -3216,6 +3216,12 @@ def run():
     L.append(f"actors touched this run: {len(touched)}")
 
 
+# Rebuilding a mesh that is still in an async build (distance field) crashed the editor on the PC re-run
+# (RenderResource.cpp: "A FRenderResource was deleted without being released first", SM_Prom_House_a3_hip_plain).
+# Static mesh builds are made synchronous for this run and the editor's own setting is put back afterwards.
+_ASYNC_CVAR = "Editor.AsyncStaticMeshCompilation"
+_async_was = unreal.SystemLibrary.get_console_variable_int_value(_ASYNC_CVAR)
+unreal.SystemLibrary.execute_console_command(None, f"{_ASYNC_CVAR} 0")
 try:
     run()
 except Exception as e:  # noqa: BLE001
@@ -3224,6 +3230,8 @@ except Exception as e:  # noqa: BLE001
     unreal.log_error("MCPPROM " + " | ".join(L))
 else:
     unreal.log("MCPPROM " + " | ".join(L))
+finally:
+    unreal.SystemLibrary.execute_console_command(None, f"{_ASYNC_CVAR} {_async_was}")
 try:
     with open(LOG, "w", encoding="utf-8") as f:
         f.write("\n".join(L))
