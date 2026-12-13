@@ -393,6 +393,7 @@ def build_kind(kind, tag, block, origin, yaw, floors, look, z, name):
     detail work before the instanced parts flush. Returns the base report plus detail counts."""
     cls = BT.CLASSES[kind]
     spec = BT.LOOKS[kind][look]
+    name = name or look.upper()
     b = cls(tag, block, origin, yaw, floors - 2, look, z, name, spec)
     BK._log(f"{block}: {kind}/{look} '{name}', {floors} floors, facing yaw {b.yaw:.0f}, ground z {z:.1f}, "
             f"roof z {b.FR:.0f} ({b.FR - z:.0f} cm above ground), plan {b.W:.0f} x {b.D:.0f}")
