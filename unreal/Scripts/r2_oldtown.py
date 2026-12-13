@@ -1,5 +1,19 @@
-"""pass_r2_oldtown (job 170): photoreal pass on r2_oldtown.py (Old Town, job 113), then fix_r2_oldtown (job 141).
-Base: main, branch swarm/pass_r2_oldtown.
+"""park_r2_oldtown (job 310): parking fix on r2_oldtown.py (Old Town, job 113). Base: main,
+branch swarm/park_r2_oldtown.
+
+SWARM.md, Parking (300-317), job 310, word for word:
+"- **310 `park_r2_oldtown`** (`r2_oldtown.py`): **Replace it:** the `parking` block gets a hangout plaza
+(the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage."
+
+What changed (same prefix otwx_, same folder City/Ring2/OldTown, additions only):
+- The `parking` block no longer builds the 4-5 deck garage: build_block() sends it to
+  build_hangout_plaza(), a paved court on the script's own court/park kit (plinth, cobble paving,
+  central fountain, corner trees, festoon lights, bistro tables with umbrellas, topiaries) plus
+  a stone cafe/bar kiosk with a lit sign (invented name), bottles, an awning, two lamp posts and
+  a warm light. No garage, no cars on decks, same clearance/plinth/claim rules as the courts.
+- Nothing else moved: every other use builds exactly where and what it did.
+
+Everything below is pass_r2_oldtown's docstring (job 170), then the fix job's, then its own, kept word for word.
 
 SWARM.md, "Detail and props (94-111)" rule that binds this job, word for word:
 "These edit the named script in place (same prefix, same folder): real meshes instead of engine cubes, real
@@ -81,7 +95,8 @@ plaza):
   clock_tower: the clock tower plaza at the district centre: a 34 m stone clock tower with four clock faces, a
       belfry and a slate spire, in a cobbled plaza ringed with trees, benches and lanterns, a street wall behind.
   park:       a pocket park: cross walks, four lawns, hedges, specimen trees, a fountain, benches and lanterns.
-  parking:    the street wall plus a 4-5 deck garage in the court, cars on every deck.
+  parking:    no garage (job 310 parking fix): the street wall plus a hangout plaza in the court: cobbles,
+      a fountain, trees, festoon lights, bistro tables with umbrellas, a cafe/bar kiosk, lamp posts.
   every block's 15 m band to the block line: cobbled paving out to job 112's sidewalk, street trees, topiary in
       stone planters along the shopfronts, cafe tables in front of the wine bars and bistros, planter beds.
 Every wine bar, bistro, cafe, shop and hotel gets an invented name (lit TextRender signs).
@@ -1722,11 +1737,79 @@ def build_hotel(b, clear, rng, block, fy, pools):
     return s
 
 
-def build_garage_block(b, clear, rng, block):
-    """A 4-5 deck garage in the court, hidden behind the street wall, cars on every deck."""
+def build_hangout_plaza(b, clear, rng, block, pools):
+    """Job 310 parking fix: a hangout plaza in the court where the garage was (no garage, no deck cars).
+    The script's own court kit (plinth, cobble paving, central fountain, corner trees, festoon lights,
+    bistro tables, topiaries) plus a stone cafe/bar kiosk with a lit invented name, an awning, bottles,
+    two lamp posts and a warm light. Everything stands on the claimed court paving."""
     cx, cy = block_inner(block)
-    return garage(b, clear, rng, cx, cy, front_yaw(block), 2600.0, 2600.0, rng.randint(4, 5),
-                  f"garage on {block}")
+    size = 2600.0
+    s = find_lot(clear, [(cx, cy)], size, size, 900.0, front_yaw(block), f"hangout plaza on {block}",
+                 slope=250.0)
+    if s is None:
+        return None
+    cf = site_frame(b, s)
+    plinth(cf, s)
+    half = size / 2.0
+    cf.box("court_pave", "pavers", 0.0, 0.0, 0.0, COURT_Z, size, size)
+    cf.box("court_border", "pavers_band", 0.0, 0.0, COURT_Z, COURT_Z + 1.5, size - 60.0, size - 60.0)
+    cf.box("court_field", "pavers", 0.0, 0.0, COURT_Z + 1.5, COURT_Z + 2.0, size - 180.0, size - 180.0)
+    cs = cf.sub(0.0, 0.0, 0.0, COURT_Z)          # the court surface: local z 0 is the paving top
+    fountain(cf, 0.0, 0.0, COURT_Z, r=220.0)
+    cf.light("court_light", 0.0, 0.0, 260.0, 400.0, 900.0, (255, 214, 170))
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            tree(cs, rng, sx * (half - 350.0), sy * (half - 350.0), 0.0, rng.uniform(800.0, 1000.0), grate=False)
+    corners = {}
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            tp = festoon_post(b, clear, cs, sx * (half - 120.0), sy * (half - 120.0), z0=0.0)
+            if tp is not None:
+                corners[(sx, sy)] = tp
+    if len(corners) == 4:
+        festoon(b, *corners[(-1.0, -1.0)], *corners[(1.0, -1.0)], sag=90.0)
+        festoon(b, *corners[(-1.0, 1.0)], *corners[(1.0, 1.0)], sag=90.0)
+        festoon(b, *corners[(-1.0, -1.0)], *corners[(-1.0, 1.0)], sag=60.0)
+        festoon(b, *corners[(1.0, -1.0)], *corners[(1.0, 1.0)], sag=60.0)
+    for k in range(4):                          # tables on the diagonals, clear of the kiosk on +x
+        a = k * 90.0 + 45.0
+        x, y = rel(0.0, 0.0, a, 900.0, 0.0)
+        bistro_set(cs.sub(x, y, a), rng, 0.0, 0.0, 0.0, umbrella="umbrella", chairs=rng.choice((2, 3)))
+    for k in range(8):                          # planters round the court edge
+        a = k * 45.0 + 22.5
+        x, y = rel(0.0, 0.0, a, half - 220.0, 0.0)
+        if abs(x - 850.0) < 420.0 and abs(y) < 480.0:
+            continue                            # keep the kiosk footprint clear
+        topiary(cs, x, y, 0.0, kind=k % 3, size=0.8)
+    for sx, sy in ((0.0, half - 350.0), (0.0, -(half - 350.0))):
+        lamp_post(cs, sx, sy, 0.0)
+    # the cafe/bar kiosk on the +x edge, facing the fountain (-x): stone counter, glass front with
+    # bottles on the back bar, sloped awning, lit invented name, warm light. All inside the claimed site.
+    name = pools["cafe"].pop()
+    kx, ky = 850.0, 0.0
+    cs.box("kiosk_base", "stone_light", kx, ky, 0.0, 105.0, 360.0, 520.0)
+    cs.box("kiosk_top", "stone_trim", kx, ky, 105.0, 112.0, 400.0, 560.0)
+    cs.box("kiosk_back", "stone_light", kx + 180.0, ky, 0.0, 300.0, 20.0, 520.0)
+    for sgn in (-1.0, 1.0):
+        cs.box("kiosk_post", "black", kx - 170.0, ky + sgn * 250.0, 0.0, 300.0, 12.0, 12.0)
+        cs.box("kiosk_post", "black", kx + 170.0, ky + sgn * 250.0, 0.0, 300.0, 12.0, 12.0)
+    cs.box("kiosk_glass", "shop_glass", kx - 176.0, ky, 112.0, 260.0, 2.0, 480.0)
+    cs.box("kiosk_shelf", "dark_metal", kx + 150.0, ky, 150.0, 156.0, 24.0, 440.0)
+    cs.box("kiosk_shelf", "dark_metal", kx + 150.0, ky, 200.0, 206.0, 24.0, 440.0)
+    for i in range(6):
+        u = ky - 180.0 + i * 72.0
+        cs.box("kiosk_bottle", "bottle", kx + 150.0, u, 156.0, 186.0, 14.0, 10.0)
+        cs.box("kiosk_bottle", "bottle", kx + 150.0, u + 36.0, 206.0, 236.0, 14.0, 10.0)
+    cs.box("kiosk_roof", "black", kx, ky, 300.0, 318.0, 460.0, 600.0)
+    cs.box("kiosk_fascia", "brass", kx - 229.0, ky, 278.0, 318.0, 4.0, 600.0)
+    cs.boxc("kiosk_awning", "awning_red", kx - 280.0, ky, 250.0, 220.0, 600.0, 2.0, pitch=20.0)
+    cs.text("kiosk_sign", name, kx - 232.0, ky, 292.0, 14.0, (255, 220, 170), yaw=180.0)
+    cs.light("kiosk_light", kx - 60.0, ky, 270.0, 350.0, 800.0, (255, 214, 170))
+    wall_lamp(cs.sub(kx + 191.0, ky, 0.0, 0.0), 0.0, 190.0, glow=True)
+    claim_site(clear, s)
+    bump("kiosks")
+    log(f"hangout plaza on {block}: court paving, fountain, festoon lights, tables, kiosk '{name}'")
+    return s
 
 
 # ------------------------------------------------------------------ open blocks
@@ -1977,7 +2060,7 @@ def build_block(b, clear, rng, block, use, pools, centre):
     elif use == "boutique_hotel":
         core = build_hotel(b, clear, rng, block, fy, pools)
     elif use == "parking":
-        core = build_garage_block(b, clear, rng, block)
+        core = build_hangout_plaza(b, clear, rng, block, pools)
     for side, yaw in side_yaws(fy).items():
         forecourt(b, clear, rng, block, side, yaw, use, entrance=(side == "front"))
     ok = built > 0 or core is not None
