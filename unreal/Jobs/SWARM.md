@@ -334,7 +334,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 413 | `par_olive_terraces` | Athens-style hillside terrace restaurants: whitewashed walls, blue accents, olive trees, stepped dining terraces with views over the bay | `potx_` | `City/Paradise/OliveTerraces` |  | done |
 | 414 | `par_bandshells` | Park bandshells for live music: curved shell stages, lawn seating with blankets and low chairs, two bars, festoon lights | `pbsx_` | `City/Paradise/Bandshells` |  | done |
 | 415 | `par_hammock_groves` | Hammock groves under palms near the beaches and lagoons: hammocks strung between trees, a smoothie bar, lanterns, sand paths | `phgx_` | `City/Paradise/HammockGroves` |  | done |
-| 416 | `audit_overlaps` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) that overlap another job's pieces, and write `unreal/Jobs/AUDIT_OVERLAPS.md` | `audovx_` | `none (read-only)` |  | open |
+| 416 | `audit_overlaps` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) that overlap another job's pieces, and write `unreal/Jobs/AUDIT_OVERLAPS.md` | `audovx_` | `none (read-only)` |  | done |
 | 417 | `audit_ground` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) floating above or sunk into the ground, and write `unreal/Jobs/AUDIT_GROUND.md` | `audgrx_` | `none (read-only)` |  | done |
 | 418 | `par_muscle_beach` | Outdoor beach gyms on the wider beaches: rings, pull-up rigs, a lifting platform, a juice bar, shade sails | `pmbx_` | `City/Paradise/MuscleBeach` |  | open |
 | 419 | `par_pickleball` | Pickleball courts in ring 2 and ring 3: three or four lit courts, a clubhouse bar with a terrace, bleachers | `pplx_` | `City/Paradise/Pickleball` |  | open |
