@@ -82,6 +82,60 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 206 | `pass_rw_banks` | River Walk: photoreal pass on rw_banks.py (job 55): walls, walkways, stairs, bridges, the overlook | `rwb_` | `City/RiverWalk/Banks` | | open |
 | 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | open |
 | 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | open |
+| 209 | `cl_dt_south_grass` | Cleanup: Downtown south edge street: grass fills the road under cars and a bus (PC Claude session only: landscape) | `cl209x_` | `City/Cleanup/Downtown` | | queued (PC) |
+| 210 | `cl_dt_ds_grass` | Cleanup: Downtown: streets round D-S2/D-S3 under grass; D-S3 on grass (PC Claude session only: landscape) | `cl210x_` | `City/Cleanup/Downtown` | | queued (PC) |
+| 211 | `cl_dt_dn_dirt` | Cleanup: Downtown: streets round D-N1/D-N2 under dirt (PC Claude session only: landscape) | `cl211x_` | `City/Cleanup/Downtown` | | queued (PC) |
+| 212 | `cl_dt_dn2_boxes` | Cleanup: Downtown D-N2: about 30 plain grey placeholder boxes to replace or remove | `cl212x_` | `City/Cleanup/Downtown` | | open |
+| 213 | `cl_dt_axis_end` | Cleanup: Downtown: carry the Axis boulevard to the west edge road, no cars off the road | `cl213x_` | `City/Cleanup/Downtown` | | open |
+| 214 | `cl_dt_dead_ends` | Cleanup: Downtown: two streets end at a bare hill; finish each with a junction or turning place | `cl214x_` | `City/Cleanup/Downtown` | | open |
+| 215 | `cl_dt_debug_text` | Cleanup: City-wide: hide the floating debug label text (XWXX_TEXT_...) and stop the script that makes it | `cl215x_` | `City/Cleanup/Labels` | | open |
+| 216 | `cl_dt_boxy_cars` | Cleanup: City-wide: photoreal cars (rounded bodies, glass, wheels, paint); no box trucks | `cl216x_` | `City/Cleanup/Cars` | | open |
+| 217 | `cl_dt_ball_bushes` | Cleanup: Downtown: replace smooth ball bushes and pill hedges with leafy planting | `cl217x_` | `City/Cleanup/Planting` | | open |
+| 218 | `cl_dt_lane_posts` | Cleanup: Downtown avenue A: move the two dark posts out of the traffic lanes | `cl218x_` | `City/Cleanup/Downtown` | | open |
+| 219 | `cl_dt_bare_plazas` | Cleanup: Downtown: dress the bare plazas on B-S2, B-S3 and A-N3 | `cl219x_` | `City/Cleanup/Plazas` | | open |
+| 220 | `cl_dt_flat_windows` | Cleanup: Downtown A-N3 tower and D-S3: real glass windows with varied rooms | `cl220x_` | `City/Cleanup/Windows` | | open |
+| 221 | `cl_dt_pale_roads` | Cleanup: Downtown: dark worn asphalt, no pale blotches at junctions | `cl221x_` | `City/Cleanup/Roads` | | open |
+| 222 | `cl_dt_big_bricks` | Cleanup: Downtown A-N1 corner wall: bricks at real size | `cl222x_` | `City/Cleanup/Downtown` | | open |
+| 223 | `cl_bay_float_houses` | Cleanup: Bay: houses and a cul-de-sac float over water; put them on land or a pier | `cl223x_` | `City/Cleanup/Bay` | | open |
+| 224 | `cl_bay_grey_boxes` | Cleanup: Bay houses: grey boxes become real garages or sheds | `cl224x_` | `City/Cleanup/Bay` | | open |
+| 225 | `cl_bay_dirt_houses` | Cleanup: Houses east of the Neon pad: gardens, and roads that join a street | `cl225x_` | `City/Cleanup/Bay` | | open |
+| 226 | `cl_np_dirt_shore` | Cleanup: North pad: seawall, rocks or beach where bare dirt meets the water | `cl226x_` | `City/Cleanup/NorthPad` | | open |
+| 227 | `cl_np_empty_shops` | Cleanup: North pad shops: lit fittings, stock and readable signs | `cl227x_` | `City/Cleanup/NorthPad` | | open |
+| 228 | `cl_ep_dirt_hill` | Cleanup: Neon pad: a finished back edge, retaining wall and planting on the hill behind | `cl228x_` | `City/Cleanup/EastPad` | | open |
+| 229 | `cl_ep_flat_towers` | Cleanup: Neon pad towers: glass, frames, balconies, no white walls with black squares | `cl229x_` | `City/Cleanup/EastPad` | | open |
+| 230 | `cl_ep_sw_street` | Cleanup: Neon pad: south-west street joins a road or ends in a turning place | `cl230x_` | `City/Cleanup/EastPad` | | open |
+| 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | open |
+| 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | open |
+| 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | open |
+| 234 | `cl_park_tree_spacing` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | | open |
+| 235 | `cl_palms` | Cleanup: Harbor palms: full fronds and rough bark | `cl235x_` | `City/Cleanup/Planting` | | open |
+| 236 | `cl_bay_water` | Cleanup: Bay water: smooth waves and reflections, no repeating streaks | `cl236x_` | `City/Cleanup/Water` | | open |
+| 237 | `cl_up_streets` | Cleanup: Uptown: streets between all blocks | `cl237x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
+| 238 | `cl_up_paving` | Cleanup: Uptown B-N5/C-N5: whole flat paving, buildings clear of dirt | `cl238x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
+| 239 | `cl_up_empty_blocks` | Cleanup: Uptown B-N5/C-N5: fill the empty block centres | `cl239x_` | `City/Cleanup/Uptown` | | open |
+| 240 | `cl_up_houses` | Cleanup: Uptown houses: gardens, real garages, roads that join a street | `cl240x_` | `City/Cleanup/Uptown` | | open |
+| 241 | `cl_strip_missing` | Cleanup: The Strip: boulevard and buildings along its full length | `cl241x_` | `City/Cleanup/Strip` | | held: re-check after the grade (#376) and the PC re-runs |
+| 242 | `cl_strip_grass_cars` | Cleanup: The Strip: asphalt under the parked cars and buses | `cl242x_` | `City/Cleanup/Strip` | | held: re-check after the grade (#376) and the PC re-runs |
+| 243 | `cl_strip_black_palms` | Cleanup: The Strip: palms show green fronds and lit trunks | `cl243x_` | `City/Cleanup/Planting` | | open |
+| 244 | `cl_arts_empty` | Cleanup: Arts District: streets, filled blocks, F-N1 on level paving | `cl244x_` | `City/Cleanup/Arts` | | held: re-check after the grade (#376) and the PC re-runs |
+| 245 | `cl_arts_seam` | Cleanup: Arts District: blend the straight brown/green ground seam (PC Claude session only: landscape) | `cl245x_` | `City/Cleanup/Arts` | | queued (PC) |
+| 246 | `cl_nw_empty` | Cleanup: Northwest: streets, filled blocks, F-N4 on level paving | `cl246x_` | `City/Cleanup/Northwest` | | held: re-check after the grade (#376) and the PC re-runs |
+| 247 | `cl_nw_stray_trees` | Cleanup: Northwest: remove or give a street to the stray tree and post line | `cl247x_` | `City/Cleanup/Northwest` | | open |
+| 248 | `cl_sw_blocks` | Cleanup: Southwest: whole paving, streets, built empty blocks | `cl248x_` | `City/Cleanup/Southwest` | | held: re-check after the grade (#376) and the PC re-runs |
+| 249 | `cl_ot_empty` | Cleanup: Old Town: build the blocks on graded land | `cl249x_` | `City/Cleanup/OldTown` | | held: re-check after the grade (#376) and the PC re-runs |
+| 250 | `cl_well_empty` | Cleanup: Wellness: build the blocks on graded land | `cl250x_` | `City/Cleanup/Wellness` | | held: re-check after the grade (#376) and the PC re-runs |
+| 251 | `cl_hill_empty` | Cleanup: Hillside: build the blocks on graded land | `cl251x_` | `City/Cleanup/Hillside` | | held: re-check after the grade (#376) and the PC re-runs |
+| 252 | `cl_sports_boxes` | Cleanup: Sports Quarter F-S8/G-S8: real sports buildings instead of seven cubes | `cl252x_` | `City/Cleanup/Sports` | | open |
+| 253 | `cl_gardens_paths` | Cleanup: Garden District H-S1/H-S2: level ground, whole paths | `cl253x_` | `City/Cleanup/Gardens` | | held: re-check after the grade (#376) and the PC re-runs |
+| 254 | `cl_gardens_white_box` | Cleanup: Garden District H-S4: windows, doors and detail on the white box | `cl254x_` | `City/Cleanup/Gardens` | | open |
+| 255 | `cl_techpark_lots` | Cleanup: Tech Park: office and lab buildings on whole paving | `cl255x_` | `City/Cleanup/TechPark` | | open |
+| 256 | `cl_blue_void` | Cleanup: Outskirts: land or sea to the horizon, ground under every block (PC Claude session only: landscape) | `cl256x_` | `City/Cleanup/Land` | | queued (PC) |
+| 257 | `cl_land_gap` | Cleanup: Outskirts: join the two land pieces at x -100000, y -3000 (PC Claude session only: landscape) | `cl257x_` | `City/Cleanup/Land` | | queued (PC) |
+| 258 | `cl_hill_triangles` | Cleanup: Hills: smooth slopes, no giant flat faces (PC Claude session only: landscape) | `cl258x_` | `City/Cleanup/Land` | | queued (PC) |
+| 259 | `cl_hill_dirt` | Cleanup: Brown hills: grass, scrub, trees and rock (PC Claude session only: landscape) | `cl259x_` | `City/Cleanup/Land` | | queued (PC) |
+| 260 | `cl_hill_yellow` | Cleanup: Southern hills: grass, plants and rocks (PC Claude session only: landscape) | `cl260x_` | `City/Cleanup/Land` | | queued (PC) |
+| 261 | `cl_boulders` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` | | open |
+| 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -420,6 +474,78 @@ over its original name when it merged. For 132 onward, edit the original script 
 **207 fix_r3_market.** (a) The full-size `loft_core` cube fills the lofts' ground floor up to the facade, hiding the recessed shopfronts behind solid render; split it into walls round the openings or move its front back behind the shops. (b) On slopes the market hall's entrance steps are always rejected by the hall's own claim (claimed 20 cm out, steps start 4 cm out); check the steps before claiming, or claim them together.
 
 **208 fix_r3_music.** (a) The live rows, jazz club, record row and lofts build depth on local x and width on local y, but `find_lot`, `plinth` and `claim_site` get them the other way round, so row ends hang off their plinths unchecked; keep all of them in the building's own axes. (b) `upper_windows` puts a solid black-metal box over every pane; build the frame from perimeter bars so lit windows show.
+
+### City cleanup (209-262, Dec 13)
+From the PC's look-only camera walk of the whole city (`unreal/Jobs/CLEANUP_NOTES.md`, PR #383). Each job is one
+heading in that file (list below): read it for where, what's wrong and what done looks like.
+These are cleanup and build-out jobs, not final passes.
+- **Fix it at the source.** Find the script that makes the broken piece (search `unreal/Scripts` for the place, the
+  label prefix or the mesh) and fix it there, keeping that script's prefix and folder. Hand in the changed script.
+- **Only if no script owns it**, write `unreal/Scripts/cl_<slug>.py` with the job's own prefix and folder. It must clear
+  only its own prefix on a re-run and must never delete another script's actors.
+- **Positions** in the notes are world x, y in cm. Check every placement against the ground with `city_clear`, as the
+  other city scripts do; the land was being graded (job 21, #376) during the walk.
+- **PC jobs** (landscape: roads buried under grass or dirt, the blue void, the land gap, hill shape and ground
+  materials, the ground seam) are for the PC Claude session after the grade. Workers don't take them.
+- **Held jobs** (ring 1 and ring 2 "nothing built", half-buried blocks, streets missing) wait until the grade and the
+  ring 1/ring 2 re-runs land. Bridget re-opens or closes each one from the PC's next shots.
+- Do the bug and cleanup passes, run `python -m py_compile` and `pyflakes`, and hand in with what done looks like met.
+
+Job to heading in `CLEANUP_NOTES.md`:
+- **209 `cl_dt_south_grass`**: "Downtown: South edge street is covered in grass"
+- **210 `cl_dt_ds_grass`**: "Downtown: Streets round D-S2 and D-S3 are under grass"
+- **211 `cl_dt_dn_dirt`**: "Downtown: Streets round D-N1 and D-N2 are under dirt"
+- **212 `cl_dt_dn2_boxes`**: "Downtown: About 30 plain grey boxes on D-N2"
+- **213 `cl_dt_axis_end`**: "Downtown: The Axis boulevard stops at a dirt hill"
+- **214 `cl_dt_dead_ends`**: "Downtown: Streets run straight into raw hillsides"
+- **215 `cl_dt_debug_text`**: "Downtown: Debug text labels show in the scene"
+- **216 `cl_dt_boxy_cars`**: "Downtown: Cars are boxy and toy-like"
+- **217 `cl_dt_ball_bushes`**: "Downtown: Ball bushes and pill-shaped hedges"
+- **218 `cl_dt_lane_posts`**: "Downtown: Dark posts stand in the traffic lanes"
+- **219 `cl_dt_bare_plazas`**: "Downtown: Big bare plazas round the towers"
+- **220 `cl_dt_flat_windows`**: "Downtown: Flat glowing windows"
+- **221 `cl_dt_pale_roads`**: "Downtown: Road surface is pale and blotchy"
+- **222 `cl_dt_big_bricks`**: "Downtown: Bricks are far too big on a corner wall"
+- **223 `cl_bay_float_houses`**: "Bay: Houses and their road float over the water"
+- **224 `cl_bay_grey_boxes`**: "Bay: Plain grey boxes beside the houses"
+- **225 `cl_bay_dirt_houses`**: "Bay: Houses east of the neon pad sit on bare dirt"
+- **226 `cl_np_dirt_shore`**: "North pad: Raw dirt shore next to the pad"
+- **227 `cl_np_empty_shops`**: "North pad: Shops are empty with white boxes inside"
+- **228 `cl_ep_dirt_hill`**: "East pad: A bare dirt hill stands right behind the pad"
+- **229 `cl_ep_flat_towers`**: "East pad: Towers are flat white with black window squares"
+- **230 `cl_ep_sw_street`**: "East pad: Street ends at nothing on the south-west corner"
+- **231 `cl_bay_drive`**: "Bayfront: Bay Drive has no road surface"
+- **232 `cl_rw_edge`**: "River Walk: Outer paving edge is jagged and grass cuts across the ring"
+- **233 `cl_rw_blank_paving`**: "River Walk: Blank white paving east of the ring"
+- **234 `cl_park_tree_spacing`**: "Bayfront park: Trees are bunched into one mass"
+- **235 `cl_palms`**: "Harbor: Palms are low-poly with plain white trunks"
+- **236 `cl_bay_water`**: "Bay: Water has dark streaks"
+- **237 `cl_up_streets`**: "Uptown: No streets, blocks stand in bare dirt"
+- **238 `cl_up_paving`**: "Uptown: Block paving is broken and half buried"
+- **239 `cl_up_empty_blocks`**: "Uptown: Block centres are empty"
+- **240 `cl_up_houses`**: "Uptown: Houses on bare dirt with grey boxes and stub roads"
+- **241 `cl_strip_missing`**: "The Strip: The district is missing"
+- **242 `cl_strip_grass_cars`**: "The Strip: Cars and buses are parked on grass"
+- **243 `cl_strip_black_palms`**: "The Strip: Palms look solid black"
+- **244 `cl_arts_empty`**: "Arts District: Nearly empty, and F-N1 is half buried"
+- **245 `cl_arts_seam`**: "Arts District: Straight seam between brown and green ground"
+- **246 `cl_nw_empty`**: "Northwest: Nearly empty, and F-N4 sits on a sharp ridge"
+- **247 `cl_nw_stray_trees`**: "Northwest: A stray line of trees and posts in open dirt"
+- **248 `cl_sw_blocks`**: "Southwest neighborhoods: Four blocks with patchy paving and no streets"
+- **249 `cl_ot_empty`**: "Old Town: Nothing is built"
+- **250 `cl_well_empty`**: "Wellness: Nothing is built"
+- **251 `cl_hill_empty`**: "Hillside: Nothing is built"
+- **252 `cl_sports_boxes`**: "Sports Quarter: Seven plain box buildings"
+- **253 `cl_gardens_paths`**: "Garden District: Paths are broken and pieces lie on a steep slope"
+- **254 `cl_gardens_white_box`**: "Garden District: Plain white box building"
+- **255 `cl_techpark_lots`**: "Tech Park: Two lots with small pavilions"
+- **256 `cl_blue_void`**: "Outskirts: The land ends in a blue void"
+- **257 `cl_land_gap`**: "Outskirts: Gap between the two pieces of land"
+- **258 `cl_hill_triangles`**: "Hills: Ground is made of giant flat triangles"
+- **259 `cl_hill_dirt`**: "Hills: Brown hills are bare dirt"
+- **260 `cl_hill_yellow`**: "Hills: Southern hills are flat yellow-green"
+- **261 `cl_boulders`**: "Hills: White low-poly boulders"
+- **262 `cl_garden_flank`**: "Hills: Bare steep flank under the hilltop gardens"
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
