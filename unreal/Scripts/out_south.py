@@ -1538,15 +1538,20 @@ def build_park(b, clear, rng, block):
     plinth(f, s)
     f.box("pool_pave", "pavers_light", 0.0, 0.0, 0.0, 2.0, P0, P0)
     rp = 800.0
-    f.cyl("pool_rim", "stone_trim", 0.0, 0.0, 0.0, 60.0, rp)
-    f.cyl("pool_floor", "black_marble", 0.0, 0.0, 55.0, 58.0, rp - 30.0)
-    f.cyl("pool_water", "water", 0.0, 0.0, 58.0, 60.0, rp - 28.0)
+    # a low black basin floor and a separate raised rim of 48 stones (rp - 30 .. rp, alternate stones 4 mm higher so no
+    # two tops share a plane), so the water lies open 5 cm under the rim's top
+    f.cyl("pool_floor", "black_marble", 0.0, 0.0, 0.0, 40.0, rp - 26.0)      # its edge runs into the rim
+    for k in range(48):
+        rx, ry = rel(0.0, 0.0, k * 7.5, rp - 15.0, 0.0)
+        f.box("pool_rim", "stone_trim", rx, ry, 0.0, 60.0 + (0.4 if k % 2 else 0.0), 30.0, 105.0, yaw=k * 7.5)
+    wz = 55.0                                                                # the water's top
+    f.cyl("pool_water", "water", 0.0, 0.0, 40.0, wz, rp - 26.0)
     for ring, (r, n, h) in enumerate(((600.0, 24, 420.0), (380.0, 16, 700.0), (160.0, 8, 1000.0))):
         for k in range(n):
             x, y = rel(0.0, 0.0, k * 360.0 / n, r, 0.0)
-            f.cyl("pool_jet", "jet", x, y, 60.0, 60.0 + h, 3.5)
-            f.cyl("pool_uplight", "uplight", x * 1.08, y * 1.08, 59.0, 61.0, 9.0)
-    f.cyl("pool_jet", "jet", 0.0, 0.0, 60.0, 1300.0, 8.0)
+            f.cyl("pool_jet", "jet", x, y, wz, wz + h, 3.5)
+            f.cyl("pool_uplight", "uplight", x * 1.08, y * 1.08, wz, wz + 1.5, 9.0)   # just proud of the water
+    f.cyl("pool_jet", "jet", 0.0, 0.0, wz, 1300.0, 8.0)
     f.light("pool_light", 0.0, 0.0, 200.0, 900.0, 2000.0, (215, 230, 255))
     for k in range(8):
         a = k * 45.0
