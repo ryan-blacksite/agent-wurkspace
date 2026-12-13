@@ -290,10 +290,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 369 | `par_sky_pools` | Glass-bottom sky pools spanning between two downtown towers, two or three of them, with sky decks, loungers and a bar at each end | `pskx_` | `City/Paradise/SkyPools` |  | open |
 | 370 | `par_tropical_trails` | Hawaii-style jungle garden trails in the big parks: waterfalls into koi ponds, stone paths, tiki-lit bridges, a hidden garden bar | `ptrx_` | `City/Paradise/Trails` |  | open |
 | 371 | `par_island_clubs` | Two or three small islands in the bay with day clubs: sand, palms, pools, cabanas, a pier for boats; boats moored at each | `pisx_` | `City/Paradise/Islands` |  | open |
-| 372 | `par_party_barges` | Floating bars and party barges moored in the bay and marina: lit decks, lounge seating, a dance floor, string lights | `pbgx_` | `City/Paradise/Barges` |  | open |
-| 373 | `par_hilltop_lookouts` | Athens-style lookout terraces on the coast hills: white stone terraces with rooftop-style bars, pergolas and views of the city | `phlx_` | `City/Paradise/Lookouts` |  | open |
-| 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | open |
-| 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | open |
+| 372 | `par_party_barges` | Floating bars and party barges moored in the bay and marina: lit decks, lounge seating, a dance floor, string lights | `pbgx_` | `City/Paradise/Barges` |  | done |
+| 373 | `par_hilltop_lookouts` | Athens-style lookout terraces on the coast hills: white stone terraces with rooftop-style bars, pergolas and views of the city | `phlx_` | `City/Paradise/Lookouts` |  | done |
+| 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | done |
+| 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
