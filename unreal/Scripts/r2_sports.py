@@ -20,7 +20,29 @@ What this fix does (the whole quarter is otherwise unchanged):
 (e) fix job 142: the aquatic roof's glass bays, arc ribs and gable ribs passed `ang` as roll, but a positive roll
     turns local +y toward -z, so every chord sloped the wrong way; they now use `-ang` and join their chord.
 
-The Sports Quarter it builds (job 114), unchanged:
+Dec 13 photoreal pass (job 171 `pass_r2_sports`, same prefix sptx_, same folder City/Ring2/Sports, edits this
+script in place: real thickness and materials, lit glass, no new browns, no people). Everything keeps the place it
+had, except where the pass found something plainly wrong; each move is here:
+- the stadium stand rows were 50 cm deep on a 130/3 cm tier pitch, so each tier's last row ran 20 cm into the next
+  tier: rows are TIER_OUT / ROWS deep now and butt. Seat heights are unchanged.
+- the stadium pitch drew its penalty and goal areas as filled white rectangles (and the goal area over the penalty
+  area at the same height): both are outlines now, and every mark is layered 0.5 cm apart so nothing flickers.
+- the aquatic pool had eight lane ropes in a ten-lane pool, and four starting blocks at each end off the lane
+  centres: nine ropes and ten blocks, one per lane, at the deep end. The diving board pointed away from the pool;
+  it now reaches out over the water. A tiled lip, ladders, a per-bay clock and deck drains were added.
+- the park fountain's water was buried in a solid marble drum: the basin is a drum with its water surface inside
+  a raised rim, and the bowl has a finial.
+- the forecourt's street-tree claim covered the trunk (120 cm), not the crown (about 220): it checks 240 now.
+- the patio paving is claimed, so the block's forecourt paving no longer doubles it at the same height.
+Detail added everywhere: glass is two panes with an air gap behind a real mullion profile and steel caps, shopfronts
+have a door frame and leaf, interior side walls, a back bar with real shelves and bottles and pendant lights, screens
+are recessed in stepped bezels, trees have flared trunks, twig layers, fuller two-tone crowns and framed soil pits,
+palms have a crown shaft and a skirt of old fronds, benches get feet and arms, lamp posts get a framed lantern and
+finial, cafe tables get a rim, collar and candle with an eight-panel umbrella and valance, planters get cap courses
+and bands, awnings get scalloped hems, cars get mirrors, grilles, plates and shut lines, garage ramps get guard rails,
+stadium stands get aisle stairs and armrests, and every plinth gets a shadow gap under its cap.
+
+The Sports Quarter it builds (job 114):
 
 SWARM.md job table, row 114, word for word:
 "The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre"
@@ -522,6 +544,7 @@ def plinth(f, s, mk="plinth", cap="plinth_cap"):
     """A stone plinth from under the lowest ground up to the base, with a 6 cm proud cap course on top."""
     w, d = s["w"] + 2 * RIM, s["d"] + 2 * RIM
     f.box("plinth", mk, 0.0, 0.0, s["mn"] - PLINTH_BELOW - s["base"], -6.0, w, d)
+    f.box("plinth_shadow", "black", 0.0, 0.0, -8.0, -6.0, w + 4.0, d + 4.0)   # the cap's shadow gap
     f.box("plinth_cap", cap, 0.0, 0.0, -6.0, 0.5, w + 8.0, d + 8.0)
 
 
@@ -560,28 +583,40 @@ def steps_down(f, clear, s, side_y, width, lx=0.0, what="steps"):
 
 
 # ------------------------------------------------------------------ small parts
-def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="bark", grate=True):
-    """A street or park tree: a tapering trunk, four limbs, and a layered crown of overlapping leaf masses."""
+def tree(f, rng, lx, ly, z0, h, leaf="leaf", leaf2="leaf2", bark="bark", grate=True):
+    """A street or park tree: a flared trunk in three tapered lengths, a two-whorl branch structure and a layered
+    crown (a darker inner mass, lighter outer sprays). The pit is a metal frame with soil, not a solid plate."""
     r0 = 13.0 + h / 110.0
-    f.cyl("tree_trunk", bark, lx, ly, z0 - 20.0, z0 + h * 0.34, r0)
+    f.cyl("tree_flare", bark, lx, ly, z0 - 20.0, z0 + h * 0.06, r0 * 1.5)
+    f.cyl("tree_trunk", bark, lx, ly, z0 + h * 0.05, z0 + h * 0.34, r0)
     f.cyl("tree_trunk", bark, lx, ly, z0 + h * 0.34 - 2.0, z0 + h * 0.55, r0 * 0.72)
-    for k in range(4):
-        a = k * 90.0 + rng.uniform(-25.0, 25.0)
-        ln = h * 0.30
+    f.cyl("tree_trunk", bark, lx, ly, z0 + h * 0.55 - 2.0, z0 + h * 0.68, r0 * 0.46)
+    for k in range(6):
+        a = k * 60.0 + rng.uniform(-18.0, 18.0)
+        ln = h * rng.uniform(0.24, 0.34)
+        pitch = -48.0 + rng.uniform(-12.0, 10.0)
         dx, dy = rel(0.0, 0.0, a, ln * 0.35, 0.0)
-        f.rod("tree_limb", bark, lx + dx, ly + dy, z0 + h * 0.52, ln, r0 * 0.38, yaw=a,
-              pitch=-55.0 + rng.uniform(-8, 8))
+        f.rod("tree_limb", bark, lx + dx, ly + dy, z0 + h * rng.uniform(0.48, 0.58), ln, r0 * 0.34,
+              yaw=a, pitch=pitch)
+        ex, ey = rel(0.0, 0.0, a, ln * 0.7, 0.0)
+        f.rod("tree_twig", bark, lx + ex, ly + ey, z0 + h * rng.uniform(0.62, 0.70), ln * 0.55, r0 * 0.16,
+              yaw=a + 40.0, pitch=pitch - 25.0)
     crown = h * 0.33
-    for i in range(9):
+    for i in range(12):
         a = rng.uniform(0.0, 360.0)
-        rr = rng.uniform(0.15, 0.62) * crown
+        rr = rng.uniform(0.10, 0.62) * crown
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
-        zc = z0 + h * rng.uniform(0.62, 0.9)
-        sc = crown * rng.uniform(0.42, 0.62)
-        f.ell("tree_crown", leaf, lx + dx, ly + dy, zc, sc, sc * rng.uniform(0.85, 1.1), sc * 0.72, yaw=a)
+        zc = z0 + h * rng.uniform(0.60, 0.90)
+        sc = crown * rng.uniform(0.36, 0.58)
+        f.ell("tree_crown", leaf2 if rr < crown * 0.35 else leaf, lx + dx, ly + dy, zc,
+              sc, sc * rng.uniform(0.85, 1.1), sc * 0.72, yaw=a)
     f.ell("tree_crown", leaf, lx, ly, z0 + h * 0.93, crown * 0.55, crown * 0.55, crown * 0.42)
-    if grate:
-        f.box("tree_grate", "dark_metal", lx, ly, -1.0, 1.5, 150.0, 150.0)
+    if grate:                                   # a metal tree-pit frame with soil inside
+        fs = 160.0
+        for s in (-1.0, 1.0):
+            f.box("tree_grate", "dark_metal", lx, ly + s * (fs / 2.0 - 6.0), z0 - 1.0, z0 + 1.5, fs - 24.0, 12.0)
+            f.box("tree_grate", "dark_metal", lx + s * (fs / 2.0 - 6.0), ly, z0 - 1.0, z0 + 1.5, 12.0, fs)
+        f.box("tree_pit", "soil", lx, ly, z0 - 2.0, z0 + 0.5, fs - 24.0, fs - 24.0)
     bump("trees")
 
 
@@ -599,8 +634,14 @@ def palm(f, rng, lx, ly, z0, h, uplight=True, light=False):
         f.cyl("palm_ring", "bark", x + dx, y + dy, z0 + (k + 1) * sh - 6.0, z0 + (k + 1) * sh, r + 2.5)
         x, y = x + dx, y + dy
     top = z0 + h - 60.0
+    f.cyl("palm_crownshaft", "box_leaf", x, y, top - 30.0, top + 35.0, 24.0)
     f.ell("palm_head", "box_leaf", x, y, top + 20.0, 34.0, 34.0, 55.0)
-    n = 14
+    for k in range(6):                        # the skirt of dead fronds hanging under the crown
+        a = k * 60.0 + rng.uniform(-15.0, 15.0)
+        fx, fy = rel(x, y, a, 60.0, 0.0)
+        f.boxc("palm_skirt", "bark", fx, fy, top - 14.0, 180.0, 44.0, 3.0,
+               yaw=a, pitch=-rng.uniform(55.0, 75.0))
+    n = 16
     for k in range(n):                        # each frond arches: a wide inner half, a narrower drooping outer half
         a = k * 360.0 / n + rng.uniform(-8.0, 8.0)
         ln = rng.uniform(320.0, 400.0)
@@ -617,7 +658,7 @@ def palm(f, rng, lx, ly, z0, h, uplight=True, light=False):
         f.boxc("palm_frond", "leaf2", cx, cy, ez + math.sin(math.radians(p2)) * l2 / 2.0, l2, 40.0, 4.0,
                yaw=a, pitch=p2, roll=rl)
     if uplight:
-        f.cyl("palm_uplight", "glow_warm", lx, ly, -1.0, 4.0, 18.0)
+        f.cyl("palm_uplight", "glow_warm", lx, ly, z0 - 1.0, z0 + 4.0, 18.0)   # at the palm's own foot
         if light:
             f.light("palm_light", lx, ly, 120.0, 900.0, 900.0, (255, 214, 170))
     bump("palms")
@@ -627,7 +668,9 @@ def topiary(f, lx, ly, z0, kind=0, size=1.0):
     """A carved stone planter (plinth, body, lip) with a clipped box topiary: a ball, a cone or a two-ball stack."""
     s = 80.0 * size
     f.box("planter_base", "planter", lx, ly, z0 - 2.0, z0 + 12.0, s + 16.0, s + 16.0)
+    f.box("planter_cap", "plinth_cap", lx, ly, z0 + 10.0, z0 + 14.0, s + 10.0, s + 10.0)
     f.box("planter_body", "planter", lx, ly, z0 + 12.0, z0 + 72.0 * size, s, s)
+    f.box("planter_band", "brass", lx, ly, z0 + 40.0, z0 + 43.0, s + 2.0, s + 2.0)
     f.box("planter_lip", "planter", lx, ly, z0 + 72.0 * size, z0 + 82.0 * size, s + 12.0, s + 12.0)
     f.box("planter_soil", "soil", lx, ly, z0 + 76.0 * size, z0 + 80.0 * size, s - 4.0, s - 4.0)
     top = z0 + 80.0 * size
@@ -643,28 +686,36 @@ def topiary(f, lx, ly, z0, kind=0, size=1.0):
 
 
 def planter_bed(f, rng, lx, ly, z0, length, width, flowers="flower_white"):
-    """A long low stone planter with clipped shrubs and a flower edge."""
-    f.box("bed_wall", "planter", lx, ly, z0 - 2.0, z0 + 45.0, length, width)
-    f.box("bed_soil", "soil", lx, ly, z0 + 40.0, z0 + 44.0, length - 16.0, width - 16.0)
+    """A long low stone planter with a capped rim, clipped shrubs and a flower edge."""
+    f.box("bed_wall", "planter", lx, ly, z0 - 2.0, z0 + 42.0, length, width)
+    for s in (-1.0, 1.0):                                   # cap course, proud of the wall, open in the middle
+        f.box("bed_cap", "plinth_cap", lx, ly + s * (width / 2.0 - 4.0), z0 + 42.0, z0 + 46.0, length - 24.0, 16.0)
+        f.box("bed_cap", "plinth_cap", lx + s * (length / 2.0 - 4.0), ly, z0 + 42.0, z0 + 46.0, 16.0, width + 8.0)
+    f.box("bed_soil", "soil", lx, ly, z0 + 38.0, z0 + 44.0, length - 20.0, width - 20.0)
     n = max(2, int(length / 70.0))
     for i in range(n):
         x = lx - length / 2.0 + 35.0 + (length - 70.0) * i / max(1, n - 1)
-        f.ell("bed_shrub", "box_leaf", x, ly + rng.uniform(-8.0, 8.0), z0 + 72.0, 38.0, width * 0.36, 34.0)
+        f.ell("bed_shrub", "box_leaf", x, ly + rng.uniform(-8.0, 8.0), z0 + 76.0, 38.0, width * 0.36, 32.0)
         if i % 2 == 0:
-            f.ell("bed_flower", flowers, x + 18.0, ly - width * 0.32, z0 + 50.0, 14.0, 12.0, 8.0)
+            f.ell("bed_flower", flowers, x + 18.0, ly - width * 0.32, z0 + 52.0, 14.0, 12.0, 8.0)
     bump("planter beds")
 
 
 def bench(f, lx, ly, z0, yaw):
-    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames. It faces local -x of its turn."""
+    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames with feet and arms. It faces
+    local -x of its turn."""
     bf = f.sub(lx, ly, yaw, z0)
     for k in range(3):
         bf.box("bench_slat", "bench_wood", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
     for k in range(2):
         bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
+    bf.box("bench_backrail", "black", 25.0, 0.0, 84.0, 90.0, 4.0, 180.0)
     for sy in (-80.0, 80.0):
         bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
         bf.box("bench_frame", "black", 24.0, sy, 46.0, 86.0, 5.0, 6.0)
+        bf.box("bench_foot", "black", 0.0, sy, 0.0, 3.0, 56.0, 10.0)
+        bf.box("bench_arm", "black", 8.0, sy, 64.0, 68.0, 40.0, 5.0)
+        bf.box("bench_arm_post", "black", 26.0, sy, 46.0, 64.0, 4.0, 5.0)
     bump("benches")
 
 
@@ -674,39 +725,59 @@ def lamp_post(f, lx, ly, z0, h=420.0):
     f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
     f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
     f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 44.0, 8.0)
-    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 44.0, z0 + h + 16.0, 30.0, 30.0)
-    f.cone("lamp_cap", "black", lx, ly, z0 + h + 14.0, z0 + h + 44.0, 26.0)
+    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 40.0, z0 + h + 12.0, 26.0, 26.0)
+    for sx in (-1.0, 1.0):                              # the lantern's four corner posts and its bands
+        for sy in (-1.0, 1.0):
+            f.box("lamp_mullion", "black", lx + sx * 14.0, ly + sy * 14.0, z0 + h - 44.0, z0 + h + 16.0, 3.0, 3.0)
+    f.box("lamp_band", "black", lx, ly, z0 + h - 46.0, z0 + h - 42.0, 34.0, 34.0)
+    f.box("lamp_band", "black", lx, ly, z0 + h + 14.0, z0 + h + 18.0, 34.0, 34.0)
+    f.cone("lamp_cap", "black", lx, ly, z0 + h + 16.0, z0 + h + 44.0, 26.0)
+    f.cyl("lamp_finial", "brass", lx, ly, z0 + h + 42.0, z0 + h + 54.0, 3.0)
     bump("lamps")
 
 
 def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
     """A round cafe table with bistro chairs facing it and, if umbrella, a square market umbrella over it."""
     f.cyl("cafe_top", "table_top", lx, ly, z0 + 72.0, z0 + 75.0, 36.0)
-    f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 72.0, 3.0)
+    f.cyl("cafe_rim", "steel", lx, ly, z0 + 75.0, z0 + 76.2, 37.0)
+    f.cyl("cafe_collar", "black", lx, ly, z0 + 68.0, z0 + 72.0, 5.0)
+    f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 68.0, 3.0)
     f.cyl("cafe_foot", "black", lx, ly, z0 - 1.0, z0 + 2.0, 24.0)
+    f.ell("cafe_foot_dome", "black", lx, ly, z0 + 2.0, 10.0, 10.0, 6.0)
+    f.cyl("cafe_candle", "glow_warm", lx, ly, z0 + 76.2, z0 + 83.0, 3.0)
     for k in range(chairs):
         a = k * 360.0 / chairs + rng.uniform(-10.0, 10.0)
         cf = f.sub(*rel(lx, ly, a, 62.0, 0.0), yaw=a + 180.0, z=z0)   # each chair faces the table
         cf.box("chair_seat", "chair", 0.0, 0.0, 44.0, 48.0, 42.0, 42.0)
         cf.box("chair_back", "chair", -20.0, 0.0, 48.0, 88.0, 3.0, 40.0)
+        for dy in (-18.0, 18.0):                                     # the back's uprights and top rail
+            cf.box("chair_back_post", "chair", -20.0, dy, 40.0, 90.0, 3.0, 3.0)
+        cf.box("chair_back_top", "chair", -20.0, 0.0, 86.0, 90.0, 4.0, 40.0)
         for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
             cf.box("chair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
     if umbrella:
         f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 255.0, 2.5)
-        for k in range(4):
-            a = k * 90.0
+        for k in range(8):
+            a = k * 45.0
             cx, cy = rel(lx, ly, a, 70.0, 0.0)
-            f.boxc("umb_panel", umbrella, cx, cy, z0 + 238.0, 150.0, 210.0, 2.0, yaw=a, pitch=-14.0)
+            f.boxc("umb_panel", umbrella, cx, cy, z0 + 238.0, 148.0, 110.0, 2.0, yaw=a, pitch=-14.0)
+        for k in range(8):                                          # the valance hanging off the edge
+            a = k * 45.0
+            cx, cy = rel(lx, ly, a, 138.0, 0.0)
+            f.boxc("umb_valance", umbrella, cx, cy, z0 + 216.0, 2.0, 104.0, 22.0, yaw=a)
         f.cyl("umb_finial", "black", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
     bump("cafe tables")
 
 
 def heater(f, lx, ly, z0):
-    """A patio heater: a weighted foot, a steel pole and a glowing burner under a hood."""
+    """A patio heater: a weighted foot, a steel pole, a shielded glowing burner under a hood with a rim."""
     f.cyl("heat_base", "dark_metal", lx, ly, z0, z0 + 8.0, 22.0)
-    f.cyl("heat_pole", "steel", lx, ly, z0 + 8.0, z0 + 200.0, 4.0)
-    f.cyl("heat_glow", "glow_warm", lx, ly, z0 + 200.0, z0 + 214.0, 15.0)
+    f.cyl("heat_base_cap", "steel", lx, ly, z0 + 8.0, z0 + 14.0, 16.0)
+    f.cyl("heat_pole", "steel", lx, ly, z0 + 14.0, z0 + 200.0, 4.0)
+    f.cyl("heat_glow", "glow_warm", lx, ly, z0 + 200.0, z0 + 214.0, 14.0)
+    f.cyl("heat_tube", "glass", lx, ly, z0 + 198.0, z0 + 216.0, 17.0)     # glass shield round the burner
     f.cyl("heat_hood", "dark_metal", lx, ly, z0 + 214.0, z0 + 222.0, 42.0)
+    f.cyl("heat_hood_rim", "steel", lx, ly, z0 + 222.0, z0 + 224.0, 44.0)
 
 
 def string_lights(f, p0, p1, z, sag=28.0, every=55.0):
@@ -735,6 +806,17 @@ def car(f, lx, ly, z0, yaw, paint):
     for dy in (-70.0, 70.0):
         cf.box("car_head", "head_lamp", 250.5, dy, 60.0, 72.0, 2.0, 40.0)
         cf.box("car_tail", "tail_lamp", -250.5, dy, 66.0, 76.0, 2.0, 46.0)
+    cf.box("car_grille", "black", 251.0, 0.0, 46.0, 62.0, 2.0, 96.0)
+    cf.box("car_grille_bar", "steel", 252.2, 0.0, 52.0, 55.0, 1.0, 88.0)
+    for dx in (-251.5, 251.5):                          # plates
+        cf.box("car_plate", "line_white", dx, 0.0, 30.0, 42.0, 1.5, 46.0)
+    for dy in (-1.0, 1.0):                              # mirrors on their arms
+        cf.box("car_mirror_arm", "black", 78.0, dy * 96.0, 92.0, 98.0, 10.0, 6.0)
+        cf.box("car_mirror", paint, 82.0, dy * 104.0, 88.0, 102.0, 12.0, 16.0)
+    for dy in (-96.0, 96.0):                            # shut lines and handles on the flanks
+        for dx in (-20.0, 60.0):
+            cf.box("car_shut", "black", dx, dy, 30.0, 72.0, 1.0, 1.0)
+        cf.box("car_handle", "brass", 10.0, dy, 66.0, 69.0, 16.0, 2.0)
     bump("cars")
 
 
@@ -745,10 +827,13 @@ def canopy(f, lx, ly, z, depth, width, posts=True, edge="brass", yaw=0.0, soffit
     cf.box("canopy", "black", 0.0, -depth / 2.0, z, z + 22.0, width, depth)
     cf.box("canopy_soffit", soffit, 0.0, -depth / 2.0, z - 1.5, z, width - 30.0, depth - 30.0)
     cf.box("canopy_fascia", edge, 0.0, -depth + 2.0, z - 4.0, z + 26.0, width + 4.0, 4.0)
+    cf.box("canopy_drip", "black", 0.0, -depth - 1.0, z - 6.0, z - 2.0, width, 2.0)
     for sx in (-1.0, 1.0):
         cf.box("canopy_fascia", edge, sx * (width / 2.0 + 2.0), -depth / 2.0, z - 4.0, z + 26.0, 4.0, depth)
         if posts:
             cf.cyl("canopy_post", edge, sx * (width / 2.0 - 25.0), -depth + 25.0, post_z0 - 5.0, z, 6.0)
+            cf.cyl("canopy_post_base", "dark_metal", sx * (width / 2.0 - 25.0), -depth + 25.0, post_z0 - 5.0,
+                   post_z0 + 2.0, 11.0)
 
 
 def awning(ff, u, width, z_top, mk, proj=150.0, slope=20.0):
@@ -757,7 +842,10 @@ def awning(ff, u, width, z_top, mk, proj=150.0, slope=20.0):
     ln = proj / math.cos(p)
     ff.boxc("awning", mk, proj / 2.0, u, z_top - math.tan(p) * proj / 2.0, ln, width, 2.0, pitch=-slope)
     zf = z_top - math.tan(p) * proj
-    ff.box("awning_valance", mk, proj, u, zf - 28.0, zf, 2.0, width)
+    n = max(3, int(width / 45.0))                     # a scalloped hem, not one flat band
+    for i in range(n):
+        uu = u - width / 2.0 + width * (i + 0.5) / n
+        ff.box("awning_valance", mk, proj, uu, zf - (22.0 if i % 2 else 32.0), zf, 2.0, width / n - 1.0)
     for s in (-1.0, 1.0):
         ff.boxc("awning_arm", "black", proj / 2.0, u + s * (width / 2.0 - 6.0),
                 z_top - math.tan(p) * proj / 2.0 - 14.0, ln, 2.5, 2.5, pitch=-slope)
@@ -766,23 +854,29 @@ def awning(ff, u, width, z_top, mk, proj=150.0, slope=20.0):
 
 def curtain_wall(f, rng, u0, u1, z0, z1, floor_h, bay, glass="glass", lit="window_lit", lit_share=0.25,
                  mull="mullion", spandrel="spandrel", depth=0.0):
-    """A curtain wall on a face frame (local x out of the face, y along it) from u0 to u1, z0 to z1: glass panes
-    (a share lit warm from inside at night), vertical mullions every bay, a transom and spandrel at every floor.
-    depth is the face's x (the glass sits 4 cm in front of it)."""
+    """A curtain wall on a face frame (local x out of the face, y along it) from u0 to u1, z0 to z1: a lit room
+    behind a real glass pane (a share of the rooms lit warm at night), vertical mullions with steel caps every
+    bay, a sill pan, a transom and a spandrel at every floor. depth is the face's x."""
     nb = max(1, int(round((u1 - u0) / bay)))
     bw = (u1 - u0) / nb
     nf = max(1, int(round((z1 - z0) / floor_h)))
     fh = (z1 - z0) / nf
     for k in range(nf):
         zb = z0 + k * fh
+        zt = zb + fh
         for i in range(nb):
             u = u0 + bw * (i + 0.5)
             mk = lit if rng.random() < lit_share else glass
-            f.box("cw_pane", mk, depth + 4.0, u, zb + 70.0, zb + fh - 4.0, 3.0, bw - 6.0)
-        f.box("cw_spandrel", spandrel, depth + 5.0, (u0 + u1) / 2.0, zb, zb + 70.0, 4.0, u1 - u0)
-        f.box("cw_transom", mull, depth + 8.0, (u0 + u1) / 2.0, zb + 66.0, zb + 74.0, 8.0, u1 - u0)
+            f.box("cw_interior", mk, depth + 1.0, u, zb + 72.0, zt - 6.0, 2.0, bw - 10.0)   # the lit room
+            f.box("cw_pane", glass, depth + 5.0, u, zb + 74.0, zt - 8.0, 2.0, bw - 6.0)      # glass in front
+        f.box("cw_spandrel", spandrel, depth + 4.0, (u0 + u1) / 2.0, zb, zb + 70.0, 4.0, u1 - u0)
+        f.box("cw_sill", "steel", depth + 10.0, (u0 + u1) / 2.0, zb + 68.0, zb + 72.0, 16.0, u1 - u0)
+        f.box("cw_head", "black", depth + 6.0, (u0 + u1) / 2.0, zt - 8.0, zt, 4.0, u1 - u0)
+        f.box("cw_transom", mull, depth + 8.0, (u0 + u1) / 2.0, zb + 74.0, zb + 82.0, 6.0, u1 - u0)
     for i in range(nb + 1):
-        f.box("cw_mullion", mull, depth + 9.0, u0 + bw * i, z0, z1, 10.0, 7.0)
+        u = u0 + bw * i
+        f.box("cw_mullion", mull, depth + 9.0, u, z0, z1, 10.0, 7.0)
+        f.box("cw_mullion_cap", "steel", depth + 15.0, u, z0, z1, 2.0, 3.0)
     f.box("cw_transom", mull, depth + 8.0, (u0 + u1) / 2.0, z1 - 4.0, z1 + 4.0, 8.0, u1 - u0)
 
 
@@ -794,26 +888,56 @@ def shopfront(f, rng, u0, u1, z0, z1, interior="int_cafe", glass="shop_glass", f
     uc = (u0 + u1) / 2.0
     gx = depth - recess
     f.box("sf_riser", frame, gx + 4.0, uc, z0, z0 + sill, 10.0, w)
+    f.box("sf_riser_cap", "steel", gx + 7.0, uc, z0 + sill - 2.0, z0 + sill, 16.0, w + 2.0)
     f.box("sf_glass", glass, gx, uc, z0 + sill, z1 - 8.0, 2.0, w - 8.0)
-    f.box("sf_frame", frame, gx + 3.0, uc, z1 - 10.0, z1, 8.0, w)
+    f.box("sf_head", frame, gx + 3.0, uc, z1 - 10.0, z1, 8.0, w)
+    f.box("sf_head_glow", "soffit_glow", gx - 2.0, uc, z1 - 10.0, z1 - 8.0, 4.0, w - 10.0)
     n = max(1, int(round(w / 180.0)))
     for i in range(n + 1):
         f.box("sf_frame", frame, gx + 3.0, u0 + w * i / n, z0 + sill, z1 - 10.0, 7.0, 6.0)
     f.box("sf_room", interior, gx - room, uc, z0, z1, 6.0, w)                       # lit back wall
+    for s in (-1.0, 1.0):                                                           # room side walls
+        f.box("sf_side", interior, gx - room / 2.0, uc + s * (w / 2.0 - 2.0), z0, z1, room, 4.0)
     f.box("sf_floor", "interior_floor", gx - room / 2.0, uc, z0 - 2.0 + lift, z0 + 1.0 + lift, room, w)
+    f.box("sf_mat", "pavers", gx - 60.0, door_at if door_at is not None else uc, z0 + 1.0 + lift,
+          z0 + 2.2 + lift, 110.0, 130.0)
     f.box("sf_ceiling", "soffit_glow", gx - room / 2.0, uc, z1 - 2.0 + lift, z1 + 4.0 + lift, room, w)
+    # the room's back bar: two shelves, a lit counter and bottles, so the glass shows a place, not a flat glow
+    f.box("sf_backbar", "dark_metal", gx - room + 24.0, uc, z0 + 1.0 + lift, z0 + 96.0 + lift, 46.0, w * 0.74)
+    f.box("sf_backbar_top", "steel", gx - room + 24.0, uc, z0 + 96.0 + lift, z0 + 100.0 + lift, 52.0, w * 0.74 + 4.0)
+    for zz in (150.0, 200.0):
+        f.box("sf_shelf", "steel", gx - room + 26.0, uc, z0 + zz + lift, z0 + zz + 4.0 + lift, 40.0, w * 0.66)
+        for i in range(7):
+            f.cyl("sf_bottle", "glass", gx - room + 26.0, uc - w * 0.3 + i * w * 0.1, z0 + zz + 4.0 + lift,
+                  z0 + zz + 26.0 + lift, 3.0)
+    for u in (uc - w * 0.22, uc + w * 0.22):                                        # pendants over the bar
+        f.box("sf_pendant_stem", "black", gx - room * 0.55, u, z1 - 55.0 + lift, z1 - 2.0 + lift, 1.2, 1.2)
+        f.ell("sf_pendant", "glow_warm", gx - room * 0.55, u, z1 - 61.0 + lift, 9.0, 9.0, 7.0)
     for s in (-1.0, 1.0):                                                           # reveals
         f.box("sf_reveal", frame, gx + recess / 2.0, uc + s * (w / 2.0 - 3.0), z0, z1, recess, 6.0)
     if door_at is not None:
-        f.box("sf_door", "brass", gx + 5.0, door_at, z0 + 95.0, z0 + 100.0, 3.0, 40.0)   # pull handle
+        dw = 110.0
+        f.box("sf_door_thresh", "steel", gx + 3.0, door_at, z0 - 1.0, z0 + 1.0, 16.0, dw + 20.0)
+        for s in (-1.0, 1.0):
+            f.box("sf_door_jamb", frame, gx + 5.0, door_at + s * (dw / 2.0 + 3.0), z0, z0 + 230.0, 12.0, 6.0)
+        f.box("sf_door_head", frame, gx + 5.0, door_at, z0 + 224.0, z0 + 230.0, 12.0, dw + 12.0)
+        f.box("sf_door_leaf", glass, gx + 2.0, door_at, z0 + 1.0, z0 + 224.0, 3.0, dw)
+        f.box("sf_door_bar", "brass", gx + 7.0, door_at, z0 + 95.0, z0 + 100.0, 3.0, dw * 0.7)
+        f.box("sf_door_kick", "steel", gx + 4.0, door_at, z0 + 1.0, z0 + 25.0, 4.0, dw)
 
 
 def big_screen(f, lx, ly, z0, w, h, yaw=0.0, mk="screen"):
-    """A framed media screen on a wall: a black surround, a lit face and a thin glow edge."""
+    """A framed media screen on a wall: a black back box, a stepped dark-metal bezel, a lit face recessed
+    behind the bezel and a thin warm glow edge, so close up it reads as a display, not a lit sticker."""
     ff = f.sub(lx, ly, yaw, z0)
-    ff.box("screen_frame", "black", 0.0, 0.0, 0.0, h + 24.0, 22.0, w + 24.0)
-    ff.box("screen_face", mk, 13.0, 0.0, 12.0, h + 12.0, 3.0, w)
-    ff.box("screen_edge", "glow_warm", 15.0, 0.0, h + 12.0, h + 15.0, 2.0, w)
+    ff.box("screen_back", "black", 4.0, 0.0, 0.0, h + 24.0, 8.0, w + 24.0)          # x 0..8
+    ff.box("screen_face", mk, 9.0, 0.0, 12.0, h + 12.0, 2.0, w)                    # x 8..10, in front of the box
+    ff.box("screen_edge", "glow_warm", 9.0, 0.0, h + 12.0, h + 15.0, 2.0, w)
+    for u, zc, su, sz in ((0.0, 6.0, w + 24.0, 12.0), (0.0, h + 18.0, w + 24.0, 12.0),
+                         (-(w / 2.0 + 6.0), h / 2.0 + 12.0, 12.0, h),
+                         (w / 2.0 + 6.0, h / 2.0 + 12.0, 12.0, h)):
+        ff.box("screen_bezel", "dark_metal", 15.0, u, zc - sz / 2.0, zc + sz / 2.0, 10.0, su)   # x 10..20
+    ff.box("screen_logo", "glow_warm", 21.0, 0.0, 4.0, 8.0, 2.0, w * 0.35)          # on the bezel face
 
 
 # ------------------------------------------------------------------ ground-following paving, spots, garage
@@ -912,10 +1036,15 @@ def garage(b, clear, rng, cx, cy, yaw, w, d, decks, what, core_mk="stone_white")
                 lx += 280.0
         f.box("gar_light", "soffit_glow", 0.0, 0.0, (k + 1) * lh - 3.0, (k + 1) * lh, 40.0, d - 400.0)
     rl = math.hypot(2 * ramp[3], lh)
-    f.boxc("gar_ramp", "concrete", ramp[0], ramp[1], lh / 2.0, 2 * ramp[2], rl, 25.0,
-           roll=-math.degrees(math.atan2(lh, 2 * ramp[3])))
+    slope = -math.degrees(math.atan2(lh, 2 * ramp[3]))
+    f.boxc("gar_ramp", "concrete", ramp[0], ramp[1], lh / 2.0, 2 * ramp[2], rl, 25.0, roll=slope)
+    for sx in (-1.0, 1.0):                        # guard rails along the ramp
+        f.boxc("gar_ramp_rail", "steel", ramp[0] + sx * (ramp[2] - 10.0), ramp[1], lh / 2.0 + 110.0,
+               8.0, rl, 8.0, roll=slope)
     f.box("gar_core", core_mk, core[0], core[1], 0.0, h, 2 * core[2], 2 * core[2])
     f.box("gar_core_glass", "window_lit", core[0] + core[2] + 1.0, core[1], 40.0, h - 60.0, 2.0, 140.0)
+    f.box("gar_core_canopy", "steel", core[0] + core[2] + 60.0, core[1], 260.0, 272.0, 120.0, 300.0)
+    f.box("gar_core_light", "soffit_glow", core[0] + core[2] + 60.0, core[1], 256.0, 260.0, 100.0, 280.0)
     claim_site(clear, s, 20.0)
     bump("garage decks", decks)
     log(f"  {what}: {decks} decks")
@@ -953,7 +1082,8 @@ def side_yaws(fy):
 BA, BB = 1900.0, 1150.0           # the bowl's inner skin round the pitch
 N = 64                           # segments round a ring
 TIERS, TIER_OUT, TIER_RISE = 4, 130.0, 230.0
-ROWS, ROW_RISE, ROW_D = 3, 55.0, 50.0
+ROWS, ROW_RISE = 3, 55.0
+ROW_D = TIER_OUT / ROWS       # rows butt inside their tier (50 cm pushed the last row 20 cm into the next tier)
 CONC_O = 60.0 + TIERS * TIER_OUT + 90.0      # concourse glass ring (670)
 FACADE_O = CONC_O + 20.0                      # 690
 CONC_H = 430.0
@@ -995,29 +1125,45 @@ def pitch_rect(f, mk, x0, x1, y0, y1, z, h=1.0):
     f.box("pitch_line", mk, (x0 + x1) / 2.0, (y0 + y1) / 2.0, z, z + h, x1 - x0, y1 - y0)
 
 
+def paint_outline(f, mk, xa, xb, ya, yb, z, lw=8.0):
+    """A rectangle's outline in paint: four butted strips, never a filled block (a filled box reads as a
+    white slab on the pitch, and the goal area over the penalty area flickered)."""
+    x0, x1, y0, y1 = min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)
+    pitch_rect(f, mk, x0, x1, y0, y0 + lw, z)
+    pitch_rect(f, mk, x0, x1, y1 - lw, y1, z)
+    pitch_rect(f, mk, x0, x0 + lw, y0 + lw, y1 - lw, z)
+    pitch_rect(f, mk, x1 - lw, x1, y0 + lw, y1 - lw, z)
+
+
 def stadium_pitch(f, z):
-    """The pitch: grass, perimeter and centre markings, penalty boxes, centre circle, two goals."""
+    """The pitch: grass, perimeter and centre markings, penalty boxes, centre circle, two goals. Marks are
+    layered in 0.5 cm steps so no two share a plane, and the boxes are outlines, not filled blocks."""
     f.box("pitch", "pitch", 0.0, 0.0, z, z + 2.0, 2600.0, 1300.0)
     zt = z + 2.0
     LW = 8.0
     hx, hy = 1300.0, 650.0
-    pitch_rect(f, "line_white", -hx, hx, hy - LW, hy, zt)          # touchlines
-    pitch_rect(f, "line_white", -hx, hx, -hy, -hy + LW, zt)
-    pitch_rect(f, "line_white", -hx, -hx + LW, -hy, hy, zt)        # goal lines
-    pitch_rect(f, "line_white", hx - LW, hx, -hy, hy, zt)
-    pitch_rect(f, "line_white", -LW / 2.0, LW / 2.0, -hy, hy, zt)  # halfway line
+    pitch_rect(f, "line_white", -hx + LW, hx - LW, hy - LW, hy, zt)          # touchlines, between goal lines
+    pitch_rect(f, "line_white", -hx + LW, hx - LW, -hy, -hy + LW, zt)
+    pitch_rect(f, "line_white", -hx, -hx + LW, -hy + LW, hy - LW, zt)        # goal lines
+    pitch_rect(f, "line_white", hx - LW, hx, -hy + LW, hy - LW, zt)
+    pitch_rect(f, "line_white", -LW / 2.0, LW / 2.0, -hy + LW, hy - LW, zt)  # halfway line
     n = 24
-    for i in range(n):                                            # centre circle
+    for i in range(n):                                            # centre circle, 0.5 above the halfway line
         a = 2.0 * math.pi * (i + 0.5) / n
-        f.box("pitch_line", "line_white", 220.0 * math.cos(a), 220.0 * math.sin(a), zt, zt + 1.0,
+        f.box("pitch_line", "line_white", 220.0 * math.cos(a), 220.0 * math.sin(a), zt + 0.5, zt + 1.5,
               2.0 * math.pi * 220.0 / n + 2.0, 6.0, 1.0, math.degrees(a) + 90.0)
-    for s in (-1.0, 1.0):                                          # penalty boxes
-        pitch_rect(f, "line_white", s * (hx - 330.0), s * hx, -330.0, 330.0, zt)
-        pitch_rect(f, "line_white", s * (hx - 130.0), s * hx, -150.0, 150.0, zt)
+    for s in (-1.0, 1.0):                                          # penalty and goal areas, outlined
+        paint_outline(f, "line_white", s * (hx - 330.0), s * hx, -330.0, 330.0, zt + 0.5)
+        paint_outline(f, "line_white", s * (hx - 130.0), s * hx, -150.0, 150.0, zt + 1.0)
+        f.box("penalty_spot", "line_white", s * (hx - 220.0), 0.0, zt + 1.0, zt + 1.6, 12.0, 12.0)
         for g in (-1.0, 1.0):                                      # goals: posts and crossbar
             f.box("goal_post", "line_white", s * hx, g * 180.0, zt, zt + 200.0, 8.0, 8.0)
         f.box("goal_bar", "line_white", s * hx, 0.0, zt + 192.0, zt + 200.0, 8.0, 368.0)
         f.box("goal_net", "rail_glass", s * (hx + 60.0), 0.0, zt, zt + 190.0, 2.0, 350.0)
+    for sx in (-1.0, 1.0):                                        # corner flags
+        for sy in (-1.0, 1.0):
+            f.cyl("corner_flag", "line_white", sx * hx, sy * hy, zt - 2.0, zt + 120.0, 2.0)
+            f.box("corner_flag_cloth", "paint_orange", sx * hx, sy * (hy - 15.0), zt + 90.0, zt + 110.0, 1.5, 28.0)
     bump("stadium pitches")
 
 
@@ -1036,23 +1182,37 @@ def build_stadium(b, clear, rng, block, name):
     z = 0.5
     stadium_pitch(f, z)
     ring(f, "apron", "track", -60.0, z, z + 2.0, 120.0)               # running apron round the pitch
-    # stands: four tiers of solid concrete, each row with a seat band and seat backs
+    # stands: four tiers of solid concrete, each row with a seat band and seat backs, eight aisles
     for k in range(TIERS):
         for j in range(ROWS):
             o = 60.0 + k * TIER_OUT + j * ROW_D
             zt = z + k * TIER_RISE + (j + 1) * ROW_RISE
             ring(f, "stand_riser", "concrete", o, z, zt, ROW_D)
-            ring(f, "seat_band", "seat", o, zt, zt + 20.0, 34.0)
+            ring(f, "seat_band", "seat", o, zt, zt + 20.0, 34.0, skip=lambda i, t: i % 8 == 0)
             ring(f, "seat_band_white", "seat_white", o, zt + 20.0, zt + 28.0, 30.0,
-                 skip=lambda i, t: i % 8 != 0)
+                 skip=lambda i, t: i % 8 != 4)                          # a white tip mid-bay, not in an aisle
             for i in range(0, N, 2):                                    # a back every other segment
+                if i % 8 == 0:
+                    continue
                 t = 2.0 * math.pi * (i + 0.5) / N
                 x, y, yaw, _ = ell_at(o, t)
                 f.box("seat_back", "seat", x, y, zt + 28.0, zt + 56.0, 52.0, 10.0, yaw)
+                f.box("seat_arm", "seat_white", x, y, zt + 30.0, zt + 36.0, 10.0, 30.0, yaw)
+    for i in range(0, N, 8):                                            # an aisle stair up each bay line
+        t = 2.0 * math.pi * (i + 0.5) / N
+        for k in range(TIERS):
+            for j in range(ROWS):
+                o = 60.0 + k * TIER_OUT + j * ROW_D
+                zt = z + k * TIER_RISE + (j + 1) * ROW_RISE
+                x, y, yaw, _ = ell_at(o, t)
+                f.box("aisle_step", "stone_trim", x, y, zt, zt + 6.0, 120.0, ROW_D + 4.0, yaw)
     # ground-level concourse: floor, lit back wall, glass with mullions, soffit
     ring(f, "conc_floor", "pavers", 630.0, z, z + 3.0, 110.0)
     ring(f, "conc_wall", "int_bar", 590.0, z + 3.0, z + CONC_H, 30.0)
     ring(f, "conc_glass", "glass", CONC_O, z + 3.0, z + CONC_H, 4.0, skip=gate_skip, gap=2.0, jit=0.0)
+    ring(f, "conc_glass_in", "glass", CONC_O - 8.0, z + 3.0, z + CONC_H, 2.0, skip=gate_skip, gap=2.0, jit=0.0)
+    ring(f, "conc_sill", "stone_trim", CONC_O - 3.0, z, z + 8.0, 18.0, skip=gate_skip, jit=0.0)
+    ring(f, "conc_head", "mullion", CONC_O - 3.0, z + CONC_H - 10.0, z + CONC_H, 18.0, skip=gate_skip, jit=0.0)
     for i in range(N):
         t = 2.0 * math.pi * i / N
         if gate_skip(i, t):
@@ -1072,6 +1232,10 @@ def build_stadium(b, clear, rng, block, name):
         t = 2.0 * math.pi * (i + 0.5) / N
         x, y, nyaw, _ = ell_at(FACADE_O + 18.0, t)
         f.box("facade_fin", "stone_trim", x, y, z + 720.0, z + ROOF_Z, 12.0, 34.0, nyaw)
+    for i in range(0, N, 4):                      # shadow joints between the white facade panels
+        t = 2.0 * math.pi * (i + 0.5) / N
+        x, y, nyaw, _ = ell_at(FACADE_O + 19.5, t)
+        f.box("facade_joint", "black", x, y, z + 720.0, z + ROOF_Z, 2.0, 3.0, nyaw)
     # roof ring (three concentric bands, so each curved band stays true), its edge and light line
     for ro in (365.0, 495.0, 625.0):
         ring(f, "roof", "roof_metal", ro, z + ROOF_Z, z + ROOF_Z + 40.0, 130.0, gap=-5.0)
@@ -1087,6 +1251,14 @@ def build_stadium(b, clear, rng, block, name):
         for dy in (-60.0, 0.0, 60.0):
             mf.box("mast_head", "dark_metal", -18.0, dy, ROOF_Z + 640.0, ROOF_Z + 720.0, 40.0, 46.0)
             mf.box("mast_lens", "screen_white", -40.0, dy, ROOF_Z + 648.0, ROOF_Z + 712.0, 4.0, 38.0)
+            mf.box("mast_hood", "dark_metal", -34.0, dy, ROOF_Z + 716.0, ROOF_Z + 730.0, 38.0, 50.0)
+        for dy in (-8.0, 8.0):                    # the service ladder up the mast
+            mf.box("mast_ladder", "steel", 14.0, dy, ROOF_Z + 70.0, ROOF_Z + 700.0, 2.0, 2.0)
+        zz = ROOF_Z + 90.0
+        while zz < ROOF_Z + 690.0:
+            mf.box("mast_ladder_rung", "steel", 14.0, 0.0, zz, zz + 2.0, 2.0, 16.0)
+            zz += 40.0
+        mf.cyl("mast_aviation", "aviation", 0.0, 0.0, ROOF_Z + 720.0, ROOF_Z + 736.0, 5.0)
         f.light(f"flood_{k}", x, y, ROOF_Z + 700.0, 2600.0, 6000.0, (235, 242, 255))
     # gates: a portal and lit canopy at the front and back, with the name over the front one
     for k, deg in enumerate(GATE_ANGLES):
@@ -1098,10 +1270,14 @@ def build_stadium(b, clear, rng, block, name):
         g.box("gate_head", "dark_metal", 4.0, 0.0, z + 330.0, z + 346.0, 20.0, 676.0)
         g.box("gate_canopy", "stone_white", 20.0, 0.0, z + 360.0, z + 392.0, 540.0, 620.0)
         g.box("gate_canopy_glow", "soffit_glow", 60.0, 0.0, z + 356.0, z + 360.0, 460.0, 560.0)
+        g.box("gate_thresh", "granite", 0.0, 0.0, z - 2.0, z + 2.0, 700.0, 660.0)
         for u in (-150.0, 0.0, 150.0):
             g.box("gate_stile", "steel", 6.0, u, z + 14.0, z + 330.0, 6.0, 5.0)
+            g.box("gate_turnstile", "steel", 6.0, u, z + 2.0, z + 110.0, 26.0, 26.0)
+            g.box("gate_turnstile_arm", "steel", 22.0, u, z + 90.0, z + 96.0, 40.0, 4.0)
+        g.box("gate_sign_back", "black", 292.0, 0.0, z + 356.0, z + 396.0, 4.0, 560.0)
         title = name.upper() if k == 0 else "SOUTH STAND"
-        g.text(f"gate_title_{k}", title, 302.0, 0.0, z + 376.0, 52.0 if k == 0 else 34.0, (255, 248, 232))
+        g.text(f"gate_title_{k}", title, 297.0, 0.0, z + 376.0, 52.0 if k == 0 else 34.0, (255, 248, 232))
         g.light(f"gate_light_{k}", 120.0, 0.0, z + 330.0, 700.0, 1400.0)
     log(f"stadium '{name}' on {block}: bowl {2 * (BA + FACADE_O) / 100:.0f} m x "
         f"{2 * (BB + FACADE_O) / 100:.0f} m, roof {ROOF_Z + 40:.0f} cm over the deck, ground "
@@ -1134,6 +1310,9 @@ def sports_bar(b, clear, rng, spot, yaw, W, D, name):
     shopfront(ff, rng, -W / 2.0 + 70.0, W / 2.0 - 70.0, 0.0, FG - 40.0, interior="int_bar", frame="black",
               recess=25.0, room=240.0, door_at=0.0)
     f.box("bar_body", stone, 0.0, 0.0, FG, H, D, W)
+    for fl in range(1, floors):                  # a stone cornice at every floor line
+        zz = FG + (fl - 1) * 380.0
+        f.box("bar_cornice", "stone_trim", 0.0, 0.0, zz - 8.0, zz, D + 8.0, W + 8.0)
     scr_w, scr_h = min(380.0, W * 0.42), 190.0
     big_screen(ff, 0.0, 0.0, FG + 140.0, scr_w, scr_h)
     nb = max(2, int(W / 300.0))
@@ -1145,10 +1324,18 @@ def sports_bar(b, clear, rng, spot, yaw, W, D, name):
             zz = FG + (fl - 1) * 380.0 + 100.0
             ff.box("bar_win", "window_lit" if rng.random() < 0.4 else "window_dark", 1.5, u, zz, zz + 200.0, 2.0, 150.0)
             ff.box("bar_win_sill", "stone_trim", 6.0, u, zz - 10.0, zz, 12.0, 170.0)
+            for s in (-1.0, 1.0):
+                ff.box("bar_win_jamb", "black", 3.0, u + s * 78.0, zz, zz + 200.0, 6.0, 8.0)
+            ff.box("bar_win_head", "black", 3.0, u, zz + 196.0, zz + 204.0, 6.0, 164.0)
     awning(ff, 0.0, min(500.0, W * 0.5), FG - 80.0, "awning" if rng.random() < 0.5 else "awning2")
     ff.box("bar_sign_band", "black", 10.0, 0.0, FG - 30.0, FG + 30.0, 8.0, W - 40.0)
+    ff.box("bar_sign_back", "black", 18.0, 0.0, FG - 26.0, FG + 26.0, 4.0, W - 60.0)
     ff.text("bar_sign", name.upper(), 22.0, 0.0, FG, 30.0, (255, 214, 160))
     f.box("bar_parapet", "stone_trim", 0.0, 0.0, H, H + 40.0, D + 16.0, W + 16.0)
+    for sx in (-1.0, 1.0):                       # coping round the parapet, not a slab over the roof
+        f.box("bar_parapet_cap", "steel", sx * (D / 2.0 + 2.0), 0.0, H + 40.0, H + 44.0, 20.0, W + 20.0)
+    for sy in (-1.0, 1.0):
+        f.box("bar_parapet_cap", "steel", 0.0, sy * (W / 2.0 + 2.0), H + 40.0, H + 44.0, D - 16.0, 20.0)
     f.box("bar_roof", "roof", 0.0, 0.0, H + 40.0, H + 58.0, D - 30.0, W - 30.0)
     if floors >= 3 and rng.random() < 0.55:      # a roof terrace
         f.box("terrace_deck", "pavers", 0.0, 0.0, H + 58.0, H + 62.0, D - 120.0, W - 120.0)
@@ -1183,6 +1370,10 @@ def sports_bar(b, clear, rng, spot, yaw, W, D, name):
         f.light("bar_light", D / 2.0 + 100.0, 0.0, 330.0, 600.0, 1200.0)
     log(f"  sports bar '{name}' on this block: {floors} storeys, screen {scr_w:.0f} x {scr_h:.0f}, patio "
         f"{'built' if pz is not None else 'skipped'}")
+    gs = sample_ground(clear, *f.world(px0 + 280.0, 0.0), 640.0, W, yaw)   # claim the patio paving too
+    if gs is not None:                           # so the block's forecourt never doubles it at the same height
+        bx0, bx1, by0, by1 = rect_bounds(*f.world(px0 + 280.0, 0.0), 640.0, W, yaw)
+        clear.claim(bx0, bx1, by0, by1, gs[0] - 40.0, gs[1] + 40.0)
     claim_site(clear, s, 40.0)
     bump("sports bars")
     return s
@@ -1200,10 +1391,11 @@ def build_fan_zone(b, clear, rng, block):
     plinth(f, s)
     f.box("fan_pave", "pavers", 0.0, 0.0, 0.0, 2.0, W - 120.0, D - 120.0)
     f.box("fan_band", "plinth_cap", -W / 2.0 + 60.0, 0.0, 2.0, 3.0, 40.0, D - 160.0)
+    for i in range(1, 5):                          # paving joints, each axis on its own plane
+        f.box("fan_joint", "plinth_cap", -W / 2.0 + 120.0 + i * (W - 240.0) / 5.0, 0.0, 2.0, 2.3, 3.0, D - 160.0)
+        f.box("fan_joint", "plinth_cap", 0.0, -D / 2.0 + 120.0 + i * (D - 240.0) / 5.0, 2.3, 2.6, W - 160.0, 3.0)
     sf = f.sub(-D / 2.0 + 260.0, 0.0, 0.0)
-    sf.box("fan_screen_frame", "black", 0.0, 0.0, 120.0, 620.0, 24.0, 700.0)
-    sf.box("fan_screen", "screen", 13.0, 0.0, 150.0, 590.0, 3.0, 660.0)
-    sf.box("fan_screen_glow", "glow_warm", 15.0, 0.0, 590.0, 594.0, 2.0, 660.0)
+    big_screen(sf, 0.0, 0.0, 120.0, 660.0, 440.0)
     for u in (-260.0, 260.0):
         sf.box("fan_leg", "dark_metal", -6.0, u, 0.0, 150.0, 8.0, 8.0)
     for i in range(3):
@@ -1278,7 +1470,10 @@ def build_rec_centre(b, clear, rng, block, name):
     # entrance: door leaves on the glass, a cantilevered canopy and the name on the stone band
     for u in (-240.0, 0.0, 240.0):
         f.box("rec_door_stile", "steel", D / 2.0 + 12.0, u, 0.0, 300.0, 6.0, 6.0)
+    f.box("rec_door_head", "steel", D / 2.0 + 12.0, 0.0, 294.0, 300.0, 6.0, 474.0)
+    f.box("rec_door_thresh", "steel", D / 2.0 + 7.0, 0.0, 0.0, 2.0, 12.0, 474.0)
     for u in (-120.0, 120.0):
+        f.box("rec_door_leaf", "glass", D / 2.0 + 8.0, u, 2.0, 294.0, 2.0, 228.0)
         f.box("rec_door_bar", "steel", D / 2.0 + 15.0, u, 100.0, 104.0, 3.0, 60.0)
     ef = f.sub(D / 2.0 + 2.0, 0.0, 0.0)
     canopy(ef, 0.0, 0.0, 320.0, 280.0, 900.0, posts=False, edge="steel", yaw=90.0)
@@ -1294,15 +1489,42 @@ def build_rec_centre(b, clear, rng, block, name):
         if clear.is_clear(x0, x1, y0, y1, zc[0] - 60.0, base + 400.0, what=f"court {block}"):
             cf = Frame(b, *f.world(ccx, ccy), base, fy)
             cf.box("court_pad", "play_pad", 0.0, 0.0, -60.0, 0.0, cw, cd)
-            for sx in (-1.0, 1.0):
+            for sx in (-1.0, 1.0):                        # perimeter: side lines own the corners
                 cf.box("court_line", "line_white", sx * (cw / 2.0 - 50.0), 0.0, 0.0, 0.6, 8.0, cd - 100.0)
-            cf.box("court_line", "line_white", 0.0, cd / 2.0 - 50.0, 0.0, 0.6, cw - 100.0, 8.0)
-            cf.box("court_line", "line_white", 0.0, -cd / 2.0 + 50.0, 0.0, 0.6, cw - 100.0, 8.0)
+                cf.box("court_line", "line_white", 0.0, sx * (cd / 2.0 - 50.0), 0.0, 0.6, cw - 116.0, 8.0)
+            for sx in (-1.0, 1.0):                        # the key, its free-throw circle and the three-point arc
+                for s in (-1.0, 1.0):
+                    cf.box("court_line", "line_white", sx * 275.0, s * 75.0, 0.6, 1.2, 250.0, 8.0)
+                cf.box("court_line", "line_white", sx * 150.0, 0.0, 0.6, 1.2, 8.0, 150.0)
+                for i in range(10):
+                    a = 2.0 * math.pi * (i + 0.5) / 10
+                    cf.box("court_line", "line_white", sx * 150.0 + 60.0 * math.cos(a), 60.0 * math.sin(a),
+                           1.2, 1.8, 2.0 * math.pi * 60.0 / 10 + 1.5, 6.0, math.degrees(a) + 90.0)
+                for i in range(16):
+                    a = math.pi * (i + 0.5) / 16
+                    cf.box("court_line", "line_white", sx * (270.0 - 130.0 * math.cos(a)),
+                           130.0 * math.sin(a), 1.2, 1.8, 2.0 * math.pi * 130.0 / 32 + 1.5, 6.0,
+                           math.degrees(a) + 90.0)
+            for i in range(16):                          # centre circle
+                a = 2.0 * math.pi * (i + 0.5) / 16
+                cf.box("court_line", "line_white", 90.0 * math.cos(a), 90.0 * math.sin(a), 0.6, 1.2,
+                       2.0 * math.pi * 90.0 / 16 + 1.5, 6.0, math.degrees(a) + 90.0)
             for sx in (-1.0, 1.0):
-                cf.cyl("court_hoop_post", "dark_metal", sx * (cw / 2.0 - 120.0), 0.0, 0.0, 300.0, 8.0)
-                cf.box("court_hoop_arm", "dark_metal", sx * (cw / 2.0 - 160.0), 0.0, 300.0, 306.0, 90.0, 6.0)
-                cf.box("court_backboard", "white_trim", sx * (cw / 2.0 - 210.0), 0.0, 250.0, 300.0, 4.0, 120.0)
-                cf.rod("court_rim", "paint_orange", sx * (cw / 2.0 - 230.0), 0.0, 245.0, 5.0, 25.0, roll=90.0)
+                cf.cyl("court_hoop_post", "dark_metal", sx * (cw / 2.0 - 70.0), 0.0, 0.0, 330.0, 8.0)
+                cf.box("court_hoop_arm", "dark_metal", sx * (cw / 2.0 - 115.0), 0.0, 320.0, 326.0, 90.0, 6.0)
+                cf.box("court_backboard", "white_trim", sx * (cw / 2.0 - 160.0), 0.0, 255.0, 330.0, 4.0, 130.0)
+                for sy in (-1.0, 1.0):                    # the target square above the rim
+                    cf.box("court_target", "paint_orange", sx * (cw / 2.0 - 162.5), sy * 30.0, 290.0, 325.0, 1.0, 3.0)
+                cf.box("court_target", "paint_orange", sx * (cw / 2.0 - 162.5), 0.0, 290.0, 293.0, 1.0, 60.0)
+                for i in range(12):                      # the rim, a real ring at 305
+                    a = 2.0 * math.pi * (i + 0.5) / 12
+                    cf.box("court_rim", "paint_orange", sx * (cw / 2.0 - 180.0) + 23.0 * math.cos(a),
+                           23.0 * math.sin(a), 305.0, 307.0, 2.0 * math.pi * 23.0 / 12 + 1.5, 3.0,
+                           math.degrees(a) + 90.0)
+                for i in range(8):                       # the net
+                    a = 2.0 * math.pi * (i + 0.5) / 8
+                    cf.box("court_net", "line_white", sx * (cw / 2.0 - 180.0) + 17.0 * math.cos(a),
+                           17.0 * math.sin(a), 245.0, 305.0, 1.2, 1.2)
             clear.claim(x0, x1, y0, y1, zc[0] - 60.0, base + 400.0)
             bump("courts")
     log(f"rec centre '{name}' on {block}: {D / 100:.0f} m x {W / 100:.0f} m hall, glass front, court beside")
@@ -1353,6 +1575,9 @@ def build_practice_fields(b, clear, rng, block, name):
             f.box("goal_post", "line_white", sgn * hx, g * 210.0, 2.0, 220.0, 9.0, 9.0)
         f.box("goal_bar", "line_white", sgn * hx, 0.0, 212.0, 220.0, 9.0, 428.0)
         f.box("goal_net", "rail_glass", sgn * (hx + 70.0), 0.0, 2.0, 210.0, 2.0, 410.0)
+        for g in (-1.0, 1.0):
+            f.box("goal_net_side", "rail_glass", sgn * (hx + 35.0), g * 205.0, 2.0, 210.0, 70.0, 2.0)
+        f.box("goal_net_top", "rail_glass", sgn * (hx + 35.0), 0.0, 210.0, 212.0, 70.0, 410.0)
     # fence round the pitch
     fx, fy2 = hx + 260.0, hy + 260.0
     for sgn in (-1.0, 1.0):
@@ -1382,9 +1607,13 @@ def build_practice_fields(b, clear, rng, block, name):
               2 * bx - 60.0, 30.0)
     for sx in (-1.0, 1.0):
         f.box("bleacher_rail", "steel", -700.0 + sx * (bx - 10.0), fy2 + 380.0, 52.0, 270.0, 6.0, 6.0)
+        f.box("bleacher_cheek", "concrete", -700.0 + sx * (bx + 8.0), fy2 + 385.0, 0.0, 220.0, 16.0, 210.0)
     # shed and benches on the other side
     f.box("shed", "stone_white", fx - 300.0, -fy2 - 300.0, 0.0, 260.0, 240.0, 240.0)
     f.box("shed_door", "dark_metal", fx - 300.0, -fy2 - 422.0, 0.0, 200.0, 120.0, 4.0)
+    f.box("shed_door_frame", "steel", fx - 300.0, -fy2 - 424.0, 0.0, 206.0, 132.0, 2.0)
+    f.box("shed_window", "window_lit", fx - 210.0, -fy2 - 421.0, 120.0, 180.0, 60.0, 4.0)
+    f.box("shed_lamp", "glow_warm", fx - 300.0, -fy2 - 425.0, 210.0, 218.0, 20.0, 4.0)
     f.box("shed_roof", "roof_metal", fx - 300.0, -fy2 - 300.0, 260.0, 274.0, 270.0, 270.0)
     for u in (-900.0, 900.0):
         bench(f, u, -fy2 - 80.0, 0.0, -90.0)
@@ -1415,42 +1644,75 @@ def build_aquatic(b, clear, rng, block, name):
     f.box("aq_deck", "pavers_light", 0.0, 0.0, 0.0, 8.0, L - 100.0, 2 * HW - 100.0)
     # the pool: a dark basin with water, coping, lane ropes, starting blocks, a diving stand and board
     pw, ph = 3000.0, 900.0
+    lane = (ph - 200.0) / 10.0                     # ten lanes
     f.box("pool_basin", "black_marble", 0.0, 0.0, 8.0, 20.0, pw, ph)
-    f.box("pool_water", "water", 0.0, 0.0, 20.0, 54.0, pw - 40.0, ph - 40.0)
-    for sy in (-1.0, 1.0):
-        f.box("pool_coping", "stone_trim", 0.0, sy * (ph / 2.0 - 10.0), 8.0, 60.0, pw + 30.0, 40.0)
+    f.box("pool_tile", "paint_blue", 0.0, 0.0, 20.0, 22.0, pw - 20.0, ph - 20.0)   # tiled lip under the water
+    f.box("pool_water", "water", 0.0, 0.0, 22.0, 54.0, pw - 40.0, ph - 40.0)
+    for sy in (-1.0, 1.0):                         # coping: the short sides own the corners (no overlap)
+        f.box("pool_coping", "stone_trim", 0.0, sy * (ph / 2.0 - 10.0), 8.0, 60.0, pw - 60.0, 40.0)
         f.box("pool_coping", "stone_trim", sy * (pw / 2.0 - 10.0), 0.0, 8.0, 60.0, 40.0, ph + 30.0)
-    for k in range(1, 9):                          # lane ropes
-        f.box("lane_rope", "line_white", 0.0, -ph / 2.0 + 100.0 + k * (ph - 200.0) / 9.0, 54.0, 58.0, pw - 100.0, 6.0)
-    for sgn in (-1.0, 1.0):
-        for k in range(4):
-            yy = -ph / 2.0 + 160.0 + k * 200.0
-            f.box("start_block", "white_trim", sgn * (pw / 2.0 + 80.0), yy, 8.0, 110.0, 90.0, 70.0)
-            f.box("start_block_top", "paint_blue", sgn * (pw / 2.0 + 80.0), yy, 110.0, 114.0, 96.0, 76.0)
+        f.box("pool_coping_edge", "plinth_cap", 0.0, sy * (ph / 2.0 - 31.0), 60.0, 61.0, pw - 44.0, 4.0)
+        for xx in (-pw * 0.3, pw * 0.3):           # pool ladders, rungs down into the water
+            yy = sy * (ph / 2.0 + 12.0)
+            for s2 in (-1.0, 1.0):
+                f.cyl("ladder_post", "steel", xx + s2 * 24.0, yy, 0.0, 130.0, 3.5)
+            f.box("ladder_rail", "steel", xx, yy, 124.0, 130.0, 60.0, 6.0)
+            for zz in (18.0, 48.0, 78.0):
+                f.box("ladder_rung", "steel", xx, yy, zz, zz + 3.0, 48.0, 3.0)
+    for k in range(1, 10):                         # nine lane ropes between ten lanes
+        yy = -ph / 2.0 + 100.0 + k * lane
+        f.box("lane_rope", "line_white", 0.0, yy, 54.0, 58.0, pw - 100.0, 6.0)
+        f.box("lane_rope_mark", "paint_orange", 0.0, yy, 58.0, 60.0, 70.0, 8.0)
+    for k in range(10):                           # a starting block in each lane, at the deep end
+        yy = -ph / 2.0 + 100.0 + (k + 0.5) * lane
+        f.box("start_block", "white_trim", pw / 2.0 + 80.0, yy, 8.0, 110.0, 90.0, 60.0)
+        f.box("start_block_top", "paint_blue", pw / 2.0 + 80.0, yy, 110.0, 114.0, 96.0, 66.0)
+        f.box("start_block_grip", "paint_nero", pw / 2.0 + 80.0, yy, 114.0, 115.0, 60.0, 8.0)
     f.box("dive_stand", "concrete", pw / 2.0 + 220.0, 0.0, 8.0, 300.0, 160.0, 200.0)
-    f.boxc("dive_board", "pavers_light", pw / 2.0 + 500.0, 0.0, 300.0, 420.0, 70.0, 8.0)
+    for k in range(4):                            # steps up the back of the stand, tallest nearest it
+        f.box("dive_step", "concrete", pw / 2.0 + 312.0 + k * 25.0, 0.0, 8.0, 240.0 - k * 60.0, 25.0, 120.0)
+    f.boxc("dive_board", "pavers_light", pw / 2.0 - 60.0, 0.0, 304.0, 420.0, 70.0, 8.0)   # out over the water
+    f.box("dive_fulcrum", "steel", pw / 2.0 + 120.0, 0.0, 300.0, 304.0, 40.0, 60.0)
+    f.box("dive_tip", "paint_nero", pw / 2.0 - 200.0, 0.0, 312.0, 314.0, 18.0, 70.0)
     f.box("dive_rail", "steel", pw / 2.0 + 330.0, 0.0, 300.0, 320.0, 4.0, 200.0)
     # warm plunge pool
     f.cyl("plunge_basin", "stone_trim", -L / 2.0 + 380.0, -HW + 420.0, 8.0, 50.0, 190.0)
     f.cyl("plunge_water", "water", -L / 2.0 + 380.0, -HW + 420.0, 50.0, 58.0, 176.0)
+    f.box("plunge_step", "stone_trim", -L / 2.0 + 380.0, -HW + 195.0, 8.0, 34.0, 140.0, 70.0)
+    for s2 in (-1.0, 1.0):
+        f.cyl("plunge_rail", "steel", -L / 2.0 + 380.0 + s2 * 60.0, -HW + 170.0, 8.0, 110.0, 3.0)
     # glass walls with mullions
     for sy in (-1.0, 1.0):
         wf = f.sub(0.0, sy * HW, 90.0 if sy > 0 else -90.0)   # face +-y: the long wall closes the side, along the hall
-        wf.box("aq_glass", "glass", 0.0, 0.0, 8.0, wall_h, 4.0, L - 80.0)
+        wf.box("aq_glass", "glass", 0.0, 0.0, 12.0, wall_h - 6.0, 4.0, L - 80.0)
+        # the inner pane sits 7 cm inside the outer one (wf local y is inward for both walls)
+        wf.box("aq_glass_in", "glass", 0.0, 7.0 if sy > 0 else -7.0, 12.0, wall_h - 6.0, 2.0, L - 80.0)
         x = -L / 2.0 + 40.0
         while x < L / 2.0 - 30.0:
             wf.box("aq_mullion", "mullion", 5.0, x, 8.0, wall_h, 8.0, 8.0)
             x += 250.0
         wf.box("aq_transom", "mullion", 6.0, 0.0, 320.0, 328.0, 8.0, L - 80.0)
-        wf.box("aq_base", "stone_trim", 2.0, 0.0, 0.0, 8.0, 12.0, L - 80.0)
+        wf.box("aq_base", "stone_trim", 2.0, 0.0, 0.0, 12.0, 12.0, L - 80.0)
+        wf.box("aq_head", "mullion", 4.0, 0.0, wall_h - 6.0, wall_h, 10.0, L - 80.0)
     for sx in (-1.0, 1.0):
         ef = f.sub(sx * L / 2.0, 0.0, 90.0 if sx > 0 else -90.0)
-        ef.box("aq_end_glass", "glass", 0.0, 0.0, 8.0, wall_h, 2 * HW - 80.0, 4.0)
+        ef.box("aq_end_glass", "glass", 0.0, 0.0, 12.0, wall_h - 6.0, 2 * HW - 80.0, 4.0)
+        # ef local y runs along f x, so the inner pane offsets in ly, toward the hall
+        ef.box("aq_end_glass_in", "glass", 0.0, 7.0 if sx > 0 else -7.0, 12.0, wall_h - 6.0, 2 * HW - 80.0, 2.0)
         y = -HW + 40.0
         while y < HW - 30.0:
             ef.box("aq_mullion", "mullion", y, -5.0 if sx > 0 else 5.0, 8.0, wall_h, 8.0, 8.0)
             y += 250.0
-        ef.box("aq_end_base", "stone_trim", 0.0, 2.0, 0.0, 8.0, 2 * HW - 80.0, 12.0)
+        ef.box("aq_end_base", "stone_trim", 0.0, 2.0, 0.0, 12.0, 2 * HW - 80.0, 12.0)
+        ef.box("aq_end_head", "mullion", 0.0, -4.0 if sx > 0 else 4.0, wall_h - 6.0, wall_h, 2 * HW - 80.0, 10.0)
+    for sx in (-1.0, 1.0):                          # a pool clock on the inside of each end wall
+        f.rod("aq_clock_face", "white_trim", sx * (L / 2.0 - 10.0), 0.0, wall_h + 130.0, 5.0, 32.0, pitch=90.0)
+        f.box("aq_clock_hand", "black", sx * (L / 2.0 - 13.0), 0.0, wall_h + 130.0, wall_h + 152.0, 2.0, 3.0)
+        f.box("aq_clock_hand", "black", sx * (L / 2.0 - 13.0), 14.0, wall_h + 128.0, wall_h + 131.0, 2.0, 28.0)
+    for sy in (-1.0, 1.0):                          # deck drainage channel along the pool
+        f.box("deck_drain", "dark_metal", 0.0, sy * (ph / 2.0 + 60.0), 8.0, 8.6, L - 200.0, 8.0)
+    for xx in (-1200.0, 0.0, 1200.0):               # pool hall downlights
+        f.light(f"pool_light_{int(xx)}", xx, 0.0, 400.0, 600.0, 1900.0, (235, 245, 255))
     # barrel-vaulted glass roof: glass bays, arc ribs at each bay line, purlins along the length
     nx, na = 14, 9
     for i in range(nx):
@@ -1525,14 +1787,24 @@ def build_park(b, clear, rng, block):
             lx, ly = qx * (WALK / 2.0 + quad / 2.0 + 40.0), qy * (WALK / 2.0 + quad / 2.0 + 40.0)
             f.box("park_lawn_edge", "plinth_cap", lx, ly, 2.0, 7.0, quad + 18.0, quad + 18.0)
             f.box("park_lawn", "lawn", lx, ly, 7.0, 9.0, quad - 18.0, quad - 18.0)
+            for s in (-1.0, 1.0):                 # a clipped hedge border on each lawn
+                for k in range(6):
+                    u = -quad / 2.0 + 30.0 + (quad - 60.0) * k / 5.0
+                    f.ell("lawn_hedge", "box_leaf", lx + u, ly + s * (quad / 2.0 - 26.0), 39.0, 34.0, 34.0, 28.0)
+                    f.ell("lawn_hedge", "box_leaf", lx + s * (quad / 2.0 - 26.0), ly + u, 39.0, 34.0, 34.0, 28.0)
     # centre plaza and fountain
     f.cyl("plaza", "pavers", 0.0, 0.0, 2.0, 3.0, 520.0)
-    f.cyl("fountain_basin", "marble", 0.0, 0.0, 3.0, 58.0, 260.0)
-    f.cyl("fountain_water", "water", 0.0, 0.0, 40.0, 52.0, 240.0)
-    f.cyl("fountain_stem", "marble", 0.0, 0.0, 40.0, 150.0, 34.0)
+    f.cyl("fountain_drum", "marble", 0.0, 0.0, 3.0, 40.0, 260.0)
+    f.cyl("fountain_water", "water", 0.0, 0.0, 40.0, 42.0, 250.0)          # the water surface, inside the rim
+    for i in range(24):                                                   # a raised rim round the basin
+        a = 2.0 * math.pi * (i + 0.5) / 24
+        f.box("fountain_rim", "marble", 256.0 * math.cos(a), 256.0 * math.sin(a), 40.0, 58.0,
+              2.0 * math.pi * 256.0 / 24 + 2.0, 12.0, math.degrees(a) + 90.0)
+    f.cyl("fountain_stem", "marble", 0.0, 0.0, 42.0, 150.0, 34.0)
     f.cyl("fountain_bowl", "marble", 0.0, 0.0, 140.0, 158.0, 120.0)
     f.cyl("fountain_bowl_water", "water", 0.0, 0.0, 158.0, 160.0, 108.0)
     f.cyl("fountain_jet", "jet", 0.0, 0.0, 158.0, 280.0, 4.0)
+    f.ell("fountain_finial", "marble", 0.0, 0.0, 286.0, 14.0, 14.0, 14.0)
     f.light("fountain_light", 0.0, 330.0, 120.0, 400.0, 900.0, (230, 240, 255))
     # benches and lanterns along the walks, grouped trees in the lawns
     for k in range(4):
@@ -1562,17 +1834,36 @@ def forecourt(b, clear, rng, block, side, yaw):
     f = Frame(b, cx, cy, 0.0, yaw)
     line = OP.EDGE_KEEP + HALF - LINE_KEEP
     face = FACE
-    pave_strip(b, clear, f, face, PAVE_LINE, -HALF + 60.0, HALF - 60.0)
+    pave_strip(b, clear, f, face, PAVE_LINE - 60.0, -HALF + 60.0, HALF - 60.0)
+    pave_strip(b, clear, f, PAVE_LINE - 60.0, PAVE_LINE, -HALF + 60.0, HALF - 60.0, mk="plinth_cap")  # border course
     u = -HALF + 450.0
     k = 0
     while u < HALF - 300.0:
         if k % 2 == 0:
             lx = line - 150.0
-            z = spot_ok(clear, f, lx, u, 120.0, 120.0, 1100.0, f"street tree {block}")
+            # the claim covers the crown's reach, not just the trunk (a 1050 tree spreads about 220)
+            z = spot_ok(clear, f, lx, u, 240.0, 240.0, 1150.0, f"street tree {block}")
             if z is not None:
                 tree(Frame(b, *f.world(lx, u), z, yaw), rng, 0.0, 0.0, 0.0, rng.uniform(850.0, 1050.0))
         u += 450.0
         k += 1
+    u = -HALF + 260.0
+    while u < HALF - 260.0:                       # bollards along the paving edge, bins by the wall
+        z = spot_ok(clear, f, PAVE_LINE - 70.0, u, 16.0, 16.0, 92.0, f"bollard {block}")
+        if z is not None:
+            bf = Frame(b, *f.world(PAVE_LINE - 70.0, u), z, yaw)
+            bf.cyl("bollard", "black", 0.0, 0.0, 0.0, 80.0, 7.0)
+            bf.cyl("bollard_cap", "brass", 0.0, 0.0, 80.0, 88.0, 7.5)
+        u += 620.0
+    u = -HALF + 700.0
+    while u < HALF - 700.0:
+        z = spot_ok(clear, f, face + 600.0, u, 30.0, 30.0, 110.0, f"bin {block}")
+        if z is not None:
+            nf = Frame(b, *f.world(face + 600.0, u), z, yaw)
+            nf.cyl("bin_body", "dark_metal", 0.0, 0.0, 0.0, 85.0, 22.0)
+            nf.cyl("bin_lid", "steel", 0.0, 0.0, 85.0, 92.0, 24.0)
+            nf.cyl("bin_opening", "black", 0.0, 0.0, 92.0, 94.0, 16.0)
+        u += 1300.0
     u = -HALF + 300.0
     j = 0
     while u < HALF - 250.0:
