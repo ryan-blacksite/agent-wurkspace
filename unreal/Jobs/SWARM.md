@@ -154,6 +154,14 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 140 | `fix2_bay_lamps_detail` | Second fix on bay lamps (base: swarm/fix_bay_lamps_detail): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | open |
 | 141 | `fix_r2_oldtown` | Fix job 113 r2_oldtown.py (base: main): see Fix jobs | `otwx_` | `City/Ring2/OldTown` |  | open |
 | 142 | `fix2_r2_sports` | Second fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | open |
+| 143 | `r2_oldtown_life` | Old Town street life: cafe tables under awnings, flower boxes, bistro lights, bikes, a market stall square | `otwl_` | `City/Ring2/OldTown/Life` | 113 | open |
+| 144 | `r2_sports_life` | Sports Quarter street life: fan plazas, ticket kiosks, team-colour banners (invented teams), bike racks, food carts | `sptl_` | `City/Ring2/Sports/Life` | 114 | open |
+| 145 | `r2_gardens_life` | Garden District life: benches along paths, garden lamps, pergolas, flower carts, pond lily pads and stepping stones | `gdnl_` | `City/Ring2/Gardens/Life` | 115 | open |
+| 146 | `r2_techpark_life` | Tech Park life: courtyard seating, scooter docks, glass bus shelters, lit wayfinding totems, outdoor work pods | `tcpl_` | `City/Ring2/TechPark/Life` | 116 | open |
+| 147 | `r2_hillside_life` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 117 | open |
+| 148 | `r2_wellness_life` | Wellness Quarter life: loungers by the outdoor pools, steam vents, reed planting, lanterns, quiet garden benches | `wlnl_` | `City/Ring2/Wellness/Life` | 118 | open |
+| 149 | `r2_traffic` | Ring 2 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r2tr_` | `City/Ring2/Traffic` | 112 | open |
+| 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -317,6 +325,14 @@ skip that spot and log it. Every other rule of 34-39 holds: follow the ground, p
     the one district where steeper lots are the point: terrace them with walls rather than skipping, up to 2x `SLOPE_BUILD`.
   - **118 The Wellness Quarter (`wellness`):** thermal baths (stone halls, steaming outdoor pools), spa hotels, timber-free
     yoga pavilions in glass and white, garden cafe rows, wellness courts with fountains and planting.
+
+### Ring 2 life (143-150, Dec 13)
+Layer 2 for ring 2: what stands on and between the buildings 112-118 put up. Read that district's script first
+(`r2_oldtown.py` etc.) and match its look; find its buildings at run time with `city_clear.Clearance` and dress around
+them, never through them. Stand everything on `clear.ground(x, y)`; stay off asphalt except parked and moving cars
+(149); keep kerbs, crossings and building doors clear. Stay inside your district's blocks from
+`outskirts_plan.DISTRICTS_RING2` (149 and 150 cover all six). Invented names only, no real brands, no people, no
+browns on furniture. Every RULES.md pass (bug pass, cleanup pass, the photoreal bar) holds.
 
 ## City run order (Dec 12): districts first, then what stands on them
 
