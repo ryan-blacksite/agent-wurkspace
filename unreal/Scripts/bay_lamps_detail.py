@@ -16,6 +16,11 @@ quay walls out. (c) the 11 south-deck lamps (x 7000-22000, y -9250) sit inside
 `city_clear.WATER`'s east rectangle: let those known deck spots through the water rule,
 still checking real obstacles."
 
+SWARM.md job 151 (`fix3_bay_lamps_detail`, base main), word for word: "the new
+`SM_LampX_*` meshes are built with simple collision off, so the poles are
+walk-through. Give the pole and base meshes simple collision the way
+`city_furniture.py` does its upright posts; leave lens and trim visual-only."
+
 What it builds and where: the same 65 modern street lights as the pass version of
 `bay_lamps_detail.py`, at the same spots (read from the old `bay_street_lamp_poles` /
 `bay_street_lamp_heads` instances when they are still there, else read back from the
@@ -271,9 +276,13 @@ def tube_part(pts, r, sides=12):
     return p.outward()
 
 
-def build_mesh(name, parts):
+def build_mesh(name, parts, collision=None):
     """The static mesh asset ASSETS/name from closed parts (city_furniture's recipe):
-    one section, one material slot (a stand-in: components carry the real material)."""
+    one section, one material slot (a stand-in: components carry the real material).
+    collision (city_crossings'/city_furniture's kinds): None (visual only: glass, trim,
+    lit parts) or "upright" (a simple 10-sided k-DOP round the vertical axis, the way
+    city_furniture builds its bollards, bins and posts). Old collision is removed
+    first, so a re-run never stacks a second shape on the first."""
     path = f"{ASSETS}/{name}"
     sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if sm is None:
@@ -300,22 +309,48 @@ def build_mesh(name, parts):
     sm.build_from_static_mesh_descriptions([d], False, False)
     for _ in range(max(sm.get_num_sections(0), 1) - len(sm.static_materials)):
         sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    if collision:
+        set_collision(sm, name, collision)
     return sm
+
+
+def set_collision(sm, name, kind):
+    """Simple collision for a generated mesh, as city_furniture does it (best effort,
+    logged when the editor refuses it). "upright" is a 10-sided k-DOP round the
+    vertical axis: right for the pole and base a player walks into."""
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.remove_collisions(sm)          # a rerun would stack a second k-DOP on the first
+        if kind == "upright":
+            sub.add_simple_collisions(sm, unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        L.append(f"note: {name}: simple collision not set ({e})")
+    try:
+        bs = sm.get_editor_property("body_setup")
+        flag = unreal.CollisionTraceFlag.CTF_USE_DEFAULT
+        if bs is not None:
+            bs.set_editor_property("collision_trace_flag", flag)
+    except Exception as e:  # noqa: BLE001
+        L.append(f"note: {name}: collision trace flag not set ({e})")
 
 
 def make_meshes():
     """Every lamp mesh, built once (SM_LampX_* in /Game/Bay/LampsDetail). Local units are
-    centimetres; the pole is 800 tall by design and instances scale it to each lamp."""
+    centimetres; the pole is 800 tall by design and instances scale it to each lamp.
+    Fix3 (job 151): the pole and its base assembly (base plate + studs, foot flare,
+    tapered pole) get upright simple collision like city_furniture's posts, so the
+    lamps block walking; the collar, cap, arm, housing, gasket, door and lens stay
+    visual-only (overhead or trim a player never walks through)."""
     M = {}
     studs = [cb_part(90.0, 90.0, 16.0, 1.5, 0.0, 0.0, 8.0)]
     for sx in (-32.0, 32.0):
         for sy in (-32.0, 32.0):
             studs.append(lathe_part([(0.0, 3.4), (0.8, 3.4), (3.6, 2.4), (4.2, 1.6)], 12, sx, sy, 16.0))
-    M["base"] = build_mesh("SM_LampX_Base", studs)
+    M["base"] = build_mesh("SM_LampX_Base", studs, "upright")
     M["foot"] = build_mesh("SM_LampX_Foot", [lathe_part(
-        [(0.0, 15.5), (2.0, 14.8), (10.0, 13.0), (20.0, 12.0), (28.0, 11.6), (34.0, 11.2)], 20)])
+        [(0.0, 15.5), (2.0, 14.8), (10.0, 13.0), (20.0, 12.0), (28.0, 11.6), (34.0, 11.2)], 20)], "upright")
     M["pole"] = build_mesh("SM_LampX_Pole", [lathe_part(
-        [(0.0, 11.0), (200.0, 10.0), (400.0, 9.0), (600.0, 8.0), (800.0, 7.0)], 16)])
+        [(0.0, 11.0), (200.0, 10.0), (400.0, 9.0), (600.0, 8.0), (800.0, 7.0)], 16)], "upright")
     M["collar"] = build_mesh("SM_LampX_Collar", [lathe_part(
         [(0.0, 8.2), (2.0, 8.8), (18.0, 8.8), (22.0, 8.2)], 16)])
     M["cap"] = build_mesh("SM_LampX_Cap", [lathe_part(
