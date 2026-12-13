@@ -304,6 +304,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 383 | `par_cliff_bars` | Cliff-edge bars where the hills drop to the bay or the ship channel: stepped glass-rail terraces, fire tables, a bar, lounge seating | `pcbx_` | `City/Paradise/CliffBars` |  | done |
 | 384 | `par_mini_golf` | Two or three tropical mini-golf courses with waterfalls, rock caves, palms, and a bar at the clubhouse | `pmgx_` | `City/Paradise/MiniGolf` |  | done |
 | 385 | `par_night_markets` | Night market lanes on plazas and pedestrian streets (never on roads): stalls, lantern strings overhead, long shared tables, a stage | `pnmx_` | `City/Paradise/NightMarkets` |  | done |
+| 386 | `par_aquarium` | A glass-walled aquarium on the bay front: big tanks, a walk-through glass tunnel, a jellyfish hall, and a rooftop bar over the water | `paqx_` | `City/Paradise/Aquarium` |  | open |
+| 387 | `par_ice_rink` | An open-air ice rink plaza in ring 2: lit rink with rails, a glass lodge bar, fire pits, benches, string lights | `pirx_` | `City/Paradise/IceRink` |  | open |
+| 388 | `par_go_karts` | A go-kart track at the edge of ring 3: curbed track with barriers, a pit lane, a grandstand, and a clubhouse bar overlooking it | `pgkx_` | `City/Paradise/GoKarts` |  | open |
+| 389 | `par_lighthouse` | A lighthouse on a point where the bay meets the open sea, with a bar terrace at its base and a lounge in the lantern room | `plhx_` | `City/Paradise/Lighthouse` |  | open |
+| 390 | `par_art_walks` | Art walks along pedestrian paths in old town and ring 2 pockets: freestanding mural walls, sculptures, lit benches, small gallery kiosks | `pawx_` | `City/Paradise/ArtWalks` |  | open |
+| 391 | `par_rooftop_gardens` | Downtown rooftop gardens on 4 to 6 roofs: glass greenhouses, pergolas, raised beds, a garden bar, lounge chairs | `prgx_` | `City/Paradise/RooftopGardens` |  | open |
+| 392 | `par_boardwalk` | A pier boardwalk off one beach: carousel, a small Ferris ring, prize-game stalls (no gambling), snack bars, lamps along the rail | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
+| 393 | `par_observation_decks` | Cantilevered glass observation decks on 3 or 4 of the tallest business towers, each with a bar and loungers | `pobx_` | `City/Paradise/ObservationDecks` |  | open |
+| 394 | `par_water_taxis` | Water taxi stops around the bay and up the ship channel: floating docks, a covered kiosk with seats, two or three moored taxi boats each | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
+| 395 | `par_hot_springs` | Terraced hot spring pools stepping down a hillside, steam cards, stone edges, a lodge with a bar and day beds | `phsx_` | `City/Paradise/HotSprings` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1921,6 +1931,18 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Play and wonder (386-395, Dec 13): add-only
+Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
+every piece, stand on `clear.ground(x, y)` (on the water's surface for 394), and where that finds nothing usable, skip
+the spot and log it. Invented names, no people, no real brands, no browns on furniture. Never build on Ryan's tower or
+inside another job's footprint; skip and log instead. 386, 389, 392 and 394 stay off the River Walk keep-out
+(`rw_keepout.py`), shipping lanes, the port piers and the marina berths; 392's pier is a new piece and never cuts a beach
+built by 318-323. 391 and 393 find towers and roofs the way `city_rooftops.py` does, never Ryan's tower, never a roof or
+wall another job already dressed (skybridges 327, sky pools 369, rooftop cinemas 382); 393's decks meet the wall cleanly,
+no gaps and no poking through. 387, 388 and 390 read blocks from `outskirts_plan.py` and stay off asphalt. 395 keeps
+clear of the lookouts from 373 and the cliff bars from 383. Every RULES.md pass holds (bug pass, cleanup pass, photoreal
+bar, cross-check by another AI family).
+
 ### Ring 3 nights and more paradise (376-385, Dec 13): add-only
 More of Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance`
 before every piece, stand on `clear.ground(x, y)`, and where that finds nothing or only water, skip the spot and log it.
