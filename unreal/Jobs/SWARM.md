@@ -180,7 +180,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 166 | `fix_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#379) |
 | 167 | `fix2_hoods_life_r` | Second fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | done (#392) |
 | 168 | `fix_r2_sports_life` | Fix on r2_sports_life.py (base: main): see Fix jobs | `sptl_` | `City/Ring2/Sports/Life` |  | done (#399) |
-| 169 | `pass_ring2_roads` | Photoreal pass on ring2_roads.py (job 112), edits that script | `r2rdx_` | `City/Ring2/Roads` |  | open |
+| 169 | `pass_ring2_roads` | Photoreal pass on ring2_roads.py (job 112), edits that script | `r2rdx_` | `City/Ring2/Roads` |  | done (#408) |
 | 170 | `pass_r2_oldtown` | Photoreal pass on r2_oldtown.py (job 113), edits that script | `otwx_` | `City/Ring2/OldTown` |  | open |
 | 171 | `pass_r2_sports` | Photoreal pass on r2_sports.py (job 114), edits that script | `sptx_` | `City/Ring2/Sports` |  | open |
 | 172 | `pass_r2_gardens` | Photoreal pass on r2_gardens.py (job 115), edits that script | `gdnx_` | `City/Ring2/Gardens` |  | done (#394) |
@@ -189,17 +189,18 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | done (#396) |
 | 176 | `fix_out_seawall` | Fix on out_seawall.py (base: main): see Fix jobs | `wallx_` | `Bay/SeawallDetail` |  | done (#393) |
 | 177 | `fix_out_promenade` | Fix on out_promenade.py (base: main): see Fix jobs | `promx_` | `Bay/PromenadeDetail` |  | open |
-| 178 | `fix_pass_r2_gardens` | Fix on r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | open |
-| 179 | `fix_pass_r2_hillside` | Fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | open |
-| 180 | `pass_r2_oldtown_life` | Photoreal pass on r2_oldtown_life.py (job 143), edits that script | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
-| 181 | `pass_r2_sports_life` | Photoreal pass on r2_sports_life.py (job 144), edits that script | `sptl_` | `City/Ring2/Sports/Life` |  | open |
-| 182 | `pass_r2_gardens_life` | Photoreal pass on r2_gardens_life.py (job 145), edits that script | `gdnl_` | `City/Ring2/Gardens/Life` |  | open |
+| 178 | `fix_pass_r2_gardens` | Fix on r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | done (#402) |
+| 179 | `fix_pass_r2_hillside` | Fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | done (#403) |
+| 180 | `pass_r2_oldtown_life` | Photoreal pass on r2_oldtown_life.py (job 143), edits that script | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#406) |
+| 181 | `pass_r2_sports_life` | Photoreal pass on r2_sports_life.py (job 144), edits that script | `sptl_` | `City/Ring2/Sports/Life` |  | done (#407) |
+| 182 | `pass_r2_gardens_life` | Photoreal pass on r2_gardens_life.py (job 145), edits that script | `gdnl_` | `City/Ring2/Gardens/Life` |  | done (#404) |
 | 183 | `pass_r2_techpark_life` | Photoreal pass on r2_techpark_life.py (job 146), edits that script | `tcpl_` | `City/Ring2/TechPark/Life` |  | open |
-| 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | open |
+| 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | done (#405) |
 | 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | open |
 | 186 | `pass_r2_pockets` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` |  | open |
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | open |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | open |
+| 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -387,6 +388,8 @@ over its original name when it merged. For 132 onward, edit the original script 
 **179 fix_pass_r2_hillside.** The lookout's lit ceiling (z 390-395, r 1590) sits inside the solid `lookout_head` cylinder (z 374-396, r 1630), so nobody sees it. Drop the ceiling just under the head's underside, or make the head a ring.
 
 **188 fix_bay_cars_detail.** The number plates are scaled down twice: `build_plate_mesh()` already makes a 1.2 x 52 x 11 cm mesh, then `put()` divides the size by 100 again, so plates come out as flat strips. Place the real-sized plate mesh at unit scale (no size arguments), like the body and glass.
+
+**189 fix_pass_r2_oldtown_life.** The new segmented bike tyres float about 1.5 cm above the ground: with ten segments starting at 0 degrees the lowest segment never reaches local z 0. Turn the ring half a segment, or size it, so the tyre underside touches the ground where `bike_rack()` stands the frame.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
