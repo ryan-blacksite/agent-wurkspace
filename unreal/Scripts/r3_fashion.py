@@ -993,11 +993,11 @@ def roof_terrace_deck(f, cx, cy, hw, hd, z0, rng, bar=True):
 def flagship_tower(b, clear, rng, cx, cy, yaw, name, what):
     """A 6-storey glass flagship: stone base with display windows, curtain tiers with fins, a lit crown with the
     house name, an entrance canopy with a car, and a setback roof terrace with glass rails."""
-    W, D = 3400.0, 2600.0
+    W, D = 3400.0, 2600.0        # W along local y (the street face), D along local x (the depth)
     tier1 = FLOOR_G + FLOOR_U                      # ground + mezzanine behind the base glass
     upper = 4 * FLOOR_U                            # four curtain floors
     H = tier1 + upper
-    s = find_lot(clear, [(cx, cy)], W, D, H + 700.0, yaw, what)
+    s = find_lot(clear, [(cx, cy)], D, W, H + 700.0, yaw, what)
     if s is None:
         return None
     f = site_frame(b, s)
@@ -1017,7 +1017,9 @@ def flagship_tower(b, clear, rng, cx, cy, yaw, name, what):
             u = -L / 2.0 + 100.0 + bw * (i + 0.5)
             if k == "front" and i == nb // 2:
                 ff.box("flg_entry", "shop_glass", 1.5, u, 0.0, tier1 - 60.0, 3.0, 220.0)
-                ff.box("flg_entry_frame", "mullion", 6.0, u, 0.0, tier1 - 60.0, 10.0, 240.0)
+                for su in (-1.0, 1.0):          # a frame of perimeter bars, never a slab over the glass
+                    ff.box("flg_entry_frame", "mullion", 6.0, u + su * 112.0, 0.0, tier1 - 110.0, 10.0, 12.0)
+                ff.box("flg_entry_frame", "mullion", 6.0, u, tier1 - 122.0, tier1 - 110.0, 10.0, 236.0)
                 continue
             display_window(ff, rng, u, bw - 60.0, 40.0, tier1 - 120.0)
             if i:
@@ -1025,7 +1027,10 @@ def flagship_tower(b, clear, rng, cx, cy, yaw, name, what):
         ff.box("flg_fascia", "stone_trim", 4.0, 0.0, tier1 - 110.0, tier1 - 10.0, 10.0, L)
     fn = f.sub(D / 2.0, 0.0, 0.0)
     fn.text("flag_sign", name, 12.0, 0.0, tier1 - 60.0, 17.0, (255, 240, 220))
-    canopy(f.sub(D / 2.0, 0.0, 90.0), 0.0, 0.0, tier1 - 130.0, 320.0, 560.0, posts=True, edge="steel")
+    post_g = [clear.ground(*f.world(D / 2.0 + 295.0, sy * 255.0)) for sy in (-1.0, 1.0)]
+    post_g = [z for z in post_g if z is not None]
+    canopy(f.sub(D / 2.0, 0.0, 90.0), 0.0, 0.0, tier1 - 130.0, 320.0, 560.0, posts=True, edge="steel",
+           post_z0=(min(post_g) - f.oz) if post_g else -40.0)
     # curtain tiers above the base
     f.box("flg_core", "glass_blue", 0.0, 0.0, tier1, tier1 + upper, D - 120.0, W - 120.0)
     for k, (fx, fy, fyaw, L) in faces.items():
@@ -1039,7 +1044,7 @@ def flagship_tower(b, clear, rng, cx, cy, yaw, name, what):
         ff = f.sub(fx, fy, fyaw)
         ff.text("flag_crown_sign", name, 4.0, 0.0, H + 65.0, 13.0, (255, 244, 228))
     f.light("flag_light", 0.0, 0.0, H + 200.0, 700.0, 1600.0, (255, 236, 210))
-    roof_terrace_deck(f, 0.0, 0.0, (W - 200.0) / 2.0 - 120.0, (D - 200.0) / 2.0 - 120.0, H + 130.0, rng)
+    roof_terrace_deck(f, 0.0, 0.0, (D - 200.0) / 2.0 - 120.0, (W - 200.0) / 2.0 - 120.0, H + 130.0, rng)
     steps_down(f.sub(0.0, 0.0, -90.0), clear, dict(s, w=s["d"], d=s["w"]), 1.0, 400.0, what=f"flagship steps {what}")
     claim_site(clear, s, 20.0)
     log(f"  {what}: {name}, 6 storeys, crown + roof terrace, ground {s['mn']:.0f}..{s['mx']:.0f}")
@@ -1091,7 +1096,9 @@ def boutique_house(b, clear, rng, spot, yaw, W, D, floors, face_mk, name, what, 
                     z = BTQ_G + (fl - 1) * BTQ_U + 60.0
                     mk = "window_lit" if rng.random() < 0.4 else ("window_dim" if rng.random() < 0.5 else "window_dark")
                     ff.box("btq_win", mk, 1.2, u, z, z + 190.0, 2.0, 110.0)
-                    ff.box("btq_win_frame", "mullion", 4.0, u, z - 4.0, z + 194.0, 6.0, 118.0)
+                    for su in (-1.0, 1.0):      # perimeter frame: jambs beside the glass, a head over its top edge
+                        ff.box("btq_win_frame", "mullion", 4.0, u + su * 56.0, z - 2.0, z + 186.0, 6.0, 6.0)
+                    ff.box("btq_win_frame", "mullion", 4.0, u, z + 186.0, z + 192.0, 6.0, 118.0)
                     ff.box("btq_sill", "stone_trim", 9.0, u, z - 14.0, z - 2.0, 18.0, 150.0)
                 if floors > 2 and i % 2 == 0:
                     ff.box("btq_oriel", "glass", 45.0, u, BTQ_G + 40.0, BTQ_G + BTQ_U + 200.0, 90.0, 150.0)
@@ -1310,10 +1317,10 @@ def build_hotel(b, clear, rng, block, fy, pools):
     """A 10-storey design hotel: double-height lit lobby behind glass with stone piers, a porte-cochere canopy with
     a car at the kerb, white-panel upper floors with strip windows and fins, a lit crown with the hotel name, and a
     rooftop terrace with glass rails, a bar, a pergola and planters."""
-    W, D = 4200.0, 2000.0
+    W, D = 4200.0, 2000.0        # W along local y (the street face), D along local x (the depth)
     H = FLOOR_G + 9 * FLOOR_U
     cx, cy = block_inner(block)
-    s = find_lot(clear, [(cx, cy)], W, D, H + 700.0, fy, f"design hotel on {block}")
+    s = find_lot(clear, [(cx, cy)], D, W, H + 700.0, fy, f"design hotel on {block}")
     if s is None:
         return None
     f = site_frame(b, s)
@@ -1330,7 +1337,9 @@ def build_hotel(b, clear, rng, block, fy, pools):
             u = -L / 2.0 + 100.0 + bw * (i + 0.5)
             if k == "front" and i == nb // 2:
                 ff.box("htl_entry", "shop_glass", 1.5, u, 0.0, FLOOR_G - 60.0, 3.0, 260.0)
-                ff.box("htl_entry_frame", "mullion", 6.0, u, 0.0, FLOOR_G - 60.0, 10.0, 280.0)
+                for su in (-1.0, 1.0):          # a frame of perimeter bars, never a slab over the glass
+                    ff.box("htl_entry_frame", "mullion", 6.0, u + su * 132.0, 0.0, FLOOR_G - 110.0, 10.0, 12.0)
+                ff.box("htl_entry_frame", "mullion", 6.0, u, FLOOR_G - 122.0, FLOOR_G - 110.0, 10.0, 276.0)
                 continue
             display_window(ff, rng, u, bw - 60.0, 40.0, FLOOR_G - 120.0, interior="int_cream")
             if i:
@@ -1338,7 +1347,10 @@ def build_hotel(b, clear, rng, block, fy, pools):
         ff.box("htl_fascia", "stone_trim", 4.0, 0.0, FLOOR_G - 110.0, FLOOR_G - 10.0, 10.0, L)
     ff = f.sub(D / 2.0, 0.0, 0.0)
     ff.text("hotel_sign", name, 12.0, 0.0, FLOOR_G - 60.0, 17.0, (255, 240, 220))
-    canopy(f.sub(D / 2.0, 0.0, 90.0), 0.0, 0.0, FLOOR_G - 130.0, 340.0, 640.0, posts=True, edge="steel")
+    post_g = [clear.ground(*f.world(D / 2.0 + 315.0, sy * 295.0)) for sy in (-1.0, 1.0)]
+    post_g = [z for z in post_g if z is not None]
+    canopy(f.sub(D / 2.0, 0.0, 90.0), 0.0, 0.0, FLOOR_G - 130.0, 340.0, 640.0, posts=True, edge="steel",
+           post_z0=(min(post_g) - f.oz) if post_g else -40.0)
     zc = spot_ok(clear, f, D / 2.0 + 520.0, 0.0, 270.0, 110.0, 160.0, f"hotel car {block}")
     if zc is not None:
         car(Frame(b, *f.world(D / 2.0 + 520.0, 0.0), zc, fy), 0.0, 0.0, 0.0, 90.0, "paint_notte")
@@ -1360,7 +1372,7 @@ def build_hotel(b, clear, rng, block, fy, pools):
         ff = f.sub(fx, 0.0, fyaw)
         ff.text("hotel_crown_sign", name, 4.0, 0.0, H + 60.0, 13.0, (255, 236, 210))
     f.light("hotel_light", 0.0, 0.0, FLOOR_G + 100.0, 700.0, 1500.0, (255, 226, 190))
-    roof_terrace_deck(f, 0.0, 0.0, (W - 160.0) / 2.0 - 120.0, (D - 160.0) / 2.0 - 120.0, H + 120.0, rng)
+    roof_terrace_deck(f, 0.0, 0.0, (D - 160.0) / 2.0 - 120.0, (W - 160.0) / 2.0 - 120.0, H + 120.0, rng)
     claim_site(clear, s, 20.0)
     log(f"  design hotel on {block}: {name}, 10 storeys, crown + roof terrace")
     return s
@@ -1369,10 +1381,10 @@ def build_hotel(b, clear, rng, block, fy, pools):
 def build_gallery(b, clear, rng, block, fy, pools):
     """A 2-storey glass gallery pavilion under a floating white roof: lit gallery rooms inside, a full roof terrace
     with glass rails, a shade pergola, a bar with stools, planters and festoon lights."""
-    W, D = 3000.0, 2200.0
+    W, D = 3000.0, 2200.0        # W along local y (the street face), D along local x (the depth)
     H = 2 * 420.0
     cx, cy = block_inner(block)
-    s = find_lot(clear, [(cx, cy)], W, D, H + 700.0, fy, f"gallery pavilion on {block}")
+    s = find_lot(clear, [(cx, cy)], D, W, H + 700.0, fy, f"gallery pavilion on {block}")
     if s is None:
         return None
     f = site_frame(b, s)
@@ -1393,10 +1405,10 @@ def build_gallery(b, clear, rng, block, fy, pools):
             ff.text("gallery_sign", name, 8.0, 0.0, H - 90.0, 15.0, (255, 242, 224))
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            f.box("gal_column", "mullion_light", sx * (W / 2.0 - 60.0), sy * (D / 2.0 - 60.0), H, H + 60.0, 24.0, 24.0)
+            f.box("gal_column", "mullion_light", sx * (D / 2.0 - 60.0), sy * (W / 2.0 - 60.0), H, H + 60.0, 24.0, 24.0)
     f.box("gal_roof", "roof_white", 0.0, 0.0, H + 60.0, H + 110.0, D + 260.0, W + 260.0)
     f.box("gal_roof_edge", "mullion_light", 0.0, 0.0, H + 60.0, H + 76.0, D + 268.0, W + 268.0)
-    roof_terrace_deck(f, 0.0, 0.0, W / 2.0 + 40.0, D / 2.0 + 40.0, H + 110.0, rng)
+    roof_terrace_deck(f, 0.0, 0.0, D / 2.0 + 40.0, W / 2.0 + 40.0, H + 110.0, rng)
     f.light("gallery_light", 0.0, 0.0, H - 60.0, 600.0, 1300.0, (255, 232, 205))
     claim_site(clear, s, 20.0)
     log(f"  gallery pavilion on {block}: {name}, roof terrace")
@@ -1539,7 +1551,7 @@ def build_block(b, clear, rng, block, use, pools):
         fy = front_yaw(block)
         ok = build_hotel(b, clear, rng, block, fy, pools) is not None
         if ok:
-            build_apron(b, clear, rng, block, fy, tx=2700.0, ty=2100.0)
+            build_apron(b, clear, rng, block, fy, tx=2100.0, ty=2700.0)
             for side, yaw in side_yaws(fy).items():
                 forecourt(b, clear, rng, block, side, yaw, entrance=(side == "front"))
         return ok
