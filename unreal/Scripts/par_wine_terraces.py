@@ -17,6 +17,34 @@ RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by anoth
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang out
 like clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
+Photoreal pass (job 604, Dec 13, edited in place by a non-Muse worker): same pwnx_ prefix, same
+City/Paradise/WineTerraces folder, same placements unless listed here. What changed:
+- Real project meshes instead of engine shapes where the project has one (every path checked under
+  unreal/Content/ on this branch and re-checked at run time; the engine-shape build is the fallback
+  when a kit asset is missing, so a missing asset degrades the look, never stops the run): the
+  counter, shelf, table and barrel bottles are the CEO kit's wine, gin and champagne bottles and the
+  kit wine/rocks glasses (their own glass materials, pivots at the base); the counter stools are the
+  kit bar stool (turned to face the counter); the round-table chairs are SM_f9_side_chair (facing the
+  table, pivot at the floor); the roof-planter shrubs are SM_ext_shrub (pivot at the soil); every
+  vine leaf ellipsoid gains the SM_Lifex_LeafA/B crossed leaf cards over its core; the festoon poles
+  are the real 100 cm chamfered SM_ParkX_Bar steel bars in dark metal.
+- Real construction: a granite plinth course on the outside faces of the tasting-room back and side
+  walls (the back run split round the navy back door), a granite base course under each retaining
+  wall with the wall butted on top and the limestone cap projecting over both, limestone caps on the
+  stair cheeks, two-tone flagstone pavers (granite accents in the stonelight field) on the tasting
+  and dining bands, a navy grape bunch hanging from the lower wire every fourth bay of every vine
+  row, and a bung in each upright barrel's lid.
+- Lit glass and light: warm glow strips tucked under both back-bar shelves; the umbrella canopies
+  are real shallow cones with the steel finial seated on the apex (street_life's umbrella shape)
+  instead of flattened spheres.
+- Bugs fixed: the front glass rail's steel posts ran through the glass pane (two pieces filling the
+  same space) - the rail is now a steel shoe with the pane butted behind slim posts standing on the
+  shoe; barrel hoops a and b were narrower than the stave bulge they cross, so they were buried -
+  they now stand 1.5 cm proud; the trellis wires stopped 10 cm short of the gate posts and floated -
+  they now butt into them; the "built" log line nested same-quote f-strings, a SyntaxError on the
+  Unreal Python (below 3.12) - the strings are precomputed.
+Nothing moved. No browns, no people, invented names unchanged.
+
 What it builds (label prefix pwnx_, folder City/Paradise/WineTerraces; engine shapes and existing materials
 only, no new assets): up to 3 vineyard wine terraces, one per qualifying outskirts block. Each site is four
 contour bands stepping down a real slope, held by stone platforms with cap courses, retaining walls with caps
@@ -140,7 +168,26 @@ MATS = {
 
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
+# Real project meshes for the photoreal pass (job 604). Every path checked under unreal/Content/ on this
+# branch; each is re-checked at run time, and the engine-shape build is the fallback when one is missing,
+# so a missing kit asset degrades the look, never stops the run.
+KIT = {
+    "bottle_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_wine",
+    "bottle_gin": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_gin",
+    "bottle_champ": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_champagne",
+    "glass_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_wine",
+    "glass_rocks": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_rocks",
+    "stool": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bar_stool",
+    "chair": "/Game/FurnitureHQ/bsl_floor9/SM_f9_side_chair",
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",
+    "leaf_a": "/Game/City/StreetLife/SM_Lifex_LeafA",
+    "leaf_b": "/Game/City/StreetLife/SM_Lifex_LeafB",
+    "bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",
+}
+BOTTLE_KINDS = ("bottle_wine", "bottle_gin", "bottle_champ")
+
 M = {}
+KM = {}   # the KIT meshes that loaded
 LOG = []
 COUNT = {}
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -150,6 +197,7 @@ mel = unreal.MaterialEditingLibrary
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+CONE = "/Engine/BasicShapes/Cone"
 
 
 def log(msg):
@@ -178,6 +226,18 @@ def load_materials():
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required asset missing: {TEXT_MAT}")
     log(f"materials: {len(M)} existing assets loaded, none created; text material present")
+
+
+def load_real_meshes():
+    """The project's real meshes for the pass. A missing one only costs its engine-shape fallback (logged)."""
+    for key, path in KIT.items():
+        if eal.does_asset_exist(path):
+            sm = unreal.load_asset(path)
+            if sm is not None:
+                KM[key] = sm
+        else:
+            log(f"kit mesh {key} missing at {path}: its engine-shape fallback is used")
+    log(f"kit meshes: {len(KM)}/{len(KIT)} real meshes loaded ({', '.join(sorted(KM)) or 'none'})")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -256,6 +316,26 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def cone(self, label, mk, x, y, z0, z1, r):
+        """An engine cone: base radius r at z0 rising to its point at z1 (a market-parasol canopy)."""
+        if min(r, z1 - z0) < 0.5:
+            return
+        self._put(label, CONE, mk, xform(x, y, (z0 + z1) / 2.0, 0.0, 0.0, 0.0,
+                                         r / 50.0, r / 50.0, (z1 - z0) / 100.0))
+
+    def mesh(self, label, key, x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, mk=None):
+        """One instance of a real project mesh (KM[key]) at its own pivot; mk None keeps its materials."""
+        if key not in KM:
+            raise KeyError(f"kit mesh {key!r} did not load")
+        if mk is not None and mk not in MATS:
+            raise KeyError(f"material key {mk!r} is not in MATS")
+        m = KM[key]
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.001:
+            return
+        self.q.setdefault((label, m, mk), []).append(xform(x, y, z, yaw, 0.0, 0.0, sx, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -360,6 +440,14 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, zc, rx, ry, rz, self.yaw + yaw)
+
+    def cone(self, label, mk, lx, ly, z0, z1, r):
+        x, y = self.world(lx, ly)
+        self.b.cone(label, mk, x, y, z0, z1, r)
+
+    def mesh(self, label, key, lx, ly, z, yaw=0.0, sx=1.0, sy=None, sz=None, mk=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, key, x, y, z, self.yaw + yaw, sx, sy, sz, mk)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -477,18 +565,32 @@ def stairs(f, tag, boundary, z_hi, z_lo):
         f.box(f"{tag}_tread", "granite", lx, 0.0, z_lo, top, run, 2 * AISLE - 40.0)
         for s in (1.0, -1.0):
             f.box(f"{tag}_cheek", "stone", lx, s * (AISLE - 6.0), z_lo, top + 30.0, run, 12.0)
+            f.box(f"{tag}_cheekcap", "limestone", lx, s * (AISLE - 6.0), top + 30.0, top + 38.0, run, 16.0)
 
 
-def bottle(f, tag, lx, ly, z0):
-    """A wine bottle standing on z0: dark body and a short neck."""
+def bottle(f, tag, lx, ly, z0, kind=0):
+    """A bottle standing on z0: the real CEO kit bottle (its own glass material, pivot at the base) when
+    it loads, else a dark engine-shape body with a short neck."""
+    key = BOTTLE_KINDS[kind % len(BOTTLE_KINDS)]
+    if key in KM:
+        f.mesh(f"{tag}", key, lx, ly, z0, yaw=(lx * 7.0 + ly * 11.0) % 360.0)
+        bump("bottles")
+        return
     f.cyl(f"{tag}_body", "bottle", lx, ly, z0, z0 + 26.0, 6.0)
     f.cyl(f"{tag}_neck", "bottle", lx, ly, z0 + 26.0, z0 + 37.0, 2.2)
+    bump("bottles")
 
 
-def glass(f, tag, lx, ly, z0):
-    """A small wine glass standing on z0."""
+def glass(f, tag, lx, ly, z0, rocks=False):
+    """A glass standing on z0: the real kit wine glass, or rocks glass when asked, else engine shapes."""
+    key = "glass_rocks" if rocks else "glass_wine"
+    if key in KM:
+        f.mesh(f"{tag}", key, lx, ly, z0, yaw=(lx * 5.0 + ly * 3.0) % 360.0)
+        bump("glasses")
+        return
     f.cyl(f"{tag}_cup", "glass", lx, ly, z0 + 3.0, z0 + 11.0, 3.2)
     f.cyl(f"{tag}_stem", "glass", lx, ly, z0, z0 + 3.0, 1.2)
+    bump("glasses")
 
 
 def barrel(f, tag, lx, ly, z0, as_table=False):
@@ -497,13 +599,14 @@ def barrel(f, tag, lx, ly, z0, as_table=False):
     for (za, zb, r) in ((0.0, 17.0, 24.0), (17.0, 34.0, 30.0), (34.0, 51.0, 33.0),
                         (51.0, 68.0, 30.0), (68.0, 85.0, 24.0)):
         f.cyl(f"{tag}_stave", "darkmetal", lx, ly, z0 + za, z0 + zb, r)
-    f.cyl(f"{tag}_hoop_a", "steel", lx, ly, z0 + 14.0, z0 + 20.0, 28.0)
-    f.cyl(f"{tag}_hoop_b", "steel", lx, ly, z0 + 65.0, z0 + 71.0, 28.0)
+    f.cyl(f"{tag}_hoop_a", "steel", lx, ly, z0 + 14.0, z0 + 20.0, 31.5)
+    f.cyl(f"{tag}_hoop_b", "steel", lx, ly, z0 + 65.0, z0 + 71.0, 31.5)
     f.cyl(f"{tag}_hoop_c", "steel", lx, ly, z0 + 3.0, z0 + 9.0, 25.5)
     if as_table:
         f.cyl(f"{tag}_tabletop", "stonelight", lx, ly, z0 + 85.0, z0 + 92.0, 48.0)
     else:
         f.cyl(f"{tag}_lid", "blackmetal", lx, ly, z0 + 85.0, z0 + 90.0, 24.0)
+        f.cyl(f"{tag}_bung", "blackmetal", lx + 10.0, ly, z0 + 90.0, z0 + 95.0, 4.0)
     bump("barrels")
 
 
@@ -519,9 +622,9 @@ def vine_row(f, tag, lx, z0, rng):
         g.box(f"{tag}_post", "blackmetal", px, 0.0, z0, z0 + 190.0, 10.0, 10.0)
     for s in (1.0, -1.0):               # gate posts carry the wire ends at the path gap
         g.box(f"{tag}_post", "blackmetal", s * 395.0, 0.0, z0, z0 + 190.0, 10.0, 10.0)
-    for s in (1.0, -1.0):               # two wire lines, broken at the path gap
-        seg_c = s * (380.0 + (length / 2.0 - 380.0) / 2.0)
-        seg_l = length / 2.0 - 380.0
+    for s in (1.0, -1.0):               # two wire lines, butted into the gate posts at the path gap
+        seg_c = s * (395.0 + (length / 2.0 - 395.0) / 2.0)
+        seg_l = length / 2.0 - 395.0
         g.rod(f"{tag}_wire", "wire", seg_c, 0.0, z0 + 150.0, seg_l, 1.6, pitch=90.0)
         g.rod(f"{tag}_wire", "wire", seg_c, 0.0, z0 + 185.0, seg_l, 1.6, pitch=90.0)
     for k in range(17):                 # vine trunks, offset from the posts
@@ -535,9 +638,21 @@ def vine_row(f, tag, lx, z0, rng):
         if abs(px) < 380.0:
             continue
         mk = ("vine", "leaf", "leafb")[rng.randrange(3)]
-        g.ell(f"{tag}_leaf", mk, px + rng.uniform(-18.0, 18.0), rng.uniform(-30.0, 30.0),
-              z0 + rng.uniform(90.0, 185.0), rng.uniform(36.0, 58.0), rng.uniform(30.0, 50.0),
-              rng.uniform(34.0, 52.0))
+        jx, jy = rng.uniform(-18.0, 18.0), rng.uniform(-30.0, 30.0)
+        rx, ry, rz = rng.uniform(36.0, 58.0), rng.uniform(30.0, 50.0), rng.uniform(34.0, 52.0)
+        zc = z0 + rng.uniform(90.0, 185.0)
+        g.ell(f"{tag}_leaf", mk, px + jx, jy, zc, rx, ry, rz)
+        lk = "leaf_a" if rng.randrange(2) else "leaf_b"
+        if lk in KM:   # real crossed leaf cards over the core, as the project's planters wear them
+            wx, wy = g.world(px + jx, jy)
+            g.mesh(f"{tag}_cards", lk, mk, px + jx, jy, zc, yaw=(wx * 5.0 + wy * 11.0) % 360.0,
+                   sx=2.0 * rx / 100.0, sy=2.0 * ry / 100.0, sz=2.0 * rz / 100.0)
+    for k in range(0, m, 4):            # a navy grape bunch hangs from the lower wire every fourth bay
+        px = -length / 2.0 + (k + 0.5) * (length / m)
+        if abs(px) < 480.0:
+            continue
+        for (bx, bz, br) in ((0.0, 140.0, 6.5), (7.0, 132.0, 5.5), (-6.0, 131.0, 5.0)):
+            g.ell(f"{tag}_grape", "navy", px + bx, 0.0, z0 + bz, br, br, br * 1.35)
     bump("vine rows")
 
 
@@ -565,11 +680,12 @@ def communal_table(f, tag, lx, ly, ztop):
 
 
 def umbrella(f, tag, lx, ly, ztop, mk):
-    """A terrace umbrella standing beside a table: pole, flattened canopy and a steel finial."""
+    """A terrace umbrella standing beside a table: pole, a real shallow-cone canopy and a steel finial
+    seated on the apex (street_life's umbrella shape)."""
     f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 240.0, 3.5)
     f.cyl(f"{tag}_base", "blackmetal", lx, ly, ztop, ztop + 7.0, 22.0)
-    f.ell(f"{tag}_canopy", mk, lx, ly, ztop + 241.0, 185.0, 185.0, 24.0)
-    f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 263.0, ztop + 275.0, 4.0)
+    f.cone(f"{tag}_canopy", mk, lx, ly, ztop + 217.0, ztop + 265.0, 185.0)
+    f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 265.0, ztop + 281.0, 4.0)
     bump("umbrellas")
 
 
@@ -580,6 +696,9 @@ def round_table(f, tag, lx, ly, ztop, mk):
     f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 30.0)
     for a in (0.0, 90.0, 180.0, 270.0):
         g = f.sub(lx, ly, a)
+        if "chair" in KM:   # SM_f9_side_chair faces +x at yaw 0 with its pivot at the floor; it faces the table
+            g.mesh(f"{tag}_chair", "chair", 105.0, 0.0, ztop, yaw=180.0)
+            continue
         g.box(f"{tag}_seat", "cream", 105.0, 0.0, ztop + 42.0, ztop + 50.0, 46.0, 46.0)
         g.box(f"{tag}_backr", "blackmetal", 126.0, 0.0, ztop + 42.0, ztop + 96.0, 6.0, 46.0)
         g.box(f"{tag}_backpad", "navy", 121.5, 0.0, ztop + 56.0, ztop + 88.0, 4.0, 38.0)
@@ -596,7 +715,10 @@ def round_table(f, tag, lx, ly, ztop, mk):
 def festoon(f, tag, corners, ztop):
     """Dark poles at corners with sagging lit wires between consecutive pairs (a closed loop)."""
     for (lx, ly) in corners:
-        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 340.0, 4.5)
+        if "bar" in KM:   # the real chamfered steel bar as a dark pole, centred on its 340 cm run
+            f.mesh(f"{tag}_pole", "bar", lx, ly, ztop + 170.0, sx=0.09, sy=0.09, sz=3.4, mk="darkmetal")
+        else:
+            f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 340.0, 4.5)
         f.box(f"{tag}_cap", "bulb", lx, ly, ztop + 340.0, ztop + 348.0, 10.0, 10.0)
     for k in range(len(corners)):
         p0, p1 = corners[k], corners[(k + 1) % len(corners)]
@@ -618,9 +740,16 @@ def festoon(f, tag, corners, ztop):
 
 
 def planter_shrub(f, tag, lx, ly, z0):
-    """A rectangular stone planter with soil (3 cm proud of the rim) and a multi-cluster shrub."""
+    """A rectangular stone planter with soil (3 cm proud of the rim): the real SM_ext_shrub cluster when
+    it loads (pivot at the soil, sunk 2 cm), else leaf ellipsoids."""
     f.box(f"{tag}_pot", "planter", lx, ly, z0, z0 + 55.0, 130.0, 320.0)
     f.box(f"{tag}_soil", "soil", lx, ly, z0 + 41.0, z0 + 58.0, 114.0, 304.0)
+    if "shrub" in KM:
+        wx, wy = f.world(lx, ly)
+        for i, (dx, dy, s) in enumerate(((0.0, -80.0, 1.05), (18.0, 70.0, 0.9), (-14.0, 10.0, 0.75))):
+            f.mesh(f"{tag}_shrub", "shrub", lx + dx, ly + dy, z0 + 56.0,
+                   yaw=(wx * 7.0 + wy * 3.0 + i * 127.0) % 360.0, sx=s)
+        return
     f.ell(f"{tag}_bush_a", "leaf", lx, ly - 80.0, z0 + 100.0, 62.0, 72.0, 42.0)
     f.ell(f"{tag}_bush_b", "leafb", lx + 18.0, ly + 70.0, z0 + 92.0, 50.0, 58.0, 34.0)
     f.ell(f"{tag}_bush_c", "leaf", lx - 14.0, ly + 10.0, z0 + 112.0, 44.0, 50.0, 30.0)
@@ -651,6 +780,13 @@ def build_tasting_room(f, tag, s0, name):
         # gaps back to the back wall and forward to the front column line, so no slot is left open
         for (lx_c, pw) in ((-2394.0, 92.0), (-2082.0, 92.0), (-2668.0, 16.0), (-1808.0, 16.0)):
             f.box(f"{tag}_side_pier", "render", lx_c, s * 1188.0, s0 + 90.0, s0 + 230.0, pw, 24.0)
+    # granite plinth course on the outside faces of the back and side walls (butts the wall faces, never
+    # fills their space; stops 4 cm short of the front columns); the back run is split round the navy
+    # back door at ly 400
+    f.box(f"{tag}_plinth_b", "granite", -2706.0, -432.5, s0, s0 + 30.0, 12.0, 1535.0)
+    f.box(f"{tag}_plinth_b2", "granite", -2706.0, 832.5, s0, s0 + 30.0, 12.0, 735.0)
+    for s in (1.0, -1.0):
+        f.box(f"{tag}_plinth_s", "granite", -2258.0, s * 1206.0, s0, s0 + 30.0, 884.0, 12.0)
     for ly in (-1200.0, -450.0, 450.0, 1200.0):
         f.box(f"{tag}_col", "render", -1800.0, ly, s0, s0 + 258.0, 28.0, 28.0)
     # navy fascia beam over the colonnade (72 cm tall, underside on the column tops, front 4 cm proud
@@ -681,18 +817,23 @@ def build_tasting_room(f, tag, s0, name):
     f.box(f"{tag}_counter", "blackmetal", -1950.0, 0.0, s0 + 6.0, s0 + 102.0, 60.0, 1500.0)
     f.box(f"{tag}_ctop", "stonelight", -1950.0, 0.0, s0 + 102.0, s0 + 110.0, 76.0, 1560.0)
     for ly in (-450.0, -150.0, 150.0, 450.0):
-        bottle(f, f"{tag}_cbottle", -1950.0, ly, s0 + 110.0)
+        bottle(f, f"{tag}_cbottle", -1950.0, ly, s0 + 110.0, kind=int(abs(ly)) // 150)
     for ly in (-300.0, 0.0, 300.0):
         glass(f, f"{tag}_cglass", -1930.0, ly, s0 + 110.0)
     for z in (s0 + 150.0, s0 + 205.0):
         f.box(f"{tag}_shelf", "stonelight", -2658.0, 0.0, z, z + 6.0, 36.0, 1800.0)
+        f.box(f"{tag}_shelfglow", "bulb", -2655.0, 0.0, z - 3.0, z, 30.0, 1760.0)   # warm strip under the shelf
         for j in range(9):
-            bottle(f, f"{tag}_shelfbottle", -2658.0, -800.0 + j * 200.0, z + 6.0)
+            bottle(f, f"{tag}_shelfbottle", -2658.0, -800.0 + j * 200.0, z + 6.0, kind=j)
     for ly in (-500.0, 500.0):
         f.cyl(f"{tag}_pendrod", "blackmetal", -2050.0, ly, s0 + 235.0, s0 + 302.0, 2.0)
         f.box(f"{tag}_pendbulb", "bulb", -2050.0, ly, s0 + 221.0, s0 + 235.0, 14.0, 14.0)
-    # bar stools at the counter on the front apron (clear of the open bay's sightline to the shelves)
+    # bar stools at the counter on the front apron (clear of the open bay's sightline to the shelves):
+    # the real kit bar stool (faces +x at rest) turned to the counter, else engine cylinders
     for ly in (-450.0, 0.0, 450.0):
+        if "stool" in KM:
+            f.mesh(f"{tag}_stool", "stool", -1650.0, ly, s0, yaw=180.0)
+            continue
         f.cyl(f"{tag}_stool_seat", "cream", -1650.0, ly, s0 + 72.0, s0 + 80.0, 21.0)
         f.cyl(f"{tag}_stool_post", "blackmetal", -1650.0, ly, s0 + 8.0, s0 + 72.0, 3.5)
         f.cyl(f"{tag}_stool_foot", "blackmetal", -1650.0, ly, s0, s0 + 8.0, 20.0)
@@ -712,12 +853,13 @@ def build_shell(f, tag, plan):
         f.box(f"{tag}_found", "stone", cx, 0.0, zlo, tops[k] - 35.0, depth, 2 * LYH)
         f.box(f"{tag}_slab", "concrete", cx, 0.0, tops[k] - 35.0, tops[k] - 5.0, depth, 2 * LYH)
         f.box(f"{tag}_cap", "granite", cx, 0.0, tops[k] - 5.0, tops[k], depth, 2 * LYH)
-        if k < 2:   # large stone pavers with 3 cm joints on the tasting and dining bands
+        if k < 2:   # flagstone pavers with 3 cm joints on the tasting and dining bands, granite accents
             nx = 5
             ny = 19
             for i in range(nx):
                 for j in range(ny):
-                    f.boxc(f"{tag}_paver", "stonelight", lx0 + (i + 0.5) * depth / nx,
+                    mk = "granite" if (i * 3 + j * 5) % 7 == 0 else "stonelight"
+                    f.boxc(f"{tag}_paver", mk, lx0 + (i + 0.5) * depth / nx,
                            -LYH + (j + 0.5) * 2 * LYH / ny, tops[k] + 2.5,
                            depth / nx - 3.0, 2 * LYH / ny - 3.0, 5.0)
     # retaining walls at each band boundary, in two runs leaving the stair aisle clear
@@ -728,7 +870,9 @@ def build_shell(f, tag, plan):
             lo = AISLE if s > 0 else -LYH
             hi = LYH if s > 0 else -AISLE
             mid = (lo + hi) / 2.0
-            f.box(f"{tag}_retain", "stone", boundary + 30.0, mid, z_lo, z_hi - 8.0, 60.0, hi - lo)
+            # granite base course flush with the wall's uphill face, projecting 8 cm onto the terrace side
+            f.box(f"{tag}_retain_base", "granite", boundary + 34.0, mid, z_lo, z_lo + 25.0, 68.0, hi - lo)
+            f.box(f"{tag}_retain", "stone", boundary + 30.0, mid, z_lo + 25.0, z_hi - 8.0, 60.0, hi - lo)
             f.box(f"{tag}_retaincap", "limestone", boundary + 30.0, mid, z_hi - 8.0, z_hi + 10.0, 76.0, hi - lo)
         stairs(f, f"{tag}_st{k}", boundary, z_hi, z_lo)
     # white side parapets with stone caps on the dining terrace, stepped at its own level
@@ -744,15 +888,17 @@ def build_shell(f, tag, plan):
         f.box(f"{tag}_parcap_back", "limestone", LX0 + 12.0, cy, s0 + 55.0, s0 + 63.0, 32.0, 1450.0)
         f.box(f"{tag}_pier", "stone", -2760.0, s * 1250.0, s0, s0 + 170.0, 60.0, 60.0)
         f.box(f"{tag}_piercap", "bulb", -2760.0, s * 1250.0, s0 + 170.0, s0 + 180.0, 64.0, 64.0)
-    # frameless glass rail with steel shoe across the front (downhill) edge of the lowest vine band
+    # frameless glass rail across the front (downhill) edge of the lowest vine band: a steel shoe on the
+    # deck, the pane butted just behind it, slim posts standing on the shoe behind the pane - no two
+    # pieces fill the same space
     s3 = surfaces[3]
     rail_lx = LX1 - 80.0
-    f.box(f"{tag}_rail_shoe", "steel", rail_lx, 0.0, s3, s3 + 12.0, 12.0, 2 * LYH - 80.0)
-    f.box(f"{tag}_rail_glass", "roofglass", rail_lx, 0.0, s3 + 12.0, s3 + 105.0, 4.0, 2 * LYH - 80.0)
+    f.box(f"{tag}_rail_shoe", "steel", rail_lx, 0.0, s3, s3 + 12.0, 20.0, 2 * LYH - 80.0)
+    f.box(f"{tag}_rail_glass", "roofglass", rail_lx - 4.0, 0.0, s3 + 12.0, s3 + 108.0, 4.0, 2 * LYH - 80.0)
     n = int((2 * LYH - 80.0) / 200.0)
     for i in range(n + 1):
         ly = -(LYH - 40.0) + i * (2 * LYH - 80.0) / n
-        f.box(f"{tag}_rail_post", "steel", rail_lx, ly, s3, s3 + 108.0, 8.0, 8.0)
+        f.box(f"{tag}_rail_post", "steel", rail_lx + 2.0, ly, s3 + 12.0, s3 + 118.0, 8.0, 8.0)
     return surfaces
 
 
@@ -768,7 +914,7 @@ def build_site(b, tag, plan, name, site_idx):
     for lx in (-2300.0, -1800.0):
         barrel(f, f"{tag}_btable", lx, -1900.0, s0, as_table=True)
         bottle(f, f"{tag}_btbottle", lx + 18.0, -1915.0, s0 + 92.0)
-        glass(f, f"{tag}_btglass", lx - 20.0, -1880.0, s0 + 92.0)
+        glass(f, f"{tag}_btglass", lx - 20.0, -1880.0, s0 + 92.0, rocks=True)
     # stone dining terrace: two long tables with umbrellas at their ends, two round parasol tables
     for ly in (-1150.0, 1150.0):
         communal_table(f, f"{tag}_long", -950.0, ly, s1)
@@ -796,6 +942,7 @@ def build_site(b, tag, plan, name, site_idx):
 # ------------------------------------------------------------------ run
 def main():
     load_materials()
+    load_real_meshes()
     clear = CC.Clearance(own_prefix=P, log=log)
 
     removed = 0
@@ -836,9 +983,10 @@ def main():
         build_site(b, tag, plan, name, built)
         clear.claim(x0, x1, y0, y1, z0, z1)
         built += 1
+        tops_s = "/".join("{:.0f}".format(t) for t in plan["tops"])
+        drops_s = "/".join("{:.0f}".format(plan["tops"][k] - plan["tops"][k + 1]) for k in range(3))
         log(f"built {name} on block {block} at ({plan['x']:.0f}, {plan['y']:.0f}) facing {plan['yaw']:.0f} deg "
-            f"(band tops {'/'.join(f'{t:.0f}' for t in plan['tops'])}, "
-            f"drops {'/'.join(f'{plan['tops'][k] - plan['tops'][k + 1]:.0f}' for k in range(3))} cm)")
+            f"(band tops {tops_s}, drops {drops_s} cm)")
     log(f"search: {tried} blocks tried, {built} wine terrace(s) built")
 
     b.flush()
