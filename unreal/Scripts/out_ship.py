@@ -961,8 +961,8 @@ def build_navlights(P, mats):
     mz = deck_z(mx)
     P.box("navmast", mats["navwhite"], mx - 25.0, mx + 25.0, -25.0, 25.0, mz + 1540.0, mz + 1600.0)
     P.box("navmast", mats["navwhite"], -8560.0, -8440.0, -60.0, 60.0, ZD + 2850.0, ZD + 2910.0)
-    # side lights on the bridge-wing tips: port red (-y), starboard green (+y), sitting on the wing roofs
-    for sgn, mat in ((-1.0, mats["navred"]), (1.0, mats["navgreen"])):
+    # side lights on the bridge-wing tips: port red (+y), starboard green (-y), sitting on the wing roofs
+    for sgn, mat in ((-1.0, mats["navgreen"]), (1.0, mats["navred"])):
         P.box("navside", mat, -7950.0, -7800.0, sgn * 2150.0 - 40.0, sgn * 2150.0 + 40.0, ZD + 2090.0, ZD + 2150.0)
     # stern light straddling the transom face
     sx = stern_x(150.0)
