@@ -32,7 +32,7 @@ Rules kept:
   piece is checked (spot_ok: small boxes by obstacle box, long River Walk pieces by line traces through the
   footprint, own pieces by rotated-box overlap) and skipped with a log line when blocked; big footprints are
   claimed so this run never lands on itself. Nothing is placed outside RW_SITE / the inlet strip.
-- Walkways keep their walking lane: pieces stay within 3.8 m of the wall line on the 6 m walkway (2.8 m stays
+- Walkways keep their walking lane: pieces stay within 3.8 m of the wall line on the 6 m walkway (2.4 m stays
   clear to the water, the same standard as job 58, and every place is checked against the furniture it put
   there); nothing on stairs, bridges, crossings or in doorways (a wall/front trace must show a real
   rwl_/rwi_/rwb_ face behind a walkway bar, and a probe must find no furniture in its footprint).
@@ -40,6 +40,20 @@ Rules kept:
   floating deck over inlet water only (traces must read water under every corner).
 - Instanced: one ISM actor per part and material. New materials only in ASSETS. Lights cast no shadows and are
   capped (36 spots, 18 points). Deck and furniture tops sit 0.5 cm+ clear of the surface under them.
+-
+- Photoreal pass (pass_hang_riverwalk, Dec 13): same nine places, same hrwx_ prefix and folder, same claimed
+  footprints. Bug fixes: walkway lounge spots reused the previous bar iteration's pts/box (a NameError if the
+  order ever changed); the MIRAGE clearance claim had its x/y extents swapped (frame yaw -90); the MIRAGE
+  planter hung 50 cm past the deck edge (lx 500 -> 440) and its mast bases sat 20 cm into the deck; the bar
+  foot rail ran buried inside the bar body (moved to the serving face with brackets, +x for MIRAGE and HALO
+  GARDEN which serve from +x, -x elsewhere); back-bar bottles sank 3 cm into their shelves; pergola slats
+  floated 1 cm over the beams; lantern glass floated 2 cm under its cap; the walkway bar shade overhung the
+  cleared box (lx 220 -> 208); umbrella bulbs sat buried inside the canopy solid (now hang on cords below
+  it); walkway sign panels faced the water with their width running past the cleared box into the wall line
+  (now face along the walkway). Look: rail glass is translucent in a steel shoe, butted post to handrail;
+  bottles are translucent shells over glowing cores; umbrella and pergola bulbs hang on wires; the fire bowl
+  is recessed with ember coals; table tops get a protruding edge band (no near-coplanar faces); signs get a
+  top cap; soil fallback is neutral near-black. No actor hidden, nothing destroyed but hrwx_*.
 
 Run in the live editor (PC session only, after jobs 54-59 are in the level):
     py "Scripts/hang_riverwalk.py"
@@ -191,6 +205,10 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("bulb", "wire", "led", "lens", "glow", "leaf", "vine", "lantern", "flame", "bottle")
+# Emissive strips, sign glow, lantern/rail glass and candle flames never cast: none of these keys starts with
+# the prefixes above (bar_led, sign_glow, lant_glass, rail_glass, bist_candle), so match the suffix too.
+NO_SHADOW_SUFFIX = ("_led", "_glow", "_glass", "_candle")
+NO_SHADOW_KEYS = {"rail_glass", "bottle_shell", "bottle_core"}
 
 
 class Batch:
@@ -232,7 +250,9 @@ class Batch:
         for (key, mesh, mname), (mat, ts) in self.q.items():
             names[key] = names.get(key, 0) + 1
             label = key if names[key] == 1 else f"{key}_{mname}"
-            ism_actor(label, mesh, mat, ts, shadow=not key.startswith(NO_SHADOW))
+            ism_actor(label, mesh, mat, ts,
+                      shadow=not (key.startswith(NO_SHADOW) or key.endswith(NO_SHADOW_SUFFIX)
+                                  or key in NO_SHADOW_KEYS))
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
         count("instances", n)
@@ -403,7 +423,7 @@ MAT_SPEC = {
     "lens": (SFI + "MI_SF_WarmDisc", "M_Hrwx_WarmDisc", (1.0, 0.85, 0.65), 0.5, 0.0, 14.0),
     "flame": (SFI + "MI_SF_Amber", "M_Hrwx_Flame", (0.8, 0.4, 0.08), 0.15, 0.0, 2.5),
     "bottle": (SFM + "M_SF_Bottle", "M_Hrwx_Bottle", (0.10, 0.35, 0.12), 0.1, 0.0, 1.2),
-    "soil": (LX + "M_Lifex_Soil", "M_Hrwx_Soil", (0.025, 0.022, 0.02), 0.95, 0.0, 0.0),
+    "soil": (LX + "M_Lifex_Soil", "M_Hrwx_Soil", (0.02, 0.02, 0.02), 0.95, 0.0, 0.0),
     "leaf": (LX + "MI_Lifex_Leaf_s1", "M_Hrwx_Leaf", (0.045, 0.08, 0.03), 0.6, 0.0, 0.0),
     "leaf2": (LX + "MI_Lifex_Leaf_shrub_a", "M_Hrwx_Leaf2", (0.04, 0.09, 0.03), 0.6, 0.0, 0.0),
     "canvas_cream": (LX + "M_Lifex_UmbCream", "M_Hrwx_CanvasCream", (0.6, 0.57, 0.5), 0.85, 0.0, 0.0),
@@ -419,7 +439,7 @@ MAT_SPEC = {
 }
 
 
-def make_mat(name, rgb, rough, metal, emit):
+def make_mat(name, rgb, rough, metal, emit, opacity=None):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -431,6 +451,8 @@ def make_mat(name, rgb, rough, metal, emit):
         m.set_editor_property("used_with_instanced_static_meshes", True)
     except Exception as e:  # noqa: BLE001
         log(f"  note: {name}: used_with_instanced_static_meshes not set ({e})")
+    if opacity is not None:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     col = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
     col.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
@@ -444,6 +466,10 @@ def make_mat(name, rgb, rough, metal, emit):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
         mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        o = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 450)
+        o.set_editor_property("r", float(opacity))
+        mel.connect_material_property(o, "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
 
@@ -463,6 +489,14 @@ def build_materials():
         else:
             reused += 1
         M[key] = mat
+    # Translucent pieces the flat spec cannot express: rail glass (a clear sheet in a steel shoe, not a solid
+    # block) and bottle shells over their glowing liquid cores (an opaque body hides the glow completely).
+    M["rail_glass"] = make_mat("M_Hrwx_RailGlass", (0.35, 0.45, 0.48), 0.05, 0.0, 0.0, opacity=0.18)
+    M["bottle_amber"] = make_mat("M_Hrwx_BottleAmber", (0.80, 0.42, 0.10), 0.15, 0.0, 0.25, opacity=0.38)
+    M["bottle_green"] = make_mat("M_Hrwx_BottleGreen", (0.08, 0.32, 0.14), 0.15, 0.0, 0.20, opacity=0.38)
+    M["liquid_amber"] = make_mat("M_Hrwx_LiquidAmber", (0.85, 0.45, 0.10), 0.3, 0.0, 3.0)
+    M["liquid_green"] = make_mat("M_Hrwx_LiquidGreen", (0.10, 0.38, 0.16), 0.3, 0.0, 3.0)
+    made += 5
     log(f"materials: {reused} reused, {made} made in {ASSETS}")
     return M
 
@@ -629,26 +663,34 @@ def bar_stool(f, M, lx, ly, face=0.0):
     g.box("stool_foot", M["steel"], 0.0, 0.0, 25.0, 30.0, 3.0, 3.0)
 
 
-def bar_run(f, M, lx, ly, length, face=0.0, backbar=True):
-    """A bar counter along local y with an overhanging top, foot rail and (optionally) a back-bar with bottles."""
+def bottle_row(g, M, lx, y0, y1, z_base, step=22.0):
+    """Lit bottles on a shelf: a translucent shell over a glowing liquid core, standing on the shelf top."""
+    n = max(2, int(abs(y1 - y0) / step) + 1)
+    for i in range(n):
+        by = y0 + (y1 - y0) * i / max(n - 1, 1)
+        shell = M["bottle_amber"] if i % 2 == 0 else M["bottle_green"]
+        core = M["liquid_amber"] if i % 2 == 0 else M["liquid_green"]
+        g.box("bottle_shell", shell, lx, by, z_base + 13.0, 8.0, 8.0, 26.0)
+        g.box("bottle_core", core, lx, by, z_base + 11.0, 4.5, 4.5, 18.0)
+
+
+def bar_run(f, M, lx, ly, length, face=0.0, backbar=True, rail=-1.0):
+    """A bar counter along local y with an overhanging top, a foot rail on the serving side (rail = -x or
+    +x, matching where the stools stand) and (optionally) a back-bar with lit bottles."""
     g = f.sub(lx, ly, face)
     hl = length / 2.0
     g.slab("bar_body", M["granite"], -38.0, 38.0, -hl, hl, 0.0, 104.0)
     g.slab("bar_top", M["marble"], -46.0, 46.0, -hl - 8.0, hl + 8.0, 104.0, 110.0)
-    g.rod("bar_foot", M["brass"], (-30.0, -hl + 10.0, 22.0), (-30.0, hl - 10.0, 22.0), 3.0)
+    g.rod("bar_foot", M["brass"], (rail * 46.0, -hl + 10.0, 22.0), (rail * 46.0, hl - 10.0, 22.0), 3.0)
+    for by in (-hl + 20.0, 0.0, hl - 20.0):
+        g.box("bar_bracket", M["brass"], rail * 42.0, by, 22.0, 8.0, 3.0, 3.0)
     g.slab("bar_led", M["led"], 38.5, 41.0, -hl + 6.0, hl - 6.0, 88.0, 92.0)
     if backbar:
         g.slab("bar_back", M["granite"], 130.0, 165.0, -hl, hl, 0.0, 240.0)
         g.slab("bar_mirror", M["steel"], 127.0, 129.5, -hl + 4.0, hl - 4.0, 120.0, 230.0)
         for sz in (150.0, 190.0):
             g.slab("bar_shelf", M["glass"], 100.0, 132.0, -hl + 4.0, hl - 4.0, sz, sz + 3.0)
-        rng = random.Random(int(abs(lx * 7 + ly * 13) + length) % (2 ** 31))
-        n = max(6, int(length / 28.0))
-        for i in range(n):
-            by = -hl + 12.0 + i * (length - 24.0) / max(n - 1, 1)
-            for sz in (153.0, 193.0):
-                if rng.random() < 0.85:
-                    g.box("bottle", M["bottle"], 112.0, by, sz + 13.0, 8.0, 8.0, 26.0)
+            bottle_row(g, M, 112.0, -hl + 12.0, hl - 12.0, sz + 3.0)
 
 
 def lounge_sofa(f, M, lx, ly, face=0.0, cushion="cushion_cream"):
@@ -677,6 +719,8 @@ def lounge_chair(f, M, lx, ly, face=0.0):
 def coffee_table(f, M, lx, ly, l=110.0, w=60.0, face=0.0):
     g = f.sub(lx, ly, face)
     g.slab("table_top", M["marble"], -l / 2.0, l / 2.0, -w / 2.0, w / 2.0, 36.0, 40.0)
+    g.slab("table_edge", M["marble"], -l / 2.0 - 0.6, l / 2.0 + 0.6, -w / 2.0 - 0.6, w / 2.0 + 0.6,
+           34.8, 39.4)
     for sx, sy in ((-l / 2.0 + 8.0, -w / 2.0 + 8.0), (l / 2.0 - 8.0, -w / 2.0 + 8.0),
                    (-l / 2.0 + 8.0, w / 2.0 - 8.0), (l / 2.0 - 8.0, w / 2.0 - 8.0)):
         g.box("table_leg", M["bmetal"], sx, sy, 18.0, 4.0, 4.0, 36.0)
@@ -702,9 +746,13 @@ def umbrella(f, M, lx, ly, mat="canvas_cream", face=0.0):
     g.cyl("umb_base", M["granite"], 0.0, 0.0, 0.0, 12.0, 32.0)
     g.ell("umb_canopy", M[mat], 0.0, 0.0, 262.0, 170.0, 170.0, 42.0)
     g.cyl("umb_cap", M[mat], 0.0, 0.0, 300.0, 318.0, 12.0)
+    # Bulbs hang on short cords just under the canopy skin (its underside sits at ~232 cm at this
+    # radius); inside the solid they would be buried and invisible.
     for k in range(8):
         a = math.radians(k * 45.0)
-        g.ell("bulb", M["bulb"], 120.0 * math.cos(a), 120.0 * math.sin(a), 244.0, 5.0, 5.0, 5.0)
+        bx, by = 120.0 * math.cos(a), 120.0 * math.sin(a)
+        g.cyl("wire_cord", M["bmetal"], bx, by, 229.0, 234.0, 1.0)
+        g.ell("bulb", M["bulb"], bx, by, 224.0, 5.0, 5.0, 5.0)
 
 
 def pergola(f, M, lx0, lx1, ly0, ly1, h=300.0):
@@ -720,8 +768,11 @@ def pergola(f, M, lx0, lx1, ly0, ly1, h=300.0):
         f.box("perg_beam", M["bmetal"], (cx0 + cx1) / 2.0, py, h + 7.0, (cx1 - cx0) + 30.0, 12.0, 14.0)
     x = cx0 + 15.0
     while x < cx1 - 10.0:
-        f.box("perg_slat", M["deck"], x, (cy0 + cy1) / 2.0, h + 18.0, 10.0, (cy1 - cy0) + 20.0, 6.0)
+        f.box("perg_slat", M["deck"], x, (cy0 + cy1) / 2.0, h + 17.0, 10.0, (cy1 - cy0) + 20.0, 6.0)
         x += 42.0
+    # One wire down the middle carries the bulbs so they read as a hung string, not floating dots.
+    f.rod("wire", M["bmetal"], (cx0, (cy0 + cy1) / 2.0, h - 7.0),
+          (cx1, (cy0 + cy1) / 2.0, h - 7.0), 1.6)
     n = max(3, int((cx1 - cx0) / 90.0))
     for i in range(n):
         bx = cx0 + 20.0 + i * (cx1 - cx0 - 40.0) / max(n - 1, 1)
@@ -755,7 +806,7 @@ def string_line(B, M, p, q, sag=70.0, step=95.0):
 def lantern_post(f, M, lx, ly, h=260.0):
     f.box("lant_post", M["bmetal"], lx, ly, h / 2.0, 9.0, 9.0, h)
     f.box("lant_cap", M["bmetal"], lx, ly, h + 4.0, 26.0, 26.0, 8.0)
-    f.box("lant_glass", M["lens"], lx, ly, h - 22.0, 16.0, 16.0, 40.0)
+    f.box("lant_glass", M["lens"], lx, ly, h - 20.0, 16.0, 16.0, 40.0)
 
 
 def planter_box(f, M, lx, ly, l=150.0, face=0.0, palm=False):
@@ -778,35 +829,47 @@ def planter_box(f, M, lx, ly, l=150.0, face=0.0, palm=False):
 def fire_pit(f, M, lx, ly):
     g = f.sub(lx, ly)
     g.cyl("fire_ring", M["stone"], 0.0, 0.0, 0.0, 48.0, 68.0)
-    g.cyl("fire_inner", M["granite"], 0.0, 0.0, 40.0, 48.0, 52.0)
-    g.cyl("flame", M["flame"], 0.0, 0.0, 48.0, 62.0, 40.0)
+    g.cyl("fire_inner", M["granite"], 0.0, 0.0, 40.0, 44.0, 52.0)
+    g.cyl("flame", M["flame"], 0.0, 0.0, 42.0, 66.0, 36.0)
+    for k in range(10):
+        a = math.radians(k * 36.0)
+        r = 42.0 + (2.0 if k % 2 == 0 else -2.0)
+        g.ell("flame_coal", M["flame"], r * math.cos(a), r * math.sin(a), 48.0,
+              8.0, 7.0, 6.0)
     for k in range(4):
         a = math.radians(k * 90.0 + 45.0)
         lounge_chair(g, M, 150.0 * math.cos(a), 150.0 * math.sin(a), face=math.degrees(a) + 180.0)
 
 
 def glass_rail(f, M, x0, x1, y0, y1, z_base, h=105.0):
-    """Glass balustrade: along x at y0 when x0 != x1, along y at x0 when x0 == x1. Base sits on the deck top."""
+    """Glass balustrade in a steel shoe: glass butted post to shoe to handrail, no floating gaps. Along x
+    at y0 when x0 != x1, along y at x0 when x0 == x1. Base sits on the deck top."""
+    glass = M.get("rail_glass", M["glass"])
     if x0 == x1:
         n = max(2, int(abs(y1 - y0) / 150.0) + 1)
         for i in range(n):
             py = y0 + (y1 - y0) * i / (n - 1)
             f.box("rail_post", M["bmetal"], x0, py, z_base + h / 2.0, 6.0, 6.0, h)
+        f.box("rail_shoe", M["bmetal"], x0, (y0 + y1) / 2.0, z_base + 4.0, 8.0, abs(y1 - y0), 8.0)
         f.box("rail_top", M["bmetal"], x0, (y0 + y1) / 2.0, z_base + h + 2.5, 8.0, abs(y1 - y0), 5.0)
-        f.box("rail_glass", M["glass"], x0, (y0 + y1) / 2.0, z_base + h / 2.0 + 0.5, 1.4, abs(y1 - y0) - 8.0, h - 12.0)
+        f.box("rail_glass", glass, x0, (y0 + y1) / 2.0, z_base + 8.0 + (h - 8.0) / 2.0, 1.4,
+              abs(y1 - y0) - 6.0, h - 8.0)
         return
     n = max(2, int(abs(x1 - x0) / 150.0) + 1)
     for i in range(n):
         px = x0 + (x1 - x0) * i / (n - 1)
         f.box("rail_post", M["bmetal"], px, y0, z_base + h / 2.0, 6.0, 6.0, h)
+    f.box("rail_shoe", M["bmetal"], (x0 + x1) / 2.0, y0, z_base + 4.0, abs(x1 - x0), 8.0, 8.0)
     f.box("rail_top", M["bmetal"], (x0 + x1) / 2.0, y0, z_base + h + 2.5, abs(x1 - x0), 8.0, 5.0)
-    f.box("rail_glass", M["glass"], (x0 + x1) / 2.0, y0, z_base + h / 2.0 + 0.5, abs(x1 - x0) - 8.0, 1.4, h - 12.0)
+    f.box("rail_glass", glass, (x0 + x1) / 2.0, y0, z_base + 8.0 + (h - 8.0) / 2.0, abs(x1 - x0) - 6.0,
+          1.4, h - 8.0)
 
 
 def sign_panel(f, M, label, name, lx, ly, face=0.0, h=250.0, w=260.0):
     g = f.sub(lx, ly, face)
     for s in (-1.0, 1.0):
         g.box("sign_post", M["bmetal"], s * (w / 2.0 - 8.0), 0.0, h / 2.0, 8.0, 8.0, h)
+    g.box("sign_cap", M["bmetal"], 0.0, 0.0, h + 2.5, w + 8.0, 14.0, 5.0)
     g.slab("sign_back", M["granite"], -w / 2.0, w / 2.0, -5.0, 5.0, h - 70.0, h)
     g.slab("sign_glow", M["led"], -w / 2.0 + 6.0, w / 2.0 - 6.0, 5.5, 8.5, h - 64.0, h - 6.0)
     g.text(label, name, 0.0, 9.0, h - 38.0, 90.0, 30.0, WARM)
@@ -853,7 +916,7 @@ def main():
             for sx, sy in ((-500.0, -250.0), (500.0, -250.0), (-500.0, 250.0), (500.0, 250.0)):
                 f.cyl("float_pile", M["bmetal"], sx, sy, -700.0, 0.0, 9.0)
                 f.box("float_cleat", M["steel"], sx, sy, 4.0, 22.0, 8.0, 8.0)
-            bar_run(f, M, -260.0, 0.0, 420.0)
+            bar_run(f, M, -260.0, 0.0, 420.0, rail=1.0)
             for i in range(4):
                 bar_stool(f, M, -195.0, -150.0 + i * 100.0, face=180.0)
             lounge_sofa(f, M, 220.0, -120.0, face=-90.0)
@@ -861,14 +924,14 @@ def main():
             coffee_table(f, M, 220.0, 30.0)
             umbrella(f, M, 380.0, -160.0, "canvas_navy")
             umbrella(f, M, 380.0, 160.0, "canvas_navy")
-            planter_box(f, M, 500.0, 0.0, l=200.0)
+            planter_box(f, M, 440.0, 0.0, l=200.0)
             lantern_post(f, M, -520.0, -270.0)
             lantern_post(f, M, -520.0, 270.0)
             glass_rail(f, M, -550.0, 550.0, -300.0, -300.0, 0.0)
             glass_rail(f, M, -550.0, 550.0, 300.0, 300.0, 0.0)
             glass_rail(f, M, 550.0, 550.0, -300.0, 300.0, 0.0)
             for s in (-1.0, 1.0):
-                f.box("float_mast", M["bmetal"], 480.0, s * 280.0, 150.0, 10.0, 10.0, 340.0)
+                f.box("float_mast", M["bmetal"], 480.0, s * 280.0, 170.0, 10.0, 10.0, 340.0)
             p0 = f.w(480.0, -280.0)
             p1 = f.w(480.0, 280.0)
             string_line(B, M, (p0[0], p0[1], oz + 300.0), (p1[0], p1[1], oz + 300.0), sag=90.0)
@@ -878,7 +941,8 @@ def main():
             lp = f.w(100.0, 0.0)
             point_light("mirage_glow", lp[0], lp[1], oz + 260.0, 40.0, 1400.0)
             take(f, -580.0, 580.0, -330.0, 330.0, -120.0, 420.0)
-            clear.claim(cx - 580.0, cx + 580.0, cy - 330.0, cy + 330.0, INLET_Z - 120.0, INLET_Z + 480.0)
+            ax0, ax1, ay0, ay1 = f.aabb(-580.0, 580.0, -330.0, 330.0)
+            clear.claim(ax0, ax1, ay0, ay1, INLET_Z - 120.0, INLET_Z + 480.0)
             built.append("MIRAGE floating deck bar on the inlet")
             count("places")
     except Exception:  # noqa: BLE001
@@ -905,6 +969,11 @@ def main():
                     if kind == "bar":
                         pts = ((-130, -150), (200, -150), (-130, 150), (200, 150))
                         box = (-140.0, 210.0, -150.0, 150.0)
+                    else:
+                        # Same footprint by measurement (sideboard to 184, planters to 190, sign panel
+                        # to 205 once it faces along the walkway); stated, not inherited from the bar.
+                        pts = ((-130, -150), (200, -150), (-130, 150), (200, 150))
+                        box = (-140.0, 210.0, -150.0, 150.0)
                     gz = flat_ground(W, f, pts, WALK_Z - 30.0, WALK_Z + 34.0, 24.0)
                     fh = face_hit(W, f, 0.0, 150.0, 700.0)
                     wall_ok = fh is not None and fh[1].startswith(("rwl_", "rwi_", "rwb_"))
@@ -916,14 +985,17 @@ def main():
                                 bar_stool(f, M, -75.0, -70.0 + i * 70.0, face=0.0)
                             for s in (-120.0, 120.0):
                                 f.box("shade_post", M["bmetal"], 185.0, s, 120.0, 8.0, 8.0, 240.0)
-                            f.slab("shade_top", M["canvas_cream"], 150.0, 220.0, -140.0, 140.0, 246.0, 252.0)
+                            f.slab("shade_top", M["canvas_cream"], 148.0, 208.0, -140.0, 140.0, 246.0, 252.0)
+                            f.rod("wire", M["bmetal"], (185.0, -120.0, 244.0), (185.0, 120.0, 244.0), 1.6)
                             for i in range(5):
                                 f.ell("bulb", M["bulb"], 185.0, -100.0 + i * 50.0, 238.0, 5.0, 5.0, 5.0)
                             planter_box(f, M, 100.0, -120.0, l=50.0)
                             planter_box(f, M, 100.0, 120.0, l=50.0)
                             lantern_post(f, M, -120.0, -130.0)
                             lantern_post(f, M, 150.0, 130.0)
-                            sign_panel(f, M, slug, name, 200.0, 0.0, face=180.0, h=230.0, w=140.0)
+                            # Faces along the walkway: facing the water ran the 140 cm panel past the
+                            # cleared box into the wall line.
+                            sign_panel(f, M, slug, name, 200.0, 0.0, face=90.0, h=230.0, w=140.0)
                             q0, q1 = f.w(-120.0, -130.0), f.w(150.0, 130.0)
                             string_line(B, M, (q0[0], q0[1], WALK_Z + 262.0),
                                         (q1[0], q1[1], WALK_Z + 262.0), sag=45.0)
@@ -936,17 +1008,15 @@ def main():
                             f.slab("bar_side", M["granite"], 140.0, 180.0, -60.0, 60.0, 0.0, 90.0)
                             f.slab("bar_sidetop", M["marble"], 136.0, 184.0, -64.0, 64.0, 90.0, 94.0)
                             f.slab("bar_sideled", M["led"], 181.0, 183.0, -54.0, 54.0, 70.0, 74.0)
-                            for i in range(6):
-                                by = -50.0 + i * 20.0
-                                f.box("bottle", M["bottle"], 150.0, by, 107.0, 8.0, 8.0, 26.0)
-                                f.box("bottle", M["bottle"], 165.0, by, 107.0, 8.0, 8.0, 26.0)
+                            bottle_row(f, M, 150.0, -50.0, 50.0, 94.0)
+                            bottle_row(f, M, 165.0, -50.0, 50.0, 94.0)
                             for s in (-30.0, 30.0):
                                 bar_stool(f, M, 110.0, s, face=0.0)
                             planter_box(f, M, 160.0, -115.0, l=60.0)
                             planter_box(f, M, 160.0, 115.0, l=60.0)
                             lantern_post(f, M, -120.0, -130.0)
                             lantern_post(f, M, 195.0, 130.0)
-                            sign_panel(f, M, slug, name, 200.0, 0.0, face=180.0, h=230.0, w=160.0)
+                            sign_panel(f, M, slug, name, 200.0, 0.0, face=90.0, h=230.0, w=160.0)
                             q0, q1 = f.w(-120.0, -130.0), f.w(195.0, 130.0)
                             string_line(B, M, (q0[0], q0[1], WALK_Z + 262.0),
                                         (q1[0], q1[1], WALK_Z + 262.0), sag=45.0)
@@ -998,7 +1068,7 @@ def main():
                 f.slab("plaza_band", M["granite"], -420.0, 420.0, 300.0, 320.0, 10.0, 12.0)
                 g = f.sub(0.0, 0.0, dz=12.0)
                 pergola(g, M, -330.0, 330.0, -240.0, -40.0, h=300.0)
-                bar_run(g, M, -140.0, -140.0, 380.0, face=0.0)
+                bar_run(g, M, -140.0, -140.0, 380.0, face=0.0, rail=1.0)
                 for i in range(4):
                     bar_stool(g, M, -75.0, -280.0 + i * 95.0, face=0.0)
                 lounge_sofa(g, M, 180.0, 120.0, face=180.0, cushion="cushion_teal")
