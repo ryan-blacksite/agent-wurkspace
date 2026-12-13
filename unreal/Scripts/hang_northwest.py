@@ -61,6 +61,23 @@ Rules this script keeps:
   InstancedStaticMeshComponent actor per part, mesh and material). No people, no real brands, no browns: whites,
   pale stone, black metal, brushed steel, small brass trim, cream/teal/sage/navy fabric.
 
+Photoreal pass (pass_hang_northwest, Dec 13, a different model family from the author): same places, same
+counts, same prefix and folder; no place moved - the only moved pieces are the front step riser, the pub's
+front planters (the high-table stool rings cut into them) and the pub's west lamp post (it stood inside the
+lounge pergola, its lantern above the rafters).
+Fixes: the parasol canopy was a single open cone, invisible from underneath where people sit - it is now a
+closed fabric shell (outer skin, underside, rim) at 16 facets; the two parasols over the pub's high tables
+intersected (3.1 m across, 2.3 m apart) - they are 2.2 m across now; the pub pergola's rafters passed 1 mm
+under the festoon bulbs - it is 2.5 m tall now; the bar and back-bar bodies floated over the deck - they stand
+on recessed toe kicks; the stool foot ring floated round the pedestal - three spokes tie it in; the roof
+deck's plinth hovered 4 mm over the roof slab - it is 12.8 cm deep and sits into it; the front step was a
+buried two-riser block - it is one 18 cm riser; ground traces now look through hidden actors like the roof
+traces (a hidden building's roof could be taken for the ground); the festoon bulbs, flame tips, stool seats and
+high-table tops are capped (they were open shells). Look: pavers alternate two pale stone tones instead of one
+flat sheet, the glass rails carry a warm LED strip under the handrail, the lamp lanterns are lathed glass
+instead of glowing boxes, and the round pieces you sit at (fire bowl, high tables, stool seats) have smoother
+lathes.
+
 Run in the live editor (PC session only):
     py "Scripts/hang_northwest.py"
 Log: hang_northwest.txt next to this script.
@@ -332,6 +349,7 @@ def build_materials():
     checked first thing in run() before anything is destroyed)."""
     mats = {
         "stone_pale": make_mat("M_Hnwx_StonePale", (0.70, 0.69, 0.66), 0.85, 0.0),
+        "stone_pale2": make_mat("M_Hnwx_StonePale2", (0.65, 0.64, 0.61), 0.88, 0.0),
         "stone_dark": make_mat("M_Hnwx_StoneDark", (0.14, 0.14, 0.15), 0.70, 0.0),
         "black_metal": make_mat("M_Hnwx_BlackMetal", (0.030, 0.032, 0.036), 0.45, 0.7),
         "steel": make_mat("M_Hnwx_Steel", (0.52, 0.54, 0.56), 0.35, 0.9),
@@ -344,6 +362,7 @@ def build_materials():
         "soil": make_mat("M_Hnwx_Soil", (0.040, 0.038, 0.036), 0.95, 0.0),
         "leaf": make_mat("M_Hnwx_Leaf", (0.10, 0.26, 0.09), 0.90, 0.0),
         "glow_warm": make_mat("M_Hnwx_GlowWarm", (1.0, 0.62, 0.28), 0.5, 0.0, emit=6.0),
+        "glow_soft": make_mat("M_Hnwx_GlowSoft", (1.0, 0.70, 0.40), 0.5, 0.0, emit=2.5),
         "flame": make_mat("M_Hnwx_Flame", (1.0, 0.42, 0.10), 0.6, 0.0, emit=5.0),
         "bottle_green": make_mat("M_Hnwx_BottleGreen", (0.05, 0.22, 0.08), 0.15, 0.0, emit=0.7),
         "bottle_amber": make_mat("M_Hnwx_BottleAmber", (0.45, 0.20, 0.03), 0.15, 0.0, emit=0.7),
@@ -626,10 +645,11 @@ ROOF_SPANS = _rect_spans(590.0, 490.0, 298.0, False)
 
 # ------------------------------------------------------------------ the pieces' meshes
 def m_deck(w, d, base_depth):
-    """A deck w x d with its top at z 0: individual pale pavers (3 cm open joints) on a stone base slab/plinth
-    running base_depth below the top (160 cm on the ground, buried past the lowest traced ground; 12 cm on a roof)."""
+    """A deck w x d with its top at z 0: individual pale pavers in two alternating stone tones (3 cm open joints)
+    on a stone base slab/plinth running base_depth below the top (160 cm on the ground, buried past the lowest
+    traced ground; 12.8 cm on a roof, so the plinth sits into the slab instead of hovering 4 mm over it)."""
     plinth = MD().box(-w / 2, w / 2, -d / 2, d / 2, -base_depth, -6.0, 3.0)
-    pavers = MD()
+    pavers_a, pavers_b = MD(), MD()
     nx = max(2, int(round(w / 112.0)))
     ny = max(2, int(round(d / 112.0)))
     tw, td = w / nx, d / ny
@@ -637,8 +657,10 @@ def m_deck(w, d, base_depth):
         for j in range(ny):
             x0 = -w / 2 + i * tw
             y0 = -d / 2 + j * td
-            pavers.box(x0 + 1.6, x0 + tw - 1.6, y0 + 1.6, y0 + td - 1.6, -6.0, 0.0, 0.8)
-    return [("plinth", plinth, "stone_dark"), ("pavers", pavers, "stone_pale")]
+            (pavers_a if (i + j) % 2 == 0 else pavers_b).box(
+                x0 + 1.6, x0 + tw - 1.6, y0 + 1.6, y0 + td - 1.6, -6.0, 0.0, 0.8)
+    return [("plinth", plinth, "stone_dark"), ("pavers_a", pavers_a, "stone_pale"),
+            ("pavers_b", pavers_b, "stone_pale2")]
 
 
 def m_sofa():
@@ -691,16 +713,16 @@ def m_armchair():
 def m_fire_pit():
     """A stone fire bowl: a hollow ring on a base disc, dark coals and crossed logs inside, three emissive flames."""
     stone = MD()
-    stone.cyl(0.0, 0.0, 0.0, 6.0, 58.0, 20)
-    stone.tube(0.0, 0.0, 4.0, 38.0, 56.0, 42.0, 20)
+    stone.cyl(0.0, 0.0, 0.0, 6.0, 58.0, 28)
+    stone.tube(0.0, 0.0, 4.0, 38.0, 56.0, 42.0, 28)
     dark = MD()
-    dark.cyl(0.0, 0.0, 28.0, 34.0, 42.0, 20)
+    dark.cyl(0.0, 0.0, 28.0, 34.0, 42.0, 28)
     dark.bar((-28.0, -8.0, 36.0), (28.0, 8.0, 40.0), 7.0)
     dark.bar((-24.0, 12.0, 38.0), (24.0, -12.0, 42.0), 6.0)
     flame = MD()
     for ox, oy, s in ((0.0, 0.0, 1.0), (-14.0, 6.0, 0.7), (13.0, -5.0, 0.75)):
-        flame.lathe(ox, oy, [(36.0, 12.0 * s), (50.0, 16.0 * s), (66.0, 9.0 * s), (80.0, 2.5 * s)], 12,
-                    top=False, bottom=True)
+        flame.lathe(ox, oy, [(36.0, 12.0 * s), (50.0, 16.0 * s), (66.0, 9.0 * s), (80.0, 2.5 * s)], 16,
+                    top=True, bottom=True)
     return [("stone", stone, "stone_dark"), ("coals", dark, "black_metal"), ("flame", flame, "flame")]
 
 
@@ -733,7 +755,7 @@ def m_dining_chair():
 
 def m_high_table():
     """A round high table: a stone top disc on a black pedestal with a disc base."""
-    top = MD().cyl(0.0, 0.0, 104.0, 109.0, 43.0, 20)
+    top = MD().cyl(0.0, 0.0, 104.0, 109.0, 43.0, 28, bottom=True)
     frame = MD()
     frame.cyl(0.0, 0.0, 4.0, 104.0, 5.0, 12)
     frame.cyl(0.0, 0.0, 0.0, 4.0, 27.0, 16)
@@ -741,19 +763,23 @@ def m_high_table():
 
 
 def m_stool():
-    """A bar stool: a round fabric seat on a black pedestal with a foot ring."""
-    seat = MD().cyl(0.0, 0.0, 77.0, 84.0, 19.5, 18)
+    """A bar stool: a round fabric seat on a black pedestal with a foot ring on three spokes."""
+    seat = MD().cyl(0.0, 0.0, 77.0, 84.0, 19.5, 24, bottom=True)
     frame = MD()
     frame.cyl(0.0, 0.0, 3.0, 77.0, 3.5, 10)
     frame.cyl(0.0, 0.0, 0.0, 3.0, 20.0, 14)
     frame.tube(0.0, 0.0, 24.0, 28.0, 25.0, 22.0, 18)
+    for k in range(3):
+        a = math.radians(120.0 * k)
+        frame.bar((0.0, 0.0, 26.0), (22.0 * math.cos(a), 22.0 * math.sin(a), 26.0), 2.4)
     return [("seat", seat, "fabric_cream"), ("frame", frame, "black_metal")]
 
 
 def m_bar_counter(length):
-    """A bar counter `length` long, front facing +y: a dark stone body with brushed-steel front slats, a pale
-    stone top with an overhang, and a brass foot rail on brackets."""
+    """A bar counter `length` long, front facing +y: a dark stone body on a recessed toe kick with brushed-steel
+    front slats, a pale stone top with an overhang, and a brass foot rail on brackets."""
     body = MD().box(-length / 2, length / 2, -29.0, 29.0, 10.0, 106.0, 2.0)
+    body.box(-length / 2 + 8.0, length / 2 - 8.0, -23.0, 23.0, 0.0, 10.0, 1.0)   # toe kick: the counter stands on the deck
     slats = MD()
     n = max(3, int(length / 36.0))
     for i in range(n):
@@ -773,6 +799,7 @@ def m_back_bar(length):
     (bottles stand on them, placed by the place builder), a pale top and a warm glow strip under the top shelf."""
     body = MD()
     body.box(-length / 2, length / 2, -22.0, 22.0, 4.0, 88.0, 2.0)
+    body.box(-length / 2 + 6.0, length / 2 - 6.0, -20.0, 20.0, 0.0, 4.0, 1.0)   # toe kick: the cabinet stands on the deck
     body.box(-length / 2, length / 2, -22.0, -17.0, 88.0, 250.0, 1.0)
     for ux in (-length / 2 + 6.0, -4.0, length / 2 - 14.0):
         body.box(ux, ux + 8.0, -18.0, 18.0, 0.0, 250.0, 1.0)
@@ -841,8 +868,15 @@ def m_communal_table():
 
 
 def m_parasol():
-    """A market parasol: an octagonal fabric canopy (lathe with 8 facets) on a dark pole with a round base."""
-    canopy = MD().lathe(0.0, 0.0, [(196.0, 155.0), (222.0, 72.0), (238.0, 28.0)], 8, top=True)
+    """A market parasol: a closed fabric canopy (16 facets: outer skin, underside and rim, so it is not
+    see-through from below) on a dark pole with a round base. 2.2 m across, so two can stand on one pub deck
+    without their canopies intersecting."""
+    canopy = MD().lathe(0.0, 0.0, [(196.0, 110.0), (214.0, 78.0), (228.0, 45.0), (238.0, 22.0)], 16, top=True)
+    under = MD().lathe(0.0, 0.0, [(196.0, 107.0), (214.0, 75.0), (228.0, 42.0), (238.0, 20.0)], 16,
+                       top=False, inner=True)
+    canopy.add(under)
+    canopy.annulus(0.0, 0.0, 196.0, 110.0, 107.0, 16, -1.0)
+    canopy.disc(0.0, 0.0, 237.5, 20.0, 16, -1.0)   # closes the underside's top: the outer cap faces up only
     pole = MD()
     pole.cyl(0.0, 0.0, 0.0, 254.0, 2.6, 10)
     pole.cyl(0.0, 0.0, 0.0, 5.0, 26.0, 14)
@@ -875,7 +909,7 @@ def m_lamp_post():
     frame.cyl(0.0, 0.0, 286.0, 294.0, 5.0, 10)
     frame.lathe(0.0, 0.0, [(330.0, 20.0), (350.0, 13.0), (358.0, 2.0)], 8, top=False, bottom=True)
     frame.cyl(0.0, 0.0, 356.0, 366.0, 2.5, 8)
-    glow = MD().box(-11.0, 11.0, -11.0, 11.0, 300.0, 332.0, 2.0)
+    glow = MD().lathe(0.0, 0.0, [(300.0, 7.0), (306.0, 11.0), (324.0, 11.0), (332.0, 7.0)], 8, top=True, bottom=True)
     return [("frame", frame, "black_metal"), ("glow", glow, "glow_warm")]
 
 
@@ -884,13 +918,14 @@ def m_festoon_pole(h):
     md = MD()
     md.cyl(0.0, 0.0, 0.0, h, 3.2, 10)
     md.cyl(0.0, 0.0, 0.0, 4.0, 15.0, 12)
-    md.lathe(0.0, 0.0, [(h, 1.0), (h + 4.0, 5.0), (h + 9.0, 5.5), (h + 14.0, 1.0)], 10, top=False)
+    md.lathe(0.0, 0.0, [(h, 1.0), (h + 4.0, 5.0), (h + 9.0, 5.5), (h + 14.0, 1.0)], 10, top=True)
     return [("frame", md, "black_metal")]
 
 
 def m_bulb():
-    """One festoon bulb: a small lathed globe hanging below its cable point (origin at the cable)."""
-    md = MD().lathe(0.0, 0.0, [(-9.5, 0.7), (-6.5, 2.8), (-3.0, 2.9), (-1.2, 1.3)], 10, top=False, bottom=False)
+    """One festoon bulb: a small lathed globe hanging below its cable point (origin at the cable), closed top
+    and bottom so no hole shows when seen from below."""
+    md = MD().lathe(0.0, 0.0, [(-9.5, 0.7), (-6.5, 2.8), (-3.0, 2.9), (-1.2, 1.3)], 10, top=True, bottom=True)
     return [("glow", md, "glow_warm")]
 
 
@@ -918,7 +953,8 @@ def m_sign():
 
 
 def m_glass_rail(length):
-    """A glass balustrade `length` long: dark posts and a bottom shoe, a glass pane, a brushed-steel top rail."""
+    """A glass balustrade `length` long: dark posts and a bottom shoe, a glass pane, a brushed-steel top rail
+    and a warm LED strip tucked under the rail."""
     frame = MD()
     frame.box(-length / 2, length / 2, -4.5, 4.5, 0.0, 13.0, 1.0)
     n = max(2, int(round(length / 190.0)) + 1)
@@ -927,7 +963,9 @@ def m_glass_rail(length):
         frame.box(x - 3.0, x + 3.0, -3.5, 3.5, 13.0, 104.0, 0.6)
     glass = MD().box(-length / 2 + 9.0, length / 2 - 9.0, -0.8, 0.8, 16.0, 102.0, 0.3)
     top = MD().box(-length / 2, length / 2, -4.0, 4.0, 104.0, 110.0, 1.2)
-    return [("frame", frame, "black_metal"), ("glass", glass, "glass"), ("toprail", top, "steel")]
+    led = MD().box(-length / 2 + 9.0, length / 2 - 9.0, -1.5, 1.5, 102.2, 104.0, 0.4)
+    return [("frame", frame, "black_metal"), ("glass", glass, "glass"), ("toprail", top, "steel"),
+            ("led", led, "glow_soft")]
 
 
 def m_step():
@@ -940,7 +978,7 @@ def build_meshes():
     specs = [
         ("deck_pub", m_deck(1500.0, 950.0, PLINTH_DEPTH)),
         ("deck_beer", m_deck(1900.0, 1300.0, PLINTH_DEPTH)),
-        ("deck_roof", m_deck(1300.0, 1100.0, 12.0)),
+        ("deck_roof", m_deck(1300.0, 1100.0, 12.8)),
         ("sofa", m_sofa()),
         ("armchair", m_armchair()),
         ("fire_pit", m_fire_pit()),
@@ -957,7 +995,7 @@ def build_meshes():
         ("bench320", m_bench(320.0)),
         ("communal_table", m_communal_table()),
         ("parasol", m_parasol()),
-        ("pergola_pub", m_pergola(560.0, 300.0, 265.0)),
+        ("pergola_pub", m_pergola(560.0, 300.0, 250.0)),
         ("pergola_roof", m_pergola(640.0, 420.0, 260.0)),
         ("canopy_beer", m_pergola(600.0, 280.0, 285.0)),
         ("lamp_post", m_lamp_post()),
@@ -1296,7 +1334,7 @@ def try_pub(global_kit, clear, cx, cy, yaw, name, fab, accent, block):
     rng = random.Random(OP.seed("pub-%s-%d-%d" % (name, int(cx), int(cy))))
     kit = Kit(cx, cy, deck_top + 0.4, yaw)
     kit.put("deck_pub", 0.0, 0.0, -0.4)
-    kit.put("step", 0.0, 475.0 + 28.0, -38.4)
+    kit.put("step", 0.0, 475.0 + 28.0, -18.4)   # one 18 cm riser below the pavers, not a buried two-riser block
     bar_run(kit, -180.0, -285.0, "bar360", "backbar360", 360.0, fab, rng)
     kit.put("bar360", 300.0, -285.0, 0.0)      # a second counter run along the back, no stools (standing room)
     counter_bottles(kit, 300.0, -285.0, 360.0, 112.0, rng)
@@ -1309,9 +1347,11 @@ def try_pub(global_kit, clear, cx, cy, yaw, name, fab, accent, block):
         for dx, dy in ((-58.0, 0.0), (58.0, 0.0)):
             kit.put("stool", hx + dx, hy + dy, 0.0, 0.0, repl={"seat": accent})
         bump("parasols")
-    for px, py in ((-630.0, -350.0), (630.0, -350.0), (-630.0, 350.0), (630.0, 350.0)):
+    for px, py in ((-630.0, -350.0), (630.0, -350.0)):
         planter_at(kit, px, py)
-    kit.put("lamp_post", -560.0, 415.0, 0.0)
+    for px in (-630.0, 630.0):        # front pair 35 cm further in: the high-table stool rings reached into them
+        planter_at(kit, px, 385.0)
+    kit.put("lamp_post", -560.0, 120.0, 0.0)   # clear of the lounge pergola (its lantern was above the rafters)
     kit.put("lamp_post", 560.0, 415.0, 0.0)
     sign_at(kit, 120.0, 432.0, name)
     kit.put("cable_pub", 0.0, 0.0, 0.0)
@@ -1335,7 +1375,7 @@ def try_beer_garden(global_kit, clear, cx, cy, yaw, name, fab, accent, block):
     rng = random.Random(OP.seed("beer-%d-%d" % (int(cx), int(cy))))
     kit = Kit(cx, cy, deck_top + 0.4, yaw)
     kit.put("deck_beer", 0.0, 0.0, -0.4)
-    kit.put("step", 0.0, 650.0 + 28.0, -38.4)
+    kit.put("step", 0.0, 650.0 + 28.0, -18.4)   # one 18 cm riser below the pavers, not a buried two-riser block
     kit.put("canopy_beer", 0.0, -500.0, 0.0)
     bar_run(kit, 0.0, -440.0, "bar520", "backbar520", 520.0, fab, rng)
     for ty in (-80.0, 220.0):
@@ -1486,6 +1526,9 @@ def run():
 
     clear = CC.Clearance(own_prefix=P, log=log)
     _IGN[:] = hidden_actors()
+    # ground traces look through the same hidden actors the roof/surface traces do: a hidden old building
+    # keeps its collision, so without this a deck could stand on its buried roof instead of the block ground
+    clear._ignore = list(_IGN)
     log("traces look through %d hidden actors (and HLOD stand-ins)" % len(_IGN))
 
     blocks = DP.theme_blocks(THEME)
@@ -1593,6 +1636,9 @@ def run():
     log("places: %d pubs, %d beer garden(s), %d roof lounges (aim 6-12, at least two on roofs)" %
         (COUNT.get("pubs", 0), COUNT.get("beer gardens", 0), COUNT.get("roof lounges", 0)))
     log("skipped %d spots that were not clear" % clear.skipped)
+    log("photoreal pass: parasol underside closed and sized to clear, pergola under the festoon, bar toe kicks, "
+        "stool foot-ring spokes, rail LED, two-tone pavers, roof deck seated on its slab, one-riser steps, "
+        "smoother round pieces, capped shells; moved the pub front planters and west lamp post clear")
 
 
 try:
