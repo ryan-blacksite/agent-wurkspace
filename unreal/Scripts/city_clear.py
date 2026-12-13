@@ -56,6 +56,7 @@ VEG_WORDS = re.compile(r"(?<!s)tree|palm|shrub|bush|hedge|scrub|olive|frond|fern
 NOT_VEG_WORDS = re.compile(r"planter|(?<![a-z])pot|grate|glass|frame|door|sign|canopy|wall|tower")
 
 _SKIP_CLASSES = ("Landscape", "LandscapeProxy", "LandscapeStreamingProxy", "WorldPartitionHLOD")
+_HLOD_CLASSES = ("WorldPartitionHLOD",)
 
 
 def _boxes_overlap(a, b, m=0.0):
@@ -309,7 +310,7 @@ class Clearance:
             self._ignore = [a for a in self.eas.get_all_level_actors() if a.get_actor_label().startswith(self.own)]
         # Dec 11: the first hit over the city was World Partition's HLOD landscape proxy at z 0, 38 m above the
         # streets (z -3800), so jobs 27 and 32 floated; under trees it was the leaf canopy. Trace again past:
-        #   - HLOD / landscape-proxy actors (render stand-ins, not ground), and
+        #   - HLOD actors (render stand-ins, not ground), and
         #   - a hit partway up an obstacle box (taller than SURFACE_H), such as a tree's leaves; top faces (decks, pads, roofs) count.
         # Thin things (roads, pavers, slabs, roof slabs) still count as ground, as before.
         ignore = list(self._ignore)
@@ -327,7 +328,9 @@ class Clearance:
             a = t[9] if len(t) > 9 else None
             if a is None:
                 return z
-            if a.get_class().get_name().startswith(_SKIP_CLASSES) or "HLOD" in a.get_actor_label() \
+            # Dec 13: LandscapeStreamingProxy actors ARE the landscape here (with collision); skipping them made every
+            # lot on bare landscape read "no ground" (the Strip, Arts, the outskirts). Only HLOD stand-ins are skipped.
+            if a.get_class().get_name().startswith(_HLOD_CLASSES) or "HLOD" in a.get_actor_label() \
                     or self._obstacle_top(x, y, z):
                 ignore.append(a)
                 continue
