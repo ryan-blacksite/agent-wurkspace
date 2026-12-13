@@ -56,6 +56,18 @@ fallbacks, so pieces land only on verified-clear ground beside or below the vill
       `top` and `exit` points are written at run time to unreal/Content/Rides/amhlx_1.json, and a trigger actor
       labelled amhlx_ride_1 carrying the tag WurkRide is spawned at the tower platform.
 
+Photoreal pass (pass_amen_hillside, job 487, Dec 13): same script, prefix, folder, blocks and siting; nothing
+moved between blocks. Fixes, each at its line: basin wet bands sat exactly flush with the basin walls' inner
+faces (now 1 cm proud of them); the infinity shoe and clamp bars sat flush with the glass edge's inner face
+(now 1 cm proud of it); the waterfall bright streaks floated 2 cm off the sheet face and the core 7 cm behind
+it (now embedded 1 cm); the pool entry's top step poked 2 cm above the deck (treads respread so the top step
+sits 16 cm under the deck and 8 cm over the water); the flume floor floated 1 cm over the tower platform and
+its water strip 0.5 cm over the floor (now embedded); the grotto lantern floated with nothing holding it (now
+a steel arm back into the cliff and a drop rod). Moves (same blocks, same decks): grotto front glass rail
+w-200 to w-60 and infinity side rails d-80 to d-40 so the rail corners close. Look: basin shells are pale
+plaster (M_PLZ_White) instead of dark glass, so the water reads over a bright high-end interior. No actor
+hidden, nothing destroyed but amhlx_*, no people, bark and planter soil the only browns.
+
 Invented names only, no real brands, no people. Whites, pale stone, dark stone, glass, brushed and black metal,
 warm light; green planting; no browns on anything built (bark trunks and planter soil only).
 
@@ -104,7 +116,7 @@ MATS = {
     "rock": ["/Game/Bay/MI_Bay_Rock", "/Game/City/RealBuildings/M_RB_DarkStone"],
     "wetstone": ["/Game/City/Plazas/M_PLZ_StoneDark", "/Game/City/RealBuildings/M_RB_DarkStone"],
     "glass": ["/Game/City/Rooftops/M_Roof_Glass", "/Game/City/Storefronts/M_SF_Glass"],
-    "basin": ["/Game/City/Rooftops/M_Roof_Glass", "/Game/City/Storefronts/M_SF_Glass"],
+    "basin": ["/Game/City/Plazas/M_PLZ_White", "/Game/City/Rooftops/M_Roof_Glass"],
     "black_metal": ["/Game/City/Storefronts/M_SF_BlackMetal", "/Game/City/Plazas/M_PLZ_DarkMetal"],
     "black": ["/Game/City/Storefronts/M_SF_Black", "/Game/City/Plazas/M_PLZ_DarkMetal"],
     "steel": ["/Game/City/StreetLife/M_Lifex_BrushedSteel", "/Game/City/Plazas/M_PLZ_Steel"],
@@ -588,9 +600,9 @@ def build_basin(f, bcx, bcy, bw, bd, s, deck, front="stone", back="coping", ladd
     f.box("basin_floor", "basin", bcx, bcy, deck - 165.0, deck - 140.0, bw + 28.0, bd + 28.0)
     for sx in (-1.0, 1.0):
         f.box("basin_wall", "basin", bcx + sx * (bw / 2.0 + 7.0), bcy, deck - 165.0, deck, 14.0, bd + 28.0)
-        f.box("wet_band", "wetstone", bcx + sx * (bw / 2.0 - 2.0), bcy, deck - 24.0, deck - 8.0, 4.0, bd)
+        f.box("wet_band", "wetstone", bcx + sx * (bw / 2.0 - 3.0), bcy, deck - 24.0, deck - 8.0, 4.0, bd)
     f.box("basin_wall", "basin", bcx, bcy - s * (bd / 2.0 + 7.0), deck - 165.0, deck, bw + 28.0, 14.0)
-    f.box("wet_band", "wetstone", bcx, bcy - s * (bd / 2.0 - 2.0), deck - 24.0, deck - 8.0, bw, 4.0)
+    f.box("wet_band", "wetstone", bcx, bcy - s * (bd / 2.0 - 3.0), deck - 24.0, deck - 8.0, bw, 4.0)
     f.box("pool_water", "water", bcx, bcy, deck - 32.0, deck - 24.0, bw, bd)
     # coping on the back and side walls (butted, no corner overlaps), glass or coping on the downhill front
     if back == "coping":
@@ -601,8 +613,8 @@ def build_basin(f, bcx, bcy, bw, bd, s, deck, front="stone", back="coping", ladd
     if front == "glass":
         gy = bcy + s * (bd / 2.0 + 4.0)
         f.box("infinity_glass", "glass", bcx, gy, deck - 165.0, deck - 14.0, bw + 14.0, 8.0)
-        f.box("infinity_shoe", "steel", bcx, gy + s * 2.0, deck - 165.0, deck - 128.0, bw + 14.0, 12.0)
-        f.box("infinity_clamp", "black_metal", bcx, gy + s * 2.0, deck - 22.0, deck - 14.0, bw + 14.0, 12.0)
+        f.box("infinity_shoe", "steel", bcx, gy + s * 3.0, deck - 165.0, deck - 128.0, bw + 14.0, 12.0)
+        f.box("infinity_clamp", "black_metal", bcx, gy + s * 3.0, deck - 22.0, deck - 14.0, bw + 14.0, 12.0)
     else:
         f.box("coping", "limestone", bcx, bcy + s * (bd / 2.0 + 37.0), deck - 0.5, deck + 7.0, bw + 14.0, 60.0)
     if ledge:                                               # submerged bench ledge along the back wall
@@ -610,7 +622,7 @@ def build_basin(f, bcx, bcy, bw, bd, s, deck, front="stone", back="coping", ladd
     # submerged entry steps at the -lx end, tops stepping down into the water
     for k in range(4):
         f.box("pool_step", "limestone", bcx - bw / 2.0 + 17.0 + k * 34.0, bcy - s * (bd / 2.0 - 190.0),
-              deck - 150.0 + k * 38.0, deck - 112.0 + k * 38.0, 34.0, 380.0)
+              deck - 152.0 + k * 34.0, deck - 118.0 + k * 34.0, 34.0, 380.0)
     if ladder:
         for ly in (bcy - 170.0, bcy + 170.0):
             f.cyl("ladder_rail", "steel", bcx + bw / 2.0 - 40.0, ly, deck - 140.0, deck + 75.0, 2.6)
@@ -758,8 +770,8 @@ def build_infinity(b, clear, rng, block, name):
     olive(f, rng, -(w / 2.0 - 220.0), -sg * (d / 2.0 - 200.0), deck + 53.0, 380.0)
     string_posts(f, rng, -bw / 2.0, bw / 2.0, -sg * (d / 2.0 - 115.0), deck)
     # glass rails on the two side edges; the downhill edge is the open infinity edge by design
-    glass_rail(f, -(w / 2.0 - 25.0), 0.0, d - 80.0, deck, yaw=90.0)
-    glass_rail(f, w / 2.0 - 25.0, 0.0, d - 80.0, deck, yaw=90.0)
+    glass_rail(f, -(w / 2.0 - 25.0), 0.0, d - 40.0, deck, yaw=90.0)
+    glass_rail(f, w / 2.0 - 25.0, 0.0, d - 40.0, deck, yaw=90.0)
     for sx in (-1.0, 1.0):
         bollard(f, sx * (w / 2.0 - 120.0), sg * (d / 2.0 - 120.0), deck)
     name_sign(f, f"sign_pool_{block}", name, w / 2.0 - 460.0, -sg * (d / 2.0 - 200.0), deck, -90.0 * sg)
@@ -814,6 +826,11 @@ def build_grotto(b, clear, rng, block):
     f.box("grotto_cave", "wetstone", mouth_cx, rock_u, deck, deck + 430.0, 1100.0, 360.0)
     mouth_ly = sg * (-d / 2.0 + 480.0)
     f.ell("grotto_lantern", "bulb", mouth_cx, mouth_ly, deck + 300.0, 16.0, 16.0, 20.0)
+    # steel hanger arm back into the cliff and a drop rod, so the lantern hangs from something, not the air
+    arm_ly0 = rock_u - sg * 40.0
+    f.boxc("lantern_arm", "black_metal", mouth_cx, (arm_ly0 + mouth_ly) / 2.0, deck + 330.0,
+           8.0, abs(mouth_ly - arm_ly0), 8.0)
+    f.cyl("lantern_drop", "black_metal", mouth_cx, mouth_ly, deck + 320.0, deck + 334.0, 2.0)
     f.light(f"grotto_mouth_{block}", mouth_cx, mouth_ly, deck + 260.0, 110.0, 1000.0)
     # planting slab on top of the cliff with shrubs and an olive
     top_ly = rock_u - sg * 60.0
@@ -836,9 +853,9 @@ def build_grotto(b, clear, rng, block):
         pitch = math.degrees(math.atan2(z1 - z0, run))
         uc, zc = (u0 + u1) / 2.0, (z0 + z1) / 2.0
         f.boxc("falls_sheet", "jet", 420.0, sg * uc, zc, seg, 560.0, 8.0, yaw=90.0 * sg, pitch=pitch)
-        f.boxc("falls_core", "jet", 420.0, sg * (uc - 14.0), zc, seg, 260.0, 6.0, yaw=90.0 * sg, pitch=pitch)
+        f.boxc("falls_core", "jet", 420.0, sg * (uc - 5.0), zc, seg, 260.0, 6.0, yaw=90.0 * sg, pitch=pitch)
         for dx in (-170.0, 170.0):                        # bright streaks on the front face
-            f.boxc("falls_streak", "foam", 420.0 + dx, sg * (uc + 8.0), zc, seg, 70.0, 4.0,
+            f.boxc("falls_streak", "foam", 420.0 + dx, sg * (uc + 5.0), zc, seg, 70.0, 4.0,
                    yaw=90.0 * sg, pitch=pitch)
     land_ly = sg * pts_u[-1][0]
     for k in range(6):                                    # foam where the sheet lands
@@ -856,7 +873,7 @@ def build_grotto(b, clear, rng, block):
     planter_box(f, -(bw / 2.0 + 225.0), bcy_l, deck, 320.0, 320.0, 55.0)
     olive(f, rng, -(bw / 2.0 + 225.0), bcy_l, deck + 53.0, 380.0)
     # glass rail along the front (downhill) deck edge, bollards, sign, warm light over the falls
-    glass_rail(f, 0.0, sg * (d / 2.0 - 25.0), w - 200.0, deck, yaw=0.0)
+    glass_rail(f, 0.0, sg * (d / 2.0 - 25.0), w - 60.0, deck, yaw=0.0)
     for sx in (-1.0, 1.0):
         bollard(f, sx * (w / 2.0 - 120.0), sg * (d / 2.0 - 120.0), deck)
     name_sign(f, f"sign_grotto_{block}", GROTTO_NAME, -(w / 2.0 - 430.0), sg * (d / 2.0 - 170.0), deck, -90.0 * sg)
@@ -1009,7 +1026,7 @@ def build_slide(b, clear, rng, block, ride_n):
     water_top = spl_deck - 24.0
     # flume centreline: from the platform edge, one gentle bend away from the stair side, easing into the pool
     bend = -200.0 if s["access"] == "stairs" else 200.0
-    p0 = (twc - 470.0, 0.0, deck_top + 6.0)
+    p0 = (twc - 470.0, 0.0, deck_top + 4.0)
     p_end = (spc + 250.0, 0.0, water_top + 150.0)
     pts = [p0]
     nseg = 9
@@ -1030,7 +1047,7 @@ def build_slide(b, clear, rng, block, ride_n):
         heading = math.degrees(math.atan2(dly, dlx))                      # rel to the frame's lx axis
         pitch = math.degrees(math.atan2(bz - az, horiz))                  # +x end rises with positive pitch
         f.boxc("flume_floor", "slide", mx, my, mz, seg, flume_w, 10.0, yaw=heading, pitch=pitch)
-        f.boxc("flume_water", "jet", mx, my, mz + 7.0, seg, 78.0, 3.0, yaw=heading, pitch=pitch)
+        f.boxc("flume_water", "jet", mx, my, mz + 6.0, seg, 78.0, 3.0, yaw=heading, pitch=pitch)
         px, py = -math.sin(math.radians(heading)), math.cos(math.radians(heading))
         for sgn in (-1.0, 1.0):
             f.boxc("flume_wall", "slide", mx + sgn * (flume_w / 2.0 + 6.0) * px, my + sgn * (flume_w / 2.0 + 6.0) * py,
