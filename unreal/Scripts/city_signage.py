@@ -952,7 +952,10 @@ def name_sign(B, M, x, y, g, av_name, cr_name):
     z2 = z1 + BLADE_H + 6.0                                                         # upper blade: the cross street's
     name_blade(B, M, x, y, z2, 90.0, cr_name)
     B.cyl("sn_cast", M["galv"], x, y, z1 + BLADE_H / 2.0 - 1.0, z2 - BLADE_H / 2.0 + 1.0, POLE_R + 0.8)
-    B.cyl("sn_spine", M["galv"], x, y, z1 - BLADE_H / 2.0 - 1.0, z2 + BLADE_H / 2.0 + 1.0, 2.0)  # slot bosses
+    # fix_city_signage (job 127): the old 2 cm sn_spine ran the full height through both blades and the
+    # lettering (faces sit 0.65 cm off the axis, text 1.0 cm off it, both inside the 2 cm radius), so it is
+    # gone. The three sn_cast collars already bridge pole/blades/gap with 1 cm slot seats at each blade edge,
+    # and no metal now passes through any blade face or lettering.
     B.cyl("sn_cast", M["galv"], x, y, z2 + BLADE_H / 2.0 - 1.0, z2 + BLADE_H / 2.0 + 4.0, POLE_R + 0.8)
     B.dome("sn_cap", M["galv"], x, y, z2 + BLADE_H / 2.0 + 4.0, POLE_R + 0.8, 5.0)
     return z2 + BLADE_H / 2.0 + 7.0
