@@ -50,9 +50,26 @@ Rules kept:
 
 Builders (Batch, Frame, World traces, spot_ok) are adapted from rw_life.py under this job's prefix.
 
+Photoreal pass (pass_night_riverwalk, job 503), editing this script in place: same nl333x_ prefix, folder,
+light budget and every placement (nothing moved, nothing hidden, nothing destroyed beyond nl333x_*).
+Bug fixes: the falls lantern head floated - the post stopped 3 cm under the globe (post now runs into the
+globe as a socket, as the festoon poles always did); the facade lantern's solid lens box filled the same
+space as its four corner posts (the glass is now 9 cm between the posts, butting the caps) and the posts
+ran 1 cm into the caps (now 20 cm, butting them).
+Look: the lit pieces are lit glass, not solid emissive lumps - festoon and falls globes are opal glass
+shells (new M_Nl333x_GlobeGlass, translucent) over warm filament cores, and the facade lanterns are clear
+warm glass (new M_Nl333x_LantGlass) in their black frames with a filament core and a steel finial on the
+cap. The water-edge and inlet strips are now recessed profiles: dark metal channel rails butting the
+paving edge to edge with the warm diffuser 0.5 cm below the rail tops, so they read as trimmed LED
+profiles in the paving instead of glowing slabs lying on it. Festoon and falls posts get anchor bolts on
+their base plates. Glass, cores and diffusers cast no shadows. No browns, no people; the tubular poles and
+hardware stay as turned cylinders and boxes (real proportions, real materials - there are no street-furniture
+meshes in the project for these pieces, the same call the merged photoreal passes made).
+
 Run in the live editor (PC session only, after jobs 54-59 and 201 are in the level):
     py "Scripts/night_riverwalk.py"
 Log: night_riverwalk.txt next to this script.
+Model: Qwen4 35B A3B
 """
 import math
 import os
@@ -203,6 +220,8 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("bulb", "wire", "led", "lens", "glow")
+# Lit glass shells and filament cores never cast either: they are light, not geometry.
+NO_SHADOW_SUFFIX = ("_glass", "_core")
 
 
 class Batch:
@@ -241,7 +260,8 @@ class Batch:
         for (key, mesh, mname), (mat, ts) in self.q.items():
             names[key] = names.get(key, 0) + 1
             label = key if names[key] == 1 else f"{key}_{mname}"
-            ism_actor(label, mesh, mat, ts, shadow=not key.startswith(NO_SHADOW))
+            ism_actor(label, mesh, mat, ts,
+                      shadow=not (key.startswith(NO_SHADOW) or key.endswith(NO_SHADOW_SUFFIX)))
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
         count("instances", n)
@@ -333,7 +353,6 @@ SF = "/Game/City/Storefronts/MI/"
 MAT_SPEC = {
     "led": (SF + "MI_SF_WarmStrip", "M_Nl333x_WarmStrip", (1.0, 0.6, 0.28), 0.5, 0.0, 10.0),
     "bulb": (LX + "M_Lifex_BulbWarm", "M_Nl333x_Bulb", (1.0, 0.78, 0.5), 0.4, 0.0, 12.0),
-    "lens": (SF + "MI_SF_WarmDisc", "M_Nl333x_WarmDisc", (1.0, 0.85, 0.65), 0.5, 0.0, 14.0),
     "bmetal": (SF + "MI_SF_BlackMetal", "M_Nl333x_BlackMetal", (0.02, 0.02, 0.022), 0.40, 0.85, 0.0),
     "black": (LX + "M_Lifex_Black", "M_Nl333x_Black", (0.012, 0.012, 0.013), 0.40, 0.0, 0.0),
     "steel": (LX + "M_Lifex_BrushedSteel", "M_Nl333x_Steel", (0.56, 0.56, 0.57), 0.32, 1.0, 0.0),
@@ -342,7 +361,7 @@ MAT_SPEC = {
 }
 
 
-def make_mat(name, rgb, rough, metal, emit):
+def make_mat(name, rgb, rough, metal, emit, opacity=None):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
@@ -354,6 +373,8 @@ def make_mat(name, rgb, rough, metal, emit):
         m.set_editor_property("used_with_instanced_static_meshes", True)
     except Exception as e:  # noqa: BLE001
         log(f"  note: {name}: used_with_instanced_static_meshes not set ({e})")
+    if opacity is not None:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     col = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
     col.set_editor_property("constant", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.connect_material_property(col, "", MP.MP_BASE_COLOR)
@@ -367,6 +388,10 @@ def make_mat(name, rgb, rough, metal, emit):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
         mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        o = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 450)
+        o.set_editor_property("r", float(opacity))
+        mel.connect_material_property(o, "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
 
@@ -386,6 +411,11 @@ def build_materials():
         else:
             reused += 1
         M[key] = mat
+    # Lit glass: opal globes on the festoon and falls posts, and clear warm glass in the facade lanterns,
+    # each over a glowing filament core (an opaque emissive solid reads as a lump, not as a lit lamp).
+    M["globe_glass"] = make_mat("M_Nl333x_GlobeGlass", (0.95, 0.87, 0.72), 0.30, 0.0, 0.5, opacity=0.40)
+    M["lant_glass"] = make_mat("M_Nl333x_LantGlass", (0.95, 0.85, 0.68), 0.12, 0.0, 0.0, opacity=0.30)
+    made += 2
     log(f"materials: {reused} reused from the street-life and storefront kits, {made} made in {ASSETS}")
     return M
 
@@ -612,7 +642,8 @@ def edge_strips(clear, W, B, M):
             xs = (min(p0[0], p1[0], pm[0]), max(p0[0], p1[0], pm[0]))
             ys = (min(p0[1], p1[1], pm[1]), max(p0[1], p1[1], pm[1]))
             ztop = max(zs)
-            bad = blockers(clear, (xs[0], xs[1], ys[0], ys[1], ztop, ztop + 3.0), 3.0)
+            # the check box covers the whole profile (rails reach 4.3 cm off the chord line), not just the chord
+            bad = blockers(clear, (xs[0] - 6.0, xs[1] + 6.0, ys[0] - 6.0, ys[1] + 6.0, ztop, ztop + 3.0), 3.0)
             if bad:
                 skip(f"water-edge strip: {bad[0]} in the way")
                 skipped += 1
@@ -620,8 +651,15 @@ def edge_strips(clear, W, B, M):
                 continue
             chord = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
             yaw = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
-            # 4 cm short of the chord: neighbours butt without overlapping (no coplanar top faces)
-            B.box("led_strip", M["led"], pm[0], pm[1], ztop + 0.75, chord - 4.0, 7.0, 3.5, yaw=yaw)
+            # A recessed LED profile, not a glowing slab on the paving: dark metal channel rails butting the
+            # paving edge to edge, the warm diffuser between them 0.5 cm below the rail tops. 4 cm short of
+            # the chord: neighbours butt without overlapping (no coplanar top faces).
+            pr = math.radians(yaw)
+            nx, ny = -math.sin(pr), math.cos(pr)          # unit vector across the run
+            B.box("led_diff", M["led"], pm[0], pm[1], ztop + 0.7, chord - 4.0, 5.4, 2.6, yaw=yaw)
+            for sgn in (-1.0, 1.0):
+                B.box("strip_rail", M["bmetal"], pm[0] + sgn * 3.5 * nx, pm[1] + sgn * 3.5 * ny,
+                      ztop + 0.75, chord - 4.0, 1.6, 3.5, yaw=yaw)
             made += 1
             th = t1
         log(f"water-edge strip ({'outer bank' if side > 0 else 'island'}): {made} segments so far")
@@ -652,7 +690,10 @@ def inlet_strips(clear, W, B, M):
                 skip(f"inlet strip: {bad[0]} in the way")
                 y = y1
                 continue
-            B.box("led_strip", M["led"], xs_, ym, h[0] + 0.75, 6.0, 392.0, 3.5)
+            # The same recessed profile as the walkways: channel rails with the diffuser 0.5 cm below them
+            B.box("led_diff", M["led"], xs_, ym, h[0] + 0.7, 5.4, 392.0, 2.6)
+            for sgn in (-1.0, 1.0):
+                B.box("strip_rail", M["bmetal"], xs_ + sgn * 3.5, ym, h[0] + 0.75, 1.6, 392.0, 3.5)
             made += 1
             y = y1
     count("inlet_strips", made)
@@ -693,10 +734,16 @@ def festoon_poles(clear, W, B, M):
             take(f, -18.0, 18.0, -18.0, 18.0, 0.0, POLE_H + 8.0)
             g = f.sub(0.0, 0.0)
             g.cyl("pole_base", M["granite"], 0.0, 0.0, 0.0, 3.0, 14.0)
+            # anchor bolts standing on the base plate, clear of the pole sleeve
+            for k in range(4):
+                ba = math.radians(45.0 + k * 90.0)
+                g.cyl("base_bolt", M["steel"], 10.0 * math.cos(ba), 10.0 * math.sin(ba), 3.0, 4.6, 1.0)
             g.cyl("festoon_pole", M["bmetal"], 0.0, 0.0, 3.0, 12.0, 7.0)
             g.cyl("festoon_pole", M["bmetal"], 0.0, 0.0, 12.0, POLE_ATTACH + 4.0, 3.2)
             g.cyl("pole_collar", M["steel"], 0.0, 0.0, POLE_ATTACH - 4.0, POLE_ATTACH + 4.0, 4.4)
-            g.ell("lens_globe", M["lens"], 0.0, 0.0, POLE_H, 6.5, 6.5, 6.5)
+            # opal glass globe over a warm filament core: lit glass, not a solid emissive ball
+            g.ell("globe_glass", M["globe_glass"], 0.0, 0.0, POLE_H, 6.5, 6.5, 6.5)
+            g.ell("bulb_core", M["bulb"], 0.0, 0.0, POLE_H, 3.2, 3.2, 3.2)
             g.cyl("pole_cap", M["bmetal"], 0.0, 0.0, POLE_H + 5.0, POLE_H + 9.0, 3.0)
             built.append((x, y, zg))
             if len(built) % 2 == 1:      # a real light at every second standing pole; the rest are emissive
@@ -795,15 +842,19 @@ def facade_lanterns(clear, W, B, M):
                     th += deg_for(th, o, LANTERN_PITCH)
                     continue
                 take(f, lx - 11.0, dface + 2.0, -13.0, 13.0, LANTERN_Z - 18.0, LANTERN_Z + 22.0)
-                # backplate on the face, arm out, framed warm lantern hanging off it
+                # backplate on the face, arm out, framed lantern: clear warm glass between the corner posts
+                # (butting the caps, clear of the posts), a filament core inside, steel finial on the cap
                 f.box("lantern_plate", M["bmetal"], dface - 1.0, 0.0, LANTERN_Z, 3.0, 10.0, 26.0)
                 f.rod("lantern_arm", M["bmetal"], (dface - 2.0, 0.0, LANTERN_Z + 12.0), (lx, 0.0, LANTERN_Z + 12.0), 1.8)
-                f.box("lens_lantern", M["lens"], lx, 0.0, LANTERN_Z, 11.0, 11.0, 20.0)
+                f.box("lant_glass", M["lant_glass"], lx, 0.0, LANTERN_Z, 9.0, 9.0, 20.0)
+                f.ell("bulb_core", M["bulb"], lx, 0.0, LANTERN_Z, 2.4, 2.4, 4.5)
                 f.box("lantern_cap", M["bmetal"], lx, 0.0, LANTERN_Z + 11.5, 15.0, 15.0, 3.0)
                 f.box("lantern_cap", M["bmetal"], lx, 0.0, LANTERN_Z - 11.5, 13.0, 13.0, 3.0)
+                f.cyl("lantern_finial", M["steel"], lx, 0.0, LANTERN_Z + 13.0, LANTERN_Z + 17.0, 1.2)
+                f.ell("lantern_finial", M["steel"], lx, 0.0, LANTERN_Z + 18.6, 1.6, 1.6, 1.6)
                 for sx in (-5.5, 5.5):
                     for sy in (-5.5, 5.5):
-                        f.box("lantern_post", M["bmetal"], lx + sx, 0.0 + sy, LANTERN_Z, 1.6, 1.6, 22.0)
+                        f.box("lantern_post", M["bmetal"], lx + sx, 0.0 + sy, LANTERN_Z, 1.6, 1.6, 20.0)
                 made += 1
                 n_side += 1
                 if made % 3 == 0:      # a real light at every third lantern; the rest are emissive
@@ -867,9 +918,15 @@ def falls_lanterns(clear, W, B, M):
             continue
         take(f, -20.0, 20.0, -20.0, 20.0, 0.0, 295.0)
         f.cyl("falls_plinth", M["granite"], 0.0, 0.0, 0.0, 8.0, 16.0)
-        f.cyl("falls_post", M["bmetal"], 0.0, 0.0, 8.0, 262.0, 3.4)
+        # anchor bolts standing on the plinth, clear of the post
+        for k in range(4):
+            ba = math.radians(45.0 + k * 90.0)
+            f.cyl("base_bolt", M["steel"], 12.0 * math.cos(ba), 12.0 * math.sin(ba), 8.0, 9.6, 1.0)
+        # the post runs into the globe as a socket (it used to stop 3 cm under it: a floating head)
+        f.cyl("falls_post", M["bmetal"], 0.0, 0.0, 8.0, 266.0, 3.4)
         f.cyl("falls_collar", M["steel"], 0.0, 0.0, 252.0, 260.0, 4.6)
-        f.ell("lens_falls", M["lens"], 0.0, 0.0, 274.0, 9.0, 9.0, 9.0)
+        f.ell("globe_glass", M["globe_glass"], 0.0, 0.0, 274.0, 9.0, 9.0, 9.0)
+        f.ell("bulb_core", M["bulb"], 0.0, 0.0, 274.0, 4.5, 4.5, 4.5)
         f.cyl("falls_cap", M["bmetal"], 0.0, 0.0, 281.0, 286.0, 4.0)
         posts.append((x, y, h[0]))
         point_light(f"falls_post_{i}", x, y, h[0] + 274.0, 110.0, 1600.0)
