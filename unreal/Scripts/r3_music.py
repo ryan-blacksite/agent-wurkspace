@@ -411,7 +411,7 @@ class Frame(object):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
-    def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
+    def text(self, label, text, lx, ly, zc, yaw, size, rgb):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
 
@@ -910,7 +910,7 @@ def build_record_row(b, clear, rng, bx0, bx1, by0, by1, what):
         af.boxc("rec_awning", awns[i % len(awns)], proj / 2.0, 0.0, 400.0 - math.tan(p) * proj / 2.0,
                 ln, aw, 3.0, pitch=-20.0)
         af.box("rec_valance", awns[i % len(awns)], proj, 0.0, zf - 28.0, zf, 2.0, aw)
-        af.text("rec_shop_%d" % i, name, proj + 2.0, 0.0, zf - 14.0, 22.0, (255, 235, 200))
+        af.text("rec_shop_%d" % i, name, proj + 2.0, 0.0, zf - 14.0, 0.0, 22.0, (255, 235, 200))
         for sgn in (-1.0, 1.0):
             af.boxc("rec_arm", "black_metal", proj / 2.0, sgn * (aw / 2.0 - 6.0),
                     400.0 - math.tan(p) * proj / 2.0 - 14.0, ln, 2.5, 2.5, pitch=-20.0)
