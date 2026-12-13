@@ -70,6 +70,12 @@ Log: night_downtown.txt next to this script. Never saves. Safe to re-run: destro
 actor first (its own prefix only; nothing is hidden, moved or removed).
 Units are cm, z is up, +x toward the bay, +y north.
 Model: Muse Ember 1.1 Free
+
+Photoreal pass (job 500, SWARM.md "Detail and props (94-111)"): same prefix, folder and
+placements, nothing moved or hidden. Fixes: pool coping strips now stretch along the edge
+only (sy/sz unit scale; before, the 10 cm rail scaled up with edge length into a wide beam);
+festoon cable meshes are shared per rounded span instead of one asset per strand; the bulb
+glow is capped underneath. No engine cubes, no browns, no people, lit glass untouched.
 """
 import math
 import os
@@ -490,7 +496,8 @@ def m_pole():
 
 
 def m_bulb():
-    glow = MD().lathe(0.0, 0.0, [(-14.0, 1.4), (-11.0, 4.6), (-6.0, 5.2), (-2.0, 2.8), (0.0, 1.4)], 10, top=True)
+    glow = MD().lathe(0.0, 0.0, [(-14.0, 1.4), (-11.0, 4.6), (-6.0, 5.2), (-2.0, 2.8), (0.0, 1.4)], 10,
+                        top=True, bottom=True)   # capped tip: no see-through hole looking up at the bulb
     sock = MD().cyl(0.0, 0.0, -1.0, 5.0, 2.3, 10)
     return [("bulb_glow", glow, "bulb"), ("bulb_sock", sock, "can")]
 
@@ -669,7 +676,9 @@ def strand(b, clear, p_at, q_at, tag, light_intensity=22.0, light_radius=1200.0)
     for a_, b_ in zip(pts[:-1], pts[1:]):
         wire_md.bar((a_[0] - p_at[0], a_[1] - p_at[1], a_[2] - p_at[2]),
                     (b_[0] - p_at[0], b_[1] - p_at[1], b_[2] - p_at[2]), 1.4)
-    wire_key = f"wire_{SEQ[0] + 1}"
+    # one shared cable mesh per rounded span (strands are direction-free in wire-local space,
+    # sag and segment count are pure functions of span), not one asset per strand
+    wire_key = f"wire_{int(round(span))}"
     b.mesh(wire_key, mesh_of(wire_key, wire_md), MAT["wire"], p_at[0], p_at[1], p_at[2], 0.0, no_shadow=True)
     count("wire_run")
     for (x, y, z) in pts[1:-1]:
@@ -763,7 +772,8 @@ def zone_pools(b, clear):
             if not clear.is_clear(x0, x1, y0, y1, z0, z1, margin=12.0, what=f"pool edge {label}"):
                 count("pool_edge_blocked")
                 continue
-            place(b, "pool_strip", c_top.x, c_top.y, c_top.z + 2.6, yaw=eyaw, sx=ln / 100.0)
+            place(b, "pool_strip", c_top.x, c_top.y, c_top.z + 2.6, yaw=eyaw, sx=ln / 100.0,
+                  sy=1.0, sz=1.0)   # stretch along the edge only: the rail stays 10 cm wide
             clear.claim(x0, x1, y0, y1, z0, z1)
             lit += 1
         if lit:
