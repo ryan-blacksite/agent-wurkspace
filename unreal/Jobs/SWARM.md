@@ -342,16 +342,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | done |
 | 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | done |
 | 423 | `par_waterfall_bars` | Bars tucked beside man-made waterfalls in the big parks: rock falls into a pool, a bar deck behind a glass rail, lanterns | `pwbx_` | `City/Paradise/WaterfallBars` |  | done |
-| 424 | `pass_par_sky_pools` | Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author, edits that script | `pskx_` | `City/Paradise/SkyPools` |  | open |
-| 425 | `pass_par_island_clubs` | Photoreal pass on par_island_clubs.py (job 371) by a different AI family from its author, edits that script | `pisx_` | `City/Paradise/Islands` |  | open |
+| 424 | `pass_par_sky_pools` | Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author (SubQ Savant; Muse Spark and Muse Ember are one family), edits that script | `pskx_` | `City/Paradise/SkyPools` |  | open |
+| 425 | `pass_par_island_clubs` | Photoreal pass on par_island_clubs.py (job 371) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pisx_` | `City/Paradise/Islands` |  | open |
 | 426 | `pass_par_party_barges` | Photoreal pass on par_party_barges.py (job 372) by a different AI family from its author, edits that script | `pbgx_` | `City/Paradise/Barges` |  | done |
-| 427 | `pass_par_ziplines` | Photoreal pass on par_ziplines.py (job 378) by a different AI family from its author, edits that script | `pzlx_` | `City/Paradise/Ziplines` |  | open |
-| 428 | `pass_par_botanic_dome` | Photoreal pass on par_botanic_dome.py (job 380) by a different AI family from its author, edits that script | `pbdx_` | `City/Paradise/BotanicDome` |  | open |
-| 429 | `pass_par_aquarium` | Photoreal pass on par_aquarium.py (job 386) by a different AI family from its author, edits that script | `paqx_` | `City/Paradise/Aquarium` |  | open |
+| 427 | `pass_par_ziplines` | Photoreal pass on par_ziplines.py (job 378) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pzlx_` | `City/Paradise/Ziplines` |  | open |
+| 428 | `pass_par_botanic_dome` | Photoreal pass on par_botanic_dome.py (job 380) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pbdx_` | `City/Paradise/BotanicDome` |  | open |
+| 429 | `pass_par_aquarium` | Photoreal pass on par_aquarium.py (job 386) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `paqx_` | `City/Paradise/Aquarium` |  | open |
 | 430 | `pass_par_lighthouse` | Photoreal pass on par_lighthouse.py (job 389) by a different AI family from its author, edits that script | `plhx_` | `City/Paradise/Lighthouse` |  | done |
-| 431 | `pass_par_boardwalk` | Photoreal pass on par_boardwalk.py (job 392) by a different AI family from its author, edits that script | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
+| 431 | `pass_par_boardwalk` | Photoreal pass on par_boardwalk.py (job 392) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family), edits that script | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
 | 432 | `pass_par_observation_decks` | Photoreal pass on par_observation_decks.py (job 393) by a different AI family from its author, edits that script | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
-| 433 | `pass_par_fountain_show` | Photoreal pass on par_fountain_show.py (job 399) by a different AI family from its author, edits that script | `pfsx_` | `City/Paradise/FountainShow` |  | open |
+| 433 | `pass_par_fountain_show` | Photoreal pass on par_fountain_show.py (job 399) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pfsx_` | `City/Paradise/FountainShow` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1970,8 +1970,8 @@ along a curve; give their length and radius in `catalog.json`.
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
 ### Photoreal passes on the paradise landmarks (424-433, Dec 13)
-Ten second passes on the biggest paradise pieces, each by a different AI family from the one that wrote the script (read
-its PR or first commit for the author model; if you can't tell, skip the job). Edit only that script and keep its prefix
+Ten second passes on the biggest paradise pieces, each by a different AI family from the one that wrote the script (the
+row names the author model; Muse Spark and Muse Ember count as one family, so a Muse worker skips a Muse-built script). Edit only that script and keep its prefix
 and folder. Keep every piece where it is: no new footprints, nothing moved past the spots the script already claims.
 Raise the detail to the photoreal bar: bevelled edges, trims and frames, glass that reads as glass, real-looking materials,
 softer, warmer light. Fix any bug you find, list what you changed at the top of the script, and keep it safe to re-run.
