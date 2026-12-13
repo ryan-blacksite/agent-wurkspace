@@ -14,9 +14,34 @@ instead. ... 387, 388 and 390 read blocks from `outskirts_plan.py` and stay off 
 Plus the city build-out rules (RULES.md): additions only, whites/greys/glass/dark metal, every
 spot checked with city_clear, real proportions.
 
-What it builds (label prefix pawx_, folder City/Paradise/ArtWalks; existing materials and engine
-shapes only, instanced one actor per part, no new assets, nothing hidden, nothing removed except
-its own prefix):
+Photoreal pass (job 508, `pass_par_art_walks`, edits this script in place, same prefix `pawx_` and
+folder): every placement of job 390 stays where it was, and the pieces that would not pass for a
+photo up close are fixed:
+- the end shrub beds were 44 x 90 cm stone boxes holding 76 x 156 cm of soil with three 56 cm
+  shrub spheres hanging over every side (soil wider than its own planter): the bed is now 90 x
+  170 with a coping course, the soil sits inside it, and the planting is the real SM_ext_shrub
+  mesh, varied in turn and size, instead of squashed engine spheres;
+- the bench was one solid seat box with back slats running through their posts: the seat and
+  back are now real chamfered composite slats (SM_ParkX_SlatSeat / SM_ParkX_SlatBack) on a black
+  steel frame with foot plates and a back stile, and the warm strip is recessed under the seat's
+  front edge;
+- the gallery kiosk: the back wall ran 3 cm through its posts and the wainscot 2 cm through the
+  back panel; the side glass floated 1.5 cm off the posts and its rails 44 cm above the pad. The
+  wall layers now butt, the glass sits in a stone sill between the posts with mullions and a top
+  rail, the roof has a soffit with recessed downlights, and the counter has a toe kick and an
+  overhanging stone top;
+- the stacked sculpture's lit slit was placed in the unturned frame although its cube is turned
+  9 degrees, so the slit floated off the cube's face at its ends: it is now built in the cube's
+  own frame, embedded 1 cm;
+- the mural wall got a moulded three-course plinth, a black backing panel between the posts,
+  linen mats under the canvases, uplight housings and a moulded cap with a drip edge;
+- the ring sculpture is 16 chords instead of 12 (rounder), with a collar where the stem leaves
+  its base; every sculpture now stands on a 1 cm stone inlay so no base surface shares the pad top.
+No piece moved to a new spot and nothing new was placed outside the boxes job 390 already claimed.
+
+What it builds (label prefix pawx_, folder City/Paradise/ArtWalks; existing materials, engine
+shapes and existing project meshes only, instanced one actor per part, no new assets, nothing
+hidden, nothing removed except its own prefix):
 - Old Town (outskirts_plan DISTRICTS_RING2 "oldtown", 8 blocks): one art walk per block in the
   pedestrian forecourt band inside the block line: a freestanding double-sided mural wall
   (stone plinth, black steel frame, invented gallery canvas panels on both faces, cap slab,
@@ -99,8 +124,21 @@ MATS = {
     "art6": [ART + "MI_Art_photo_ridges", SFMI + "MI_SF_ArtC"],
     "art7": [ART + "MI_Art_photo_sea_dusk", SFMI + "MI_SF_ArtB"],
     "art8": [ART + "MI_Art_photo_sea_dawn", SFMI + "MI_SF_ArtA"],
+    "linen": [ART + "MI_Linen_chalk", SFMI + "MI_SF_PaleStone"],
+    "artback": [ART + "MI_Art_Back", SFMI + "MI_SF_IntDark"],
+    "artglass": [ART + "MI_Art_Glass", SFMI + "MI_SF_Glass"],
+    "benchslat": [PD + "M_ParkX_BenchSlat"],
+    "parkmetal": [PD + "M_ParkX_BlackMetal"],
 }
 ART_KEYS = ["art1", "art2", "art3", "art4", "art5", "art6", "art7", "art8"]
+
+# Existing project meshes (real geometry instead of engine shapes), all checked under unreal/Content
+# on this branch: the strap-leaf shrub, the chamfered bench slats and bar, used instanced like the boxes.
+SHRUB = "/Game/Exterior/Props/SM_ext_shrub"                      # ~1 m shrub, pivot at the soil
+SLAT_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"             # 180 x 9 x 4 cm, centred
+SLAT_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"             # 180 x 3 x 8 cm, centred
+BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"                        # 100 cm chamfered bar, centred
+MESHES = (SHRUB, SLAT_SEAT, SLAT_BACK, BAR)
 
 # Invented names only (never a real gallery or artwork title).
 MURAL_TITLES = ["CHROMATIC DRIFT", "HARBOUR STATIC", "GARDEN OF SIGNALS", "SLOW PARADE",
@@ -175,7 +213,10 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    log(f"materials: {len(M)} existing assets loaded, none created")
+    for path in MESHES:
+        if not eal.does_asset_exist(path):
+            raise RuntimeError(f"required mesh missing: {path}")
+    log(f"materials: {len(M)} existing assets loaded, none created; {len(MESHES)} project meshes present")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -190,6 +231,8 @@ _flagged = set()
 def ism_actor(label, mesh, mat, transforms, shadow=True):
     """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
     sm = unreal.load_asset(mesh)
+    if sm is None:
+        raise RuntimeError(f"mesh did not load for {label}: {mesh}")
     a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -201,16 +244,20 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:                     # a real project mesh keeps its own material
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged
-        _flagged.add(base.get_path_name())
-        try:
-            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
+    for _m in comp.get_materials():                                   # Map Check: ISM use flagged, or it warns
+        if _m is None:
+            continue
+        base = _m.get_base_material()
+        if base is not None and base.get_path_name() not in _flagged:
+            _flagged.add(base.get_path_name())
+            try:
+                mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -232,7 +279,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -251,6 +298,15 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mesh_path, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None, mk=None):
+        """An instance of an existing project mesh, scaled from its native size. mk overrides its
+        material (many saved meshes only carry a stand-in slot); None keeps the mesh's own."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        if min(s, sy, sz) <= 0.0:
+            return
+        self._put(label, mesh_path, mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
 
     def bar(self, label, mk, p0, p1, w, h=None):
         """A straight square-section bar from world point p0 to p1 (positive pitch raises local +x)."""
@@ -278,9 +334,9 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+            shadow = not any(w in (mk or "") for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'own'}_{mesh.rsplit('/', 1)[-1]}", mesh, M.get(mk), ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -370,6 +426,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, mesh_path, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None, mk=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh_path, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, s, sy, sz, mk)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -412,7 +472,7 @@ def on_road(x0, x1, y0, y1):
 
 def spot_gate(brect, x0, x1, y0, y1, what):
     """Cheapest rejects first: footprint inside its block by BLOCK_MARGIN, clear of every road
-    rectangle, and clear of the River Walk keep-out at its corners and centre."""
+    rectangle, and clear of the River Walk keep-out at its corners, edge midpoints and centre."""
     if x0 < brect[0] + BLOCK_MARGIN or x1 > brect[1] - BLOCK_MARGIN \
             or y0 < brect[2] + BLOCK_MARGIN or y1 > brect[3] - BLOCK_MARGIN:
         log(f"skip {what}: footprint outside its block margin")
@@ -421,7 +481,8 @@ def spot_gate(brect, x0, x1, y0, y1, what):
         log(f"skip {what}: footprint overlaps a road rectangle")
         return False
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-    for (px, py) in ((x0, y0), (x0, y1), (x1, y0), (x1, y1), (cx, cy)):
+    for (px, py) in ((x0, y0), (x0, y1), (x1, y0), (x1, y1), (cx, cy),
+                     (cx, y0), (cx, y1), (x0, cy), (x1, cy)):
         if keepout(px, py):
             log(f"skip {what}: inside the River Walk keep-out")
             return False
@@ -454,41 +515,57 @@ def pad_ok(clear, cx, cy, yaw, w, d, h, what, slope=80.0, rim=30.0):
 
 # ------------------------------------------------------------------ small parts
 def shrub_bed(b, cx, cy, gz, yaw):
-    """A low stone planter bed with soil and three clipped shrubs, standing on traced ground gz.
-    Long axis along local ly (the mural wall's length), 90 cm deep, 170 cm long."""
+    """A low stone planter bed with a coping ring, soil and clipped shrubs, standing on traced ground gz.
+    Long axis along local ly (the mural wall's length), 90 cm deep, 170 cm long. The soil sits inside
+    the bed and the planting is the real project shrub mesh (pivot at the soil), not scaled spheres."""
     f = Frame(b, cx, cy, gz - 6.0, yaw)
     f.box("bed_wall", "stone", 0.0, 0.0, 0.0, 44.0, 90.0, 170.0)
-    f.box("bed_soil", "soil", 0.0, 0.0, 40.0, 43.0, 76.0, 156.0)
-    for dy in (-55.0, 0.0, 55.0):
-        f.ell("bed_shrub", "shrub", 0.0, dy, 66.0, 28.0, 26.0, 24.0)
+    for sx in (-1.0, 1.0):                       # coping ring, sides butted at the corners
+        f.box("bed_cap", "stone_dark", sx * 47.5, 0.0, 44.0, 49.0, 5.0, 180.0)
+    for sy in (-1.0, 1.0):
+        f.box("bed_cap", "stone_dark", 0.0, sy * 87.5, 44.0, 49.0, 90.0, 5.0)
+    f.box("bed_soil", "soil", 0.0, 0.0, 38.0, 45.0, 70.0, 150.0)
+    for i, dy in enumerate((-55.0, 0.0, 55.0)):
+        f.mesh("bed_shrub", SHRUB, 0.0, dy, 43.0, yaw=25.0 * i - 20.0, s=0.55 + 0.07 * (i % 2))
     bump("shrub beds")
 
 
 def build_mural(b, cx, cy, oz, yaw, panel_keys, title, bed_gzs):
     """A freestanding double-sided mural wall on a Frame at oz (plinth bottom). Long axis local
-    ly, faces +/-local lx. Canvas panels sit 1 cm embedded in their black frames, 3 cm proud of
-    the frame faces, never coplanar. bed_gzs are the traced grounds at the two end beds."""
+    ly, faces +/-local lx. Moulded three-course plinth, black steel posts and rails with a black
+    backing panel, matted canvas panels 4 cm proud of the frame faces, uplight housings, a title
+    plaque and a moulded cap with a drip edge. bed_gzs are the traced grounds at the end beds
+    (None leaves that bed out)."""
     w = len(panel_keys) * 200.0 + 60.0
     mf = Frame(b, cx, cy, oz, yaw)
-    mf.box("mural_foot", "stone_dark", 0.0, 0.0, 0.0, 10.0, 112.0, w + 30.0)
-    mf.box("mural_base", "stone", 0.0, 0.0, 10.0, 62.0, 120.0, w + 40.0)
+    # moulded plinth: a recessed dark shadow course, the stone body, then a projecting pale cap course
+    mf.box("mural_foot", "stone_dark", 0.0, 0.0, 0.0, 8.0, 116.0, w + 30.0)
+    mf.box("mural_base", "stone", 0.0, 0.0, 8.0, 52.0, 122.0, w + 34.0)
+    mf.box("mural_basecap", "white", 0.0, 0.0, 52.0, 62.0, 128.0, w + 40.0)
+    mf.box("mural_back", "black", 0.0, 0.0, 74.0, 330.0, 10.0, w - 80.0)   # between the posts, inside the frames
     for s in (-1.0, 1.0):
-        mf.box("mural_post", "black", 0.0, s * (w / 2.0 - 15.0), 62.0, 350.0, 60.0, 30.0)
-    mf.box("mural_rail", "black", 0.0, 0.0, 62.0, 74.0, 40.0, w - 20.0)
-    mf.box("mural_rail", "black", 0.0, 0.0, 330.0, 350.0, 40.0, w - 20.0)
-    mf.box("mural_trim", "black", 0.0, 0.0, 342.0, 350.0, 44.0, w - 10.0)
-    mf.box("mural_cap", "stone", 0.0, 0.0, 350.0, 364.0, 70.0, w + 10.0)
+        mf.box("mural_post", "black", 0.0, s * (w / 2.0 - 17.0), 62.0, 350.0, 60.0, 34.0)
+    mf.box("mural_rail", "black", 0.0, 0.0, 62.0, 74.0, 44.0, w - 20.0)
+    mf.box("mural_rail", "black", 0.0, 0.0, 330.0, 350.0, 44.0, w - 20.0)
+    mf.box("mural_trim", "black", 0.0, 0.0, 342.0, 350.0, 50.0, w - 12.0)
+    mf.box("mural_cap_under", "stone_dark", 0.0, 0.0, 350.0, 356.0, 70.0, w + 10.0)
+    mf.box("mural_cap", "stone", 0.0, 0.0, 356.0, 364.0, 78.0, w + 18.0)
+    mf.box("mural_cap_top", "white", 0.0, 0.0, 364.0, 366.0, 72.0, w + 12.0)
     for i, art in enumerate(panel_keys):
         y = -((len(panel_keys) - 1) * 200.0) / 2.0 + i * 200.0
         mf.box("mural_frame", "frame", 0.0, y, 74.0, 330.0, 26.0, 190.0)
         for s in (-1.0, 1.0):
-            mf.box("mural_canvas", art, s * 14.0, y, 80.0, 324.0, 4.0, 178.0)
-        for s in (-1.0, 1.0):
-            mf.box("mural_uplight", "lens", s * 44.0, y, 62.0, 66.0, 26.0, 40.0)
+            mf.box("mural_mat", "linen", s * 13.5, y, 77.0, 327.0, 1.0, 186.0)
+            mf.box("mural_canvas", art, s * 15.5, y, 80.0, 324.0, 3.0, 178.0)
+            mf.box("mural_uplight_housing", "black", s * 40.0, y, 62.0, 65.0, 34.0, 48.0)
+            mf.box("mural_uplight", "lens", s * 40.0, y, 65.0, 67.0, 26.0, 40.0)
     mf.box("mural_plaque", "panel", 62.0, 0.0, 18.0, 50.0, 4.0, 200.0)
+    mf.box("mural_plaqueface", "white", 64.0, 0.0, 20.0, 48.0, 1.0, 190.0)
     if title:
-        mf.text("mural_title", title, 66.0, 0.0, 34.0, 17.0, (235, 230, 220))
+        mf.text("mural_title", title, 65.5, 0.0, 33.0, 16.0, (30, 30, 32))
     for sgn, gz in ((-1.0, bed_gzs[0]), (1.0, bed_gzs[1])):
+        if gz is None:
+            continue
         bx, by = mf.world(0.0, sgn * (w / 2.0 + 130.0))
         shrub_bed(b, bx, by, gz, yaw)
     bump("mural walls")
@@ -499,10 +576,11 @@ def build_sculpture(b, cx, cy, oz, yaw, kind):
     1 a stacked trio of stone cubes split by dark slabs, 2 a steel ring round a warm glass heart."""
     sf = Frame(b, cx, cy, oz, yaw)
     if kind == 0:
-        sf.box("sculp_foot", "stone_dark", 0.0, 0.0, 0.0, 110.0, 150.0, 150.0)
-        sf.box("sculp_blade", "steel", 0.0, 0.0, 110.0, 520.0, 34.0, 90.0, yaw=14.0)
-        sf.box("sculp_blade_edge", "black", 0.0, 0.0, 110.0, 520.0, 38.0, 12.0, yaw=14.0)
-        sf.box("sculp_tip", "glow_warm", 0.0, 0.0, 520.0, 532.0, 40.0, 96.0, yaw=14.0)
+        sf.box("sculp_foot", "stone_dark", 0.0, 0.0, 0.0, 14.0, 110.0, 150.0)
+        sf.box("sculp_foot2", "stone", 0.0, 0.0, 14.0, 30.0, 96.0, 136.0)
+        sf.box("sculp_blade", "steel", 0.0, 0.0, 30.0, 520.0, 34.0, 90.0, yaw=14.0)
+        sf.box("sculp_blade_edge", "black", 0.0, 0.0, 30.0, 508.0, 38.0, 12.0, yaw=14.0)
+        sf.box("sculp_tip", "glow_warm", 0.0, 0.0, 506.0, 522.0, 40.0, 96.0, yaw=14.0)
         for s in (-1.0, 1.0):
             sf.box("sculp_uplight", "lens", s * 120.0, 0.0, 0.0, 6.0, 30.0, 44.0)
     elif kind == 1:
@@ -512,14 +590,16 @@ def build_sculpture(b, cx, cy, oz, yaw, kind):
         for (ox, oy, yw), sz in zip(offs, sizes):
             sf.box("sculp_block", "white", ox, oy, y, y + sz, sz, sz, yaw=yw)
             y += sz
-            sf.box("sculp_slab", "black", ox, oy, y, y + 10.0, sz + 16.0, sz + 16.0, yaw=yw)
-            y += 10.0
-        # lit slit on the middle cube's front face, turned with the cube so it stays embedded
-        sf.box("sculp_glow", "shelfglow", 108.0, -22.0, 265.0, 315.0, 4.0, 116.0, yaw=9.0)
+            sf.box("sculp_slab", "black", ox, oy, y, y + 8.0, sz + 16.0, sz + 16.0, yaw=yw)
+            y += 8.0
+        # lit slit in the middle cube's own turned frame (its face is at local x 80), embedded 1 cm
+        c2 = sf.sub(28.0, -22.0, yaw=9.0)
+        c2.box("sculp_glow", "shelfglow", 79.0, 0.0, 265.0, 315.0, 4.0, 116.0)
         sf.box("sculp_uplight", "lens", 170.0, 150.0, 0.0, 6.0, 30.0, 44.0)
     else:
-        sf.box("sculp_foot", "stone_dark", 0.0, 0.0, 0.0, 110.0, 150.0, 150.0)
-        r, n = 190.0, 12
+        sf.box("sculp_foot", "stone_dark", 0.0, 0.0, 0.0, 14.0, 110.0, 150.0)
+        sf.box("sculp_foot2", "stone", 0.0, 0.0, 14.0, 30.0, 96.0, 136.0)
+        r, n = 190.0, 16
         for k in range(n):
             a0 = math.radians(360.0 * k / n)
             a1 = math.radians(360.0 * (k + 1) / n)
@@ -536,7 +616,8 @@ def build_sculpture(b, cx, cy, oz, yaw, kind):
             ext = 13.0     # stretch each chord past both ends so ring joints stay closed
             b.bar("sculp_ring", "steel", (wx0 - ux * ext, wy0 - uy * ext, wz0 - uz * ext),
                   (wx1 + ux * ext, wy1 + uy * ext, wz1 + uz * ext), 26.0)
-        sf.cyl("sculp_stem", "steel", 0.0, 0.0, 110.0, 262.0, 10.0)   # foot -> ring bottom -> heart
+        sf.cyl("sculp_collar", "black", 0.0, 0.0, 30.0, 42.0, 18.0)
+        sf.cyl("sculp_stem", "steel", 0.0, 0.0, 42.0, 262.0, 10.0)   # collar -> ring bottom -> heart
         sf.ell("sculp_heart", "warmglass", 0.0, 0.0, 300.0, 42.0, 42.0, 42.0)
         for s in (-1.0, 1.0):
             sf.box("sculp_uplight", "lens", s * 120.0, 0.0, 0.0, 6.0, 30.0, 44.0)
@@ -544,89 +625,99 @@ def build_sculpture(b, cx, cy, oz, yaw, kind):
 
 
 def build_bench(b, cx, cy, gz, facing):
-    """A lit bench facing local +lx: pale stone seat and back slats on black steel legs, with a
-    warm emissive strip recessed under the seat's front edge. Legs bury 20 cm into the ground."""
+    """A lit bench facing local +lx, standing on traced ground gz: two black steel end frames with
+    foot plates, real chamfered bar legs and rails, five real composite seat slats and three back
+    slats (the project's SM_ParkX meshes), and a warm emissive strip recessed under the seat's
+    front edge. Seat 46 cm, back 86 cm, the sizes out_park.py's benches use."""
     bf = Frame(b, cx, cy, gz, facing)
     for s in (-1.0, 1.0):
-        bf.box("bench_leg", "black", 0.0, s * 95.0, -20.0, 38.0, 44.0, 6.0)
-        bf.box("bench_post", "black", -22.0, s * 95.0, 38.0, 86.0, 6.0, 8.0)
-    bf.box("bench_seat", "white", 0.0, 0.0, 38.0, 46.0, 52.0, 220.0)
-    bf.box("bench_strip", "warmstrip", 21.0, 0.0, 32.0, 38.0, 6.0, 190.0)
-    bf.box("bench_back", "white", -24.0, 0.0, 58.0, 68.0, 6.0, 220.0)
-    bf.box("bench_back", "white", -24.0, 0.0, 74.0, 84.0, 6.0, 220.0)
+        bf.box("bench_foot", "black", -3.0, s * 88.0, -20.0, -16.0, 52.0, 6.0)
+        bf.mesh("bench_leg", BAR, 20.0, s * 88.0, 13.0, s=0.04, sy=0.05, sz=0.58, mk="parkmetal")
+        bf.mesh("bench_leg", BAR, -26.0, s * 88.0, 35.0, s=0.04, sy=0.05, sz=1.02, mk="parkmetal")
+        bf.mesh("bench_rail", BAR, -1.0, s * 88.0, 40.0, s=0.46, sy=0.04, sz=0.04, mk="parkmetal")
+    for i in range(5):                       # 180 x 9 x 4 cm slats, 1.5 cm gaps
+        bf.mesh("bench_seat", SLAT_SEAT, -20.0 + i * 10.5, 0.0, 44.0, mk="benchslat")
+    for i in range(3):                       # back slats, butted to the posts
+        bf.mesh("bench_back", SLAT_BACK, -22.5, 0.0, 56.0 + i * 12.0, mk="benchslat")
+    bf.mesh("bench_backrail", BAR, -24.0, 0.0, 84.0, s=0.035, sy=1.68, sz=0.04, mk="parkmetal")
+    bf.box("bench_strip", "warmstrip", 24.5, 0.0, 40.0, 42.0, 3.0, 190.0)
     bump("lit benches")
 
 
 def build_kiosk(b, cx, cy, oz, yaw, name, panel_keys):
-    """A small open gallery kiosk on its pad (oz is the pad top), front facing local +lx: stone
-    feet and black posts, a back wall with two art panels facing in, glass side walls, a stone
-    roof slab over a black fascia with under-strips and a lit name sign, two display plinths
-    and a counter inside, one warm roof light."""
+    """A small open gallery kiosk on its pad (oz is the pad top), front facing local +lx: stone feet
+    and black posts, a layered back wall with framed art panels facing in, glass side walls set in a
+    stone sill between the posts with mullions and a top rail, a stone roof slab over a black fascia
+    with under-strips and a lit name sign, display plinths and a counter inside, one warm roof light."""
     kf = Frame(b, cx, cy, oz, yaw)
     for lx_ in (190.0, -190.0):
         for ly_ in (150.0, -150.0):
-            kf.box("kiosk_foot", "stone_dark", lx_, ly_, 0.0, 18.0, 36.0, 36.0)
-            kf.box("kiosk_post", "black", lx_, ly_, 18.0, 308.0, 14.0, 14.0)
-    # back wall: backing panel between the rear posts, a pale lower panel, a dark mid rail,
-    # and two framed canvases facing into the kiosk (embedded 1 cm, 3 cm proud of the frames)
-    kf.box("kiosk_back", "white", -183.0, 0.0, 18.0, 308.0, 6.0, 314.0)
-    kf.box("kiosk_backlow", "white", -174.0, 0.0, 18.0, 110.0, 16.0, 314.0)
-    kf.box("kiosk_backrail", "black", -168.0, 0.0, 110.0, 120.0, 24.0, 314.0)
+            kf.box("kiosk_foot", "stone_dark", lx_, ly_, 0.0, 16.0, 40.0, 40.0)
+            kf.box("kiosk_post", "black", lx_, ly_, 16.0, 308.0, 14.0, 14.0)
+    # back wall: panel between the posts, then a wainscot and a rail, each butting the layer behind
+    kf.box("kiosk_back", "artback", -180.0, 0.0, 16.0, 308.0, 6.0, 284.0)
+    kf.box("kiosk_backlow", "white", -170.0, 0.0, 16.0, 110.0, 14.0, 280.0)
+    kf.box("kiosk_backrail", "black", -167.0, 0.0, 110.0, 120.0, 20.0, 284.0)
     for i, art in enumerate(panel_keys):
-        ly_ = -95.0 + i * 190.0
-        kf.box("kiosk_frame", "frame", -172.0, ly_, 120.0, 280.0, 20.0, 170.0)
-        kf.box("kiosk_canvas", art, -161.0, ly_, 128.0, 272.0, 4.0, 158.0)
-    # glass side walls with rails and mullions; the front bays stay open
+        ly_ = -70.0 + i * 140.0
+        kf.box("kiosk_frame", "frame", -167.0, ly_, 120.0, 280.0, 20.0, 130.0)
+        kf.box("kiosk_mat", "linen", -156.5, ly_, 126.0, 274.0, 1.0, 122.0)
+        kf.box("kiosk_canvas", art, -154.5, ly_, 128.0, 272.0, 3.0, 118.0)
+        kf.box("kiosk_label", "white", -156.0, ly_, 122.0, 126.0, 1.0, 26.0)
+    # glass side walls: stone sill on the pad, glass and mullions between the posts, a top rail
     for s in (-1.0, 1.0):
-        kf.box("kiosk_glass", "glass", -55.0, s * 160.0, 60.0, 260.0, 270.0, 3.0)
-        kf.box("kiosk_glassrail", "black", -55.0, s * 160.0, 44.0, 60.0, 280.0, 10.0)
-        kf.box("kiosk_glassrail", "black", -55.0, s * 160.0, 260.0, 276.0, 280.0, 10.0)
+        kf.box("kiosk_sill", "stone", -55.0, s * 150.0, 0.0, 14.0, 270.0, 10.0)
+        kf.box("kiosk_glass", "artglass", -55.0, s * 150.0, 14.0, 254.0, 270.0, 2.0)
+        kf.box("kiosk_glassrail", "black", -55.0, s * 150.0, 254.0, 264.0, 280.0, 10.0)
         for mx in (-140.0, -40.0, 60.0):
-            kf.box("kiosk_mullion", "black", mx, s * 160.0, 60.0, 260.0, 6.0, 8.0)
-    # roof: black fascia band under a pale stone slab (fascia tops touch the slab underside),
-    # warm strips under the fascia on three sides, a lit sign face on the front fascia
-    kf.box("kiosk_fascia", "black", 225.0, 0.0, 286.0, 308.0, 10.0, 400.0)
-    kf.box("kiosk_fascia", "black", -235.0, 0.0, 286.0, 308.0, 10.0, 400.0)
+            kf.box("kiosk_mullion", "black", mx, s * 150.0, 14.0, 254.0, 6.0, 8.0)
+    # roof: black fascia band, soffit with downlights, pale stone slab and a dark drip edge
     for s in (-1.0, 1.0):
-        kf.box("kiosk_fascia", "black", 0.0, s * 195.0, 286.0, 308.0, 440.0, 10.0)
-    kf.box("kiosk_roof", "white", 0.0, 0.0, 308.0, 322.0, 480.0, 400.0)
-    kf.box("kiosk_strip", "glow_warm", 225.0, 0.0, 282.0, 286.0, 10.0, 340.0)
-    for s in (-1.0, 1.0):
+        kf.box("kiosk_fascia", "black", s * 235.0, 0.0, 286.0, 308.0, 10.0, 400.0)
+        kf.box("kiosk_fascia", "black", 0.0, s * 195.0, 286.0, 308.0, 460.0, 10.0)
+        kf.box("kiosk_strip", "glow_warm", s * 230.0, 0.0, 282.0, 286.0, 10.0, 340.0)
         kf.box("kiosk_strip", "glow_warm", 0.0, s * 195.0, 282.0, 286.0, 340.0, 10.0)
-    kf.box("kiosk_signface", "glow_white", 231.0, 0.0, 288.0, 306.0, 3.0, 300.0)
-    kf.text("kiosk_name", name, 235.0, 0.0, 297.0, 15.0, (52, 36, 16))
-    kf.cyl("kiosk_can", "black", 0.0, 0.0, 286.0, 308.0, 18.0)
-    kf.cyl("kiosk_lens", "lens", 0.0, 0.0, 282.0, 286.0, 14.0)
+    kf.box("kiosk_soffit", "white", 0.0, 0.0, 304.0, 306.0, 460.0, 380.0)
+    for lx_ in (-130.0, 0.0, 130.0):
+        kf.cyl("kiosk_downlight", "lens", lx_, 0.0, 300.0, 304.0, 12.0)
+    kf.box("kiosk_roof", "white", 0.0, 0.0, 308.0, 320.0, 480.0, 400.0)
+    kf.box("kiosk_roofcap", "stone", 0.0, 0.0, 320.0, 322.0, 472.0, 392.0)
+    kf.box("kiosk_signface", "glow_white", 240.0, 0.0, 290.0, 304.0, 3.0, 300.0)
+    kf.text("kiosk_name", name, 244.5, 0.0, 297.0, 15.0, (30, 30, 32))
+    kf.cyl("kiosk_can", "black", 0.0, 0.0, 286.0, 304.0, 16.0)
+    kf.cyl("kiosk_lens", "lens", 0.0, 0.0, 282.0, 286.0, 12.0)
     kf.light("kiosk_light", 0.0, 0.0, 272.0, 180.0, 900.0)
     # display plinths facing the back-wall art, and the front counter with cards on it
     for ly_, kind in ((-80.0, 0), (80.0, 1)):
         pf = kf.sub(-60.0, ly_)
-        pf.box("kiosk_plinth", "white", 0.0, 0.0, 0.0, 92.0, 64.0, 64.0)
+        pf.box("kiosk_plinth", "white", 0.0, 0.0, 0.0, 92.0, 60.0, 60.0)
         pf.box("kiosk_plinth_top", "stone_dark", 0.0, 0.0, 92.0, 98.0, 72.0, 72.0)
         if kind == 0:
-            pf.box("kiosk_object", "steel", 0.0, 0.0, 98.0, 166.0, 10.0, 36.0, yaw=20.0)
+            pf.box("kiosk_object", "steel", 0.0, 0.0, 98.0, 164.0, 10.0, 36.0, yaw=20.0)
         else:
             pf.cyl("kiosk_stem", "steel", 0.0, 0.0, 98.0, 138.0, 6.0)
             pf.ell("kiosk_orb", "glow_warm", 0.0, 0.0, 160.0, 22.0, 22.0, 22.0)
-    kf.box("kiosk_counter", "dark_metal", 120.0, 0.0, 0.0, 96.0, 40.0, 220.0)
-    kf.box("kiosk_counter_top", "stone", 120.0, 0.0, 96.0, 102.0, 48.0, 236.0)
+    kf.box("kiosk_toekick", "black", 120.0, 0.0, 0.0, 8.0, 32.0, 200.0)
+    kf.box("kiosk_counter", "dark_metal", 120.0, 0.0, 8.0, 90.0, 40.0, 220.0)
+    kf.box("kiosk_counter_top", "stone", 120.0, 0.0, 90.0, 96.0, 48.0, 236.0)
     for dy in (-60.0, 0.0, 60.0):
-        kf.box("kiosk_card", "white", 118.0, dy, 102.0, 128.0, 4.0, 28.0, yaw=10.0)
+        kf.box("kiosk_card", "white", 118.0, dy, 96.0, 99.0, 4.0, 28.0, yaw=10.0)
     bump("gallery kiosks")
 
 
 # ------------------------------------------------------------------ piece attempts
 def attempt_mural(bt, clear, brect, cx, cy, yaw, n_panels, title, rng, tag):
     """Try one mural wall at cx, cy (world) turned yaw (long axis local ly). Whole footprint
-    (wall plus both end beds) checked and claimed as one box, then built into a sub-batch."""
+    (wall plus both end beds) checked and claimed as one box, then built into a sub-batch. A bed
+    whose own ground is too uneven is left out (logged); the wall still builds."""
     w = n_panels * 200.0 + 60.0
     x0, x1, y0, y1 = rect_bounds(cx, cy, 240.0, w + 460.0, yaw)
     if not spot_gate(brect, x0, x1, y0, y1, tag):
         return False
-    local_pts = [(0.0, -(w / 2.0 + 130.0)), (0.0, -w / 2.0), (0.0, 0.0), (0.0, w / 2.0),
-                 (0.0, w / 2.0 + 130.0), (-60.0, 0.0), (60.0, 0.0)]
+    wall_pts = [(0.0, -(w / 2.0 + 130.0)), (0.0, -w / 2.0), (0.0, 0.0), (0.0, w / 2.0),
+                (0.0, w / 2.0 + 130.0), (-60.0, 0.0), (60.0, 0.0)]
     zs = []
-    for (lx, ly) in local_pts:
+    for (lx, ly) in wall_pts:
         wx, wy = rel(cx, cy, yaw, lx, ly)
         z = land(clear, wx, wy)
         if z is None:
@@ -636,6 +727,21 @@ def attempt_mural(bt, clear, brect, cx, cy, yaw, n_panels, title, rng, tag):
     if max(zs) - min(zs) > 40.0:
         log(f"skip {tag}: ground varies {max(zs) - min(zs):.0f} cm under the wall (limit 40)")
         return False
+    bed_gzs = []
+    for k, sy2 in enumerate((-1.0, 1.0)):
+        pts = [(0.0, sy2 * (w / 2.0 + 130.0))] + \
+              [(sx2, sy2 * (w / 2.0 + 130.0) + dy) for sx2 in (-45.0, 45.0) for dy in (-80.0, 80.0)]
+        bzs = []
+        for (lx, ly) in pts:
+            wx, wy = rel(cx, cy, yaw, lx, ly)
+            z = land(clear, wx, wy)
+            if z is not None:
+                bzs.append(z)
+        if len(bzs) < len(pts) or max(bzs) - min(bzs) > 40.0:
+            log(f"{tag}: bed {k + 1} left out (ground not sampled or varies too much)")
+            bed_gzs.append(None)
+        else:
+            bed_gzs.append(min(bzs))
     oz, top = min(zs) - 16.0, max(zs) + 430.0
     if not clear.is_clear(x0, x1, y0, y1, oz, top, what=tag):
         return False
@@ -643,7 +749,7 @@ def attempt_mural(bt, clear, brect, cx, cy, yaw, n_panels, title, rng, tag):
     sub = Batch()
     snap = dict(COUNT)
     try:
-        build_mural(sub, cx, cy, oz, yaw, rng.sample(ART_KEYS, n_panels), title, (zs[0], zs[4]))
+        build_mural(sub, cx, cy, oz, yaw, rng.sample(ART_KEYS, n_panels), title, bed_gzs)
     except Exception as e:  # noqa: BLE001
         COUNT.clear()
         COUNT.update(snap)
@@ -666,10 +772,11 @@ def attempt_sculpture(bt, clear, brect, cx, cy, yaw, kind, tag):
     try:
         pf = Frame(sub, cx, cy, top, yaw)
         pf.box("sculp_pad", "stone", 0.0, 0.0, base - top, 0.5, 560.0, 560.0)
+        pf.box("sculp_pad_inlay", "stone_dark", 0.0, 0.0, 0.5, 1.5, 540.0, 540.0)
         for s in (-1.0, 1.0):
             pf.box("sculp_pad_edge", "stone_dark", 0.0, s * 270.0, -8.0, 2.5, 576.0, 20.0)
             pf.box("sculp_pad_edge", "stone_dark", s * 270.0, 0.0, -8.0, 2.5, 20.0, 520.0)
-        build_sculpture(sub, cx, cy, top + 0.5, yaw, kind)
+        build_sculpture(sub, cx, cy, top + 1.5, yaw, kind)
     except Exception as e:  # noqa: BLE001
         COUNT.clear()
         COUNT.update(snap)
@@ -713,7 +820,8 @@ def attempt_bench(bt, clear, brect, cx, cy, facing, tag):
     if not spot_gate(brect, x0, x1, y0, y1, tag):
         return False
     zs = []
-    for (lx, ly) in ((0.0, 0.0), (0.0, -95.0), (0.0, 95.0)):
+    for (lx, ly) in ((0.0, 0.0), (0.0, -95.0), (0.0, 95.0), (-26.0, -88.0), (-26.0, 88.0),
+                     (20.0, -88.0), (20.0, 88.0)):
         wx, wy = rel(cx, cy, facing, lx, ly)
         z = land(clear, wx, wy)
         if z is None:
