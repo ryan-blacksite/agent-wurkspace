@@ -935,10 +935,18 @@ def run():
     log(f"skipped {clear.skipped + clear_rw.skipped} spots that were not clear")
 
 
+# Rebuilding a falls mesh while it is still in an async build crashed the editor on the PC re-run (#955),
+# the same crash out_promenade.py hit (#802). Static mesh builds are synchronous for this run, and the
+# editor's own setting is put back afterwards.
+_ASYNC_CVAR = "Editor.AsyncStaticMeshCompilation"
+_async_was = unreal.SystemLibrary.get_console_variable_int_value(_ASYNC_CVAR)
+unreal.SystemLibrary.execute_console_command(None, f"{_ASYNC_CVAR} 0")
 try:
     run()
 except Exception as e:  # noqa: BLE001
     log(f"FAILED: {e}\n{traceback.format_exc()[-2400:]}")
+finally:
+    unreal.SystemLibrary.execute_console_command(None, f"{_ASYNC_CVAR} {_async_was}")
 try:
     with open(os.path.splitext(os.path.abspath(__file__))[0] + ".txt", "w", encoding="utf-8") as _f:
         _f.write("\n".join(L))
