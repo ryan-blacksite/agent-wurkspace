@@ -39,7 +39,7 @@ prefix):
 - Each bandshell: a grass apron and kerbed turf pad with a gated south entrance and a
   lit shell-name sign; a raised stage deck (plank seams, LED nosing strip, lit name
   panel on the front fascia, front-corner steps, footlights, monitor wedges, cable
-  runs); a curved shell behind the stage built as 15 butted arc segments in three
+  runs); a curved shell behind the stage built as 25 butted arc segments in three
   stepped courses with a pale acoustic lining inside, a deep canopy course on steel
   ribs with a brass edge strip and a dark coping, side cheek walls with corner
   posts and globes, and a row of warm canopy lights under the canopy edge; stage gear
@@ -55,6 +55,25 @@ prefix):
   two from the shell corners to the front poles, one from each shell corner to its
   bar roof, one across the entrance). Point lights cast no shadows and are capped; the
   rest of the night glow is emissive. No people, no real brands, no browns.
+
+Photoreal pass (job 510, pass_par_bandshells; same prefix and folder). Every bandshell stays on
+the block and at the spot the base script picked; nothing outside a pbsx_ actor is touched. What the
+pass fixed and added:
+- the deck has one walking surface: the gear no longer floats on raised plank seams (the seams are
+  grooves under the top now), so the drum riser, keyboard, mics and monitors stand on the deck;
+- the drum kit and the keyboard were oversized and their back corners ran through the shell wall:
+  they are real sizes now (a 150 cm stage piano, a 70 cm kick, 50/42 cm cymbals, a 36 cm snare) and
+  sit inside the arc; the cymbal discs no longer cut through each other;
+- the bar's long pieces (counter, serving wall, back wall) butted the end walls instead of running
+  through them; the top shelf's bottles no longer poke into the roof; the fascia, sign and awning
+  no longer intersect each other or share a top face; stools, rail and menu board re-checked;
+- the shell is 25 butted segments (was 15) so the curve reads round up close, the acoustic lining
+  sits 1 cm off the wall (no coplanar faces), and the canopy bulb clears the light bar;
+- festoon wires follow their bulbs (the pitch sign was inverted);
+- real meshes instead of engine ellipsoids: tree crowns are SM_ParkX_LeafA/B leaf-card clusters and
+  benches are SM_ParkX_SlatSeat/SlatBack on M_ParkX_BenchSlat/M_ParkX_BlackMetal (the out_park
+  recipe); extra glass and lit detail on the back bar; no brown on the furniture (the terracotta
+  umbrella is out of the accent rotation).
 
 Run in the live editor (PC session only):
     py "Scripts/par_bandshells.py"
@@ -119,8 +138,9 @@ MATS = {
     "fabric_cream": [LX + "M_Lifex_UmbCream"],
     "fabric_navy": [LX + "M_Lifex_UmbNavy"],
     "fabric_sage": [LX + "M_Lifex_UmbSage"],
-    "fabric_terracotta": [LX + "M_Lifex_UmbTerracotta"],
     "fabric_teal": [LX + "M_Lifex_AwningTeal"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_White"],
+    "bench_metal": [PD + "M_ParkX_BlackMetal", LX + "M_Lifex_Black"],
     "planter": [LX + "M_Lifex_PlanterStone", PLZ + "M_PLZ_Stone"],
     "trunk": [PLZ + "M_PLZ_Trunk"],
     "leaf": [PD + "MI_ParkX_Leaf_plane", LX + "M_Lifex_LeafA"],
@@ -133,14 +153,21 @@ MATS = {
 MESHES = {
     "palm": "/Game/Exterior/Props/SM_ext_palm",
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
+    "leaf_a": "/Game/Bay/ParkDetail/SM_ParkX_LeafA",
+    "leaf_b": "/Game/Bay/ParkDetail/SM_ParkX_LeafB",
+    "bench_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",
+    "bench_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",
+    "bench_bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",
 }
+MESH_BOUNDS = {}          # mesh key -> (bounds size, bounds centre) at scale 1, for the leaf clusters
+LEAF_MESH = {"leaf": "leaf_a", "leaf2": "leaf_b"}
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 SHELL_NAMES = ["LYRE LAWN SHELL", "MOON SHELL LAWN", "THE ACOUSTIC SHELL"]
 BAR_NAMES = [("SHELLBACK BAR", "LYRE LAWN BAR"),
              ("MOON BAR", "SHELL LAWN BAR"),
              ("ACOUSTIC BAR", "THE BAND BAR")]
-ACCENTS = ["fabric_terracotta", "fabric_sage", "fabric_navy", "fabric_teal"]
+ACCENTS = ["fabric_teal", "fabric_sage", "fabric_navy", "fabric_cream"]
 RING2_ORDER = ["gardens", "wellness", "techpark", "oldtown", "sports", "hillside"]
 RING3_ORDER = ["campus", "lakeside", "resort", "estates", "music", "market",
                "cinema", "fashion"]
@@ -155,7 +182,7 @@ WATER_TOL = 5.0
 MAX_SHELLS = 3
 MAX_PER_RING = 2
 MAX_LIGHTS = 24
-CLAIM_H = 1200.0                   # clearance box height over the traced ground (palms)
+CLAIM_H = 1300.0                  # clearance box height over the traced ground (the tallest palm reaches ~1210)
 
 LOG = []
 COUNT = {}
@@ -199,6 +226,15 @@ def load_materials():
     for key, path in MESHES.items():
         if not eal.does_asset_exist(path) or unreal.load_asset(path) is None:
             raise RuntimeError(f"required mesh missing: {key} {path}")
+    for key in LEAF_MESH.values():
+        sm = unreal.load_asset(MESHES[key])
+        try:
+            bb = sm.get_bounding_box()
+            MESH_BOUNDS[key] = ((bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z),
+                                ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0,
+                                 (bb.max.z + bb.min.z) / 2.0))
+        except Exception as e:  # noqa: BLE001
+            log(f"mesh {key}: bounds not read ({e}); the ellipsoid foliage fallback is used")
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required text material missing: {TEXT_MAT}")
     log(f"materials: {len(M)} existing materials and {len(MESHES)} existing meshes loaded, none created")
@@ -293,9 +329,11 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
-    def mesh(self, label, key, x, y, z, yaw, scale):
-        self._put(label, MESHES[key], None,
-                  xform(x, y, z, yaw, 0.0, 0.0, scale, scale, scale))
+    def mesh(self, label, key, x, y, z, yaw, scale, sy=None, sz=None, mk=None):
+        sy = scale if sy is None else sy
+        sz = scale if sz is None else sz
+        self._put(label, MESHES[key], mk,
+                  xform(x, y, z, yaw, 0.0, 0.0, scale, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -311,7 +349,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        # sort on strings only: a (label, mesh, None) key next to the same label and mesh with a
+        # material key must not raise in Python 3's tuple comparison
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
             shadow = not (mk and any(w in mk for w in NO_SHADOW))
             ism_actor(f"{label}_{mk or 'mesh'}_{mesh.rsplit('/', 1)[-1]}", mesh,
                       M[mk] if mk else None, ts, shadow)
@@ -418,9 +459,9 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
-    def mesh(self, label, key, lx, ly, z, yaw, scale):
+    def mesh(self, label, key, lx, ly, z, yaw, scale, sy=None, sz=None, mk=None):
         x, y = self.world(lx, ly)
-        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale)
+        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale, sy=sy, sz=sz, mk=mk)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -547,6 +588,24 @@ def flower_dot(f, rng, lx, ly, z0):
     bump("flower dots")
 
 
+def leaf_mass(b, label, mk, x, y, z, rx, ry, rz, yaw=0.0):
+    """A foliage mass in world coords: the real ParkX leaf-card cluster (SM_ParkX_LeafA/B) scaled to
+    the ellipsoid it replaces, when its mesh bounds read; otherwise the ellipsoid itself. Same
+    centre and size either way."""
+    key = LEAF_MESH.get(mk)
+    if key is not None and key in MESH_BOUNDS:
+        size, centre = MESH_BOUNDS[key]
+        if min(size) > 1.0:
+            sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+            r = math.radians(yaw)
+            ox, oy = centre[0] * sx, centre[1] * sy
+            b.mesh(label, key, x - (math.cos(r) * ox - math.sin(r) * oy),
+                   y - (math.sin(r) * ox + math.cos(r) * oy), z - centre[2] * sz,
+                   yaw, sx, sy=sy, sz=sz, mk=mk)
+            return
+    b.ell(label, mk, x, y, z, rx, ry, rz, yaw=yaw)
+
+
 def leaf_tree(f, rng, lx, ly, z0, scale=None):
     """A small leafy tree in a round stone grate: trunk, limbs and a crown of leaf clusters."""
     s = scale or rng.uniform(0.9, 1.2)
@@ -564,10 +623,10 @@ def leaf_tree(f, rng, lx, ly, z0, scale=None):
         rr = rng.uniform(30.0, 95.0) * s
         cx, cy = rel(0.0, 0.0, a, rr, rng.uniform(-30.0, 30.0))
         wx, wy = f.world(lx + cx, ly + cy)
-        f.b.ell("tree_crown", "leaf" if k % 2 == 0 else "leaf2", wx, wy,
-                f.oz + z0 + rng.uniform(210.0, 300.0) * s,
-                rng.uniform(55.0, 85.0) * s, rng.uniform(50.0, 75.0) * s,
-                rng.uniform(45.0, 65.0) * s, yaw=rng.uniform(0.0, 180.0))
+        leaf_mass(f.b, "tree_crown", "leaf" if k % 2 == 0 else "leaf2", wx, wy,
+                  f.oz + z0 + rng.uniform(210.0, 300.0) * s,
+                  rng.uniform(55.0, 85.0) * s, rng.uniform(50.0, 75.0) * s,
+                  rng.uniform(45.0, 65.0) * s, yaw=rng.uniform(0.0, 180.0))
     bump("trees")
 
 
@@ -594,16 +653,25 @@ def planter_bed(f, rng, lx, ly, z0, sx, sy):
 
 
 def bench(f, lx, ly, z0, yaw=0.0):
-    """A stone bench: pale slats on steel end frames, backrest on the -ly side,
-    so it faces local +ly of its own frame."""
+    """A park bench on real meshes (the out_park recipe): five composite seat slats, two back
+    slats and chamfered black bar frames. Backrest on the -ly side, so it faces local +ly of
+    its own frame; 220 cm long (the 180 cm slats stretched to match the bench it replaces)."""
     bf = f.sub(lx, ly, yaw, z0)
-    for sy in (-24.0, 0.0, 24.0):
-        bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 220.0, 18.0)
-    for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
-        bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 220.0, 6.0)
-    for sx in (-98.0, 98.0):
-        bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
-        bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
+    for k in range(5):
+        bf.mesh("bench_seat", "bench_seat", 0.0, -20.0 + k * 10.5, 46.0, 90.0, 1.0,
+                sy=1.2222, mk="bench_slat")
+    for k in range(2):
+        bf.mesh("bench_back", "bench_back", 0.0, -26.0, 64.0 + k * 11.0, 90.0, 1.0,
+                sy=1.2222, mk="bench_slat")
+    for sg in (-1.0, 1.0):
+        bf.mesh("bench_leg", "bench_bar", sg * 98.0, 22.0, 22.0, 0.0, 0.06,
+                sy=0.05, sz=0.44, mk="bench_metal")
+        bf.mesh("bench_leg", "bench_bar", sg * 98.0, -26.0, 39.0, 0.0, 0.06,
+                sy=0.05, sz=0.78, mk="bench_metal")
+        bf.mesh("bench_rail", "bench_bar", sg * 98.0, -2.0, 42.0, 0.0, 0.04,
+                sy=0.52, sz=0.04, mk="bench_metal")
+    bf.mesh("bench_backrail", "bench_bar", 0.0, -30.0, 76.0, 0.0, 2.0,
+            sy=0.035, sz=0.04, mk="bench_metal")
     bump("benches")
 
 
@@ -640,8 +708,8 @@ def blanket(f, lx, ly, z0, yaw, mk):
     bf = f.sub(lx, ly, yaw, z0)
     bf.box("blanket", mk, 0.0, 0.0, 0.4, 2.0, 240.0, 170.0)
     bf.box("blanket_top", "fabric_cream", 0.0, 0.0, 2.0, 2.7, 200.0, 132.0)
-    bf.ell("blanket_cush", "fabric_navy", -62.0, -34.0, 12.0, 42.0, 40.0, 11.0)
-    bf.ell("blanket_cush_b", "fabric_sage", 58.0, 36.0, 12.0, 38.0, 36.0, 10.0)
+    bf.ell("blanket_cush", "fabric_navy", -62.0, -34.0, 13.7, 42.0, 40.0, 11.0)
+    bf.ell("blanket_cush_b", "fabric_sage", 58.0, 36.0, 12.7, 38.0, 36.0, 10.0)
     bf.box("cooler", "white", 78.0, -52.0, 2.7, 32.7, 48.0, 34.0)
     bf.box("cooler_lid", "steel", 78.0, -52.0, 32.7, 37.7, 52.0, 38.0)
     bf.box("book", "fabric_navy", -30.0, 44.0, 2.7, 6.2, 30.0, 22.0, yaw=18.0)
@@ -664,7 +732,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
             continue
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0,
@@ -675,49 +743,53 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
 # ------------------------------------------------------------------ bars
 def bar_unit(f, lx, ly, yaw, rng, name, accent):
     """One lawn bar facing local +x of its own frame (customers stand on the +x side):
-    stone hut, counter with stools and a brass foot rail, back bar with lit bottles,
-    taps and glasses, a menu board, a flat awning on posts, a lit name fascia, and
-    planters at both ends. bf is a frame whose origin is the bar centre on the turf."""
+    stone hut, counter with stools and a brass foot rail, back bar with a glass-backed
+    shelf wall of lit bottles, taps and glasses, a menu board, a flat awning on posts, a
+    lit name fascia, and planters at both ends. bf is a frame whose origin is the bar
+    centre on the turf."""
     bf = f.sub(lx, ly, yaw, 0.0)
-    # hut walls: ends, back, low serving wall; counter top overhanging the front
+    # hut walls: ends, back, low serving wall. The long pieces are 640 (y +-320) and butt
+    # the end walls' inner faces at +-320 instead of running through them.
     for sgn in (-1.0, 1.0):
-        bf.box("bar_end", "stone", 0.0, sgn * 308.0, 0.0, 255.0, 460.0, 24.0)
+        bf.box("bar_end", "stone", 0.0, sgn * 332.0, 0.0, 255.0, 460.0, 24.0)
     bf.box("bar_back", "stone", -218.0, 0.0, 0.0, 255.0, 24.0, 640.0)
     bf.box("bar_serve", "stone", 190.0, 0.0, 0.0, 100.0, 40.0, 640.0)
-    bf.box("bar_counter", "stonewhite", 205.0, 0.0, 100.0, 110.0, 110.0, 680.0)
+    bf.box("bar_counter", "stonewhite", 205.0, 0.0, 100.0, 110.0, 110.0, 640.0)
     bf.box("bar_led", "bulb_warm", 212.0, 0.0, 88.0, 94.0, 6.0, 620.0)
     # brass foot rail on four arms from the serving wall
     bf.boxc("bar_rail", "brass", 285.0, 0.0, 45.0, 5.0, 620.0, 5.0)
     for ry in (-240.0, -80.0, 80.0, 240.0):
         bf.box("bar_railarm", "brass", 245.0, ry, 42.0, 48.0, 80.0, 6.0)
-    # roof slab, dark fascia band and the lit sign panel butted to its front face
+    # roof slab, the fascia hanging under its front edge, the lit name panel on the fascia,
+    # and the awning butted to both above the sign (no crossing or shared faces)
     bf.box("bar_roof", "concrete", -10.0, 0.0, 255.0, 282.0, 560.0, 700.0)
-    bf.box("bar_fascia", "black", 258.0, 0.0, 222.0, 282.0, 16.0, 700.0)
-    bf.box("bar_sign", "black", 266.0, 0.0, 188.0, 238.0, 12.0, 520.0)
-    bf.text("bar_name", name, 274.0, 0.0, 213.0, 30.0, (255, 236, 205))
-    # back bar: work cabinet, three shelves with bottles, a glow strip, taps, glasses
+    bf.box("bar_fascia", "black", 262.0, 0.0, 226.0, 255.0, 16.0, 700.0)
+    bf.box("bar_sign", "black", 274.0, 0.0, 196.0, 246.0, 8.0, 520.0)
+    bf.text("bar_name", name, 279.0, 0.0, 221.0, 30.0, (255, 236, 205))
+    bf.box("bar_awning", accent, 350.0, 0.0, 246.0, 254.0, 160.0, 680.0)
+    for sgn in (-1.0, 1.0):
+        bf.cyl("bar_awning_post", "steel", 410.0, sgn * 280.0, 0.0, 246.0, 3.5)
+        bf.cyl("bar_awning_foot", "steel", 410.0, sgn * 280.0, 0.0, 4.0, 15.0)
+    # stools along the counter under the awning
+    for sy in (-240.0, -80.0, 80.0, 240.0):
+        stool(bf, 330.0, sy, 0.0, accent)
+    # back bar: work cabinet, glass back panel, three shelves with bottles, a glow strip
+    # under the roof, taps and glasses
     bf.box("bar_cabinet", "darkmetal", -180.0, 0.0, 0.0, 85.0, 70.0, 600.0)
     bf.box("bar_worktop", "stonewhite", -180.0, 0.0, 85.0, 95.0, 90.0, 620.0)
-    for zi in (120.0, 175.0, 230.0):
-        bf.box("bar_shelf", "darkmetal", -190.0, 0.0, zi, zi + 6.0, 30.0, 560.0)
+    bf.box("bar_glassback", "glass", -203.0, 0.0, 96.0, 240.0, 2.0, 600.0)
+    for zi in (105.0, 160.0, 215.0):
+        bf.box("bar_shelf", "darkmetal", -185.0, 0.0, zi, zi + 6.0, 30.0, 560.0)
         for i in range(7):
             by = -240.0 + i * 80.0 + (12.0 if int(zi) % 2 else 0.0)
             mk = "bottle" if (i + int(zi)) % 3 else "glass"
-            bf.cyl("bar_bottle", mk, -190.0, by, zi + 6.0, zi + 31.0, 4.6)
-    bf.box("bar_backled", "bulb_warm", -190.0, 0.0, 224.0, 230.0, 30.0, 560.0)
+            bf.cyl("bar_bottle", mk, -185.0, by, zi + 6.0, zi + 31.0, 4.6)
+    bf.box("bar_backled", "bulb_warm", -190.0, 0.0, 248.0, 253.0, 26.0, 600.0)
     for ty in (-120.0, 0.0, 120.0):
         bf.cyl("bar_tap", "brass", 175.0, ty, 110.0, 132.0, 3.0)
         bf.box("bar_taphandle", "black", 175.0, ty, 132.0, 144.0, 6.0, 6.0)
     for gy in (-200.0, -60.0, 60.0, 200.0):
         bf.cyl("bar_glass", "glass", 215.0, gy, 110.0, 122.0, 3.4)
-    # flat awning over the counter, back edge under the fascia, front on two steel posts
-    bf.box("bar_awning", accent, 340.0, 0.0, 238.0, 246.0, 180.0, 680.0)
-    for sgn in (-1.0, 1.0):
-        bf.cyl("bar_awning_post", "steel", 410.0, sgn * 280.0, 0.0, 238.0, 3.5)
-        bf.cyl("bar_awning_foot", "steel", 410.0, sgn * 280.0, 0.0, 4.0, 15.0)
-    # stools along the counter under the awning
-    for sy in (-240.0, -80.0, 80.0, 240.0):
-        stool(bf, 330.0, sy, 0.0, accent)
     # menu board beside the serving hatch, on the front side at the bar's south end
     mf = bf.sub(330.0, -400.0, 0.0)
     for sgn in (-1.0, 1.0):
@@ -727,7 +799,7 @@ def bar_unit(f, lx, ly, yaw, rng, name, accent):
     # planters closing both ends of the bar
     planter_bed(bf, rng, 0.0, -430.0, 0.0, 420.0, 110.0)
     planter_bed(bf, rng, 0.0, 430.0, 0.0, 420.0, 110.0)
-    bf.light("bar_light", 60.0, 0.0, 300.0, 55.0, 950.0)
+    bf.light("bar_light", 350.0, 0.0, 235.0, 55.0, 950.0)
     bump("bars")
 
 
@@ -757,34 +829,34 @@ def music_stand(df, lx, ly, yaw):
 
 
 def drum_kit(df, lx, ly):
-    """A drum riser at the back of the stage: bass drum with a white front head facing
-    the lawn (-ly), two cymbal stands beside it and a snare on its corner."""
-    df.box("riser", "darkmetal", lx, ly, 0.0, 24.0, 520.0, 360.0)
-    df.box("riser_top", "black", lx, ly, 24.0, 27.0, 500.0, 340.0)
-    wx, wy = df.world(lx, ly - 30.0)
-    hx, hy = df.world(lx, ly - 87.0)
-    df.b.cyl("bassdrum", "black", wx, wy, df.oz + 82.0, 110.0, 55.0, df.yaw, 0.0, 90.0)
-    df.b.cyl("basshead", "white", hx, hy, df.oz + 82.0, 4.0, 47.0, df.yaw, 0.0, 90.0)
-    for sx in (-270.0, 270.0):
-        df.cyl("cym_stand", "steel", lx + sx, ly - 100.0, 0.0, 150.0, 2.2)
-        df.cyl("cym_disc", "brass", lx + sx, ly - 100.0, 148.0, 152.0, 38.0)
-        df.cyl("cym_disc_b", "brass", lx + sx, ly - 100.0, 151.0, 154.0, 30.0)
-    df.cyl("snare_stand", "steel", lx + 230.0, ly - 150.0, 24.0, 70.0, 2.2)
-    df.cyl("snare", "steel", lx + 230.0, ly - 150.0, 70.0, 88.0, 33.0)
-    df.cyl("snare_top", "white", lx + 230.0, ly - 150.0, 88.0, 91.0, 33.0)
+    """A drum riser at the back of the stage: a 70 cm kick with a white front head facing
+    the lawn (-ly), two cymbals on stands and a snare on the corner, all real sizes."""
+    df.box("riser", "darkmetal", lx, ly, 0.0, 24.0, 340.0, 250.0)
+    df.box("riser_top", "black", lx, ly, 24.0, 27.0, 320.0, 230.0)
+    wx, wy = df.world(lx, ly - 20.0)
+    hx, hy = df.world(lx, ly - 44.5)
+    df.b.cyl("bassdrum", "black", wx, wy, df.oz + 62.0, 45.0, 35.0, df.yaw, 0.0, 90.0)
+    df.b.cyl("basshead", "white", hx, hy, df.oz + 62.0, 4.0, 30.0, df.yaw, 0.0, 90.0)
+    for sx in (-150.0, 150.0):
+        df.cyl("cym_stand", "steel", lx + sx, ly - 110.0, 27.0, 150.0, 2.2)
+        df.cyl("cym_disc", "brass", lx + sx, ly - 110.0, 148.0, 151.0, 25.0)
+        df.cyl("cym_disc_b", "brass", lx + sx, ly - 110.0, 151.0, 154.0, 21.0)
+    df.cyl("snare_stand", "steel", lx + 130.0, ly - 100.0, 27.0, 70.0, 2.2)
+    df.cyl("snare", "steel", lx + 130.0, ly - 100.0, 70.0, 88.0, 18.0)
+    df.cyl("snare_top", "white", lx + 130.0, ly - 100.0, 88.0, 91.0, 18.0)
     bump("drum kits")
 
 
 def keyboard(df, lx, ly, accent):
-    """An electronic keyboard on a two-frame stand, music rest up, bench in front."""
-    df.box("keys_top", "black", lx, ly, 92.0, 104.0, 560.0, 95.0)
-    df.box("keys_rail", "steel", lx, ly - 50.0, 86.0, 92.0, 560.0, 6.0)
-    df.box("keys_rest", "black", lx, ly + 42.0, 104.0, 140.0, 300.0, 6.0)
-    for sx in (-220.0, 220.0):
+    """A 150 cm stage piano on a two-frame stand, music rest up, bench in front."""
+    df.box("keys_top", "black", lx, ly, 92.0, 104.0, 150.0, 95.0)
+    df.box("keys_rail", "steel", lx, ly - 50.0, 86.0, 92.0, 150.0, 6.0)
+    df.box("keys_rest", "black", lx, ly + 42.0, 104.0, 140.0, 110.0, 6.0)
+    for sx in (-60.0, 60.0):
         df.box("keys_leg", "darkmetal", lx + sx, ly, 4.0, 92.0, 8.0, 76.0)
         df.box("keys_foot", "darkmetal", lx + sx, ly, 0.0, 4.0, 10.0, 110.0)
-    df.box("keys_bench_top", accent, lx, ly - 150.0, 58.0, 66.0, 340.0, 80.0)
-    for sx in (-140.0, 140.0):
+    df.box("keys_bench_top", accent, lx, ly - 150.0, 58.0, 66.0, 120.0, 80.0)
+    for sx in (-45.0, 45.0):
         for sy in (-28.0, 28.0):
             df.box("keys_bench_leg", "darkmetal", lx + sx, ly - 150.0 + sy, 0.0, 58.0, 6.0, 6.0)
     bump("keyboards")
@@ -808,12 +880,13 @@ def build_stage(f, name, accent):
     """The raised deck, curved shell and stage gear. f is the site frame (oz = turf
     top pz); the deck top is 110 cm over the turf. The stage faces -ly (the lawn is
     south, at negative ly); the shell arcs behind it on the +ly side."""
-    # deck body and plank-seamed top
+    # deck body and plank-seamed top: one walking surface at 110, the seams dark grooves
+    # set into it (gear stands on the surface, never on raised strips)
     f.box("deck_body", "concrete", 0.0, 1100.0, 0.0, 92.0, 2300.0, 1700.0)
-    f.box("deck_top", "black", 0.0, 1100.0, 92.0, 108.0, 2300.0, 1700.0)
+    f.box("deck_top", "black", 0.0, 1100.0, 92.0, 110.0, 2300.0, 1700.0)
     for i in range(8):
         sy = 250.0 + 106.0 + i * 212.0
-        f.box("deck_seam", "darkmetal", 0.0, sy, 108.0, 110.6, 2290.0, 6.0)
+        f.box("deck_seam", "darkmetal", 0.0, sy, 109.2, 109.6, 2290.0, 6.0)
     # LED strip under the front nosing and the lit name panel on the front fascia
     f.box("deck_led", "bulb_warm", 0.0, 244.0, 92.0, 98.0, 2200.0, 12.0)
     f.box("deck_sign", "black", 0.0, 244.0, 28.0, 92.0, 950.0, 12.0)
@@ -824,11 +897,11 @@ def build_stage(f, name, accent):
         f.box("stage_step_b", "stone", sgn * 950.0, 137.5, 0.0, 37.0, 360.0, 75.0)
     df = f.sub(0.0, 0.0, 0.0, 110.0)   # deck-top frame (z 0 = deck top, site ly coords)
 
-    # ---- curved shell: 15 butted segments on a semicircle behind the stage ----
+    # ---- curved shell: 25 butted segments on a semicircle behind the stage ----
     # Each course is a 40 cm thick masonry wall stepping in 18 cm, so every course
     # bears on the outer strip of the course below it (never a floating ring).
     scy = 820.0                       # shell arc centre (site ly), deck spans 250..1950
-    nseg = 15
+    nseg = 25
     courses = [(110.0, 410.0, 1050.0), (410.0, 620.0, 1032.0), (620.0, 800.0, 1014.0)]
     for ci, (z0, z1, radius) in enumerate(courses):
         chord = 2.0 * radius * math.sin(math.radians(180.0 / nseg) / 2.0)
@@ -838,7 +911,7 @@ def build_stage(f, name, accent):
             yaw = math.degrees(th) - 90.0
             f.box("shell_course", "stonewhite", px, py, z0, z1, chord + 6.0, 40.0, yaw=yaw)
             if ci < 2:   # pale acoustic lining flat against the inside face, joints showing
-                lr = radius - 23.0
+                lr = radius - 24.0
                 lchord = 2.0 * lr * math.sin(math.radians(180.0 / nseg) / 2.0)
                 lx2, ly2 = lr * math.cos(th), scy + lr * math.sin(th)
                 f.box("shell_lining", "concrete", lx2, ly2, z0 + 15.0, z1 - 10.0,
@@ -873,7 +946,7 @@ def build_stage(f, name, accent):
         wx, wy = 720.0 * math.cos(th), scy + 720.0 * math.sin(th)
         wchord = 2.0 * 720.0 * math.sin(math.radians(180.0 / nseg) / 2.0)
         f.box("shell_lightbar", "darkmetal", wx, wy, 703.0, 726.0, wchord * 0.72, 16.0, yaw=yaw)
-        f.ell("shell_canopy_light", "bulb_warm", wx, wy, 697.0, 9.0, 9.0, 10.0, yaw=yaw)
+        f.ell("shell_canopy_light", "bulb_warm", wx, wy, 690.0, 9.0, 9.0, 8.0, yaw=yaw)
     bump("shell canopies", 2 * nseg)
     f.light("canopy_light", 0.0, 1400.0, 700.0, 55.0, 1300.0)
     # side cheek walls running forward from the arc ends in the same two stepped
@@ -887,8 +960,8 @@ def build_stage(f, name, accent):
     bump("shell cheeks", 2)
 
     # ---- stage gear on the deck (df z 0 = deck top) ----
-    drum_kit(df, -450.0, 1480.0)
-    keyboard(df, 650.0, 1450.0, accent)
+    drum_kit(df, -400.0, 1390.0)
+    keyboard(df, 650.0, 1400.0, accent)
     for mx in (-500.0, 0.0, 500.0):
         mic_stand(df, mx, 1050.0)
     music_stand(df, -300.0, 1150.0, -90.0)
@@ -941,14 +1014,14 @@ def build_bandshell(b, cx, cy, pz, name, variant, rng):
     accent = ACCENTS[variant % len(ACCENTS)]
     build_stage(f, name, accent)
     # central paved aisle from the south gate to the stage steps, benches flanking it
-    f.box("aisle_path", "pave", 0.0, -1105.0, 0.0, 3.0, 500.0, 1910.0)
+    f.box("aisle_path", "pave", 0.0, -980.0, 0.0, 3.0, 500.0, 2160.0)
     bench(f, -430.0, -850.0, 0.0, yaw=0.0)
     bench(f, 430.0, -850.0, 0.0, yaw=0.0)
     # lawn seating: rows of low chairs facing the stage (+ly) alternating with blankets.
     # The chairs are venue hire furniture, so they all wear the site accent; blankets
     # are the audience's own, so those stay assorted.
     chair_xs = (-1900.0, -1450.0, -1000.0, -550.0, 550.0, 1000.0, 1450.0, 1900.0)
-    blanket_mks = ("fabric_terracotta", "fabric_sage", "fabric_navy", "fabric_teal")
+    blanket_mks = ("fabric_sage", "fabric_navy", "fabric_teal", "fabric_cream")
     for row, ly in enumerate((-120.0, -620.0, -1120.0, -1620.0)):
         if row % 2 == 0:
             for mx in chair_xs:
@@ -1014,7 +1087,7 @@ def build_bandshell(b, cx, cy, pz, name, variant, rng):
     gf.text("gate_name", name, 0.0, -13.0, 257.0, 22.0, (255, 236, 205), yaw=270.0)
     gf.text("gate_name_b", name, 0.0, 2.0, 257.0, 22.0, (255, 236, 205), yaw=90.0)
     gf.boxc("gate_lamp", "bulb_warm", 0.0, 0.0, 203.0, 30.0, 12.0, 14.0)
-    gf.light("gate_light", 0.0, 0.0, 240.0, 35.0, 750.0)
+    gf.light("gate_light", 0.0, -25.0, 250.0, 35.0, 750.0)
     bump("entrance signs", 1)
     bump("bandshells", 1)
 
