@@ -364,6 +364,11 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, self.oz + zc, intensity, radius, rgb)
 
+    def rod2(self, label, mk, lx0, ly0, z0, lx1, ly1, z1, r):
+        """A rod between two local points (z measured from oz)."""
+        self.b.seg(label, mk, self.world(lx0, ly0) + (self.oz + z0,),
+                   self.world(lx1, ly1) + (self.oz + z1,), r)
+
     def sub(self, lx, ly, yaw=0.0, z=0.0):
         """A frame at a local spot, turned yaw degrees more."""
         x, y = self.world(lx, ly)
@@ -516,7 +521,7 @@ def string_run(b, f, ax, ay, bx, by, z):
     for (lx, ly) in ((ax, ay), (bx, by)):
         f.cyl("str_post", "black", lx, ly, z, z + 250.0, 4.0)
         f.cyl("str_cap", "black", lx, ly, z + 250.0, z + 256.0, 7.0)
-    p0, p1 = f.world(ax, ay) + (z + 248.0,), f.world(bx, by) + (z + 248.0,)
+    p0, p1 = f.world(ax, ay) + (f.oz + z + 248.0,), f.world(bx, by) + (f.oz + z + 248.0,)
     n, sag = 11, 46.0
     pts = [(p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t,
             p0[2] + (p1[2] - p0[2]) * t - sag * 4.0 * t * (1.0 - t)) for t in [k / n for k in range(n + 1)]]
@@ -588,7 +593,7 @@ def scooter(f, lx, ly, z0, paint):
         cf.rod("scoot_rim", "rim", dx, 0.0, 13.0, 5.6, 8.5, roll=90.0)
     cf.box("scoot_fender_f", paint, 43.0, 0.0, 25.0, 29.0, 22.0, 13.0)
     cf.box("scoot_fender_r", paint, -43.0, 0.0, 24.0, 27.0, 18.0, 12.0)
-    cf.b.bar("scoot_stem", "steel", cf.world(34.0, 0.0) + (cf.oz + 18.0,),
+    cf.b.seg("scoot_stem", "steel", cf.world(34.0, 0.0) + (cf.oz + 18.0,),
              cf.world(45.0, 0.0) + (cf.oz + 116.0,), 5.0)
     cf.box("scoot_bar", "black", 45.0, 0.0, 113.0, 118.0, 5.0, 46.0)
     for sy in (-1.0, 1.0):
@@ -599,7 +604,7 @@ def scooter(f, lx, ly, z0, paint):
     for sy in (-1.0, 1.0):
         cf.box("scoot_basket_side", "darkmetal", 54.0, sy * 13.0, 62.0, 88.0, 16.0, 1.5)
     cf.box("scoot_basket_side", "darkmetal", 62.0, 0.0, 62.0, 88.0, 1.5, 26.0)
-    cf.b.bar("scoot_stand", "black", cf.world(-6.0, 8.0) + (cf.oz + 14.0,),
+    cf.b.seg("scoot_stand", "black", cf.world(-6.0, 8.0) + (cf.oz + 14.0,),
              cf.world(-18.0, 17.0) + (cf.oz + 0.5,), 3.0)
     bump("scooters")
 
