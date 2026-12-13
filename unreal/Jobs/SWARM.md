@@ -191,6 +191,14 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 177 | `fix_out_promenade` | Fix on out_promenade.py (base: main): see Fix jobs | `promx_` | `Bay/PromenadeDetail` |  | open |
 | 178 | `fix_pass_r2_gardens` | Fix on r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | open |
 | 179 | `fix_pass_r2_hillside` | Fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | open |
+| 180 | `pass_r2_oldtown_life` | Photoreal pass on r2_oldtown_life.py (job 143), edits that script | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
+| 181 | `pass_r2_sports_life` | Photoreal pass on r2_sports_life.py (job 144), edits that script | `sptl_` | `City/Ring2/Sports/Life` |  | open |
+| 182 | `pass_r2_gardens_life` | Photoreal pass on r2_gardens_life.py (job 145), edits that script | `gdnl_` | `City/Ring2/Gardens/Life` |  | open |
+| 183 | `pass_r2_techpark_life` | Photoreal pass on r2_techpark_life.py (job 146), edits that script | `tcpl_` | `City/Ring2/TechPark/Life` |  | open |
+| 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | open |
+| 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | open |
+| 186 | `pass_r2_pockets` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` |  | open |
+| 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -412,6 +420,14 @@ them, never through them. Stand everything on `clear.ground(x, y)`; stay off asp
 (149); keep kerbs, crossings and building doors clear. Stay inside your district's blocks from
 `outskirts_plan.DISTRICTS_RING2` (149 and 150 cover all six). Invented names only, no real brands, no people, no
 browns on furniture. Every RULES.md pass (bug pass, cleanup pass, the photoreal bar) holds.
+
+### Ring 2 layer 3 (180-187, Dec 13)
+Photoreal passes on the ring 2 life scripts (180-186): each edits only its own script, keeps its prefix and folder, and
+raises it to the photoreal bar (real materials and bevels, believable scale and spacing, no floating or buried pieces,
+nothing on asphalt or through buildings). 187 `r2_seams` adds new pieces only, in its own folder: where ring 2's roads,
+sidewalks and districts meet ring 1's edge roads (`outskirts_plan.NEW_AVENUES`, `NEW_CROSS_STREETS`), find gaps, steps
+and overlaps with `city_clear.Clearance` and patch them with kerb, sidewalk, lamp and planting pieces matching
+`out_roads.py`. Never edit another job's script. Every RULES.md pass holds.
 
 ## City run order (Dec 12): districts first, then what stands on them
 
