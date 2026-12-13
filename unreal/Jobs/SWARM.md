@@ -674,7 +674,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 753 | `par_oyster_bars` | Oyster bars on the piers: open-air raw bars with stools, ice displays, a deck over the water | `poysx_` | `City/Paradise/OysterBars` |  | open |
 | 754 | `par_secret_gardens` | Secret walled gardens downtown: walled courtyards with fountains, climbing flowers, benches, a small tea bar | `psgwx_` | `City/Paradise/SecretGardens` |  | done |
 | 755 | `par_speakeasies` | Speakeasy bars behind shopfronts: a plain shopfront with a hidden door, a dark lounge with a long bar inside | `pspkx_` | `City/Paradise/Speakeasies` |  | done |
-| 756 | `par_pier_arcades` | Pier arcades and rides: a pier with an arcade hall, a small drop tower, games stalls, a bar at the end | `ppacx_` | `City/Paradise/PierArcades` |  | open |
+| 756 | `par_pier_arcades` | Pier arcades and rides: a pier with an arcade hall, a small drop tower, games stalls, a bar at the end | `ppacx_` | `City/Paradise/PierArcades` |  | done |
 | 757 | `par_rooftop_greenhouses` | Rooftop greenhouse restaurants: glass greenhouses on the rooftops with dining tables among plants | `prghx_` | `City/Paradise/RooftopGreenhouses` |  | open |
 | 758 | `par_moon_pools` | Moon pools with night lighting: round lit pools in the resort gardens with swim-up seats and a bar | `pmplx_` | `City/Paradise/MoonPools` |  | open |
 | 759 | `pass_par_chateau_hotels` | Photoreal pass on par_chateau_hotels.py (job 712) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pchtx_` | `City/Paradise/ChateauHotels` |  | open |
