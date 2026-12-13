@@ -123,11 +123,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | done (PR #292; fixed in #300) |
 | 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | fixing (job 131, from swarm/pass_bay_lamps_detail) |
 | 111 | `pass_bay_quay_detail` | Photoreal pass on bay_quay_detail.py (job 7), edits that script | `quayx_` | `Bay/QuayDetail` |  | done (PR #294) |
-| 112 | `ring2_roads` | Ring 2 streets: every avenue and cross street carried on across ring 2, a new outer edge road, kerbs, lamps, trees | `r2rdx_` | `City/Ring2/Roads` | 34 | done (PR #306; fix job 136) |
-| 113 | `r2_oldtown` | Old Town: cobbled squares, wine bar rows, bistro courts, boutique hotels, a clock tower plaza | `otwx_` | `City/Ring2/OldTown` | 112 (PC order) | open |
-| 114 | `r2_sports` | The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre | `sptx_` | `City/Ring2/Sports` | 112 (PC order) | done (PR #309; fix job 139) |
-| 115 | `r2_gardens` | The Garden District: a glass conservatory, garden restaurants, botanical parks, terrace apartments, a flower market | `gdnx_` | `City/Ring2/Gardens` | 112 (PC order) | done (PR #308; fix job 138) |
-| 116 | `r2_techpark` | Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park | `tchx_` | `City/Ring2/TechPark` | 112 (PC order) | done (PR #307; fix job 137) |
+| 112 | `ring2_roads` | Ring 2 streets: every avenue and cross street carried on across ring 2, a new outer edge road, kerbs, lamps, trees | `r2rdx_` | `City/Ring2/Roads` | 34 | done (PR #306; fixed in #314) |
+| 113 | `r2_oldtown` | Old Town: cobbled squares, wine bar rows, bistro courts, boutique hotels, a clock tower plaza | `otwx_` | `City/Ring2/OldTown` | 112 (PC order) | done (PR #313; fix job 141) |
+| 114 | `r2_sports` | The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre | `sptx_` | `City/Ring2/Sports` | 112 (PC order) | done (PR #309; fixed in #317, follow-up 142) |
+| 115 | `r2_gardens` | The Garden District: a glass conservatory, garden restaurants, botanical parks, terrace apartments, a flower market | `gdnx_` | `City/Ring2/Gardens` | 112 (PC order) | done (PR #308; fixed in #316) |
+| 116 | `r2_techpark` | Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park | `tchx_` | `City/Ring2/TechPark` | 112 (PC order) | done (PR #307; fixed in #315) |
 | 117 | `r2_hillside` | Hillside: terraced villas up the hills, a lookout lounge, a hill hotel, vineyard terraces | `hilx_` | `City/Ring2/Hillside` | 112 (PC order) | fixing (review found a crash: fix job 134, from swarm/r2_hillside) |
 | 118 | `r2_wellness` | The Wellness Quarter: thermal baths, spa hotels, yoga pavilions, garden cafe rows, wellness courts | `wlnx_` | `City/Ring2/Wellness` | 112 (PC order) | done (PR #303; fix job 135) |
 | 119 | `fix_out_south` | Fix job 36 out_south.py (base: main): see Fix jobs | `osoux_` | `City/Outskirts/South` |  | done (PR #297; follow-up 132) |
@@ -147,11 +147,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 133 | `fix2_hoods_infill` | Second fix on hoods_infill.py (base: main): see Fix jobs | `hdix_` | `City/Outskirts/Southwest/Infill` |  | open |
 | 134 | `fix_r2_hillside` | Fix job 117 r2_hillside.py (base: swarm/r2_hillside): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | open |
 | 135 | `fix_r2_wellness` | Fix job 118 r2_wellness.py (base: main): see Fix jobs | `wlnx_` | `City/Ring2/Wellness` |  | open |
-| 136 | `fix_ring2_roads` | Fix job 112 ring2_roads.py (base: main): see Fix jobs | `r2rdx_` | `City/Ring2/Roads` |  | open |
-| 137 | `fix_r2_techpark` | Fix job 116 r2_techpark.py (base: main): see Fix jobs | `tchx_` | `City/Ring2/TechPark` |  | open |
-| 138 | `fix_r2_gardens` | Fix job 115 r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | open |
-| 139 | `fix_r2_sports` | Fix job 114 r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | open |
+| 136 | `fix_ring2_roads` | Fix job 112 ring2_roads.py (base: main): see Fix jobs | `r2rdx_` | `City/Ring2/Roads` |  | done (PR #314) |
+| 137 | `fix_r2_techpark` | Fix job 116 r2_techpark.py (base: main): see Fix jobs | `tchx_` | `City/Ring2/TechPark` |  | done (PR #315) |
+| 138 | `fix_r2_gardens` | Fix job 115 r2_gardens.py (base: main): see Fix jobs | `gdnx_` | `City/Ring2/Gardens` |  | done (PR #316) |
+| 139 | `fix_r2_sports` | Fix job 114 r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | done (PR #317; follow-up 142) |
 | 140 | `fix2_bay_lamps_detail` | Second fix on bay lamps (base: swarm/fix_bay_lamps_detail): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | open |
+| 141 | `fix_r2_oldtown` | Fix job 113 r2_oldtown.py (base: main): see Fix jobs | `otwx_` | `City/Ring2/OldTown` |  | open |
+| 142 | `fix2_r2_sports` | Second fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -243,7 +245,7 @@ Each one fixes review findings in one script. Same prefix and folder as the job 
 
 
 **Edit the script in place.** Fix jobs 119-131 were handed in as copies named `fix_<name>.py`; Bridget moved each one
-over its original name when it merged. For 132-135, edit the original script (`out_south.py`, `hoods_infill.py`,
+over its original name when it merged. For 132 onward, edit the original script (`out_south.py`, `hoods_infill.py`,
 `r2_hillside.py`, `r2_wellness.py`) and don't add a `fix_` copy.
 
 - **132 `fix2_out_south`** (`out_south.py`): the arcade claim (block-local x 2000-2180, up to `base + g1 + 50`) is made
@@ -281,6 +283,12 @@ over its original name when it merged. For 132-135, edit the original script (`o
   -3802, below the seawall top (-3700), so every quay lamp fails against its own wall: start the check above the support
   or leave the quay walls out. (c) the 11 south-deck lamps (x 7000-22000, y -9250) sit inside `city_clear.WATER`'s east
   rectangle: let those known deck spots through the water rule, still checking real obstacles.
+
+- **141 `fix_r2_oldtown`** (`r2_oldtown.py`): on the wine-bar, bistro, hotel and parking blocks the four forecourt strips
+  each run out to `PAVE_LINE` (4495) but only to `FACE` (3200) along the street, so every outer corner keeps a 13 x 13 m
+  unpaved square: run the strips (or add corner pieces) so the corners are paved too.
+- **142 `fix2_r2_sports`** (`r2_sports.py`): the aquatic hall's lengthened roof ribs slope the wrong way: positive roll
+  turns local +y toward -z, but `ang` assumes +y turns toward +z. Flip the roll sign so each rib joins its chord.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,

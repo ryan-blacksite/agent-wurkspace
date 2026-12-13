@@ -1,4 +1,24 @@
-"""r2_sports: The Sports Quarter, ring 2 southwest (job 114 of the office swarm).
+"""fix_r2_sports: fix job 139 for r2_sports.py, The Sports Quarter (job 114 of the office swarm).
+
+SWARM.md job table, row 139, word for word:
+"Fix job 114 r2_sports.py (base: main): see Fix jobs"
+
+SWARM.md, "Fix jobs", row 139, word for word:
+"- **139 `fix_r2_sports`** (`r2_sports.py`): (a) the rec hall checks its lot as W x D but builds D x W, so it overhangs
+  the plinth: pass the built dimensions to find_lot. (b) the aquatic hall's long glass walls are turned along y and run
+  through the pool: turn those frames to face +-y so they close the long sides."
+
+What this fix does (the whole quarter is otherwise unchanged):
+(a) build_rec_centre: the lot was checked as W (3800, across the glass front) x D (2800, the hall's depth), but the
+    hall is built D deep x W wide, so the parapet overhung the plinth by 380 cm on both long sides. find_lot now gets
+    the built footprint (D, W), and the outdoor court sits beside the D-deep plinth instead of 5 m further out.
+(b) build_aquatic: the long glass walls' face frames were turned along the hall's length (yaw 0/180), so each wall
+    ran through the pool. They now face +-y (yaw +90/-90) and close the long sides.
+(c) the aquatic roof's arc ribs passed their length as the x size, so every "rib" was a 5 m beam along the hall that
+    overlapped its neighbours at all bay lines. The length now runs across the arch (y), 8 cm thick in x.
+(d) the gable ribs were 8 cm blocks at each chord's midpoint. They now run the chord's full length, sloped like it.
+
+The Sports Quarter it builds (job 114), unchanged:
 
 SWARM.md job table, row 114, word for word:
 "The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre"
@@ -1233,8 +1253,10 @@ def build_rec_centre(b, clear, rng, block, name):
     canopy, its name on the stone band, rooftop plant, and an outdoor court with painted lines and two hoops."""
     cx, cy = block_inner(block)
     fy = front_yaw(block)
-    W, D, H = 3800.0, 2800.0, 1000.0
-    s = find_lot(clear, [(cx, cy)], W, D, H, fy, f"rec centre on {block}", slope=400.0)
+    W, D, H = 3800.0, 2800.0, 1000.0     # W across the glass front, D the hall's depth
+    # The hall is built D deep x W wide, so the lot is checked with those built dimensions (W x D would overhang
+    # the plinth by 380 cm on both long sides).
+    s = find_lot(clear, [(cx, cy)], D, W, H, fy, f"rec centre on {block}", slope=400.0)
     if s is None:
         SKIPPED.append(f"rec centre {block}")
         return None
@@ -1262,7 +1284,7 @@ def build_rec_centre(b, clear, rng, block, name):
     ef.light("rec_light", 150.0, 0.0, 300.0, 800.0, 1500.0, (255, 236, 205))
     # the outdoor court beside the hall: a pad, painted lines and two hoops
     cw, cd = 900.0, 650.0
-    ccx, ccy = -(W / 2.0 + 150.0 + cw / 2.0), 0.0
+    ccx, ccy = -(D / 2.0 + RIM + 150.0 + cw / 2.0), 0.0   # beside the hall's D-deep plinth
     zc = sample_ground(clear, *f.world(ccx, ccy), cw, cd, fy)
     if zc is not None and zc[1] - zc[0] <= 200.0:
         base = zc[1] + 5.0
@@ -1281,7 +1303,7 @@ def build_rec_centre(b, clear, rng, block, name):
                 cf.rod("court_rim", "paint_orange", sx * (cw / 2.0 - 230.0), 0.0, 245.0, 5.0, 25.0, roll=90.0)
             clear.claim(x0, x1, y0, y1, zc[0] - 60.0, base + 400.0)
             bump("courts")
-    log(f"rec centre '{name}' on {block}: {W / 100:.0f} m x {D / 100:.0f} m hall, glass front, court beside")
+    log(f"rec centre '{name}' on {block}: {D / 100:.0f} m x {W / 100:.0f} m hall, glass front, court beside")
     claim_site(clear, s, 20.0)
     bump("rec centres")
     return s
@@ -1411,7 +1433,7 @@ def build_aquatic(b, clear, rng, block, name):
     f.cyl("plunge_water", "water", -L / 2.0 + 380.0, -HW + 420.0, 50.0, 58.0, 176.0)
     # glass walls with mullions
     for sy in (-1.0, 1.0):
-        wf = f.sub(0.0, sy * HW, 0.0 if sy > 0 else 180.0)
+        wf = f.sub(0.0, sy * HW, 90.0 if sy > 0 else -90.0)   # face +-y: the long wall closes the side, along the hall
         wf.box("aq_glass", "glass", 0.0, 0.0, 8.0, wall_h, 4.0, L - 80.0)
         x = -L / 2.0 + 40.0
         while x < L / 2.0 - 30.0:
@@ -1451,7 +1473,7 @@ def build_aquatic(b, clear, rng, block, name):
             y1, z1 = HW * math.cos(a1), rise * math.sin(a1)
             ln = math.hypot(y1 - y0, z1 - z0)
             ang = math.degrees(math.atan2(z1 - z0, y1 - y0))
-            f.boxc("aq_roof_rib", "mullion", x, (y0 + y1) / 2.0, wall_h + (z0 + z1) / 2.0, ln + 2.0, 12.0, 6.0,
+            f.boxc("aq_roof_rib", "mullion", x, (y0 + y1) / 2.0, wall_h + (z0 + z1) / 2.0, 8.0, ln + 2.0, 6.0,
                    roll=ang)
     for sx in (-1.0, 1.0):                         # gable glass filling the vault's ends
         for j in range(na):
@@ -1459,10 +1481,12 @@ def build_aquatic(b, clear, rng, block, name):
             y0, z0 = HW * math.cos(a0), rise * math.sin(a0)
             y1, z1 = HW * math.cos(a1), rise * math.sin(a1)
             zt = max(z0, z1)
+            ln = math.hypot(y1 - y0, z1 - z0)
+            ang = math.degrees(math.atan2(z1 - z0, y1 - y0))
             f.box("aq_gable_glass", "glass", sx * (L / 2.0 - 1.0 - (0.5 if j % 2 else 0.0)),
                   (y0 + y1) / 2.0, wall_h, wall_h + zt, 3.0, math.hypot(y1 - y0, z1 - z0) + 3.0)
-            f.box("aq_gable_rib", "mullion", sx * (L / 2.0 + 2.0), (y0 + y1) / 2.0, wall_h + zt - 6.0,
-                  wall_h + zt, 6.0, 8.0)
+            f.boxc("aq_gable_rib", "mullion", sx * (L / 2.0 + 2.0), (y0 + y1) / 2.0,
+                   wall_h + (z0 + z1) / 2.0, 6.0, ln + 2.0, 6.0, roll=ang)
     # entrance porch on the -y side
     porch = f.sub(0.0, -HW, 0.0)
     porch.box("porch_deck", "pavers_light", 0.0, -350.0, -8.0, 4.0, 1800.0, 700.0)

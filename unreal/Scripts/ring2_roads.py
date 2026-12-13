@@ -1,13 +1,18 @@
-"""Job 112, ring2_roads: ring 2 streets, the city's second ring carried out past ring 1.
+"""Job 136, fix_ring2_roads: fix job 112's ring2_roads.py (base: main).
 
-Ryan (Dec 12): "tomorrow when I wake up I want to see a whole bunch of new fucking districts in this city looking
-good."
+Ryan (Dec 12): "Be careful they don't destroy any of the city that's already built that we like."
+Original request (job 112): "tomorrow when I wake up I want to see a whole bunch of new fucking districts in this
+city looking good."
 
-SWARM.md job 112: "Ring 2 streets: every avenue and cross street carried on across ring 2, a new outer edge road,
-kerbs, lamps, trees". Its section: build `RING2_AVENUES` and `RING2_CROSS_STREETS` the way `out_roads.py` (job 34)
-builds its streets: asphalt following the ground up to `SLOPE_ROAD`, kerbs, sidewalks, lamps, street trees, crossings at
-junctions, joined cleanly to ring 1's edge roads with no gap, overlap or step. Read `out_roads.py` and reuse its look
-exactly.
+SWARM.md job 136: "Fix job 112 ring2_roads.py (base: main): see Fix jobs", two points:
+(a) a tie to ring 1 is accepted wherever ground() hits, even where out_roads.py skipped that street, so a road can
+    end below the terrain: accept a tie only where ring 1's footway (oroadx_walk) is actually there, otherwise leave
+    a stopped end.
+(b) the junction height solver doesn't reject water samples as sample_link() does: call water_at() there too and
+    skip a junction with water under it.
+
+This is ring2_roads.py with those two fixes (the footway check in resolve_ties, the water check in junction_ground);
+everything else is unchanged. It rebuilds the same ring 2 streets, so it replaces job 112's result when it runs.
 
 What it builds (label prefix r2rdx_, folder City/Ring2/Roads; additions only: at the start it destroys only its own
 r2rdx_ actors, it hides, moves and deletes nothing else, and it makes no new assets):
@@ -392,9 +397,43 @@ def leg_side(st, end):
     return "E" if end == "A" else "W"
 
 
-def resolve_ties(clear, links):
+def ring1_walk_boxes():
+    """Plan boxes (x0, x1, y0, y1) of ring 1's footway: out_roads' oroadx_walk_x / oroadx_walk_y instances (and its
+    junction walk strips). out_roads skips a street it can't build and leaves out blocked sidewalk chunks, so a tie
+    is only real where one of these covers the mouth."""
+    out = []
+    for a in ea.get_all_level_actors():
+        if not a.get_actor_label().startswith("oroadx_walk"):
+            continue
+        for c in a.get_components_by_class(unreal.StaticMeshComponent):
+            if not c.is_visible():
+                continue
+            sm = c.static_mesh
+            if isinstance(c, unreal.InstancedStaticMeshComponent):
+                if sm is None:
+                    continue
+                bb = sm.get_bounding_box()
+                lo, hi = bb.min, bb.max
+                corners = [unreal.Vector(x, y, z) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+                for i in range(c.get_instance_count()):
+                    t = c.get_instance_transform(i, True)
+                    pts = [t.transform_location(p) for p in corners]
+                    out.append((min(p.x for p in pts), max(p.x for p in pts),
+                                min(p.y for p in pts), max(p.y for p in pts)))
+            else:
+                o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
+                out.append((o.x - e.x, o.x + e.x, o.y - e.y, o.y + e.y))
+    return out
+
+
+def on_walk(walks, x, y):
+    return any(w[0] <= x <= w[1] and w[2] <= y <= w[3] for w in walks)
+
+
+def resolve_ties(clear, links, walks):
     """Ring 1's edge at every tie: the asphalt height under its footway at the mouth (the sidewalk top traced,
-    15 cm down), so the new street starts edge to edge with no step. A tie with no ground becomes a stopped end."""
+    15 cm down), so the new street starts edge to edge with no step. A tie with no ground, or with no ring 1
+    footway under it (out_roads skipped that street or that sidewalk chunk), becomes a stopped end."""
     n = 0
     for lk in links:
         for end in ("A", "B"):
@@ -410,10 +449,18 @@ def resolve_ties(clear, links):
                 g = clear.ground(x, y)
                 if g is not None:
                     gs.append(g)
+            # ring 1's footway runs from 25 cm (kerb) to 470 cm (base course) inside its block line: check 1 m in
+            pts = [XY(st, s + d * 100.0, v) for v in (-400.0, 0.0, 400.0)]
             x, y = XY(st, s, 0.0)
             if not gs:
                 lk[end] = None
                 stops.append(f"{st['name']} ends at s {s:.0f} ({x:.0f}, {y:.0f}): ring 1's street has no ground to tie to")
+                continue
+            off = [f"({px:.0f}, {py:.0f})" for px, py in pts if not on_walk(walks, px, py)]
+            if off:
+                lk[end] = None
+                stops.append(f"{st['name']} ends at s {s:.0f} ({x:.0f}, {y:.0f}): no ring 1 footway at "
+                             f"{', '.join(off)}, stopped end (out_roads skipped it there)")
                 continue
             z = max(gs) - REVEAL
             lk[end] = ("T", z)
@@ -1203,6 +1250,8 @@ def place_tree(B, M, S_, clear, run, s, sg, why_skip):
 
 # ------------------------------------------------------------------ run
 def junction_ground(clear, j):
+    """The junction's level (highest inner ground + 2, or 13 below the highest ground) and its lowest ground, or
+    None when a sample has no ground or lands on water (the same water rule sample_link() applies)."""
     gs, inner = [], []
     for fx in (-1.0, -0.5, 0.0, 0.5, 1.0):
         for fy in (-1.0, -0.5, 0.0, 0.5, 1.0):
@@ -1210,10 +1259,15 @@ def junction_ground(clear, j):
             py = j["y"] + fy * (j["by"] - 10.0)
             g = clear.ground(px, py)
             if g is None:
+                j["ground_why"] = f"no ground at ({px:.0f}, {py:.0f})"
+                return None
+            if water_at(px, py, g):
+                j["ground_why"] = f"water at ({px:.0f}, {py:.0f})"
                 return None
             gs.append(g)
             if abs(px - j["x"]) <= j["hx"] and abs(py - j["y"]) <= j["hy"]:
                 inner.append(g)
+    j["ground_why"] = None
     return max(max(inner) + 2.0, max(gs) - 13.0), min(gs)
 
 
@@ -1290,12 +1344,12 @@ def run():
     links = make_links(streets, junctions)
     log(f"{len(streets)} streets, {len(junctions)} junctions, {len(links)} links")
 
-    # junctions: level, highest ground under them; skipped when the ground is missing or the box isn't clear
+    # junctions: level, highest ground under them; skipped when the ground is missing, wet, or the box isn't clear
     for j in junctions:
         r = junction_ground(clear, j)
         j["ok"], j["gmin"] = False, None
         if r is None:
-            log(f"junction {j['name']}: no ground under it, skipped")
+            log(f"junction {j['name']}: {j.get('ground_why') or 'no ground under it'}, skipped")
             continue
         j["z"], j["gmin"] = r
         if j["z"] - j["gmin"] > MAX_FILL:
@@ -1308,7 +1362,9 @@ def run():
             continue
         j["ok"] = True
 
-    resolve_ties(clear, links)
+    walks = ring1_walk_boxes()
+    log(f"ring 1 footway pieces found: {len(walks)}")
+    resolve_ties(clear, links, walks)
     for lk in links:
         sample_link(clear, lk)
 
