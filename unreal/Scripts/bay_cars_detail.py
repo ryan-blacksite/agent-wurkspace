@@ -20,7 +20,8 @@ car spots, same sedan/SUV mix and body colours. The builders improved in street_
   - lights: head and tail lenses sized to the car, a thin white DRL strip on each headlight lens and a slim
     tail-light bar joining the two rear lights (small emissive pieces, no light actors).
   - number plates front and rear.
-  Every part is a real generated mesh (no engine cubes): the lights are lens meshes and the plates are sized meshes.
+  Every part is a real generated mesh (no engine cubes): the lights are lens meshes and the plates are real-sized
+  meshes placed at unit scale (fix 188: they were scaled down twice, so they came out as flat strips).
 Every car spot is checked first with the shared city_clear.Clearance (own prefix carx_): a spot whose box is not
 clear, or whose ground is not the street, is skipped and logged. Cars that overlap (each car an oriented rectangle,
 60 cm clear gap) are moved along their own heading, or dropped when 600 cm is not enough. Every part is instanced:
@@ -792,10 +793,12 @@ def build_car(parts, car, kind, colour):
         put(parts, "head", car, hx + 3.2, ly, hz + hh / 2.0 - 1.2, 0.8, lw * 0.8, 1.2)   # DRL strip on the lens
         put(parts, "tail", car, tx, ly, tz, 4.0, lw, th)
     put(parts, "tail", car, -HALF - 0.5, 0.0, tz, 1.0, 52.0, 2.0)                          # tail-light bar
-    # number plates: front on the bumper under the grille, rear on the tail
+    # number plates: front on the bumper under the grille, rear on the tail. build_plate_mesh() is already a
+    # 1.2 x 52 x 11 cm mesh, so it goes at unit scale (no size arguments), like the body and glass: passing the
+    # size made put() divide it by 100 again and the plates came out as flat strips (fix 188)
     zf, zr = k["plate"]
-    put(parts, "plate", car, HALF + 0.9, 0.0, min(zf, (k["z0"] + k["grille"][0]) / 2.0), 1.2, 52.0, 11.0)
-    put(parts, "plate", car, -HALF - 0.9, 0.0, zr, 1.2, 52.0, 11.0)
+    put(parts, "plate", car, HALF + 0.9, 0.0, min(zf, (k["z0"] + k["grille"][0]) / 2.0))
+    put(parts, "plate", car, -HALF - 0.9, 0.0, zr)
 
 
 def spawn_isms(parts, mesh_mat):
