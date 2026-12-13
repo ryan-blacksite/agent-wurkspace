@@ -1,5 +1,16 @@
 """r2_gardens_life: Garden District life, ring 2 west of the city (job 145 of the office swarm).
 
+Photoreal pass 182 (this edit, same prefix gdnl_, same folder City/Ring2/Gardens/Life):
+"Detail and props" bar: real thickness and materials, lit glass, no browns, no people. Kept every piece where it
+was unless plainly wrong. Moves and removals, all logged here:
+- flower-cart spokes removed: they were centred a full wheel radius out from the hub, so six 27 cm spikes poked
+  past every wheel rim; re-centred they would sit fully inside the solid wheel disc and be invisible. The carts
+  keep clean solid disc wheels with a brass hub.
+- lamp posts gain a 44 cm square anchor plate (was pole straight into the ground).
+- pergola feet, bench end frames and cart legs now start 2 cm into the ground/deck (were exactly coplanar, a
+  Map Check flicker risk). Lamp bases and the cafe foot already did.
+Nothing else moved; all placements, spacings, counts and materials are unchanged.
+
 Fix job 162 (base: main), SWARM.md word for word:
 "162 fix_r2_gardens_life. Lily pads use the pond's centre height, so they sit inside the opaque water. Put them on the
 water's top surface plus 0.5 cm."
@@ -432,7 +443,7 @@ def bench(f, lx, ly, z0, yaw):
     for k in range(2):
         bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
     for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
+        bf.box("bench_frame", "black", 0.0, sy, -2.0, 46.0, 46.0, 6.0)   # feet 2 cm into the ground, never coplanar
         bf.box("bench_frame", "black", 24.0, sy, 46.0, 86.0, 5.0, 6.0)
         bf.box("bench_arm", "black", 2.0, sy, 46.0, 50.0, 46.0, 5.0)
     bump("benches")
@@ -440,6 +451,7 @@ def bench(f, lx, ly, z0, yaw):
 
 def lamp_post(f, lx, ly, z0, h=420.0):
     """A classic black lamp post: a stepped base, a fluted pole, a brass collar, a warm lantern and a cap."""
+    f.box("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 3.0, 44.0, 44.0)   # anchor plate, 2 cm in
     f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 40.0, 16.0)
     f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
     f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
@@ -456,7 +468,7 @@ def lamp_post(f, lx, ly, z0, h=420.0):
 def bistro_set(f, rng, lx, ly, z0, umbrella=None, chairs=2):
     """A round cafe table with bistro chairs facing it and, if umbrella, a square market umbrella over it."""
     f.cyl("cafe_top", "table_top", lx, ly, z0 + 72.0, z0 + 75.0, 36.0)
-    f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 72.0, 3.0)
+    f.cyl("cafe_stem", "black", lx, ly, z0 - 2.0, z0 + 72.0, 3.0)
     f.cyl("cafe_foot", "black", lx, ly, z0 - 1.0, z0 + 2.0, 24.0)
     for k in range(chairs):
         a = k * 360.0 / chairs + rng.uniform(-10.0, 10.0)
@@ -464,7 +476,7 @@ def bistro_set(f, rng, lx, ly, z0, umbrella=None, chairs=2):
         cf.box("chair_seat", "chair", 0.0, 0.0, 44.0, 48.0, 42.0, 42.0)
         cf.box("chair_back", "chair", -20.0, 0.0, 48.0, 88.0, 3.0, 40.0)
         for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
-            cf.box("chair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
+            cf.box("chair_leg", "black", dx, dy, -2.0, 44.0, 2.5, 2.5)
     if umbrella:
         f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 255.0, 2.5)
         for k in range(4):
@@ -480,7 +492,7 @@ def pergola(f, rng, lx, ly, z0, w, d, h=300.0):
     pf = f.sub(lx, ly, 0.0, z0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            pf.box("perg_foot", "stone_trim", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, 16.0, 28.0, 28.0)
+            pf.box("perg_foot", "stone_trim", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), -2.0, 16.0, 28.0, 28.0)
             pf.box("perg_post", "white_metal", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 16.0, h, 12.0, 12.0)
     for sy in (-1.0, 1.0):
         pf.box("perg_beam", "white_metal", 0.0, sy * (d / 2.0 - 8.0), h - 14.0, h, w, 10.0)
@@ -510,11 +522,8 @@ def flower_cart(f, rng, lx, ly, z0, yaw, name):
     for sy in (-1.0, 1.0):
         cf.rod("cart_wheel", "black", -55.0, sy * 70.0, 34.0, 8.0, 34.0, roll=90.0)
         cf.rod("cart_hub", "brass", -55.0, sy * 74.0, 34.0, 10.0, 9.0, roll=90.0)
-        for k in range(6):                   # spokes in the wheel plane
-            a = k * 60.0
-            ar = math.radians(a)
-            cf.rod("cart_spoke", "steel", -55.0 + 30.0 * math.cos(ar), sy * 70.0, 34.0 + 30.0 * math.sin(ar),
-                   62.0, 1.2, pitch=90.0 - a)
+        # pass 182: the six spokes used to sit a full wheel radius out from the hub (ends ~27 cm past the rim);
+        # centred they would hide fully inside the solid wheel disc, so the carts keep clean solid wheels + hub.
     cf.box("cart_chassis", "dark_metal", 0.0, 0.0, 38.0, 48.0, 240.0, 118.0)
     cf.box("cart_bed", "stone_white", 0.0, 0.0, 48.0, 66.0, 236.0, 126.0)
     for sy in (-1.0, 1.0):
@@ -523,7 +532,7 @@ def flower_cart(f, rng, lx, ly, z0, yaw, name):
     for sx in (-1.0, 1.0):
         cf.box("cart_end", "stone_white", sx * 116.0, 0.0, 66.0, 100.0, 4.0, 126.0)
     for sy in (-1.0, 1.0):
-        cf.box("cart_leg", "dark_metal", 100.0, sy * 48.0, 0.0, 48.0, 6.0, 6.0)
+        cf.box("cart_leg", "dark_metal", 100.0, sy * 48.0, -2.0, 48.0, 6.0, 6.0)
         cf.rod("cart_handle", "dark_metal", 155.0, sy * 46.0, 85.0, 95.0, 3.0, pitch=71.6)
     cf.rod("cart_handle_bar", "brass", 200.0, 0.0, 100.0, 100.0, 3.0, roll=90.0)
     for i in range(6):                        # buckets of flowers on the bed
