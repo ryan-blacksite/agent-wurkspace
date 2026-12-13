@@ -152,7 +152,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | done |
 | 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | done |
 | 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | done |
-| 234 | `cl_park_tree_spacing` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | | open |
+| 234 | `cl_park_tree_spacing_r` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 235 | `cl_palms` | Cleanup: Harbor palms: full fronds and rough bark | `cl235x_` | `City/Cleanup/Planting` | | done |
 | 236 | `cl_bay_water` | Cleanup: Bay water: smooth waves and reflections, no repeating streaks | `cl236x_` | `City/Cleanup/Water` | | done |
 | 237 | `cl_up_streets` | Cleanup: Uptown: streets between all blocks | `cl237x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
@@ -179,7 +179,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 258 | `cl_hill_triangles` | Cleanup: Hills: smooth slopes, no giant flat faces (PC Claude session only: landscape) | `cl258x_` | `City/Cleanup/Land` | | queued (PC) |
 | 259 | `cl_hill_dirt` | Cleanup: Brown hills: grass, scrub, trees and rock (PC Claude session only: landscape) | `cl259x_` | `City/Cleanup/Land` | | queued (PC) |
 | 260 | `cl_hill_yellow` | Cleanup: Southern hills: grass, plants and rocks (PC Claude session only: landscape) | `cl260x_` | `City/Cleanup/Land` | | queued (PC) |
-| 261 | `cl_boulders` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` | | open |
+| 261 | `cl_boulders_r` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | done |
 | 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | done |
 | 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | done |
@@ -195,7 +195,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 274 | `hang_northwest` | Hangout layer (add-only): Northwest: neighbourhood pubs, rooftop lounges on the apartments, a beer garden | `hnwx_` | `City/Hangout/Northwest` | 38, 246 (PC order) | done |
 | 275 | `hang_neighborhoods` | Hangout layer (add-only): Neighborhoods: corner cafes, pubs, a pool club at the resort apartments | `hnbx_` | `City/Hangout/Neighborhoods` | 39, 248 (PC order) | done |
 | 276 | `hang_oldtown` | Hangout layer (add-only): Old Town: rooftop tavernas with views (Athens), wine bars and cafe tables on the square | `hotx_` | `City/Hangout/OldTown` | 113, 249 (PC order) | done |
-| 277 | `hang_sports` | Hangout layer (add-only): Sports Quarter: sports bar patios, a rooftop watch lounge with big screens, a beer garden by the stadium | `hspx_` | `City/Hangout/Sports` | 114, 252 (PC order) | open |
+| 277 | `hang_sports_r` | Hangout layer (add-only): Sports Quarter: sports bar patios, a rooftop watch lounge with big screens, a beer garden by the stadium | `hspx_` | `City/Hangout/Sports` | 114, 252 (PC order | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 278 | `hang_gardens` | Hangout layer (add-only): Garden District: garden restaurant terraces, a conservatory tea lounge, a cocktail garden | `hgdx_` | `City/Hangout/Gardens` | 115, 253 (PC order) | done |
 | 279 | `hang_techpark` | Hangout layer (add-only): Tech Park: rooftop bars on the glass campus, food hall terraces, outdoor work-and-talk lounges | `htpx_` | `City/Hangout/TechPark` | 116, 255 (PC order) | done |
 | 280 | `hang_hillside` | Hangout layer (add-only): Hillside: lookout lounges, vineyard terrace bars, an infinity pool club with the view | `hhlx_` | `City/Hangout/Hillside` | 117, 251 (PC order) | done |
@@ -230,7 +230,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 309 | `park_out_west` | Parking fix on out_west.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `owesx_` | `City/Outskirts/West` |  | done |
 | 310 | `park_r2_oldtown` | Parking fix on r2_oldtown.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `otwx_` | `City/Ring2/OldTown` |  | done |
 | 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | done |
-| 312 | `park_r2_wellness` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` |  | open |
+| 312 | `park_r2_wellness_r` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` | | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | done |
 | 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | done |
 | 315 | `park_r3_cinema` | Parking fix on r3_cinema.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `cinx_` | `City/Ring3/Cinema` |  | done |
@@ -244,7 +244,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 323 | `beach_resort` | Beach clubs (add-only) on the Lagoon Resort's sand edges and the sea shore beyond it: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchrx_` | `City/Beaches/Resort` | 198, 299 (PC order) | done |
 | 324 | `channel_mansions` | Hillside mansions on both slopes of the ship channel (Parker Strip look): four-storey glass houses stepped into the slope, terraces, infinity pools, docks, lifts down to the water | `chmx_` | `City/ChannelMansions` |  | done |
 | 325 | `shot_cams` | Fixed camera shots per district after every PC batch (eye level and three-quarter aerial), saved for grading | `shotx_` | `City/ShotCams` |  | queued (PC) |
-| 326 | `shot_grade` | Grade every shot from 325 with a cheap vision model against the photoreal bar and the utopia rule; low scores become cleanup rows | `grdx_` | `none (no level pieces)` | 325 | open |
+| 326 | `shot_grade_r` | Grade every shot from 325 with a cheap vision model against the photoreal bar and the utopia rule; low scores become cleanup rows | `grdx_` | `none (no level pieces)` | 32 | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 327 | `wonder_skybridges` | Downtown: 3 to 5 glass sky bridges between neighbouring towers, each with a lounge bar and views (Dubai look) | `wsbx_` | `City/Wonders/SkyBridges` |  | done |
 | 328 | `wonder_wheel` | A big observation wheel on the bay front by the marina, lit at night, with a plaza, bars and a queue garden round its base | `wwhx_` | `City/Wonders/Wheel` |  | done |
 | 329 | `wonder_cablecar` | A cable car from the bay front up to the hilltop gardens: towers, cables, glass cabins, a station with a bar at each end (cabins stand still; PC animates later) | `wccx_` | `City/Wonders/CableCar` |  | done |
@@ -283,7 +283,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 362 | `amen_market_r` | Apartment amenities (add-only): Night Market lofts: rooftop plunge pools and sky gardens with lanterns, a roof hot tub terrace over the food lanes | `ammkx_` | `City/Amenities/Market` | 195 (PC order) | done |
 | 363 | `amen_music_r` | Apartment amenities (add-only): Music Row lofts: rooftop pools with stage decks and lounge seating, a hot tub terrace with a view of the concert hall | `ammux_` | `City/Amenities/Music` | 196 (PC order) | done |
 | 364 | `amen_cinema_r` | Apartment amenities (add-only): Cinema Quarter lofts: a rooftop pool facing an outdoor screen, float-in cinema loungers, a sky lounge | `amcix_` | `City/Amenities/Cinema` | 197 (PC order) | done (#616: the original claim handed in at 11:50; don't build the _r copy) |
-| 365 | `amen_resort` | Apartment amenities (add-only): Lagoon Resort hotels and villas: swim-up bars, private plunge pools at the villas, a slide tower from a hotel terrace into the lagoon | `amrsx_` | `City/Amenities/Resort` | 198 (PC order) | open |
+| 365 | `amen_resort_r` | Apartment amenities (add-only): Lagoon Resort hotels and villas: swim-up bars, private plunge pools at the villas, a slide tower from a hotel terrace into the lagoon | `amrsx_` | `City/Amenities/Resort` | 198 (PC order | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 366 | `amen_oldtown` | Apartment amenities (add-only): Old Town apartments: courtyard pools with tiled edges, rooftop terraces with plunge pools and pergolas | `amolx_` | `City/Amenities/OldTown` | 113 (PC order) | done |
 | 367 | `amen_techpark` | Apartment amenities (add-only): Tech Park apartments: sky gardens and rooftop infinity pools on the towers, a resident wave pool with a beach | `amtpx_` | `City/Amenities/TechPark` | 116 (PC order) | done |
 | 368 | `amen_wellness` | Apartment amenities (add-only): Wellness District residences: terraced thermal pools, a hot-spring grotto, cliff-edge infinity pools, cabanas | `amspx_` | `City/Amenities/Wellness` | 118 (PC order) | done |
@@ -341,7 +341,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | done (#386) |
 | 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | done (#390) |
 | 106 | `pass_out_ship_r` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | done (#361) |
-| 107 | `pass_bay_boats_detail_r` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open (re-issued Dec 13) |
+| 107 | `pass_bay_boats_detail_r2` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` | | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 108 | `pass_bay_cars_detail_r` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | done (#400) |
 | 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | done (PR #292; fixed in #300) |
 | 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | done (fixed version merged in #321; follow-up 151) |
@@ -381,7 +381,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 144 | `r2_sports_life` | Sports Quarter street life: fan plazas, ticket kiosks, team-colour banners (invented teams), bike racks, food carts | `sptl_` | `City/Ring2/Sports/Life` | 114 | done (#372) |
 | 145 | `r2_gardens_life` | Garden District life: benches along paths, garden lamps, pergolas, flower carts, pond lily pads and stepping stones | `gdnl_` | `City/Ring2/Gardens/Life` | 115 | done (#355) |
 | 146 | `r2_techpark_life` | Tech Park life: courtyard seating, scooter docks, glass bus shelters, lit wayfinding totems, outdoor work pods | `tcpl_` | `City/Ring2/TechPark/Life` | 116 | done (#357) |
-| 147 | `r2_hillside_life` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 117 | open |
+| 147 | `r2_hillside_life_r` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 11 | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 148 | `r2_wellness_life` | Wellness Quarter life: loungers by the outdoor pools, steam vents, reed planting, lanterns, quiet garden benches | `wlnl_` | `City/Ring2/Wellness/Life` | 118 | done (#344) |
 | 149 | `r2_traffic` | Ring 2 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r2tr_` | `City/Ring2/Traffic` | 112 | done (#338) |
 | 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | done (#343) |
@@ -420,7 +420,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 183 | `pass_r2_techpark_life` | Photoreal pass on r2_techpark_life.py (job 146), edits that script | `tcpl_` | `City/Ring2/TechPark/Life` |  | done (#413) |
 | 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | done (#405) |
 | 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | done (#418) |
-| 186 | `pass_r2_pockets` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` |  | open |
+| 186 | `pass_r2_pockets_r` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` | | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | done |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
