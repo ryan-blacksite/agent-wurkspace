@@ -262,8 +262,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 341 | `rerun_rw_fixes` | PC: after 339 and 340 merge, re-run the fixed tree and palm scripts, city_shops, rw_banks (road bridge), city_enterable, then rw_water_falls (job 201) | `none` | `none` | 339, 340, 342-347 | queued (PC) |
 | 342 | `fix_kp_bay_trees_detail` | Bay shore palms and trees: skip every spot inside the River Walk keep-out (hand in `fix_bay_trees_detail.py`) | `kp342x_` | `none (script fix)` | 339 | open |
 | 343 | `fix_kp_street_life` | Street-life trees and shrubs: skip every spot inside the River Walk keep-out (hand in `fix_street_life.py`) | `kp343x_` | `none (script fix)` | 339 | open |
-| 344 | `fix_kp_cl_palms` | Cleanup palms: skip every spot inside the River Walk keep-out (hand in `fix_cl_palms.py`) | `kp344x_` | `none (script fix)` | 339 | open |
-| 345 | `fix_kp_cl_bay_drive` | Bay Drive cleanup planting: skip every spot inside the River Walk keep-out (hand in `fix_cl_bay_drive.py`) | `kp345x_` | `none (script fix)` | 339 | open |
+| 344 | `fix_kp_cl_palms` | Cleanup palms: skip every spot inside the River Walk keep-out (hand in `fix_cl_palms.py`) | `kp344x_` | `none (script fix)` | 339 | done |
+| 345 | `fix_kp_cl_bay_drive` | Bay Drive cleanup planting: skip every spot inside the River Walk keep-out (hand in `fix_cl_bay_drive.py`) | `kp345x_` | `none (script fix)` | 339 | done |
 | 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | open |
 | 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | open |
 | 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | open |
