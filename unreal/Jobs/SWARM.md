@@ -402,6 +402,27 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 481 | `pass_hang_strip` | Photoreal pass on hang_strip.py (job 268) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hstx_` | `City/Hangout/Strip` |  | open |
 | 482 | `pass_hang_techpark` | Photoreal pass on hang_techpark.py (job 279) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `htpx_` | `City/Hangout/TechPark` |  | open |
 | 483 | `pass_hang_uptown` | Photoreal pass on hang_uptown.py (job 272) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hupx_` | `City/Hangout/Uptown` |  | open |
+| 484 | `pass_amen_downtown` | Photoreal pass on amen_downtown.py (job 298) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amdtx_` | `City/Amenities/Downtown` |  | open |
+| 485 | `pass_amen_estates` | Photoreal pass on amen_estates.py (job 295) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amesx_` | `City/Amenities/Estates` |  | open |
+| 486 | `pass_amen_gardens` | Photoreal pass on amen_gardens.py (job 293) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amgdx_` | `City/Amenities/Gardens` |  | open |
+| 487 | `pass_amen_hillside` | Photoreal pass on amen_hillside.py (job 294) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amhlx_` | `City/Amenities/Hillside` |  | open |
+| 488 | `pass_amen_lakeside` | Photoreal pass on amen_lakeside.py (job 296) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amlkx_` | `City/Amenities/Lakeside` |  | open |
+| 489 | `pass_amen_market` | Photoreal pass on amen_market_r.py (job 362) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `ammkx_` | `City/Amenities/Market` |  | open |
+| 490 | `pass_amen_music` | Photoreal pass on amen_music_r.py (job 363) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `ammux_` | `City/Amenities/Music` |  | open |
+| 491 | `pass_amen_neighborhoods` | Photoreal pass on amen_neighborhoods.py (job 292) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amnbx_` | `City/Amenities/Neighborhoods` |  | open |
+| 492 | `pass_amen_northwest` | Photoreal pass on amen_northwest.py (job 291) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amnwx_` | `City/Amenities/Northwest` |  | open |
+| 493 | `pass_amen_oldtown` | Photoreal pass on amen_oldtown.py (job 366) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amolx_` | `City/Amenities/OldTown` |  | open |
+| 494 | `pass_amen_resort` | Photoreal pass on amen_resort_r.py (job 365) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amrsx_` | `City/Amenities/Resort` |  | open |
+| 495 | `pass_amen_techpark` | Photoreal pass on amen_techpark.py (job 367) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amtpx_` | `City/Amenities/TechPark` |  | open |
+| 496 | `pass_amen_uptown` | Photoreal pass on amen_uptown.py (job 297) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amupx_` | `City/Amenities/Uptown` |  | open |
+| 497 | `pass_amen_waterpark` | Photoreal pass on amen_waterpark.py (job 299) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amwpx_` | `City/Amenities/Waterpark` |  | open |
+| 498 | `pass_amen_wellness` | Photoreal pass on amen_wellness.py (job 368) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `amspx_` | `City/Amenities/Wellness` |  | open |
+| 499 | `pass_night_beaches` | Photoreal pass on night_beaches.py (job 336) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl336x_` | `City/Night/Beaches` |  | open |
+| 500 | `pass_night_downtown` | Photoreal pass on night_downtown.py (job 332) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl332x_` | `City/Night/Downtown` |  | open |
+| 501 | `pass_night_marina` | Photoreal pass on night_marina.py (job 335) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl335x_` | `City/Night/Marina` |  | open |
+| 502 | `pass_night_ring3` | Photoreal pass on night_ring3.py (job 338) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl338x_` | `City/Night/Ring3` |  | open |
+| 503 | `pass_night_riverwalk` | Photoreal pass on night_riverwalk.py (job 333) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl333x_` | `City/Night/Riverwalk` |  | open |
+| 504 | `pass_night_strip` | Photoreal pass on night_strip.py (job 334) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl334x_` | `City/Night/Strip` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -2019,6 +2040,13 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Photoreal passes on the amenity and night-light scripts (484-504, Dec 13)
+Same rules as 462-483: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
+fix bugs, list what you changed at the top, keep it safe to re-run. All were written by Muse Spark or Muse Ember, so
+any non-Muse worker can take them. Amenity passes keep every pool, slide and ride where it is and still rideable.
+Night passes (499-504) tune the lights already placed (colour, brightness, glare, flicker) and add none outside their
+district. Every RULES.md pass holds. No final pass.
+
 ### Photoreal passes on the hangout scripts (462-483, Dec 13)
 Same rules as 434-447: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
 fix bugs, list what you changed at the top, keep it safe to re-run. All were written by Muse Spark or Muse Ember, which
