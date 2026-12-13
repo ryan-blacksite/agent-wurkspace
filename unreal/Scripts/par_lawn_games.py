@@ -37,6 +37,25 @@ engine shapes only, no new assets, nothing hidden, nothing removed except its ow
   instanced (one ISM actor per part); point lights cast no shadows and are capped, the
   rest of the night glow is emissive. No people, no real brands.
 
+Photoreal pass (pass_par_lawn_games, Dec 13, by a different AI family from the author):
+the same three gardens on the same blocks, same footprints, same prefix and folder, and
+every major piece keeps its centreline. What the pass fixed (the moves are named in the
+run log): festoon wires were pitched the wrong way, so every wire segment mirrored its sag
+and missed the bulb points; the fire-pit stone ring was buried inside the 130 cm fire
+bowl (now rings it); the captured-chess plinth overlapped the board plinth by 30 cm
+(moved 30 cm east); croquet balls overlapped the west boundary line (moved 40 cm east);
+bocce score beads sat 3 cm inside the scoreboard panel (now on standoffs in front of
+it); the grass apron left a 1 cm soil lip round the pad (grass now meets the pad); one
+bollard stood in the middle of the cross walk (moved to its north edge). Photoreal
+upgrades, same centrelines and no new assets: tapered trunks with root flares and real
+shrub-mesh crown clumps on every tree, capped kerbs, a centre line and distance hashes
+on the bocce courts, corner flags, capped hoops and mallet grips on the croquet lawns,
+trim feet and a rail round the captured chess pieces, a stone border on the board
+frame, counter nosing, fluted bar front, stool cushions and glassware in the pergola
+bar, bench armrests and back caps, sofa plinths, side tables by the loungers, gate
+cheeks and a threshold, a paving medallion at the walk crossing, and planter caps.
+No browns on furniture, no people, no new footprints, no new assets.
+
 Run in the live editor (PC session only, after the ring 2 districts it sits between):
     py "Scripts/par_lawn_games.py"
 Log: par_lawn_games.txt next to this script. Safe to re-run: it destroys every pbcx_
@@ -74,13 +93,14 @@ LX = "/Game/City/StreetLife/"
 SF = "/Game/City/Storefronts/"
 SG = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
+FN = "/Game/City/Furniture/"
 # Existing materials only, first choice first. All paths verified under unreal/Content/.
 MATS = {
     "grass": [PD + "MI_ParkX_Grass"],
     "turf": [RB + "M_RBT_Lawn", PD + "MI_ParkX_Grass"],
     "pave": [PD + "MI_ParkX_Pave"],
     "field": [LX + "M_Lifex_PaverField"],
-    "gravel": [BAY + "M_Bay_Sand", LX + "M_Lifex_PaverField"],
+    "gravel": [BAY + "MI_Bay_Gravel", BAY + "M_Bay_Sand", LX + "M_Lifex_PaverField"],
     "kerb": [PD + "MI_ParkX_Kerb"],
     "mulch": [PD + "MI_ParkX_Mulch"],
     "soil": [PLZ + "M_PLZ_Soil", LX + "M_Lifex_Soil"],
@@ -110,7 +130,13 @@ MATS = {
     "ball_red": [LX + "M_Lifex_FlowerRed"],
     "ball_teal": [LX + "M_Lifex_AwningTeal"],
     "planter": [LX + "M_Lifex_PlanterStone"],
-    "trunk": [PLZ + "M_PLZ_Trunk"],
+    "trunk": [PD + "MI_ParkX_Bark", PLZ + "M_PLZ_Trunk"],
+    "stonedark": [PLZ + "M_PLZ_StoneDark", PLZ + "M_PLZ_Stone"],
+    "furn_glass": [FN + "M_Furn_Glass", SF + "M_SF_Glass"],
+    "candle": [LX + "M_Lifex_Candle", LX + "M_Lifex_BulbWarm"],
+    "shelfglow": [LX + "M_Lifex_ShelfGlow", SG + "M_SGN_GlowWarm"],
+    "counterglow": [LX + "M_Lifex_CounterGlow", LX + "M_Lifex_BulbWarm"],
+    "bollardcap": [LX + "M_Lifex_BollardCap", PLZ + "M_PLZ_Steel"],
     "leaf": [PD + "MI_ParkX_Leaf_plane", LX + "M_Lifex_LeafA"],
     "leaf2": [PD + "MI_ParkX_Leaf_lime"],
     "shrub": [PD + "MI_ParkX_Leaf_shrub_a", PLZ + "M_PLZ_Shrub"],
@@ -287,7 +313,9 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        # sort on strings only: a mesh entry has mk None, and None < str would raise
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
             shadow = not (mk and any(w in mk for w in NO_SHADOW))
             ism_actor(f"{label}_{mk or 'mesh'}_{mesh.rsplit('/', 1)[-1]}", mesh,
                       M[mk] if mk else None, ts, shadow)
@@ -433,36 +461,66 @@ def keepout(x, y):
         return False
 
 
+def keepout_rect(x0, x1, y0, y1, step=750.0):
+    """True when any sampled point of the rectangle is inside the River Walk keep-out.
+    Its edges are curved (ellipse arcs, plots), so the four corners and the centre are
+    not enough: a site could straddle a channel edge and pass the old 5-point test."""
+    if RWK is None:
+        return False
+    nx = max(2, int(math.ceil((x1 - x0) / step)) + 1)
+    ny = max(2, int(math.ceil((y1 - y0) / step)) + 1)
+    for i in range(nx):
+        x = x0 + (x1 - x0) * i / (nx - 1)
+        for j in range(ny):
+            y = y0 + (y1 - y0) * j / (ny - 1)
+            if keepout(x, y):
+                return True
+    return False
+
+
 # ------------------------------------------------------------------ small parts
 def bollard(f, lx, ly, z0):
-    """A slim black path bollard with a brass band and a warm glowing head under a cap."""
+    """A slim black path bollard: stone foot, black base, brass collar, warm glowing
+    head under a domed cap."""
+    f.cyl("boll_foot", "stone", lx, ly, z0 - 2.0, z0 + 0.8, 13.0)
     f.box("boll_base", "black", lx, ly, z0 - 1.0, z0 + 2.0, 18.0, 18.0)
     f.cyl("boll_pole", "black", lx, ly, z0, z0 + 66.0, 5.5)
     f.cyl("boll_band", "brass", lx, ly, z0 + 62.0, z0 + 68.0, 6.5)
     f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 67.5, z0 + 84.0, 5.0)
-    f.cyl("boll_cap", "black", lx, ly, z0 + 83.5, z0 + 90.0, 7.0)
+    f.cyl("boll_collar", "bollardcap", lx, ly, z0 + 83.0, z0 + 85.5, 7.4)
+    f.cyl("boll_cap", "black", lx, ly, z0 + 85.0, z0 + 90.0, 7.0)
+    f.ell("boll_dome", "black", lx, ly, z0 + 90.0, 7.0, 7.0, 3.0)
     bump("bollard lights")
 
 
 def leaf_tree(f, rng, lx, ly, z0, scale=None):
-    """A small leafy tree in a round stone grate: trunk, limbs and a crown of leaf clusters."""
+    """A small leafy tree in a round stone grate: a flared, tapered trunk, limbs, a crown
+    of leaf clusters and two real shrub-mesh clumps so the silhouette is foliage."""
     s = scale or rng.uniform(0.9, 1.25)
     f.cyl("tree_grate", "darkmetal", lx, ly, z0, z0 + 8.0, 78.0)
+    f.cyl("tree_grate_rim", "black", lx, ly, z0 + 8.0, z0 + 10.0, 80.0)
     f.cyl("tree_soil", "soil", lx, ly, z0 + 8.0, z0 + 12.0, 66.0)
-    f.cyl("tree_trunk", "trunk", lx, ly, z0 + 12.0, z0 + 190.0 * s, 11.0 * s)
+    f.cyl("tree_rootflare", "trunk", lx, ly, z0 + 8.0, z0 + 34.0, 19.0 * s)
+    f.cyl("tree_trunk_lo", "trunk", lx, ly, z0 + 30.0, z0 + 130.0 * s, 13.0 * s)
+    f.cyl("tree_trunk_hi", "trunk", lx, ly, z0 + 125.0 * s, z0 + 195.0 * s, 9.0 * s)
     for a in (30.0, 150.0, 270.0):
         bx, by = rel(lx, ly, a, 55.0 * s, 0.0)
         f.b.box("tree_limb", "trunk", f.ox + bx, f.oy + by,
                 f.oz + z0 + 150.0 * s, 7.0 * s, 7.0 * s, 90.0 * s, yaw=a, pitch=28.0)
-    for k in range(6):
+    for k in range(9):
         a = rng.uniform(0.0, 360.0)
-        rr = rng.uniform(30.0, 95.0) * s
-        cx, cy = rel(lx, ly, a, rr, rng.uniform(-30.0, 30.0))
+        rr = rng.uniform(25.0, 105.0) * s
+        cx, cy = rel(lx, ly, a, rr, rng.uniform(-35.0, 35.0))
         mk = "leaf" if k % 2 == 0 else "leaf2"
         f.b.ell("tree_crown", mk, f.ox + cx, f.oy + cy,
-                f.oz + z0 + rng.uniform(210.0, 300.0) * s,
-                rng.uniform(55.0, 85.0) * s, rng.uniform(50.0, 75.0) * s,
-                rng.uniform(45.0, 65.0) * s, yaw=rng.uniform(0.0, 180.0))
+                f.oz + z0 + rng.uniform(205.0, 320.0) * s,
+                rng.uniform(48.0, 82.0) * s, rng.uniform(44.0, 72.0) * s,
+                rng.uniform(40.0, 62.0) * s, yaw=rng.uniform(0.0, 180.0))
+    for zz in (120.0, 175.0):                    # real foliage mesh inside the crown
+        a = rng.uniform(0.0, 360.0)
+        ox, oy = rel(0.0, 0.0, a, rng.uniform(20.0, 55.0) * s, 0.0)
+        f.mesh("tree_canopy", "shrub", lx + ox, ly + oy, z0 + zz * s,
+               rng.uniform(0.0, 360.0), rng.uniform(1.25, 1.7) * s)
     bump("trees")
 
 
@@ -470,8 +528,9 @@ def palm_at(f, rng, lx, ly, z0, scale=None):
     """A palm in a low round stone planter ring, with a shrub at its foot."""
     s = scale or rng.uniform(0.95, 1.25)
     f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
+    f.cyl("palm_ring_cap", "stonewhite", lx, ly, z0 + 16.0, z0 + 19.0, 80.0)
     f.cyl("palm_soil", "soil", lx, ly, z0 + 16.0, z0 + 20.0, 66.0)
-    f.mesh("palm", "palm", lx, ly, z0 + 18.0, rng.uniform(0.0, 360.0), s)
+    f.mesh("palm", "palm", lx, ly, z0 + 19.0, rng.uniform(0.0, 360.0), s)
     f.mesh("shrub", "shrub", lx + 105.0, ly + 40.0, z0, rng.uniform(0.0, 360.0),
            rng.uniform(0.55, 0.75))
     bump("palms")
@@ -492,6 +551,11 @@ def planter_bed(f, rng, lx, ly, z0, sx, sy):
     """A low stone planter with soil, shrubs and flower dots (no two surfaces coplanar).
     Shrubs run along the longer side."""
     f.box("plant_wall", "planter", lx, ly, z0, z0 + 42.0, sx, sy)
+    for (cx, cy, csx, csy) in ((lx, ly + sy / 2.0 - 6.0, sx, 12.0),
+                               (lx, ly - sy / 2.0 + 6.0, sx, 12.0),
+                               (lx + sx / 2.0 - 6.0, ly, 12.0, sy - 24.0),
+                               (lx - sx / 2.0 + 6.0, ly, 12.0, sy - 24.0)):
+        f.box("plant_cap", "stonewhite", cx, cy, z0 + 42.0, z0 + 47.0, csx, csy)
     f.box("plant_soil", "soil", lx, ly, z0 + 42.0, z0 + 48.0, sx - 24.0, sy - 24.0)
     if sx >= sy:
         n = max(1, int(sx / 220.0))
@@ -512,21 +576,25 @@ def planter_bed(f, rng, lx, ly, z0, sx, sy):
 
 def bench(f, lx, ly, z0, yaw=0.0):
     """A stone bench: pale slats on steel end frames, backrest on the -ly side,
-    so it faces local +ly of its own frame."""
+    armrests, so it faces local +ly of its own frame."""
     bf = f.sub(lx, ly, yaw, z0)
     for sy in (-24.0, 0.0, 24.0):
         bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 220.0, 18.0)
     for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
         bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 220.0, 6.0)
+    bf.rod("bench_back_cap", "darkmetal", 0.0, -36.0, 101.5, 224.0, 3.0, pitch=90.0)
     for sx in (-98.0, 98.0):
         bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
         bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
+        bf.box("bench_arm", "darkmetal", sx, 0.0, 66.0, 72.0, 7.0, 72.0)
+        bf.box("bench_arm_post", "darkmetal", sx, 26.0, 49.0, 66.0, 7.0, 7.0)
     bump("benches")
 
 
 def sofa(f, lx, ly, z0, yaw):
     """A low lounge sofa: concrete base, pale cushion, navy and cream pillows (no browns)."""
     sf = f.sub(lx, ly, yaw, z0)
+    sf.box("sofa_plinth", "darkmetal", 0.0, 0.0, 0.0, 4.0, 224.0, 88.0)
     sf.box("sofa_base", "concrete", 0.0, 0.0, 0.0, 45.0, 220.0, 84.0)
     sf.box("sofa_back", "concrete", 0.0, -33.0, 45.0, 105.0, 220.0, 18.0)
     sf.box("sofa_cushion", "fabric_cream", 0.0, 4.0, 45.0, 63.0, 200.0, 72.0)
@@ -555,7 +623,7 @@ def dining_table(f, lx, ly, z0):
         chair(f, cx, cy, z0, a + 180.0)
     for a in (0.0, 120.0, 240.0):
         cx, cy = rel(lx, ly, a, 34.0, 0.0)
-        f.cyl("dtab_candle", "bulb_warm", cx, cy, z0 + 78.0, z0 + 92.0, 3.0)
+        f.cyl("dtab_candle", "candle", cx, cy, z0 + 78.0, z0 + 92.0, 3.0)
     bump("dining tables")
 
 
@@ -566,6 +634,8 @@ def coffee_table(f, lx, ly, z0):
             f.box("ctab_leg", "darkmetal", lx + sx, ly + sy, z0, z0 + 36.0, 6.0, 6.0)
     f.cyl("ctab_vase", "glass", lx, ly, z0 + 42.0, z0 + 58.0, 7.0)
     f.ell("ctab_bloom", "bloom", lx, ly, z0 + 62.0, 12.0, 12.0, 9.0)
+    f.box("ctab_book_a", "fabric_navy", lx - 34.0, ly + 18.0, z0 + 42.0, z0 + 45.0, 26.0, 18.0)
+    f.box("ctab_book_b", "fabric_cream", lx - 32.0, ly + 19.0, z0 + 45.0, z0 + 47.5, 22.0, 15.0)
     bump("coffee tables")
 
 
@@ -592,18 +662,33 @@ def lounge_chair(f, lx, ly, z0, yaw):
         lf.box("loung_arm", "darkmetal", 30.0, sy * 1.35, 52.0, 57.0, 110.0, 5.0)
         lf.box("loung_arm_post", "darkmetal", 70.0, sy * 1.35, 30.0, 52.0, 5.0, 5.0)
         lf.box("loung_arm_post", "darkmetal", -20.0, sy * 1.35, 30.0, 52.0, 5.0, 5.0)
+    lf.rod("loung_towel", "fabric_teal", 44.0, 0.0, 51.0, 50.0, 6.0, roll=90.0)
     bump("lounge chairs")
 
 
+def side_table(f, lx, ly, z0, drink="bulb_amber"):
+    """A small round drinks table beside a lounger: stone top, steel post and foot,
+    a glass with a drink in it."""
+    f.cyl("side_top", "stonewhite", lx, ly, z0 + 42.0, z0 + 46.0, 26.0)
+    f.cyl("side_post", "darkmetal", lx, ly, z0, z0 + 42.0, 3.0)
+    f.cyl("side_foot", "darkmetal", lx, ly, z0, z0 + 4.0, 16.0)
+    f.cyl("side_glass", "furn_glass", lx + 8.0, ly + 6.0, z0 + 46.0, z0 + 60.0, 3.5)
+    f.cyl("side_drink", drink, lx + 8.0, ly + 6.0, z0 + 48.0, z0 + 57.0, 3.0)
+    bump("side tables")
+
+
 def firepit(f, lx, ly, z0, light_it=True):
+    f.cyl("fire_apron", "gravel", lx, ly, z0, z0 + 2.0, 210.0)
     for k in range(10):
         a = 360.0 * k / 10.0
-        cx, cy = rel(lx, ly, a, 92.0, 0.0)
+        cx, cy = rel(lx, ly, a, 150.0, 0.0)
         f.boxc("fire_stone", "stone", cx, cy, z0 + 16.0, 56.0, 30.0, 32.0, yaw=a + 90.0)
+        f.boxc("fire_stone_cap", "stonedark", cx, cy, z0 + 33.5, 52.0, 26.0, 3.0, yaw=a + 90.0)
     f.cyl("fire_bowl", "black", lx, ly, z0, z0 + 26.0, 130.0)
-    f.cyl("fire_coal", "black", lx, ly, z0 + 26.0, z0 + 32.0, 100.0)
-    f.box("fire_flame", "bulb_amber", lx, ly, z0 + 32.0, z0 + 72.0, 24.0, 24.0)
-    f.boxc("fire_flame_hi", "bulb_warm", lx, ly, z0 + 84.0, 14.0, 14.0, 26.0)
+    f.cyl("fire_bowl_rim", "stonedark", lx, ly, z0 + 26.0, z0 + 30.0, 132.0)
+    f.cyl("fire_coal", "black", lx, ly, z0 + 30.0, z0 + 36.0, 100.0)
+    f.box("fire_flame", "bulb_amber", lx, ly, z0 + 36.0, z0 + 76.0, 24.0, 24.0)
+    f.boxc("fire_flame_hi", "bulb_warm", lx, ly, z0 + 88.0, 14.0, 14.0, 26.0)
     bump("fire pits")
     if light_it:
         f.light("fire_light", lx, ly, z0 + 150.0, 45.0, 750.0, (255, 150, 80))
@@ -625,7 +710,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
             continue
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0,
@@ -646,23 +731,33 @@ def bocce(f, lx, ly, yaw=0.0):
     bf.box("boc_kerb_s", "kerb", 0.0, -D / 2.0 - 15.0, -8.0, 22.0, W + 60.0, 30.0)
     bf.box("boc_kerb_e", "kerb", W / 2.0 + 15.0, 0.0, -8.0, 22.0, 30.0, D)
     bf.box("boc_kerb_w", "kerb", -W / 2.0 - 15.0, 0.0, -8.0, 22.0, 30.0, D)
+    # pale stone caps on every kerb, butted at the corners (end caps D-4 so they never overlap)
+    bf.box("boc_cap_n", "stonewhite", 0.0, D / 2.0 + 15.0, 22.0, 26.0, W + 60.0, 34.0)
+    bf.box("boc_cap_s", "stonewhite", 0.0, -D / 2.0 - 15.0, 22.0, 26.0, W + 60.0, 34.0)
+    bf.box("boc_cap_e", "stonewhite", W / 2.0 + 15.0, 0.0, 22.0, 26.0, 34.0, D - 4.0)
+    bf.box("boc_cap_w", "stonewhite", -W / 2.0 - 15.0, 0.0, 22.0, 26.0, 34.0, D - 4.0)
     bf.box("boc_foul", "line", -W / 2.0 + 300.0, 0.0, 4.6, 5.2, 8.0, D - 40.0)
+    bf.box("boc_centre", "line", 0.0, 0.0, 4.6, 5.2, 8.0, D - 40.0)
+    for hx in (-650.0, 650.0):
+        bf.box("boc_hash", "line", hx, 0.0, 4.6, 5.2, 6.0, 70.0)
     # eight balls at the far end, four a side, resting on the gravel (centre = top + r)
     spots = [(980.0, -130.0), (1060.0, -60.0), (960.0, 40.0), (1080.0, 120.0),
              (1140.0, -30.0), (1020.0, 170.0), (1180.0, 60.0), (1120.0, -160.0)]
     for i, (bx, by) in enumerate(spots):
-        bf.ell("boc_ball", "ball_cream" if i % 2 else "ball_navy", bx, by, 13.0, 9.0, 9.0, 9.0)
-    bf.ell("boc_jack", "ball_red", 620.0, 30.0, 9.0, 5.0, 5.0, 5.0)
+        bf.ell("boc_ball", "ball_cream" if i % 2 else "ball_navy", bx, by, 10.5, 6.5, 6.5, 6.5)
+    bf.ell("boc_jack", "ball_red", 620.0, 30.0, 7.6, 3.6, 3.6, 3.6)
     # bead scoreboard just west of the near end: posts, panel, a rod of counting beads
     sf = bf.sub(-W / 2.0 - 170.0, 0.0)
     for sy in (-110.0, 110.0):
         sf.box("boc_score_post", "darkmetal", 0.0, sy, 0.0, 190.0, 10.0, 10.0)
     sf.box("boc_score_panel", "black", 0.0, 0.0, 150.0, 220.0, 24.0, 260.0)
-    sf.rod("boc_score_rod", "steel", -14.0, 0.0, 185.0, 210.0, 2.0, roll=90.0)
+    for sy in (-95.0, 95.0):
+        sf.rod("boc_score_standoff", "steel", -16.0, sy, 185.0, 10.0, 1.5, pitch=90.0)
+    sf.rod("boc_score_rod", "steel", -20.0, 0.0, 185.0, 210.0, 2.0, roll=90.0)
     for i in range(12):
         by = -88.0 + i * 16.0
-        sf.ell("boc_score_bead", "ball_cream" if i < 6 else "ball_navy", -14.0, by, 185.0,
-               5.0, 5.0, 5.0)
+        sf.ell("boc_score_bead", "ball_cream" if i < 6 else "ball_navy", -20.0, by, 185.0,
+               3.0, 3.0, 3.0)
     bump("bocce courts")
 
 
@@ -673,6 +768,8 @@ def croquet_hoop(f, lx, ly, z0):
     f.cyl("hoop_post", "steel", lx, ly - 10.0, z0, z0 + 30.0, 1.8)
     f.cyl("hoop_post", "steel", lx, ly + 10.0, z0, z0 + 30.0, 1.8)
     f.rod("hoop_bar", "steel", lx, ly, z0 + 30.0, 22.0, 1.8, roll=90.0)
+    for dy in (-10.0, 10.0):
+        f.ell("hoop_cap", "line", lx, ly + dy, z0 + 30.0, 2.2, 2.2, 1.6)
     bump("croquet hoops")
 
 
@@ -696,13 +793,19 @@ def croquet(f, lx, ly):
         for hy in (-620.0, 0.0, 620.0):
             croquet_hoop(cf, hx, hy, 6.6)
     cf.cyl("cro_stake", "black", 0.0, 0.0, 6.6, 95.0, 5.0)
-    cf.ell("cro_stake_top", "ball_red", 0.0, 0.0, 104.0, 9.0, 9.0, 9.0)
+    cf.ell("cro_stake_top", "ball_red", 0.0, 0.0, 101.0, 6.0, 6.0, 6.0)
     for i, mk in enumerate(("ball_cream", "ball_navy", "ball_red", "ball_teal")):
-        cf.ell("cro_ball", mk, -1250.0, -180.0 + i * 120.0, 13.6, 7.0, 7.0, 7.0)
-    # two mallets lying on the turf by the start: head along y, handle along x
+        cf.ell("cro_ball", mk, -1210.0, -180.0 + i * 120.0, 11.5, 5.5, 5.5, 5.5)
+    # corner flags: a slim pole with a teal pennant at each corner of the lawn
+    for fx in (-W / 2.0 + 100.0, W / 2.0 - 100.0):
+        for fy in (-D / 2.0 + 100.0, D / 2.0 - 100.0):
+            cf.cyl("cro_flag_pole", "steel", fx, fy, 6.0, 156.0, 1.6)
+            cf.box("cro_flag", "fabric_teal", fx - 17.0, fy, 132.0, 154.0, 30.0, 1.6)
+    # two mallets lying on the turf by the start: head along y, handle along x, wrapped grips
     for i, my in enumerate((180.0, 260.0)):
-        cf.rod("cro_mallet_head", "darkmetal", -1180.0, my, 14.0, 28.0, 8.0, roll=90.0)
-        cf.box("cro_mallet_handle", "steel", -1128.0, my, 6.6, 12.6, 100.0, 5.0)
+        cf.rod("cro_mallet_head", "darkmetal", -1180.0, my, 11.5, 28.0, 5.5, roll=90.0)
+        cf.box("cro_mallet_handle", "steel", -1128.0, my, 6.0, 11.0, 100.0, 4.5)
+        cf.rod("cro_mallet_grip", "black", -1090.0, my, 8.5, 40.0, 3.5, pitch=90.0)
         bump("croquet mallets")
     bump("croquet lawns")
 
@@ -718,6 +821,7 @@ def chess_piece(f, lx, ly, z0, kind, dark, yaw=0.0):
     mk = "chess_dark" if dark else "chess_light"
     trim = "steel" if dark else "darkmetal"
     base_r = 42.0 if kind in ("king", "queen", "rook") else 36.0
+    cf.cyl("piece_foot", trim, 0.0, 0.0, 0.0, 3.0, base_r + 3.0)
     cf.cyl("piece_base", mk, 0.0, 0.0, 0.0, 12.0, base_r)
     cf.cyl("piece_trim", trim, 0.0, 0.0, 12.0, 18.0, base_r + 2.0)
     if kind == "pawn":
@@ -774,6 +878,13 @@ def giant_chess(f, lx, ly):
     cf.box("chess_frame_s", "darkmetal", 0.0, -660.0, 12.0, 20.0, 1320.0, 120.0)
     cf.box("chess_frame_e", "darkmetal", 660.0, 0.0, 12.0, 20.0, 120.0, 1200.0)
     cf.box("chess_frame_w", "darkmetal", -660.0, 0.0, 12.0, 20.0, 120.0, 1200.0)
+    # pale stone coping on the frame, butted corner to corner
+    cf.box("chess_border_n", "stonewhite", 0.0, 660.0, 20.0, 23.0, 1340.0, 140.0)
+    cf.box("chess_border_s", "stonewhite", 0.0, -660.0, 20.0, 23.0, 1340.0, 140.0)
+    cf.box("chess_border_e", "stonewhite", 660.0, 0.0, 20.0, 23.0, 140.0, 1180.0)
+    cf.box("chess_border_w", "stonewhite", -660.0, 0.0, 20.0, 23.0, 140.0, 1180.0)
+    cf.box("chess_plaque", "brass", 0.0, -783.0, 3.0, 9.0, 320.0, 6.0)
+    cf.text("chess_plaque_text", "GIANT CHESS", 0.0, -787.0, 6.0, 5.5, (28, 24, 18), yaw=270.0)
     for i in range(8):
         for j in range(8):
             mk = "chess_light" if (i + j) % 2 == 0 else "chess_dark"
@@ -791,11 +902,17 @@ def giant_chess(f, lx, ly):
             chess_piece(cf, x, 2.5 * SQ, top, "pawn", dark=True)
     chess_piece(cf, 0.5 * SQ, -1.5 * SQ, top, "pawn", dark=False)
     chess_piece(cf, -0.5 * SQ, 1.5 * SQ, top, "pawn", dark=True)
-    # captured pieces on their own plinth, east of the board
-    cf.box("chess_cap_plinth", "stone", 1010.0, -500.0, 0.0, 10.0, 520.0, 150.0)
+    # captured pieces on their own plinth, east of the board (moved 30 cm east: the old
+    # plinth started at x 750 and overlapped the board plinth, which ends at 780)
+    cf.box("chess_cap_plinth", "stone", 1045.0, -500.0, 0.0, 10.0, 520.0, 150.0)
     chess_piece(cf, 860.0, -500.0, 10.0, "pawn", dark=True)
     chess_piece(cf, 1010.0, -500.0, 10.0, "pawn", dark=False)
     chess_piece(cf, 1160.0, -500.0, 10.0, "bishop", dark=True, yaw=180.0)
+    for sx in (795.0, 1295.0):
+        for sy in (-565.0, -435.0):
+            cf.cyl("cap_rail_post", "brass", sx, sy, 10.0, 58.0, 2.0)
+    cf.rod("cap_rail_n", "brass", 1045.0, -435.0, 58.0, 500.0, 2.5, pitch=90.0)
+    cf.rod("cap_rail_s", "brass", 1045.0, -565.0, 58.0, 500.0, 2.5, pitch=90.0)
     bump("giant chess boards")
 
 
@@ -808,38 +925,55 @@ def pergola_bar(f, lx, ly, bar_name):
     pf.box("perg_deck", "stone", 0.0, 0.0, 0.0, 8.0, 2400.0, 1600.0)
     for px in (-1100.0, 0.0, 1100.0):
         for py in (-700.0, 700.0):
+            pf.box("perg_base", "darkmetal", px, py, 8.0, 14.0, 30.0, 30.0)
             pf.box("perg_post", "black", px, py, 8.0, 308.0, 16.0, 16.0)
+            pf.box("perg_cap", "darkmetal", px, py, 308.0, 314.0, 22.0, 22.0)
     for py in (-700.0, 700.0):
         pf.box("perg_beam", "black", 0.0, py, 308.0, 324.0, 2300.0, 16.0)
     for i in range(9):                                   # slats sitting on the beams
-        pf.box("perg_slat", "concrete", -1000.0 + i * 250.0, 0.0, 324.0, 332.0, 80.0, 1500.0)
-    # counter along the north edge, service face to the south
+        pf.box("perg_slat", "darkmetal", -1000.0 + i * 250.0, 0.0, 324.0, 332.0, 140.0, 1500.0)
+    # counter along the north edge, service face to the south: fluted front, stone top,
+    # brass nosing and foot rail on brass posts
     pf.box("bar_base", "darkmetal", 0.0, 600.0, 8.0, 112.0, 2000.0, 80.0)
+    for i in range(20):
+        pf.box("bar_flute", "black", -950.0 + i * 100.0, 558.0, 10.0, 100.0, 14.0, 6.0)
     pf.box("bar_top", "stonewhite", 0.0, 600.0, 112.0, 122.0, 2100.0, 110.0)
-    pf.box("bar_led", "bulb_warm", 0.0, 556.0, 100.0, 106.0, 2000.0, 8.0)
+    pf.rod("bar_nose", "brass", 0.0, 546.0, 118.0, 2100.0, 3.0, pitch=90.0)
+    pf.box("bar_led", "counterglow", 0.0, 550.0, 100.0, 106.0, 2000.0, 4.0)
     pf.rod("bar_rail", "brass", 0.0, 520.0, 100.0, 2000.0, 3.0, pitch=90.0)
-    for i in range(5):
-        sx = -800.0 + i * 400.0
+    for rx in (-800.0, 0.0, 800.0):
+        pf.cyl("bar_rail_post", "brass", rx, 520.0, 8.0, 100.0, 1.6)
+    for i in range(9):                                   # 2 m apart: the old 4 m row was sparse
+        sx = -800.0 + i * 200.0
         pf.cyl("bar_stool_seat", "fabric_navy", sx, 460.0, 78.0, 88.0, 24.0)
-        pf.cyl("bar_stool_post", "steel", sx, 460.0, 20.0, 78.0, 3.5)
-        pf.cyl("bar_stool_foot", "steel", sx, 460.0, 18.0, 24.0, 16.0)
-    # back bar: posts, two shelves of bottles, warm glow panel behind them
+        pf.ell("bar_stool_cushion", "fabric_cream", sx, 460.0, 90.0, 22.0, 22.0, 4.0)
+        pf.cyl("bar_stool_post", "steel", sx, 460.0, 14.0, 78.0, 3.5)
+        pf.cyl("bar_stool_foot", "steel", sx, 460.0, 8.0, 14.0, 16.0)
+    for i in range(6):                                   # glassware and drinks on the counter
+        gx = -750.0 + i * 300.0
+        pf.cyl("bar_glass", "furn_glass", gx, 620.0, 122.0, 138.0, 3.2)
+        pf.cyl("bar_glass_drink", "bulb_amber", gx, 620.0, 124.0, 134.0, 2.6)
+    # back bar: posts, two shelves of bottles with brass caps, warm glow behind
     for px in (-1000.0, 1000.0):
         pf.box("back_post", "black", px, 720.0, 8.0, 300.0, 14.0, 14.0)
-    pf.box("back_glow", "litwarm", 0.0, 741.0, 130.0, 250.0, 2000.0, 6.0)
+    pf.box("back_glow", "shelfglow", 0.0, 741.0, 130.0, 250.0, 2000.0, 6.0)
     for zi in (150.0, 215.0):
         pf.box("back_shelf", "darkmetal", 0.0, 720.0, zi, zi + 6.0, 2000.0, 36.0)
-        for i in range(11):
-            bx = -900.0 + i * 180.0 + (30.0 if int(zi) % 2 else 0.0)
+        for i in range(31):                              # 60 cm apart: a stocked back bar, not 11 bottles
+            bx = -900.0 + i * 60.0 + (30.0 if int(zi) % 2 else 0.0)
             mk = "bottle" if (i + int(zi)) % 3 else "glass"
-            pf.cyl("back_bottle", mk, bx, 720.0, zi + 6.0, zi + 32.0, 4.6)
+            h = 26.0 if i % 3 else 34.0
+            pf.cyl("back_bottle", mk, bx, 720.0, zi + 6.0, zi + 6.0 + h, 4.6)
+            pf.cyl("back_bottle_cap", "brass", bx, 720.0, zi + 6.0 + h, zi + 9.0 + h, 2.6)
     pf.box("back_led", "bulb_warm", 0.0, 700.0, 240.0, 245.0, 2000.0, 4.0)
     # lit fascia on the south beam face, butting the south face of the board
     pf.box("perg_fascia", "black", 0.0, -713.0, 300.0, 360.0, 1800.0, 10.0)
+    pf.box("perg_fascia_trim", "brass", 0.0, -713.0, 296.0, 300.0, 1800.0, 12.0)
     pf.text("perg_name", bar_name, 0.0, -720.0, 330.0, 26.0, (255, 236, 205), yaw=270.0)
     # pendants hanging from the slats
     for px in (-600.0, 0.0, 600.0):
-        pf.cyl("perg_pendant_rod", "black", px, 0.0, 268.0, 324.0, 1.8)
+        pf.cyl("perg_pendant_canopy", "darkmetal", px, 0.0, 320.0, 324.0, 6.0)
+        pf.cyl("perg_pendant_rod", "black", px, 0.0, 268.0, 320.0, 1.8)
         pf.ell("perg_pendant", "bulb_warm", px, 0.0, 262.0, 9.0, 9.0, 12.0)
     pf.light("perg_light", 0.0, 0.0, 260.0, 55.0, 1100.0)
     # lounge seating west, dining table east, fire pit south
@@ -867,13 +1001,21 @@ def build_pad(b, cx, cy, gz, foot, hw, hd):
     apron = Frame(tmp, cx, cy, 0.0, 0.0)
     gx, gd = hw + 300.0, hd + 300.0
     apron.box("apron_soil", "soil", 0.0, 0.0, foot, gz + 5.0, 2 * gx, 2 * gd)
-    apron.box("apron_grass", "grass", 0.0, 0.0, gz + 5.0, gz + 11.0, 2 * gx, 2 * gd)
+    # grass meets the pad body top (gz+12): at gz+11 a 1 cm soil lip stood proud all round the pad
+    apron.box("apron_grass", "grass", 0.0, 0.0, gz + 5.0, gz + 12.0, 2 * gx, 2 * gd)
     apron.box("pad_body", "soil", 0.0, 0.0, foot, gz + 12.0, 2 * hw, 2 * hd)
     apron.box("pad_pave", "pave", 0.0, 0.0, gz + 12.0, gz + 14.0, 2 * hw, 2 * hd)
     pz = gz + 14.0
+    inset = 50.0
+    apron.box("pad_band_n", "stone", 0.0, hd - inset, pz, pz + 0.6, 2 * hw - 2 * inset, 26.0)
+    apron.box("pad_band_s", "stone", 0.0, -hd + inset, pz, pz + 0.6, 2 * hw - 2 * inset, 26.0)
+    apron.box("pad_band_e", "stone", hw - inset, 0.0, pz, pz + 0.6, 26.0, 2 * (hd - inset - 13.0))
+    apron.box("pad_band_w", "stone", -hw + inset, 0.0, pz, pz + 0.6, 26.0, 2 * (hd - inset - 13.0))
+    # side kerbs run 2*d - 60 so they butt the north/south runs instead of overlapping
+    # them at the four corners (two solid boxes in the same corner volume)
     for (lx, ly, sx, sy) in ((0.0, hd - 15.0, 2 * hw, 30.0),
-                             (-hw + 15.0, 0.0, 30.0, 2 * hd),
-                             (hw - 15.0, 0.0, 30.0, 2 * hd)):
+                             (-hw + 15.0, 0.0, 30.0, 2 * hd - 60.0),
+                             (hw - 15.0, 0.0, 30.0, 2 * hd - 60.0)):
         apron.box("kerb", "kerb", lx, ly, foot, pz + 25.0, sx, sy)
     apron.box("kerb_s_w", "kerb", (-hw + 110.0) / 2.0, -hd + 15.0, foot, pz + 25.0, hw + 110.0, 30.0)
     apron.box("kerb_s_e", "kerb", (hw + 890.0) / 2.0, -hd + 15.0, foot, pz + 25.0, hw - 890.0, 30.0)
@@ -894,10 +1036,13 @@ def build_garden(b, cx, cy, gz, foot, name, bar_name, rng):
     giant_chess(f, 1800.0, -1100.0)
     pergola_bar(f, 2000.0, 1100.0, bar_name)
 
-    # paved bands: entrance walk from the south gate, east-west band between the games
+    # paved bands: entrance walk from the south gate, east-west band between the games,
+    # and a two-tone medallion where they would cross
     f.box("walk_in", "field", 500.0, -1850.0, 0.0, 4.0, 740.0, 700.0)
     f.box("walk_in_band", "stone", 500.0, -1850.0, 4.6, 5.6, 200.0, 700.0)
     f.box("walk_cross", "field", 0.0, 50.0, 0.0, 4.0, 6400.0, 300.0)
+    f.cyl("walk_medal_ring", "stonewhite", 500.0, 50.0, 4.0, 4.6, 140.0)
+    f.cyl("walk_medal_core", "darkmetal", 500.0, 50.0, 4.6, 5.2, 95.0)
 
     # entrance gate: stone pylons, steel beam, lit name sign facing south
     for gx in (200.0, 800.0):
@@ -906,8 +1051,13 @@ def build_garden(b, cx, cy, gz, foot, name, bar_name, rng):
         f.boxc("gate_lamp", "bulb_warm", gx, -hd + 28.0, 250.0, 30.0, 4.0, 14.0)
     f.box("gate_beam", "black", 500.0, -hd + 60.0, 260.0, 282.0, 680.0, 20.0)
     f.box("gate_sign", "black", 500.0, -hd + 48.0, 282.0, 340.0, 600.0, 10.0)
+    f.box("gate_sign_glow", "glow_warm", 500.0, -hd + 44.0, 278.0, 282.0, 600.0, 4.0)
     f.text("gate_name", name, 500.0, -hd + 41.0, 311.0, 34.0, (255, 236, 205), yaw=270.0)
     f.light("gate_light", 500.0, -hd + 60.0, 300.0, 40.0, 900.0)
+    f.box("gate_threshold", "stone", 500.0, -hd + 60.0, 0.0, 4.0, 540.0, 120.0)
+    for cxk in (140.0, 860.0):
+        f.box("gate_cheek", cxk, -hd + 60.0, 0.0, 55.0, 60.0, 24.0)
+        f.box("gate_cheek_cap", cxk, -hd + 60.0, 55.0, 62.0, 68.0, 30.0)
     palm_at(f, rng, -100.0, -2050.0, 0.0, scale=1.1)
     palm_at(f, rng, 1100.0, -2050.0, 0.0, scale=1.0)
     bump("entrance gates", 1)
@@ -931,11 +1081,14 @@ def build_garden(b, cx, cy, gz, foot, name, bar_name, rng):
     # benches on the cross band facing the croquet lawn and the chess board
     bench(f, -1700.0, -60.0, 4.0, yaw=180.0)
     bench(f, 1800.0, -40.0, 4.0, yaw=180.0)
-    # lounge chairs: a row facing the croquet lawn, two facing the chess board
+    # lounge chairs: a row facing the croquet lawn, two facing the chess board, with
+    # little drinks tables between them
     for lx in (-2800.0, -2300.0, -700.0, 0.0):
         lounge_chair(f, lx, -2150.0, 0.0, 90.0)
     for ly in (-1400.0, -800.0):
         lounge_chair(f, 2700.0, ly, 0.0, 180.0)
+    for (sx, sy) in ((-2550.0, -2150.0), (-350.0, -2150.0), (2700.0, -1100.0)):
+        side_table(f, sx, sy, 0.0)
 
     # planting: corner trees, edge planter beds, bollards along the walks
     leaf_tree(f, rng, -3350.0, 2150.0, 0.0)
@@ -949,8 +1102,9 @@ def build_garden(b, cx, cy, gz, foot, name, bar_name, rng):
     bench(f, -1600.0, 2020.0, 0.0, yaw=180.0)
     planter_bed(f, rng, 3350.0, 200.0, 0.0, 120.0, 800.0)
     planter_bed(f, rng, -3350.0, 200.0, 0.0, 120.0, 800.0)
+    # (-3000, 50) stood in the middle of the 3 m cross walk; it now edges it at y 190
     for (bx, by) in ((80.0, -2000.0), (920.0, -2000.0), (80.0, -1600.0), (920.0, -1600.0),
-                     (-3000.0, 50.0), (-3200.0, -1400.0)):
+                     (-3000.0, 190.0), (-3200.0, -1400.0)):
         bollard(f, bx, by, 0.0)
     return f
 
@@ -964,11 +1118,9 @@ def try_block(b, clear, block, district, name, bar_name, rng):
     if (cx - gx < x0 + 500.0 or cx + gx > x1 - 500.0
             or cy - gd < y0 + 500.0 or cy + gd > y1 - 500.0):
         return None
-    for qx, qy in ((cx - gx, cy - gd), (cx + gx, cy - gd), (cx - gx, cy + gd),
-                   (cx + gx, cy + gd), (cx, cy)):
-        if keepout(qx, qy):
-            log(f"skip {block} ({district}): inside the River Walk keep-out")
-            return None
+    if keepout_rect(cx - gx, cx + gx, cy - gd, cy + gd):
+        log(f"skip {block} ({district}): inside the River Walk keep-out")
+        return None
     pts = [(cx - hw, cy - hd), (cx + hw, cy - hd), (cx - hw, cy + hd), (cx + hw, cy + hd),
            (cx, cy), (cx - hw, cy), (cx + hw, cy), (cx, cy - hd), (cx, cy + hd)]
     zs = []
@@ -1009,6 +1161,10 @@ def run():
     for a in gone:
         eas.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors (no other actor touched)")
+    log("pass_par_lawn_games: fixed festoon wire pitch, fire ring clear of the bowl, "
+        "captured-chess plinth +30 cm east, croquet balls +40 cm east, bocce beads on "
+        "standoffs, pad grass meets the pad, bollard moved to the walk edge, stool feet "
+        "on the deck; no garden or major piece moved otherwise")
 
     clear = CC.Clearance(own_prefix=P, log=log)
     batch = Batch()
