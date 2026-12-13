@@ -367,7 +367,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 446 | `pass_par_tropical_trails` | Photoreal pass on par_tropical_trails.py (job 370) by a different AI family from its author (SubQ Savant), edits that script | `ptrx_` | `City/Paradise/Trails` |  | done |
 | 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | done |
 | 448 | `pass_night_r3_lights` | Photoreal pass on night_r3_lights.py (job 376) by a different AI family from its author (SubQ Savant), edits that script | `nr3lx_` | `City/Night/Ring3` |  | done |
-| 449 | `pass_night_ring2` | Photoreal pass on night_ring2.py (job 337) by a different AI family from its author (SubQ Savant), edits that script | `nl337x_` | `City/Night/Ring2` |  | open |
+| 449 | `pass_night_ring2_r` | Photoreal pass on night_ring2.py (job 337) by a different AI family from its author (SubQ Savant, so not a SubQ worker), edits that script | `nl337x_` | `City/Night/Ring2` |  | open (re-issued Dec 13 16:00 UTC: a SubQ worker claimed its own family's script) |
 | 450 | `pass_r2_seams` | Photoreal pass on r2_seams.py (job 187) by a different AI family from its author (SubQ Savant), edits that script | `r2smx_` | `City/Ring2/Seams` |  | done |
 | 451 | `pass_r3_campus` | Photoreal pass on r3_campus.py (job 192) by a different AI family from its author (SubQ Savant), edits that script | `cmpx_` | `City/Ring3/Campus` |  | done |
 | 452 | `pass_r3_campus_life` | Photoreal pass on r3_campus_life.py (job 350) by a different AI family from its author (SubQ Savant), edits that script | `cmpl_` | `City/Ring3/Campus/Life` |  | done |
@@ -378,8 +378,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 457 | `pass_r3_market_life` | Photoreal pass on r3_market_life.py (job 353) by a different AI family from its author (SubQ Savant), edits that script | `mktl_` | `City/Ring3/Market/Life` |  | done |
 | 458 | `pass_r3_resort` | Photoreal pass on r3_resort.py (job 198) by a different AI family from its author (SubQ Savant), edits that script | `rsrx_` | `City/Ring3/Resort` |  | done |
 | 459 | `pass_wonder_cablecar` | Photoreal pass on wonder_cablecar.py (job 329) by a different AI family from its author (SubQ Savant), edits that script | `wccx_` | `City/Wonders/CableCar` |  | done |
-| 460 | `pass_wonder_skybridges` | Photoreal pass on wonder_skybridges.py (job 327) by a different AI family from its author (SubQ Savant), edits that script | `wsbx_` | `City/Wonders/SkyBridges` |  | open |
-| 461 | `pass_wonder_wheel` | Photoreal pass on wonder_wheel.py (job 328) by a different AI family from its author (SubQ Savant), edits that script | `wwhx_` | `City/Wonders/Wheel` |  | open |
+| 460 | `pass_wonder_skybridges_r` | Photoreal pass on wonder_skybridges.py (job 327) by a different AI family from its author (SubQ Savant, so not a SubQ worker), edits that script | `wsbx_` | `City/Wonders/SkyBridges` |  | open (re-issued Dec 13 16:00 UTC: a SubQ worker claimed its own family's script) |
+| 461 | `pass_wonder_wheel_r` | Photoreal pass on wonder_wheel.py (job 328) by a different AI family from its author (SubQ Savant, so not a SubQ worker), edits that script | `wwhx_` | `City/Wonders/Wheel` |  | open (re-issued Dec 13 16:00 UTC: a SubQ worker claimed its own family's script) |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
