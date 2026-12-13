@@ -231,8 +231,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 310 | `park_r2_oldtown` | Parking fix on r2_oldtown.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `otwx_` | `City/Ring2/OldTown` |  | done |
 | 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | done |
 | 312 | `park_r2_wellness` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` |  | open |
-| 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | open |
-| 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | open |
+| 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | done |
+| 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | done |
 | 315 | `park_r3_cinema` | Parking fix on r3_cinema.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `cinx_` | `City/Ring3/Cinema` |  | open |
 | 316 | `park_r3_music` | Parking fix on r3_music.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `musx_` | `City/Ring3/Music` |  | open |
 | 317 | `parking_downtown` | Downtown parking, hidden: underground garage entrances on side streets, two or three shop-wrapped podium garages with rooftop lounges or gardens, valet drop-offs at hotels, clubs and towers | `pkdx_` | `City/Parking/Downtown` | 301 | open |
