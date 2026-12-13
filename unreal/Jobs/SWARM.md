@@ -753,7 +753,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 832 | `par_harbor_food_piers` | Food piers on the harbor: a long pier lined with food stalls, shared tables and a bar at the end | `phfpx_` | `City/Paradise/FoodPiers` |  | done |
 | 833 | `par_hillside_hot_tubs` | Hillside hot tub terraces: stepped stone terraces with hot tubs facing the sunset and a small spa bar | `phhtx_` | `City/Paradise/HillsideHotTubs` |  | done |
 | 834 | `par_dune_buggy_park` | Rideable dune park on the desert edge: a sand track loop for dune buggies, a lookout bar, shade sails (rideable) | `pdbpx_` | `City/Paradise/DuneBuggyPark` |  | done |
-| 835 | `par_jazz_rooftops` | Rooftop jazz lounges downtown: a small stage, low sofas, a long bar, glass rails over the city | `pjrfx_` | `City/Paradise/RooftopJazz` |  | open |
+| 835 | `par_jazz_rooftops` | Rooftop jazz lounges downtown: a small stage, low sofas, a long bar, glass rails over the city | `pjrfx_` | `City/Paradise/RooftopJazz` |  | done |
 | 836 | `par_lagoon_pavilions` | Lagoon pavilions over the water: white pavilions on stilts with daybeds, linked by walkways to the shore | `plgpx_` | `City/Paradise/LagoonPavilions` |  | done |
 | 837 | `par_garden_tea_houses` | Garden tea houses by the ponds: glass and stone tea pavilions with water lilies, stepping stones and benches | `pgthx_` | `City/Paradise/TeaHouses` |  | done |
 | 838 | `pass_par_harbor_swim_baths` | Photoreal pass on par_harbor_swim_baths.py (job 790) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `phsbx_` | `City/Paradise/HarborBaths` |  | open |
@@ -785,7 +785,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 864 | `par_garden_rooftop_bars` | Garden rooftop bars on the mid-rise blocks: lawns, planters, fairy lights, a container-style bar in grey | `pgrbx_` | `City/Paradise/GardenRooftopBars` |  | open |
 | 865 | `par_bay_view_ferris` | Second big wheel on the north pier: a lit observation wheel with a plaza, cafes and benches around its base (rideable: turning cabins) | `pbvfx_` | `City/Paradise/NorthWheel` |  | done |
 | 866 | `par_night_swim_clubs` | Night swim clubs: lit pools under the stars with a DJ booth, loungers, a cocktail bar, glowing paths | `pnscx_` | `City/Paradise/NightSwimClubs` |  | done |
-| 867 | `par_market_food_halls_waterfront` | Waterfront food halls: glass halls on the quay with counters, long shared tables and an outdoor deck | `pwfhx_` | `City/Paradise/WaterfrontFoodHalls` |  | open |
+| 867 | `par_market_food_halls_waterfront` | Waterfront food halls: glass halls on the quay with counters, long shared tables and an outdoor deck | `pwfhx_` | `City/Paradise/WaterfrontFoodHalls` |  | done |
 | 868 | `par_canyon_bridges` | Canyon footbridges on the island's inland hills: a suspended walkway across a ravine with lookouts and a tea hut (rideable: walkable) | `pcnbx_` | `City/Paradise/CanyonBridges` |  | open |
 | 869 | `par_luxury_cabana_pools` | Luxury cabana pools at the mansions' club: a long pool lined with private cabanas, fire tables and a grill bar | `plcpx_` | `City/Paradise/CabanaPools` |  | open |
 | 870 | `par_boulevard_cafes_palms` | Palm boulevard cafes: a wide palm-lined boulevard with cafe terraces down both sides and a central fountain walk | `pbcpx_` | `City/Paradise/PalmBoulevardCafes` |  | open |
