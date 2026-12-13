@@ -54,6 +54,50 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 196 r3_music and 208).
     py "Scripts/hang_music.py"
 Log: hang_music.txt next to this script.
+
+Photoreal pass (job 472, pass_hang_music): edits this script in place, same prefix hmux_, same folder
+City/Hangout/Music. Every venue stays in the spot the first pass chose; only plainly wrong detail moves
+(logged here), and sign text nudges a few cm proud of new backing panels:
+  1. P1: every shade_sail(...) call was missing its yaw argument, so the first venue builder raised TypeError
+     and nothing was ever flushed. All five calls pass yaw 0.0 now. Sail A's pitch was inverted too (it would
+     have crossed its poles); both sails now pitch down toward their low poles.
+  2. P1: sofa seat/back cushions were centred cw/2 too far left, poking through the left arm and leaving the
+     right seat bare. Centred between the arms now.
+  3. P1: the bar's brass flutes all sat at y 0 (duplicates in one spot) and 32 cm in front of the bar body,
+     floating. They now step along the bar front, butt-jointed to it. The brass foot rail floated mid-air
+     between bar and stools; it sits on bracket arms off the bar front now.
+  4. P1: the stage's pink neon strip was buried inside the pelmet box; it is on the pelmet's front face now.
+     Speaker stacks floated 10 cm apart and record crates 4 cm apart; both stack butt-jointed now.
+  5. P1: the belvedere fallback stairs climbed outward away from the deck (top tread at deck level 10 m from
+     the edge, lowest tread against it), the handrail pitched across the treads instead of along them, the
+     cheek walls stood detached with flat tops, and the full glass rail blocked the stair entrance. Treads
+     now descend outward from the deck edge, the rail rolls along the slope on three posts a side, the cheek
+     walls are gone, and the -y glass run has a 180 cm stair opening.
+  6. P1: blade-sign posts stood 48 cm clear of the sign panel and the "edge" neon sat at the panel centre.
+     Posts now carry the panel at its ends (on base plates), neon frames the panel edges, and the panel is
+     widened 260 -> 400 cm so the name text sits on it instead of spilling past both ends.
+  7. P2: planters were solid stone blocks with the soil buried inside them; they are four walls now round a
+     visible soil bed 5 cm below the rim, shrubs seated on the soil. The court-tree soil disc was coplanar
+     with the pot top (flicker) and its limbs floated beside the trunk; the soil now sits 1 cm below the pot
+     rim and limbs embed into the trunk. Crown balls are smaller leaf/shrub clumps (11 instead of 7, same
+     envelope). Sofa/armchair seat cushions now reach their backrests (back cushions rested on air before),
+     and armchairs stand on legs like the sofas (their bases floated 9 cm).
+  8. P2: every text sign was floating glyphs (the plaza/roof sign posts crossed through the words). Bar,
+     kiosk, plaza and roof-lounge signs get a dark backing panel on posts/the back-bar frame, text 2-3 cm
+     proud of its face. The cafe kiosk's back board floated 34 cm over the counter; it stands on the counter
+     now with a ledge the bottles sit on.
+  9. P2: glass rail shoes poked 1 cm past the deck edge and overlapped at the corners (top rails too); shoes
+     and rails are flush and butt-jointed now, with steel clamps on the shoe every ~2.8 m. Glass no longer
+     casts a solid shadow. Festoon bulbs hang on sockets below the wire instead of sitting on it. Pergola,
+     festoon, blade-sign and sail poles get base plates/discs. Dining chairs get a two-slat back.
+  10. P2: no browns on the architecture: pergola slats are black metal (was rattan), lawn rugs cream fabric
+     (was rattan), kiosk valance matches its red canopy. Rattan remains only on stool/chair/armchair
+     furniture, as before. Fire logs sit in the coals and lawn cushions sit on their rugs (were floating).
+  11. Moves logged: the Coda Green festoon poles stood inside its corner lawn beds; they move in to
+     (+-800, +-520), clear of beds, blade sign and table, strings re-spanned to match. Nothing else moves.
+  12. Cleanup: the own-prefix destroy loop logged nothing when a destroy failed (now logs the label); the
+     back-bar end posts were asymmetric; unused material keys (pavers, art_white) and the unused NAMES list
+     are removed. No new assets, no new materials, no people, no brands.
 """
 import math
 import os
@@ -114,20 +158,10 @@ MATS = {
     "shrub": [PK + "MI_ParkX_Leaf_shrub_a", LX + "M_Lifex_LeafA"],
     "bark": [LX + "MI_Lifex_BarkDark"],
     "lawn": [PK + "MI_ParkX_Grass"],
-    "pavers": [LX + "M_Lifex_PaverField", PK + "MI_ParkX_Pave"],
-    "art_white": [SF + "MI_SF_PaleStone"],
     "art_teal": [SF + "MI_SF_ArtB", SF + "MI_SF_Panel_boutique"],
     "art_ochre": [SF + "MI_SF_ArtC", SF + "MI_SF_Panel_restaurant"],
 }
 
-NAMES = [
-    ("The Brass Needle", "bar patio outside the live rows"),
-    ("Amber Static", "bar patio with a fire pit"),
-    ("The Offbeat Room", "jazz club patio"),
-    ("Wax & Wane", "record cafe patio"),
-    ("Coda Green", "outdoor stage lawn"),
-    ("Second Encore", "plaza lounge"),
-]
 ROOF_NAMES = [
     ("High Note", "rooftop jazz terrace"),
     ("Moonlight Riff", "rooftop lounge"),
@@ -219,7 +253,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lit", "bulb", "water", "jet", "lens", "neon", "screen", "sign")
+NO_SHADOW = ("glow", "lit", "bulb", "water", "jet", "lens", "neon", "screen", "sign", "glass")
 
 
 class Batch:
@@ -396,19 +430,50 @@ def deck(f, w, d, skirt_dn, band=True):
     bump("decks")
 
 
-def glass_rail(f, w, d, h=110.0):
-    """A glass balustrade round a w x d rectangle: steel shoes and top rails, glass panels, posts at corners."""
-    for sx in (-1.0, 1.0):  # thin steel shoes under each glass run (never a plate across the deck)
-        f.box("rail_shoe", "steel", sx * (w / 2.0 - 4.0), 0.0, 0.0, 10.0, 10.0, d - 8.0)
-        f.box("rail_shoe", "steel", 0.0, sx * (d / 2.0 - 4.0), 0.0, 10.0, w - 8.0, 10.0)
-    for sx in (-1.0, 1.0):
-        f.box("rail_glass", "glass", sx * (w / 2.0 - 4.0), 0.0, 10.0, h, 3.0, d - 16.0)
-        f.box("rail_glass", "glass", 0.0, sx * (d / 2.0 - 4.0), 10.0, h, w - 16.0, 3.0)
-        f.box("rail_top", "steel", sx * (w / 2.0 - 4.0), 0.0, h, h + 6.0, 8.0, d - 8.0)
-        f.box("rail_top", "steel", 0.0, sx * (d / 2.0 - 4.0), h, h + 6.0, w - 8.0, 8.0)
+def glass_rail(f, w, d, h=110.0, stair_gap=0.0):
+    """A glass balustrade round a w x d rectangle: steel shoes and top rails, glass panels clamped to the
+    shoe every ~2.8 m, posts at corners. Shoes and rails sit flush with the deck edge and butt at the
+    corners (no protrusion, no overlap); stair_gap leaves a centred opening in the -y run for belvedere stairs."""
+    gap = stair_gap or 0.0
+    for s in (-1.0, 1.0):
+        # shoes: outer face flush with the deck edge, ends butt into the cross shoes at the corners
+        f.box("rail_shoe", "steel", s * (w / 2.0 - 5.0), 0.0, 0.0, 10.0, 10.0, d - 20.0)
+        if s < 0.0 and gap:
+            seg = (w - 20.0 - gap) / 2.0
+            for side in (-1.0, 1.0):
+                f.box("rail_shoe", "steel", side * (gap / 2.0 + seg / 2.0), s * (d / 2.0 - 5.0), 0.0, 10.0, seg, 10.0)
+        else:
+            f.box("rail_shoe", "steel", 0.0, s * (d / 2.0 - 5.0), 0.0, 10.0, w - 20.0, 10.0)
+        # glass panels and their top rails: ends butt the corner posts, no corner overlap
+        f.box("rail_glass", "glass", s * (w / 2.0 - 4.0), 0.0, 10.0, h, 3.0, d - 16.0)
+        f.box("rail_top", "steel", s * (w / 2.0 - 4.0), 0.0, h, h + 6.0, 8.0, d - 16.0)
+        if s < 0.0 and gap:
+            seg = (w - 16.0 - gap) / 2.0
+            for side in (-1.0, 1.0):
+                cx = side * (gap / 2.0 + seg / 2.0)
+                f.box("rail_glass", "glass", cx, s * (d / 2.0 - 4.0), 10.0, h, seg, 3.0)
+                f.box("rail_top", "steel", cx, s * (d / 2.0 - 4.0), h, h + 6.0, seg, 8.0)
+        else:
+            f.box("rail_glass", "glass", 0.0, s * (d / 2.0 - 4.0), 10.0, h, w - 16.0, 3.0)
+            f.box("rail_top", "steel", 0.0, s * (d / 2.0 - 4.0), h, h + 6.0, w - 16.0, 8.0)
     for px in (-1.0, 1.0):
         for py in (-1.0, 1.0):
             f.box("rail_post", "steel", px * (w / 2.0 - 4.0), py * (d / 2.0 - 4.0), 0.0, h + 6.0, 8.0, 8.0)
+    if gap:  # end posts capping the glass at the stair opening
+        for side in (-1.0, 1.0):
+            f.box("rail_post", "steel", side * gap / 2.0, -(d / 2.0 - 4.0), 0.0, h + 6.0, 8.0, 8.0)
+    # steel clamps gripping each glass panel to its shoe at the panel joints
+    for s in (-1.0, 1.0):
+        ny = max(1, int(round((d - 16.0) / 280.0)))
+        for i in range(1, ny):
+            y = -(d / 2.0 - 8.0) + i * (d - 16.0) / ny
+            f.box("rail_clamp", "steel", s * (w / 2.0 - 4.0), y, 10.0, 32.0, 9.0, 6.0)
+        nx = max(1, int(round((w - 16.0) / 280.0)))
+        for i in range(1, nx):
+            x = -(w / 2.0 - 8.0) + i * (w - 16.0) / nx
+            if s < 0.0 and gap and abs(x) < gap / 2.0 + 10.0:
+                continue
+            f.box("rail_clamp", "steel", x, s * (d / 2.0 - 4.0), 10.0, 32.0, 6.0, 9.0)
     segs = max(2, int(round(w / 280.0)) + int(round(d / 280.0)))
     bump("glass rails", segs)
 
@@ -418,12 +483,18 @@ def bar_unit(f, z, length, rng, name, kind="club"):
     hl = length / 2.0
     f.box("bar_plinth", "black", -32.0, 0.0, z, z + 8.0, 58.0, length)
     f.box("bar_body", "counter", -35.0, 0.0, z + 8.0, z + 101.0, 63.0, length)
-    for i in range(max(2, int(length / 60.0))):  # fluted front
-        y = -hl + (i + 0.5) * length / max(2, int(length / 60.0))
-        f.box("bar_flute", "brass", 28.5, 0.0, z + 14.0, z + 96.0, 2.0, 5.0)
+    nf = max(2, int(length / 60.0))
+    for i in range(nf):  # brass battens stepping along the bar front, butt-jointed to the body face (-3.5)
+        y = -hl + (i + 0.5) * length / nf
+        f.box("bar_flute", "brass", -2.0, y, z + 14.0, z + 96.0, 3.0, 5.0)
     f.box("bar_top", "counter_top", -2.0, 0.0, z + 101.0, z + 106.0, 76.0, length + 6.0)
     f.box("bar_glow", "shelf_glow", 34.5, 0.0, z + 98.0, z + 100.0, 2.0, length - 20.0)
-    f.rod("bar_rail", "brass", 52.0, 0.0, z + 24.0, length - 30.0, 2.5, roll=90.0)
+    # foot rail hard against the bar front on bracket arms (it floated between bar and stools before)
+    f.rod("bar_rail", "brass", 12.0, 0.0, z + 24.0, length - 30.0, 2.5, roll=90.0)
+    nb = max(2, int(length / 140.0))
+    for i in range(nb):
+        y = -hl + 30.0 + i * (length - 60.0) / max(1, nb - 1) if nb > 1 else 0.0
+        f.box("bar_rail_arm", "brass", 4.0, y, z + 20.0, z + 28.0, 18.0, 4.0)
     # gantry: two posts and a beam over the counter, three pendants under it
     for sy in (-1.0, 1.0):
         f.box("bar_post", "black", -2.0, sy * (hl - 15.0), z + 106.0, z + 300.0, 10.0, 10.0)
@@ -449,14 +520,15 @@ def bar_unit(f, z, length, rng, name, kind="club"):
             f.cyl("bottle", "bottle", -170.0 + rng.uniform(-4.0, 4.0), y, z + sz + 2.0, z + sz + 2.0 + hb, 3.6)
             f.cyl("bottle", "bottle", -170.0, y, z + sz + 2.0 + hb, z + sz + 10.0 + hb, 1.3)
             bump("bottles")
-    f.box("back_post", "black", -157.0, -hl - 2.0, z, z + 240.0, 56.0, 4.0)
-    f.box("back_post", "black", -157.0, hl - 2.0, z, z + 240.0, 56.0, 4.0)
+    f.box("back_post", "black", -157.0, -(hl - 2.0), z, z + 288.0, 56.0, 4.0)
+    f.box("back_post", "black", -157.0, hl - 2.0, z, z + 288.0, 56.0, 4.0)
+    f.box("back_sign", "sign_back", -184.0, 0.0, z + 240.0, z + 288.0, 6.0, length - 8.0)
     # stools facing the counter (backs away from it)
     k = max(2, int((length - 40.0) / 70.0))
     for i in range(k):
         y = -hl + 20.0 + (i + 0.5) * (length - 40.0) / k
         stool(f.sub(86.0, y, 180.0), z)
-    f.text("sign_" + slug(name), name, -184.0, 0.0, z + 262.0, 52.0, (255, 214, 170), yaw=0.0)
+    f.text("sign_" + slug(name), name, -178.0, 0.0, z + 264.0, 48.0, (255, 214, 170), yaw=0.0)
     f.light("bar_light_" + slug(name), 0.0, 0.0, z + 260.0, 1200.0, 1400.0)
     bump("bars")
 
@@ -466,16 +538,22 @@ def cafe_kiosk(f, z, w, rng, name):
     f.box("kiosk_plinth", "black", 0.0, 0.0, z, z + 8.0, w, 300.0)
     f.box("kiosk_body", "counter", 0.0, 0.0, z + 8.0, z + 101.0, w - 6.0, 294.0)
     f.box("kiosk_top", "counter_top", 0.0, 0.0, z + 101.0, z + 106.0, w, 300.0)
-    f.box("kiosk_shelf", "backwall", -20.0, -120.0, z + 140.0, z + 220.0, 8.0, 60.0)
+    f.box("kiosk_back", "backwall", -20.0, -120.0, z + 106.0, z + 220.0, 8.0, 60.0)  # stands on the counter
+    f.box("kiosk_ledge", "backwall", -8.0, -120.0, z + 168.0, z + 172.0, 28.0, 60.0)
     for i in range(4):
-        f.cyl("bottle", "bottle", -20.0, -140.0 + i * 14.0, z + 106.0, z + 132.0, 4.0)
+        f.cyl("bottle", "bottle", -8.0, -140.0 + i * 14.0, z + 172.0, z + 198.0, 3.6)
         bump("bottles")
     for sx in (-1.0, 1.0):  # awning posts and sloped striped canopy over the front
         f.cyl("awn_post", "black", w / 2.0 + 60.0, sx * 150.0, z, z + 290.0, 4.0)
     f.box("awn_canopy", "awning_red", w / 2.0 + 30.0, 0.0, z + 292.0, z + 298.0, 200.0, 330.0, pitch=-12.0)
-    f.box("awn_valance", "cloth_rust", w / 2.0 + 128.0, 0.0, z + 252.0, z + 270.0, 3.0, 330.0)
+    f.box("awn_valance", "awning_red", w / 2.0 + 128.0, 0.0, z + 252.0, z + 270.0, 3.0, 330.0)
     f.box("menu_board", "sign_back", w / 2.0 - 4.0, -100.0, z + 130.0, z + 200.0, 3.0, 70.0)
-    f.text("sign_" + slug(name), name, w / 2.0 + 128.0, 0.0, z + 318.0, 52.0, (255, 214, 170), yaw=0.0)
+    # freestanding sign frame in front of the kiosk: posts on the deck, panel over the awning front edge
+    for sy in (-1.0, 1.0):
+        f.box("sign_post", "black", w / 2.0 + 124.0, sy * 210.0, z, z + 344.0, 8.0, 8.0)
+        f.box("sign_base", "black", w / 2.0 + 124.0, sy * 210.0, z, z + 3.0, 22.0, 22.0)
+    f.box("kiosk_sign", "sign_back", w / 2.0 + 124.0, 0.0, z + 268.0, z + 344.0, 6.0, 460.0)
+    f.text("sign_" + slug(name), name, w / 2.0 + 130.0, 0.0, z + 306.0, 44.0, (255, 214, 170), yaw=0.0)
     f.light("kiosk_light_" + slug(name), w / 2.0 + 30.0, 0.0, z + 270.0, 900.0, 1100.0)
     bump("kiosks")
 
@@ -494,7 +572,8 @@ def chair(cf, z, seat="cloth_rust"):
     for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
         cf.box("chair_leg", "black", dx, dy, z, z + 44.0, 3.0, 3.0)
     cf.box("chair_seat", seat, 0.0, 0.0, z + 44.0, z + 50.0, 44.0, 44.0)
-    cf.box("chair_back", seat, -20.5, 0.0, z + 50.0, z + 92.0, 3.0, 42.0)
+    cf.box("chair_back", seat, -20.5, 0.0, z + 50.0, z + 68.0, 3.0, 42.0)
+    cf.box("chair_back", seat, -20.5, 0.0, z + 72.0, z + 94.0, 3.0, 42.0)
     bump("chairs")
 
 
@@ -508,8 +587,8 @@ def sofa(sf, z, length, cloth, depth=92.0):
     cw = (length - 36.0) / n
     for i in range(n):
         y = -hl + 18.0 + (i + 0.5) * cw
-        sf.box("sofa_cush", cloth, 8.0, y - cw / 2.0 + 0.5, z + 32.0, z + 46.0, depth - 34.0, cw - 1.0)
-        sf.box("sofa_cush", cloth, -hd + 9.0, y - cw / 2.0 + 0.5, z + 46.0, z + 76.0, 15.0, cw - 1.0)
+        sf.box("sofa_cush", cloth, 0.0, y, z + 32.0, z + 46.0, depth - 20.0, cw - 1.0)
+        sf.box("sofa_cush", cloth, -hd + 9.0, y, z + 46.0, z + 76.0, 15.0, cw - 1.0)
     sf.box("sofa_back", cloth, -hd + 1.0, 0.0, z + 32.0, z + 80.0, 9.0, length - 36.0)
     for sgn in (-1.0, 1.0):
         sf.box("sofa_arm", cloth, 0.0, sgn * (hl - 9.0), z + 32.0, z + 62.0, depth, 18.0)
@@ -523,8 +602,10 @@ def seating_group(f, lx, ly, z, yaw, cloth, accent, rng):
     sofa(gf.sub(120.0, 0.0, 180.0), 0.0, 220.0, cloth)
     for sgn in (-1.0, 1.0):
         arm = gf.sub(-115.0, sgn * 60.0, 0.0)
+        for dx, dy in ((-37.0, -38.0), (-37.0, 38.0), (37.0, -38.0), (37.0, 38.0)):
+            arm.box("arm_leg", "steel", dx, dy, 0.0, 9.0, 4.0, 4.0)
         arm.box("arm_base", accent, 0.0, 0.0, 9.0, 34.0, 86.0, 88.0)
-        arm.box("arm_cush", accent, 6.0, 0.0, 34.0, 46.0, 66.0, 80.0)
+        arm.box("arm_cush", accent, 2.0, 0.0, 34.0, 46.0, 74.0, 72.0)
         arm.box("arm_back", accent, -39.0, 0.0, 34.0, 80.0, 8.0, 88.0)
         for s2 in (-1.0, 1.0):
             arm.box("arm_side", accent, 0.0, s2 * 40.0, 34.0, 62.0, 86.0, 8.0)
@@ -566,13 +647,19 @@ def pergola(f, lx, ly, z, yaw, w, d, h=300.0):
     for px in (-1.0, 1.0):
         for py in (-1.0, 1.0):
             pf.box("perg_post", "black", px * (w / 2.0 - 8.0), py * (d / 2.0 - 8.0), 0.0, h, 12.0, 12.0)
+            pf.box("perg_base", "black", px * (w / 2.0 - 8.0), py * (d / 2.0 - 8.0), 0.0, 3.0, 26.0, 26.0)
     for py in (-1.0, 1.0):
         pf.box("perg_beam", "black", 0.0, py * (d / 2.0 - 8.0), h, h + 14.0, w, 10.0)
+    for px in (-1.0, 1.0):  # side beams butt between the front/back beams; the string ends tie to these
+        pf.box("perg_beam", "black", px * (w / 2.0 - 8.0), 0.0, h, h + 14.0, 10.0, d - 26.0)
     n = max(2, int(w / 45.0))
     for i in range(n):
         x = -w / 2.0 + (i + 0.5) * w / n
-        pf.box("perg_slat", "cloth_rust", x, 0.0, h + 14.0, h + 19.0, 8.0, d)
+        pf.box("perg_slat", "black", x, 0.0, h + 14.0, h + 19.0, 8.0, d)
     string_lights(pf, -w / 2.0 + 8.0, w / 2.0 - 8.0, 0.0, h - 12.0, 3)
+    for px in (-1.0, 1.0):
+        for yy in (-90.0, 0.0, 90.0):
+            pf.cyl("perg_hanger", "black", px * (w / 2.0 - 8.0), yy, h - 12.0, h, 1.2)
     bump("pergolas")
 
 
@@ -583,7 +670,8 @@ def shade_sail(f, lx, ly, z, yaw, w, d):
     pts = [(-w / 2.0, -d / 2.0), (w / 2.0, -d / 2.0), (w / 2.0, d / 2.0), (-w / 2.0, d / 2.0)]
     for (px, py), h in zip(pts, hs):
         sf2.cyl("sail_pole", "steel", px, py, 0.0, h, 5.0)
-    sf2.boxc("sail_a", "fabric_cream", 0.0, -d / 4.0, 305.0, w - 20.0, d / 2.0 - 10.0, 2.0, pitch=8.0)
+        sf2.cyl("sail_base", "steel", px, py, 0.0, 3.0, 11.0)
+    sf2.boxc("sail_a", "fabric_cream", 0.0, -d / 4.0, 305.0, w - 20.0, d / 2.0 - 10.0, 2.0, pitch=-8.0)
     sf2.boxc("sail_b", "fabric_cream", 0.0, d / 4.0, 295.0, w - 20.0, d / 2.0 - 10.0, 2.0, pitch=-8.0)
     bump("shade sails")
 
@@ -598,7 +686,8 @@ def string_lights(pf, x0, x1, y, z, rows=1):
         for i in range(n + 1):
             t = i / n
             sag = 42.0 * 4.0 * t * (1.0 - t)
-            pf.ell("fest_bulb", "bulb", x0 + t * (x1 - x0), yy, z - sag, 5.0, 5.0, 5.0)
+            pf.boxc("fest_socket", "black", x0 + t * (x1 - x0), yy, z - sag - 3.0, 3.0, 3.0, 6.0)
+            pf.ell("fest_bulb", "bulb", x0 + t * (x1 - x0), yy, z - sag - 9.0, 4.0, 4.0, 5.0)
             bump("string bulbs")
         for i in range(n):
             t0, t1 = i / n, (i + 1) / n
@@ -614,14 +703,19 @@ def string_lights(pf, x0, x1, y, z, rows=1):
 def planter_bed(f, lx, ly, z, yaw, length, width, rng):
     """A low stone planter with clipped shrubs and a flower edge."""
     pf = f.sub(lx, ly, yaw, z)
-    pf.box("bed_wall", "planter", 0.0, 0.0, 0.0, 45.0, length, width)
-    pf.box("bed_soil", "soil", 0.0, 0.0, 40.0, 44.0, length - 16.0, width - 16.0)
+    # four stone walls round a soil bed whose top sits 5 cm below the rim (butt-jointed at the corners)
+    pf.box("bed_wall", "planter", 0.0, width / 2.0 - 6.0, 0.0, 45.0, length, 12.0)
+    pf.box("bed_wall", "planter", 0.0, -(width / 2.0 - 6.0), 0.0, 45.0, length, 12.0)
+    pf.box("bed_wall", "planter", length / 2.0 - 6.0, 0.0, 0.0, 45.0, 12.0, width - 24.0)
+    pf.box("bed_wall", "planter", -(length / 2.0 - 6.0), 0.0, 0.0, 45.0, 12.0, width - 24.0)
+    pf.box("bed_soil", "soil", 0.0, 0.0, 34.0, 40.0, length - 24.0, width - 24.0)
     n = max(2, int(length / 70.0))
     for i in range(n):
         x = -length / 2.0 + 35.0 + (length - 70.0) * i / max(1, n - 1)
         pf.ell("bed_shrub", "shrub", x, rng.uniform(-8.0, 8.0), 72.0, 38.0, width * 0.36, 34.0)
+        pf.ell("bed_shrub2", "leaf", x + 22.0, rng.uniform(-6.0, 6.0), 62.0, 26.0, width * 0.28, 24.0)
         if i % 2 == 0:
-            pf.ell("bed_bloom", "linen_sage", x + 18.0, -width * 0.32, 50.0, 14.0, 12.0, 8.0)
+            pf.ell("bed_bloom", "linen_sage", x + 18.0, -width * 0.32, 44.0, 14.0, 12.0, 8.0)
     bump("planter beds")
 
 
@@ -629,18 +723,19 @@ def court_tree(f, lx, ly, z, rng, h=420.0):
     """A small courtyard tree in a round stone planter: trunk, limbs, layered leaf clumps."""
     tf = f.sub(lx, ly, 0.0, z)
     tf.cyl("tree_pot", "planter", 0.0, 0.0, 0.0, 62.0, 55.0)
-    tf.cyl("tree_soil", "soil", 0.0, 0.0, 58.0, 62.0, 50.0)
+    tf.cyl("tree_soil", "soil", 0.0, 0.0, 58.0, 61.0, 50.0)
     tf.cyl("tree_trunk", "bark", 0.0, 0.0, 60.0, 60.0 + h * 0.45, 12.0)
     for k in range(3):
         a = k * 120.0 + rng.uniform(-20.0, 20.0)
-        dx, dy = rel(0.0, 0.0, a, h * 0.18, 0.0)
-        tf.rod("tree_limb", "bark", dx, dy, 60.0 + h * 0.5, h * 0.3, 6.0, yaw=a, pitch=-50.0)
-    for i in range(7):
+        dx, dy = rel(0.0, 0.0, a, h * 0.10, 0.0)
+        tf.rod("tree_limb", "bark", dx, dy, 60.0 + h * 0.48, h * 0.3, 6.0, yaw=a, pitch=-50.0)
+    for i in range(11):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(20.0, 110.0)
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
-        s = rng.uniform(55.0, 95.0)
-        tf.ell("tree_crown", "leaf", dx, dy, 60.0 + h * rng.uniform(0.55, 0.95), s, s * 0.9, s * 0.7, yaw=a)
+        s = rng.uniform(38.0, 72.0)
+        tf.ell("tree_crown", "leaf" if i % 2 == 0 else "shrub", dx, dy,
+               60.0 + h * rng.uniform(0.55, 0.95), s, s * 0.9, s * 0.7, yaw=a)
     bump("court trees")
 
 
@@ -650,7 +745,7 @@ def fire_pit(f, lx, ly, z, rng):
     ff.cyl("fire_wall", "plinth", 0.0, 0.0, 0.0, 45.0, 95.0)
     ff.cyl("fire_coal", "bulb", 0.0, 0.0, 40.0, 48.0, 70.0)
     for k in range(3):
-        ff.rod("fire_log", "bark", 0.0, 0.0, 55.0, 90.0, 6.0, yaw=k * 60.0 + 15.0, pitch=90.0)
+        ff.rod("fire_log", "bark", 0.0, 0.0, 50.0, 90.0, 6.0, yaw=k * 60.0 + 15.0, pitch=90.0)
     for k in range(5):
         a = k * 72.0 + rng.uniform(-6.0, 6.0)
         cx, cy = rel(0.0, 0.0, a, 150.0, 0.0)
@@ -662,12 +757,13 @@ def fire_pit(f, lx, ly, z, rng):
 def blade_sign(f, lx, ly, z, name, rng, neon="neon_amber"):
     """A music-row marquee blade: two posts, a dark panel with neon edge strips, the name on both faces."""
     bf = f.sub(lx, ly, 0.0)
-    for sx in (-1.0, 1.0):
-        bf.box("blade_post", "black", sx * 55.0, 0.0, z, z + 520.0, 8.0, 8.0)
-    bf.box("blade_panel", "sign_back", 0.0, 0.0, z + 300.0, z + 500.0, 14.0, 260.0)
-    for sy in (8.0, -8.0):
-        bf.box("blade_neon", neon, 0.0, sy, z + 310.0, z + 490.0, 16.0, 2.0)
-    bf.box("blade_cap", "sign", 0.0, 0.0, z + 500.0, z + 512.0, 18.0, 264.0)
+    for sy in (-1.0, 1.0):  # posts at the panel ends, on base plates, carrying the panel
+        bf.box("blade_post", "black", 0.0, sy * 180.0, z, z + 500.0, 8.0, 8.0)
+        bf.box("blade_base", "black", 0.0, sy * 180.0, z, z + 3.0, 24.0, 24.0)
+    bf.box("blade_panel", "sign_back", 0.0, 0.0, z + 300.0, z + 500.0, 14.0, 400.0)
+    for sy in (188.0, -188.0):
+        bf.box("blade_neon", neon, 0.0, sy, z + 310.0, z + 490.0, 16.0, 5.0)
+    bf.box("blade_cap", "sign", 0.0, 0.0, z + 500.0, z + 512.0, 18.0, 404.0)
     bf.text("sign_" + slug(name) + "_a", name, 9.0, 0.0, z + 400.0, 44.0, (255, 214, 170), yaw=0.0)
     bf.text("sign_" + slug(name) + "_b", name, -9.0, 0.0, z + 400.0, 44.0, (255, 214, 170), yaw=180.0)
     bump("blade signs")
@@ -684,7 +780,7 @@ def lawn_stage(f, lx, ly, z, yaw, w, rng, name):
     for sx in (-1.0, 1.0):  # side curtains in deep navy cloth
         st.box("stage_curtain", "linen_navy", -380.0, sx * 320.0, 90.0, 640.0, 60.0, 60.0)
     st.box("stage_pelmet", "sign_back", -380.0, 0.0, 640.0, 700.0, 60.0, 700.0)
-    st.box("stage_neon", "neon_pink", -376.0, 0.0, 646.0, 656.0, 4.0, 680.0)
+    st.box("stage_neon", "neon_pink", -348.0, 0.0, 646.0, 656.0, 4.0, 680.0)
     for i in range(5):  # footlights along the front lip
         u = -280.0 + i * 140.0
         st.box("stage_foot", "black", 430.0, u, 90.0, 104.0, 30.0, 24.0)
@@ -692,8 +788,8 @@ def lawn_stage(f, lx, ly, z, yaw, w, rng, name):
     for sx in (-1.0, 1.0):  # speaker stacks flanking the stage
         sp = st.sub(560.0, sx * 480.0, 0.0)
         for k in range(3):
-            sp.box("stage_speaker", "black", 0.0, 0.0, k * 110.0, k * 110.0 + 100.0, 90.0, 90.0)
-            sp.box("stage_cone", "sign_back", 46.0, 0.0, k * 110.0 + 25.0, k * 110.0 + 75.0, 3.0, 60.0)
+            sp.box("stage_speaker", "black", 0.0, 0.0, k * 100.0, k * 100.0 + 100.0, 90.0, 90.0)
+            sp.box("stage_cone", "sign_back", 46.0, 0.0, k * 100.0 + 25.0, k * 100.0 + 75.0, 3.0, 60.0)
     st.cyl("mic_stand", "steel", 60.0, 0.0, 90.0, 230.0, 2.0)  # mic stand centre stage
     st.rod("mic_boom", "steel", 90.0, 0.0, 222.0, 60.0, 1.5, pitch=90.0)
     st.ell("mic_head", "black", 118.0, 0.0, 222.0, 6.0, 6.0, 8.0)
@@ -706,9 +802,9 @@ def rug_row(f, lx, ly, z, yaw, rng, rugs=3):
     rf = f.sub(lx, ly, yaw, z)
     for i in range(rugs):
         y = (i - (rugs - 1) / 2.0) * 320.0
-        rf.box("lawn_rug", "cloth_rust", 0.0, y, 0.3, 1.3, 220.0, 260.0)
-        rf.ell("lawn_cush", "linen_sage", -30.0, y, 16.0, 55.0, 60.0, 14.0)
-        rf.ell("lawn_cush", "linen_navy", 45.0, y, 16.0, 45.0, 55.0, 12.0)
+        rf.box("lawn_rug", "fabric_cream", 0.0, y, 0.3, 1.3, 220.0, 260.0)
+        rf.ell("lawn_cush", "linen_sage", -30.0, y, 12.0, 55.0, 60.0, 14.0)
+        rf.ell("lawn_cush", "linen_navy", 45.0, y, 10.0, 45.0, 55.0, 12.0)
     bump("rug rows")
 
 
@@ -716,12 +812,12 @@ def crate_stack(f, lx, ly, z, rng):
     """Record crates: stacked timber-look boxes with dark sleeves standing on top."""
     cf = f.sub(lx, ly, 0.0, z)
     for k in range(3):
-        cf.box("crate", "table_top", 0.0, 0.0, k * 42.0, k * 42.0 + 38.0, 120.0, 80.0)
+        cf.box("crate", "table_top", 0.0, 0.0, k * 38.0, k * 38.0 + 38.0, 120.0, 80.0)
     for i in range(6):
         u = -50.0 + i * 20.0
-        cf.box("crate_sleeve", "sign_back", 0.0, u, 3 * 42.0, 3 * 42.0 + 34.0, 100.0, 3.0)
-    cf.box("crate_sleeve", "art_teal", 0.0, 45.0, 3 * 42.0, 3 * 42.0 + 34.0, 100.0, 3.0)
-    cf.box("crate_sleeve", "art_ochre", 0.0, -45.0, 3 * 42.0, 3 * 42.0 + 34.0, 100.0, 3.0)
+        cf.box("crate_sleeve", "sign_back", 0.0, u, 114.0, 148.0, 100.0, 3.0)
+    cf.box("crate_sleeve", "art_teal", 0.0, 45.0, 114.0, 148.0, 100.0, 3.0)
+    cf.box("crate_sleeve", "art_ochre", 0.0, -45.0, 114.0, 148.0, 100.0, 3.0)
     bump("crate stacks")
 
 
@@ -745,7 +841,7 @@ def build_bar_patio(b, f, w, d, rng, name):
     seating_group(f, w / 2.0 - 330.0, -d / 2.0 + 300.0, 0.0, 90.0, "linen_sage", "linen_navy", rng)
     pergola(f, w / 2.0 - 330.0, -d / 2.0 + 300.0, 0.0, 0.0, 460.0, 420.0)
     seating_group(f, w / 2.0 - 330.0, d / 2.0 - 300.0, 0.0, 90.0, "linen_navy", "linen_sage", rng)
-    shade_sail(f, w / 2.0 - 330.0, d / 2.0 - 300.0, 0.0, 460.0, 420.0)
+    shade_sail(f, w / 2.0 - 330.0, d / 2.0 - 300.0, 0.0, 0.0, 460.0, 420.0)
     planter_bed(f, -w / 2.0 + 250.0, -d / 2.0 + 120.0, 0.0, 0.0, 240.0, 90.0, rng)
     planter_bed(f, -w / 2.0 + 250.0, d / 2.0 - 120.0, 0.0, 0.0, 240.0, 90.0, rng)
     blade_sign(f, -w / 2.0 + 130.0, d / 2.0 - 450.0, 0.0, name, rng)
@@ -758,7 +854,7 @@ def build_bar_fire(b, f, w, d, rng, name):
     bistro_set(f, 60.0, -d / 2.0 + 260.0, 0.0, 20.0, rng, True)
     bistro_set(f, 60.0, 0.0, 0.0, -15.0, rng, True)
     bistro_set(f, 60.0, d / 2.0 - 260.0, 0.0, 35.0, rng, True)
-    shade_sail(f, 60.0, 0.0, 0.0, 520.0, 560.0)
+    shade_sail(f, 60.0, 0.0, 0.0, 0.0, 520.0, 560.0)
     fire_pit(f, w / 2.0 - 300.0, 0.0, 0.0, rng)
     blade_sign(f, -w / 2.0 + 130.0, -d / 2.0 + 200.0, 0.0, name, rng, neon="neon_pink")
     planter_bed(f, -w / 2.0 + 180.0, d / 2.0 - 110.0, 0.0, 0.0, 260.0, 90.0, rng)
@@ -785,7 +881,7 @@ def build_record_patio(b, f, w, d, rng, name):
     bistro_set(f, 60.0, 60.0, 0.0, 10.0, rng, True)
     bistro_set(f, 420.0, -100.0, 0.0, 80.0, rng, False)
     bistro_set(f, 420.0, 180.0, 0.0, -70.0, rng, False)
-    shade_sail(f, 160.0, 40.0, 0.0, 480.0, 520.0)
+    shade_sail(f, 160.0, 40.0, 0.0, 0.0, 480.0, 520.0)
     blade_sign(f, -w / 2.0 + 130.0, d / 2.0 - 250.0, 0.0, name, rng)
     planter_bed(f, -w / 2.0 + 180.0, d / 2.0 - 110.0, 0.0, 0.0, 260.0, 90.0, rng)
     court_tree(f, w / 2.0 - 120.0, -d / 2.0 + 130.0, 0.0, rng)
@@ -801,11 +897,12 @@ def build_stage_lawn(b, f, w, d, rng, name):
     lawn_stage(f, -w / 2.0 + 700.0, 0.0, 0.0, 0.0, 900.0, rng, name)
     rug_row(f, 480.0, 0.0, 0.0, 0.0, rng, 4)
     long_table(f, 800.0, 0.0, 0.0, 0.0, 4)
-    for ex in (-880.0, 880.0):  # festoon poles clear of beds, blade and table
-        for ey in (-600.0, 600.0):
+    for ex in (-800.0, 800.0):  # festoon poles clear of beds, blade and table (they stood inside the corner beds)
+        for ey in (-520.0, 520.0):
             f.box("fest_post", "black", ex, ey, 0.0, 350.0, 8.0, 8.0)
-    string_lights(f.sub(0.0, 0.0, 0.0, 350.0), -880.0, 880.0, -600.0, 0.0, 1)
-    string_lights(f.sub(0.0, 0.0, 0.0, 350.0), -880.0, 880.0, 600.0, 0.0, 1)
+            f.box("fest_base", "black", ex, ey, 0.0, 3.0, 22.0, 22.0)
+    string_lights(f.sub(0.0, 0.0, 0.0, 350.0), -800.0, 800.0, -520.0, 0.0, 1)
+    string_lights(f.sub(0.0, 0.0, 0.0, 350.0), -800.0, 800.0, 520.0, 0.0, 1)
     blade_sign(f, 830.0, -380.0, 0.0, name, rng, neon="neon_pink")
     f.light("stage_light_" + slug(name), -w / 2.0 + 700.0, 0.0, 750.0, 1500.0, 1800.0, (170, 210, 255))
     f.light("venue_light_" + slug(name), 680.0, 0.0, 320.0, 900.0, 1400.0)
@@ -815,12 +912,14 @@ def build_plaza_lounge(b, f, w, d, rng, name):
     seating_group(f, -80.0, -d / 2.0 + 300.0, 0.0, 0.0, "linen_sage", "cloth_rust", rng)
     seating_group(f, -80.0, d / 2.0 - 300.0, 0.0, 0.0, "cloth_rust", "linen_sage", rng)
     pergola(f, -80.0, -d / 2.0 + 300.0, 0.0, 0.0, 460.0, 420.0)
-    shade_sail(f, -80.0, d / 2.0 - 300.0, 0.0, 460.0, 420.0)
+    shade_sail(f, -80.0, d / 2.0 - 300.0, 0.0, 0.0, 460.0, 420.0)
     fire_pit(f, w / 2.0 - 320.0, 0.0, 0.0, rng)
     crate_stack(f, w / 2.0 - 320.0, -d / 2.0 + 170.0, 0.0, rng)
     planter_bed(f, -w / 2.0 + 280.0, 0.0, 0.0, 0.0, 300.0, 90.0, rng)
-    for sy in (-1.0, 1.0):  # the name sign stands on two posts, facing the deck (+x)
-        f.box("sign_post", "black", -w / 2.0 + 130.0, sy * 80.0, 0.0, 340.0, 8.0, 8.0)
+    for sy in (-1.0, 1.0):  # the name sign: a panel on two end posts behind it, facing the deck (+x)
+        f.box("sign_post", "black", -w / 2.0 + 118.0, sy * 220.0, 0.0, 384.0, 8.0, 8.0)
+        f.box("sign_base", "black", -w / 2.0 + 118.0, sy * 220.0, 0.0, 3.0, 22.0, 22.0)
+    f.box("plaza_sign", "sign_back", -w / 2.0 + 124.0, 0.0, 296.0, 384.0, 6.0, 500.0)
     f.text("sign_" + slug(name), name, -w / 2.0 + 130.0, 0.0, 340.0, 52.0, (255, 214, 170), yaw=0.0)
     f.light("venue_light_" + slug(name), -80.0, 0.0, 320.0, 1000.0, 1500.0)
 
@@ -829,7 +928,7 @@ def build_roof_jazz(b, f, w, d, rng, name):
     glass_rail(f, w, d)
     bar_unit(f.sub(-w / 2.0 + 260.0, 0.0, 0.0), 0.0, 480.0, rng, name)
     seating_group(f, w / 2.0 - 330.0, -d / 2.0 + 290.0, 0.0, 90.0, "linen_navy", "linen_sage", rng)
-    shade_sail(f, w / 2.0 - 330.0, -d / 2.0 + 290.0, 0.0, 440.0, 400.0)
+    shade_sail(f, w / 2.0 - 330.0, -d / 2.0 + 290.0, 0.0, 0.0, 440.0, 400.0)
     st = f.sub(60.0, d / 2.0 - 230.0, 0.0)  # a corner set: low riser, mic stand and stools
     st.box("roof_riser", "counter_top", 0.0, 0.0, 0.0, 40.0, 360.0, 300.0)
     st.cyl("mic_stand", "steel", 40.0, 0.0, 40.0, 180.0, 2.0)
@@ -842,6 +941,7 @@ def build_roof_jazz(b, f, w, d, rng, name):
     for ex in (-520.0, 520.0):  # poles holding the festoon wire ends
         for ey in (-45.0, 45.0):
             f.box("fest_post", "black", ex, ey, 0.0, 350.0, 8.0, 8.0)
+            f.box("fest_base", "black", ex, ey, 0.0, 3.0, 22.0, 22.0)
     string_lights(f.sub(0.0, 0.0, 0.0, 350.0), -520.0, 520.0, 0.0, 0.0, 2)
     f.light("venue_light_" + slug(name), 0.0, 0.0, 320.0, 1100.0, 1600.0)
 
@@ -854,8 +954,10 @@ def build_roof_lounge(b, f, w, d, rng, name):
     crate_stack(f, w / 2.0 - 300.0, -d / 2.0 + 170.0, 0.0, rng)
     planter_bed(f, -w / 2.0 + 180.0, -d / 2.0 + 100.0, 0.0, 0.0, 240.0, 80.0, rng)
     planter_bed(f, -w / 2.0 + 180.0, d / 2.0 - 100.0, 0.0, 0.0, 240.0, 80.0, rng)
-    for sy in (-1.0, 1.0):  # the name sign stands on two posts, facing the deck (+x)
-        f.box("sign_post", "black", -w / 2.0 + 130.0, sy * 80.0, 0.0, 300.0, 8.0, 8.0)
+    for sy in (-1.0, 1.0):  # the name sign: a panel on two end posts behind it, facing the deck (+x)
+        f.box("sign_post", "black", -w / 2.0 + 118.0, sy * 220.0, 0.0, 344.0, 8.0, 8.0)
+        f.box("sign_base", "black", -w / 2.0 + 118.0, sy * 220.0, 0.0, 3.0, 22.0, 22.0)
+    f.box("roof_sign", "sign_back", -w / 2.0 + 124.0, 0.0, 256.0, 344.0, 6.0, 500.0)
     f.text("sign_" + slug(name), name, -w / 2.0 + 130.0, 0.0, 300.0, 52.0, (255, 214, 170), yaw=0.0)
     f.light("venue_light_" + slug(name), -120.0, 0.0, 320.0, 1000.0, 1500.0)
 
@@ -945,18 +1047,24 @@ def build_belvedere(b, clear, f, s, rng, name, w=1200.0, d=1000.0):
         for py in (-1.0, 1.0):
             f.box("bel_col", "plinth", px * (w / 2.0 - 60.0), py * (d / 2.0 - 60.0), -520.0, 0.0, 40.0, 40.0)
     f.box("bel_beam", "plinth", 0.0, 0.0, -60.0, 0.0, w, d)
-    glass_rail(f, w, d)
-    # solid stepped stair mass down the -y side: each tread is solid to the ground, so nothing floats on slopes
+    glass_rail(f, w, d, stair_gap=180.0)
+    # solid stepped stair mass down the -y side: treads descend outward from the deck edge (k=0 at the deck,
+    # one rise below deck top), each tread solid to the ground, so nothing floats on slopes; the ground deck
+    # top is the last step down. The handrail rolls along the slope (up toward the deck, +y) on posts.
     n = 30
     rise, run = deck_h / n, 34.0
-    for k in range(n):
-        f.box("bel_step", "plinth", 0.0, -d / 2.0 - run * (k + 0.5) - 20.0, skirt_abs, -520.0 + (k + 1) * rise,
-              150.0, run + 2.0)
-    for sx in (-1.0, 1.0):
-        f.box("bel_cheek", "plinth", sx * 95.0, -d / 2.0 - run * n / 2.0 - 20.0, skirt_abs, -520.0 + deck_h,
-              20.0, run * n + 40.0)
-        f.rod("bel_rail", "steel", sx * 80.0, -d / 2.0 - run * n / 2.0 - 20.0, -520.0 + deck_h / 2.0 + 95.0,
-              math.hypot(run * n, deck_h) + 60.0, 3.0, pitch=90.0 - math.degrees(math.atan2(deck_h, run * n)))
+    run_total = (n - 1) * run + run + 2.0
+    for k in range(n - 1):
+        f.box("bel_step", "plinth", 0.0, -d / 2.0 - run * (k + 0.5), skirt_abs, -(k + 1) * rise, 150.0, run + 2.0)
+    slope = deck_h / run_total
+    for sgn in (-1.0, 1.0):
+        f.rod("bel_rail", "steel", sgn * 80.0, -d / 2.0 - run_total / 2.0, -160.0,
+              math.hypot(run_total, deck_h) + 40.0, 3.0,
+              roll=math.degrees(math.atan2(run_total, deck_h)))
+        for dist in (170.0, 510.0, 850.0):  # rail posts from the ground deck up to the rail underside
+            ry = -d / 2.0 - dist
+            rz = 90.0 - dist * slope
+            f.box("bel_railpost", "steel", sgn * 80.0, ry, -510.0, rz - 1.0, 5.0, 5.0)
     bar_unit(f.sub(-w / 2.0 + 260.0, 60.0, 0.0), 0.0, 420.0, rng, name)
     seating_group(f, w / 2.0 - 330.0, 60.0, 0.0, 90.0, "linen_navy", "linen_sage", rng)
     f.light("venue_light_" + slug(name), 0.0, 60.0, 320.0, 1000.0, 1500.0)
@@ -1064,8 +1172,8 @@ try:
         try:
             if _a.get_actor_label().startswith(P):
                 ea.destroy_actor(_a)
-        except Exception:
-            pass
+        except Exception as _e:  # noqa: BLE001
+            log(f"cleanup: could not destroy own {_a.get_actor_label()}: {_e}")
     log(f"cleanup: destroyed own prefix {P} actors")
     main()
 except Exception:
