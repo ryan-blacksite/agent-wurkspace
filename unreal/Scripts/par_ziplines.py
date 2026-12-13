@@ -17,8 +17,28 @@ tree crown. 379, 382 and 385 read blocks and avenues from `outskirts_plan.py`; 3
 asphalt. 380 and 381 go in the big parks, clear of the trails from 370 and the lookouts from 373.
 Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by another AI family)."
 
+Photoreal pass (pass_par_ziplines, job 427; SWARM.md row word for word:
+"| 427 | `pass_par_ziplines` | Photoreal pass on par_ziplines.py (job 378) by a different AI family
+from its author, edits that script | `pzlx_` | `City/Paradise/Ziplines` |  | open |";
+Wave 2 rule word for word: "3. **Detail and props (94-111):** photoreal passes on scripts
+built before the bar. These edit the named script in place (same prefix, same folder): real
+meshes instead of engine cubes, real thickness and materials, lit glass, no browns, no people.
+Keep what it places where it places it unless something is plainly wrong; log any move."):
+same three runs in the same spots (same siting, same clearance, same boxes claimed); what changed
+is the finish. Trolley wheels are real Traffic-kit pulley wheels now (SM_Traf_Tyre_std +
+SM_Traf_Rim_std, 20 cm discs rolling along the cable in a side-plate frame, tangent to the wire)
+instead of steel boxes. The cable is a thin 4 cm steel wire rope instead of an 8 cm black bar, on
+the same centreline. Deck planters are street_life's real lathe-turned round planter mesh with soil
+instead of stone boxes, same centres, smaller footprint. Every deck planter and ground palm gets a
+small uplight body with an emissive lens (lit detail, no new light actors). Beach umbrellas get a
+steel finial. Two things were plainly wrong and moved (logged at build time): the landing-deck
+umbrella pole stood at lx 100 straight through the daybed (lx -50..190), so pole and canopy move to
+lx -80, shading the lounger; the launch queue rails ran at y +/-320 from lx -800 through the bar
+counter (x -555..-445, z 0..105), so the rails and their posts now start at lx -420/-400, guiding
+guests from in front of the bar to the launch head. No browns, no people, no new assets.
+
 What it builds (label prefix pzlx_, folder City/Paradise/Ziplines, additions only, engine shapes,
-two reused meshes and existing materials only, no new assets): up to three zipline runs on the
+five reused meshes and existing materials only, no new assets): up to three zipline runs on the
 ship-channel slopes (city_ocean.py heading HC 40 deg), each from a hill launch terrace down toward
 a beach-channel cove:
   A SKYFALL RUN   (SE bank, u 58000, off 30 deg -> 17 deg, above SOLACE BEACH CLUB cove_se2)
@@ -76,6 +96,9 @@ CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
+TYRE = "/Game/City/Traffic/SM_Traf_Tyre_std"
+RIM = "/Game/City/Traffic/SM_Traf_Rim_std"
+ROUND = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"
 
 # Existing materials only; every path was checked under unreal/Content/ on this branch.
 MATS = {
@@ -95,6 +118,9 @@ MATS = {
     "cream": ["/Game/City/StreetLife/M_Lifex_UmbCream"],
     "sand": ["/Game/Bay/M_Bay_Sand"],
     "sign": ["/Game/City/RealBuildings/M_RBT_PavilionGlow"],
+    "tyre": ["/Game/City/Traffic/M_Traf_Tyre"],
+    "rim": ["/Game/City/Traffic/M_Traf_Rim_std"],
+    "lens": ["/Game/City/StreetLife/M_Lifex_UplightLens"],
 }
 
 M = {}
@@ -126,10 +152,10 @@ def load_materials():
                 break
         else:
             raise RuntimeError("no existing material for '%s' (tried %s)" % (key, ", ".join(paths)))
-    for path in (PALM, SHRUB):
+    for path in (PALM, SHRUB, TYRE, RIM, ROUND):
         if not eal.does_asset_exist(path):
             raise RuntimeError("required mesh missing: %s" % path)
-    log("materials: %d existing assets loaded, none created; palm and shrub meshes present" % len(M))
+    log("materials: %d existing assets loaded, none created; palm, shrub, tyre, rim and round-planter meshes present" % len(M))
 
 
 def xform(x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0):
@@ -199,8 +225,11 @@ class Batch:
     def beam(self, key, mat, p, q, w, h=None, shadow=True):
         self.put(key, CUBE, mat, beam_t(p, q, w, h), shadow)
 
-    def mesh(self, key, path, mat, x, y, z, yaw=0.0, s=1.0, shadow=True):
-        self.put(key, path, mat, xform(x, y, z, yaw, s, s, s), shadow)
+    def mesh(self, key, path, mat, x, y, z, yaw=0.0, s=1.0, sy=None, sz=None, shadow=True):
+        # Traffic-kit meshes are a 100 cm box at scale 1, so per-axis scales size
+        # real parts (a 20 cm wheel 5 cm wide is s=0.20, sy=0.05, sz=0.20).
+        self.put(key, path, mat, xform(x, y, z, yaw, s,
+                                       s if sy is None else sy, s if sz is None else sz), shadow)
 
     def text(self, label, txt, x, y, z, yaw, size):
         self.texts.append((label, txt, x, y, z, yaw, size))
@@ -229,7 +258,7 @@ class Batch:
             if mat is not None:
                 comp.set_material(0, M[mat])
             # Emissive trims never cast shadows (Map Check: no shadows a light doesn't need).
-            if mat in ("bulb", "warm", "sign"):
+            if mat in ("bulb", "warm", "sign", "lens"):
                 shadow = False
             comp.set_editor_property("cast_shadow", bool(shadow))
             a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
@@ -314,9 +343,9 @@ class Frame:
         w1 = self.world(q[0], q[1])
         B.beam(key, mat, (w0[0], w0[1], self.z0 + p[2]), (w1[0], w1[1], self.z0 + q[2]), w, h)
 
-    def mesh(self, key, path, mat, lx, ly, z, s=1.0, dyaw=0.0):
+    def mesh(self, key, path, mat, lx, ly, z, s=1.0, sy=None, sz=None, dyaw=0.0):
         x, y = self.world(lx, ly)
-        B.mesh(key, path, mat, x, y, self.z0 + z, self.yaw + dyaw, s)
+        B.mesh(key, path, mat, x, y, self.z0 + z, self.yaw + dyaw, s, sy, sz)
 
     def text(self, label, txt, lx, ly, z, size, dyaw=0.0):
         x, y = self.world(lx, ly)
@@ -626,14 +655,22 @@ def build_festoon(f, tag, corners, z, pole_h=340.0, step=160.0):
 
 
 def build_planter_palm(f, tag, lx, ly, z, s=0.85, shrub_only=False):
-    f.box(tag + "_planter", "planter", lx - 70.0, lx + 70.0, ly - 70.0, ly + 70.0, z, z + 55.0)
-    f.box(tag + "_soil", "soil", lx - 60.0, lx + 60.0, ly - 60.0, ly + 60.0, z + 45.0, z + 55.0)
+    # Real lathe-turned round planter (street_life's mesh, ~110 cm across at s=0.9)
+    # instead of an engine box, with soil and a shrub or palm on top.
+    f.mesh(tag + "_planter", ROUND, "planter", lx, ly, z, s=0.9)
+    f.cyl(tag + "_soil", "soil", lx, ly, z + 40.0, z + 47.0, 46.0)
     if shrub_only:
         x, y = f.world(lx, ly)
-        B.mesh(tag + "_shrub", SHRUB, "leaf", x, y, f.z0 + z + 55.0, f.yaw, 1.1)
+        B.mesh(tag + "_shrub", SHRUB, "leaf", x, y, f.z0 + z + 46.0, f.yaw, 1.1)
     else:
-        f.mesh(tag + "_palm", PALM, None, lx, ly, z + 55.0, s=s)
+        f.mesh(tag + "_palm", PALM, None, lx, ly, z + 46.0, s=s)
     bump("planters")
+
+
+def build_uplight(f, tag, lx, ly, z):
+    """A small uplight body with an emissive lens beside a planter (lit detail, no light actor)."""
+    f.cyl(tag + "_uplight_body", "black", lx, ly, z, z + 2.0, 8.0)
+    f.cyl(tag + "_uplight_lens", "lens", lx, ly, z + 2.0, z + 3.5, 5.5)
 
 
 def build_launch(spec, names):
@@ -674,9 +711,11 @@ def build_launch(spec, names):
     f.box(tag + "_head_l", "blackmetal", 380.0, 410.0, -90.0, -60.0, 0.0, 350.0)
     f.box(tag + "_head_r", "blackmetal", 380.0, 410.0, 60.0, 90.0, 0.0, 350.0)
     f.box(tag + "_head_top", "blackmetal", 360.0, 430.0, -110.0, 110.0, 330.0, 360.0)
+    # Queue rails on posts in front of the bar (they stop short of the counter so the
+    # steel never runs through the stone) guiding guests to the launch head.
     for syn in (-1.0, 1.0):
-        f.box(tag + "_queue", "steel", -800.0, 300.0, syn * 320.0 - 4.0, syn * 320.0 + 4.0, 95.0, 103.0)
-        for qx in (-800.0, -300.0, 200.0):
+        f.box(tag + "_queue", "steel", -420.0, 300.0, syn * 320.0 - 4.0, syn * 320.0 + 4.0, 95.0, 103.0)
+        for qx in (-400.0, -100.0, 200.0):
             f.box(tag + "_queue_post", "steel", qx - 4.0, qx + 4.0,
                   syn * 320.0 - 4.0, syn * 320.0 + 4.0, 0.0, 95.0)
     # Lounge bar at the back of the deck, facing the view (+lx, downhill).
@@ -691,6 +730,8 @@ def build_launch(spec, names):
     build_glass_rail(f, tag, -900.0, 900.0, -800.0, 800.0, 3.0, back_gap=back_gap)
     for (lx, ly) in ((-800.0, -700.0), (-800.0, 700.0), (800.0, -700.0), (800.0, 700.0)):
         build_planter_palm(f, tag, lx, ly, 3.0, shrub_only=True)
+        build_uplight(f, tag, lx - (85.0 if lx > 0.0 else -85.0),
+                      ly - (85.0 if ly > 0.0 else -85.0), 3.0)
     build_festoon(f, tag, [(-850.0, -750.0), (850.0, -750.0), (850.0, 750.0), (-850.0, 750.0)], 320.0)
     # Sign panel rides on the bar back wall, lit name facing the guests (+lx),
     # tucked under the pergola slats.
@@ -699,6 +740,7 @@ def build_launch(spec, names):
     f.light(tag + "_light", -500.0, 0.0, 280.0, 600.0, 1500.0)
     log("%s: launch tower at (%.0f, %.0f) deck %.0f, bar, pergola, sign '%s'" %
         (key, spec["ax"], spec["ay"], deck_l, names[0]))
+    log("%s: queue rails start at lx -420, clear of the bar counter" % key)
     bump("launch")
 
 
@@ -731,14 +773,18 @@ def build_landing(spec, names):
     f.box(tag + "_brake", "brass", 180.0, 240.0, -40.0, 40.0, 240.0, 280.0)
     build_bar(f, tag + "_bar", -350.0, -560.0)
     for syn in (-1.0, 1.0):
-        f.cyl(tag + "_umb_pole", "steel", 100.0, syn * 350.0, 0.0, 260.0, 5.0)
-        x, y = f.world(100.0, syn * 350.0)
+        # Umbrella pole stands behind the daybed (lx -80) so it never pierces the
+        # lounger; the canopy shades the daybed.
+        f.cyl(tag + "_umb_pole", "steel", -80.0, syn * 350.0, 0.0, 260.0, 5.0)
+        x, y = f.world(-80.0, syn * 350.0)
         B.ell(tag + "_umb", "cream", x, y, deck_e + 262.0, 150.0, 150.0, 45.0)
+        B.cyl(tag + "_umb_finial", "steel", x, y, deck_e + 300.0, deck_e + 322.0, 4.0)
         f.box(tag + "_daybed", "black", -50.0, 190.0, syn * 350.0 - 55.0, syn * 350.0 + 55.0, 0.0, 40.0)
         f.box(tag + "_daybed_top", "cream", -40.0, 180.0, syn * 350.0 - 48.0, syn * 350.0 + 48.0, 40.0, 55.0)
         f.box(tag + "_sidetable", "steel", 220.0, 260.0, syn * 350.0 - 20.0, syn * 350.0 + 20.0, 0.0, 50.0)
         build_planter_palm(f, tag + "_palm%d" % (1 if syn < 0 else 2), -600.0, syn * 480.0, 0.0,
                            shrub_only=True)
+        build_uplight(f, tag, -515.0, syn * 395.0, 0.0)
     # Ground palms framing the deck front, in stone planters traced to the ground.
     gf = Frame(spec["ex"], spec["ey"], yaw_e, z0=0.0)
     for (plx, ply) in ((1000.0, -700.0), (1000.0, 700.0)):
@@ -753,6 +799,13 @@ def build_landing(spec, names):
               gz + 60.0, gz + 80.0, yaw_e)
         B.mesh(tag + "_gpalm", PALM, None, wx, wy, gz + 80.0, yaw_e, 0.85)
         bump("planters")
+        ux, uy = gf.world(plx - 130.0, ply - (130.0 if ply > 0.0 else -130.0))
+        ug = CLEAR.ground(ux, uy)
+        if ug is None or ug <= WATER_Z + 50.0:
+            log("%s: ground uplight at (%.0f, %.0f) skipped, no dry ground" % (key, ux, uy))
+        else:
+            B.cyl(tag + "_guplight_body", "black", ux, uy, ug, ug + 2.0, 8.0)
+            B.cyl(tag + "_guplight_lens", "lens", ux, uy, ug + 2.0, ug + 3.5, 5.5)
     build_glass_rail(f, tag, -700.0, 700.0, -600.0, 600.0, 0.0, back_gap=back_gap)
     build_festoon(f, tag, [(-650.0, -550.0), (650.0, -550.0), (650.0, 550.0), (-650.0, 550.0)], 300.0)
     # Sign panel rides on the beach bar back wall, lit name facing the guests (+lx).
@@ -761,6 +814,7 @@ def build_landing(spec, names):
     f.light(tag + "_light", -350.0, 0.0, 260.0, 500.0, 1300.0)
     log("%s: landing deck at (%.0f, %.0f) deck %.0f, beach bar, sign '%s'" %
         (key, spec["ex"], spec["ey"], deck_e, names[1]))
+    log("%s: umbrella poles/canopies at lx -80, clear of the daybeds" % key)
     bump("landing")
 
 
@@ -780,7 +834,8 @@ def build_cable(spec):
     prev = pt(0.0)
     for i in range(1, n + 1):
         cur = pt(i / n)
-        B.beam(tag + "_span", "black", prev, cur, 8.0, 8.0)
+        # Thin steel cable (4 cm reads as wire rope at distance), same centreline.
+        B.beam(tag + "_span", "steel", prev, cur, 4.0, 4.0)
         prev = cur
     # Trolleys: three parked at the launch head, one waiting at the landing catch.
     for t in (0.004, 0.012, 0.020):
@@ -791,11 +846,18 @@ def build_cable(spec):
 
 
 def build_trolley(tag, pos, yaw):
+    """A zipline trolley: two real pulley wheels (Traffic-kit tyre + rim meshes,
+    20 cm discs rolling along the cable) in a blackmetal side-plate frame, with the
+    hanger strap and seat below. Same footprint as before."""
     x, y, z = pos
-    B.obox(tag + "_trolley", "blackmetal", x, y, z + 12.0, 34.0, 14.0, 20.0, yaw=yaw)
     ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     for dx in (-10.0, 10.0):
-        B.obox(tag + "_wheel", "steel", x + ca * dx, y + sa * dx, z + 26.0, 4.0, 20.0, 20.0, yaw=yaw)
+        wx, wy = x + ca * dx, y + sa * dx
+        B.mesh(tag + "_tyre", TYRE, "tyre", wx, wy, z + 12.0, yaw, s=0.20, sy=0.05, sz=0.20)
+        B.mesh(tag + "_rim", RIM, "rim", wx, wy, z + 12.0, yaw, s=0.20, sy=0.05, sz=0.20)
+    for syn in (-1.0, 1.0):
+        B.obox(tag + "_plate", "blackmetal", x - sa * syn * 4.0, y + ca * syn * 4.0,
+               z + 12.0, 34.0, 3.0, 20.0, yaw=yaw)
     B.box(tag + "_strap", "black", x - 3.0, x + 3.0, y - 3.0, y + 3.0, z - 60.0, z + 2.0, yaw)
     B.box(tag + "_seat", "black", x - 25.0, x + 25.0, y - 20.0, y + 20.0, z - 90.0, z - 60.0, yaw)
 
