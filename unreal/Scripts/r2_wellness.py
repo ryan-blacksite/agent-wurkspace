@@ -632,7 +632,9 @@ def fountain(f, lx, ly, z0):
     """A three-tier stone fountain: a wide basin, two bowls on a column, jet plumes, glowing water."""
     f.box("fountain_basin", "stone", lx, ly, z0 - 4.0, z0 + 55.0, 520.0, 520.0)
     f.box("fountain_water", "water", lx, ly, z0 + 55.0, z0 + 58.0, 480.0, 480.0)
-    f.box("fountain_rim", "plinth_cap", lx, ly, z0 + 55.0, z0 + 68.0, 540.0, 540.0)
+    for sgn in (-1.0, 1.0):                       # the coping is four sides, so the water shows in the middle
+        f.box("fountain_rim_ns", "plinth_cap", lx, ly + sgn * 255.0, z0 + 55.0, z0 + 68.0, 540.0, 30.0)
+        f.box("fountain_rim_ew", "plinth_cap", lx + sgn * 255.0, ly, z0 + 55.0, z0 + 68.0, 30.0, 480.0)
     f.cyl("fountain_column", "stone", lx, ly, z0 + 52.0, z0 + 200.0, 26.0)
     f.cyl("fountain_bowl", "stone", lx, ly, z0 + 195.0, z0 + 225.0, 130.0)
     f.cyl("fountain_bowl_water", "water", lx, ly, z0 + 225.0, z0 + 228.0, 118.0)
@@ -961,7 +963,7 @@ def build_cafes(b, clear, rng, block, names):
             f.boxc("cafe_awning_arm", "dark_metal", px + sx * (W / 2.0 - 6.0), -123.0, 341.0, 3.0, 160.0, 3.0,
                    roll=-18.0)
         f.box("cafe_awning_box", "dark_metal", px, -198.0, 374.0, 390.0, W + 6.0, 10.0)
-        b.text(f"cafe_sign_{block}_{k}", names[k % len(names)], px, 105.0, 400.0, 90.0, 90, (255, 226, 170))
+        f.text(f"cafe_sign_{block}_{k}", names[k % len(names)], px, 105.0, 400.0, 90, (255, 226, 170), yaw=90.0)
         # terrace with tables, umbrellas, planter beds and string lights
         pave_flat(b, f, px - 700.0, px + 700.0, 500.0, 1400.0, f"cafe terrace {block}")
         bistro_set(f, rng, px - 320.0, 950.0, 2.5)
@@ -994,12 +996,12 @@ def build_court(b, clear, rng, block, name):
         tree(f, rng, qx, qy, 0.0, rng.uniform(650.0, 800.0), leaf="leaf2" if qx > 0 else "leaf")
         f.cyl("court_uplight", "uplight", qx, qy, -1.0, 30.0, 14.0)
     hedge_run(f, -1650.0, 1650.0, -1650.0, 0.0)
-    hedge_run(f, -1650.0, 1650.0, 1650.0, 0.0)
+    hedge_run(f, -1650.0, 1650.0, 1400.0, 0.0)      # inside the pergola walk along the north edge
     bench(f, -700.0, -900.0, 0.0, 0.0)
     bench(f, 700.0, 900.0, 0.0, 180.0)
     lamp_post(f, -1500.0, 0.0, 0.0)
     lamp_post(f, 1500.0, 0.0, 0.0)
-    pergola_walk(f, 0.0, 1650.0, 2.5, 2200.0, yaw=90.0)
+    pergola_walk(f, 0.0, 1650.0, 2.5, 2200.0)       # along the court edge, inside the plinth
     f.box("court_sign_wall", "stone", 0.0, -1750.0, 0.0, 220.0, 60.0, 600.0)
     f.text(f"court_sign_{block}", name, 35.0, -1750.0, 150.0, 90, (255, 226, 185))
     claim_site(clear, s, 20.0)
