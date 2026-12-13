@@ -29,6 +29,13 @@ coplanar); the bench back posts run a cm into the seat. Palette check: whites, p
 glass and flower colours only; bench slats already map to brushed metal, bark and soil read dark neutral, no
 brown facades, awnings or furniture. Batch/Frame grow a mesh() helper that instances any project mesh.
 
+Dec 13 fix pass (job 178 `fix_pass_r2_gardens`, same prefix `gdnx_`, same folder, edits this script in place).
+SWARM.md's finding, word for word: "The garage cars' lamp tuples use the lamp height as its z, so sedan and SUV
+lamps float below the body (body starts at 22/26 cm). Use r2_traffic.py's lamp centres (sedan 62/64 cm, SUV
+72/76 cm) and convert centre and height to bottom and top." The head/tail tuples now carry the lamp centre from
+r2_traffic.py's KINDS as their third value, and car() converts centre and height to bottom and top, so each lamp
+is centred on the body's lamp line instead of hanging at z 8-16 under it. Nothing else moves.
+
 Everything below is r2_gardens.py's own docstring, kept word for word except the run line.
 
 r2_gardens: The Garden District, ring 2 west of the city (job 115 of the office swarm).
@@ -762,6 +769,8 @@ def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
 # Real car meshes (the Traffic kit, shared with street_traffic.py and r2_traffic.py): body, glasshouse and
 # trim shells at unit scale, wheels/lamps/plates as 100 cm-box meshes scaled to centimetres. Dims from
 # r2_traffic.py KINDS so the wheels, lamps and plates sit on the shells, not through them.
+# Lamp tuples are (x offset, y offset, lamp centre z, lamp width, lamp height): the centres are r2_traffic.py's
+# KINDS (sedan head 62 / tail 64, SUV head 72 / tail 76) and car() turns centre and height into bottom and top.
 CAR_BODY = {"sedan": TR + "SM_Traf_Body_sedan", "suv": TR + "SM_Traf_Body_suv"}
 CAR_GLASS_M = {"sedan": TR + "SM_Traf_Glass_sedan", "suv": TR + "SM_Traf_Glass_suv"}
 CAR_TRIM = {"sedan": TR + "SM_Traf_Trim_sedan", "suv": TR + "SM_Traf_Trim_suv"}
@@ -769,10 +778,10 @@ CAR_TYRE = {"std": TR + "SM_Traf_Tyre_std", "lux": TR + "SM_Traf_Tyre_lux"}
 CAR_RIM_M = {"std": TR + "SM_Traf_Rim_std", "lux": TR + "SM_Traf_Rim_lux"}
 CAR_SPEC = {
     "sedan": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 33.0,
-              "head": (213.0, 42.0, 8.0, 30.0, 8.0), "tail": (-214.5, 42.0, 8.0, 30.0, 8.0),
+              "head": (213.0, 42.0, 62.0, 30.0, 8.0), "tail": (-214.5, 42.0, 64.0, 30.0, 8.0),
               "plate": (45.0, 48.0)},
     "suv": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 36.0,
-            "head": (213.5, 42.0, 9.0, 30.0, 9.0), "tail": (-214.5, 42.0, 12.0, 30.0, 12.0),
+            "head": (213.5, 42.0, 72.0, 30.0, 9.0), "tail": (-214.5, 42.0, 76.0, 30.0, 12.0),
             "plate": (50.0, 54.0)},
 }
 
@@ -793,12 +802,12 @@ def car(f, lx, ly, z0, yaw, paint, kind="sedan"):
                     sx=2.0 * wr / 100.0, sy=tw / 100.0, sz=2.0 * wr / 100.0)
             cf.mesh("car_rim", CAR_RIM_M[spec["wheel"]], "rim_" + spec["wheel"], dx, dy, wr,
                     sx=2.0 * wr / 100.0, sy=tw / 100.0, sz=2.0 * wr / 100.0)
-    for hx, hy, hz, lw, hh in (spec["head"],):
+    for hx, hy, hc, lw, hh in (spec["head"],):
         for dy in (-hy, hy):
-            cf.box("car_head", "head_lamp", hx, dy, hz, hz + hh, 6.0, lw)
-    for tx, ty, tz, lw, th in (spec["tail"],):
+            cf.box("car_head", "head_lamp", hx, dy, hc - hh / 2.0, hc + hh / 2.0, 6.0, lw)
+    for tx, ty, tc, lw, th in (spec["tail"],):
         for dy in (-ty, ty):
-            cf.box("car_tail", "tail_lamp", tx, dy, tz, tz + th, 4.0, lw)
+            cf.box("car_tail", "tail_lamp", tx, dy, tc - th / 2.0, tc + th / 2.0, 4.0, lw)
     zf, zr = spec["plate"]
     if zf is not None:
         cf.box("car_plate", "plate", half + 0.6, 0.0, zf, zf + 11.0, 1.2, 52.0)
