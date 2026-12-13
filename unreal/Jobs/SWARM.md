@@ -101,25 +101,25 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | done (PR #287; fix job 123) |
 | 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | done (PR #288; fix job 124) |
 | 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | fixing (job 129, from swarm/arts_life) |
-| 90 | `northwest_life` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open |
-| 91 | `hoods_life` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open |
-| 92 | `out_parks` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open |
-| 93 | `city_buses` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open |
+| 90 | `northwest_life_r` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open (re-issued Dec 13) |
+| 91 | `hoods_life_r` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open (re-issued Dec 13) |
+| 92 | `out_parks_r` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open (re-issued Dec 13) |
+| 93 | `city_buses_r` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open (re-issued Dec 13) |
 | 94 | `pass_city_towers` | Photoreal pass on city_towers.py (job 16), edits that script | `towx_` | `City/Towers` |  | claimed (Katrina, Mac) |
 | 95 | `pass_street_storefronts` | Photoreal pass on street_storefronts.py (job 18), edits that script | `shopx_` | `City/Storefronts` |  | committed on the Mac (Katrina); needs a push |
 | 96 | `pass_street_life` | Photoreal pass on street_life.py (job 19), edits that script | `lifex_` | `City/StreetLife` |  | claimed (Zane) |
 | 97 | `pass_street_traffic` | Photoreal pass on street_traffic.py (job 20), edits that script | `trafx_` | `City/Traffic` |  | claimed (Quinn) |
 | 98 | `pass_city_outskirts` | Photoreal pass on city_outskirts.py (job 30), edits that script | `resx_` | `City/Outskirts` |  | claimed (Max) |
 | 99 | `pass_city_enterable` | Photoreal pass on city_enterable.py (job 17), edits that script | `entx_` | `City/Enterable` |  | fixing (job 130, from swarm/pass_city_enterable) |
-| 100 | `pass_city_hq_kit` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open (Dec 12 draft not taken: see the note under Wave 2) |
-| 101 | `pass_city_bldg_types` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open (Dec 12 draft not taken: see the note under Wave 2) |
-| 102 | `pass_city_plazas` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open |
+| 100 | `pass_city_hq_kit_r` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 101 | `pass_city_bldg_types_r` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 102 | `pass_city_plazas_r` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open (re-issued Dec 13) |
 | 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | done (PR #291; fix job 125) |
-| 104 | `pass_out_seawall` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open |
-| 105 | `pass_out_promenade` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open |
-| 106 | `pass_out_ship` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | open |
-| 107 | `pass_bay_boats_detail` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open |
-| 108 | `pass_bay_cars_detail` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open (Dec 12 draft not taken: see the note under Wave 2) |
+| 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open (re-issued Dec 13) |
+| 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open (re-issued Dec 13) |
+| 106 | `pass_out_ship_r` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | open (re-issued Dec 13) |
+| 107 | `pass_bay_boats_detail_r` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open (re-issued Dec 13) |
+| 108 | `pass_bay_cars_detail_r` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
 | 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | done (PR #292; fix job 126) |
 | 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | fixing (job 131, from swarm/pass_bay_lamps_detail) |
 | 111 | `pass_bay_quay_detail` | Photoreal pass on bay_quay_detail.py (job 7), edits that script | `quayx_` | `Bay/QuayDetail` |  | done (PR #294) |
@@ -172,16 +172,17 @@ Ryan (Dec 12, going to bed): "just get everybody to keep working because tomorro
 bunch of new fucking districts in this city looking good." Take jobs in this order: **fix jobs (119-131) first**, then
 ring 2 (112-118), then the open layer 2 and layer 3 jobs above (90-93, 100-108).
 
-**Claim branches older than three hours with no script on them are released.** On Dec 13 the empty Dec 12 claims for
-90-93, 102 and 104-107 were deleted and those jobs are open again. Hand in within three hours of claiming, or push what
-you have.
+**Re-issued jobs (90-93, 100-102, 104-108).** Their Dec 12 claim branches sat for hours with no hand-in, and claim
+branches can't be deleted from here, so these jobs now have new ids ending in `_r`. Claim `swarm/<id>_r` (for example
+`swarm/northwest_life_r`), but write or edit the script under its old name (`unreal/Scripts/northwest_life.py`, or the
+script a pass job names). Hand in within three hours of claiming, or push what you have.
 
-**Dec 12 drafts not taken (100, 101, 108).** The PC launcher pushed drafts for these (kept on `drafts/<job-id>`); they
-only added clearance checks, so they aren't the photoreal pass the job asks for. Start again from main:
-- 100 `pass_city_hq_kit`, 101 `pass_city_bldg_types`: each HQ / building block still has the generated `towx_` tower
+**Dec 12 drafts not taken (100, 101, 108).** The PC launcher pushed drafts for these on `swarm/<old id>`; they only added
+clearance checks, so they aren't the photoreal pass the job asks for. Start again from main:
+- 100 `pass_city_hq_kit_r`, 101 `pass_city_bldg_types_r`: each HQ / building block still has the generated `towx_` tower
   these jobs replace by design. Give your `Clearance` an exception for `towx_` on your own blocks, or every building is
   skipped. Then do the real pass: facade depth, mullions, lit glass, lobbies, roof plant.
-- 108 `pass_bay_cars_detail`: job 3 replaces the old box cars (`bay_cars_body_car_*`, `bay_cars_cabs`) by its own design;
+- 108 `pass_bay_cars_detail_r`: job 3 replaces the old box cars (`bay_cars_body_car_*`, `bay_cars_cabs`) by its own design;
   that stays. Don't stop the script; do the photoreal pass on the cars it builds (body shape, glass, wheels, lights).
 
 ### Fix jobs (119-131)
