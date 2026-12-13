@@ -677,6 +677,44 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 756 | `par_pier_arcades` | Pier arcades and rides: a pier with an arcade hall, a small drop tower, games stalls, a bar at the end | `ppacx_` | `City/Paradise/PierArcades` |  | open |
 | 757 | `par_rooftop_greenhouses` | Rooftop greenhouse restaurants: glass greenhouses on the rooftops with dining tables among plants | `prghx_` | `City/Paradise/RooftopGreenhouses` |  | open |
 | 758 | `par_moon_pools` | Moon pools with night lighting: round lit pools in the resort gardens with swim-up seats and a bar | `pmplx_` | `City/Paradise/MoonPools` |  | open |
+| 759 | `pass_par_chateau_hotels` | Photoreal pass on par_chateau_hotels.py (job 712) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pchtx_` | `City/Paradise/ChateauHotels` |  | open |
+| 760 | `pass_par_gallery_rooftops` | Photoreal pass on par_gallery_rooftops.py (job 713) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pglrx_` | `City/Paradise/GalleryRooftops` |  | open |
+| 761 | `pass_par_salsa_halls` | Photoreal pass on par_salsa_halls.py (job 714) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `psalx_` | `City/Paradise/SalsaHalls` |  | open |
+| 762 | `pass_par_links_lounges` | Photoreal pass on par_links_lounges.py (job 715) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `plnkx_` | `City/Paradise/LinksLounges` |  | open |
+| 763 | `pass_par_tiki_huts_islands` | Photoreal pass on par_tiki_huts_islands.py (job 716) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `ptkhx_` | `City/Paradise/TikiIslets` |  | open |
+| 764 | `pass_par_rooftop_pool_clubs` | Photoreal pass on par_rooftop_pool_clubs.py (job 739) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pprcx_` | `City/Paradise/RooftopPoolClubs` |  | open |
+| 765 | `pass_par_lantern_canals` | Photoreal pass on par_lantern_canals.py (job 740) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `plncx_` | `City/Paradise/LanternCanals` |  | open |
+| 766 | `pass_par_cigar_lounges` | Photoreal pass on par_cigar_lounges.py (job 741) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pcgrx_` | `City/Paradise/CigarLounges` |  | open |
+| 767 | `pass_par_mermaid_lagoons` | Photoreal pass on par_mermaid_lagoons.py (job 742) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pmrmx_` | `City/Paradise/MermaidLagoons` |  | open |
+| 768 | `pass_par_cliff_slides` | Photoreal pass on par_cliff_slides.py (job 743) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pcslx_` | `City/Paradise/CliffSlides` |  | open |
+| 769 | `pass_par_sky_bars_cranes` | Photoreal pass on par_sky_bars_cranes.py (job 744) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pskcx_` | `City/Paradise/SkyCraneBars` |  | open |
+| 770 | `pass_par_tapas_terraces` | Photoreal pass on par_tapas_terraces.py (job 745) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `ptapx_` | `City/Paradise/TapasTerraces` |  | open |
+| 771 | `pass_par_rooftop_tennis` | Photoreal pass on par_rooftop_tennis.py (job 746) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `prtnx_` | `City/Paradise/RooftopTennis` |  | open |
+| 772 | `pass_par_mirror_mazes` | Photoreal pass on par_mirror_mazes.py (job 747) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pmmzx_` | `City/Paradise/MirrorMazes` |  | open |
+| 773 | `pass_par_floating_spas` | Photoreal pass on par_floating_spas.py (job 748) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pfspx_` | `City/Paradise/FloatingSpas` |  | open |
+| 774 | `pass_par_ramen_alleys` | Photoreal pass on par_ramen_alleys.py (job 749) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `prmnx_` | `City/Paradise/RamenAlleys` |  | open |
+| 775 | `pass_par_sunset_amphitheaters` | Photoreal pass on par_sunset_amphitheaters.py (job 750) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `psamx_` | `City/Paradise/SunsetAmphitheaters` |  | open |
+| 776 | `pass_par_glass_bottom_bridges` | Photoreal pass on par_glass_bottom_bridges.py (job 751) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pgbbx_` | `City/Paradise/GlassBridges` |  | open |
+| 777 | `par_rooftop_bbq_terraces` | Rooftop grill terraces on the apartment towers: big shared grills, long tables, fire bowls, a bar and city views | `prbqx_` | `City/Paradise/RooftopGrills` |  | open |
+| 778 | `par_lazy_canal_tubes` | Rideable lazy canal for tubes winding through the resort gardens past swim-up bars (rideable: continuous loop the user can float) | `plctx_` | `City/Paradise/LazyCanalTubes` |  | open |
+| 779 | `par_bioluminescent_bay` | Glowing night swim cove: a calm cove with soft blue glowing water at night, kayak racks, a beach bar (rideable: swimmable) | `pbiox_` | `City/Paradise/GlowCove` |  | open |
+| 780 | `par_bookshop_cafes` | Bookshop cafes with reading terraces on the old town streets: shelves, armchairs in grey, a coffee counter, a terrace | `pbkcx_` | `City/Paradise/BookshopCafes` |  | open |
+| 781 | `par_rooftop_cinema_pools` | Pool cinemas on resort roofs: a big screen over a pool with floating loungers and a bar | `prcpx_` | `City/Paradise/PoolCinemas` |  | open |
+| 782 | `par_flower_markets` | Covered flower markets: glass and steel market halls full of flower stalls, a cafe in the middle | `pflmx_` | `City/Paradise/FlowerMarkets` |  | open |
+| 783 | `par_cliff_restaurants` | Cliff-edge restaurants on the channel slopes: cantilevered glass dining rooms with sea views and a terrace bar | `pcrsx_` | `City/Paradise/CliffRestaurants` |  | open |
+| 784 | `par_rope_courses` | Rope courses in the canopy parks: high rope bridges, nets, platforms, a ground cafe (rideable: walkable course) | `prpcx_` | `City/Paradise/RopeCourses` |  | open |
+| 785 | `par_plaza_fountains_dance` | Dancing fountain plazas downtown: jet fountains in a stone plaza with cafes around the edge and benches | `ppfdx_` | `City/Paradise/DanceFountains` |  | open |
+| 786 | `par_marina_pool_decks` | Marina pool decks: a pool deck on the marina edge with loungers, cabanas and a bar looking at the yachts | `pmpdx_` | `City/Paradise/MarinaPoolDecks` |  | open |
+| 787 | `par_wine_caves` | Wine caves in the hillsides: arched stone cellars with tasting tables and a terrace outside | `pwcvx_` | `City/Paradise/WineCaves` |  | open |
+| 788 | `par_beach_clubs_cabanas_north` | Beach clubs on the north beaches: daybeds, cabanas, a restaurant pavilion, a DJ deck, umbrellas | `pbcnx_` | `City/Paradise/NorthBeachClubs` |  | open |
+| 789 | `par_sky_observatories` | Sky observatory lounges on the tallest towers: a glass dome lounge with telescopes and a bar | `psobx_` | `City/Paradise/SkyObservatories` |  | open |
+| 790 | `par_harbor_swim_baths` | Harbor swim baths: open-air sea baths built into the harbor with lanes, a sauna, sun decks (rideable: swimmable) | `phsbx_` | `City/Paradise/HarborBaths` |  | open |
+| 791 | `par_art_deco_hotels_pools` | Art deco hotel pool courtyards: white deco hotels around a pool courtyard with palms and a bar | `padpx_` | `City/Paradise/DecoPools` |  | open |
+| 792 | `par_rooftop_mini_golf` | Rooftop mini golf on podium roofs: a nine-hole course with a bar and lounge seating (rideable: playable course) | `prmgx_` | `City/Paradise/RooftopMiniGolf` |  | open |
+| 793 | `par_jazz_barges` | Jazz barges moored on the river: barges with a small stage, a bar and deck seating, a gangway to the walk | `pjzbx_` | `City/Paradise/JazzBarges` |  | open |
+| 794 | `par_chocolate_cafes` | Chocolate and dessert cafes on the luxury streets: glass shopfronts, terrace tables, a dessert counter | `pchcx_` | `City/Paradise/DessertCafes` |  | open |
+| 795 | `par_garden_bridges` | Garden footbridges over the river walk: planted bridges with benches and lights, walkable end to end | `pgfbx_` | `City/Paradise/GardenBridges` |  | open |
+| 796 | `par_sunrise_yoga_decks` | Sunrise decks on the east beaches: timber-free stone decks with mats, a juice bar and showers | `psrdx_` | `City/Paradise/SunriseDecks` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -2294,6 +2332,14 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Passes on 712-751 and paradise layer 7 (759-796, Dec 13)
+759-776 are photoreal passes on done scripts, all written by Muse models, so SubQ Savant or Quinn take
+them, never a Muse worker. 777-796 are add-only hangouts for every family, with the same rules as 739-758: own
+prefix and folder, `city_clear.Clearance` before every piece, stand on `clear.ground(x, y)`, skip and log where that
+finds nothing, invented names, no people, no real brands, no browns on furniture, never Ryan's tower, clear of every
+earlier job's pieces. The rideable ones (778 lazy canal tubes, 779 bioluminescent bay, 784 rope courses, 790 harbor swim baths, 792 rooftop mini golf) must be usable by the user. Anything in the bay stays
+clear of every boat lane. Every RULES.md pass holds. No final pass.
+
 ### Passes on 662-711 and paradise layer 6 (717-758, Dec 13)
 717-738 are photoreal passes on the done 662-711 scripts, all written by Muse models, so SubQ Savant or Quinn take
 them, never a Muse worker. 739-758 are add-only hangouts for every family, with the same rules as 697-716: own
