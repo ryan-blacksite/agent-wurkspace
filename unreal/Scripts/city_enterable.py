@@ -44,11 +44,16 @@ Each tower footprint is clearance-checked and grounded from the live lot surface
 skipped and logged. The exterior keeps the established white, grey, glass and dark-metal palette.
 Fix 130: the clearance/claim box starts just above the pad top (ground_z + 1.0), not below ground_z, so the
 raised lot pad (city_grid.lot(), from -3810 up) no longer blocks its own tower.
+Fix 571 (fix_enterable_trees): the PC run found B-N1's tower blocked by a plaza tree and B-S1's by a
+traffic-island tree. The tower-plus-forecourt clearance check in run() now runs with
+clear_vegetation=True: trees, palms and shrubs alone in that box are cleared (instanced pieces removed and
+logged by label) once the check passes, before claim() and build_tower(). Anything that is not a plant
+still blocks the tower. This file is the job-571 hand-in copy; Bridget moves it over city_enterable.py.
 
 Label prefix entx_, folder City/Enterable, new assets in /Game/City/Enterable. Safe to re-run: it deletes every
 entx_ actor first. It does not save anything.
 
-Run:  py "Scripts/city_enterable.py"
+Run:  py "Scripts/fix_city_enterable.py"
 """
 import math
 import json
@@ -890,7 +895,9 @@ def run():
     plan = {b: CP.ZONE.get(b) for b in ("B-N1", "B-S1")}
     if any(v != "enterable" for v in plan.values()):
         raise RuntimeError(f"city_plan zones changed: {plan}")
-    clear = CC.Clearance(own_prefix=P, log=log)
+    # Fix 571: trees, palms and shrubs alone may be cleared from each tower-plus-forecourt box below;
+    # anything that is not a plant still blocks (see city_clear.py).
+    clear = CC.Clearance(own_prefix=P, log=log, clear_vegetation=True)
     mat = materials()
     quad_sm = quad_mesh()
     tot_k = tot_n = 0
@@ -932,7 +939,17 @@ def run():
         z0 = ground_z + 1.0
         if not clear.is_clear(area[0], area[1], area[2], area[3], z0,
                               ground_z + height + 900.0, what=f"{b} enterable tower and forecourt"):
+            clear.rollback()
             continue
+        # Fix 571: remove the pending trees/palms/shrubs in this box now, before claiming and building.
+        # commit() removes only vegetation pieces inside the passed box and logs their labels; a non-plant
+        # blocker already failed is_clear above, so nothing else is touched.
+        cleared_before = clear.cleared
+        if not clear.commit():
+            clear.rollback()
+            log(f"skip {b}: could not clear trees/shrubs from the tower and forecourt box")
+            continue
+        log(f"{b}: cleared {clear.cleared - cleared_before} tree/shrub piece(s) from tower and forecourt box")
         if not clear.claim(area[0], area[1], area[2], area[3], z0,
                            ground_z + height + 900.0):
             log(f"skip {b}: clearance claim failed")
