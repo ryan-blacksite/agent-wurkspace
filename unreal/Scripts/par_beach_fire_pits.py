@@ -28,9 +28,10 @@ sand bed 12.0 m x 12.0 m on a pale stone plinth whose top follows the traced gro
 16 cm over the highest traced point, plinth buried 100 cm under the lowest), pale-stone coping
 round the plinth, and on the sand:
   - a sunken fire pit at the centre: a dark steel plate sunk into the sand with a charcoal
-    disc on it, a ring of twelve individual stones (each jittered, butt-checkable, no two
-    filling the same space) and an outer pebble ring round it, three crossed charred logs,
-    glowing embers and three still emissive flame cones over them;
+    bed on it, a steel liner, a ring of twelve individual rounded stones (each jittered,
+    butt-checkable, no two filling the same space) and an outer pebble ring round it, three
+    stacked crossed charred logs, glowing embers, three still emissive flame cones over them
+    and a galvanised sand bucket beside the ring;
   - low sofas round it: a 220 cm sofa on the seaward side facing the fire and one on the
     landward side facing seaward over the fire (charcoal frame, cream seat and back cushions,
     arms, short legs, teal and navy throw pillows), fronts about 1.1 m clear of the stone ring;
@@ -51,6 +52,25 @@ All repeated parts are instanced (one actor per part+material, the par_muscle_be
 par_beach_volleyball.py Batch pattern); no engine-cube actors are spawned one by one and no
 generated meshes are built. Existing materials only, first choice first, every path checked
 under unreal/Content/ on this branch; a missing one stops the run before anything is destroyed.
+
+Photoreal pass (job 605, pass_par_beach_fire_pits): same prefix, folder and placements. What changed:
+- Bugs: the entrance name and the cart's DRINKS lettering were turned along the shore (yaw 0 and
+  180); they now face the way their panels face (landward +ly for the sign, the fire side -ly for
+  the cart). The cart's lower shelf ran 2 cm into the cabinet and its corner legs floated 6 cm over
+  the sand: legs 0-18, shelf 18-22 and cabinet 22-84 now stack. The two seat cushions left a 16 cm
+  hole between them; they now butt at the centre (and the arms cap the base ends instead of
+  running into it). The fire logs all crossed in one plane; they are stacked. The bench stump tops
+  ran through their logs; they stop at the log underside. The step flights claimed their boxes
+  before the circle was accepted, so a builder error could leave a phantom claim: claims now go
+  in only after the circle builds. The re-checked ground is the one used to build (it was the
+  first scan's).
+- Look: the fire bed is charcoal-black (was brown soil) with a steel liner ring inside the stone
+  ring, an ash bed and a warmer ember cluster; the logs are charred black. The side-table top is
+  pale stone, no brown. The lanterns are glazed on four sides round their bulbs. The cart has a
+  drawer with a brass pull, a brass towel rail with a folded towel, and a brass trim under its
+  stone top. The entrance sign has a brass frame round its lit panel. Two real SM_ext_palm palms
+  stand on the sand at each circle's seaward corners (the mesh's own materials; skipped if it
+  doesn't load).
 
 Where (found at run time, nothing guessed in advance): the wider shorelines, in four systems,
 each searched with trace checks before a spot is accepted (par_muscle_beach.py's search, reused
@@ -92,7 +112,7 @@ Nothing existing is moved, hidden, re-materialled or deleted; nothing is hidden 
 Run in the live editor (PC session only):
     py "Scripts/par_beach_fire_pits.py"
 Log: par_beach_fire_pits.txt next to this script. Safe to re-run (destroys only pbfpx_* first).
-Model: Muse Ember 1.1 Free
+Model: SubQ Savant 1.4 Free (photoreal pass 605; base script by Muse Ember 1.1 Free)
 """
 
 import math
@@ -133,6 +153,7 @@ MATS = {
     "steel": [LX + "M_Lifex_BrushedSteel", RB + "M_RB_LightMetal"],
     "brass": [SF + "MI_SF_BrassGold"],
     "glass_teal": ["/Game/Bay/MI_Bay_GlassTeal", SF + "MI_SF_Glass"],
+    "glass": [SF + "MI_SF_Glass", "/Game/Materials/M_Glass"],
     "bulb_warm": [LX + "M_Lifex_BulbWarm"],
     "bulb_amber": [LX + "M_Lifex_BulbAmber"],
     "warm_glow": [SG + "M_SGN_GlowWarm", RB + "M_RB_Lantern"],
@@ -140,11 +161,13 @@ MATS = {
     "teal": [LX + "M_Lifex_AwningTeal", LX + "M_Lifex_UmbCream"],
     "navy": [LX + "M_Lifex_UmbNavy", SF + "MI_SF_BlackMetal"],
     "render": [RB + "M_RBT_Render", SF + "MI_SF_PaleStone"],
-    "soil": [LX + "M_Lifex_Soil", PL + "M_PLZ_Soil"],
-    "table_top": [LX + "M_Lifex_TableTop", SF + "MI_SF_PaleStone"],
     "fruit_orange": [LX + "M_Lifex_FruitOrange", LX + "M_Lifex_FruitRed"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Real project meshes, loaded when they exist: the palm is the only kit mesh these props have.
+MESH = {"palm": "/Game/Exterior/Props/SM_ext_palm"}
+MS = {}
 
 # Invented names only (never a real business). One per circle, taken in order.
 NAMES = ["EMBER COVE", "SALT & EMBER", "FIRESIDE CIRCLE", "DUNE EMBER",
@@ -230,6 +253,20 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created; text material present")
 
 
+def load_meshes():
+    """Real project meshes when they exist (each has a fallback: the palm is simply skipped)."""
+    for key, path in MESH.items():
+        if not eal.does_asset_exist(path):
+            log(f"mesh {key}: {path} missing, skipped")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"mesh {key}: {path} did not load, skipped")
+            continue
+        MS[key] = sm
+    log(f"meshes: {len(MS)} of {len(MESH)} real kit meshes loaded ({', '.join(sorted(MS)) or 'none'})")
+
+
 # ------------------------------------------------------------------ transforms and instancing
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
     return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
@@ -241,8 +278,9 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mat None keeps the mesh's own material slots (a real kit mesh carries its own look)."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below still leaves a pbfpx_ actor to clean up
     a.set_folder_path(FOLDER)
@@ -256,11 +294,14 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
+    for m_ in comp.get_materials():                                  # Map Check: ISM use flagged on each base material
+        base = m_.get_base_material() if m_ is not None and hasattr(m_, "get_base_material") else None
+        if base is None or base.get_path_name() in _flagged:
+            continue
         _flagged.add(base.get_path_name())
         try:
             mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
@@ -284,9 +325,10 @@ class Batch:
         self.q = {}
         self.texts = []
         self.lights = []
+        self.claims = []      # clear-space boxes to claim once the circle has built (never on a failed circle)
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -312,6 +354,12 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """A real project mesh (mk None keeps its own materials)."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -323,22 +371,23 @@ class Batch:
             self.q.setdefault(k, []).extend(ts)
         self.texts += other.texts
         self.lights += other.lights
+        self.claims += other.claims
 
     def count(self):
         return sum(len(ts) for ts in self.q.values())
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'own'}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk] if mk else None, ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
         for li in self.lights:
             light_now(*li)
         log(f"instanced {n} pieces in {len(self.q)} actors; {len(self.texts)} signs; {len(self.lights)} lights")
-        self.q, self.texts, self.lights = {}, [], []
+        self.q, self.texts, self.lights, self.claims = {}, [], [], []
 
 
 _USED_LABELS = set()
@@ -544,7 +593,7 @@ def step_flight(clear, f, edge_lx, edge_ly, out_lx, out_ly, width, min_z, what):
             f.box("step_cheek", "stone", clx, cly, gz - 40.0 - f.oz, 8.0, run, 40.0)
         else:
             f.box("step_cheek", "stone", clx, cly, gz - 40.0 - f.oz, 8.0, 40.0, run)
-    clear.claim(x0, x1, y0, y1, gz - 40.0, f.oz)
+    f.b.claims.append((x0, x1, y0, y1, gz - 40.0, f.oz))   # claimed only once the circle is accepted
     bump("step flights")
     return n
 
@@ -559,33 +608,53 @@ def bottle_on(f, lx, ly, z0, mk="glass_teal"):
 
 def fire_pit(f, rng):
     """The sunken fire pit at the frame centre: a steel plate sunk into the sand, a charcoal
-    disc on it, a stone ring and a pebble ring round it, crossed charred logs, embers and
-    still flame cones. Every piece stands on or in the sand (local z 0); nothing floats."""
+    bed on it, a steel liner and a stone ring with a pebble ring round it, stacked charred logs,
+    embers and still flame cones. Every piece stands on or in the sand (local z 0); nothing
+    floats."""
     f.cyl("fire_plate", "dark_metal", 0.0, 0.0, -6.0, 8.0, 100.0)
-    f.cyl("fire_coal", "soil", 0.0, 0.0, 8.0, 12.0, 84.0)
-    for i in range(12):
+    f.cyl("fire_coal", "black", 0.0, 0.0, 8.0, 12.0, 94.0)
+    f.cyl("fire_ash", "stone_light", 0.0, 0.0, 12.0, 13.0, 66.0)
+    for i in range(16):       # steel liner ring inside the stone ring, one segment at a time
+        a = math.radians(i * 22.5)
+        f.boxc("fire_liner", "dark_metal", 98.0 * math.cos(a), 98.0 * math.sin(a), 9.0,
+               4.0, 36.0, 18.0, yaw=math.degrees(a))
+        bump("fire liner segments")
+    for i in range(12):       # rounded boulders, not blocks: half sunk in the sand
         a = math.radians(i * 30.0 + 15.0)
         rr = 122.0 + rng.uniform(-4.0, 4.0)
         s = rng.uniform(0.92, 1.08)
-        f.boxc("fire_stone", "stone", rr * math.cos(a), rr * math.sin(a), 9.0 + rng.uniform(-2.0, 2.0),
-               34.0 * s, 58.0 * s, 30.0 * s, yaw=math.degrees(a) + rng.uniform(-4.0, 4.0))
+        f.ell("fire_stone", "stone", rr * math.cos(a), rr * math.sin(a), 8.0 + rng.uniform(-2.0, 2.0),
+              20.0 * s, 30.0 * s, 16.0 * s, yaw=math.degrees(a) + rng.uniform(-4.0, 4.0))
         bump("fire stones")
     for i in range(16):
         a = math.radians(i * 22.5)
         f.ell("fire_pebble", "stone_light" if i % 2 else "stone",
               164.0 * math.cos(a), 164.0 * math.sin(a), 3.0, 18.0, 14.0, 9.0, yaw=math.degrees(a))
         bump("fire pebbles")
-    for ang in (15.0, 75.0, 135.0):
-        f.rod("fire_log", "soil", 0.0, 0.0, 21.0, 120.0, 9.0, yaw=ang, pitch=90.0)
+    for k, ang in enumerate((15.0, 75.0, 135.0)):
+        zc = 19.0 + 3.0 * k
+        f.rod("fire_log", "black", 0.0, 0.0, zc, 120.0, 9.0, yaw=ang, pitch=90.0)
         bump("fire logs")
-    for i in range(6):
-        a = math.radians(i * 60.0 + 30.0)
-        f.ell("fire_ember", "bulb_amber", 42.0 * math.cos(a), 42.0 * math.sin(a), 17.0, 9.0, 7.0, 5.0)
+        ar = math.radians(ang)
+        for sgn in (-1.0, 1.0):   # ember glow at each log end
+            f.ell("fire_log_end", "bulb_amber", sgn * 60.0 * math.cos(ar), sgn * 60.0 * math.sin(ar),
+                  zc, 7.0, 7.0, 4.0)
+            bump("fire log ends")
+    for i in range(10):
+        a = math.radians(i * 36.0 + 18.0)
+        rr = 42.0 if i < 6 else 72.0
+        f.ell("fire_ember", "bulb_amber", rr * math.cos(a), rr * math.sin(a),
+              17.0 if i < 6 else 14.0, 9.0, 7.0, 5.0)
         bump("fire embers")
-    f.cone("flame_outer", "bulb_amber", 0.0, 0.0, 14.0, 78.0, 24.0)
-    f.cone("flame_inner", "bulb_warm", 5.0, -3.0, 16.0, 60.0, 13.0)
-    f.cone("flame_side", "bulb_amber", -16.0, 12.0, 14.0, 50.0, 10.0, yaw=70.0)
+    f.cone("flame_outer", "bulb_amber", 0.0, 0.0, 12.0, 78.0, 24.0)
+    f.cone("flame_inner", "bulb_warm", 5.0, -3.0, 12.0, 60.0, 13.0)
+    f.cone("flame_side", "bulb_amber", -16.0, 12.0, 12.0, 50.0, 10.0, yaw=70.0)
     bump("flames", 3)
+    # a galvanised sand bucket by the pit (a real fire-pit fixture), clear of the east bench
+    f.cyl("fire_bucket", "steel", 190.0, 150.0, 0.0, 24.0, 13.0)
+    f.cyl("fire_bucket_band", "brass", 190.0, 150.0, 18.0, 21.0, 13.5)
+    f.cyl("fire_bucket_sand", "sand", 190.0, 150.0, 24.0, 27.0, 11.0)
+    bump("sand buckets")
     bump("fire pits")
     f.light("fire_light", 0.0, 0.0, 170.0, 60.0, 900.0, (255, 150, 80))
 
@@ -598,14 +667,15 @@ def low_sofa(f, cx, cy, facing):
     for a in (-30.0, 30.0):
         for b in (-90.0, 90.0):
             g.box("sofa_leg", "black", a, b, 0.0, 12.0, 8.0, 8.0)
-    g.box("sofa_base", "black", -6.0, 0.0, 12.0, 40.0, 76.0, 210.0)
-    g.box("sofa_backpanel", "black", -38.0, 0.0, 40.0, 84.0, 14.0, 210.0)
+            g.box("sofa_ferrule", "brass", a, b, 0.0, 2.0, 9.0, 9.0)   # a brass foot cap on each leg
+    g.box("sofa_base", "black", -6.0, 0.0, 12.0, 40.0, 76.0, 192.0)
+    g.box("sofa_backpanel", "black", -38.0, 0.0, 40.0, 84.0, 14.0, 192.0)
     for b in (-103.0, 103.0):
-        g.box("sofa_arm", "black", -2.0, b, 12.0, 62.0, 80.0, 14.0)
-    for b, mk in ((-52.0, "teal"), (52.0, "navy")):
-        g.box("sofa_seat", "cream", 2.0, b, 40.0, 52.0, 62.0, 88.0)
-        g.box("sofa_backcush", "cream", -22.4, b, 52.0, 84.0, 16.0, 88.0)
-        g.box("sofa_pillow", mk, -6.0, b * 1.15, 52.0, 90.0, 14.0, 38.0, yaw=8.0 if b < 0 else -8.0)
+        g.box("sofa_arm", "black", -2.0, b, 12.0, 62.0, 80.0, 14.0)   # caps the base end, 96 to 110
+    for b, mk in ((-48.0, "teal"), (48.0, "navy")):
+        g.box("sofa_seat", "cream", 2.0, b, 40.0, 52.0, 62.0, 96.0)    # the two cushions butt at the centre
+        g.box("sofa_backcush", "cream", -23.0, b, 52.0, 84.0, 16.0, 96.0)
+        g.ell("sofa_pillow", mk, -6.0, b * 1.15, 69.0, 8.0, 17.0, 17.0, yaw=8.0 if b < 0 else -8.0)
     bump("sofas")
 
 
@@ -619,9 +689,8 @@ def driftwood_bench(f, cx, cy, facing):
             g.rod("bench_end", "render", off, sgn * 106.5, 30.0, 3.0, 17.0, roll=90.0)
         bump("bench logs")
     for b in (-75.0, 75.0):
-        g.cyl("bench_stump", "render", 0.0, b, -4.0, 18.0, 15.0)
-        g.cyl("bench_stump_top", "render", 0.0, b, 18.0, 21.0, 15.0)
-    g.box("bench_pad", "cream", 0.0, 0.0, 47.0, 57.0, 44.0, 180.0)
+        g.cyl("bench_stump", "render", 0.0, b, -4.0, 13.0, 15.0)     # stops at the log underside (13)
+    g.box("bench_pad", "cream", 0.0, 0.0, 47.0, 57.0, 58.0, 180.0)
     bump("driftwood benches")
 
 
@@ -632,6 +701,10 @@ def ground_lantern(f, lx, ly):
         for b in (-11.0, 11.0):
             f.box("lantern_post", "black", lx + a, ly + b, 4.0, 38.0, 3.0, 3.0)
     f.ell("lantern_bulb", "bulb_warm", lx, ly, 21.0, 8.0, 8.0, 11.0)
+    for sx_, sy_ in ((13.0, 0.0), (-13.0, 0.0), (0.0, 13.0), (0.0, -13.0)):   # glazed on four sides
+        f.box("lantern_glass", "glass", lx + sx_, ly + sy_, 4.0, 38.0,
+              1.0 if sy_ else 18.0, 18.0 if sy_ else 1.0)
+        bump("lantern glass panes")
     f.box("lantern_cap", "dark_metal", lx, ly, 38.0, 42.0, 26.0, 26.0)
     f.box("lantern_finial", "black", lx, ly, 42.0, 47.0, 8.0, 8.0)
     bump("lanterns")
@@ -640,8 +713,9 @@ def ground_lantern(f, lx, ly):
 def side_table(f, lx, ly):
     """A small round side table with a bottle, between a sofa end and a bench end."""
     f.cyl("table_base", "dark_metal", lx, ly, -2.0, 4.0, 20.0)
-    f.cyl("table_stem", "black", lx, ly, 4.0, 54.0, 3.0)
-    f.cyl("table_top", "table_top", lx, ly, 54.0, 58.0, 26.0)
+    f.cyl("table_stem", "black", lx, ly, 4.0, 52.0, 3.0)
+    f.cyl("table_collar", "brass", lx, ly, 52.0, 54.0, 5.0)
+    f.cyl("table_top", "stone_white", lx, ly, 54.0, 58.0, 26.0)
     bottle_on(f, lx + 8.0, ly - 6.0, 58.0)
     bump("side tables")
 
@@ -652,14 +726,20 @@ def drinks_cart(f):
     the short east end, bottles, glasses, an ice bucket, a fruit bowl and a shaker on top,
     DRINKS lettering lit on the front face."""
     cx, cy = 0.0, 535.0
-    f.box("cart_body", "black", cx, cy, 20.0, 84.0, 150.0, 54.0)
+    f.box("cart_body", "black", cx, cy, 22.0, 84.0, 150.0, 54.0)
     f.box("cart_shelf", "steel", cx, cy, 18.0, 22.0, 140.0, 60.0)
     f.box("cart_top", "stone_white", cx, cy, 84.0, 90.0, 164.0, 66.0)
+    for sy_ in (-1.0, 1.0):     # brass lip under the stone top, outside the cabinet
+        f.box("cart_top_trim", "brass", cx, cy + sy_ * 28.5, 82.0, 84.0, 160.0, 3.0)
+    for sx_ in (-1.0, 1.0):
+        f.box("cart_top_trim", "brass", cx + sx_ * 76.5, cy, 82.0, 84.0, 3.0, 60.0)
     f.box("cart_led", "warm_glow", cx, cy - 29.0, 70.0, 74.0, 130.0, 4.0)
-    f.text("cart_sign", "DRINKS", cx, cy - 31.0, 80.0, 18.0, (255, 214, 160), yaw=180.0)
+    f.text("cart_sign", "DRINKS", cx, cy - 31.0, 80.0, 18.0, (255, 214, 160), yaw=-90.0)
+    f.box("cart_drawer", "dark_metal", cx, cy - 29.0, 46.0, 64.0, 116.0, 4.0)
+    f.box("cart_drawer_pull", "brass", cx, cy - 32.0, 54.0, 56.0, 30.0, 2.0)
     for a in (-62.0, 62.0):
         for b in (-20.0, 20.0):
-            f.box("cart_leg", "dark_metal", cx + a, cy + b, 6.0, 20.0, 6.0, 6.0)
+            f.box("cart_leg", "dark_metal", cx + a, cy + b, 0.0, 18.0, 6.0, 6.0)
     for a in (-78.0, 78.0):
         f.rod("cart_axle", "steel", cx + a, cy, 17.0, 52.0, 2.5, roll=90.0)
         for b in (-22.0, 22.0):
@@ -668,6 +748,10 @@ def drinks_cart(f):
     for b in (-18.0, 18.0):     # push handle on the short east end, wheels rolling along lx
         f.bar("cart_handle_arm", "steel", cx + 75.0, cy + b, 80.0, cx + 125.0, cy + b, 100.0, 4.0)
     f.rod("cart_handle", "steel", cx + 125.0, cy, 100.0, 44.0, 3.0, roll=90.0)
+    # a brass towel rail on the west end with a folded cream towel
+    f.rod("cart_towel_rail", "brass", cx - 78.0, cy, 64.0, 44.0, 1.6, roll=90.0)
+    f.box("cart_towel", "cream", cx - 78.5, cy, 36.0, 64.0, 2.0, 28.0)
+    f.box("cart_towel", "cream", cx - 76.5, cy, 36.0, 58.0, 2.0, 28.0)
     # on top: ice bucket with a bottle, three bottles, two glasses, a fruit bowl, a shaker
     f.cyl("cart_bucket", "steel", cx - 52.0, cy, 90.0, 106.0, 12.0)
     bottle_on(f, cx - 52.0, cy, 102.0, mk="glass_teal")
@@ -682,8 +766,8 @@ def drinks_cart(f):
     f.cyl("cart_shaker", "steel", cx + 72.0, cy, 90.0, 104.0, 4.0)
     # two bottles lying on the lower shelf, necks toward the east end
     for lx_c in (-30.0, 30.0):
-        f.rod("cart_shelf_bottle", "glass_teal", cx + lx_c, cy, 27.0, 40.0, 4.5, pitch=90.0)
-        f.rod("cart_shelf_neck", "glass_teal", cx + lx_c + 25.0, cy, 27.0, 10.0, 1.8, pitch=90.0)
+        f.rod("cart_shelf_bottle", "glass_teal", cx + lx_c, cy, 26.5, 40.0, 4.5, pitch=90.0)
+        f.rod("cart_shelf_neck", "glass_teal", cx + lx_c + 25.0, cy, 26.5, 10.0, 1.8, pitch=90.0)
         bump("shelf bottles")
     bump("drinks carts")
 
@@ -697,9 +781,20 @@ def entrance_sign(f, name):
         f.box("sign_pier", "stone", cx + sgn * (plen / 2.0 + 15.0), cyy, -2.0, 150.0, 30.0, 30.0)
         f.box("sign_pier_cap", "stone_white", cx + sgn * (plen / 2.0 + 15.0), cyy, 150.0, 158.0, 36.0, 36.0)
     f.box("sign_panel", "dark_metal", cx, cyy, 62.0, 150.0, plen, 16.0)
+    f.box("sign_frame", "brass", cx, cyy, 56.0, 62.0, plen, 20.0)
+    f.box("sign_frame", "brass", cx, cyy, 150.0, 156.0, plen, 20.0)
     f.box("sign_trim", "warm_glow", cx, cyy + 9.0, 64.0, 70.0, plen - 20.0, 3.0)
-    f.text("sign_name", name, cx, cyy + 12.0, 108.0, 26.0, (255, 226, 180))
+    f.text("sign_name", name, cx, cyy + 12.0, 108.0, 26.0, (255, 226, 180), yaw=90.0)   # faces landward (+ly)
     bump("entrance signs")
+
+
+def palm(b, f, lx, ly, rng):
+    """A real SM_ext_palm on the sand (its own materials), skipped when the mesh didn't load."""
+    if "palm" not in MS:
+        return
+    x, y = f.world(lx, ly)
+    b.mesh("palm", MESH["palm"], None, x, y, f.oz, f.yaw + rng.uniform(-25.0, 25.0), s=rng.uniform(1.0, 1.15))
+    bump("palms")
 
 
 def build_circle(clear, rng, name, spot, min_z):
@@ -716,6 +811,8 @@ def build_circle(clear, rng, name, spot, min_z):
     driftwood_bench(f, 300.0, 0.0, 180.0)   # east bench, facing the fire (-lx)
     for lx_c, ly_c in ((-430.0, -430.0), (430.0, -430.0), (-430.0, 430.0), (430.0, 430.0)):
         ground_lantern(f, lx_c, ly_c)
+    palm(b, f, -530.0, -430.0, rng)         # real palms at the seaward corners, clear of the lanterns
+    palm(b, f, 530.0, -430.0, rng)
     side_table(f, -300.0, 300.0)
     side_table(f, 300.0, -300.0)
     drinks_cart(f)
@@ -1084,6 +1181,7 @@ def find_far_spots(clear, want, tally):
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     load_materials()            # before anything is destroyed: a missing asset stops the run intact
+    load_meshes()               # likewise; a missing palm mesh only skips the palms
     for a in ea.get_all_level_actors():
         if a.get_actor_label().startswith(P):
             ea.destroy_actor(a)
@@ -1149,6 +1247,11 @@ def run():
             log(f"skip {name}: spot no longer clear ({reason})")
             SKIPPED.append(name)
             continue
+        mn, mx, aabb = got
+        if (mn, mx, aabb) != (spot["mn"], spot["mx"], spot["aabb"]):
+            log(f"  {name}: re-check ground {spot['mn']:.0f}..{spot['mx']:.0f} -> "
+                f"{mn:.0f}..{mx:.0f}, building on the re-check")
+            spot = dict(spot, mn=mn, mx=mx, aabb=aabb)
         try:
             built_batch = build_circle(clear, rng, name, spot, min_z)
         except Exception:
@@ -1156,6 +1259,8 @@ def run():
             SKIPPED.append(name)
             continue
         master.merge(built_batch)
+        for step_box in built_batch.claims:      # the step flights, only now that the circle is accepted
+            clear.claim(*step_box)
         claim_and_log(name, spot)
         log(f"  {name}: sand top z {spot['mx'] + SAND_OVER:.0f}, frame yaw {spot['yaw']:.0f}")
     master.flush()
@@ -1163,10 +1268,12 @@ def run():
     log(f"skipped: {len(SKIPPED)} ({', '.join(SKIPPED) or 'none'})")
     if tally_all:
         log("skip reasons: " + "; ".join(f"{k} ({v})" for k, v in sorted(tally_all.items())))
-    for key in ("circles", "plinth decks", "sand beds", "step flights", "fire pits", "fire stones",
-                "fire pebbles", "fire logs", "fire embers", "flames", "sofas", "driftwood benches",
-                "bench logs", "lanterns", "side tables", "bottles", "drinks carts", "cart fruit",
-                "shelf bottles", "entrance signs", "signs", "lights"):
+    for key in ("circles", "plinth decks", "sand beds", "step flights", "fire pits", "fire liner segments",
+                "fire stones", "fire pebbles", "fire logs", "fire log ends", "fire embers", "flames",
+                "sand buckets",
+                "sofas", "driftwood benches", "bench logs", "lanterns", "lantern glass panes", "palms",
+                "side tables", "bottles", "drinks carts", "cart fruit", "shelf bottles", "entrance signs",
+                "signs", "lights"):
         if COUNT.get(key):
             log(f"  {key}: {COUNT[key]}")
 
