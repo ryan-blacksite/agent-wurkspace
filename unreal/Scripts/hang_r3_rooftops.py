@@ -52,6 +52,12 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 191-198):
     py "Scripts/hang_r3_rooftops.py"
 Log: hang_r3_rooftops.txt next to this script.
+
+Photoreal pass (job 439, pass_hang_r3_rooftops, by a different model family from the author): edits this
+script in place, same prefix and folder, nothing moved. (1) P1 fix: ism_actor now loads asset-path strings,
+so the palm/shrub instances no longer crash set_static_mesh the moment a venue builds. (2) Bar counter gains
+a recessed emissive toe-kick under the front overhang (same footprint). (3) Back-bar shelves alternate lit
+bottles with rocks-glass tumblers. (4) Shade-sail canopy built on an 8x8 grid for a smoother curve.
 """
 import math
 import os
@@ -167,6 +173,10 @@ _sds = [None]
 
 def ism_actor(label, sm, mat, transforms, no_shadow=False):
     """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
+    if isinstance(sm, str):
+        sm = unreal.load_asset(sm)   # palms/shrubs queue asset paths, like hang_rooftops.py
+    if sm is None:
+        raise RuntimeError(f"ism_actor {label}: mesh asset missing")
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -593,9 +603,10 @@ def m_bar_counter(ln):
         fins.box(35, 40, y - 3, y + 3, 10, 100, 0.6)
         y += 18.0
     fins.box(38, 44, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)           # footrail
+    kick = MD().box(30, 33, -ln / 2 + 10, ln / 2 - 10, 8, 11, 0.4)   # toe-kick glow under the front overhang
     top = MD().box(-46, 46, -ln / 2 - 6, ln / 2 + 6, 104, 111, 1.5)   # stone top, overhang both faces
     return [(f"bar_body{int(ln)}", body, "black_metal"), (f"bar_fins{int(ln)}", fins, "steel"),
-            (f"bar_top{int(ln)}", top, "stone")]
+            (f"bar_kick{int(ln)}", kick, "back_glow"), (f"bar_top{int(ln)}", top, "stone")]
 
 
 def m_back_bar(ln):
@@ -615,6 +626,12 @@ def m_back_bar(ln):
 def m_bottle():
     prof = [(0.0, 4.2), (20.0, 4.2), (24.0, 3.4), (29.0, 1.5), (32.0, 1.3)]
     return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), None)]   # material per batch
+
+
+def m_tumbler():
+    """A heavy-base rocks glass sharing the bottle shelves (closed top reads as glass at shelf distance)."""
+    return [("tumbler", MD().lathe(0.0, 0.0, [(0.0, 3.8), (1.0, 3.9), (8.0, 4.2), (9.0, 4.0)], 12,
+                                    top=True), None)]   # material per batch
 
 
 def m_planter_long(ln=240):
@@ -672,7 +689,7 @@ def m_sail_post():
     return [("sail_post", MD().cyl(0.0, 0.0, 0, 300, 5, 12), "black_metal")]
 
 
-def m_sail_canopy(sx, sy, n=6):
+def m_sail_canopy(sx, sy, n=8):
     """A tensioned fabric sail: a saddle patch, high at the four corners, sagging in the middle, 1 cm thick."""
     md = MD()
 
@@ -792,6 +809,8 @@ def build_pieces():
     specs["sign420"] = m_sign_panel(420)
     bottle_md = m_bottle()[0][1]
     specs["bottle"] = [("bottle", bottle_md, None)]
+    tumbler_md = m_tumbler()[0][1]
+    specs["tumbler"] = [("tumbler", tumbler_md, None)]
     for piece, parts in specs.items():
         PARTS[piece] = []
         for key, md, mk in parts:
@@ -838,13 +857,18 @@ def place_palm(b, x, y, z, s):
 
 
 def bottles_on_shelf(b, cx, cy, z, yaw, ln, shelf_z, rng):
-    """A row of lit bottles on one back-bar shelf. The shelf runs along local y; front faces local +x."""
+    """Lit bottles and rocks glasses on one back-bar shelf. The shelf runs along local y; front faces local +x."""
     n = max(4, int(ln // 55))
     sm = PARTS["bottle"][0][1]
+    tm = PARTS["tumbler"][0][1]
     for i in range(n):
         ly = -ln / 2 + 40 + (ln - 80) * (i + 0.5) / n + rng.uniform(-6, 6)
         wx, wy = local(cx, cy, yaw, 2, ly)
-        b.mesh("bottle", sm, "bottle", wx, wy, z + shelf_z + 4, yaw, rng.uniform(0.9, 1.1), no_shadow=True)
+        if i % 3 == 2:
+            b.mesh("tumbler", tm, "bottle", wx, wy, z + shelf_z + 4, yaw, 1.0, no_shadow=True)
+            count("tumbler")
+        else:
+            b.mesh("bottle", sm, "bottle", wx, wy, z + shelf_z + 4, yaw, rng.uniform(0.9, 1.1), no_shadow=True)
     count("bottle_row", n)
 
 
