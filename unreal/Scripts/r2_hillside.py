@@ -85,6 +85,11 @@ inter-wing retaining walls now sit centred in their 200 cm platform gaps (they l
 the villa inter-terrace walls close their slots. No people, and no new shadow-casting lights (emissive meshes
 only; the existing point lights are unchanged).
 
+Fix job 179 (fix_pass_r2_hillside, Dec 13, review finding): the lookout's lit ceiling (z 390-395, r 1590) sat
+inside the solid lookout_head disc (z 374-396, r 1630), so it was never seen. It is now dropped just under the
+head's underside (z 368-373, r 1590, 1 cm clear of the head at 374), still inside the glass drum and the post
+ring, so it reads as a lit ceiling from the lounge floor. Nothing else moved.
+
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_hillside.py"
 Log: r2_hillside.txt next to this script.
@@ -816,7 +821,10 @@ def build_lookout(b, clear, rng, block, name):
     f.cyl("lookout_head", "black_metal", 0.0, 0.0, 34.0 + wall_h, 34.0 + wall_h + 22.0, drum_r + 30.0)
     f.cyl("lookout_roof", "roof", 0.0, 0.0, 34.0 + wall_h + 22.0, 34.0 + wall_h + 70.0, drum_r + 260.0)
     # photoreal: a lit ceiling under the roof overhang, and radial ribs on the roof so it is not a plain disc
-    f.cyl("lookout_ceiling", "sign_glow", 0.0, 0.0, 34.0 + wall_h + 16.0, 34.0 + wall_h + 21.0, drum_r - 10.0)
+    # Fix job 179: the ceiling sat at z 390-395 (r 1590), inside the solid lookout_head disc (z 374-396, r 1630),
+    # so nobody ever saw it. It is now just under the head's underside (top 373, 1 cm clear of 374), inside the
+    # glass drum and the post ring, where it reads as a lit ceiling from the lounge floor.
+    f.cyl("lookout_ceiling", "sign_glow", 0.0, 0.0, 34.0 + wall_h - 6.0, 34.0 + wall_h - 1.0, drum_r - 10.0)
     for k in range(18):
         a = k * 20.0 + 10.0
         px, py = rel(0.0, 0.0, a, drum_r + 140.0, 0.0)
