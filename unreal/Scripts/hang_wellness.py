@@ -58,6 +58,15 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 118 and 250):
     py "Scripts/hang_wellness.py"
 Log: hang_wellness.txt next to this script.
+
+Photoreal pass (job 440, Dec 13): same venues in the same places. Moves and fixes, all logged at run time too:
+- the compact roof-terrace sign turned to face its text (it stood edge-on, the lettering buried in the panel);
+- fruit sits down in its crate instead of floating over the rim;
+- the tea-house entry letters sit on the glass instead of floating 18 cm off it;
+- the rooftop sign hangs on its pergola beam instead of floating;
+- the thermal lounge's umbrellas shade loungers instead of standing alone (poles clear of the pool, vent and poles);
+- the spa garden's umbrellas stand beside their tables (poles clear of the table bases);
+- umbrella canopies get a liner so they read from below.
 """
 import math
 import os
@@ -766,7 +775,8 @@ def m_pergola(span_y, span_x):
 def m_umbrella(canopy_mat):
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
-    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12,
+                        top=True, bottom=True)   # bottom cap: the liner, so the canopy reads from below
     canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
     return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"), ("umb_canopy", canopy, canopy_mat)]
 
@@ -1315,7 +1325,7 @@ def build_juice_bar(f, rng, name):
     f.put("fruit_crate", 430.0, 120.0, 0.0)
     for k in range(5):
         f.b.mesh("fruit", PARTS["fruit"][0][1], ("fruit_amber", "fruit_green", "fruit_pale")[k % 3],
-                 *f.world(400.0 + (k % 3) * 22.0, 110.0 + (k // 3) * 20.0), 14.0, 0.0, 1.0)
+                 *f.world(400.0 + (k % 3) * 22.0, 110.0 + (k // 3) * 20.0), 6.0, 0.0, 1.0)   # down in the crate, not floating over it
     # lounge pair at the front-west corner, facing each other over a coffee table
     f.put("sofa", -400.0, -230.0, 0.0)
     f.put("coffee_table", -250.0, -230.0, 0.0)
@@ -1344,8 +1354,10 @@ def build_thermal_lounge(f, rng, name):
         if k < 2:
             f.put("side_table", -500.0 + k * 300.0, -440.0, 0.0)
     f.put("cabana", 540.0, -260.0, 0.0, yaw=180.0)
-    f.put("umbrella", -250.0, 430.0, 0.0, solid=False)
-    f.put("umbrella_sage", 100.0, 320.0, 0.0, solid=False)
+    f.put("umbrella", -250.0, 320.0, 0.0, solid=False)   # moved: at the foot of its lounger, shading it
+    f.put("lounger", -250.0, 430.0, 0.0, yaw=-90.0)
+    f.put("umbrella_sage", -140.0, 470.0, 0.0, solid=False)   # moved: clear of the steam vent, shading its lounger
+    f.put("lounger", -140.0, 360.0, 0.0, yaw=-90.0)
     f.put("steam_vent", -640.0, 350.0, 0.0)
     f.put("steam_vent", 200.0, 400.0, 0.0)
     # drinks counter along the east edge, stools facing it
@@ -1386,8 +1398,8 @@ def build_spa_cafe(f, rng, name):
         for a in (40.0, 140.0, 220.0, 320.0):
             chx, chy = rel(tx, ty, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
             f.put("dining_chair", chx, chy, 0.0, yaw=a + 180.0)
-    f.put("umbrella", 60.0, 300.0, 0.0, solid=False)
-    f.put("umbrella_sage", -380.0, 300.0, 0.0, solid=False)
+    f.put("umbrella", 250.0, 300.0, 0.0, solid=False)   # moved: beside its table (the pole stood through the table base)
+    f.put("umbrella_sage", -190.0, 300.0, 0.0, solid=False)   # moved: same
     # pergola lounge pair at the front-west
     f.put("pergola700x520", -330.0, -180.0, 0.0, solid=False)
     f.put("lounge_chair", -480.0, -400.0, 0.0)
@@ -1432,7 +1444,7 @@ def build_tea_terrace(f, rng, name, w=1100.0, d=1100.0, rail=False):
     if compact:
         for px in (-210.0, 210.0):
             f.put("festoon_pole", px, 300.0, 0.0, solid=False)
-        f.put("sign420", 0.0, 300.0, 250.0, solid=False)
+        f.put("sign420", 0.0, 300.0, 250.0, yaw=-90.0, solid=False)   # turned: the panel spans between its two posts, facing its text
         f.text("tea_sign", name.upper(), 0.0, 294.0, 264.0, yaw=-90.0, size=38.0)
     else:
         f.put("pergola700x520", 0.0, 120.0, 0.0, solid=False)
@@ -1496,11 +1508,11 @@ def build_tea_house(f, rng, name):
         r.put("kettle", -45.0 + k * 90.0, W / 2 - 140.0, 98.0, solid=False)
     for (lx, ly) in ((-380.0, 0.0), (380.0, 0.0), (0.0, -380.0)):
         r.put("lantern", lx, ly, 0.0)
-    r.put("sign600", 0.0, -234.0, 250.0, yaw=-90.0, solid=False)
-    r.text("teahouse_sign", name.upper(), 0.0, -240.0, 264.0, yaw=-90.0, size=34.0)
+    r.put("sign600", 0.0, -222.0, 250.0, yaw=-90.0, solid=False)   # hung on the pergola's south beam, not floating
+    r.text("teahouse_sign", name.upper(), 0.0, -228.0, 264.0, yaw=-90.0, size=34.0)
     festoon(r, 0.0, 0.0, 0.0, W - 140.0, W - 140.0, key="teahouse")
     r.light("roof_tea_glow", 0.0, 0.0, 200.0, 60.0, 700.0, (255, 218, 175))
-    f.text("teahouse_entry", name.upper(), 0.0, -468.0, 440.0, yaw=-90.0, size=34.0)
+    f.text("teahouse_entry", name.upper(), 0.0, -454.0, 440.0, yaw=-90.0, size=34.0)   # on the glass, not floating off it
     f.put("planter_box", W / 2 - 120.0, -W / 2 + 120.0, 0.0)
     place_palm(f, W / 2 - 120.0, -W / 2 + 120.0, 54.0, 0.5)
     f.light("lobby_glow", 0.0, 0.0, 300.0, 70.0, 600.0)
