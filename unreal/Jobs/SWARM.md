@@ -116,7 +116,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 102 | `pass_city_plazas_r` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | done (#360) |
 | 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | done (PR #291; fixed in #299) |
 | 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | done (#386) |
-| 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open (re-issued Dec 13) |
+| 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | done (#390) |
 | 106 | `pass_out_ship_r` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | done (#361) |
 | 107 | `pass_bay_boats_detail_r` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open (re-issued Dec 13) |
 | 108 | `pass_bay_cars_detail_r` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
@@ -184,10 +184,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 170 | `pass_r2_oldtown` | Photoreal pass on r2_oldtown.py (job 113), edits that script | `otwx_` | `City/Ring2/OldTown` |  | open |
 | 171 | `pass_r2_sports` | Photoreal pass on r2_sports.py (job 114), edits that script | `sptx_` | `City/Ring2/Sports` |  | open |
 | 172 | `pass_r2_gardens` | Photoreal pass on r2_gardens.py (job 115), edits that script | `gdnx_` | `City/Ring2/Gardens` |  | open |
-| 173 | `pass_r2_techpark` | Photoreal pass on r2_techpark.py (job 116), edits that script | `tchx_` | `City/Ring2/TechPark` |  | open |
+| 173 | `pass_r2_techpark` | Photoreal pass on r2_techpark.py (job 116), edits that script | `tchx_` | `City/Ring2/TechPark` |  | done (#389) |
 | 174 | `pass_r2_hillside` | Photoreal pass on r2_hillside.py (job 117), edits that script | `hilx_` | `City/Ring2/Hillside` |  | open |
 | 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | open |
 | 176 | `fix_out_seawall` | Fix on out_seawall.py (base: main): see Fix jobs | `wallx_` | `Bay/SeawallDetail` |  | open |
+| 177 | `fix_out_promenade` | Fix on out_promenade.py (base: main): see Fix jobs | `promx_` | `Bay/PromenadeDetail` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -367,6 +368,8 @@ over its original name when it merged. For 132 onward, edit the original script 
 **168 fix_r2_sports_life.** Fan plaza bulb wire endpoints are only translated, not rotated with the plaza, so on turned plazas the wire floats away from the bulbs. Put both endpoints through Frame.world() (or use a frame seg helper) before queuing the segments.
 
 **176 fix_out_seawall.** The wall-course clearance check runs once over a whole bank edge, so one boat hull touching it (e.g. bay_boat0_hull on the west bank) skips all 155 m of ashlar after the old actors are gone. Check each block, or spans of a few metres, and skip only the blocked ones.
+
+**177 fix_out_promenade.** The new lit-window mask hashes `along - L.x`, mixing a world coordinate with a window-local one, so on turned or scaled houses one pane flickers between lit and unlit strips. Hash the window centre in one space (world centre of the window). Also send the warm interior light to emissive as well as base colour, so lit windows still glow in shade and at dusk.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
