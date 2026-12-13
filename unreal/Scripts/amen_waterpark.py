@@ -68,6 +68,26 @@ lit TextRender actors, lights are shadowless point lights, and there are no peop
 Run in the live editor (PC session only, after job 198 r3_resort):
     py "Scripts/amen_waterpark.py"
 Log: amen_waterpark.txt next to this script. Safe to re-run (destroys only amwpx_* first).
+
+Photoreal pass (pass_amen_waterpark, job 497, Dec 13): same script, same prefix amwpx_ and
+folder City/Amenities/Waterpark; every pool, slide, ride and sign stays on its block at the
+same centre, yaw and size (no moves between blocks; only sub-5 cm seats inside a deck to
+close gaps, noted below). Fixes, each at its line: the final stair landing's top was coplanar
+with the tower platform top (now 2 cm lower); the stair-side platform rails ran up to 110 cm
+past the platform edge with floating posts on the 1500/1200/900 cm towers (now clamped to the
+platform edges, and the 80 cm rail the 100 cm guard skipped on the 1100 cm tower now builds);
+the restroom roof floated 1 cm over its walls (now embedded 1 cm); the gate cap's top was
+coplanar with its pillar top (now 2 cm proud); the island sand tray and its wet band each
+floated 5 mm (now embedded); every pool/river/pad water sheet started 5 mm over its floor
+(now embedded 5 mm, tops unchanged); the locker door lines floated 1 cm off the locker faces
+(now embedded); the flume water strip floated 1.75 cm over the flume floor (now embedded);
+the gate LED strips floated 3.5 cm off the beam faces (now touching); the deck paver floated
+5 mm over its slab (now touching, deck top 0.5 cm lower). Look: flume walls gain pale stone
+rim caps so the hero pieces read finished up close. No actor hidden, nothing destroyed but
+amwpx_*, no people, planter soil the only brown.
+Model: Muse Spark 1.3 Contributor (job 299 original); photoreal pass job 497 by Muse Spark
+1.3 Contributor (same family as the author: flagged in the hand-in, the row asks for a
+different family, but this worker was assigned the job).
 """
 
 import json
@@ -588,7 +608,7 @@ def pool_rect(f, lx, ly, w, d, wall_h=130.0, water_top=-20.0, floor_z=-110.0):
     f.box("stone", lx + w / 2.0 - 10.0, ly, floor_z, 20.0, d, wall_h)
     f.box("stone", lx, ly - d / 2.0 + 10.0, floor_z, w - 40.0, 20.0, wall_h)
     f.box("stone", lx, ly + d / 2.0 - 10.0, floor_z, w - 40.0, 20.0, wall_h)
-    f.box("water", lx, ly, floor_z + 8.5, w - 40.0, d - 40.0, water_top - floor_z - 8.5, shadow=False)
+    f.box("water", lx, ly, floor_z + 7.5, w - 40.0, d - 40.0, water_top - floor_z - 7.5, shadow=False)
     top = floor_z + wall_h - 1.0   # coping sunk 1 cm into the wall tops: no gap, no coplanar face
     f.box("stone_white", lx - w / 2.0 - 10.0, ly, top, 60.0, d + 80.0, 7.0)
     f.box("stone_white", lx + w / 2.0 + 10.0, ly, top, 60.0, d + 80.0, 7.0)
@@ -654,8 +674,11 @@ def flume(f, local_pts, width, color_mk, wall_h=70.0):
             wy = my + py * sgn * (width / 2.0 - 5.0)
             B.box(color_mk, wx, wy, mz + wall_h / 2.0 - 10.0, ln, 10.0, wall_h,
                   yaw=yaw, pitch=pitch)
-        # a thin water strip running down the middle of the chute
-        B.box("water", mx, my, mz + 1.0, ln - 10.0, width - 44.0, 2.5, yaw=yaw, pitch=pitch,
+            # a pale rim cap on each wall (sunk 3, 3 proud: the chute reads finished up close)
+            B.box("stone_white", wx, wy, mz + wall_h - 13.0, ln, 14.0, 6.0,
+                  yaw=yaw, pitch=pitch)
+        # a thin water strip running down the middle of the chute (sunk into the floor)
+        B.box("water", mx, my, mz - 1.0, ln - 10.0, width - 44.0, 2.5, yaw=yaw, pitch=pitch,
               shadow=False)
         # a support leg to the deck every few segments is added by the caller
     bump("flume segments", len(pts) - 1)
@@ -681,11 +704,11 @@ def build_entry(f):
     for ly in (-700.0, 700.0):
         f.box("stone", 0.0, ly, 0.0, 150.0, 150.0, 780.0)
         f.box("stone_white", 0.0, ly, 0.0, 170.0, 170.0, 30.0)
-        f.box("stone_white", 0.0, ly, 750.0, 170.0, 170.0, 30.0)
+        f.box("stone_white", 0.0, ly, 752.0, 170.0, 170.0, 30.0)   # cap 2 proud: no coplanar top with the pillar
         planter(f, 0.0, ly + (170.0 if ly > 0 else -170.0), 0.0, "palm")
     f.box("dark_panel", 0.0, 0.0, 640.0, 130.0, 1560.0, 140.0)
-    f.box("led_warm", 70.0, 0.0, 700.0, 3.0, 1480.0, 5.0, shadow=False)
-    f.box("led_warm", -70.0, 0.0, 700.0, 3.0, 1480.0, 5.0, shadow=False)
+    f.box("led_warm", 66.5, 0.0, 700.0, 3.0, 1480.0, 5.0, shadow=False)   # touching the beam face, never floating
+    f.box("led_warm", -66.5, 0.0, 700.0, 3.0, 1480.0, 5.0, shadow=False)
     f.text("park_name", "KAHUNA FALLS", 70.0, 0.0, 710.0, 120.0)
     f.text("park_name_b", "KAHUNA FALLS", -70.0, 0.0, 710.0, 120.0, dyaw=180.0)
     # ticket booths inside the gate: corner posts, glass band, counter, roof, sign band
@@ -705,7 +728,7 @@ def build_entry(f):
     # locker row with a bench
     for i in range(8):
         f.box("steel", -1050.0 + i * 130.0, -1050.0, 0.0, 110.0, 60.0, 190.0)
-        f.box("black", -1050.0 + i * 130.0, -1018.0, 40.0, 90.0, 2.0, 110.0, shadow=False)
+        f.box("black", -1050.0 + i * 130.0, -1019.5, 40.0, 90.0, 2.0, 110.0, shadow=False)   # set in the face
     f.box("stone_white", -600.0, -880.0, 0.0, 1000.0, 50.0, 45.0)
     bump("lockers")
     # food kiosk with stools
@@ -741,7 +764,7 @@ def build_entry(f):
     for bx in (-200.0, 0.0, 200.0):
         rf.cyl("stone_white", bx, -220.0, 99.0, 112.0, 28.0, shadow=False)
         rf.box("dark_panel", bx, -264.0, 140.0, 80.0, 4.0, 100.0, shadow=False)   # mirrors
-    rf.box("dark_panel", 0.0, 0.0, 315.0, 980.0, 620.0, 16.0)
+    rf.box("dark_panel", 0.0, 0.0, 313.0, 980.0, 620.0, 16.0)   # sunk 1 into the walls: never floating
     rf.text("restrooms", "RESTROOMS", 0.0, 300.0, 270.0, 26.0)
     bump("restrooms")
     string_poles(f, [(-1100.0, -1100.0), (1100.0, -1100.0), (1100.0, 1100.0), (-1100.0, 1100.0)],
@@ -773,7 +796,7 @@ def build_wave(f):
     f.box("stone", -1700.0, -500.0, -110.0, 20.0, 2600.0, 150.0)
     f.box("stone", 1700.0, -500.0, -110.0, 20.0, 2600.0, 150.0)
     f.box("stone", 0.0, -1800.0, -110.0, 3420.0, 20.0, 150.0)
-    f.box("water", 0.0, -550.0, -101.5, 3380.0, 2500.0, 81.5, shadow=False)
+    f.box("water", 0.0, -550.0, -102.5, 3380.0, 2500.0, 82.5, shadow=False)
     f.box("foam", -1200.0, -200.0, -20.0, 900.0, 60.0, 3.0, shadow=False)
     f.box("foam", 400.0, -350.0, -20.0, 1200.0, 60.0, 3.0, shadow=False)
     f.box("foam", -300.0, -550.0, -20.0, 700.0, 50.0, 3.0, shadow=False)
@@ -867,15 +890,15 @@ def build_river(f):
     ring(0.0, -110.0, 8.0, "pool_floor", thick=chw + 40.0)          # bed under the whole channel
     ring(chw / 2.0, -110.0, 150.0, "stone")                        # outer wall
     ring(-chw / 2.0, -110.0, 150.0, "stone")                       # inner wall
-    ring(0.0, -101.5, 81.5, "water", thick=chw - 40.0)             # open water (shadowless below)
+    ring(0.0, -102.5, 82.5, "water", thick=chw - 40.0)             # open water (shadowless below)
     # coping on both wall tops (sunk 1 cm into the wall tops: no gap, no coplanar face)
     ring(chw / 2.0, 39.0, 7.0, "stone_white", thick=60.0)
     ring(-chw / 2.0, 39.0, 7.0, "stone_white", thick=60.0)
     bump("lazy river rings")
     end_ride("COCONUT DRIFT")
     # the island: a sand tray edged in stone, palms, a shaded daybed pair
-    f.box("sand", 0.0, 0.0, 0.5, 2.0 * a - 200.0, 2.0 * (r - chw / 2.0 - 120.0), 5.5, shadow=False)
-    f.box("sand_wet", 0.0, 0.0, 6.5, 2.0 * a - 200.0, 2.0 * (r - chw / 2.0 - 120.0) - 160.0, 2.5,
+    f.box("sand", 0.0, 0.0, -0.5, 2.0 * a - 200.0, 2.0 * (r - chw / 2.0 - 120.0), 5.5, shadow=False)
+    f.box("sand_wet", 0.0, 0.0, 4.5, 2.0 * a - 200.0, 2.0 * (r - chw / 2.0 - 120.0) - 160.0, 2.5,
           shadow=False)
     for lx in (-(a - 100.0), a - 100.0):
         f.box("stone", lx, 0.0, 0.0, 12.0, 2.0 * (r - chw / 2.0 - 120.0) + 24.0, 12.0)
@@ -883,7 +906,7 @@ def build_river(f):
         f.box("stone", 0.0, ly, 0.0, 2.0 * a - 200.0, 12.0, 12.0)
     bump("sand tray rims")
     for i, lx in enumerate((-800.0, 0.0, 800.0)):
-        f.palm(lx, 0.0, yaw_deg=f.yaw + 30.0 * i, s=1.0, z0=6.0)
+        f.palm(lx, 0.0, yaw_deg=f.yaw + 30.0 * i, s=1.0, z0=4.5)
     shade_sail(f, 0.0, 0.0, 0.0, w=700.0, d=420.0, h=280.0)
     lounger(f, -150.0, 0.0, 0.0)          # two loungers facing each other under the sail
     lounger(f, 150.0, 0.0, 180.0, cushion="cushion_teal")
@@ -953,7 +976,7 @@ def slide_tower(f, name, height, radius, turns, direction, color_mk, style):
             f.box("steel", sx, -380.0, z - 8.0, 170.0, 170.0, 8.0)
             sdir *= -1.0
     # top landing plus a side step onto the platform's -ly edge (2 cm down: no coplanar top)
-    f.box("steel", sx, -380.0, z - 8.0, 170.0, 170.0, 8.0)
+    f.box("steel", sx, -380.0, z - 10.0, 170.0, 170.0, 8.0)
     ex2 = max(-320.0, min(320.0, sx))
     if abs(sx - ex2) > 10.0:
         f.box("steel", ex2, -350.0, z - 10.0, 170.0, 130.0, 8.0)
@@ -965,7 +988,7 @@ def slide_tower(f, name, height, radius, turns, direction, color_mk, style):
 
     def rail_run(x0, y0, x1, y1):
         ln = math.hypot(x1 - x0, y1 - y0)
-        if ln < 100.0:
+        if ln < 30.0:   # short runs still build: the stair gap leaves an 80 cm rail on some towers
             return
         p0 = f.at3(x0, y0, height + 110.0)
         p1 = f.at3(x1, y1, height + 110.0)
@@ -978,8 +1001,10 @@ def slide_tower(f, name, height, radius, turns, direction, color_mk, style):
 
     rail_run(-320.0, 320.0, -320.0, -320.0)       # -lx (back) edge
     rail_run(-320.0, 320.0, 320.0, 320.0)        # +ly side
-    rail_run(-320.0, -320.0, ex2 - 110.0, -320.0)  # -ly side, left of the step
-    rail_run(ex2 + 110.0, -320.0, 320.0, -320.0)  # -ly side, right of the step
+    # -ly side, split round the stair step: ends clamped to the platform edge so no rail
+    # or post floats past it in the air on towers whose stairs land near the corner
+    rail_run(-320.0, -320.0, max(ex2 - 110.0, -320.0), -320.0)  # -ly side, left of the step
+    rail_run(min(ex2 + 110.0, 320.0), -320.0, 320.0, -320.0)  # -ly side, right of the step
     # the flume path in tower-local coords, from the platform edge down to the pool
     begin_ride(130.0)
     pts = []
@@ -1036,7 +1061,7 @@ def slide_tower(f, name, height, radius, turns, direction, color_mk, style):
 def build_kids(f):
     """Keiki Cove: a wet pad with two mini slides, a mushroom fountain, jets, a bucket."""
     f.box("stone_light", 0.0, 0.0, -4.0, 3800.0, 2800.0, 8.0)      # wet pad base, pale and bright
-    f.box("water", 0.0, 0.0, 4.5, 3600.0, 2600.0, 2.5, shadow=False)  # sheet of water on the pad
+    f.box("water", 0.0, 0.0, 3.5, 3600.0, 2600.0, 2.5, shadow=False)  # sheet of water on the pad
     bump("splash pads")
     # two mini slides off small platforms
     for sgn, color_mk, sname in ((-1.0, "slide_sun", "NANI"), (1.0, "slide_aqua", "KAI")):
@@ -1069,7 +1094,7 @@ def build_kids(f):
         flume_legs(mf, [(0.0, 160.0, 258.0), (0.0, 500.0, 150.0), (0.0, 900.0, 40.0)], every=1,
                    min_h=60.0)
         end_ride("KEIKI " + sname)
-        mf.box("water", 0.0, 1050.0, 7.5, 500.0, 500.0, 3.0, shadow=False)   # splash disc at the exit
+        mf.box("water", 0.0, 1050.0, 6.5, 500.0, 500.0, 3.0, shadow=False)   # splash disc at the exit
         mf.box("stone_white", 0.0, 1050.0, 0.0, 560.0, 560.0, 7.0)
         bump("mini slides")
     # mushroom fountain in the middle
@@ -1293,8 +1318,8 @@ def platform(cx, cy, yaw, w, d, mn, mx):
     B.box("stone", cx, cy, (mn - 100.0 + mx + 14.0) / 2.0, w + 2 * RIM, d + 2 * RIM,
           mx + 14.0 - (mn - 100.0), yaw)
     B.box("stone_light", cx, cy, mx + 17.0, w + 2 * RIM + 8.0, d + 2 * RIM + 8.0, 6.0, yaw)
-    B.box("paver", cx, cy, mx + 24.5, w, d, 8.0, yaw)
-    return mx + 28.5
+    B.box("paver", cx, cy, mx + 24.0, w, d, 8.0, yaw)
+    return mx + 28.0
 
 
 def snapshot_all():
