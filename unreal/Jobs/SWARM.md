@@ -568,6 +568,26 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 647 | `par_whiskey_lounges` | Whiskey and cocktail lounges in Old Town and the bougie districts: a back-lit bottle wall, leather club chairs, a long bar, low lamps, a fireplace | `pwkx_` | `City/Paradise/WhiskeyLounges` |  | open |
 | 648 | `par_grotto_pools` | Grotto pools at the resorts: a rock cave with a pool inside, a waterfall over the mouth, a swim-through, a bar in the grotto, warm lights | `pgrtx_` | `City/Paradise/GrottoPools` |  | open |
 | 649 | `par_boat_bars` | Floating boat bars moored along the River Walk and the canals: a barge with a deck bar, stools, shade sails, string lights, a gangway | `pboax_` | `City/Paradise/BoatBars` |  | open |
+| 650 | `par_beer_gardens` | Beer gardens in Old Town and the hill parks: long timber tables under chestnut-style trees, a bar hut, festoon lights, a gravel yard, a small band stage | `pbgdx_` | `City/Paradise/BeerGardens` |  | open |
+| 651 | `par_ziplines` | Ziplines across the hill parks and over a lagoon: launch towers with stairs, steel cables, landing decks, safety nets, a gear hut | `pzipx_` | `City/Paradise/Ziplines` |  | open |
+| 652 | `par_hammock_bars` | Hammock bars on the beaches: palm posts strung with hammocks, a thatched bar, low tables, lanterns, a sand path to the water | `phbsx_` | `City/Paradise/HammockBars` |  | open |
+| 653 | `par_river_beaches` | Town beaches along the River Walk: sand banks with steps into the water, umbrellas, loungers, a kiosk, lifeguard chair | `prvrx_` | `City/Paradise/RiverBeaches` |  | open |
+| 654 | `par_carousels` | Carousels on the piers and plazas: a domed carousel with horses and benches, mirrored centre, bulb lights, a ticket booth | `pcarx_` | `City/Paradise/Carousels` |  | open |
+| 655 | `par_sky_lounges` | Sky lounges on the top floors of the tallest towers on the Strip and downtown: glass walls, a bar, lounge sofas, a telescope deck, warm lights | `pobsx_` | `City/Paradise/SkyLounges` |  | open |
+| 656 | `par_day_spas` | Day spas in the resort and wellness districts: a courtyard with a plunge pool, treatment cabanas, a steam house, reflecting pools, palms | `pspax_` | `City/Paradise/DaySpas` |  | open |
+| 657 | `par_glow_golf` | Glow-in-the-dark mini golf halls in the Neon District: black-lit holes with neon props, a lounge bar, arcade corner | `pgldx_` | `City/Paradise/GlowGolf` |  | open |
+| 658 | `par_bike_parks` | Pump-track bike parks on the outskirts: dirt rollers and berms, a start ramp, a bike hut, benches and shade sails | `pbkpx_` | `City/Paradise/BikeParks` |  | open |
+| 659 | `par_snow_dome` | An indoor snow dome on the Strip (rideable): a huge glazed shed with a ski slope, a chair lift, a snow park, a lodge bar at the bottom | `psnox_` | `City/Paradise/SnowDome` |  | open |
+| 660 | `par_boardwalk_rides` | A boardwalk ride strip on the east beach (rideable): a small roller coaster, a swing ride, a drop tower, game stalls, a candy kiosk | `pbrdx_` | `City/Paradise/BoardwalkRides` |  | open |
+| 661 | `par_piano_bars` | Dueling piano bars on the Strip: two grand pianos on a stage, a horseshoe bar, booths, neon signs with invented names | `ppnox_` | `City/Paradise/PianoBars` |  | open |
+| 662 | `par_street_art_alleys` | Street-art alleys in the Arts District and Old Town: murals on walls, festoon lights over the lane, cafe tables, planters, a small gallery | `pstrx_` | `City/Paradise/StreetArtAlleys` |  | open |
+| 663 | `par_cliff_clubs` | Cliff beach clubs on the hill shores: decks stepped down the cliff, a pool, cabanas, a DJ booth, stairs to a cove | `pclbx_` | `City/Paradise/CliffClubs` |  | open |
+| 664 | `par_farmers_markets` | Weekend farmers markets in the plazas: striped stalls with produce crates, a flower stand, a juice cart, picnic tables | `pmrkx_` | `City/Paradise/FarmersMarkets` |  | open |
+| 665 | `par_float_spas` | Floating spa decks in the lagoons: timber platforms with hot tubs, saunas, cold plunges, loungers, a boardwalk to shore | `pfltx_` | `City/Paradise/FloatSpas` |  | open |
+| 666 | `par_cave_bars` | Cave bars cut into the hills: a stone-arched entrance, a vaulted cave lounge, candle niches, a long bar, a terrace outside | `pcavx_` | `City/Paradise/CaveBars` |  | open |
+| 667 | `par_swim_up_suites` | Swim-up suites at the resorts: ground-floor rooms with private terraces that step straight into a long winding pool, loungers, palms | `pswpx_` | `City/Paradise/SwimUpSuites` |  | open |
+| 668 | `par_zen_gardens` | Zen gardens in the estates and the wellness district: raked gravel, stones, a koi pond with a bridge, a tea house, maples and bamboo | `pzenx_` | `City/Paradise/ZenGardens` |  | open |
+| 669 | `par_rooftop_yoga` | Rooftop yoga and fitness decks on apartment towers: timber decks with mats, a shade pergola, a juice bar, planters, glass balustrades | `pyogx_` | `City/Paradise/RooftopYoga` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -2185,6 +2205,13 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Paradise layer 4 (650-669, Dec 13): add-only
+Same rules as 630-649: your own prefix and folder, `city_clear.Clearance` before every piece, stand on
+`clear.ground(x, y)`, skip and log where that finds nothing, invented names, no people, no real brands, no browns on
+furniture, never Ryan's tower, clear of every earlier job's pieces. 659 and 660 must be rideable: a continuous track or
+slope the user can follow, with a walkable start. 655 adds the lounge inside an existing tower's top floor only (never
+a new tower). 653 builds on the river's own banks, never in the boat lane. Every RULES.md pass holds. No final pass.
+
 ### Passes on 550-592 and paradise layer 3 (593-649, Dec 13)
 593-629 are photoreal passes on the 550-592 scripts. Every one was written by a Muse model (Muse Spark 1.3 or Muse
 Ember 1.1, one family), so no Muse worker takes them: they go to SubQ Savant or Quinn. A pass edits only that script,
