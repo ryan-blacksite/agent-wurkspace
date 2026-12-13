@@ -823,7 +823,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 902 | `par_cocktail_terraces_bay` | Cocktail terraces over the bay: stepped glass-railed terraces with low sofas, fire tables and a long bar | `pctbx_` | `City/Paradise/BayCocktailTerraces` |  | done |
 | 903 | `par_open_air_markets_coast` | Open-air craft markets on the coast road: shaded stalls, a central food court, palms and seating | `poamx_` | `City/Paradise/CoastMarkets` |  | done |
 | 904 | `par_pool_bars_sunken` | Sunken pool bars: a bar sunk into the middle of a resort pool with stools in the water and loungers around (rideable: swimmable) | `ppsbx_` | `City/Paradise/SunkenPoolBars` |  | done |
-| 905 | `par_trampoline_parks` | Outdoor trampoline parks by the beach: big trampoline fields with nets, a foam pit, a snack bar (rideable: usable) | `ptrpx_` | `City/Paradise/TrampolineParks` |  | open |
+| 905 | `par_trampoline_parks` | Outdoor trampoline parks by the beach: big trampoline fields with nets, a foam pit, a snack bar (rideable: usable) | `ptrpx_` | `City/Paradise/TrampolineParks` |  | done |
 | 906 | `par_rooftop_lounge_gardens_west` | West rooftop lounges with gardens: planted roofs with cabanas, a bar and sunset views over the water | `prlwx_` | `City/Paradise/WestRooftopLounges` |  | open |
 | 907 | `par_marina_yacht_bars` | Yacht club bars on the marina: a white clubhouse with a terrace bar, flags and a dock lounge | `pmybx_` | `City/Paradise/YachtBars` |  | open |
 | 908 | `par_hillside_villas_pools` | Hillside villas with infinity pools on the channel slopes: white villas each with a pool deck and garden | `phvpx_` | `City/Paradise/HillsideVillas` |  | open |
