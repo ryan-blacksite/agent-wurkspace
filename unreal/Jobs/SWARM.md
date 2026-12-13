@@ -491,6 +491,26 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 570 | `fix_rw_bridge_palms` | rw_banks.py road bridge: the PC run found it blocked by `bay_shore_palms` (one instanced actor with every shore palm). Clear just the palm instances on the bridge and ramp spot, then build (hand in `fix_rw_banks.py`) | `rwb_` | `none (script fix)` |  | open |
 | 571 | `fix_enterable_trees` | city_enterable.py: the PC run found B-N1's tower blocked by a plaza tree and B-S1's by a traffic-island tree. Clear trees only from each tower and forecourt box, then build (hand in `fix_city_enterable.py`) | `entx_` | `none (script fix)` |  | open |
 | 572 | `fix_cl_palms_own` | cl_palms.py still wraps 0 harbor palms after #769: the own-palm check fails, so every palm blocks its own wrap. Find out why from the log and fix it (hand in `fix_cl_palms.py`) | `cl235x_` | `none (script fix)` |  | open |
+| 573 | `par_slide_towers` | Absurd water-slide towers on the apartment towers: tube slides spiralling from a roof deck down into the podium pools, a launch cabin, a splash pool, lifeguard chairs | `pstx_` | `City/Paradise/SlideTowers` |  | open |
+| 574 | `par_podium_beaches` | Private man-made beaches on the apartment podiums: white sand, a shallow lagoon pool with a gentle wave edge, cabanas, palms, a pool bar | `ppbx_` | `City/Paradise/PodiumBeaches` |  | open |
+| 575 | `par_souks` | Dubai-style covered souks in the market districts: arcades under carved screens, brass lanterns, spice and fabric stalls with invented names, a tea corner | `psqx_` | `City/Paradise/Souks` |  | open |
+| 576 | `par_desert_camps` | Desert camp lounges on the dry outskirts slopes: low tents with open sides, rugs and floor cushions, fire bowls, lanterns, a dune viewing deck | `pdcx_` | `City/Paradise/DesertCamps` |  | open |
+| 577 | `par_festival_grounds` | A music festival ground in ring 3: a big main stage with a light rig, a lawn, a second tent stage, food and drink rows, a lit entrance arch | `pfgx_` | `City/Paradise/FestivalGrounds` |  | open |
+| 578 | `par_roman_baths` | Open-air Roman-style baths in the wellness areas: colonnades round warm pools, mosaic floors, marble loungers, steam rising, a juice bar | `prbx_` | `City/Paradise/RomanBaths` |  | open |
+| 579 | `par_palm_courtyards` | Miami-style palm courtyards inside the Strip and Uptown blocks: a tiled fountain, palms in planters, bistro tables, a cocktail window, pastel walls | `ppcx_` | `City/Paradise/PalmCourtyards` |  | open |
+| 580 | `par_sky_gardens` | Hanging sky gardens on downtown tower terraces: tiered planters spilling greenery, trees in big pots, glass rails, lounge seats, a small bar | `psgdx_` | `City/Paradise/SkyGardens` |  | open |
+| 581 | `par_lagoon_villas` | Overwater villas on a calm bay lagoon: thatch-roofed huts on stilts along a curving boardwalk, each with a deck, a ladder and a plunge pool | `plvx_` | `City/Paradise/LagoonVillas` |  | open |
+| 582 | `par_food_halls` | Open-sided food halls in ring 2: a steel and glass shed, counters with invented names, long shared tables, a central bar, string lights, a terrace | `pfhx_` | `City/Paradise/FoodHalls` |  | open |
+| 583 | `par_cabana_rows` | Cabana rows round the biggest resort and apartment pools: white cabanas with curtains, daybeds, ceiling fans, a service bar, palms | `pcrx_` | `City/Paradise/CabanaRows` |  | open |
+| 584 | `par_street_cafes` | Paris-style street cafes along the boulevards: awnings, small round tables and woven chairs facing the street, planters, heaters, menus on stands | `pscfx_` | `City/Paradise/StreetCafes` |  | open |
+| 585 | `par_lantern_walks` | Lantern walks along the canals and the River Walk: paper and glass lanterns strung between posts, small bridges, benches, a tea stall | `plwx_` | `City/Paradise/LanternWalks` |  | open |
+| 586 | `par_tennis_clubs` | Tennis clubs in the estates and ring 3: lit hard and clay courts, a white clubhouse with a terrace bar, seating along the courts | `ptcx_` | `City/Paradise/TennisClubs` |  | open |
+| 587 | `par_driving_range` | A golf driving range and lounge on the outskirts: a two-level hitting deck with bays, a target field, a rooftop bar, lights | `pdrx_` | `City/Paradise/DrivingRange` |  | open |
+| 588 | `par_kite_beach` | A kite and windsurf beach on the far coast: rigging lawn, board racks, a gear shack, a beach bar, flags | `pkbx_` | `City/Paradise/KiteBeach` |  | open |
+| 589 | `par_rooftop_tracks` | Rooftop running tracks and fitness decks on wide ring 2 roofs: a lane-marked loop, an outdoor gym corner, a juice bar, glass rails | `prkx_` | `City/Paradise/RooftopTracks` |  | open |
+| 590 | `par_cocktail_gardens` | Garden cocktail bars in the park edges: a glasshouse bar, hedged lawn rooms with lounge sets, fairy lights in the trees, a fountain | `pcgdx_` | `City/Paradise/CocktailGardens` |  | open |
+| 591 | `par_helipad_lounges` | Helipad sky lounges on a few downtown tower roofs: the H pad marking, a glass-walled lounge beside it, loungers, wind screens, lights | `phpx_` | `City/Paradise/HelipadLounges` |  | open |
+| 592 | `par_cliff_pools` | Infinity-edge cliff pools on the hills facing the bay: a pool whose edge drops away, a stone deck, loungers, a pool bar, lights in the water | `pcpx_` | `City/Paradise/CliffPools` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -2108,6 +2128,17 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### More utopia (573-592, Dec 13): add-only
+Ryan (Dec 13): "Apartments can't be normal apartments... absurd amenities like lagunas/wave pools with beaches and water
+parks (that the user can actually go on)... And everything beautiful!" Same rules as 550-569: additions only, your own
+prefix and folder, `city_clear.Clearance` before every piece, stand on `clear.ground(x, y)`, skip and log where that
+finds nothing usable. Invented names, no people, no real brands, no browns on furniture, never Ryan's tower, never
+inside another job's footprint, clear of every earlier hangout and paradise job's pieces. 573, 574 and 583 join the
+apartment pool decks from the amenity jobs and 553's lazy rivers without moving them; slides must be rideable (a
+continuous tube with a walkable launch). 584 builds on the boulevards' pavements only, never the road. 581 goes on
+the lagoon side of the bay clear of every boat lane (bay_boats, water taxis 394). 588 goes on sand only. Every RULES.md
+pass holds. No final pass.
+
 ### PC blocker fixes (570-572, Dec 13)
 From the PC's run report. Each one edits one script and hands in a `fix_<name>.py` copy that I move over the original.
 Keep the script's prefix, folder, placements and everything else it builds; change only what's named here.
