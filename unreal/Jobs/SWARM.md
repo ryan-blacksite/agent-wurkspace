@@ -245,6 +245,18 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 324 | `channel_mansions` | Hillside mansions on both slopes of the ship channel (Parker Strip look): four-storey glass houses stepped into the slope, terraces, infinity pools, docks, lifts down to the water | `chmx_` | `City/ChannelMansions` |  | open |
 | 325 | `shot_cams` | Fixed camera shots per district after every PC batch (eye level and three-quarter aerial), saved for grading | `shotx_` | `City/ShotCams` |  | queued (PC) |
 | 326 | `shot_grade` | Grade every shot from 325 with a cheap vision model against the photoreal bar and the utopia rule; low scores become cleanup rows | `grdx_` | `none (no level pieces)` | 325 | open |
+| 327 | `wonder_skybridges` | Downtown: 3 to 5 glass sky bridges between neighbouring towers, each with a lounge bar and views (Dubai look) | `wsbx_` | `City/Wonders/SkyBridges` |  | open |
+| 328 | `wonder_wheel` | A big observation wheel on the bay front by the marina, lit at night, with a plaza, bars and a queue garden round its base | `wwhx_` | `City/Wonders/Wheel` |  | open |
+| 329 | `wonder_cablecar` | A cable car from the bay front up to the hilltop gardens: towers, cables, glass cabins, a station with a bar at each end (cabins stand still; PC animates later) | `wccx_` | `City/Wonders/CableCar` |  | open |
+| 330 | `wonder_speakeasies` | Six hidden bars behind plain doors in Old Town and downtown back streets: lit doorway, small sign, a glimpse of a warm bar inside | `wspx_` | `City/Wonders/Speakeasies` |  | open |
+| 331 | `wonder_light_art` | Light-art pieces in the big plazas and parks (glowing sculptures, light tunnels, lit water mirrors), 8 to 12 across the city | `wlax_` | `City/Wonders/LightArt` |  | open |
+| 332 | `night_downtown` | Night lights for Downtown: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl332x_` | `City/Night/Downtown` |  | open |
+| 333 | `night_riverwalk` | Night lights for the River Walk: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl333x_` | `City/Night/Riverwalk` |  | open |
+| 334 | `night_strip` | Night lights for the Strip and Neon District: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl334x_` | `City/Night/Strip` |  | open |
+| 335 | `night_marina` | Night lights for the marina and bay front: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl335x_` | `City/Night/Marina` |  | open |
+| 336 | `night_beaches` | Night lights for the beach clubs: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl336x_` | `City/Night/Beaches` |  | open |
+| 337 | `night_ring2` | Night lights for ring 2: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl337x_` | `City/Night/Ring2` |  | open |
+| 338 | `night_ring3` | Night lights for ring 3: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl338x_` | `City/Night/Ring3` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -820,6 +832,35 @@ after the highest number: job id `cl_shot_<district>_<n>_<date>`, prefix `cs<n>x
 the model's top problem in plain words, needs = blank, status `open`. It opens one PR with both files; Bridget merges it.
 The model's key comes from the worker's own environment, never from the repo. The script makes no change to the level.
 Cleanup rows it writes follow the add-only and no-final-pass rules like every other cleanup job.
+
+### Wonders and night lights (327-338, Dec 13): add-only
+
+The utopia rule asks for Dubai, Vegas, Miami, bougie Chicago, Rodeo Drive and Hawaii, loaded with places to hang out.
+These jobs add the landmark pieces people would travel to see, and the light that makes the hangout spots feel alive
+after dark. Same rules as every city job: add only (never tear out, move or re-material a built piece), every spot
+checked with `Scripts/city_clear.py`, real-looking pieces only, no real brands, the self-review passes and a cross-check
+from another AI family. No final pass.
+
+- **327 `wonder_skybridges`:** pick tower pairs in the `business` district whose facing walls are 25 to 60 m apart and
+  both taller than 120 m. Bridge at 60 to 75 percent of the shorter tower's height: steel truss under a glass tube,
+  lounge furniture, a bar, planting, warm light. Ends meet the walls cleanly (no gaps, no poking through).
+- **328 `wonder_wheel`:** about 110 m tall, 32 to 40 glass cabins, white steel rim and spokes, on the bay front near the
+  marina on clear ground. Base plaza with seating, two bars, a lit queue garden. Rim lights in a soft white (no brands).
+- **329 `wonder_cablecar`:** from the bay front to the hilltop gardens (`gardens` district). Station at each end with a
+  bar terrace, 4 to 6 towers following the ground (trace each), two cables, 10 to 14 cabins spaced along them. Cabins are
+  separate actors labelled `wccx_cabin_<n>` and tagged `WurkCableCabin` so the PC can move them later.
+- **330 `wonder_speakeasies`:** in `oldtown` and `business` side streets, on building walls that face a pavement.
+  A plain door with a small lit sign, a peephole, and behind a half-open door a warm bar room (bar, stools, bottles,
+  low light). Never cut into another job's building: place the room as a shallow box against the outside wall.
+- **331 `wonder_light_art`:** in plazas and parks with at least 30 x 30 m of clear paving or grass. Pieces glow from
+  emissive materials, not dozens of lights (at most one shadowless light per piece).
+- **332-338 `night_<area>`:** lights for the hangout spots in that area: festoon strings between posts or buildings
+  over patios and terraces, uplights at the foot of palms and trees, lit edges on pools and water features, lanterns on
+  paths, and a warm emissive glow on windows of bars and restaurants that read flat at night. Area = the districts in
+  `district_plan.DISTRICTS` named in the row (downtown = `business`; ring 2 = arts, northwest, uptown, neighborhoods,
+  oldtown, sports, gardens, techpark, hillside, wellness; ring 3 = lakeside, campus, estates, fashion, market, music,
+  cinema, resort), plus the River Walk, marina and bay front, and the beach clubs where the row says so. Lights cast no
+  shadows, and each job places at most 150 real light actors; the rest is emissive.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
