@@ -324,7 +324,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 403 | `par_splash_pads` | Splash pads in ring 2 and ring 3 parks: ground jets, water arches, shade sails, a cafe kiosk, benches | `pspdx_` | `City/Paradise/SplashPads` |  | done |
 | 404 | `par_beach_volleyball` | Beach volleyball courts on the wider beaches: nets, court lines, small bleachers, a beach bar beside each set of courts | `pbvx_` | `City/Paradise/BeachVolleyball` |  | done |
 | 405 | `par_lawn_games` | Lawn game gardens in ring 2: bocce courts, giant chess, croquet lawn, a pergola bar, lounge chairs | `pbcx_` | `City/Paradise/LawnGames` |  | done |
-| 406 | `par_luau_grounds` | Hawaii-style luau lawns by the beaches: tiki torches, long banquet tables, a fire-show stage, a thatch-roof bar, palms with uplights | `plux_` | `City/Paradise/Luau` |  | open |
+| 406 | `par_luau_grounds` | Hawaii-style luau lawns by the beaches: tiki torches, long banquet tables, a fire-show stage, a thatch-roof bar, palms with uplights | `plux_` | `City/Paradise/Luau` |  | done |
 | 407 | `par_tide_pools` | Tide pool walks on the rocky stretches of coast: low boardwalks and stepping stones over the pools, rails, a small cafe deck | `ptpx_` | `City/Paradise/TidePools` |  | done |
 | 408 | `par_kayak_launches` | Kayak and paddleboard launches on calm bay coves and the lakeside: rental huts, racks of boards and kayaks, a short dock, a smoothie bar | `pkyx_` | `City/Paradise/KayakLaunches` |  | done |
 | 409 | `par_supper_clubs` | Bougie Chicago-style supper clubs: low glass pavilions with terraces, a piano lounge inside, a lit drive-up canopy, set in ring 2 | `pscx_` | `City/Paradise/SupperClubs` |  | done |
