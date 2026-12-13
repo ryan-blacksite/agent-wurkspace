@@ -1,21 +1,36 @@
-"""Job 136, fix_ring2_roads: fix job 112's ring2_roads.py (base: main).
+"""Job 169, pass_ring2_roads: photoreal pass on ring2_roads.py (job 112), edited in place.
 
 Ryan (Dec 12): "Be careful they don't destroy any of the city that's already built that we like."
+Ryan (Dec 11): "Get all those agents working on shit in the city. I want to blast the fuck out of it to make it grow.
+Don't tear anything down. Just add new shit where needed. Outskirts of the city to expand the city."
 Original request (job 112): "tomorrow when I wake up I want to see a whole bunch of new fucking districts in this
 city looking good."
 
-SWARM.md job 136: "Fix job 112 ring2_roads.py (base: main): see Fix jobs", two points:
-(a) a tie to ring 1 is accepted wherever ground() hits, even where out_roads.py skipped that street, so a road can
-    end below the terrain: accept a tie only where ring 1's footway (oroadx_walk) is actually there, otherwise leave
-    a stopped end.
-(b) the junction height solver doesn't reject water samples as sample_link() does: call water_at() there too and
-    skip a junction with water under it.
+SWARM.md job 169: "Photoreal pass on ring2_roads.py (job 112), edits that script" (label prefix r2rdx_, folder
+City/Ring2/Roads), under the wave 2 "Detail and props" rules: "real meshes instead of engine cubes, real thickness
+and materials, lit glass, no browns, no people. Keep what it places where it places it unless something is plainly
+wrong, and log any move."
 
-This is ring2_roads.py with those two fixes (the footway check in resolve_ties, the water check in junction_ground);
-everything else is unchanged. It rebuilds the same ring 2 streets, so it replaces job 112's result when it runs.
+This is ring2_roads.py after that pass: the same streets, plan, heights, stops, ties, junctions and the same lamp and
+tree spots (no lamp or tree is moved). What the pass rebuilt, all under the same label prefix:
+- The street lamp, from a box arm, box housing and flat box lens to a designed lamp built from real generated meshes
+  in /Game/City/Ring2/Roads (SM_R2RDX_Lamp*): a cast base plate with anchor studs, a turned foot flare, a tapered
+  16-sided pole with a turned collar and cap, a tube-swept curved arm, a chamfered LED housing with a gasket frame,
+  an emissive lens and an access door. Same height (8.5 m above the street), reach (1.9 m) and head direction as
+  before. The body reuses the street's own M_Traf_Pole and the lens M_Traf_Lens (lit, no light actor).
+- The tree grate, from one flat cube to a cast-iron grate mesh (SM_R2RDX_TreeGrate): a 120 cm frame, three rings and
+  a collar round the trunk, at the same top height (1.5 cm over the pavers).
+- The sidewalk-back railing: round steel posts and rails (cylinders) instead of square box beams, on the same line,
+  with the same heights (105 / 55 cm) and posts every 2 m.
+- The stopped-end wall now uses the city's granite material (it used the base-course one).
+Every material is reused from the city's own set; no new material is made. Nothing is hidden or moved, and only
+r2rdx_ actors are ever destroyed (the idempotent cleanup at the start).
+
+The build it keeps (job 112, plus job 136's two fixes: the tie is accepted only where ring 1's footway is actually
+there, and a junction with water under it is skipped):
 
 What it builds (label prefix r2rdx_, folder City/Ring2/Roads; additions only: at the start it destroys only its own
-r2rdx_ actors, it hides, moves and deletes nothing else, and it makes no new assets):
+r2rdx_ actors, it hides, moves and deletes nothing else):
 - Every street in outskirts_plan.RING2_AVENUES and RING2_CROSS_STREETS. Ring 2 is the second ring of 90 m blocks
   and 30 m streets round ring 1: the H-I avenue, a new outer edge road, ring 1's avenues and cross streets carried
   on north, south and west, and ring 1's west edge road carried north and south. The plan lists ring 1's west edge
@@ -26,8 +41,8 @@ r2rdx_ actors, it hides, moves and deletes nothing else, and it makes no new ass
   (r 6 m) at outer corners, double yellow centre lines, dashed lane lines, parking edge lines and bay ticks, zebra
   crossings (17 bars) and stop bars on the approaching lanes at every junction leg, dropped kerbs with tactile paving
   at both ends of every zebra, gutter drains and manholes.
-- Lamps every 25 m on both sidewalks and a street tree between each pair (street_traffic's lamp and tree builders,
-  copied below under this prefix, with its SM_Traf_* meshes and materials).
+- Lamps every 25 m on both sidewalks and a street tree between each pair (the tree is street_traffic's builder,
+  copied below under this prefix with its SM_Traf_* meshes and materials; the lamp is the pass's, above).
 - The ties to ring 1: where a ring 2 street ends on a ring 1 street, its asphalt starts edge to edge at ring 1's
   asphalt height (traced from its footway at the mouth), with out_roads' 1.8 m ramp up to ring 1's continuous
   footway, and the new sidewalk meets ring 1's base course flush: no gap, no overlap, no step.
@@ -74,10 +89,12 @@ FOLDER = "City/Ring2/Roads"
 GRID = "/Game/City/Grid"
 GRID_MESH = GRID + "/Meshes"
 TRAF = "/Game/City/Traffic"
+ASSETS = "/Game/City/Ring2/Roads"      # the job's own folder: the pass's generated meshes go here
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 LOG_PATH = os.path.splitext(os.path.abspath(__file__))[0] + ".txt"
+FLIP = True                 # triangle winding of the generated meshes (city_furniture's, PC-tested)
 
 # ---- downtown cross-section (city_grid.py), relative to the local asphalt top z
 REVEAL = 15.0                # kerb / sidewalk top above the asphalt
@@ -171,6 +188,13 @@ def ism_actor(label, sm, mat_list, transforms, shadow=True):
     for i, m_ in enumerate(mat_list):
         if m_ is not None:
             comp.set_material(i, m_)
+    try:      # flag ISM use on the base material, or Map Check warns it is missing
+        for _m in comp.get_materials():
+            if _m is not None:
+                unreal.MaterialEditingLibrary.set_base_material_usage(
+                    _m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+    except Exception as e:  # noqa: BLE001
+        log(f"note: material usage flag not set ({e})")
     comp.set_editor_property("cast_shadow", shadow)
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM
     comp.set_mobility(unreal.ComponentMobility.STATIC)
@@ -236,6 +260,263 @@ class Batch:
         return n
 
 
+# ------------------------------------------------------------------ generated meshes (the pass's real lamp and grate)
+# The lamp and tree-grate meshes are built from closed parts, as city_furniture.py and bay_lamps_detail.py do: chamfered
+# boxes, turned (lathe) bodies and swept tubes instead of engine cubes, saved as static meshes in this job's folder.
+# One section and one material slot each; the instanced components carry the real material.
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+
+
+def _vsub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+class Part:
+    """One closed surface: verts, uvs (world-scaled, 1 tile per metre), triangles."""
+
+    def __init__(self):
+        self.v, self.uv, self.t = [], [], []
+
+    def outward(self):
+        """Turn every triangle round if the closed surface's signed volume is negative."""
+        vol = 0.0
+        for a, b, c in self.t:
+            pa, pb, pc = self.v[a], self.v[b], self.v[c]
+            vol += (pa[0] * (pb[1] * pc[2] - pb[2] * pc[1]) - pa[1] * (pb[0] * pc[2] - pb[2] * pc[0])
+                    + pa[2] * (pb[0] * pc[1] - pb[1] * pc[0]))
+        if vol < 0.0:
+            self.t = [(a, c, b) for a, b, c in self.t]
+        return self
+
+
+def _fix_each_face(p, centre):
+    """Chamfer-box faces are built in mixed order: turn each triangle away from the box centre."""
+    t2 = []
+    for a, b, c in p.t:
+        pa, pb, pc = p.v[a], p.v[b], p.v[c]
+        n = _cross(_vsub(pb, pa), _vsub(pc, pa))
+        m = ((pa[0] + pb[0] + pc[0]) / 3.0 - centre[0], (pa[1] + pb[1] + pc[1]) / 3.0 - centre[1],
+             (pa[2] + pb[2] + pc[2]) / 3.0 - centre[2])
+        t2.append((a, b, c) if n[0] * m[0] + n[1] * m[1] + n[2] * m[2] >= 0.0 else (a, c, b))
+    p.t = t2
+    return p
+
+
+def cb_part(sx, sy, sz, e, cx=0.0, cy=0.0, cz=0.0):
+    """A box sx x sy x sz centred on (cx, cy, cz), every edge chamfered by e: hard edges that catch a thin line of
+    light instead of a razor-sharp engine cube edge."""
+    p = Part()
+    a, b, c = sx / 2.0, sy / 2.0, sz / 2.0
+    A, B, C = a - e, b - e, c - e
+
+    def poly(ps):
+        i = len(p.v)
+        n = _unit(_cross(_vsub(ps[1], ps[0]), _vsub(ps[2], ps[0])))
+        for q in ps:
+            p.v.append((q[0] + cx, q[1] + cy, q[2] + cz))
+            ax = max(range(3), key=lambda k: abs(n[k]))
+            u, w = [q[k] for k in range(3) if k != ax]
+            p.uv.append((u / 100.0, w / 100.0))
+        for k in range(1, len(ps) - 1):
+            p.t.append((i, i + k, i + k + 1))
+
+    for s in (-1.0, 1.0):
+        poly([(s * a, -B, -C), (s * a, B, -C), (s * a, B, C), (s * a, -B, C)])
+        poly([(-A, s * b, -C), (A, s * b, -C), (A, s * b, C), (-A, s * b, C)])
+        poly([(-A, -B, s * c), (A, -B, s * c), (A, B, s * c), (-A, B, s * c)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            poly([(s1 * a, s2 * B, -C), (s1 * A, s2 * b, -C), (s1 * A, s2 * b, C), (s1 * a, s2 * B, C)])
+            poly([(s1 * a, -B, s2 * C), (s1 * A, -B, s2 * c), (s1 * A, B, s2 * c), (s1 * a, B, s2 * C)])
+            poly([(-A, s1 * b, s2 * C), (-A, s1 * B, s2 * c), (A, s1 * B, s2 * c), (A, s1 * b, s2 * C)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            for s3 in (-1.0, 1.0):
+                poly([(s1 * a, s2 * B, s3 * C), (s1 * A, s2 * b, s3 * C), (s1 * A, s2 * B, s3 * c)])
+    return _fix_each_face(p, (cx, cy, cz))
+
+
+def lathe_part(rings, sides=20, cx=0.0, cy=0.0, cz=0.0):
+    """A turned body round the z axis through (cx, cy): rings [(z, r)] bottom to top, flat caps at both ends."""
+    p = Part()
+    s_acc = [0.0]
+    for i in range(1, len(rings)):
+        s_acc.append(s_acc[-1] + math.hypot(rings[i][0] - rings[i - 1][0], rings[i][1] - rings[i - 1][1]))
+    for i, (z, r) in enumerate(rings):
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            p.v.append((cx + r * math.cos(a), cy + r * math.sin(a), cz + z))
+            p.uv.append((j / float(sides) * 2.0 * math.pi * r / 100.0, s_acc[i] / 100.0))
+    w = sides + 1
+    for i in range(len(rings) - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            p.t.append((a, b, b + w))
+            p.t.append((a, b + w, a + w))
+    for end, (z, _r) in ((0, rings[0]), (1, rings[-1])):
+        c = len(p.v)
+        p.v.append((cx, cy, cz + z))
+        p.uv.append((0.0, 0.0))
+        ring0 = 0 if end == 0 else (len(rings) - 1) * w
+        for j in range(sides):
+            a, b = ring0 + j, ring0 + j + 1
+            p.t.append((c, b, a) if end == 0 else (c, a, b))
+    return p.outward()
+
+
+def tube_part(pts, r, sides=12):
+    """A round tube of radius r along the polyline pts, capped at both ends. Frames are carried by parallel
+    transport, so the tube never twists."""
+    p = Part()
+    n = len(pts)
+    tans = []
+    for i in range(n):
+        a = pts[max(i - 1, 0)]
+        b = pts[min(i + 1, n - 1)]
+        tans.append(_unit(_vsub(b, a)))
+    up = (0.0, 0.0, 1.0) if abs(tans[0][2]) < 0.9 else (1.0, 0.0, 0.0)
+    nrm = _unit(_cross(up, tans[0]))
+    s_acc = 0.0
+    for i in range(n):
+        t = tans[i]
+        if i > 0:
+            s_acc += math.dist(pts[i], pts[i - 1])
+            d = nrm[0] * t[0] + nrm[1] * t[1] + nrm[2] * t[2]
+            nrm = _unit((nrm[0] - d * t[0], nrm[1] - d * t[1], nrm[2] - d * t[2]))
+        bi = _cross(t, nrm)
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            ca, sa = math.cos(a), math.sin(a)
+            p.v.append((pts[i][0] + r * (ca * nrm[0] + sa * bi[0]), pts[i][1] + r * (ca * nrm[1] + sa * bi[1]),
+                        pts[i][2] + r * (ca * nrm[2] + sa * bi[2])))
+            p.uv.append((j / float(sides) * 2.0 * math.pi * r / 100.0, s_acc / 100.0))
+    w = sides + 1
+    for i in range(n - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            p.t.append((a, b, b + w))
+            p.t.append((a, b + w, a + w))
+    for end in (0, 1):
+        c = len(p.v)
+        p.v.append(pts[0] if end == 0 else pts[-1])
+        p.uv.append((0.0, 0.0))
+        ring0 = 0 if end == 0 else (n - 1) * w
+        for j in range(sides):
+            a, b = ring0 + j, ring0 + j + 1
+            p.t.append((c, b, a) if end == 0 else (c, a, b))
+    return p.outward()
+
+
+def set_collision(sm, name, kind):
+    """Collision for a generated mesh, as city_furniture does it (best effort, logged when the editor refuses it).
+    "upright" is a 10-sided k-DOP round the vertical axis (a post or pole); "complex" collides with its own
+    triangles (a grate you walk on)."""
+    try:
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.remove_collisions(sm)          # a rerun would stack a second shape on the first
+        if kind == "upright":
+            sub.add_simple_collisions(sm, unreal.ScriptingCollisionShapeType.NDOP10_Z)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: simple collision not set ({e})")
+    try:
+        bs = sm.get_editor_property("body_setup")
+        flag = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE if kind == "complex" else \
+            unreal.CollisionTraceFlag.CTF_USE_DEFAULT
+        if bs is not None:
+            bs.set_editor_property("collision_trace_flag", flag)
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: {name}: collision trace flag not set ({e})")
+
+
+def build_mesh(name, parts, collision=None):
+    """The static mesh ASSETS/name from closed parts: one section, one material slot (a stand-in: the components
+    carry the real material), collision None, "upright" or "complex" (see set_collision). Old collision is removed
+    first, so a re-run never stacks a second shape on the first."""
+    path = f"{ASSETS}/{name}"
+    sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if sm is None:
+        sm = tools.create_asset(name, ASSETS, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError(f"could not create mesh {path}")
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    nv = sum(len(q.v) for q in parts)
+    d.reserve_new_vertices(nv)
+    d.reserve_new_vertex_instances(nv)
+    d.reserve_new_triangles(sum(len(q.t) for q in parts))
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for q in parts:
+        vi = []
+        for (x, y, z), (u, v) in zip(q.v, q.uv):
+            vid = d.create_vertex()
+            d.set_vertex_position(vid, unreal.Vector(x, y, z))
+            ins = d.create_vertex_instance(vid)
+            d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+            vi.append(ins)
+        for a, b, c in q.t:
+            d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    # one material slot per section (a stand-in: the components carry the real material as overrides), or Map Check
+    # warns 'More overridden materials' on every actor using the mesh
+    for _ in range(max(sm.get_num_sections(0), 1) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    if collision:
+        set_collision(sm, name, collision)
+    return sm
+
+
+def make_meshes():
+    """The lamp and tree-grate meshes, built once in /Game/City/Ring2/Roads. Local units cm: the pole mesh is
+    800 tall by design and the instances scale it to each lamp's height, as bay_lamps_detail does."""
+    unreal.EditorAssetLibrary.make_directory(ASSETS)
+    M = {}
+    # lamp base: a cast plate with four anchor studs (bay_lamps_detail's design)
+    base = [cb_part(76.0, 76.0, 14.0, 1.5, 0.0, 0.0, 7.0)]
+    for sx in (-28.0, 28.0):
+        for sy in (-28.0, 28.0):
+            base.append(lathe_part([(0.0, 3.4), (0.8, 3.4), (3.6, 2.4), (4.2, 1.6)], 12, sx, sy, 14.0))
+    M["lamp_base"] = build_mesh("SM_R2RDX_LampBase", base, "upright")
+    M["lamp_foot"] = build_mesh("SM_R2RDX_LampFoot", [lathe_part(
+        [(0.0, 15.5), (2.0, 14.8), (10.0, 13.0), (20.0, 12.0), (28.0, 11.6), (34.0, 11.2)], 20)], "upright")
+    M["lamp_pole"] = build_mesh("SM_R2RDX_LampPole", [lathe_part(
+        [(0.0, 12.0), (200.0, 10.6), (400.0, 9.4), (600.0, 8.2), (800.0, 7.2)], 16)], "upright")
+    M["lamp_collar"] = build_mesh("SM_R2RDX_LampCollar", [lathe_part(
+        [(0.0, 8.2), (2.0, 8.8), (18.0, 8.8), (22.0, 8.2)], 16)])
+    M["lamp_cap"] = build_mesh("SM_R2RDX_LampCap", [lathe_part(
+        [(0.0, 8.0), (2.0, 7.6), (4.5, 5.4), (6.2, 2.6), (6.8, 0.4)], 16)])
+    arm = []
+    for i in range(5):
+        s = i / 4.0
+        arm.append((LAMP_REACH * s, 0.0, 74.0 * (1.0 - (1.0 - s) ** 2)))
+    M["lamp_arm"] = build_mesh("SM_R2RDX_LampArm", [tube_part(arm, 4.6, 12)])
+    M["lamp_housing"] = build_mesh("SM_R2RDX_LampHousing", [
+        cb_part(150.0, 46.0, 14.0, 1.2),
+        cb_part(120.0, 3.5, 4.5, 0.8, 0.0, -14.0, 9.2),
+        cb_part(120.0, 3.5, 4.5, 0.8, 0.0, 0.0, 9.2),
+        cb_part(120.0, 3.5, 4.5, 0.8, 0.0, 14.0, 9.2),
+        cb_part(10.0, 40.0, 12.0, 1.0, -72.0, 0.0, -1.0)])
+    M["lamp_gasket"] = build_mesh("SM_R2RDX_LampGasket", [
+        cb_part(134.0, 4.0, 2.5, 0.5, 0.0, -18.0, 0.0),
+        cb_part(134.0, 4.0, 2.5, 0.5, 0.0, 18.0, 0.0),
+        cb_part(4.0, 34.0, 2.5, 0.5, -65.0, 0.0, 0.0),
+        cb_part(4.0, 34.0, 2.5, 0.5, 65.0, 0.0, 0.0)])
+    M["lamp_lens"] = build_mesh("SM_R2RDX_LampLens", [cb_part(128.0, 34.0, 3.0, 0.5)])
+    M["lamp_door"] = build_mesh("SM_R2RDX_LampDoor", [
+        cb_part(2.5, 16.0, 64.0, 0.6),
+        cb_part(2.0, 5.0, 3.0, 0.4, 1.0, 5.0, 18.0)])
+    # tree grate: a cast frame, three square rings and a collar round the trunk
+    g = [cb_part(120.0, 6.0, 4.0, 0.5, 0.0, 57.0, 2.0), cb_part(120.0, 6.0, 4.0, 0.5, 0.0, -57.0, 2.0),
+         cb_part(6.0, 108.0, 4.0, 0.5, 57.0, 0.0, 2.0), cb_part(6.0, 108.0, 4.0, 0.5, -57.0, 0.0, 2.0)]
+    for h in (47.0, 37.0, 27.0):
+        g.append(cb_part(2 * h + 5.0, 5.0, 4.0, 0.5, 0.0, h, 2.0))
+        g.append(cb_part(2 * h + 5.0, 5.0, 4.0, 0.5, 0.0, -h, 2.0))
+        g.append(cb_part(5.0, 2 * h + 5.0, 4.0, 0.5, h, 0.0, 2.0))
+        g.append(cb_part(5.0, 2 * h + 5.0, 4.0, 0.5, -h, 0.0, 2.0))
+    M["tree_grate"] = build_mesh("SM_R2RDX_TreeGrate", g, "complex")
+    log("meshes: " + ", ".join(sorted(M)))
+    return M
+
+
 # ------------------------------------------------------------------ assets (made by city_grid.py / street_traffic.py)
 def load_assets():
     missing = []
@@ -253,7 +534,7 @@ def load_assets():
         ("base", "MI_Grid_BaseCourse"), ("white", "MI_Grid_PaintWhite"), ("yellow", "MI_Grid_PaintYellow"),
         ("tactile", "MI_Grid_Tactile"), ("drain", "MI_Grid_Grate"), ("iron", "MI_Grid_Manhole"))}
     M.update({k: need(f"{TRAF}/{n}") for k, n in (
-        ("pole", "M_Traf_Pole"), ("lens", "M_Traf_Lens"), ("grate", "M_Traf_Grate"),
+        ("pole", "M_Traf_Pole"), ("lens", "M_Traf_Lens"),
         ("bark_dark", "MI_Traf_BarkDark"), ("leaf_s0", "MI_Traf_Leaf_s0"), ("leaf_s1", "MI_Traf_Leaf_s1"),
         ("leaf_s2", "MI_Traf_Leaf_s2"), ("leaf_s3", "MI_Traf_Leaf_s3"))})
     S = {k: need(f"{GRID_MESH}/{n}") for k, n in (
@@ -262,7 +543,7 @@ def load_assets():
         ("fillet_pad", "SM_Grid_FilletPad"), ("drop_kerb", "SM_Grid_DropKerb"), ("drop_ramp", "SM_Grid_DropRamp"),
         ("drop_tactile", "SM_Grid_DropTactile"), ("disc", "SM_Grid_Disc"), ("plate", "SM_Grid_Plate"))}
     S.update({k: need(f"{TRAF}/{n}") for k, n in (
-        ("pole", "SM_Traf_Pole"), ("flare", "SM_Traf_Flare"), ("trunk", "SM_Traf_Trunk"), ("limb", "SM_Traf_Limb"),
+        ("flare", "SM_Traf_Flare"), ("trunk", "SM_Traf_Trunk"), ("limb", "SM_Traf_Limb"),
         ("leafA", "SM_Traf_LeafA"), ("leafB", "SM_Traf_LeafB"))})
     S["rho_trunk"], S["rho_limb"] = 0.80, 0.62
     if missing:
@@ -923,7 +1204,7 @@ def build_run(B, M, S_, run, rng):
         z_e = run.z(s_w)
         lo_s, hi_s = sorted((s_e, s_w))
         gl = min(run.g("EN", lo_s, hi_s), run.g("EP", lo_s, hi_s), run.g("GMIN", lo_s, hi_s))
-        pbox(B, "end_wall", M["base"], st, lo_s, hi_s, z_e + REVEAL, z_e + REVEAL, -hb, hb, z_e + REVEAL - gl + 20.0)
+        pbox(B, "end_wall", M["granite"], st, lo_s, hi_s, z_e + REVEAL, z_e + REVEAL, -hb, hb, z_e + REVEAL - gl + 20.0)
         u = U(st)
         n = (-d * u[0], -d * u[1])          # from the kerb face toward the wall
         p_a, p_b = XY(st, s_w + d * KERB_W, -(hc - GUT_W)), XY(st, s_w + d * KERB_W, hc - GUT_W)
@@ -947,7 +1228,8 @@ def dashes(B, mat, run, sa, sb, v, w, dash=300.0, gap=600.0):
 
 
 def railing(B, M, run, s0, s1, sg, ekey):
-    """Steel railing on the sidewalk back where the land drops more than RAIL_DROP beside it."""
+    """Round steel railing on the sidewalk back where the land drops more than RAIL_DROP beside it: 6 cm posts
+    every 2 m, a 5 cm top rail and a 3 cm mid rail."""
     st = run.st
     v = sg * (st["hb"] - 15.0)
     p = s0 + 100.0
@@ -969,14 +1251,14 @@ def railing(B, M, run, s0, s1, sg, ekey):
                 s = pts[t][0]
                 x, y = XY(st, s, v)
                 zt = run.z(s) + REVEAL
-                B.box("rail_post", x - 3.0, x + 3.0, y - 3.0, y + 3.0, zt - 2.0, zt + 105.0, M["pole"])
-            for h in (105.0, 55.0):
+                B.add("rail_post", CYL, M["pole"], xform(x, y, zt + 51.5, 0.0, 3.0 / 50.0, 3.0 / 50.0, 1.07))
+            for h, r in ((105.0, 2.5), (55.0, 1.5)):
                 pa, pb = pts[k][0], pts[e][0]
                 for a, b in run.subsegs(pa, pb):
                     xa, ya = XY(st, a, v)
                     xb, yb = XY(st, b, v)
-                    B.beam("rail_bar", (xa, ya, run.z(a) + REVEAL + h), (xb, yb, run.z(b) + REVEAL + h),
-                           5.0 if h > 100 else 3.0, 5.0 if h > 100 else 3.0, M["pole"])
+                    B.seg("rail_bar", (xa, ya, run.z(a) + REVEAL + h), (xb, yb, run.z(b) + REVEAL + h),
+                          r, CYL, M["pole"])
             bump("railing_m", (pts[e][0] - pts[k][0]) / 100.0)
         k = e + 1
 
@@ -1063,23 +1345,26 @@ def chain(bt, key, mesh, pts, r0, rho, mat):
 
 
 def build_lamp(bt, bx, by, dx, dy, zg, mats, meshes):
-    """street_traffic.build_lamp with its street level G replaced by the local asphalt top zg (sidewalk zg + 15)."""
+    """One lamp at (bx, by) on the sidewalk, head over the road in (dx, dy): cast base, turned pole, tube arm and
+    a designed LED head from real meshes (the pass), at the same height, reach and direction as street_traffic's.
+    zg is the local asphalt top, so the pole runs from it up to LAMP_TOP above the street."""
     pole, lens = mats["pole"], mats["lens"]
     top = zg + LAMP_TOP
     yaw = math.degrees(math.atan2(dy, dx))
-    bt.box("lamp_base", bx - 38, bx + 38, by - 38, by + 38, zg + REVEAL - 12.0, zg + REVEAL + 6.0, pole)
-    bt.add("lamp_pole", meshes["pole"], pole, xform(bx, by, (zg + top) / 2.0, 0.0, 15.0 / 50.0, 15.0 / 50.0,
-                                                    (top - zg) / 100.0))
-    bt.cyl("lamp_collar", bx, by, top - 90.0, top - 68.0, 11.5, pole)
-    pts = []
-    for i in range(5):
-        s = i / 4.0
-        pts.append((bx + dx * LAMP_REACH * s, by + dy * LAMP_REACH * s, top - 40.0 + 74.0 * (1.0 - (1.0 - s) ** 2)))
-    for p0, p1 in zip(pts[:-1], pts[1:]):
-        bt.beam("lamp_arm", p0, p1, 8.0, 9.0, pole)
-    hx, hy, hz = pts[-1]
-    bt.add("lamp_housing", CUBE, pole, xform(hx, hy, hz + 6.0, yaw, 1.50, 0.46, 0.14))
-    bt.add("lamp_lens", CUBE, lens, xform(hx, hy, hz - 1.5, yaw, 1.30, 0.34, 0.03), False)
+    bt.add("lamp_base", meshes["lamp_base"], pole, xform(bx, by, zg + REVEAL - 12.0))
+    bt.add("lamp_foot", meshes["lamp_foot"], pole, xform(bx, by, zg + REVEAL + 1.5))
+    bt.add("lamp_pole", meshes["lamp_pole"], pole, xform(bx, by, zg, 0.0, 1.0, 1.0, (top - zg) / 800.0))
+    bt.add("lamp_collar", meshes["lamp_collar"], pole, xform(bx, by, top - 90.0))
+    bt.add("lamp_cap", meshes["lamp_cap"], pole, xform(bx, by, top - 2.0))
+    bt.add("lamp_arm", meshes["lamp_arm"], pole, xform(bx, by, top - 40.0, yaw))
+    hx, hy, hz = bx + dx * LAMP_REACH, by + dy * LAMP_REACH, top - 40.0 + 74.0
+    bt.add("lamp_housing", meshes["lamp_housing"], pole, xform(hx, hy, hz + 6.0, yaw))
+    bt.add("lamp_gasket", meshes["lamp_gasket"], pole, xform(hx, hy, hz - 2.0, yaw))
+    bt.add("lamp_lens", meshes["lamp_lens"], lens, xform(hx, hy, hz - 1.5, yaw), False)
+    # access door on the pole, facing away from the road
+    dxa, dya = -dx, -dy
+    dyaw = math.degrees(math.atan2(dya, dxa))
+    bt.add("lamp_door", meshes["lamp_door"], pole, xform(bx + dxa * 12.2, by + dya * 12.2, zg + REVEAL + 120.0, dyaw))
 
 
 def build_tree_core(bt, mats, meshes, x, y, g, rng, sp, H, lk):
@@ -1242,9 +1527,12 @@ def place_tree(B, M, S_, clear, run, s, sg, why_skip):
     clear.claim(*trunk)
     clear.claim(*crown)
     build_tree_core(B, M, S_, x, y, g, rng, sp, H, lk)
-    # square steel grate, 120 cm, a hair proud of the pavers, pitched with the sidewalk
-    pbox(B, "tree_grate", M["grate"], st, s - 60.0, s + 60.0, run.z(s - 60.0) + REVEAL + 1.5,
-         run.z(s + 60.0) + REVEAL + 1.5, v - 60.0, v + 60.0, 4.0)
+    # cast-iron grate mesh, 120 cm, a hair proud of the pavers, pitched with the sidewalk
+    u, w = U(st), W(st)
+    X = _unit((u[0], u[1], run.slope(s)))
+    Y = (w[0], w[1], 0.0) if st["ax"] == "x" else (-w[0], -w[1], 0.0)
+    B.add("tree_grate", S_["tree_grate"], M["pole"],
+          xform_axes((x, y, run.z(s) + REVEAL - 2.5), X, _cross(X, Y), (1.0, 1.0, 1.0)))
     bump("trees")
 
 
@@ -1332,6 +1620,7 @@ def run():
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P} actors")
     M, S_ = load_assets()
+    S_.update(make_meshes())
     WATER[:] = find_water()
     log(f"water planes found: {len(WATER)}")
     clear = CC.Clearance(P, log=log, allow_water=False, clear_vegetation=False)
