@@ -708,13 +708,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 787 | `par_wine_caves` | Wine caves in the hillsides: arched stone cellars with tasting tables and a terrace outside | `pwcvx_` | `City/Paradise/WineCaves` |  | done |
 | 788 | `par_beach_clubs_cabanas_north` | Beach clubs on the north beaches: daybeds, cabanas, a restaurant pavilion, a DJ deck, umbrellas | `pbcnx_` | `City/Paradise/NorthBeachClubs` |  | done |
 | 789 | `par_sky_observatories` | Sky observatory lounges on the tallest towers: a glass dome lounge with telescopes and a bar | `psobx_` | `City/Paradise/SkyObservatories` |  | done |
-| 790 | `par_harbor_swim_baths` | Harbor swim baths: open-air sea baths built into the harbor with lanes, a sauna, sun decks (rideable: swimmable) | `phsbx_` | `City/Paradise/HarborBaths` |  | open |
+| 790 | `par_harbor_swim_baths` | Harbor swim baths: open-air sea baths built into the harbor with lanes, a sauna, sun decks (rideable: swimmable) | `phsbx_` | `City/Paradise/HarborBaths` |  | done |
 | 791 | `par_art_deco_hotels_pools` | Art deco hotel pool courtyards: white deco hotels around a pool courtyard with palms and a bar | `padpx_` | `City/Paradise/DecoPools` |  | done |
 | 792 | `par_rooftop_mini_golf` | Rooftop mini golf on podium roofs: a nine-hole course with a bar and lounge seating (rideable: playable course) | `prmgx_` | `City/Paradise/RooftopMiniGolf` |  | done |
 | 793 | `par_jazz_barges` | Jazz barges moored on the river: barges with a small stage, a bar and deck seating, a gangway to the walk | `pjzbx_` | `City/Paradise/JazzBarges` |  | done |
 | 794 | `par_chocolate_cafes` | Chocolate and dessert cafes on the luxury streets: glass shopfronts, terrace tables, a dessert counter | `pchcx_` | `City/Paradise/DessertCafes` |  | done |
 | 795 | `par_garden_bridges` | Garden footbridges over the river walk: planted bridges with benches and lights, walkable end to end | `pgfbx_` | `City/Paradise/GardenBridges` |  | done |
-| 796 | `par_sunrise_yoga_decks` | Sunrise decks on the east beaches: timber-free stone decks with mats, a juice bar and showers | `psrdx_` | `City/Paradise/SunriseDecks` |  | open |
+| 796 | `par_sunrise_yoga_decks` | Sunrise decks on the east beaches: timber-free stone decks with mats, a juice bar and showers | `psrdx_` | `City/Paradise/SunriseDecks` |  | done |
 | 797 | `pass_par_luge_track` | Photoreal pass on par_luge_track.py (job 752) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `plugx_` | `City/Paradise/LugeTrack` |  | open |
 | 798 | `pass_par_oyster_bars` | Photoreal pass on par_oyster_bars.py (job 753) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `poysx_` | `City/Paradise/OysterBars` |  | open |
 | 799 | `pass_par_secret_gardens` | Photoreal pass on par_secret_gardens.py (job 754) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `psgwx_` | `City/Paradise/SecretGardens` |  | open |
