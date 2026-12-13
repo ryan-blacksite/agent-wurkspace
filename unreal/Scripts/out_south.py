@@ -6,6 +6,11 @@ before they are queued, and their slabs and columns are claimed. Nothing else ch
 out_south.py on main: same label prefix osoux_, same folder City/Outskirts/South, same blocks
 (district_plan.theme_blocks("strip")), same builders.
 
+Second fix (job 132 `fix2_out_south`): in build_mall the arcade claim (block-local x 2000-2180, up to
+base + g1 + 50) was made before the marquee check (x 2000-2420, from base + g1 + 10), so the marquee
+always failed against the arcade's own claim. Both is_clear checks now run first, then both are claimed.
+Same prefix, folder, blocks and builders.
+
 SWARM.md job table, row 36, word for word:
 "The Strip: fountain hotels, marquees, clubs on the boulevard (south district)"
 
@@ -1347,6 +1352,8 @@ def build_mall(b, clear, rng, block, name):
     bw_front = (d - 200.0) / nb_front
     col_us = [-d / 2.0 + 100.0 + bw_front * i for i in range(nb_front + 1)]
     CLAIM_X = w / 2.0 + RIM + 40.0        # mf x the podium claim already reaches (1990)
+    # Fix 132: both is_clear checks run before either claim. The marquee (x 2000..2420, from g1 + 10) sits over
+    # the arcade's own claim (x 2000..2180, up to g1 + 50), so claiming the arcade first always failed the marquee.
     arcade_ok = True
     ax_cx, ax_cy = mf.world(CLAIM_X + 100.0, 0.0)     # 2000..2180: roof edge and columns
     ax0, ax1, ay0, ay1 = rect_bounds(ax_cx, ax_cy, 180.0, d, mf.yaw)
@@ -1354,11 +1361,6 @@ def build_mall(b, clear, rng, block, name):
                            what=f"mall arcade on {block}"):
         arcade_ok = False
         log(f"  mall on {block}: arcade roof and columns skipped (in the way above); shops stay open-fronted")
-    else:
-        clear.claim(ax0, ax1, ay0, ay1, s["base"] + g1 - 30.0, s["base"] + g1 + 50.0)
-        for u in col_us:
-            px, py = mf.world(w / 2.0 + 330.0, u)
-            clear.claim(px - 35.0, px + 35.0, py - 35.0, py + 35.0, s["base"] + 10.0, s["base"] + g1)
     marquee_ok = True
     mq_cx, mq_cy = mf.world(CLAIM_X + 220.0, 0.0)     # 2000..2420: marquee, face, bulbs, name
     mq0, mq1, mq_y0, mq_y1 = rect_bounds(mq_cx, mq_cy, 420.0, 1800.0, mf.yaw)
@@ -1366,7 +1368,12 @@ def build_mall(b, clear, rng, block, name):
                            what=f"mall marquee on {block}"):
         marquee_ok = False
         log(f"  mall on {block}: marquee skipped (in the way above); entrance stays open-fronted")
-    else:
+    if arcade_ok:
+        clear.claim(ax0, ax1, ay0, ay1, s["base"] + g1 - 30.0, s["base"] + g1 + 50.0)
+        for u in col_us:
+            px, py = mf.world(w / 2.0 + 330.0, u)
+            clear.claim(px - 35.0, px + 35.0, py - 35.0, py + 35.0, s["base"] + 10.0, s["base"] + g1)
+    if marquee_ok:
         clear.claim(mq0, mq1, mq_y0, mq_y1, s["base"] + g1 + 10.0, s["base"] + g1 + 180.0)
     mf.box("mall_core", "white_panel", -300.0, 0.0, 0.0, g1, w - 600.0, d - 600.0)
     for k, (fx, fyy, fyaw, L) in enumerate(((w / 2.0, 0.0, 0.0, d), (0.0, d / 2.0, 90.0, w), (0.0, -d / 2.0, -90.0, w))):
