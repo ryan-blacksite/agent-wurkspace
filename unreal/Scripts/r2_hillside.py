@@ -120,8 +120,8 @@ M = {}
 LOG = []
 COUNT = {}
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-eal = unreal.get_editor_subsystem(unreal.EditorAssetLibrary)
-mel = unreal.get_editor_subsystem(unreal.MaterialEditingLibrary)
+eal = unreal.EditorAssetLibrary
+mel = unreal.MaterialEditingLibrary
 
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
