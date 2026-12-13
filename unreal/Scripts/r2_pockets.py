@@ -129,6 +129,8 @@ def ism_actor(label, sm, mat_list, transforms, shadow=True):
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
     for i, m_ in enumerate(mat_list):
+        if isinstance(m_, str):
+            m_ = unreal.load_asset(m_)
         if m_ is not None:
             comp.set_material(i, m_)
     comp.set_editor_property("cast_shadow", shadow)
@@ -272,11 +274,11 @@ def build_bench(bt, cx, cy, yaw, gz):
     y0, y1 = cy - py * 100.0, cy + py * 100.0
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
     bt.box("bench_seat", mx - 110.0, mx + 110.0, my - 28.0, my + 28.0, gz + 45.0, gz + 57.0,
-           M["white"], yaw=yaw)
+           M["white"], yaw=yaw + 90.0)  # long axis along (px, py), same as the legs
     for sgn in (-1.0, 1.0):
         sx, sy = cx + px * 70.0 * sgn, cy + py * 70.0 * sgn
         bt.box("bench_leg", sx - 14.0, sx + 14.0, sy - 24.0, sy + 24.0, gz, gz + 45.0,
-               M["stone_dark"], yaw=yaw)
+               M["stone_dark"], yaw=yaw + 90.0)
 
 
 def build_bollard(bt, cx, cy, gz):
