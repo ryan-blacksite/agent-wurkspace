@@ -1716,7 +1716,7 @@ def make_house(name, W, D, floors, feats, hip=False):
 BW = 60.0       # border band width
 TB = 30.0       # cross band width
 TS = 1200.0     # cross band spacing
-SLAB = []
+PAVE_MESH = []
 
 
 def make_slab(name="SM_Prom_Slab"):
@@ -1730,8 +1730,8 @@ def make_slab(name="SM_Prom_Slab"):
 def pave_bank(bt, mats, axis, field_s, field_t, borders):
     """A paved strip: field slabs between cross bands over (along range field_s, lateral range field_t), plus border pieces
     [(s0, s1, t0, t1), ...]. axis 'x': along = x, lateral = y; axis 'y': along = y, lateral = x. All at PZ, butting."""
-    if not SLAB:
-        SLAB.append(make_slab())
+    if not PAVE_MESH:
+        PAVE_MESH.append(make_slab())
 
     def put(key, s0, s1, t0, t1):
         if s1 - s0 < 0.5 or t1 - t0 < 0.5:
@@ -1740,7 +1740,7 @@ def pave_bank(bt, mats, axis, field_s, field_t, borders):
             cx, cy, sx, sy = (s0 + s1) / 2, (t0 + t1) / 2, s1 - s0, t1 - t0
         else:
             cx, cy, sx, sy = (t0 + t1) / 2, (s0 + s1) / 2, t1 - t0, s1 - s0
-        bt.add("pave_" + key, SLAB[0], mats[key], xform(cx, cy, PZ, 0.0, sx / 100, sy / 100, 1.0), False)
+        bt.add("pave_" + key, PAVE_MESH[0], mats[key], xform(cx, cy, PZ, 0.0, sx / 100, sy / 100, 1.0), False)
         return 1
     n = 0
     for b in borders:
