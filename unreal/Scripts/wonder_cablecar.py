@@ -36,6 +36,14 @@ Rules this script keeps:
   with instanced parts, its origin at the cable grip so the PC can drive it along the cable.
 - No browns: whites, pale stone, greys, glass, brushed and dark metal, black, green planting, warm light. Invented
   names only, no people, no real brands.
+- Photoreal pass pass_wonder_cablecar (Muse Spark; base script by SubQ Savant). Same prefix, folder, stations,
+  towers, cables and cabin count; nothing moved, no new footprints. Changes, all inside the volumes the script
+  already checks and claims: (a) cabins get a pale stone interior floor, a warm ceiling glow disc, door sill
+  plates and a white reflective skirt stripe for the night read; (b) the station glass walls get dark sill and
+  head rails so the glazing reads as framed, not floating; (c) the back bar gets warm LED strips under each
+  bottle shelf and a pelmet cap over the mirror, plus vertical battens on the bar front; (d) each pylon gets an
+  access door with a lintel and a threshold step on its plinth; (e) one warm shadowless uplight at each tower
+  base (4 station lights + 6 tower uplights = 10 total, all shadowless).
 
 Run in the live editor (PC session only, after its districts):
     py "Scripts/wonder_cablecar.py"
@@ -537,6 +545,10 @@ def build_tower(t, sheave_z, yaw, b):
     f.box(b, "tower_plinth", M["concrete_w"], -70, 70, -70, 70, -50, 55)
     f.box(b, "tower_collar", M["dark"], -62, 62, -62, 62, 55, 90)
     f.box(b, "tower_trim", M["steel"], -66, 66, -66, 66, 90, 96)
+    # pass: access door on the plinth face with a lintel and a threshold step
+    f.box(b, "tower_door", M["dark"], -40, 40, 70, 74, 14, 244)
+    f.box(b, "tower_door_lintel", M["steel"], -46, 46, 69, 75, 244, 260)
+    f.box(b, "tower_door_step", M["stone_w"], -50, 50, 74, 114, -30, 14)
 
     def leg(su, sv, tt):
         r = 60.0 + (26.0 - 60.0) * tt
@@ -643,6 +655,12 @@ def build_cabin(n, x, y, z, yaw):
     cylz("c_dark", M["dark"], 0.0, 0.0, -374.0, -360.0, 138.0, 99.0)
     cylz("c_white", M["white"], 0.0, 0.0, -388.0, -374.0, 132.0, 95.0)
     cylz("c_led", M["glow"], 0.0, 0.0, -362.0, -359.0, 139.0, 100.0)
+    # pass: interior floor, ceiling glow, door sills, skirt stripe (all inside the cabin's own volume)
+    cylz("c_floor", M["stone_w"], 0.0, 0.0, -360.0, -356.5, 124.0, 88.0)
+    cylz("c_ceil", M["bulb"], 0.0, 0.0, -156.0, -153.0, 64.0, 46.0)
+    for s in (-1.0, 1.0):
+        box("c_dark", M["dark"], -56.0, 56.0, s * 96.0 - 4.0, s * 96.0 + 4.0, -361.0, -357.5)
+    cylz("c_stripe", M["glow_w"], 0.0, 0.0, -380.0, -378.0, 133.0, 96.0)
     # interior: two benches and a ceiling
     cylz("c_white", M["white"], 0.0, 0.0, -152.0, -146.0, 120.0, 86.0)
     for s in (-1.0, 1.0):
@@ -759,6 +777,12 @@ def build_station(tag, site, yaw, clear, b, name, bar_name, rng):
               (DECK + HALL_TOP) / 2 - 4, (DECK + HALL_TOP) / 2 + 4)
         f.box(b, "transom", M["dark"], -1000, 1000, s * 500 - 5, s * 500 + 5,
               (DECK + HALL_TOP) / 2 - 4, (DECK + HALL_TOP) / 2 + 4)
+    # pass: sill and head rails so each glass run reads as a framed wall, not floating panes
+    for s in (-1.0, 1.0):
+        f.box(b, "sill", M["dark"], s * 1000 - 5, s * 1000 + 5, -500, 500, DECK, DECK + 10)
+        f.box(b, "head", M["dark"], s * 1000 - 5, s * 1000 + 5, -500, 500, HALL_TOP - 50, HALL_TOP - 40)
+        f.box(b, "sill", M["dark"], -1000, 1000, s * 500 - 5, s * 500 + 5, DECK, DECK + 10)
+        f.box(b, "head", M["dark"], -1000, 1000, s * 500 - 5, s * 500 + 5, HALL_TOP - 50, HALL_TOP - 40)
     # cable opening frame at the line end, with the sheave beam the cable rides in the hall
     f.box(b, "portal", M["dark"], 990, 1010, -350, -330, DECK + 90, HALL_TOP - 20)
     f.box(b, "portal", M["dark"], 990, 1010, 330, 350, DECK + 90, HALL_TOP - 20)
@@ -898,6 +922,9 @@ def terrace(f, b, rng, name, bar_name):
     f.box(b, "bar_nose", M["white"], -830, -310, cb - 68, cb - 66, R + 106, R + 110)
     f.box(b, "bar_led", M["glow"], -820, -320, cb - 61, cb - 60, R + 98, R + 101, shadow=False)
     f.box(b, "bar_foot", M["steel"], -800, -340, cb - 78, cb - 74, R + 24, R + 27)
+    # pass: vertical battens on the bar front for a crafted read
+    for uu in range(-800, -319, 60):
+        f.box(b, "bar_batten", M["dark"], uu - 3, uu + 3, cb + 30, cb + 33, R + 6, R + 99)
     for uu in (-780.0, -660.0, -540.0, -420.0, -360.0):
         f.box(b, "bar_foot_arm", M["steel"], uu - 2, uu + 2, cb - 76, cb - 60, R + 24, R + 27)
     # back bar: cabinet, top, mirror, two shelves of lit bottles
@@ -907,7 +934,12 @@ def terrace(f, b, rng, name, bar_name):
     f.box(b, "back_mirror", M["glass_dark"], -800, -340, bb + 8, bb + 10, R + 108, R + 230)
     for zz in (R + 135.0, R + 180.0):
         f.box(b, "back_shelf", M["steel"], -800, -340, bb + 8, bb + 26, zz, zz + 3)
+        # pass: warm strip under each shelf front so the bottles glow at night
+        f.box(b, "shelf_led", M["bulb"], -800, -340, bb + 23, bb + 25, zz - 2.0, zz, shadow=False)
         bottles(f, b, zz + 3.0, bb + 17.0, -790.0, -350.0)
+    # pass: pelmet cap over the mirror with a warm wash
+    f.box(b, "back_pelmet", M["dark"], -800, -340, bb + 6, bb + 12, R + 228.0, R + 236.0)
+    f.box(b, "pelmet_led", M["bulb"], -800, -340, bb + 7, bb + 11, R + 226.5, R + 228.0, shadow=False)
     bottles(f, b, R + 111.0, cb + 16.0, -790.0, -350.0)
     # stools
     for k in range(5):
@@ -1144,6 +1176,10 @@ def run():
         clear.claim(t[0] - 105.0, t[0] + 105.0, t[1] - 105.0, t[1] + 105.0, t[2] - 60.0, t[3] - 60.0)
     tk, tn = towers_b.flush()
     log(f"towers: {len(towers)} built, {tn} instanced parts in {tk} actors")
+    # pass: one warm shadowless uplight at each tower base so the pylons read at night
+    for t in towers:
+        light(t[0], t[1] + 260.0, t[2] + 30.0, 600.0, 850.0)
+    log(f"tower uplights: {len(towers)}")
 
     cable_b = Batch(FOLDER + "/Cable", "cable")
     line_cabins = 0
