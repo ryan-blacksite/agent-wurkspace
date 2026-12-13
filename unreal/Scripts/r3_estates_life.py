@@ -41,6 +41,26 @@ What it does not do:
 Run in the live editor (PC session only, after job 193 r3_estates):
     py "Scripts/r3_estates_life.py"
 Log: r3_estates_life.txt next to this script.
+
+Dec 13 photoreal pass (job 453 `pass_r3_estates_life`, same prefix estl_, same folder
+City/Ring3/Estates/Life, edits this script in place: real thickness and materials, lit glass, no browns,
+no people). Nothing moves except the stem fix logged below; every footprint, claim box, light count and
+placement is unchanged. What changed:
+- topiary two-ball: the stem stopped at top + 70 while the upper ball starts at top + 89, so the upper
+  ball floated 19 cm over the stem (same in r3_estates.py, which this job does not touch). The stem now
+  runs to top + 95, buried in the upper ball. Same spot, same planter, same balls.
+- topiary ball: two satellite leaf masses flank the crown so it reads as clipped growth, not one smooth
+  sphere; the cone is now two stacked tiers (a clipped two-stage cone). Same planter, same footprint.
+- hedges: a sheared top slab (lighter leaf) under the leaf clumps, so the bay reads as a clipped hedge
+  with a cut top instead of a plain box with blobs on it.
+- lamp posts: a warm bulb core inside the lantern glass (emissive, no new light actor), a finial ball on
+  the cap, and the collar and upper base now overlap 1 cm into the parts above them instead of butt joints.
+- gate lanterns: a mid-rail cross on the glass (front/back and left/right bars), so the lantern reads as
+  framed panes.
+- cars: chrome belt trim, door seams, side mirrors on stalks, a front grille and valance, and twin steel
+  exhaust tips; the glasshouse, roof and footprint are unchanged.
+- pool loungers: a folded pale towel on one lounger and a small emissive candle on the side table (no new
+  light actor); the pair, table and deck spot are unchanged.
 """
 import math
 import os
@@ -395,6 +415,8 @@ def hedge_seg(b, clear, f, lx, ly, rng, length=600.0, depth=80.0, h=95.0):
         return False
     clear.claim(x0, x1, y0, y1, gs[0] - 60.0, top)
     f.box("hedge", "leaf", lx, ly, gs[0] - f.oz - 60.0, gs[1] - f.oz + h, depth, length - 10.0)
+    f.box("hedge_top", "leaf2", lx, ly, gs[1] - f.oz + h - 14.0, gs[1] - f.oz + h + 2.0, depth - 12.0,
+          length - 24.0)
     n = max(2, int(length // 90.0))
     for i in range(n):
         yy = ly - length / 2.0 + length * (i + 0.5) / n
@@ -419,10 +441,14 @@ def topiary(b, clear, f, lx, ly, kind=0, size=1.0):
     top = 80.0 * size
     if kind == 0:
         tf.ell("topiary", "leaf", 0.0, 0.0, top + 48.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
+        for sx in (-1.0, 1.0):                                 # satellite masses: clipped, not a smooth ball
+            tf.ell("topiary", "leaf2", sx * 35.0 * size, 0.0, top + 25.0 * size, 32.0 * size,
+                   30.0 * size, 30.0 * size)
     elif kind == 1:
-        tf.cone("topiary", "leaf", 0.0, 0.0, top - 5.0, top + 150.0 * size, 42.0 * size)
+        tf.cone("topiary", "leaf", 0.0, 0.0, top - 5.0, top + 110.0 * size, 42.0 * size)
+        tf.cone("topiary", "leaf2", 0.0, 0.0, top + 95.0 * size, top + 165.0 * size, 26.0 * size)
     else:
-        tf.cyl("topiary_stem", "bark", 0.0, 0.0, top - 5.0, top + 70.0 * size, 3.0)
+        tf.cyl("topiary_stem", "bark", 0.0, 0.0, top - 5.0, top + 95.0 * size, 3.0)
         tf.ell("topiary", "leaf", 0.0, 0.0, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
         tf.ell("topiary", "leaf", 0.0, 0.0, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0)
     bump("topiaries")
@@ -434,15 +460,17 @@ def lamp_post(f, lx, ly, z0, h=420.0):
     lantern and a cap. The base reaches 2 cm into the ground, never coplanar with it."""
     f.box("lamp_plate", "black", lx, ly, z0 - 2.0, z0 + 3.0, 44.0, 44.0)
     f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 40.0, 16.0)
-    f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
+    f.cyl("lamp_base", "black", lx, ly, z0 + 39.0, z0 + 60.0, 11.0)
     f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
-    f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 44.0, 8.0)
+    f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 43.0, 8.0)
     f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 44.0, z0 + h + 16.0, 30.0, 30.0)
+    f.ell("lamp_glow", "bulb", lx, ly, z0 + h - 14.0, 6.0, 6.0, 6.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             f.box("lamp_frame", "black", lx + sx * 14.0, ly + sy * 14.0, z0 + h - 44.0, z0 + h + 16.0, 3.0, 3.0)
     f.box("lamp_frame", "black", lx, ly, z0 + h - 48.0, z0 + h - 44.0, 36.0, 36.0)
     f.cone("lamp_cap", "black", lx, ly, z0 + h + 16.0, z0 + h + 46.0, 26.0)
+    f.ell("lamp_finial", "black", lx, ly, z0 + h + 44.0, 5.0, 5.0, 5.0)
     bump("garden lamps")
 
 
@@ -458,6 +486,8 @@ def gate_lantern(b, x, y, z):
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             f.box("gate_lantern_frame", "black", sx * 10.0, sy * 10.0, 160.0, 220.0, 2.5, 2.5)
+    f.box("gate_lantern_rail", "black", 0.0, 0.0, 188.0, 193.0, 24.0, 2.5)
+    f.box("gate_lantern_rail", "black", 0.0, 0.0, 188.0, 193.0, 2.5, 24.0)
     f.box("gate_lantern_cap", "black", 0.0, 0.0, 220.0, 226.0, 30.0, 30.0)
     f.cone("gate_lantern_finial", "black", 0.0, 0.0, 226.0, 250.0, 14.0)
     f.ell("gate_lantern_glow", "bulb", 0.0, 0.0, 190.0, 6.0, 6.0, 6.0)
@@ -474,6 +504,17 @@ def car(f, lx, ly, z0, yaw, paint):
     cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
     cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
     cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
+    for sy in (-1.0, 1.0):                                  # chrome belt trim, 1 cm proud of the body
+        cf.box("car_belt", "steel", -25.0, sy * 95.0, 76.0, 82.0, 230.0, 4.0)
+        cf.box("car_pillar", "black", -25.0, sy * 86.0, 78.0, 128.0, 10.0, 6.0)   # B-pillar over the glass
+        for sx in (60.0, -110.0):                           # door seams, half a cm proud
+            cf.box("car_seam", "black", sx, sy * 95.0, 30.0, 74.0, 2.0, 3.0)
+        cf.box("car_mirror_arm", "black", 55.0, sy * 97.75, 108.0, 112.0, 10.0, 7.5)
+        cf.box("car_mirror", paint, 55.0, sy * 104.0, 100.0, 122.0, 12.0, 8.0)
+    cf.box("car_grille", "black", 248.0, 0.0, 34.0, 58.0, 6.0, 110.0)
+    cf.box("car_valance", "black", 238.5, 0.0, 16.0, 30.0, 27.0, 190.0)
+    for sy in (-1.0, 1.0):                                  # twin steel exhaust tips past the rear valance
+        cf.rod("car_exhaust", "steel", -249.0, sy * 55.0, 30.0, 14.0, 4.0, pitch=90.0)
     for dx in (-160.0, 158.0):
         for dy in (-84.0, 84.0):
             cf.rod("car_tyre", "tyre", dx, dy, 36.0, 26.0, 36.0, roll=90.0)
@@ -493,9 +534,12 @@ def lounger_pair(f, lx, ly):
         lf.box("lounger_back", "stone_pale", -78.0, 0.0, 34.0, 78.0, 40.0, 56.0, pitch=28.0)
         for dx, dy in ((-70.0, -24.0), (-70.0, 24.0), (70.0, -24.0), (70.0, 24.0)):
             lf.box("lounger_leg", "black", dx, dy, -2.0, 19.0, 4.0, 4.0)
+    lf = f.sub(lx, ly - 110.0, 180.0)
+    lf.box("lounger_towel", "stone_pale", -40.0, 0.0, 35.0, 43.0, 44.0, 52.0)
     f.cyl("side_table_top", "stone_pale", lx, ly, 40.0, 43.0, 22.0)
     f.cyl("side_table_stem", "black", lx, ly, -1.0, 41.0, 2.5)
     f.cyl("side_table_foot", "black", lx, ly, -1.0, 2.0, 14.0)
+    f.ell("table_candle", "bulb", lx, ly, 47.0, 4.0, 4.0, 6.0)
     bump("pool loungers", 2)
 
 
