@@ -10,6 +10,16 @@ photoreal bar) and list what each pass found. A script handed in without them go
 **Dec 13, Ryan: no final passes on the city yet.** He'll clean up and move things around first. Until he says so, no
 city job goes to `cleanup` or `final`: no Kori/Astra, no Fable finish. Build-out, fix jobs and photoreal passes go on.
 
+**Dec 13, Ryan: the city is a utopia, a virtual world to hang out in.** His words: "We need to remember this needs to
+be utopia. Tons of places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!). Dubai + Vegas +
+Miami + bougie Chicago + Rodeo drive + Hawaii paradise ... all loaded with places to hang out and enjoy the ambiance of
+that place while talking to others. This is a virtual world!" Then: "That doesn't mean change a lot ... just add that
+stuff in everywhere." So every city job **adds** places where people gather and talk (clubs, bars, pubs, lounges,
+rooftop terraces with views, beach clubs, pools, cafes, plazas with seating) on top of what is built. Never tear out,
+move or swap a built building for this. The hangout layer is jobs 265-289 (see "Hangout layer" below). Open jobs that
+build new lots (Ring 3 191, 192, 198 and the cleanup jobs that fill empty blocks) give a good share of their new lots
+to hangout places too.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
@@ -136,6 +146,33 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 260 | `cl_hill_yellow` | Cleanup: Southern hills: grass, plants and rocks (PC Claude session only: landscape) | `cl260x_` | `City/Cleanup/Land` | | queued (PC) |
 | 261 | `cl_boulders` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` | | open |
 | 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | open |
+| 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | open |
+| 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | open |
+| 265 | `hang_rooftops` | Hangout layer (add-only): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars on the downtown tower and real-building roofs | `hrtx_` | `City/Hangout/Downtown` | 33 (PC order) | open |
+| 266 | `hang_business` | Hangout layer (add-only): Business District street life: cafe patios, wine bars, lounge terraces with fire pits, seating clusters in the plazas | `hbzx_` | `City/Hangout/Business` | 219 (PC order) | open |
+| 267 | `hang_riverwalk` | Hangout layer (add-only): River Walk: waterside bars and lounges on the walkways, a floating deck bar, an island plaza lounge, bank-top terraces | `hrwx_` | `City/Hangout/RiverWalk` | 56, 57, 58 (PC order) | open |
+| 268 | `hang_strip` | Hangout layer (add-only): The Strip nightlife (Vegas): club entries with rope lines, neon bar fronts, rooftop pool clubs on the hotels, lounge patios | `hstx_` | `City/Hangout/Strip` | 36, 241 (PC order) | open |
+| 269 | `hang_neon` | Hangout layer (add-only): Neon District: rooftop lounges, canal-side bars, club terraces round the globe | `hnex_` | `City/Hangout/Neon` | 43, 71 (PC order) | open |
+| 270 | `hang_marina` | Hangout layer (add-only): Marina and harbour walk: yacht club lounge, waterfront seafood patios, dock bars, a sunset deck | `hmrx_` | `City/Hangout/Marina` | 29, 47 (PC order) | open |
+| 271 | `hang_beach_club` | Hangout layer (add-only): Bay beach club (Miami/Hawaii): a sand beach on open shore with cabanas, daybeds, umbrellas, a beach bar, fire pits, palms | `hbcx_` | `City/Hangout/BeachClub` | 10, 13 (PC order) | open |
+| 272 | `hang_uptown` | Hangout layer (add-only): Uptown luxury street (Rodeo Drive): palm-lined boutique patios, a champagne bar, awning cafes, valet stands with lux cars | `hupx_` | `City/Hangout/Uptown` | 35, 237, 239 (PC order) | open |
+| 273 | `hang_arts` | Hangout layer (add-only): Arts District: gallery wine bars, courtyard cafes, a rooftop sculpture terrace bar | `hartx_` | `City/Hangout/Arts` | 37, 244 (PC order) | open |
+| 274 | `hang_northwest` | Hangout layer (add-only): Northwest: neighbourhood pubs, rooftop lounges on the apartments, a beer garden | `hnwx_` | `City/Hangout/Northwest` | 38, 246 (PC order) | open |
+| 275 | `hang_neighborhoods` | Hangout layer (add-only): Neighborhoods: corner cafes, pubs, a pool club at the resort apartments | `hnbx_` | `City/Hangout/Neighborhoods` | 39, 248 (PC order) | open |
+| 276 | `hang_oldtown` | Hangout layer (add-only): Old Town: rooftop tavernas with views (Athens), wine bars and cafe tables on the square | `hotx_` | `City/Hangout/OldTown` | 113, 249 (PC order) | open |
+| 277 | `hang_sports` | Hangout layer (add-only): Sports Quarter: sports bar patios, a rooftop watch lounge with big screens, a beer garden by the stadium | `hspx_` | `City/Hangout/Sports` | 114, 252 (PC order) | open |
+| 278 | `hang_gardens` | Hangout layer (add-only): Garden District: garden restaurant terraces, a conservatory tea lounge, a cocktail garden | `hgdx_` | `City/Hangout/Gardens` | 115, 253 (PC order) | open |
+| 279 | `hang_techpark` | Hangout layer (add-only): Tech Park: rooftop bars on the glass campus, food hall terraces, outdoor work-and-talk lounges | `htpx_` | `City/Hangout/TechPark` | 116, 255 (PC order) | open |
+| 280 | `hang_hillside` | Hangout layer (add-only): Hillside: lookout lounges, vineyard terrace bars, an infinity pool club with the view | `hhlx_` | `City/Hangout/Hillside` | 117, 251 (PC order) | open |
+| 281 | `hang_wellness` | Hangout layer (add-only): Wellness Quarter: juice bars, a thermal pool lounge, rooftop tea terraces, a spa cafe garden | `hwlx_` | `City/Hangout/Wellness` | 118, 250 (PC order) | open |
+| 282 | `hang_lakeside` | Hangout layer (add-only): Lakeside: lake deck bars, a floating lounge, the boathouse club terrace | `hlkx_` | `City/Hangout/Lakeside` | 191 (PC order) | open |
+| 283 | `hang_campus` | Hangout layer (add-only): The Campus: student bars, a rooftop cafe on the library, quad-side seating | `hcpx_` | `City/Hangout/Campus` | 192 (PC order) | open |
+| 284 | `hang_estates` | Hangout layer (add-only): The Estates: country club terrace bar, an estate park pavilion lounge, poolside cabanas (never inside a mansion lot) | `hesx_` | `City/Hangout/Estates` | 193 (PC order) | open |
+| 285 | `hang_fashion` | Hangout layer (add-only): Fashion Row: champagne bars, rooftop terraces on the flagships, boutique cafe patios | `hfsx_` | `City/Hangout/Fashion` | 194, 200 (PC order) | open |
+| 286 | `hang_market` | Hangout layer (add-only): Night Market: bar stalls, a rooftop beer terrace, lantern-lit seating courts | `hmkx_` | `City/Hangout/Market` | 195 (PC order) | open |
+| 287 | `hang_music` | Hangout layer (add-only): Music Row: a rooftop jazz terrace, bar patios outside the live rows, an outdoor stage lawn | `hmux_` | `City/Hangout/Music` | 196, 208 (PC order) | open |
+| 288 | `hang_cinema` | Hangout layer (add-only): Cinema Quarter: a rooftop cocktail bar, cafe patios, an outdoor screening lawn with loungers | `hcnx_` | `City/Hangout/Cinema` | 197, 263 (PC order) | open |
+| 289 | `hang_resort` | Hangout layer (add-only): Lagoon Resort (Hawaii): a swim-up bar, beach club daybeds, tiki bars, sunset cabanas | `hrsx_` | `City/Hangout/Resort` | 198 (PC order) | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -269,11 +306,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 190 | `ring3_roads` | Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | open |
 | 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | open |
 | 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | open |
-| 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | open |
+| 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | done (#432) |
 | 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | done (#420) |
 | 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | done (#423) |
 | 196 | `r3_music` | Music Row: a concert hall, live music bar rows with marquees, jazz clubs, record store rows, music lofts | `musx_` | `City/Ring3/Music` | 190 (PC order) | done (#427) |
-| 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | open |
+| 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | done (#431) |
 | 198 | `r3_resort` | The Lagoon Resort: a huge lagoon pool with sand edges, resort hotels, cabana rows, a beach club, villas | `rsrx_` | `City/Ring3/Resort` | 190 (PC order) | open |
 | 199 | `fix_pass_r2_sports` | Fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | done (#422) |
 | 200 | `fix_r3_fashion` | Fix on r3_fashion.py (base: main): see Fix jobs | `fshx_` | `City/Ring3/Fashion` |  | open |
@@ -475,6 +512,10 @@ over its original name when it merged. For 132 onward, edit the original script 
 
 **208 fix_r3_music.** (a) The live rows, jazz club, record row and lofts build depth on local x and width on local y, but `find_lot`, `plinth` and `claim_site` get them the other way round, so row ends hang off their plinths unchecked; keep all of them in the building's own axes. (b) `upper_windows` puts a solid black-metal box over every pane; build the frame from perimeter bars so lit windows show.
 
+**263 fix_r3_cinema.** (a) The marquee claim overlaps the forecourt bounds, so the forecourt `is_clear()` rejects the cinema's own claim, and the forecourt claim then blocks its own blade sign and ticket booth: on a clear flat lot you get a marquee but no blade sign, booth or forecourt paving. Check all the overlapping parts first, then claim their combined footprint. (b) The rooftop cinema building's 110 windows sit inside its 60 cm opaque walls (same y centres, 8 cm thick), so the five-storey facade looks blank. Split the walls round the window openings or move the window faces outside the wall surface.
+
+**264 fix_r3_estates.** (a) The full granite pool deck (z -130 to +2) and the coping enclose the water and steps, so pools render as stone slabs. Build deck and coping as perimeter strips with an open centre, allowing for the ground below. (b) The parasol panels' frame uses absolute z `z0 + 222` instead of `f.oz`, so on raised ground they float far above the pole; build that frame from `f.sub` or add `f.oz`. (c) Both entry wall strips cross the gate opening at `cx + 850` (the first runs to `cx + 1300`, the second starts at `cx + 400`), so the first walls off the gate and its claim skips the second. End each strip at the gate post on its own side to leave the 900 cm opening.
+
 ### City cleanup (209-262, Dec 13)
 From the PC's look-only camera walk of the whole city (`unreal/Jobs/CLEANUP_NOTES.md`, PR #383). Each job is one
 heading in that file (list below): read it for where, what's wrong and what done looks like.
@@ -546,6 +587,57 @@ Job to heading in `CLEANUP_NOTES.md`:
 - **260 `cl_hill_yellow`**: "Hills: Southern hills are flat yellow-green"
 - **261 `cl_boulders`**: "Hills: White low-poly boulders"
 - **262 `cl_garden_flank`**: "Hills: Bare steep flank under the hilltop gardens"
+
+### Hangout layer (265-289, Dec 13): add-only
+
+Ryan's design rule (top of this file): a utopia loaded with places to hang out, added in everywhere, nothing torn out.
+One job per district, plus downtown rooftops and a bay beach club. Each script is `unreal/Scripts/hang_<key>.py`.
+
+Rules for every hangout job:
+- **Additions only.** Destroy only your own prefix first. Never destroy, move or hide another job's actors. Find space
+  with `city_clear.Clearance(own_prefix="<prefix>")`: empty lots, plaza edges, wide sidewalks (keep at least 3 m of
+  clear walking width), waterfronts and roofs. Keep clear of lanes, crossings, doors, stairs, the tram line and the
+  River Walk walkways. A district with no room logs that and ends cleanly.
+- **Each place is somewhere you'd want to sit and talk:** seating clusters (lounge sofas, bar stools at a counter,
+  dining tables), a bar with a back-bar and lit bottles, warm light (string lights, lanterns, uplights, fire pits),
+  shade (umbrellas, pergolas, awnings), planting (palms, planters), glass rails on any edge over 1 m high, and a lit name
+  sign with an invented name. Meshes built at run time the way the other photoreal scripts do it; no engine cubes, no
+  people, no real brands, no browns on facades.
+- **Roofs** (Athens-style views): find them with a downward trace the way `city_rooftops.py` does. Use a flat free roof
+  at least 12 m x 12 m and at least 15 m up, keep 4 m from rooftop plant (`rtopx_`), cranes, helipads and hatches, and
+  put a glass rail round the edge. Never on Ryan's tower (the clearance check's protected area).
+- **Mix the looks** by district theme: Dubai (gold, glass, infinity edges), Vegas (neon, marquees, pool clubs), Miami
+  (pastel, palms, cabanas), upscale Chicago (dark glass, brass, lounges), Rodeo Drive (palms, boutique patios),
+  Hawaii (thatch, tiki torches, sand).
+- Aim for 6 to 12 places per district where space allows, at least two of them on a roof or with a water or skyline
+  view. Log each place and where it went.
+- Self-review passes per `RULES.md` before handing in. No final pass (Ryan's hold).
+
+- **265 `hang_rooftops`** (`hang_rooftops.py`): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars on the downtown tower and real-building roofs.
+- **266 `hang_business`** (`hang_business.py`): Business District street life: cafe patios, wine bars, lounge terraces with fire pits, seating clusters in the plazas.
+- **267 `hang_riverwalk`** (`hang_riverwalk.py`): River Walk: waterside bars and lounges on the walkways, a floating deck bar, an island plaza lounge, bank-top terraces.
+- **268 `hang_strip`** (`hang_strip.py`): The Strip nightlife (Vegas): club entries with rope lines, neon bar fronts, rooftop pool clubs on the hotels, lounge patios.
+- **269 `hang_neon`** (`hang_neon.py`): Neon District: rooftop lounges, canal-side bars, club terraces round the globe.
+- **270 `hang_marina`** (`hang_marina.py`): Marina and harbour walk: yacht club lounge, waterfront seafood patios, dock bars, a sunset deck.
+- **271 `hang_beach_club`** (`hang_beach_club.py`): Bay beach club (Miami/Hawaii): a sand beach on open shore with cabanas, daybeds, umbrellas, a beach bar, fire pits, palms.
+- **272 `hang_uptown`** (`hang_uptown.py`): Uptown luxury street (Rodeo Drive): palm-lined boutique patios, a champagne bar, awning cafes, valet stands with lux cars.
+- **273 `hang_arts`** (`hang_arts.py`): Arts District: gallery wine bars, courtyard cafes, a rooftop sculpture terrace bar.
+- **274 `hang_northwest`** (`hang_northwest.py`): Northwest: neighbourhood pubs, rooftop lounges on the apartments, a beer garden.
+- **275 `hang_neighborhoods`** (`hang_neighborhoods.py`): Neighborhoods: corner cafes, pubs, a pool club at the resort apartments.
+- **276 `hang_oldtown`** (`hang_oldtown.py`): Old Town: rooftop tavernas with views (Athens), wine bars and cafe tables on the square.
+- **277 `hang_sports`** (`hang_sports.py`): Sports Quarter: sports bar patios, a rooftop watch lounge with big screens, a beer garden by the stadium.
+- **278 `hang_gardens`** (`hang_gardens.py`): Garden District: garden restaurant terraces, a conservatory tea lounge, a cocktail garden.
+- **279 `hang_techpark`** (`hang_techpark.py`): Tech Park: rooftop bars on the glass campus, food hall terraces, outdoor work-and-talk lounges.
+- **280 `hang_hillside`** (`hang_hillside.py`): Hillside: lookout lounges, vineyard terrace bars, an infinity pool club with the view.
+- **281 `hang_wellness`** (`hang_wellness.py`): Wellness Quarter: juice bars, a thermal pool lounge, rooftop tea terraces, a spa cafe garden.
+- **282 `hang_lakeside`** (`hang_lakeside.py`): Lakeside: lake deck bars, a floating lounge, the boathouse club terrace.
+- **283 `hang_campus`** (`hang_campus.py`): The Campus: student bars, a rooftop cafe on the library, quad-side seating.
+- **284 `hang_estates`** (`hang_estates.py`): The Estates: country club terrace bar, an estate park pavilion lounge, poolside cabanas (never inside a mansion lot).
+- **285 `hang_fashion`** (`hang_fashion.py`): Fashion Row: champagne bars, rooftop terraces on the flagships, boutique cafe patios.
+- **286 `hang_market`** (`hang_market.py`): Night Market: bar stalls, a rooftop beer terrace, lantern-lit seating courts.
+- **287 `hang_music`** (`hang_music.py`): Music Row: a rooftop jazz terrace, bar patios outside the live rows, an outdoor stage lawn.
+- **288 `hang_cinema`** (`hang_cinema.py`): Cinema Quarter: a rooftop cocktail bar, cafe patios, an outdoor screening lawn with loungers.
+- **289 `hang_resort`** (`hang_resort.py`): Lagoon Resort (Hawaii): a swim-up bar, beach club daybeds, tiki bars, sunset cabanas.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
@@ -620,6 +712,8 @@ no people, no real brands, invented names, no browns on facades.
     behind a gate, a rooftop cinema with a screen and loungers, cinema cafe rows, film lofts.
   - **198 The Lagoon Resort (`resort`):** one huge lagoon pool with sand edges and palms across the `lagoon_pool` blocks,
     resort hotels round it, cabana rows, a beach club, resort villas.
+- **Ryan's utopia rule (Dec 13) for the open ring 3 jobs (191, 192, 198):** give a good share of each district's lots
+  to hangout places (lakeside bars, a student bar street, swim-up and beach bars) on top of the listed uses.
 
 ## City run order (Dec 12): districts first, then what stands on them
 
