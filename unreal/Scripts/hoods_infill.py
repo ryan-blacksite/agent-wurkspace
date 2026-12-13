@@ -60,8 +60,8 @@ Rules this script keeps:
   shadows.
 
 Run in the live editor (PC session only, after job 39 out_southwest has run):
-    py "Scripts/fix_hoods_infill.py"
-Log: fix_hoods_infill.txt next to this script.
+    py "Scripts/hoods_infill.py"
+Log: hoods_infill.txt next to this script.
 
 Fixes vs hoods_infill.py on swarm/hoods_infill (reviewed against the base):
 - (a) pool_house: the house frame was Frame(b, cx, cy, 30.0, 0.0), i.e. world (-1500, 1600, z 30). It is now

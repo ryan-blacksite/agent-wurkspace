@@ -1,8 +1,9 @@
-"""uptown_life: Uptown street life (job 87 of the office swarm).
+"""fix_uptown_life: fix job 123 for uptown_life.py (job 87, base: main).
 
-SWARM.md job table, row 87, word for word:
-"Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms"
-(prefix upl_, folder City/Outskirts/North/Life, needs 35, 80).
+SWARM.md "Fix jobs", row 123, word for word:
+"**123 `fix_uptown_life`** (`uptown_life.py`): (a) the car obstacle check rejects job 34's pitched road segments
+(`oroadx_`), so sloped streets get no cars: leave the road surface out of the car check. (b) the body pitch sign is the
+opposite of the wheels on a grade: tilt the body and glass the same way as the wheels."
 
 SWARM.md, "Wave 2 (Ryan, Dec 12 night): jobs 80-111", the layer that binds this job, word for word:
 "2. **Streets and blocks (87-93):** street life, parks and buses on top of the buildings. Stand everything on
@@ -16,7 +17,9 @@ SWARM.md, "Themes for 35, 37, 38 and 39", the Uptown theme this job dresses, wor
   sidewalks, valet drop-offs."
 
 What it builds (label prefix upl_, folder City/Outskirts/North/Life, new assets only in
-/Game/City/Outskirts/North/Life), on job 34's streets through Uptown (the north district, outskirts_plan "north":
+/Game/City/Outskirts/North/Life): exactly what uptown_life.py builds, which this script supersedes — run this
+instead of uptown_life.py (same prefix, so it destroys the old upl_* actors first and rebuilds them fixed; on merge
+this file replaces uptown_life.py). On job 34's streets through Uptown (the north district, outskirts_plan "north":
 cols A-D, rows N3-N5), read at run time by tracing what job 34 laid:
 - Lux cars: parked along both kerbs and moving in both lanes of every Uptown street between the junctions, driving on
   the right as street_traffic.py does (+y is right of +x). About 7 in 10 are luxury models (coupes, grand tourers,
@@ -42,6 +45,14 @@ Rules kept:
   for cars and median beds); nothing is placed on the boulevard's sidewalks (job 68's terraces) or within 9 m of a
   junction (crossings and stop bars stay clear).
 - Repeated parts are instanced (one ISM actor per part key and material or mesh). Lights never cast shadows.
+
+Fixes vs uptown_life.py on main (the two review points, nothing else changes):
+- (a) place_car() no longer lets job 34's pitched street-surface pieces fail the obstacle check: on a grade their
+  axis-aligned bounds stand taller than city_clear.SURFACE_H and poke up into the car box, even though the car sits
+  on that surface by design (S.road already confirmed carriageway under the car's nose, middle and tail). The new
+  car_is_clear() leaves those road-surface labels out of the car check and still rejects anything else.
+- (b) put() tilts every car part nose-up with a nose-up grade (pitch + grade) instead of nose-down (pitch - grade),
+  so the body and glass sit the same way as the wheel positions on a hill.
 
 Run in the live editor (PC session only), after jobs 34, 35 and 80:
     py "Scripts/uptown_life.py"
@@ -572,8 +583,10 @@ def put(B, key, mesh, mat, car, lx, ly, lz, sx=100.0, sy=100.0, sz=100.0, pitch=
     gr = math.radians(car.get("grade", 0.0))   # nose-up grade of the road under the car, degrees
     x, y = to_world(car["x"], car["y"], car["yaw"], lx, ly)
     z = car["z"] + lz * math.cos(gr) + lx * math.sin(gr)
+    # Fix (b): a nose-up grade needs a nose-up pitch (Unreal positive pitch raises the +x nose), the same way
+    # the wheel positions already climb with lx * sin(gr). The old `- grade` dipped the nose into the hill.
     B.add(key, mesh, mat, xform(x, y, z, car["yaw"], sx / 100.0, sy / 100.0, sz / 100.0,
-                                pitch=pitch - car.get("grade", 0.0), roll=roll), shadow)
+                                pitch=pitch + car.get("grade", 0.0), roll=roll), shadow)
 
 
 def build_car(B, M, G, car):
@@ -631,6 +644,36 @@ def pick_car(rng, x, y, yaw, moving, lux_only=False):
     return {"x": x, "y": y, "yaw": yaw, "kind": kind, "paint": paint, "badge": badge, "lux": lux}
 
 
+# Fix (a): job 34 lays its streets as pitched solid boxes (out_roads.pbox), so on a grade an asphalt /
+# kerb / sidewalk segment's axis-aligned bounds stand taller than city_clear.SURFACE_H and poke up into the car
+# box — the check reads the road itself as an obstacle and sloped streets get no cars. These labels are street
+# surface the car sits on or beside by design (S.road already confirmed carriageway under its nose, middle and
+# tail), so the car check leaves them out. Everything else — lamps, trees, walls, other cars — still blocks.
+ROAD_SURFACE = ("oroadx_asph", "oroadx_kerb", "oroadx_walk", "oroadx_corner_pad", "oroadx_fillet_pad")
+
+
+def car_is_clear(clear, x0, x1, y0, y1, z0, z1, what):
+    """Like clear.is_clear, but job 34's road surface never blocks (fix a)."""
+    why = clear.blocked_by(x0, x1, y0, y1, z0, z1, margin=10.0)
+    if why is None:
+        return True
+    if not why.startswith(ROAD_SURFACE):
+        clear.skipped += 1
+        log("skip %s: blocked by %s" % (what, why))
+        return False
+    # The first blocker is the road surface the car stands on; fail only if something else is in the way too.
+    q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+    for i in clear._hits(q, 10.0):
+        who = clear.boxes[i][1]
+        if who.startswith(ROAD_SURFACE):
+            continue
+        clear.skipped += 1
+        log("skip %s: blocked by %s (road surface left out of the check)" % (what, who))
+        return False
+    log("car check %s: only job 34's road surface in the way (%s), left out" % (what, why))
+    return True
+
+
 def place_car(B, clear, S, M, G, car, what):
     k = KINDS[car["kind"]]
     gz = []
@@ -651,8 +694,8 @@ def place_car(B, clear, S, M, G, car, what):
     c, s = abs(math.cos(math.radians(car["yaw"]))), abs(math.sin(math.radians(car["yaw"])))
     hl, hw = k["len"] / 2.0 + 5.0, k["bw"] + 3.0
     hx, hy = c * hl + s * hw, s * hl + c * hw
-    if not clear.is_clear(car["x"] - hx, car["x"] + hx, car["y"] - hy, car["y"] + hy, g + 4.0, g + 200.0,
-                           margin=10.0, what=what):
+    if not car_is_clear(clear, car["x"] - hx, car["x"] + hx, car["y"] - hy, car["y"] + hy, g + 4.0,
+                         g + 200.0, what):
         return False
     build_car(B, M, G, car)
     clear.claim(car["x"] - hx, car["x"] + hx, car["y"] - hy, car["y"] + hy, g, g + 200.0)

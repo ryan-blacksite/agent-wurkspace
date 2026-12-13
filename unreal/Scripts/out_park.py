@@ -1,4 +1,4 @@
-"""out_park (SWARM.md job 9): the bayfront park, built as a designed city park.
+"""fix_out_park (SWARM.md job 125): review fixes for out_park.py (job 9, base: main).
 
 Ryan (Dec 9): "there's still a lot of work to be done ... details are good in some places and absolute dog shit in
 other places. All you gotta do is look around."
@@ -20,6 +20,16 @@ SM_ParkX_SlatBack / SM_ParkX_Bar) instead of engine cubes, with pale-grey compos
 Z_PATH) instead of zero-thickness planes; bark is a cool grey (no brown) and bench/mulch/stem browns
 are gone; the plaza kerb ring gets one even top (the old ring alternated +/-0.5). No glass in the
 park, so no lit glass to add; lighting stays with the life jobs.
+
+Dec 13 fix pass (this script, job 125 `fix_out_park`, same prefix `parkx_`, same folder
+`Bay/ParkDetail`): two review findings, nothing else moves (every position, size, top and material is
+exactly as in out_park.py on main; the two fixes are logged):
+(a) bench back slats shared the `bench_slat` batch key with the seat slats, so the one instanced
+actor `parkx_bench_slat` rendered every slat with the seat mesh (SM_ParkX_SlatSeat): the back slats
+get their own key `bench_slat_back` (actor `parkx_bench_slat_back` with SM_ParkX_SlatBack).
+(b) the plaza kerb ring's 26 segments still overlapped: each box was a full chord long, but flat-ended
+boxes on a curve overlap at the inner edge. Each segment is now sized to the inner-edge butt length
+2*(rr-halfwidth)*tan(pi/26), so neighbours meet edge to edge with no overlap and no shared faces.
 
 What it builds (label prefix parkx_, folder Bay/ParkDetail, every part one instanced actor):
 - Grass: one plane over the whole old lawn at z -3798.4 with M_ParkX_Grass: a generated blade texture (two
@@ -1108,8 +1118,8 @@ def bench(bt, mats, meshes, cx, cy, face_yaw):
     for k in range(5):                                       # seat slats, 9 cm wide, 1.5 cm gaps
         bt.add("bench_slat", seat, [mats["slat"]],
                xform(*at(-20.0 + k * 10.5, 0.0, z + 46.0), face_yaw))
-    for k in range(2):                                       # back slats
-        bt.add("bench_slat", back, [mats["slat"]],
+    for k in range(2):  # back slats (fix 125a: own batch key so they use the back mesh)
+        bt.add("bench_slat_back", back, [mats["slat"]],
                xform(*at(-26.0, 0.0, z + 64.0 + k * 11.0), face_yaw))
     for sg in (-1, 1):
         bt.add("bench_frame", bar, [mats["metal"]],
@@ -1541,14 +1551,17 @@ def run():
     # plaza tree pit
     pit_n = 26
     rr = PIT_R + 9.0
-    chord = 2.0 * rr * math.sin(math.pi / pit_n) * 1.0     # butt joints: no overlap, so the even tops never share a face
+    # Butt joints with no overlap: flat-ended boxes on a curve overlap at the inner edge when they are a full
+    # chord long, so each segment is sized to the inner-edge butt length 2*(rr-halfwidth)*tan(pi/n) (width is
+    # 18 cm, halfwidth 9). Neighbours meet edge to edge; no two share a face.
+    chord = 2.0 * (rr - 9.0) * math.tan(math.pi / pit_n)
     ztop = Z_KERB_H + 1.5     # photoreal pass: one even top (the old ring alternated +/-0.5, a castellation)
     for i in range(pit_n):
         a = 2.0 * math.pi * i / pit_n
         bt.add("kerb_ring", CUBE, [mats["kerb"]],
                xform(PC[0] + math.cos(a) * rr, PC[1] + math.sin(a) * rr, (Z_KERB_BOT + ztop) / 2.0,
                      math.degrees(a) + 90.0, chord / 100.0, 0.18, (ztop - Z_KERB_BOT) / 100.0))
-    L.append("kerb ring: evened to a uniform top z %.1f (was alternating +/-0.5)" % ztop)
+    L.append("kerb ring: uniform top z %.1f; 26 segments at inner-edge butt length %.2f cm (fix 125b: no overlap)" % (ztop, chord))
     bt.disc("pit_grass", PC[0], PC[1], Z_PIT, 1.2, PIT_R - 8.0, mats["grass"])
     # benches
     nb = 0

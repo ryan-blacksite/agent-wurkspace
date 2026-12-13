@@ -1,4 +1,17 @@
-"""bay_trees_detail: real street trees.
+"""fix_bay_trees_detail: fix job 126 on bay_trees_detail.py (base: main).
+
+Ryan's request (SWARM.md job 126, word for word): "removing the old `blob` guard changed how many
+random numbers each crown draws, so every later tree changes size. Draw the same numbers as before
+so heights and crowns match."
+
+What changed: in `build_tree`'s crown loop the photoreal pass dropped the `blob and` guard on the
+yellow-green highlight draw (`if hf > 0.45 and rng.random() < 0.20`), so every upper-crown clump
+drew a highlight number where before only blob clumps did -- shifting the shared `random.Random(12)`
+stream so every later tree changed height and crown size. The loop draws one roll per clump again
+(same 0.55 threshold as before) and draws the highlight number only on a blob roll in the upper
+crown, exactly as before; the same roll picks the blob/blobB variant (under 0.40 takes blobB), so
+no extra numbers are drawn and every clump is still a faceted blob. Nothing else changed: same
+label prefix, same folder, same trunk spots from the committed source file, same builders.
 
 Ryan (SWARM.md job 5): "Street trees are spheres on sticks: `bay_trees_trunks` (102 trunks),
 `bay_trees_crowns_leaf` (55 crowns), `bay_trees_crowns_leaf2` (103 crowns). Palms (`bay_trees_palms`,
@@ -15,8 +28,8 @@ crown (about as wide as the tree is tall, never under 5 m) of 10-14 small flatte
 low-poly blobs in two variants, randomly scaled and turned, with sky gaps between them,
 in three greens plus a yellow-green highlight (lighter towards the top).
 
-Photoreal pass (pass_bay_trees_detail, Wave 2 layer 3: detail and props): edits this
-script in place, same prefix, same folder. Real meshes instead of engine shapes
+Photoreal pass (pass_bay_trees_detail, Wave 2 layer 3: detail and props): edits that script in
+place, same prefix, same folder. Real meshes instead of engine shapes
 (the faceted blob replaces the engine-sphere clumps; the grate is a generated
 slatted-metal mesh, not an engine cylinder), real thickness and materials (neutral
 grey bark, no browns; dark metal grate), lit-glass N/A, no people. Tree spots,
@@ -425,11 +438,19 @@ def build_tree(bt, x, y, g, rng, mats, meshes):
         hf = max(0.0, min(1.0, (cz - (zc - rz)) / (2.0 * rz)))
         score = hf + rng.uniform(-0.32, 0.32)
         tone = "deep" if score < 0.36 else ("mid" if score < 0.70 else "light")
-        # every clump is a faceted low-poly blob (two variants alternate so neighbours differ);
-        # the engine sphere survives only as a last-resort fallback when both blobs failed to build
-        use_b = meshes.get("blobB") is not None and rng.random() < 0.40
+        # fix 126: the pass dropped the old `blob and` guard on the highlight draw, so clumps
+        # that used to be spheres drew an extra number and every later tree changed size. One roll
+        # per clump again (same 0.55 threshold as before); the highlight number is drawn only on a
+        # blob roll in the upper crown, exactly as before. The same roll picks the blob variant
+        # (under 0.40 takes blobB), so no extra numbers are drawn and every clump stays a blob.
+        # The engine sphere survives only as a last-resort fallback when both blobs failed to build.
+        if meshes.get("blob") is None and meshes.get("blobB") is None:
+            blob_roll = 1.0     # no blob to draw for: same as the old guard (no number drawn)
+        else:
+            blob_roll = rng.random()
+        use_b = blob_roll < 0.40
         mesh = meshes.get("blobB" if use_b else "blob") or meshes.get("blob") or meshes.get("blobB")
-        if hf > 0.45 and rng.random() < 0.20:
+        if blob_roll < 0.55 and hf > 0.45 and rng.random() < 0.20:
             tone = "hi"                                     # some yellow-green highlight, upper crown only
         tilt = 26.0
         t_ = xform(cx, cy, cz, rng.uniform(0.0, 360.0), a / 50, b / 50, c / 50,
@@ -464,7 +485,9 @@ def run():
     for lab in REMOVES:
         if lab in acts:
             L.append("%s still in level: left alone (this pass never destroys it)" % lab)
-    src = os.path.splitext(__file__)[0] + "_source.json"
+    # This fix script runs under its own file name, but it builds from job 5's committed
+    # source file (it must NOT read fix_bay_trees_detail_source.json, which does not exist).
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bay_trees_detail_source.json")
     if not os.path.exists(src):
         raise RuntimeError("source file missing: %s" % src)
     with open(src, encoding="utf-8") as _f:
