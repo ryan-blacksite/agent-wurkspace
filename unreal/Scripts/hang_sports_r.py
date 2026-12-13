@@ -60,8 +60,8 @@ Rules this script keeps:
   job's actor.
 - Every piece it places is a mesh built here at run time in memory (the MD/chamfered-box recipe of
   city_rooftops.py and street_life.py, assets SM_Hspx_* in /Game/City/Hangout/Sports), placed by instancing: one
-  InstancedStaticMeshComponent actor per part across the district. The only engine shape left is the 1 cm
-  festoon wire cylinder between two bulb points (r2_oldtown_life.py's fix 166 pattern), never a visible block.
+  InstancedStaticMeshComponent actor per part across the district. No engine shape is left: even the 1 cm
+  festoon wire between two bulb points is a generated drum mesh (photoreal pass, below), never a visible block.
 - Materials are existing assets only, loaded before anything is destroyed, so a missing material stops the run
   with the old hspx_ build intact. No people, no real brands, invented names and invented teams only, no browns.
 - Real point lights are few (two or three per place) and cast no shadows; bulbs, coals, glow strips, screen faces
@@ -71,6 +71,25 @@ Run in the live editor (PC session only, after jobs 114 r2_sports and 252 cl_spo
     py "Scripts/hang_sports_r.py"
 Log: hang_sports_r.txt next to this script.
 Model: Muse Spark 1.3
+
+Photoreal pass (job 480 `pass_hang_sports`, Dec 13; edits this script in place, same hspx_ prefix, same folder,
+same places found the same way, same seeds - the script on main is hang_sports_r.py): the festoon wire's engine
+cylinder is now a generated drum mesh; the lit screen face sits recessed 2 cm behind a stepped frame bezel
+instead of as a slab proud of the bezel; planter lips are hollow stone coping round visible soil instead of
+solid slabs burying it (and the canopy rim is closed); bottle glass no longer casts shadows. Fixes for pieces
+plainly floating or overlapping: festoon bulbs hung 2 cm below their holders; the lantern head floated 4 cm
+over its pole with its corner posts clear of the pole top; glass rail panels stopped 2 cm short of the top
+rail; the stool foot ring floated inside the splayed legs and its back posts started outside the seat; the
+counter stone body floated 10 cm at the bartender side and its foot-rail brackets started in front of the
+stone between the front slats; name and team lettering floated 3-6 cm off its boards; the under-crown glow
+strip hung 1 cm below the back-bar crown. Moves, all logged in the hand-in: the first beer-garden fire pit's
+side chairs turned to face it (they faced away); the rooftop south planter bed moved east clear of the bar
+back-bar upright it embedded in; the beer-garden end planter beds moved inboard clear of the banner posts
+they buried; the beer-garden lantern moved out of the back-bar shelves its pole rose through; the rooftop
+side glass rails inset 10 cm so their shoes no longer hang off the deck edge; the rooftop long planter bed
+moved north off the deck edge and out of the glass rail; beer-garden benches moved from under the table
+ends to its sides and the two outer beer tables dropped (their tops overlapped the next tables' by 90 cm).
+Unused bark/screen-white materials dropped; the bump() counter no longer double-counts a first call.
 """
 import math
 import os
@@ -111,7 +130,6 @@ MATS = {
     "brass": [SF + "MI_SF_BrassGold"],
     "glass": [SF + "MI_SF_Glass"],
     "screen": [SG + "M_SGN_GlowCool"],
-    "screen_white": [SG + "M_SGN_GlowWhite"],
     "glow_warm": [SG + "M_SGN_GlowWarm"],
     "sofa_grey": ["/Game/Materials/Lobby/M_Lobby_SofaGrey"],
     "fabric_grey": ["/Game/Floors89/V2/M_F89V2_FabricGrey"],
@@ -119,7 +137,6 @@ MATS = {
     "planter": [LX + "M_Lifex_PlanterStone"],
     "soil": [LX + "M_Lifex_Soil"],
     "leaf_shrub": ["/Game/Bay/ParkDetail/MI_ParkX_Leaf_shrub_a"],
-    "bark": [LX + "MI_Lifex_BarkDark"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
     "flower_red": [LX + "M_Lifex_FlowerRed"],
     "umb_cream": [LX + "M_Lifex_UmbCream"],
@@ -194,7 +211,7 @@ def log(msg):
 
 
 def bump(key, n=1):
-    COUNT[key] = COUNT.get(key, n) + n
+    COUNT[key] = COUNT.get(key, 0) + n
 
 
 def load_materials():
@@ -535,7 +552,9 @@ def build_meshes():
     # bar counters (stone body, pale top, dark panelled front, brass foot rail), per length
     for L in (700, 500, 300):
         t = MD()
-        _box(t, -35, 35, -L / 2, L / 2, 10, 102, 2)
+        # photoreal fix: the stone body started at z10, floating over the bartender side (only the front
+        # base plate reached the floor); it now stands 2 cm off the deck on the dark plinth plate
+        _box(t, -35, 35, -L / 2, L / 2, 2, 102, 2)
         mesh_asset(f"counter{L}_stone", t, "stone")
         t = MD()
         _box(t, -48, 48, -L / 2 - 15, L / 2 + 15, 100, 109, 2)
@@ -550,7 +569,9 @@ def build_meshes():
         t = MD()
         t.bar((52, -L / 2 + 30, 24), (52, L / 2 - 30, 24), 3.5)
         for yy in (-L / 4, 0.0, L / 4):
-            t.bar((37, yy, 24), (52, yy, 24), 2.5)
+            # photoreal fix: brackets started at the slat face (x37), floating in the gaps between slats;
+            # they now start inside the stone front (x35) so every bracket is anchored
+            t.bar((33, yy, 24), (52, yy, 24), 2.5)
         mesh_asset(f"counter{L}_brass", t, "brass")
     # back-bars: dark uprights and back panel, pale shelves (tops at 71/121/171/221)
     for L in (700, 500, 300):
@@ -572,12 +593,14 @@ def build_meshes():
     t = MD()
     for sx, sy in ((-14, -14), (-14, 14), (14, -14), (14, 14)):
         t.bar((sx * 19 / 14.0, sy * 19 / 14.0, 0), (sx, sy, 47), 3.0)
-    t.ring_bars(0, 0, 20, 18, 2.0, 20)
+    # photoreal fix: the foot ring was a 36 cm circle floating inside the splayed legs (23.9 cm radius at
+    # z20); at r23.5 its bars meet the legs, and the back posts now start inside the seat's underside
+    t.ring_bars(0, 0, 20, 23.5, 2.0, 20)
     for sy in (-14.0, 14.0):
-        t.bar((-16, sy, 44), (-20, sy * 13 / 14.0, 92), 2.8)
+        t.bar((-12, sy * 11 / 14.0, 44), (-20, sy * 13 / 14.0, 92), 2.8)
     _box(t, -23, -19, -16, 16, 82, 94, 1.5)
     mesh_asset("stool_frame", t, "dark_metal")
-    # barrel table: round stone top on a dark drum (standing height 105)
+    # barrel table: round stone top on a dark drum (standing height 110)
     t = MD()
     t.lathe(0, 0, [(100, 40), (106, 46), (110, 46)], 24, top=True, bottom=True)
     mesh_asset("barrel_top", t, "table_top")
@@ -608,10 +631,16 @@ def build_meshes():
         mesh_asset(f"screen{W}_back", t, "black")
         t = MD()
         _box(t, 0, 12, -W / 2 - 8, W / 2 + 8, -8, H + 8, 1.5)
-        _box(t, 12, 22, -W / 2 - 2, W / 2 + 2, -2, H + 2, 1.0)
+        # photoreal pass: the bezel step is now a frame of four bars round the face (inner edges 2 cm
+        # over the face edges), so the lit face at x17-20 sits recessed 2 cm behind the frame front (x22)
+        # instead of a slab stuck 4 cm proud of a solid bezel block
+        _box(t, 12, 22, -W / 2 - 2, -W / 2 + 10, -2, H + 2, 1.0)
+        _box(t, 12, 22, W / 2 - 10, W / 2 + 2, -2, H + 2, 1.0)
+        _box(t, 12, 22, -W / 2 + 10, W / 2 - 10, -2, 10, 1.0)
+        _box(t, 12, 22, -W / 2 + 10, W / 2 - 10, H - 10, H + 2, 1.0)
         mesh_asset(f"screen{W}_bezel", t, "dark_metal")
         t = MD()
-        t.box(22, 26, -W / 2 + 8, W / 2 - 8, 8, H - 8, 0.4)
+        t.box(17, 20, -W / 2 + 8, W / 2 - 8, 8, H - 8, 0.4)
         mesh_asset(f"screen{W}_face", t, "screen")
         t = MD()
         t.box(20, 24, -W / 2 + 8, W / 2 - 8, H + 2, H + 8, 0.4)
@@ -632,10 +661,11 @@ def build_meshes():
         t.bar((-4, -90, 318), (-4, 90, 318), 4.0)
         mesh_asset(f"banner_posts_{mk}", t, "dark_metal")
         t = MD()
-        t.box(-2, 2, -78, 78, 120, 312, 0.4)
+        # photoreal fix: the cloth stopped 4 cm below the crossbar (z316-320); it now reaches into the bar
+        t.box(-2, 2, -78, 78, 120, 319, 0.4)
         mesh_asset(f"banner_cloth_{mk}", t, mk)
         t = MD()
-        t.box(-3, 3, -78, 78, 106, 120, 0.4)
+        t.box(-3, 3, -78, 78, 106, 121, 0.4)
         mesh_asset(f"banner_hem_{mk}", t, "brass")
     # market umbrellas: weighted base, pole and finial (dark), octagonal canopy per colour
     t = MD()
@@ -647,14 +677,21 @@ def build_meshes():
         t = MD()
         t.lathe(0, 0, [(226, 158), (238, 92), (248, 22), (254, 3)], 8, top=True, bottom=False)
         t.lathe(0, 0, [(225, 157), (237, 91), (247, 21), (253, 3)], 8, top=True, bottom=False, inner=True)
+        # photoreal pass: close the 1 cm slit between the outer and inner canopy shells at the rim
+        t.lathe(0, 0, [(225, 157), (226, 158)], 8, top=False, bottom=False)
         mesh_asset(f"umb_canopy_{mk}", t, mk)
-    # planters: square (90), long (240 x 70), each stone body + lip, soil, shrub, flowers
+    # planters: square (90), long (240 x 70), each stone body + hollow coping rim, soil, shrub, flowers
     t = MD()
     t.box(-45, 45, -45, 45, 0, 52, 2)
-    t.box(-50, 50, -50, 50, 50, 60, 2)
+    # photoreal fix: the lip was a solid 100 x 100 slab burying the soil (and its top face read as stone);
+    # the coping is now four rim pieces round an open top, with the soil visible 3 cm below the rim
+    _box(t, -50, 50, 40, 50, 50, 60, 1.2)
+    _box(t, -50, 50, -50, -40, 50, 60, 1.2)
+    _box(t, 40, 50, -40, 40, 50, 60, 1.2)
+    _box(t, -50, -40, -40, 40, 50, 60, 1.2)
     mesh_asset("planter_sq_stone", t, "planter")
     t = MD()
-    t.box(-40, 40, -40, 40, 52, 57, 1)
+    t.box(-39, 39, -39, 39, 52, 57, 1)
     mesh_asset("planter_sq_soil", t, "soil")
     t = MD()
     _spheroid(t, 0, 0, 84, 34, 30)
@@ -670,10 +707,14 @@ def build_meshes():
         mesh_asset(mk, t, "flower_white" if mk == "flower_w" else "flower_red")
     t = MD()
     t.box(-35, 35, -120, 120, 0, 48, 2)
-    t.box(-40, 40, -126, 126, 46, 56, 2)
+    # photoreal fix: as the square planter - hollow coping rim pieces instead of a solid slab over the soil
+    _box(t, 30, 40, -126, 126, 46, 56, 1.2)
+    _box(t, -40, -30, -126, 126, 46, 56, 1.2)
+    _box(t, -30, 30, 114, 126, 46, 56, 1.2)
+    _box(t, -30, 30, -126, -114, 46, 56, 1.2)
     mesh_asset("planter_long_stone", t, "planter")
     t = MD()
-    t.box(-30, 30, -114, 114, 48, 53, 1)
+    t.box(-29, 29, -113, 113, 48, 53, 1)
     mesh_asset("planter_long_soil", t, "soil")
     t = MD()
     for yy in (-80, -28, 28, 80):
@@ -701,6 +742,9 @@ def build_meshes():
     # lantern post: turned dark pole with framed glass lantern and cap; festoon post with a bulb finial
     t = MD()
     t.lathe(0, 0, [(0, 17), (6, 17), (10, 8), (292, 5.5), (300, 8)], 16, top=True, bottom=True)
+    # photoreal fix: the lantern head floated (glass bottom at z304, pole top disc at z300 r8 clear of the
+    # corner posts at r15.6); a centre stem now ties the pole top into the glass
+    t.cyl(0, 0, 290, 312, 3.2, 12, top=True, bottom=True)
     for sx in (-11.0, 11.0):
         for sy in (-11.0, 11.0):
             _box(t, sx - 1.5, sx + 1.5, sy - 1.5, sy + 1.5, 302, 338, 0.6)
@@ -743,7 +787,9 @@ def build_meshes():
         t.box(-4, 4, -L / 2, L / 2, -28, 28, 2)
         mesh_asset(f"sign{L}_board", t, "black")
         t = MD()
-        t.box(-4.6, 4.6, -L / 2, L / 2, -28, -20, 1.0)
+        # photoreal fix: the brass band's bottom face was coplanar with the board's (flicker from below);
+        # it now stops 1 cm short, leaving a black reveal under the band
+        t.box(-4.6, 4.6, -L / 2, L / 2, -27, -20, 1.0)
         mesh_asset(f"sign{L}_brass", t, "brass")
     t = MD()
     for sy in (-140.0, 140.0):
@@ -761,7 +807,8 @@ def build_meshes():
     _box(t, -6, 6, -140, 140, 104, 112, 1.5)
     mesh_asset("rail_top", t, "steel")
     t = MD()
-    t.box(-1, 1, -132, 132, 14, 102, 0.4)
+    # photoreal fix: the panel stopped at z102, 2 cm short of the top rail (z104-112); it now runs into the rail
+    t.box(-1, 1, -132, 132, 14, 106, 0.4)
     mesh_asset("rail_glass", t, "glass")
     t = MD()
     _box(t, -5, 5, -5, 5, 0, 112, 1.5)
@@ -778,6 +825,11 @@ def build_meshes():
     t = MD()
     t.box(-50, 50, -2, 2, -1, 1, 0.4)
     mesh_asset("strip_glow", t, "bulb_warm")
+    # festoon wire drum: a generated 100 cm round bar centred on the origin (photoreal pass: replaces the
+    # engine Cylinder, same centre, diameter and length the seg() transforms assumed)
+    t = MD()
+    t.cyl(0, 0, -50, 50, 50, 14, top=True, bottom=True)
+    mesh_asset("wire_drum", t, "wire")
     log(f"meshes: {len(MESHES)} built in {ASSETS} (SM_Hspx_*)")
 
 
@@ -822,7 +874,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "glass", "bulb", "lantern", "screen", "wire", "candle", "flower")
+NO_SHADOW = ("glow", "glass", "bulb", "lantern", "screen", "wire", "candle", "flower", "bottle")
 
 
 class Batch:
@@ -841,15 +893,16 @@ class Batch:
         self.q.setdefault((key, sm, mk), []).append(xform(x, y, z, yaw, 0.0, 0.0, sx, sy, sz))
 
     def seg(self, label, mk, p0, p1, r):
-        """A 1 cm festoon wire: a thin engine cylinder stretched between two world points (the only engine
-        shape used, and only as cable next to the bulbs; r2_oldtown_life's pattern)."""
+        """A 1 cm festoon wire: the generated wire drum (100 cm across and tall, centred) stretched between
+        two world points - no engine shape (photoreal pass; r2_oldtown_life's fix 166 pattern)."""
         dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
         ln = math.sqrt(dx * dx + dy * dy + dz * dz)
         if ln < 1e-6 or r < 0.2:
             return
         pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
         yaw = math.degrees(math.atan2(dy, dx))
-        self.q.setdefault((label, CYL, mk), []).append(
+        sm = MESHES["wire_drum"][0] if "wire_drum" in MESHES else CYL
+        self.q.setdefault((label, sm, mk), []).append(
             xform((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
                   yaw, pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0))
 
@@ -1038,10 +1091,11 @@ def bar_set(f, lx, ly, yaw, L, name, rng):
             by = -L / 2 + 60 + (L - 120) * i / max(1, nb - 1) + rng.uniform(-9, 9)
             bb.mesh("bottle", 2, by, shelf_top, yaw=rng.uniform(0, 360))
         bb.mesh("strip_glow", 15, 0, shelf_top - 6, yaw=90.0, sx=(L - 60) / 100.0)
-    bb.mesh("strip_glow", 18, 0, 226, yaw=90.0, sx=(L - 40) / 100.0)
+    bb.mesh("strip_glow", 18, 0, 227, yaw=90.0, sx=(L - 40) / 100.0)   # top touches the crown underside (z228)
     sign_len = 560 if L >= 500 else 400
     put_all(bb, (f"sign{sign_len}_board", f"sign{sign_len}_brass"), 10, 0, 264)
-    bb.text("bar_name", name, 17, 0, 264, 20 if sign_len == 560 else 17, (255, 224, 182))
+    # photoreal fix: lettering floated 3 cm off the board face (x14); it now sits 0.6 cm proud of it
+    bb.text("bar_name", name, 14.6, 0, 264, 20 if sign_len == 560 else 17, (255, 224, 182))
     put_all(bf, ("bottle",), -6, -L / 5, 109)
     bf.mesh("goblet", 14, L / 6, 109)
     bf.mesh("goblet", -12, L / 4, 109)
@@ -1062,7 +1116,8 @@ def banner_set(f, lx, ly, yaw, team):
     """A team banner: dark posts with brass finials, a crossbar and a hanging team-colour cloth with a hem."""
     bf = f.sub(lx, ly, yaw)
     put_all(bf, (f"banner_posts_{team['a']}", f"banner_cloth_{team['a']}", f"banner_hem_{team['a']}"))
-    bf.text("banner_team", team["name"], 8, 0, 216, 7, (245, 240, 228))
+    # photoreal fix: team lettering floated 6 cm in front of the cloth (face x2); now 0.6 cm proud of it
+    bf.text("banner_team", team["name"], 2.6, 0, 216, 7, (245, 240, 228))
     bump("team banners")
 
 
@@ -1080,8 +1135,10 @@ def longtable_set(f, lx, ly, yaw, rng):
     """A long beer table (3 m) with benches both sides, bottles and goblets along the top."""
     tf = f.sub(lx, ly, yaw)
     put_all(tf, ("longtable_top", "longtable_legs"))
-    put_all(tf, ("bench_top", "bench_legs"), 0, 85, 0)
-    put_all(tf, ("bench_top", "bench_legs"), 0, -85, 0)
+    # photoreal fix: benches were offset +-85 along the table's long axis (local y), tucked under its ends
+    # and colliding with neighbouring tables; they belong on its sides (local x), parallel to the top
+    put_all(tf, ("bench_top", "bench_legs"), 85, 0, 0)
+    put_all(tf, ("bench_top", "bench_legs"), -85, 0, 0)
     for by in (-100, -30, 40, 105):
         tf.mesh("bottle", rng.uniform(-14, 14), by, 79, yaw=rng.uniform(0, 360))
     for by in (-65, 5, 72):
@@ -1138,12 +1195,14 @@ def festoon(b, f, x0, y0, wz0, x1, y1, wz1, sag=60.0, step=240.0):
     yaw = math.degrees(math.atan2(wpts[-1][1] - wpts[0][1], wpts[-1][0] - wpts[0][0]))
     for p in wpts[1:-1]:
         b.mesh("bulb_holder", p[0], p[1], p[2], yaw)
-        b.mesh("bulb", p[0], p[1], p[2] - 2, yaw)
+        # photoreal fix: the bulb (profile top at its origin) hung 2 cm below the holder's underside;
+        # its neck now rises 1 cm into the holder sleeve
+        b.mesh("bulb", p[0], p[1], p[2] + 1, yaw)
     bump("festoon spans")
 
 
 def deck_set(f, w, d):
-    """One stone deck slab (top at f's z 0) with a stone skirt round the edge, 7 cm proud of the slab faces,
+    """One stone deck slab (top at f's z 0) with a stone skirt round the edge, 1 cm proud of the slab faces,
     closing the gap to lower ground. No two top faces are coplanar with the ground."""
     f.mesh(f"deck{w}_{d}", 0, 0, 0)
     f.mesh("skirt", w / 2 - 4, 0, -24, sy=d / 100.0)
@@ -1158,14 +1217,15 @@ def signpost_set(f, lx, ly, yaw, name):
     sf = f.sub(lx, ly, yaw)
     put_all(sf, ("signpost_dark",))
     put_all(sf, ("sign400_board", "sign400_brass"), 0, 0, 172)
-    sf.text("venue_name", name, 9, 0, 172, 17, (255, 224, 182))
+    # photoreal fix: lettering floated 5 cm off the board face (x4); now 0.6 cm proud of it
+    sf.text("venue_name", name, 4.6, 0, 172, 17, (255, 224, 182))
     bump("name signs")
 
 
 def glass_rail_run(f, lx0, ly0, lx1, ly1):
     """Glass rail segments along one straight deck edge from local (lx0, ly0) to (lx1, ly1): dark posts and shoe,
-    a steel top rail, a glass panel 110 cm high. The segment mesh runs along its local y, so a segment turned to
-    the edge direction takes yaw = edge angle - 90."""
+    a steel top rail and a glass panel running from the shoe into the rail (112 cm overall). The segment mesh
+    runs along its local y, so a segment turned to the edge direction takes yaw = edge angle - 90."""
     length = math.hypot(lx1 - lx0, ly1 - ly0)
     n = max(1, int(round(length / 275.0)))
     seg = length / n
@@ -1211,10 +1271,12 @@ def roof_lounge(f, name, team, rng):
     """A 14 m x 12 m rooftop watch lounge: glass rails on every open edge, a big screen, a bar with stools, two
     lounge sets facing the screen and the view, a fire pit with chairs, planters and festoon lights."""
     deck_set(f, 1400, 1200)
-    glass_rail_run(f, 675, -600, 675, 600)            # view edge
-    glass_rail_run(f, -675, 600, 675, 600)            # sides
-    glass_rail_run(f, -675, -600, 675, -600)
-    for sy in (-600, 600):
+    # photoreal fix: the side rails ran at y +-600, the deck edge itself, so half their shoe hung off the
+    # slab over the roof below; all three runs now inset to the same 675 x 590 rectangle
+    glass_rail_run(f, 675, -590, 675, 590)            # view edge
+    glass_rail_run(f, -675, 590, 675, 590)            # sides
+    glass_rail_run(f, -675, -590, 675, -590)
+    for sy in (-590, 590):
         f.mesh("rail_post", 675, sy, 0)
     screen_wall(f, -480, 0, 0, 440, 300)
     banner_set(f, -480, -420, 0, team)
@@ -1227,9 +1289,13 @@ def roof_lounge(f, name, team, rng):
     armchair_set(f, 300, 320, 0)
     armchair_set(f, 430, 190, 90.0)
     armchair_set(f, 430, 450, -90.0)
-    planter_set(f, 60, -520, 0, "square", rng)
+    # photoreal move: the south bed sat at (60, -520), embedded in the bar back-bar's south upright
+    # (back-bar at y-565, x-165/85); it now stands clear of the bar and the back-bar alike
+    planter_set(f, 330, -500, 0, "square", rng)
     planter_set(f, 60, 520, 0, "square", rng)
-    planter_set(f, -620, -500, 0, "long", rng)
+    # photoreal move: this long bed at (-620, -500) hung 26 cm off the deck's south edge and through the
+    # side glass rail (its rotated footprint reaches y-624); at y-420 it stands clear of rail and edge
+    planter_set(f, -620, -420, 0, "long", rng)
     q_w = festoon_post_set(f, 620, -520)
     q_e = festoon_post_set(f, 620, 300)
     festoon(f.b, f, q_w[0], q_w[1], f.oz + q_w[2], q_e[0], q_e[1], f.oz + q_e[2], sag=70)
@@ -1245,14 +1311,16 @@ def beer_garden(f, name, team, rng):
     chairs, team banners, a freestanding name sign, festoon posts and spans, planters and warm lights."""
     deck_set(f, 2200, 1600)
     bar_set(f, -830, 0, 0, 700, name, rng)
+    # photoreal fix: outer tables at ly +-630 overlapped the +-420 tables' tops by 90 cm (3 m tops on a
+    # 2.1 m pitch); the garden keeps the three tables on a 4.2 m pitch and the ends stay open circulation
     for ly in (-420, 0, 420):
-        longtable_set(f, -80, ly, 0, rng)
-    for ly in (-630, 630):
         longtable_set(f, -80, ly, 0, rng)
     firepit_set(f, 640, -480, 0)
     armchair_set(f, 510, -480, 0)
-    armchair_set(f, 640, -350, 90.0)
-    armchair_set(f, 640, -610, -90.0)
+    # photoreal fix: this pit's side chairs faced away from the fire (the second pit's were correct);
+    # the north chair now faces south and the south chair north, into the pit
+    armchair_set(f, 640, -350, -90.0)
+    armchair_set(f, 640, -610, 90.0)
     firepit_set(f, 640, 480, 0)
     armchair_set(f, 510, 480, 0)
     armchair_set(f, 640, 350, 90.0)
@@ -1262,10 +1330,14 @@ def beer_garden(f, name, team, rng):
     banner_set(f, 1030, -560, 180.0, team)
     banner_set(f, 1030, 560, 180.0, team)
     signpost_set(f, 850, 0, 90.0, name)
-    for sx in (-1000, -340, 340, 1000):
+    # photoreal move: the end beds at x +-1000 buried the banner posts at (+-1030, +-470/650); inset to
+    # +-860 they stand clear of the banners, the back-bar and the festoon posts alike
+    for sx in (-860, -340, 340, 860):
         planter_set(f, sx, -660, 0, "long", rng)
         planter_set(f, sx, 660, 0, "long", rng)
-    lantern_set(f, -1000, 0)
+    # photoreal move: the lantern stood at (-1000, 0) inside the back-bar shelves (x-1030..-998) its pole
+    # rose through; it now stands on the guest side between the counter stools and the beer tables
+    lantern_set(f, -700, 0)
     p_sw = festoon_post_set(f, -1030, -730)
     p_nw = festoon_post_set(f, -1030, 730)
     p_se = festoon_post_set(f, 1030, -730)
