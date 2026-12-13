@@ -20,6 +20,19 @@ What it builds and where (label prefix wsbx_, folder City/Wonders/SkyBridges):
   corridor is checked with city_clear.Clearance before anything is placed; a blocked corridor is skipped and logged.
   Nothing existing is moved, hidden, re-materialed or deleted.
 
+Photoreal pass pass_wonder_skybridges_r (SubQ Savant 1.4 Free; base script by SubQ Savant): same prefix, folder,
+tower pairs, bridge count and every piece's place; nothing moved, no new footprints, all detail inside the volumes
+the script already checks and claims. Changes: (a) the palette moves to the city's brushed steel, black metal,
+limestone, black marble, teal linen and warm bulb materials (no brown: the planter soil is black stone); (b) real
+project meshes for the lounge rug, the chairs, the bar stools, the hanging globes and the planter planting, sat on
+the floor or hung from the ceiling by their own bounds, not a guessed pivot; (c) the glazing gets a framed read:
+sill channel, head channel, a transom at mid height, mullion caps and a warm cove inside the sill; (d) the arch gets
+a ridge wash, downlights and a finer rib rhythm; (e) the truss gets gusset plates at its nodes; (f) the bar is
+upgraded: fluted front, marble top with a nosing, mirror back, lit glass shelves, varied glassware, a tap tower,
+an ice well, and globe pendants; (g) the lounge gets its real sofa and armchairs, table decor and a floor lamp; (h) the
+towers' portals get steel entry plates, jambs, a header band and a lit exit sign, and the name plaque a frame and
+a lit backing. No people, no brands.
+
 Units are centimetres, z up. Run in the live editor (PC session only):
     py "Scripts/wonder_skybridges.py"
 Log: wonder_skybridges.txt next to this script.
@@ -46,6 +59,15 @@ FOLDER = "City/Wonders/SkyBridges"
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+
+# Real project meshes on main (all verified under unreal/Content on this branch), for the pieces that read best as
+# a real object rather than a primitive. Their own bounds place them, so no pivot is guessed.
+MESH_RUG = "/Game/Floors89/V2/SM_F89V2_rug_round"
+MESH_GLOBE = "/Game/Floors89/V2/SM_F89V2_globe_pendant"
+MESH_SOFA = "/Game/FurnitureHQ/kt_furn_sofa_lounge/kt_furn_sofa_lounge/StaticMeshes/kt_furn_sofa_lounge"
+MESH_ARMCHAIR = "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge"
+MESH_STOOL = "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back"
+MESH_SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
 
 G = CP.G
 
@@ -78,22 +100,27 @@ NAMES = ("AURORA WALK", "HALCYON SPAN", "SOLSTICE LINK", "MERIDIAN CROSSING", "V
 
 # Existing project materials only (all verified under unreal/Content on this branch); no new materials needed.
 MAT_PATHS = {
-    "glass": "/Game/City/Enterable/M_Enterable_Glass",
+    "glass": "/Game/City/Storefronts/MI/MI_SF_Glass",
     "glass_dark": "/Game/City/Enterable/M_Enterable_LobbyGlass",
-    "steel": "/Game/City/Plazas/M_PLZ_Steel",
-    "dark": "/Game/City/Plazas/M_PLZ_DarkMetal",
-    "black": "/Game/City/Plazas/M_PLZ_Black",
-    "stone": "/Game/City/Plazas/M_PLZ_Stone",
+    "skylight": "/Game/City/Rooftops/M_Roof_Glass",
+    "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
+    "dark": "/Game/City/Storefronts/M_SF_BlackMetal",
+    "black": "/Game/Materials/Eli/M_Eli_MatteBlack",
+    "stone": "/Game/City/StreetLife/M_Lifex_PaverField",
+    "stone_light": "/Game/City/RealBuildings/M_RBT_Limestone",
     "concrete": "/Game/City/Plazas/M_PLZ_Concrete",
     "glow": "/Game/City/Signage/M_SGN_GlowWarm",
     "glow_white": "/Game/City/Signage/M_SGN_GlowWhite",
+    "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
+    "strip": "/Game/Materials/Exterior/M_Ext_WarmStrip",
     "leaf": "/Game/City/Plazas/M_PLZ_LeafA",
     "leaf2": "/Game/City/Plazas/M_PLZ_LeafB",
-    "soil": "/Game/City/Plazas/M_PLZ_Soil",
+    "soil": "/Game/City/Plazas/M_PLZ_Black",
     "fabric": "/Game/City/Furniture/M_Furn_White",
     "leather": "/Game/City/Furniture/M_Furn_Black",
-    "green": "/Game/City/Furniture/M_Furn_Green",
-    "quartz": "/Game/City/Furniture/M_Furn_White",
+    "green": "/Game/Art/Gallery/Materials/MI_Linen_teal",
+    "quartz": "/Game/City/Plazas/M_PLZ_White",
+    "marble": "/Game/Materials/Exterior/M_Ext_BlackMarble",
 }
 
 L = []
@@ -143,8 +170,9 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    if mat is not None:
-        comp.set_material(0, mat)
+    for i, m in enumerate(mat if isinstance(mat, (list, tuple)) else ([mat] if mat is not None else [])):
+        if m is not None:
+            comp.set_material(i, m)
     comp.set_editor_property("cast_shadow", shadow)
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM
     for m_ in comp.get_materials():                                   # flag ISM use, or Map Check warns
@@ -157,6 +185,23 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     return a
 
 
+_BB = {}
+
+
+def mesh_bounds(sm):
+    """The static mesh's local bounding box (cached); a path is loaded once."""
+    if isinstance(sm, str):
+        bb = _BB.get(sm)
+        if bb is None:
+            a = unreal.load_asset(sm)
+            if a is None:
+                raise RuntimeError(f"mesh {sm} did not load")
+            bb = a.get_bounding_box()
+            _BB[sm] = bb
+        return bb
+    return sm.get_bounding_box()
+
+
 class Batch:
     """Queues instances by (part, mesh, material); flush turns each queue into one ISM actor."""
 
@@ -164,9 +209,13 @@ class Batch:
         self.q = {}
         self.warned = 0
 
+    @staticmethod
+    def _mname(mat):
+        mats = mat if isinstance(mat, (list, tuple)) else (mat,)
+        return "-".join(m.get_name() if m is not None else "-" for m in mats)
+
     def _add(self, key, mesh, mat, t):
-        mname = mat.get_name() if mat is not None else "-"
-        self.q.setdefault((key, mesh, mname), (mat, []))[1].append(t)
+        self.q.setdefault((key, mesh, self._mname(mat)), (mat, []))[1].append(t)
 
     def box(self, key, mat, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
         if abs(sx) < 0.4 or abs(sy) < 0.4 or abs(sz) < 0.4:
@@ -187,6 +236,21 @@ class Batch:
         if rx < 0.4 or ry < 0.4 or rz < 0.4:
             return
         self._add(key, SPHERE, mat, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, key, sm, mats, x, y, z, yaw=0.0, s=1.0, anchor="floor"):
+        """A real project mesh at (x, y, z). anchor floor/top/centre puts its lowest/highest/middle point on z,
+        so an asset's pivot never has to be guessed. s is one scale or (sx, sy, sz)."""
+        bb = mesh_bounds(sm)
+        sx, sy, sz = s if isinstance(s, (tuple, list)) else (s, s, s)
+        if anchor == "floor":
+            dz = -bb.min.z * sz
+        elif anchor == "top":
+            dz = -bb.max.z * sz
+        else:
+            dz = -(bb.min.z + bb.max.z) / 2.0 * sz
+        if abs(sx) < 0.01 or abs(sy) < 0.01 or abs(sz) < 0.01:
+            return
+        self._add(key, sm, mats, xform(x, y, z + dz, yaw, 0.0, 0.0, sx, sy, sz))
 
     def flush(self):
         n = 0
@@ -232,6 +296,10 @@ class Frame:
     def ell(self, key, mat, lx, ly, lz, rx, ry, rz, yaw=0.0):
         x, y = self.w(lx, ly)
         self.b.ell(key, mat, x, y, self.oz + lz, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, key, sm, mats, lx, ly, lz, yaw=0.0, s=1.0, anchor="floor"):
+        x, y = self.w(lx, ly)
+        self.b.mesh(key, sm, mats, x, y, self.oz + lz, self.yaw + yaw, s, anchor)
 
 
 # ------------------------------------------------------------------ towers already in the level
@@ -474,91 +542,125 @@ def choose_pairs(clear, towers, allow_wide=False):
 
 # ------------------------------------------------------------------ interior furniture
 def lounge_chair(g, M, lx, ly, face, mat):
-    """An upholstered lounge chair whose seat faces `face` (frame degrees)."""
+    """A real lounge armchair (project mesh, faces +x) turned by `face`, with a drink table beside it."""
     c = g.sub(lx, ly, face)
-    c.slab("chair_plinth", M["dark"], -34.0, 30.0, -32.0, 32.0, 1.8, 12.0)
-    c.slab("chair_seat", mat, -30.0, 38.0, -28.0, 28.0, 12.0, 44.0)
-    c.slab("chair_back", mat, -44.0, -30.0, -28.0, 28.0, 12.0, 90.0)
-    for s in (-1.0, 1.0):
-        c.slab("chair_arm", mat, -44.0, 34.0, s * 28.0, s * 44.0, 12.0, 62.0)
-    c.slab("chair_cushion", M["fabric"] if mat is not M["fabric"] else M["leather"],
-           -26.0, -18.0, -24.0, 24.0, 44.0, 82.0)
+    c.mesh("armchair", MESH_ARMCHAIR, [mat], 0.0, 0.0, 2.0, 0.0, 1.0, "floor")
+    ty = 40.0 if ly >= 0.0 else -40.0          # the table goes on the outside of the pair, never between them
+    c.cyl("chair_table_base", M["steel"], -16.0, ty, 2.0, 4.0, 15.0)
+    c.cyl("chair_table_stem", M["steel"], -16.0, ty, 4.0, 50.0, 2.0)
+    c.cyl("chair_table_top", M["marble"], -16.0, ty, 50.0, 53.0, 15.0)
+    c.cyl("chair_drink_base", M["steel"], -16.0, ty, 53.0, 54.0, 5.0)
+    c.cyl("chair_drink", M["glass"], -16.0, ty, 54.0, 64.0, 3.5)
 
 
 def side_table(g, M, lx, ly, h=55.0, r=28.0):
-    g.cyl("table_base", M["dark"], lx, ly, 1.8, 4.0, r * 0.7)
-    g.cyl("table_stem", M["steel"], lx, ly, 4.0, h - 3.0, 3.0)
-    g.cyl("table_top", M["quartz"], lx, ly, h - 3.0, h, r)
-    g.cyl("table_candle", M["glow"], lx, ly, h, h + 5.0, 3.0)
+    g.cyl("table_base", M["dark"], lx, ly, 2.0, 5.0, r * 0.7)
+    g.cyl("table_stem", M["steel"], lx, ly, 5.0, h - 4.0, 3.0)
+    g.cyl("table_collar", M["steel"], lx, ly, h - 6.0, h - 4.0, 5.0)
+    g.cyl("table_top", M["marble"], lx, ly, h - 4.0, h, r)
+    g.cyl("table_candle_base", M["black"], lx, ly, h, h + 1.0, 5.0)
+    g.cyl("table_candle", M["glow"], lx, ly, h + 1.0, h + 8.0, 3.0)
 
 
 def sofa_group(g, M):
-    """A three-seat sofa facing the tube's centre, a coffee table in front of it, on a rug."""
-    g.slab("rug", M["dark"], -110.0, 150.0, -160.0, 160.0, 1.8, 3.2)
-    g.slab("sofa_plinth", M["dark"], -50.0, 40.0, -120.0, 120.0, 3.0, 12.0)
-    g.slab("sofa_seat", M["fabric"], -46.0, 46.0, -112.0, 112.0, 12.0, 44.0)
-    g.slab("sofa_back", M["fabric"], -56.0, -46.0, -112.0, 112.0, 12.0, 86.0)
-    for s in (-1.0, 1.0):
-        g.slab("sofa_arm", M["fabric"], -56.0, 46.0, s * 112.0, s * 132.0, 12.0, 62.0)
-    for y in (-72.0, 0.0, 72.0):
-        g.slab("sofa_cushion", M["leather"], -34.0, -22.0, y - 32.0, y + 32.0, 44.0, 80.0)
-    g.slab("coffee_table", M["quartz"], 90.0, 140.0, -70.0, 70.0, 36.0, 40.0)
-    g.slab("coffee_table_base", M["dark"], 96.0, 134.0, -60.0, 60.0, 3.0, 36.0)
+    """A real three-seat sofa facing the tube's centre, a coffee table in front of it, on a round rug."""
+    g.mesh("rug", MESH_RUG, [M["green"]], 16.0, 0.0, 2.0, 0.0, 1.0, "floor")
+    # kt_furn_sofa_lounge: 210 x 90 x 90, pivot at the floor, its seat faces +y at yaw 0, so -90 faces this frame +x
+    g.mesh("sofa", MESH_SOFA, [M["fabric"]], 0.0, 0.0, 2.0, -90.0, 1.0, "floor")
+    # coffee table: marble top, dark apron, four legs, a low shelf and a styled top
+    g.slab("coffee_table", M["marble"], 90.0, 148.0, -70.0, 70.0, 36.0, 40.0)
+    g.slab("coffee_table_apron", M["dark"], 96.0, 142.0, -64.0, 64.0, 30.0, 36.0)
+    for sx in (98.0, 138.0):
+        for sy in (-60.0, 60.0):
+            g.slab("coffee_table_leg", M["steel"], sx - 2.0, sx + 2.0, sy - 2.0, sy + 2.0, 2.0, 30.0)
+    g.slab("coffee_table_shelf", M["dark"], 96.0, 142.0, -58.0, 58.0, 12.0, 15.0)
+    g.slab("coffee_book", M["green"], 104.0, 126.0, -40.0, 4.0, 40.0, 44.0)
+    g.slab("coffee_book2", M["quartz"], 106.0, 122.0, -34.0, -2.0, 44.0, 47.0)
+    g.cyl("coffee_bowl", M["quartz"], 132.0, 36.0, 40.0, 48.0, 10.0)
+    g.cyl("coffee_candle", M["glow"], 132.0, 36.0, 48.0, 54.0, 3.0)
+    # a floor lamp at the end of the sofa
+    g.cyl("lamp_base", M["dark"], -78.0, 132.0, 2.0, 6.0, 18.0)
+    g.cyl("lamp_stem", M["steel"], -78.0, 132.0, 6.0, 150.0, 2.0)
+    g.cyl("lamp_glow", M["glow"], -78.0, 132.0, 150.0, 152.0, 12.0)
+    g.cyl("lamp_shade", M["fabric"], -78.0, 132.0, 152.0, 182.0, 16.0)
 
 
-def stool(g, M, lx, ly, h=76.0):
-    g.cyl("stool_base", M["steel"], lx, ly, 1.8, 4.0, 22.0)
-    g.cyl("stool_post", M["steel"], lx, ly, 4.0, h - 8.0, 3.0)
-    g.cyl("stool_ring", M["steel"], lx, ly, 26.0, 28.0, 16.0)
-    g.cyl("stool_seat", M["leather"], lx, ly, h - 8.0, h, 20.0)
+def stool(g, M, lx, ly):
+    """A real bar stool (project mesh) on the deck."""
+    g.mesh("stool", MESH_STOOL, [M["leather"]], lx, ly, 2.0, 0.0, 1.0, "floor")
 
 
 def planter(g, M, lx, ly, w=90.0, d=60.0, h=52.0):
-    """A stone planter box (four walls) with soil and shrubs."""
-    g.slab("planter_front", M["concrete"], lx - w / 2.0, lx + w / 2.0, ly - d / 2.0, ly - d / 2.0 + 5.0, 1.8, h)
-    g.slab("planter_back", M["concrete"], lx - w / 2.0, lx + w / 2.0, ly + d / 2.0 - 5.0, ly + d / 2.0, 1.8, h)
+    """A limestone planter with a steel cap, dark soil and real shrubs."""
+    g.slab("planter_front", M["stone_light"], lx - w / 2.0, lx + w / 2.0, ly - d / 2.0, ly - d / 2.0 + 5.0, 2.0, h)
+    g.slab("planter_back", M["stone_light"], lx - w / 2.0, lx + w / 2.0, ly + d / 2.0 - 5.0, ly + d / 2.0, 2.0, h)
     for s in (-1.0, 1.0):
         xa = lx - w / 2.0 if s < 0 else lx + w / 2.0 - 5.0
-        g.slab("planter_side", M["concrete"], xa, xa + 5.0, ly - d / 2.0 + 5.0, ly + d / 2.0 - 5.0, 1.8, h)
+        g.slab("planter_side", M["stone_light"], xa, xa + 5.0, ly - d / 2.0 + 5.0, ly + d / 2.0 - 5.0, 2.0, h)
+    for d0, d1 in ((ly - d / 2.0, ly - d / 2.0 + 6.0), (ly + d / 2.0 - 6.0, ly + d / 2.0)):
+        g.slab("planter_cap", M["steel"], lx - w / 2.0, lx + w / 2.0, d0, d1, h, h + 3.0)
+    for x0, x1 in ((lx - w / 2.0, lx - w / 2.0 + 6.0), (lx + w / 2.0 - 6.0, lx + w / 2.0)):
+        g.slab("planter_cap", M["steel"], x0, x1, ly - d / 2.0 + 6.0, ly + d / 2.0 - 6.0, h, h + 3.0)
     g.slab("planter_soil", M["soil"], lx - w / 2.0 + 5.0, lx + w / 2.0 - 5.0,
-           ly - d / 2.0 + 5.0, ly + d / 2.0 - 5.0, 1.8, h - 4.0)
+           ly - d / 2.0 + 5.0, ly + d / 2.0 - 5.0, 2.0, h - 4.0)
     for i, dx in enumerate((-w / 3.0, 0.0, w / 3.0)):
-        g.ell("planter_shrub", M["leaf"] if i % 2 else M["leaf2"], lx + dx, ly, 66.0, w / 5.0, d / 2.6, 18.0)
+        g.mesh("planter_shrub", MESH_SHRUB, [M["leaf"] if i % 2 else M["leaf2"]],
+               lx + dx, ly, h - 4.0, 40.0 * i, 0.55, "floor")
 
 
 def pendant(g, M, lx, ly, z_top):
-    g.cyl("pendant_cord", M["black"], lx, ly, z_top - 60.0, z_top, 0.8)
-    g.cyl("pendant_shade", M["dark"], lx, ly, z_top - 72.0, z_top - 60.0, 12.0)
-    g.cyl("pendant_glow", M["glow"], lx, ly, z_top - 75.0, z_top - 72.0, 10.0)
+    """A paper globe on a cord, hung from the track by its top."""
+    g.mesh("pendant", MESH_GLOBE, None, lx, ly, z_top, 0.0, 0.55, "top")
 
 
 def bar_fitout(g, M, length, side):
-    """A backlit bar along one side: body, quartz top, lit front, footrail, back bar with bottles, stools, pendants."""
+    """A marble-topped bar with a fluted lit front, back bar, glassware, taps, stools and globe pendants."""
     x0, x1 = -length / 2.0, length / 2.0
     y_front = side * (HW - 200.0)      # the customer side
     y_back = side * (HW - 130.0)       # toward the glass
-    g.slab("bar_body", M["stone"], x0, x1, min(y_front, y_back), max(y_front, y_back), 1.8, 105.0)
-    g.slab("bar_top", M["quartz"], x0 - 6.0, x1 + 6.0, min(y_front, y_back) - 8.0,
-           max(y_front, y_back) + 8.0, 105.0, 111.0)
-    g.slab("bar_front_glow", M["glow"], x0 + 4.0, x1 - 4.0,
-           y_front - side * 2.0, y_front, 34.0, 92.0)
+    g.slab("bar_body", M["stone"], x0, x1, min(y_front, y_back), max(y_front, y_back), 2.0, 102.0)
+    n_f = max(6, int(length / 16.0))
+    for k in range(n_f):
+        fx = x0 + 5.0 + k * (length - 10.0) / max(1, n_f - 1)
+        g.slab("bar_flute", M["dark"], fx - 2.5, fx + 2.5, y_front - side * 4.0, y_front, 8.0, 96.0)
+    g.slab("bar_front_glow", M["glow"], x0 + 4.0, x1 - 4.0, y_front - side * 1.5, y_front - side * 0.5, 34.0, 92.0)
+    g.slab("bar_top", M["marble"], x0 - 6.0, x1 + 6.0, min(y_front, y_back) - 8.0,
+           max(y_front, y_back) + 8.0, 102.0, 108.0)
+    g.slab("bar_nosing", M["marble"], x0 - 6.0, x1 + 6.0, y_front - side * 10.0,
+           y_front - side * 4.0, 108.0, 110.0)
     g.slab("bar_footrail", M["steel"], x0 + 4.0, x1 - 4.0, y_front - side * 26.0 - 2.0,
            y_front - side * 26.0 + 2.0, 22.0, 26.0)
     for k in range(4):
         fx = x0 + 12.0 + k * (length - 24.0) / 3.0
         g.slab("bar_footrail_bracket", M["steel"], fx - 2.0, fx + 2.0,
                min(y_front, y_front - side * 26.0), max(y_front, y_front - side * 26.0), 23.0, 25.0)
-    # back bar against the glass: cabinet, quartz top, dark back panel, lit shelves, bottles
-    g.slab("backbar_cabinet", M["dark"], x0, x1, side * (HW - 80.0), side * (HW - 52.0), 1.8, 92.0)
-    g.slab("backbar_top", M["quartz"], x0 - 2.0, x1 + 2.0, side * (HW - 86.0), side * (HW - 46.0), 92.0, 98.0)
-    g.slab("backbar_panel", M["black"], x0, x1, side * (HW - 60.0), side * (HW - 56.0), 98.0, 184.0)
+    # back bar against the glass: cabinet, top, mirror, lit shelves, bottles and glassware
+    g.slab("backbar_cabinet", M["dark"], x0, x1, side * (HW - 80.0), side * (HW - 52.0), 2.0, 92.0)
+    g.slab("backbar_top", M["marble"], x0 - 2.0, x1 + 2.0, side * (HW - 86.0), side * (HW - 46.0), 92.0, 98.0)
+    g.slab("backbar_mirror", M["glass_dark"], x0 + 2.0, x1 - 2.0, side * (HW - 60.0), side * (HW - 57.0),
+           98.0, 182.0)
+    g.slab("backbar_panel", M["black"], x0, x1, side * (HW - 56.0), side * (HW - 53.0), 98.0, 184.0)
     for zs in (128.0, 176.0):
-        g.slab("backbar_shelf", M["glow_white"], x0, x1, side * (HW - 76.0), side * (HW - 60.0), zs, zs + 3.0)
+        g.slab("backbar_shelf", M["steel"], x0, x1, side * (HW - 76.0), side * (HW - 60.0), zs, zs + 3.0)
+        g.slab("backbar_led", M["strip"], x0, x1, side * (HW - 74.0), side * (HW - 72.0), zs - 1.5, zs - 0.5)
         for k in range(max(3, int(length / 90.0))):
             bx = x0 + 20.0 + k * (length - 40.0) / max(1, int(length / 90.0) - 1)
             key = ("glass", "green", "glass_dark")[(k + int(zs)) % 3]
             g.cyl("bottle", M[key], bx, side * (HW - 68.0), zs + 3.0, zs + 30.0, 3.4)
             g.cyl("bottle_neck", M[key], bx, side * (HW - 68.0), zs + 30.0, zs + 39.0, 1.3)
+            if k % 2 == 0:
+                g.cyl("glassware", M["glass"], bx + 12.0, side * (HW - 66.0), zs + 3.0, zs + 15.0, 2.6)
+    # taps and an ice well on the bar top
+    for tx in (x0 + 70.0, 0.0, x1 - 70.0):
+        g.cyl("tap_base", M["steel"], tx, y_front + side * 30.0, 108.0, 112.0, 4.0)
+        g.cyl("tap_column", M["steel"], tx, y_front + side * 30.0, 112.0, 132.0, 2.0)
+        g.box("tap_handle", M["dark"], tx, y_front + side * 30.0, 138.0, 3.0, 3.0, 14.0, pitch=25.0)
+    iw0, iw1 = sorted((y_front + side * 22.0, y_front + side * 52.0))
+    g.slab("ice_well", M["black"], 46.0, 114.0, iw0 + 4.0, iw1 - 4.0, 108.2, 108.5)
+    for yy0, yy1 in ((iw0, iw0 + 4.0), (iw1 - 4.0, iw1)):
+        g.slab("ice_well_rim", M["steel"], 40.0, 120.0, yy0, yy1, 108.0, 108.6)
+    for xx0, xx1 in ((40.0, 46.0), (114.0, 120.0)):
+        g.slab("ice_well_rim", M["steel"], xx0, xx1, iw0 + 4.0, iw1 - 4.0, 108.0, 108.6)
     # a light track over the bar, hung from the arch, carrying the pendants and their stools
     y_track = (y_front + y_back) / 2.0
     arch_z = SIDE_H + 8.0 + ARCH_H * math.sqrt(max(0.0, 1.0 - (y_track / HW) ** 2))
@@ -597,21 +699,37 @@ def build_bridge(b, M, pair, name, idx):
         f.slab("paving_joint", M["dark"], 40.0, span - 40.0, s * (HW - 14.0), s * (HW - 12.0), 1.6, 2.4)
     f.slab("threshold", M["dark"], 0.0, 40.0, -HW + 12.0, HW - 12.0, -2.0, 2.2)
     f.slab("threshold", M["dark"], span - 40.0, span, -HW + 12.0, HW - 12.0, -2.0, 2.2)
+    for x0, x1 in ((4.0, 36.0), (span - 36.0, span - 4.0)):
+        f.slab("entry_plate", M["steel"], x0, x1, -HW + 12.0, HW - 12.0, 2.2, 2.6)
 
-    # ---- side walls: sill, glass, mullions, mid rail
+    # ---- deck edge: stone fascia, a black reveal, a soffit band under the lip
     for s in (-1.0, 1.0):
-        f.slab("sill", M["dark"], 0.0, span, s * (HW - 12.0), s * HW, 0.0, 14.0)
+        f.slab("deck_fascia", M["stone_light"], 0.0, span, s * HW, s * (HW + 4.0), -48.0, 0.0)
+        f.slab("deck_reveal", M["black"], 0.0, span, s * (HW + 4.0), s * (HW + 7.0), -40.0, -8.0)
+        f.slab("soffit_band", M["dark"], 20.0, span - 20.0, s * (HW - 34.0), s * (HW - 14.0), -60.0, -52.0)
+
+    # ---- side walls: stone sill with a warm cove, two glass bands, a steel transom, mullion caps
+    zt = (14.0 + SIDE_H) / 2.0
+    for s in (-1.0, 1.0):
+        f.slab("sill", M["stone_light"], 0.0, span, s * (HW - 12.0), s * HW, 0.0, 8.0)
+        f.slab("sill_trim", M["dark"], 0.0, span, s * (HW - 12.0), s * (HW - 4.0), 8.0, 14.0)
+        f.slab("sill_cove", M["glow"], 8.0, span - 8.0, s * (HW - 13.0), s * (HW - 12.0), 2.4, 3.2)
         f.slab("midrail", M["steel"], 0.0, span, s * (HW - 10.0), s * (HW - 2.0), SIDE_H, SIDE_H + 8.0)
-        f.slab("eave", M["steel"], 0.0, span, s * (HW - 2.0), s * (HW + 7.0), SIDE_H, SIDE_H + 12.0)
+        f.slab("eave", M["steel"], 0.0, span, s * (HW - 2.0), s * (HW + 2.0), SIDE_H, SIDE_H + 12.0)
+        f.slab("transom", M["dark"], 0.0, span, s * (HW - 8.0), s * (HW - 2.0), zt - 3.0, zt + 3.0)
         for i in range(n_bays):
             f.slab("side_glass", M["glass"], i * bay + 4.0, (i + 1) * bay - 4.0,
-                   s * (HW - 6.0), s * (HW - 3.0), 14.0, SIDE_H)
+                   s * (HW - 6.0), s * (HW - 3.0), 14.0, zt - 3.0)
+            f.slab("side_glass_up", M["skylight"], i * bay + 4.0, (i + 1) * bay - 4.0,
+                   s * (HW - 6.0), s * (HW - 3.0), zt + 3.0, SIDE_H)
         for i in range(n_bays + 1):
             x = i * bay
             f.slab("mullion", M["steel"], max(0.0, x - 4.0), min(span, x + 4.0),
                    s * (HW - 10.0), s * (HW - 2.0), 14.0, SIDE_H)
+            f.slab("mullion_cap", M["black"], max(0.0, x - 2.0), min(span, x + 2.0),
+                   s * (HW - 12.0), s * (HW - 10.0), 14.0, SIDE_H)
 
-    # ---- the glass arch: 8 elliptical facets, long ribs at the joints, transverse ribs every 3 bays
+    # ---- the glass arch: 12 elliptical facets, long ribs at the joints, transverse ribs every 2 bays
     for seg in range(ARCH_SEGS):
         a0 = math.pi * seg / ARCH_SEGS
         a1 = math.pi * (seg + 1) / ARCH_SEGS
@@ -625,7 +743,7 @@ def build_bridge(b, M, pair, name, idx):
                   roll=roll)
         ry = (HW + 4.0) * math.cos(am)
         rz = SIDE_H + 8.0 + (ARCH_H + 4.0) * math.sin(am)
-        for i in range(0, n_bays, 3):
+        for i in range(0, n_bays + 1):
             f.box("arch_rib", M["steel"], i * bay, ry, rz, 8.0, chord, 3.0, roll=roll)
     for k in range(ARCH_SEGS + 1):
         a = math.pi * k / ARCH_SEGS
@@ -634,6 +752,12 @@ def build_bridge(b, M, pair, name, idx):
         f.box("arch_spine", M["steel"], span / 2.0, y, z, span, 8.0, 10.0, roll=math.degrees(a) - 90.0)
     f.slab("ridge_cap", M["steel"], 0.0, span, -6.0, 6.0, TOP_H + 12.0, TOP_H + 19.0)
     f.slab("ridge_glow", M["glow"], 8.0, span - 8.0, -3.0, 3.0, TOP_H - 6.0, TOP_H - 2.0)
+    for sy in (-1.0, 1.0):
+        f.slab("ridge_wash", M["strip"], 8.0, span - 8.0, sy * 18.0, sy * 15.0, TOP_H - 9.0, TOP_H - 7.0)
+    for i in range(0, n_bays, 2):
+        x = (i + 0.5) * bay
+        f.cyl("downlight_trim", M["dark"], x, 0.0, TOP_H - 16.0, TOP_H - 10.0, 7.0)
+        f.cyl("downlight", M["glow"], x, 0.0, TOP_H - 18.0, TOP_H - 16.0, 5.0)
 
     # ---- portals: a dark frame flush inside each tower wall, with a warm edge line
     for end in (0.0, span):
@@ -652,6 +776,12 @@ def build_bridge(b, M, pair, name, idx):
             f.box("portal_arch", M["dark"], (xa + xb) / 2.0, y, z, abs(xb - xa), chord, 8.0, roll=roll)
             xi0, xi1 = (end + 18.0, end + 22.0) if end == 0.0 else (end - 22.0, end - 18.0)
             f.box("portal_glow", M["glow"], (xi0 + xi1) / 2.0, y, z, 4.0, chord - 4.0, 4.0, roll=roll)
+        # jambs, push plates, a header band and a lit exit sign over each door
+        for s in (-1.0, 1.0):
+            f.slab("portal_jamb", M["steel"], xa, xb, s * (HW - 8.0), s * (HW - 4.0), 0.0, SIDE_H - 8.0)
+        f.slab("portal_header", M["dark"], xa, xb, -HW + 8.0, HW - 8.0, SIDE_H - 8.0, SIDE_H)
+        f.slab("portal_sign", M["glow_white"], (xa + xb) / 2.0 - 22.0, (xa + xb) / 2.0 + 22.0,
+               -10.0, 10.0, SIDE_H + 1.0, SIDE_H + 15.0)
 
     # ---- the steel truss under the deck: panels of two bays, alternating diagonals
     nodes = list(range(0, n_bays + 1, 2))
@@ -664,6 +794,8 @@ def build_bridge(b, M, pair, name, idx):
             x = min(span - 9.0, max(9.0, i * bay))
             f.slab("truss_post", M["steel"], x - 9.0, x + 9.0, s * (HW - 34.0), s * (HW - 16.0),
                    -TRUSS_H + 30.0, -50.0)
+            f.slab("truss_gusset", M["dark"], x - 14.0, x + 14.0, s * (HW - 42.0), s * (HW - 38.0),
+                   -TRUSS_H + 24.0, -TRUSS_H + 46.0)
         rise = TRUSS_H - 80.0
         for k in range(len(nodes) - 1):
             run = (nodes[k + 1] - nodes[k]) * bay
@@ -704,8 +836,12 @@ def build_bridge(b, M, pair, name, idx):
     for ex in (190.0, span - 190.0):
         for py in (-HW + 90.0, HW - 90.0):
             planter(f, M, ex, py)
-    f.slab("name_plaque", M["dark"], span / 2.0 - 250.0, span / 2.0 + 250.0,
-           side * (HW - 106.0), side * (HW - 102.0), 300.0, 360.0)
+    ax0, ax1 = span / 2.0 - 250.0, span / 2.0 + 250.0
+    for z0, z1 in ((300.0, 310.0), (350.0, 360.0)):
+        f.slab("name_frame", M["dark"], ax0, ax1, side * (HW - 106.0), side * (HW - 102.0), z0, z1)
+    for x0, x1 in ((ax0, ax0 + 10.0), (ax1 - 10.0, ax1)):
+        f.slab("name_frame", M["dark"], x0, x1, side * (HW - 106.0), side * (HW - 102.0), 310.0, 350.0)
+    f.slab("name_back", M["glow"], ax0 + 10.0, ax1 - 10.0, side * (HW - 105.5), side * (HW - 104.5), 310.0, 350.0)
     tx, ty = f.w(span / 2.0, side * (HW - 108.0))
     text_actor(f"name_{idx}", name, tx, ty, pair["deck"] + 330.0, f.yaw - 90.0 * side, 34.0,
                unreal.Color(r=255, g=232, b=196, a=255))
@@ -821,6 +957,10 @@ def run():
             across = (1.0 if k // 2 else -1.0) * (HW - 200.0)
             x, y = (along, pair["lat"] + across) if pair["axis"] == "x" else (pair["lat"] + across, along)
             point_light(f"light_{i}_{k}", x, y, pair["deck"] + 330.0, 1600.0, 1200.0)
+        for k in range(2):
+            across = (1.0 if k else -1.0) * (HW - 220.0)
+            x, y = (mid, pair["lat"] + across) if pair["axis"] == "x" else (pair["lat"] + across, mid)
+            point_light(f"light_{i}_low{k}", x, y, pair["deck"] + 150.0, 900.0, 900.0)
         built += 1
     b.flush()
     log(f"built {built} sky bridges, {COUNT.get('instances', 0)} instanced pieces, {COUNT.get('light', 0)} lights")
