@@ -27,12 +27,25 @@ the generated tower back. Do not list B-N1 / B-S1 (the empty towers of job 17, e
 After building it checks and logs: the lobby doorway is clear, every slab has its core holes, the stair reaches the roof,
 the tower fits inside its block with the forecourt.
 
+Photoreal pass (job 100, pass_city_hq_kit_r, Dec 13): edits this script in place (same prefix hqk_, same folder).
+Nothing the base job places is moved, resized or re-materialled. On top of each tower it adds:
+- lit office glass: per bay per floor, a seeded ~42% of bays get a warm or cool emissive interior pane set 40 cm
+  inside the glass line (clear of the mullions at -6..+10, the blind boxes down to -31.5 and the slab faces);
+- lobby cove: a warm emissive perimeter line just under the lobby ceiling, 18..30 cm inside the glass on every run;
+- roof trim: a chrome guard railing (posts + top and mid rails) round the final-tier roof, plus two exhaust cowls on
+  the lift overrun for every variant except "dark", whose glowing lantern is left alone.
+Clearance: each tower's shaft-plus-forecourt box is checked with city_clear.Clearance before building. The generated
+towx_ tower that stood on these blocks is replaced by design, so towx_ labels never block (logged); any other blocker
+skips that tower (logged). Plaza surfacing under 40 cm is ground, not an obstacle, per city_clear.
+No people, no real brands, no new lights that cast shadows (emissive only; the kit's own interior lights are kept).
+
 Removes: only actors labelled hqk_*. Safe to re-run. Never saves anything.
 Run in the live editor:   py "Scripts/city_hq_kit.py"
 Log: city_hq_kit.txt next to this script.
 """
 import importlib
 import json
+import math
 import os
 import sys
 import traceback
@@ -46,6 +59,8 @@ import city_plan as CP  # noqa: E402
 importlib.reload(CP)
 import building_kit as BK  # noqa: E402
 importlib.reload(BK)
+import city_clear as CC  # noqa: E402
+importlib.reload(CC)
 
 P = "hqk_"
 FOLDER = "City/RealBuildings"
@@ -53,6 +68,7 @@ ASSETS = BK.ASSETS
 G = CP.G
 LOG = []
 IGNORE_PREFIXES = ("hqk_", "towx_")      # our own pieces, and the generated tower that stood on the block
+LIT_READY = False
 
 
 def log(s):
@@ -109,8 +125,8 @@ def ground_top(x, y):
               if a.get_actor_label().startswith(IGNORE_PREFIXES)
               or "HLOD" in a.get_actor_label() or "HLOD" in a.get_class().get_name()]   # HLOD proxies are not ground
     r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, G + 6000.0), unreal.Vector(x, y, G - 600.0),
-                                               unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
-                                               unreal.DrawDebugTrace.NONE, True)
+                                                unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                unreal.DrawDebugTrace.NONE, True)
     h = hit_of(r)
     if h is None:
         return None, "no hit result"
@@ -121,8 +137,159 @@ def ground_top(x, y):
     return t[5].z, (act.get_actor_label() if act else "?")
 
 
+def lit_materials():
+    """Warm and cool emissive interior panes for the lit bays (pass addition, in this job's asset folder)."""
+    global LIT_READY
+    if LIT_READY:
+        return
+    BK.K.mats["litwarm"] = BK.flat("M_RB_LitWarm", (1.0, 0.70, 0.40), 0.55, glow=5.0)
+    BK.K.mats["litcool"] = BK.flat("M_RB_LitCool", (0.70, 0.82, 1.0), 0.45, glow=3.5)
+    LIT_READY = True
+    log("lit glass materials ready: M_RB_LitWarm, M_RB_LitCool in /Game/City/RealBuildings")
+
+
+def spot_ok(clear, x0, x1, y0, y1, z0, z1, what):
+    """Clearance verdict for one tower box. towx_ (the generated tower replaced by design) never blocks; anything
+    else does, and the tower is skipped."""
+    q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
+    labels = set()
+    for i in clear._hits(q, 50.0):   # noqa: SLF001  (same shared module; blocked_by only reports the first hit)
+        b = clear.boxes[i][0]
+        if b is None:
+            continue
+        labels.add(clear.boxes[i][1])
+    real = sorted(l for l in labels if not l.startswith(IGNORE_PREFIXES))
+    gen = sorted(l for l in labels if l.startswith("towx_"))
+    if real:
+        extra = f" (+{len(real) - 1} more)" if len(real) > 1 else ""
+        log(f"{what}: skipped, box blocked by {real[0]}{extra}")
+        return False
+    if gen:
+        log(f"{what}: generated tower {gen[0]} on the block is replaced by design; building anyway")
+    return True
+
+
+def detail_lit_glass(t):
+    """An emissive interior pane in a seeded ~42% of office bays (warm 70 / cool 30), 40 cm inside the glass line so
+    it sits behind the mullions (-6..+10), the blind boxes (down to -31.5) and the inner glass (-2), clear of every
+    slab face by 4 cm. Returns the pane count."""
+    m, rng = t.m, t.rng
+    n = 0
+    for tier in t.tiers:
+        for sg in t.segs(tier):
+            nb = max(1, int(round(sg.L / BK.UBAY)))
+            bw = sg.L / nb
+            for j in range(max(1, tier.i0), tier.i1):
+                z = t.levels[j]
+                g0, g1 = z + 60.0, z + BK.STOREY - BK.SLAB
+                for i in range(nb):
+                    r = rng.random()
+                    if r > 0.42:
+                        continue
+                    warm = r < 0.30
+                    sx, sy = sg.at((i + 0.5) * bw, -40.0)
+                    t.pt.quad("litwarm" if warm else "litcool", m["litwarm"] if warm else m["litcool"],
+                              sx, sy, g0 + 4.0, g1 - 4.0, bw - 10.0, sg.yaw)
+                    n += 1
+    return n
+
+
+def detail_lobby_cove(t):
+    """A warm emissive line round the lobby just under its ceiling, 18..30 cm inside the glass on every run: clear
+    of the mullions (inner face -6) and the transom band far below."""
+    m = t.m
+    z1 = t.lobby_top
+    for sg in t.segs(t.tiers[0]):
+        t.pt.sbox(sg, "lobbycove", m["warm"], 0.0, sg.L, z1 - 12.0, z1 - 6.0, -18.0, 30.0,
+                  collide=False, shadow=False)
+
+
+def detail_roof_trim(t):
+    """Chrome guard railing round the final-tier roof (posts through both rails, tops above the top rail so no two
+    faces are coplanar) and, except on the lantern variant, two exhaust cowls standing on the lift overrun.
+    Returns (posts, rails, cowls)."""
+    pt, m = t.pt, t.m
+    ft = t.final_tier()
+    inset = 55.0 if t.spec["top"] == "lantern" else 70.0
+    u0, u1 = ft.u0 + inset, ft.u1 - inset
+    v0, v1 = ft.v0 + inset, ft.v1 - inset
+    FR = t.FR
+    posts = rails = cowls = 0
+    sides = [(u0, v0, u1, v0), (u1, v0, u1, v1), (u1, v1, u0, v1), (u0, v1, u0, v0)]
+    for (au, av, bu, bv) in sides:
+        length = abs(bu - au) + abs(bv - av)
+        k = max(1, int(round(length / 150.0)))
+        for i in range(k):                       # span posts; corners are added once below
+            u = au + (bu - au) * i / k
+            v = av + (bv - av) * i / k
+            pt.box("railpost", m["chrome"], u - 3, u + 3, v - 3, v + 3, FR, FR + 110.0)
+            posts += 1
+        if au == bu:
+            pt.box("rail", m["chrome"], au - 4, au + 4, min(av, bv), max(av, bv), FR + 96.0, FR + 104.0)
+            pt.box("rail", m["chrome"], au - 2.5, au + 2.5, min(av, bv), max(av, bv), FR + 52.0, FR + 56.0)
+        else:
+            pt.box("rail", m["chrome"], min(au, bu), max(au, bu), av - 4, av + 4, FR + 96.0, FR + 104.0)
+            pt.box("rail", m["chrome"], min(au, bu), max(au, bu), av - 2.5, av + 2.5, FR + 52.0, FR + 56.0)
+        rails += 2
+    for (cu, cv) in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
+        pt.box("railpost", m["chrome"], cu - 3, cu + 3, cv - 3, cv + 3, FR, FR + 110.0)
+        posts += 1
+    if t.spec["top"] != "lantern":
+        lu0, lu1, lv0, lv1 = t.lift
+        uc, vc = (lu0 + lu1) / 2.0, (lv0 + lv1) / 2.0
+        base = t.core_top + 119.0            # 1 cm into the overrun cap: no coplanar faces
+        for du in (-600.0, 600.0):
+            pt.box("vent", m["metal"], uc + du - 30, uc + du + 30, vc - 30, vc + 30, base, base + 80.0)
+            pt.box("ventcap", m["black"], uc + du - 36, uc + du + 36, vc - 36, vc + 36,
+                   base + 80.0, base + 86.0)
+            cowls += 1
+    return posts, rails, cowls
+
+
+def build_tower(block, entry, origin, yaw, floors, ground):
+    """One tower exactly as BK.build_hq_tower builds it (same pieces, same places), plus this pass's detail work
+    before the instanced parts flush. Returns the base report plus detail counts."""
+    if BK.K.mats is None or BK.K.P != P:
+        BK.begin(P, FOLDER, log)
+    else:
+        BK.K.log, BK.K.FOLDER = log, FOLDER
+    lit_materials()
+    before = len(BK.K.made)
+    tag = block.replace("-", "").lower()
+    name = entry.get("name") or entry.get("variant", "hq").upper()
+    t = BK.Tower(tag, block, origin, yaw, floors, entry.get("variant", "hq"), ground, name)
+    log(f"{block}: {entry.get('variant', 'hq')} '{name}', {floors} floors, facing yaw {t.yaw:.0f}, "
+        f"ground z {ground:.1f}, roof z {t.FR:.0f} ({t.FR - ground:.0f} cm above ground), "
+        f"{len(t.tiers)} tier(s), plan {t.W:.0f} x {t.D:.0f}")
+    t.forecourt()
+    t.slabs()
+    t.lights()
+    for tier in t.tiers:
+        if tier.i0 == 0:
+            t.lobby_facade(tier)
+        t.office_facade(tier)
+    t.entrance()
+    t.core()
+    t.lobby_fittings()
+    t.roof()
+    t.plaque()
+    nlit = detail_lit_glass(t)
+    detail_lobby_cove(t)
+    posts, rails, cowls = detail_roof_trim(t)
+    kinds, n = t.finish()
+    checks = t.check()
+    for nm, ok, detail in checks:
+        log(f"  check {'OK  ' if ok else 'FAIL'} {nm}: {detail}")
+    log(f"{block}: pass detail: {nlit} lit panes, lobby cove, {posts} railing posts, {rails} rails, {cowls} cowls")
+    rep = dict(actors=len(BK.K.made) - before, instanced=kinds, instances=n, height=t.FR - ground,
+               checks=checks, ok=all(c[1] for c in checks))
+    rep.update(nlit=nlit, posts=posts, rails=rails, cowls=cowls)
+    return rep
+
+
 def run():
     log(f"cleared {BK.clear_prefix(P)} {P} actors")
+    clear = CC.Clearance(own_prefix=P, log=log)
     entries = [(b, e) for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") == "hq"]
     others = [b for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") != "hq"]
     if others:
@@ -130,6 +297,7 @@ def run():
     log(f"REAL_BUILDINGS kind hq: {[b for b, _ in entries]}")
     skip = needs_grading()
     BK.begin(P, FOLDER, log)
+    lit_materials()
     built = failed = 0
     reports = {}
     for block, e in entries:
@@ -156,7 +324,28 @@ def run():
             else:
                 log(f"{block}: ground top z {z:.1f} ({z - G:+.1f} cm from plan ground) from a trace that hit {what}")
             log(f"{block}: entrance faces {facing} (yaw {yaw:.0f}), origin {origin[0]:.0f}, {origin[1]:.0f}")
-            rep = BK.build_hq_tower(P, block, origin, yaw, floors, e.get("variant", "hq"), z, FOLDER, log, name=e.get("name"))
+            variant = e.get("variant", "hq")
+            if variant not in BK.VARIANTS:
+                raise ValueError(f"{block}: variant {variant!r}: one of {sorted(BK.VARIANTS)}")
+            spec = BK.VARIANTS[variant]
+            # Shaft plus the raised forecourt pieces (planters to +-3500, canopy, plaque): the tower frame's u
+            # axis runs across the entrance, i.e. along the world axis perpendicular to the facing, and w points
+            # into the building, so world = origin + u*su + w*sv. The box is clamped to the block so the
+            # neighbours' street furniture can't veto a reserved block; surfacing under 40 cm is ground anyway.
+            o = (round(math.cos(math.radians(yaw)), 9), round(math.sin(math.radians(yaw)), 9))
+            u = (-o[1], o[0])
+            w = (-o[0], -o[1])
+            corners = [(origin[0] + u[0] * su + w[0] * sv, origin[1] + u[1] * su + w[1] * sv)
+                       for su in (-3550.0, 3550.0) for sv in (-2700.0, spec["D"] + 50.0)]
+            qx0 = max(min(c[0] for c in corners), min(x0, x1))
+            qx1 = min(max(c[0] for c in corners), max(x0, x1))
+            qy0 = max(min(c[1] for c in corners), min(y0, y1))
+            qy1 = min(max(c[1] for c in corners), max(y0, y1))
+            top = z + (floors * CP.STOREY) + 1250.0   # mast + aviation ball on the lantern tower
+            if not spot_ok(clear, qx0, qx1, qy0, qy1, z + 50.0, top, f"{block} tower+forecourt"):
+                continue
+            clear.claim(qx0, qx1, qy0, qy1, z + 50.0, top)
+            rep = build_tower(block, e, origin, yaw, floors, z)
             reports[block] = rep
             built += 1
             log(f"{block}: built {rep['actors']} actors ({rep['instanced']} instanced, {rep['instances']} instances), "
