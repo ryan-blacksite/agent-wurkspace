@@ -273,11 +273,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 352 | `r3_fashion_life` | Fashion Row street life: valet stands, lit planters, cafe terraces, a runway plaza with seating, luxury cars at the kerb | `fshl_` | `City/Ring3/Fashion/Life` | 194 | open |
 | 353 | `r3_market_life` | Night Market street life: lantern strings over the lanes, stall carts, shared tables, neon menu boards, scooters | `mktl_` | `City/Ring3/Market/Life` | 195 | open |
 | 354 | `r3_music_life` | Music Row street life: marquee-lit sidewalks, busker corners, outdoor bar patios, gig posters on kiosks, tour buses | `musl_` | `City/Ring3/Music/Life` | 196 | open |
-| 355 | `r3_cinema_life` | Cinema Quarter street life: premiere carpets and rope lines, popcorn kiosks, lit poster cases, cafe terraces | `cinl_` | `City/Ring3/Cinema/Life` | 197 | open |
-| 356 | `r3_resort_life` | Lagoon Resort life: pool bars, floating loungers, cabana rows with lights, tiki torches, beach volleyball, palm groves | `rsrl_` | `City/Ring3/Resort/Life` | 198 | open |
+| 355 | `r3_cinema_life` | Cinema Quarter street life: premiere carpets and rope lines, popcorn kiosks, lit poster cases, cafe terraces | `cinl_` | `City/Ring3/Cinema/Life` | 197 | done |
+| 356 | `r3_resort_life` | Lagoon Resort life: pool bars, floating loungers, cabana rows with lights, tiki torches, beach volleyball, palm groves | `rsrl_` | `City/Ring3/Resort/Life` | 198 | done |
 | 357 | `r3_traffic` | Ring 3 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r3tr_` | `City/Ring3/Traffic` | 190 | done |
 | 358 | `r3_pockets` | Ring 3 pocket parks on leftover corners: lawn, trees, benches, a small fountain, a play area or a dog park | `r3pk_` | `City/Ring3/Pockets` | 190-198 | done |
-| 359 | `r3_seams` | Where ring 3's roads meet ring 2's edge roads: patch gaps, steps and overlaps with kerb, sidewalk, lamp and planting pieces | `r3sm_` | `City/Ring3/Seams` | 190 | open |
+| 359 | `r3_seams` | Where ring 3's roads meet ring 2's edge roads: patch gaps, steps and overlaps with kerb, sidewalk, lamp and planting pieces | `r3sm_` | `City/Ring3/Seams` | 190 | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
