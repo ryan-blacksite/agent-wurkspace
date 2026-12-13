@@ -13,6 +13,22 @@ footprint; skip and log instead. "379, 382 and 385 read blocks and avenues from 
 also govern: additions only, real proportions, whites/greys/glass/dark metal, no browns, every spot
 checked with city_clear.
 
+Photoreal pass (job 529, the detail-and-props pass on job 385's script, edited in place -- same
+prefix pnmx_, same folder City/Paradise/NightMarkets, every placement kept): real kit meshes under
+unreal/Content replace the hand-built stand-ins where the kit has the part (load_meshes(), and a
+missing mesh always leaves the hand-built version in place): the lantern poles become the
+street-lamp kit (stone pad, base plate, flared foot, tapered pole, brass collar band, lamp cap,
+brass finial -- the lantern strings still hang from z 430); the parasols get the food-truck pass's
+real eight-sided cone canopy with brass ribs, scalloped drops, hub and finial instead of four flat
+panels that sat a hair apart and z-flickered at the centre; the planters become the lifex
+round-planter kit drum with a real pruned shrub mesh sitting in the soil; the bench seats become
+the park slat-seat kit mesh on a steel rail; the gateway board and the stall name boards become
+real city-signage plate blanks (scaled from their runtime bounds), the gateway one with a light
+bar under it. Bugs fixed: the planter's main shrub floated 8 cm over the soil; the table
+stretcher ran into both legs; the stage skirt intersected the first step; place settings gained
+a napkin and a fork. The run stays safe to re-run (own actors only, no level or asset writes,
+everything checked with city_clear).
+
 What it builds (label prefix pnmx_, folder City/Paradise/NightMarkets; existing materials and engine
 shapes only, instanced one actor per part, no new assets, nothing hidden, nothing removed except its
 own prefix):
@@ -68,6 +84,7 @@ PLZ = "/Game/City/Plazas/"
 SFMI = "/Game/City/Storefronts/MI/"
 SG = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
+LM = "/Game/Bay/LampsDetail/"
 # Existing materials only, first choice first. Every path was checked against unreal/Content on this
 # branch. A key with no loadable path stops the run before anything is destroyed (RULES.md item 8).
 MATS = {
@@ -101,6 +118,9 @@ MATS = {
     "flower_red": [LX + "M_Lifex_FlowerRed"],
     "flower_gold": [LX + "M_Lifex_FlowerGold"],
     "planter": [LX + "M_Lifex_PlanterStone"],
+    "panel": [SG + "M_SGN_Charcoal"],
+    "pole": ["/Game/Bay/M_Bay_LampPole", LX + "M_Lifex_Black"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", LX + "M_Lifex_BrushedSteel"],
     "goods_green": [LX + "M_Lifex_FruitGreen"],
     "goods_orange": [LX + "M_Lifex_FruitOrange"],
     "goods_red": [LX + "M_Lifex_FruitRed"],
@@ -130,11 +150,27 @@ ROAD_PAD = 100.0                    # lane must clear every road rectangle by th
 MAX_LANES = 4
 MAX_LIGHTS = 20
 
+MESH_PATHS = {
+    # Real kit meshes under unreal/Content, verified on this branch. A missing one leaves the
+    # hand-built version below in place (never a crash; this job never creates an asset).
+    "slat_seat": PD + "SM_ParkX_SlatSeat",       # 180 cm long (local Y), 9 wide, 4 thick, centre pivot
+    "round_planter": LX + "SM_Lifex_RoundPlanter",   # stone drum, pivot at the foot, lip top z 50, r 61
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",    # a real pruned shrub ~1 m, pivot at the soil
+    "lamp_base": LM + "SM_LampX_Base",           # 90 x 90 plate, 16 thick, pivot at its bottom
+    "lamp_foot": LM + "SM_LampX_Foot",           # 34 tall, pivot at its bottom
+    "lamp_pole": LM + "SM_LampX_Pole",           # 800 tall tapered, pivot at its bottom
+    "lamp_collar": LM + "SM_LampX_Collar",       # 22 tall, pivot at its bottom
+    "lamp_cap": LM + "SM_LampX_Cap",             # 6.8 tall, pivot at its bottom
+    "sgn_plate": "/Game/City/Signage/Meshes/SM_SGN_Plate_40x3200x500",  # sign blank, faces +-x, centre pivot
+}
+
 LOG = []
 COUNT = {}
 SKIPPED = []
 SEQ = {"text": 0, "light": 0}
 M = {}
+MS = {}
+PLATE_SZ = [None]        # real bounds of the signage blank, read at run time
 _capped = [False]
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -143,6 +179,7 @@ eal = unreal.EditorAssetLibrary
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+CONE = "/Engine/BasicShapes/Cone"
 
 # Every carriageway rectangle in the plan (downtown, outskirts, ring 2, ring 3): a lane site must not
 # overlap any of them, grown by ROAD_PAD. This is the "never on roads" check, on top of staying inside
@@ -178,6 +215,33 @@ def load_materials():
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
     log(f"materials: {len(M)} existing assets loaded, none created")
+
+
+def mesh_size(path):
+    sm = unreal.load_asset(path) if path else None
+    if sm is None:
+        return None
+    bb = sm.get_bounding_box()
+    return bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z
+
+
+def load_meshes():
+    """The project's real kit meshes this pass reuses, when they exist on main. A missing one
+    leaves its hand-built fallback in place (never a crash). The signage blank is measured at
+    run time so its scale factors come from its real bounds, not from its file name."""
+    for key, path in MESH_PATHS.items():
+        if eal.does_asset_exist(path):
+            MS[key] = path
+    if "sgn_plate" in MS:
+        sz = mesh_size(MS["sgn_plate"])
+        if sz and min(sz) > 0.0:
+            PLATE_SZ[0] = sz
+        else:
+            MS.pop("sgn_plate")
+            log("  note: signage blank bounds unreadable -- the hand-built boards are used")
+    missing = sorted(k for k in MESH_PATHS if k not in MS)
+    log(f"real meshes: {len(MS)}/{len(MESH_PATHS)} loaded" +
+        (f" (fallbacks: {', '.join(missing)})" if missing else ""))
 
 
 class Names:
@@ -228,10 +292,11 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
+    base = mat.get_base_material() if mat is not None and hasattr(mat, "get_base_material") else None
     if base is not None and base.get_path_name() not in _flagged:
         _flagged.add(base.get_path_name())
         try:
@@ -259,7 +324,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -279,6 +344,21 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def cone(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
+        """A cone centred on z (base z - length/2, apex z + length/2)."""
+        ry = r if ry is None else ry
+        if min(r, ry) < 0.3 or length < 0.3:
+            return
+        self._put(label, CONE, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
+
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (its own pivot, scale factors about it)."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -293,9 +373,11 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'own'}_{mesh.rsplit('/', 1)[-1]}",
+                      mesh, M[mk] if mk is not None else None, ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -386,6 +468,14 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def cone(self, label, mk, lx, ly, zc, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
+        x, y = self.world(lx, ly)
+        self.b.cone(label, mk, x, y, self.oz + zc, length, r, self.yaw + yaw, pitch, roll, ry)
+
+    def mesh(self, label, mesh_key, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, MS[mesh_key], mk, x, y, self.oz + z, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -426,27 +516,65 @@ def on_road(x0, x1, y0, y1):
 
 
 # ------------------------------------------------------------------ small parts
+def canopy(f, label, lx, ly, ztop, r, mk, panels=8):
+    """An umbrella canopy (the food-truck pass's, ported in): a shallow fabric cone with the
+    apex at the pole top, a rim disc, brass ribs fanning under it and scalloped drops round
+    the edge. No overlapping panels, no seams, nothing coplanar."""
+    hc = r * 0.34
+    f.cone(label + "_canopy", mk, lx, ly, ztop - hc / 2.0, hc, r)
+    f.cyl(label + "_rim", mk, lx, ly, ztop - hc - 0.8, ztop - hc + 0.2, r * 1.01)
+    ln = math.hypot(r, hc)
+    rib_pitch = 90.0 + math.degrees(math.atan2(hc, r))
+    for k in range(panels):
+        a = k * 360.0 / panels
+        cx, cy = rel(lx, ly, a, r * 0.5, 0.0)
+        f.rod(label + "_rib", "brass", cx, cy, ztop - hc / 2.0, ln, 0.7, yaw=a, pitch=rib_pitch)
+        ex, ey = rel(lx, ly, a, r * 0.96, 0.0)
+        f.ell(label + "_drop", mk, ex, ey, ztop - hc - 4.0, 4.0, 8.0, 5.0)
+    f.cyl(label + "_hub", "brass", lx, ly, ztop - 5.0, ztop - 1.0, 4.2)
+    f.cyl(label + "_finial", "brass", lx, ly, ztop + 0.5, ztop + 15.0, 2.6)
+
+
 def parasol(f, lx, ly, mk="fabric_cream"):
-    """A freestanding market parasol between the shared tables: weighted base, pole,
-    four sloped fabric panels and a brass finial."""
+    """A freestanding market parasol between the shared tables: weighted base, pole and the
+    real eight-sided cone canopy above. The old four flat panels sat a hair apart and
+    z-flickered at the centre; the cone is one solid. The spot never moves."""
     f.cyl("par_base", "dark_metal", lx, ly, 0.0, 8.0, 16.0)
     f.cyl("par_pole", "black", lx, ly, 8.0, 248.0, 2.5)
-    for k in range(4):
-        a = k * 90.0
-        cx, cy = rel(lx, ly, a, 72.0, 0.0)
-        # each panel a hair above the last: four coplanar panels flicker at the centre
-        f.boxc("par_panel", mk, cx, cy, 232.0 + k * 0.12, 150.0, 200.0, 2.0, yaw=a, pitch=-12.0)
-    f.cyl("par_finial", "brass", lx, ly, 248.0, 262.0, 3.0)
+    canopy(f, "par", lx, ly, 248.0, 118.0, mk)
     bump("parasols")
 
 
 def planter(f, rng, lx, ly):
-    """A round stone planter with soil, a clipped shrub and a ring of flowers, on the pad."""
+    """A round planter with soil, a shrub and a ring of flowers, on the pad. The real lifex
+    round-planter kit drum and a real pruned shrub mesh when they are under Content, else the
+    hand-built drum and clumps; the shrub sits in the soil, not over it."""
+    s = 0.80
+    if MS.get("round_planter"):
+        # kit drum (built by street_life.py): vertices z -0.5..50 about a pivot at the foot, r 61
+        # at scale 1 -- so it is placed on the pad with its foot a hair under it, and the lip
+        # top lands at 50 * s
+        top = 50.0 * s
+        f.mesh("pl_body", "round_planter", "planter", lx, ly, 0.0, sx=s, sy=s, sz=s)
+        f.cyl("pl_soil", "soil", lx, ly, top - 1.5, top + 0.8, 34.0)
+        if MS.get("shrub"):
+            f.mesh("pl_shrub", "shrub", "shrub", lx, ly, top + 0.8, sx=0.65, sy=0.65, sz=0.65)
+        else:
+            f.ell("pl_shrub", "shrub", lx, ly, top + 24.0, 24.0, 24.0, 24.0)
+        for a, d, r in ((35.0, 17.0, 16.0), (215.0, 17.0, 15.0)):
+            x, y = rel(lx, ly, a, d, 0.0)
+            f.ell("pl_shrub", "shrub", x, y, top + r - 4.0, r, r, r - 2.0)
+        for k in range(6):
+            x, y = rel(lx, ly, k * 60.0, 26.0, 0.0)
+            f.ell("pl_flower", rng.choice(("flower_white", "flower_red", "flower_gold", "bloom")), x, y,
+                  top + 3.0, 7.0, 7.0, 5.0)
+        bump("planters")
+        return
     f.cyl("pl_plinth", "stone", lx, ly, -2.0, 8.0, 44.0)
     f.cyl("pl_body", "planter", lx, ly, 8.0, 62.0, 38.0)
     f.cyl("pl_lip", "planter", lx, ly, 62.0, 70.0, 42.0)
     f.cyl("pl_soil", "soil", lx, ly, 70.0, 72.0, 34.0)
-    f.ell("pl_shrub", "shrub", lx, ly, 104.0, 26.0, 26.0, 24.0)          # three clumps, not one ball
+    f.ell("pl_shrub", "shrub", lx, ly, 94.0, 26.0, 26.0, 24.0)          # was 104: it floated over the soil
     for a, d, zc, r in ((35.0, 17.0, 89.0, 19.0), (215.0, 17.0, 88.0, 18.0)):
         x, y = rel(lx, ly, a, d, 0.0)
         f.ell("pl_shrub", "shrub", x, y, zc, r, r, r - 2.0)
@@ -501,24 +629,36 @@ def lantern_string(b, p0, p1, sag=55.0, step=250.0):
 
 
 def long_table(f, lx, ly):
-    """A long shared table: a stone top on steel frames, bench seats both sides, place
-    settings down its length and a lit lantern at its centre."""
+    """A long shared table: a stone top on steel frames, real slat-seat benches both sides,
+    place settings down its length and a lit lantern at its centre. The bench seats are the
+    park slat-seat kit mesh (two slats along the bench, three across the seat, on a steel
+    rail) when it is under Content, else the old steel slab. The stretcher now stops short of
+    the legs instead of running into them."""
     tf = f.sub(lx, ly, 0.0, 0.0)
     W, D, H = 420.0, 110.0, 75.0
     tf.box("table_top", "stone_white", 0.0, 0.0, H, H + 5.0, W, D)
     tf.box("table_edge", "dark_metal", 0.0, 0.0, H - 4.0, H, W + 4.0, D + 4.0)
     for sx in (-1.0, 1.0):
         tf.box("table_leg", "black", sx * (W / 2.0 - 14.0), 0.0, -2.0, H - 4.0, 6.0, D - 12.0)
-    tf.box("table_stretcher", "black", 0.0, 0.0, 20.0, 24.0, W - 28.0, 5.0)
+    tf.box("table_stretcher", "black", 0.0, 0.0, 20.0, 24.0, W - 44.0, 5.0)
     for sy in (-1.0, 1.0):                          # bench seats, 45 cm high
-        tf.box("table_bench", "steel", 0.0, sy * (D / 2.0 + 32.0), 43.0, 48.0, W - 20.0, 34.0)
+        by = sy * (D / 2.0 + 32.0)
         for sx in (-1.0, 1.0):
-            tf.box("table_bench_leg", "black", sx * (W / 2.0 - 30.0), sy * (D / 2.0 + 32.0),
-                   -2.0, 43.0, 6.0, 28.0)
+            tf.box("table_bench_leg", "black", sx * (W / 2.0 - 30.0), by, -2.0, 41.0, 6.0, 28.0)
+        tf.box("table_bench_rail", "steel", 0.0, by, 38.0, 42.0, W - 30.0, 32.0)
+        if MS.get("slat_seat"):
+            for sx in (-1.0, 1.0):                  # two slats along, three across the seat
+                for off in (-11.0, 0.0, 11.0):
+                    tf.mesh("table_bench_slat", "slat_seat", "bench_slat", sx * 100.0, by + off,
+                            44.5, yaw=90.0, sy=(W - 20.0) / 2.0 / 180.0)
+        else:
+            tf.box("table_bench", "steel", 0.0, by, 43.0, 48.0, W - 20.0, 34.0)
     for px in (-140.0, 0.0, 140.0):                 # place settings down the table
         for py in (-28.0, 28.0):
             tf.cyl("table_plate", "stone_white", px, py, H + 5.0, H + 6.5, 13.0)
             tf.cyl("table_cup", "glass", px + 18.0, py, H + 5.0, H + 14.0, 3.4)
+            tf.box("table_napkin", "fabric_cream", px - 21.0, py, H + 5.0, H + 6.0, 14.0, 8.0)
+            tf.box("table_fork", "steel", px - 32.0, py, H + 5.0, H + 5.6, 1.0, 7.0)
     tf.cyl("table_lant_base", "black", 0.0, 0.0, H + 5.0, H + 9.0, 7.0)      # centre lantern
     tf.cyl("table_lant_stem", "black", 0.0, 0.0, H + 9.0, H + 13.0, 1.5)
     tf.ell("table_lant_globe", "bulb_amber", 0.0, 0.0, H + 19.0, 7.0, 7.0, 9.0)
@@ -562,7 +702,14 @@ def stall(f, lx, ly, side, name, canopy_mk, rng):
     for i in range(5):
         sf.cyl("stall_jar", "bottle", -120.0 + i * 60.0, -fs * 85.0, 138.0, 154.0, 5.0)
     # hanging lit name board under the valance, bulbs along the valance foot
-    sf.box("stall_board", "black", 0.0, fs * 157.0, 182.0, 218.0, 260.0, 3.0)
+    if MS.get("sgn_plate"):
+        # a real signage blank as the board (the city-signage plate mesh, turned to face the
+        # lane and scaled from its real bounds); same place, same size as the old box
+        bs = PLATE_SZ[0]
+        sf.mesh("stall_board", "sgn_plate", "panel", 0.0, fs * 157.0, 200.0, yaw=90.0,
+                sx=3.0 / bs[0], sy=260.0 / bs[1], sz=36.0 / bs[2])
+    else:
+        sf.box("stall_board", "black", 0.0, fs * 157.0, 182.0, 218.0, 260.0, 3.0)
     for px in (-100.0, 100.0):
         sf.box("stall_hanger", "black", px, fs * 157.0, 218.0, 240.0, 4.0, 2.0)
     sf.box("stall_signface", "glow_white", 0.0, fs * 159.5, 187.0, 213.0, 240.0, 2.0)
@@ -587,7 +734,16 @@ def gateway(f, lane_name):
         f.box("gw_base", "dark_metal", -2680.0, sy * 980.0, 0.0, 10.0, 30.0, 30.0)
         f.box("gw_post", "black", -2680.0, sy * 980.0, 10.0, 360.0, 18.0, 18.0)
         f.box("gw_collar", "brass", -2680.0, sy * 980.0, 336.0, 360.0, 24.0, 24.0)
-    f.box("gw_board", "black", -2680.0, 0.0, 300.0, 372.0, 12.0, 2080.0)
+    if MS.get("sgn_plate"):
+        # a real signage blank as the board (scaled from its real bounds), with a light bar
+        # under it; the lit face and the letters stay exactly where they were
+        gs = PLATE_SZ[0]
+        f.mesh("gw_board", "sgn_plate", "panel", -2680.0, 0.0, 336.0,
+               sx=12.0 / gs[0], sy=2080.0 / gs[1], sz=72.0 / gs[2])
+        f.box("gw_lightbar", "black", -2680.0, 0.0, 294.0, 300.0, 20.0, 1980.0)
+        f.box("gw_lightbar_glow", "glow_warm", -2680.0, 0.0, 289.0, 294.0, 14.0, 1900.0)
+    else:
+        f.box("gw_board", "black", -2680.0, 0.0, 300.0, 372.0, 12.0, 2080.0)
     f.box("gw_face", "glow_warm", -2687.0, 0.0, 308.0, 364.0, 2.0, 1980.0)
     f.text("gw_name", lane_name, -2690.0, 0.0, 336.0, 30.0, (52, 36, 16), yaw=180.0)
     for ly in (-650.0, 650.0):
@@ -605,7 +761,7 @@ def stage(f, lane_name):
     f.box("stg_deck_top", "concrete", 2350.0, 0.0, 60.0, 63.0, 684.0, 1584.0)
     f.box("stg_step", "stone", 1985.0, 0.0, -2.0, 40.0, 30.0, 600.0)
     f.box("stg_step", "stone", 1955.0, 0.0, -2.0, 20.0, 30.0, 600.0)
-    f.box("stg_skirt", "dark_metal", 1998.0, 0.0, 8.0, 60.0, 4.0, 1600.0)
+    f.box("stg_skirt", "dark_metal", 1998.0, 0.0, 40.5, 60.0, 4.0, 1600.0)
     f.box("stg_wall", "concrete", 2670.0, 0.0, 60.0, 420.0, 24.0, 1600.0)
     for i in range(9):
         f.box("stg_fin", "dark_metal", 2653.0, -720.0 + i * 180.0, 60.0, 360.0, 10.0, 18.0)
@@ -677,10 +833,23 @@ def build_lane(b, cx, cy, pz, yaw, lane_name, stall_names, rng, west_z, foot):
     tops = {}
     for pi, px in enumerate(POLE_LXS):
         for si, sy in enumerate((1.0, -1.0)):
-            f.cyl("fest_base", "dark_metal", px, sy * POLE_LY, 0.0, 8.0, 14.0)
-            f.cyl("fest_post", "black", px, sy * POLE_LY, 8.0, 430.0, 3.5)
-            f.cyl("fest_collar", "brass", px, sy * POLE_LY, 404.0, 430.0, 5.0)
-            f.ell("fest_finial", "brass", px, sy * POLE_LY, 436.0, 4.0, 4.0, 6.0)
+            if all(MS.get(k) for k in ("lamp_base", "lamp_foot", "lamp_pole", "lamp_collar", "lamp_cap")):
+                # the real street-lamp kit: stone pad, base plate, flared foot, tapered pole,
+                # a brass collar band at the top and the lamp cap with a brass finial. The
+                # lantern strings still hang from z 430, exactly where they hung before.
+                f.cyl("fest_pad", "stone", px, sy * POLE_LY, -2.0, 4.0, 30.0)
+                f.mesh("fest_base", "lamp_base", "pole", px, sy * POLE_LY, 4.0)
+                f.mesh("fest_foot", "lamp_foot", "pole", px, sy * POLE_LY, 14.0)
+                f.mesh("fest_post", "lamp_pole", "pole", px, sy * POLE_LY, 16.0,
+                       sz=(430.0 - 16.0) / 800.0)
+                f.mesh("fest_collar", "lamp_collar", "brass", px, sy * POLE_LY, 408.0)
+                f.mesh("fest_cap", "lamp_cap", "black", px, sy * POLE_LY, 430.5)
+                f.ell("fest_finial", "brass", px, sy * POLE_LY, 442.3, 5.0, 5.0, 5.0)
+            else:
+                f.cyl("fest_base", "dark_metal", px, sy * POLE_LY, 0.0, 8.0, 14.0)
+                f.cyl("fest_post", "black", px, sy * POLE_LY, 8.0, 430.0, 3.5)
+                f.cyl("fest_collar", "brass", px, sy * POLE_LY, 404.0, 430.0, 5.0)
+                f.ell("fest_finial", "brass", px, sy * POLE_LY, 436.0, 4.0, 4.0, 6.0)
             wx, wy = f.world(px, sy * POLE_LY)
             tops[(pi, si)] = (wx, wy, pz + 430.0)
     bump("lantern poles", len(POLE_LXS) * 2)
@@ -789,6 +958,7 @@ def try_block(b, clear, block, district, lane_name, stall_names):
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run
+    load_meshes()               # real kit meshes with hand-built fallbacks; never stops the run
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
