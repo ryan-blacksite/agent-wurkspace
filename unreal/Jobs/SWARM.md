@@ -286,7 +286,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 365 | `amen_resort` | Apartment amenities (add-only): Lagoon Resort hotels and villas: swim-up bars, private plunge pools at the villas, a slide tower from a hotel terrace into the lagoon | `amrsx_` | `City/Amenities/Resort` | 198 (PC order) | open |
 | 366 | `amen_oldtown` | Apartment amenities (add-only): Old Town apartments: courtyard pools with tiled edges, rooftop terraces with plunge pools and pergolas | `amolx_` | `City/Amenities/OldTown` | 113 (PC order) | done |
 | 367 | `amen_techpark` | Apartment amenities (add-only): Tech Park apartments: sky gardens and rooftop infinity pools on the towers, a resident wave pool with a beach | `amtpx_` | `City/Amenities/TechPark` | 116 (PC order) | done |
-| 368 | `amen_wellness` | Apartment amenities (add-only): Wellness District residences: terraced thermal pools, a hot-spring grotto, cliff-edge infinity pools, cabanas | `amspx_` | `City/Amenities/Wellness` | 118 (PC order) | open |
+| 368 | `amen_wellness` | Apartment amenities (add-only): Wellness District residences: terraced thermal pools, a hot-spring grotto, cliff-edge infinity pools, cabanas | `amspx_` | `City/Amenities/Wellness` | 118 (PC order) | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
