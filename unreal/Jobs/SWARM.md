@@ -741,7 +741,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 820 | `par_lighthouse_bars` | Lighthouse bars on the breakwater points: a white lighthouse with a bar at its base and a terrace around it | `plhbx_` | `City/Paradise/LighthouseBars` |  | open |
 | 821 | `par_sky_trams` | Rideable sky tram over the channel: cable cars between two hilltop stations, each with a lounge (rideable: cabins move on a loop) | `pstmx_` | `City/Paradise/SkyTrams` |  | open |
 | 822 | `par_courtyard_jazz` | Courtyard jazz gardens in the old town: a walled garden with a little bandstand, bistro tables, string lights | `pcjzx_` | `City/Paradise/CourtyardJazz` |  | done |
-| 823 | `par_floating_markets` | Floating markets on the canals: moored market boats with fruit, flowers and food, footbridges between them | `pfmkx_` | `City/Paradise/FloatingMarkets` |  | open |
+| 823 | `par_floating_markets` | Floating markets on the canals: moored market boats with fruit, flowers and food, footbridges between them | `pfmkx_` | `City/Paradise/FloatingMarkets` |  | done |
 | 824 | `par_glass_igloos` | Glass igloo lounges on the hilltops: clear domes with sofas and fire tables for night views | `pgigx_` | `City/Paradise/GlassIgloos` |  | open |
 | 825 | `par_poolside_bowling` | Bowling and pool halls with a terrace: lanes, billiard tables, a long bar, a patio over the water | `ppbwx_` | `City/Paradise/BowlingHalls` |  | open |
 | 826 | `par_resort_river_rapids` | Rideable rapids river in a resort: a raft ride through rocks and waterfalls with a lift back up (rideable) | `prrrx_` | `City/Paradise/ResortRapids` |  | open |
