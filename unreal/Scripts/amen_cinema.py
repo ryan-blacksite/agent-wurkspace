@@ -42,6 +42,28 @@ edge rails may sit closer), stands only on one flat roof (traced at nine points)
 `city_clear.Clearance` and claimed before the next one. No slides or lazy rivers are built, so no Rides JSONs
 and no WurkRide actors are needed. A district with no qualifying roof logs it and ends cleanly.
 
+Photoreal pass (job 435, pass_amen_cinema, same prefix amcix_, same folder, no new footprints: every module
+stays on the roof it was placed on):
+- Water edges: the wet-edge bands floated 3 cm off the basin walls and shared the water's top face (flicker);
+  they now butt the wall and sit 0.5 cm above the surface. Spa water raised to a believable level with a tiled
+  waterline, and the jets lowered to break the surface instead of standing 14 cm out of it. Underwater lights
+  set into the wall faces, step nosings added, the pool ladders re-seated so they stand on the basin floor with
+  their grips over the coping (their rungs used to run inside the wall), the spa ice bucket set on the coping
+  centre. The spa moved 20 cm inboard (its coping ran through the rail) and one sky-lounge planter 15 cm
+  (its topiary crossed the rail glass).
+- Deck and structure: a raised stone border round each deck; the loungers rebuilt on their legs (the old
+  legs sank 14 cm into the deck); every screen leg gets a foot plate, the lit face a speaker bar, and the
+  marquee bulbs, glow strip and name text are seated on the marquee face.
+- Furniture: bar stools tucked under the counter, back-bar shelves butted to the panel, the name-sign blade
+  attached to its posts, the popcorn cart body lifted onto real wheels, the fire pit moved 60 cm clear of the
+  rail with a glass wind guard, taps moved onto the bar top, the lantern rebuilt as four glass panes between
+  corner posts.
+- Look: festoon strings now carry their wire; topiary is real leaf-card puffs (SM_Lifex_LeafA) over a core,
+  with a soil bed in each planter, instead of smooth spheres and boxes.
+- Order: materials load before the old pieces are destroyed, so a missing material never leaves the roof bare.
+No actor hidden, nothing moved past its module's claimed footprint, still safe to re-run (destroys only
+amcix_*).
+
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with amcix_, and nothing else. It
   never moves, hides or edits anything it did not make. Its "Removes" is nothing.
@@ -57,6 +79,7 @@ Log: amen_cinema.txt next to this script.
 """
 import math
 import os
+import random
 import sys
 import traceback
 
@@ -95,6 +118,7 @@ MATS = {
     "teal": [LX + "M_Lifex_AwningTeal", SF + "MI_SF_AwningCream"],
     "table_top": ["/Game/City/Plazas/M_PLZ_White", SF + "MI_SF_PaleStone"],
     "planter": [LX + "M_Lifex_PlanterStone", SF + "MI_SF_Planter"],
+    "soil": [LX + "M_Lifex_Soil", "/Game/City/Furniture/M_Furn_Soil"],
     "leaf": [LX + "M_Lifex_LeafA", "/Game/Bay/ParkDetail/MI_ParkX_Leaf_plane"],
     "bulb": [LX + "M_Lifex_BulbWarm"],
     "lantern": ["/Game/City/RealBuildings/M_RB_Lantern", LX + "M_Lifex_BulbWarm"],
@@ -104,6 +128,7 @@ MATS = {
     "blade": ["/Game/City/Signage/M_SGN_Black", LX + "M_Lifex_Black"],
     "bottle": [SF + "MI_SF_Bottle", "/Game/City/Signage/M_SGN_GlowWarm"],
     "backbar": [SF + "MI_SF_BlackStone", SF + "MI_SF_Panel_restaurant"],
+    "wire": [LX + "M_Lifex_Wire", LX + "M_Lifex_Black"],
 }
 
 LOG = []
@@ -115,6 +140,7 @@ ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+LEAF = "/Game/City/StreetLife/SM_Lifex_LeafA"   # the leaf card the city's shrubs are dressed with
 
 # Module sizes (cm): every one fits a 15 m x 15 m roof, the pool rule's minimum.
 POOL_W, POOL_D, POOL_H = 1300.0, 1200.0, 700.0
@@ -206,7 +232,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "bulb", "lantern", "water", "jet", "glass", "bottle", "backbar", "screen_glow")
+NO_SHADOW = ("glow", "bulb", "lantern", "water", "jet", "glass", "bottle", "screen_glow")
 
 
 class Batch:
@@ -241,6 +267,12 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mesh_path, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """One instance of a real project mesh (its own pivot, scaled), for pieces a box can't read as."""
+        if min(abs(sx), abs(sy), abs(sz)) < 0.001:
+            return
+        self._put(label, mesh_path, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def text(self, label, text, x, y, z, size, rgb, yaw=0.0):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -337,6 +369,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, mesh_path, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh_path, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, size, rgb, self.yaw + yaw)
@@ -369,11 +405,13 @@ def rail(f, x0, x1, y0, y1, h=102.0, gap=None):
         mx, my = (ax + bx) / 2.0, (ay + by) / 2.0
         if abs(bx - ax) >= abs(by - ay):
             gy = my + (3.75 if by <= y0 + 1.0 else -3.75)
-            f.box("rail_glass", "glass", mx, gy, 0.0, h, length - 10.0, 2.5)
+            f.box("rail_shoe", "steel", mx, gy, 0.0, 6.0, length - 10.0, 6.0)
+            f.box("rail_glass", "glass", mx, gy, 6.0, h, length - 10.0, 2.5)
             f.box("rail_top", "brass", mx, my, h, h + 5.0, length - 6.0, 6.0)
         else:
             gx = mx + (3.75 if bx <= x0 + 1.0 else -3.75)
-            f.box("rail_glass", "glass", gx, my, 0.0, h, 2.5, length - 10.0)
+            f.box("rail_shoe", "steel", gx, my, 0.0, 6.0, 6.0, length - 10.0)
+            f.box("rail_glass", "glass", gx, my, 6.0, h, 2.5, length - 10.0)
             f.box("rail_top", "brass", mx, my, h, h + 5.0, 6.0, length - 6.0)
 
     seg(x0, y1, x1, y1)
@@ -389,68 +427,117 @@ def rail(f, x0, x1, y0, y1, h=102.0, gap=None):
     bump("glass rails")
 
 
-def planter_topiary(f, lx, ly, kind=0, size=1.0):
-    """A carved stone planter with a clipped shrub ball, cone or two-ball stack."""
+def leaf_puffs(f, lx, ly, zc, r, n=9, seed=0, squash=0.85, core=True):
+    """A leafy mass: a matte core under n leaf-card puffs spread over a sphere (SM_Lifex_LeafA, the same
+    card the city's shrubs are dressed with), each card its own yaw with a small pitch and roll."""
+    rng = random.Random(seed)
+    if core:
+        f.ell("topiary_core", "leaf", lx, ly, zc, r * 0.82, r * 0.82, r * 0.82 * squash)
+    for _ in range(n):
+        a = rng.uniform(0.0, 360.0)
+        b = math.acos(rng.uniform(-1.0, 1.0))
+        rr = r * rng.uniform(0.85, 1.0)
+        px = rr * math.sin(b) * math.cos(math.radians(a))
+        py = rr * math.sin(b) * math.sin(math.radians(a))
+        pz = rr * math.cos(b) * squash
+        s = rng.uniform(0.52, 0.72) * max(0.7, r / 50.0)
+        f.mesh("topiary_leaf", LEAF, "leaf", lx + px, ly + py, zc + pz,
+               yaw=rng.uniform(0.0, 360.0), pitch=rng.uniform(-24.0, 24.0), roll=rng.uniform(-24.0, 24.0),
+               sx=s, sy=s, sz=s * 0.9)
+    bump("topiary leaf cards", n)
+
+
+def deck_border(f, w, d, width=22.0, h=3.0):
+    """A low stone kerb round a module deck's edge (a paver border on the base slab, 3 cm proud)."""
+    for sy in (-1.0, 1.0):
+        f.box("deck_border", "white", 0.0, sy * (d / 2.0 - width / 2.0), 6.0, 6.0 + h, w, width)
+    for sx in (-1.0, 1.0):
+        f.box("deck_border", "white", sx * (w / 2.0 - width / 2.0), 0.0, 6.0, 6.0 + h,
+              width, d - 2.0 * width)
+
+
+def planter_topiary(f, lx, ly, kind=0, size=1.0, seed=0):
+    """A carved stone planter with a soil bed and a clipped topiary: a leaf-card ball, a leaf-card cone
+    or a two-ball stack."""
     pf = f.sub(lx, ly)
     s = 80.0 * size
     pf.box("planter_base", "planter", 0.0, 0.0, 0.0, 12.0, s + 16.0, s + 16.0)
     pf.box("planter_body", "planter", 0.0, 0.0, 12.0, 72.0 * size, s, s)
     pf.box("planter_lip", "planter", 0.0, 0.0, 72.0 * size, 82.0 * size, s + 12.0, s + 12.0)
-    top = 82.0 * size
+    pf.box("planter_soil", "soil", 0.0, 0.0, 82.0 * size, 85.0 * size, s - 16.0, s - 16.0)
+    top = 85.0 * size
     if kind == 0:
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 52.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
+        leaf_puffs(pf, 0.0, 0.0, top + 44.0 * size, 48.0 * size, n=9, seed=seed)
     elif kind == 1:
-        pf.box("topiary_cone", "leaf", 0.0, 0.0, top, top + 150.0 * size, 84.0 * size, 84.0 * size)
+        for k, (z0, z1, rr, n) in enumerate(((0.0, 60.0, 40.0, 8), (60.0, 110.0, 28.0, 6),
+                                            (110.0, 150.0, 15.0, 5))):
+            pf.cyl("topiary_cone", "leaf", 0.0, 0.0, top + z0 * size, top + z1 * size, rr * size)
+            leaf_puffs(pf, 0.0, 0.0, top + (z0 + z1) / 2.0 * size, rr * 1.05 * size,
+                       n=n, seed=seed + k, squash=0.6, core=False)
     else:
-        pf.cyl("topiary_stem", "black", 0.0, 0.0, top, top + 70.0 * size, 3.0)
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
-        pf.ell("topiary", "leaf", 0.0, 0.0, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
+        pf.cyl("topiary_stem", "black", 0.0, 0.0, top, top + 36.0 * size, 3.0)
+        leaf_puffs(pf, 0.0, 0.0, top + 36.0 * size, 32.0 * size, n=6, seed=seed)
+        leaf_puffs(pf, 0.0, 0.0, top + 112.0 * size, 24.0 * size, n=5, seed=seed + 1)
     bump("planters")
 
 
 def lantern_post(f, lx, ly, h=420.0, lit=True):
-    """A black lantern post: stepped base, pole, warm glass lantern, cap."""
+    """A black lantern post: stepped base, pole, a four-pane warm glass lantern between corner posts, cap."""
     lf = f.sub(lx, ly)
     lf.cyl("lamp_base", "black", 0.0, 0.0, 0.0, 40.0, 16.0)
     lf.cyl("lamp_pole", "black", 0.0, 0.0, 40.0, h - 50.0, 6.0)
     lf.cyl("lamp_collar", "brass", 0.0, 0.0, h - 50.0, h - 44.0, 8.0)
-    lf.box("lamp_glass", "lantern", 0.0, 0.0, h - 44.0, h + 16.0, 30.0, 30.0)
+    for q in (-1.0, 1.0):
+        lf.box("lamp_glass", "lantern", 0.0, q * 13.0, h - 44.0, h + 16.0, 22.0, 2.0)
+        lf.box("lamp_glass", "lantern", q * 13.0, 0.0, h - 44.0, h + 16.0, 2.0, 22.0)
+        for q2 in (-1.0, 1.0):
+            lf.box("lamp_post", "black", q * 13.0, q2 * 13.0, h - 44.0, h + 16.0, 4.0, 4.0)
     lf.box("lamp_cap", "black", 0.0, 0.0, h + 16.0, h + 44.0, 52.0, 52.0)
+    lf.ell("lamp_finial", "brass", 0.0, 0.0, h + 51.0, 7.0, 7.0, 7.0)
     if lit:
         lf.light("lamp_light", 0.0, 0.0, h - 10.0, 700.0, 800.0)
     bump("lanterns")
 
 
 def festoon(f, x0, y0, z0, x1, y1, z1, sag=60.0):
-    """Warm bulbs along a sagging string between two points."""
+    """Warm bulbs along a sagging string between two points, with the wire they hang from."""
     length = math.hypot(x1 - x0, y1 - y0)
     n = max(4, int(length / 80.0))
+    pts = []
     for i in range(n + 1):
         t = i / n
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         z = z0 + (z1 - z0) * t - sag * math.sin(math.pi * t)
+        pts.append((x, y, z))
         f.ell("festoon_bulb", "bulb", x, y, z, 3.2, 3.2, 4.2)
+    for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
+        d = math.sqrt((bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2)
+        if d < 1.0:
+            continue
+        f.rod("festoon_wire", "wire", (ax + bx) / 2.0, (ay + by) / 2.0, (az + bz) / 2.0, d, 0.5,
+              yaw=math.degrees(math.atan2(by - ay, bx - ax)),
+              pitch=math.degrees(math.asin((bz - az) / d)))
     bump("festoon strings")
 
 
 def lounger(f, lx, ly, yaw=0.0, mk="cream"):
-    """A cinema lounger: dark frame and legs, cream pad, stepped reclining back. Faces +y before yaw."""
+    """A cinema lounger: dark legs and frame on the deck, cream pad, stepped reclining back. Faces +y before yaw."""
     lf = f.sub(lx, ly, yaw)
-    lf.box("lounger_frame", "black", 0.0, 0.0, 0.0, 8.0, 66.0, 164.0)
-    lf.box("lounger_pad", mk, 0.0, 0.0, 8.0, 20.0, 60.0, 156.0)
-    lf.box("lounger_back", mk, 0.0, -62.0, 20.0, 44.0, 60.0, 10.0)
-    lf.box("lounger_back", mk, 0.0, -55.0, 44.0, 68.0, 52.0, 10.0)
-    lf.box("lounger_back", mk, 0.0, -48.0, 68.0, 86.0, 44.0, 10.0)
     for dx in (-26.0, 26.0):
         for dy in (-66.0, 66.0):
-            lf.box("lounger_leg", "black", dx, dy, -14.0, 0.0, 4.0, 4.0)
+            lf.box("lounger_leg", "black", dx, dy, 0.0, 12.0, 4.0, 4.0)
+    lf.box("lounger_frame", "black", 0.0, 0.0, 12.0, 20.0, 66.0, 164.0)
+    lf.box("lounger_pad", mk, 0.0, 0.0, 20.0, 32.0, 60.0, 156.0)
+    lf.box("lounger_back", mk, 0.0, -62.0, 32.0, 56.0, 60.0, 10.0)
+    lf.box("lounger_back", mk, 0.0, -55.0, 56.0, 80.0, 52.0, 10.0)
+    lf.box("lounger_back", mk, 0.0, -48.0, 80.0, 98.0, 44.0, 10.0)
     bump("loungers")
 
 
 def float_lounger(f, lx, ly, yaw=0.0):
     """A floating cinema lounger in shallow water: white foam float, teal cushion, stepped back, cup well."""
     lf = f.sub(lx, ly, yaw)
-    lf.box("float_base", "white", 0.0, 0.0, 24.0, 30.0, 84.0, 168.0)
+    lf.box("float_base", "white", 0.0, 0.0, 20.0, 30.0, 84.0, 168.0)
     lf.box("float_rim", "cream", 0.0, 0.0, 30.0, 34.0, 90.0, 174.0)
     lf.box("float_pad", "teal", 0.0, 0.0, 34.0, 40.0, 74.0, 158.0)
     lf.box("float_back", "teal", 0.0, -58.0, 40.0, 60.0, 74.0, 10.0)
@@ -508,40 +595,52 @@ def side_table(f, lx, ly):
 def bar_counter(f, lx, ly, yaw, length):
     """A back-lit bar counter running along local x, stools on its +y side."""
     bf = f.sub(lx, ly, yaw)
-    bf.box("bar_body", "black", 0.0, 0.0, 0.0, 108.0, length, 60.0)
+    bf.box("bar_kick", "black", 0.0, 0.0, 0.0, 10.0, length - 10.0, 52.0)
+    bf.box("bar_body", "black", 0.0, 0.0, 10.0, 108.0, length, 60.0)
     bf.box("bar_glow", "glow", 0.0, 31.0, 70.0, 100.0, length - 20.0, 2.0)
     bf.box("bar_top", "table_top", 0.0, 0.0, 108.0, 116.0, length + 20.0, 80.0)
     bf.rod("bar_rail", "brass", 0.0, 44.0, 24.0, length - 40.0, 1.8, pitch=90.0)
     n = max(2, int(length / 130.0))
     for i in range(n):
         x = -length / 2.0 + 65.0 + (length - 130.0) * i / max(1, n - 1)
-        bf.cyl("stool_foot", "brass", x, 110.0, 0.0, 8.0, 18.0)
-        bf.cyl("stool_stem", "black", x, 110.0, 8.0, 74.0, 2.5)
-        bf.cyl("stool_seat", "cream", x, 110.0, 74.0, 80.0, 22.0)
+        bf.cyl("stool_foot", "brass", x, 60.0, 0.0, 8.0, 18.0)
+        bf.cyl("stool_stem", "black", x, 60.0, 8.0, 74.0, 2.5)
+        bf.cyl("stool_seat", "cream", x, 60.0, 74.0, 80.0, 22.0)
     bump("bars")
 
 
 def back_bar(f, lx, ly, yaw, length):
     """A back-bar running along local x: dark panel, two glass shelves of lit bottles, glow strip on top."""
     bf = f.sub(lx, ly, yaw)
-    bf.box("back_panel", "backbar", 0.0, 0.0, 0.0, length, 24.0, 250.0)
+    bf.box("back_panel", "backbar", 0.0, 0.0, 0.0, 250.0, length, 24.0)
     bf.box("back_top", "glow", 0.0, 0.0, 250.0, 256.0, length, 26.0)
     for z in (90.0, 170.0):
-        bf.box("back_shelf", "glass", 0.0, 26.0, z, z + 3.0, length - 30.0, 20.0)
+        bf.box("back_shelf", "glass", 0.0, 22.0, z, z + 3.0, length - 30.0, 20.0)
         n = max(3, int((length - 60.0) / 22.0))
         for i in range(n):
             x = -(n - 1) * 11.0 + i * 22.0
             h = 22.0 + ((i * 37) % 14)
-            bf.box("back_bottle", "bottle", x, 26.0, z + 3.0, z + 3.0 + h, 7.0, 7.0)
+            bf.box("back_bottle", "bottle", x, 22.0, z + 3.0, z + 3.0 + h, 7.0, 7.0)
     bump("back-bars")
 
 
 def fire_pit(f, lx, ly):
-    """A round stone fire bowl with dark coals and a warm ember bed, four armchairs round it."""
+    """A round stone fire bowl with dark coals and a warm ember bed, a panelled glass wind guard on brass
+    posts, four armchairs round it."""
     ff = f.sub(lx, ly)
     ff.cyl("fire_ring", "stone", 0.0, 0.0, 0.0, 40.0, 70.0)
     ff.cyl("fire_inner", "black", 0.0, 0.0, 40.0, 44.0, 56.0)
     ff.cyl("fire_ember", "glow", 0.0, 0.0, 44.0, 48.0, 48.0)
+    n, r = 8, 52.0
+    seg = 2.0 * r * math.sin(math.pi / n) - 1.0
+    ap = r * math.cos(math.pi / n)
+    for k in range(n):
+        a = (k + 0.5) * 360.0 / n
+        ff.box("fire_glass", "glass", math.cos(math.radians(a)) * ap, math.sin(math.radians(a)) * ap,
+               48.0, 72.0, seg, 2.0, yaw=a + 90.0)
+        aj = k * 360.0 / n
+        ff.cyl("fire_glass_post", "brass", math.cos(math.radians(aj)) * r, math.sin(math.radians(aj)) * r,
+               48.0, 74.0, 1.5)
     for k in range(4):
         a = k * 90.0 + 45.0
         chair(ff, *rel(0.0, 0.0, a, 150.0, 0.0), yaw=a + 90.0)
@@ -552,7 +651,8 @@ def name_sign(f, name, lx, ly, yaw=0.0):
     """A lit sign board: brass posts, black blade, warm glow cap, invented name in warm letters."""
     sf = f.sub(lx, ly, yaw)
     for sy in (-1.0, 1.0):
-        sf.cyl("sign_post", "brass", -10.0, sy * 90.0, 0.0, 300.0, 3.5)
+        sf.cyl("sign_foot", "stone", -7.5, sy * 90.0, 0.0, 4.0, 10.0)
+        sf.cyl("sign_post", "brass", -7.5, sy * 90.0, 4.0, 300.0, 3.5)
     sf.box("sign_blade", "blade", 0.0, 0.0, 170.0, 290.0, 8.0, 220.0)
     sf.box("sign_cap", "glow", 0.0, 0.0, 290.0, 296.0, 10.0, 224.0)
     sf.text("sign_" + slug(name), name, 6.0, 0.0, 230.0, 44.0, (255, 214, 170))
@@ -564,10 +664,12 @@ def screen_wall(f, cx, cy, width, height, name):
     a marquee band with the invented name and two speaker boxes."""
     sf = f.sub(cx, cy)
     for sy in (-1.0, 1.0):
-        sf.box("screen_leg", "metal", 0.0, sy * (width / 2.0 - 20.0), 0.0, height, 24.0, 24.0)
-    sf.box("screen_back", "metal", 18.0, 0.0, 20.0, height, 12.0, width)
+        sf.box("screen_foot", "steel", 0.0, sy * (width / 2.0 - 20.0), 0.0, 6.0, 44.0, 44.0)
+        sf.box("screen_leg", "metal", 0.0, sy * (width / 2.0 - 20.0), 6.0, height, 24.0, 24.0)
+    sf.box("screen_back", "metal", 18.0, 0.0, 6.0, height, 12.0, width)
     sf.box("screen_face", "screen", 11.0, 0.0, 38.0, height - 18.0, 2.0, width - 20.0)
     sf.box("screen_lit", "screen_glow", 9.5, 0.0, 44.0, height - 24.0, 1.0, width - 34.0)
+    sf.box("screen_speaker_bar", "black", 10.5, 0.0, 20.0, 38.0, 3.0, width - 40.0)
     # abstract test-pattern: a horizon band and a few soft blocks, no text, no brands
     bw = width - 80.0
     sf.box("screen_bar", "white", 8.5, 0.0, 52.0, 62.0, 1.0, bw)
@@ -579,12 +681,12 @@ def screen_wall(f, cx, cy, width, height, name):
     sf.box("screen_bar", "deck_dark", 8.5, 0.0, height - 60.0, height - 52.0, 1.0, bw)
     # marquee band and name
     sf.box("screen_marquee", "blade", 18.0, 0.0, height, height + 42.0, 12.0, width + 60.0)
-    sf.box("screen_marquee_glow", "glow", 11.0, 0.0, height + 6.0, height + 36.0, 1.0, width + 20.0)
+    sf.box("screen_marquee_glow", "glow", 11.5, 0.0, height + 6.0, height + 36.0, 1.0, width + 20.0)
     nb = max(6, int((width + 40.0) / 40.0))
     for i in range(nb + 1):
         yy = -(width + 40.0) / 2.0 + (width + 40.0) * i / nb
-        sf.ell("marquee_bulb", "bulb", 6.0, yy, height + 10.0, 3.2, 3.2, 3.2)
-    sf.text("screen_name_" + slug(name), name, 7.0, 0.0, height + 21.0, 40.0, (255, 236, 205), yaw=180.0)
+        sf.ell("marquee_bulb", "bulb", 12.0, yy, height + 10.0, 3.2, 3.2, 3.2)
+    sf.text("screen_name_" + slug(name), name, 11.5, 0.0, height + 21.0, 40.0, (255, 236, 205), yaw=180.0)
     # speakers on the outward face
     for sy in (-1.0, 1.0):
         sf.box("screen_speaker", "black", -20.0, sy * (width / 2.0 + 50.0), 20.0, 170.0, 22.0, 70.0)
@@ -605,13 +707,14 @@ def projector(f, lx, ly):
 
 
 def pool_ladder(f, lx, ly, mk="steel"):
-    """A pool ladder: two uprights, a top grip and three rungs, all on the +x side of the water."""
+    """A pool ladder standing on the basin floor by the +x wall: two rails, three rungs and a top grip that
+    reaches out over the coping."""
     lf = f.sub(lx, ly)
     for sy in (-32.0, 32.0):
-        lf.cyl("ladder_post", mk, 0.0, sy, 0.0, 76.0, 2.2)
-        lf.rod("ladder_grip", mk, -12.0, sy, 76.0, 18.0, 2.2, pitch=90.0)
-    for z in (52.0, 62.0, 72.0):
-        lf.rod("ladder_rung", mk, 0.0, 0.0, z, 58.0, 2.0, yaw=90.0, pitch=90.0)
+        lf.cyl("ladder_post", mk, 0.0, sy, 6.0, 76.0, 2.2)
+        lf.rod("ladder_grip", mk, 10.0, sy, 76.0, 20.0, 2.2, pitch=90.0)
+    for z in (20.0, 35.0, 50.0):
+        lf.rod("ladder_rung", mk, 0.0, 0.0, z, 63.0, 2.0, yaw=90.0, pitch=90.0)
 
 
 # ------------------------------------------------------------------ the three modules (f: Frame at module centre, oz = roof top)
@@ -622,6 +725,7 @@ def build_pool_screen(f, name):
     key = slug(name)
     f.box("deck", "paving", 0.0, 0.0, 0.0, 6.0, POOL_W, POOL_D)
     f.box("deck_inlay", "granite", 0.0, 0.0, 6.0, 7.5, POOL_W - 80.0, POOL_D - 80.0)
+    deck_border(f, POOL_W, POOL_D)
     g = f.sub(0.0, 0.0, z=7.5)
     bx, by, bw, bd = -120.0, -80.0, 720.0, 420.0
     # basin: floor, walls, water, submerged steps and bench
@@ -632,36 +736,42 @@ def build_pool_screen(f, name):
         g.box("basin_wall", "stone", bx + ex * (bw / 2.0 - 10.0), by, 6.0, 56.0, 20.0, bd - 40.0)
     g.box("pool_water", "water", -5.0, by, 40.0, 48.0, 470.0, bd - 40.0)
     for k in range(3):
-        g.box("pool_step", "basin", bx - bw / 2.0 + 40.0 + k * 80.0, by, 6.0, 38.0 - k * 8.0, 80.0, bd - 40.0)
+        g.box("pool_step", "basin", bx - bw / 2.0 + 60.0 + k * 80.0, by, 6.0, 38.0 - k * 8.0, 80.0, bd - 40.0)
+        g.box("step_nose", "white", bx - bw / 2.0 + 96.0 + k * 80.0, by, 38.0 - k * 8.0, 38.5 - k * 8.0,
+              8.0, bd - 40.0)
     g.box("pool_bench", "basin", bx + 140.0, by + bd / 2.0 - 80.0, 6.0, 28.0, bw - 360.0, 90.0)
     # coping, wet edge and waterline
     for sy in (-1.0, 1.0):
         g.box("pool_coping", "white", bx, by + sy * (bd / 2.0 - 10.0), 56.0, 64.0, bw + 40.0, 40.0)
-        g.box("wet_edge", "waterline", bx, by + sy * (bd / 2.0 - 28.0), 48.0, 49.5, bw - 40.0, 10.0)
+        g.box("wet_edge", "waterline", bx, by + sy * (bd / 2.0 - 25.0), 48.5, 50.0, bw - 40.0, 10.0)
     for ex in (-1.0, 1.0):
         g.box("pool_coping", "white", bx + ex * (bw / 2.0 - 10.0), by, 56.0, 64.0, 40.0, bd - 60.0)
     # underwater lights, a skimmer and the ladder
     for i in range(3):
-        g.box("pool_light", "glow", -160.0 + i * 120.0, by - bd / 2.0 + 12.0, 28.0, 34.0, 16.0, 2.0)
-    g.box("pool_skimmer", "metal", bx - bw / 2.0 + 40.0, by + bd / 2.0 - 18.0, 64.0, 68.0, 60.0, 26.0)
-    pool_ladder(g, bx + bw / 2.0 + 45.0, by)
+        g.box("pool_light", "glow", -160.0 + i * 120.0, by - bd / 2.0 + 21.0, 28.0, 34.0, 16.0, 2.0)
+    g.box("pool_skimmer", "metal", bx - bw / 2.0 + 5.0, by + bd / 2.0 - 18.0, 64.0, 68.0, 60.0, 26.0)
+    pool_ladder(g, bx + bw / 2.0 - 25.0, by)
     # glass edge on the view (-x) side, above the coping
-    g.box("edge_glass", "glass", bx - bw / 2.0 - 4.5, by, 64.0, 114.0, 3.0, bd - 20.0)
+    g.box("edge_glass", "glass", bx - bw / 2.0 - 2.0, by, 64.0, 114.0, 3.0, bd - 20.0)
     for i in range(7):
-        g.box("edge_post", "steel", bx - bw / 2.0 - 10.0, by - bd / 2.0 + 20.0 + (bd - 40.0) * i / 6.0, 64.0,
+        g.box("edge_post", "steel", bx - bw / 2.0 - 7.5, by - bd / 2.0 + 20.0 + (bd - 40.0) * i / 6.0, 64.0,
               114.0, 5.0, 5.0)
-    g.box("edge_rail", "brass", bx - bw / 2.0 - 10.0, by, 114.0, 119.0, 6.0, bd - 20.0)
+    g.box("edge_rail", "brass", bx - bw / 2.0 - 7.5, by, 114.0, 119.0, 6.0, bd - 20.0)
     # raised spa with jets
-    sx, sy = -380.0, 380.0
+    sx, sy = -380.0, 360.0
     g.box("spa_floor", "basin", sx, sy, 0.0, 6.0, 300.0, 220.0)
     for dyy in (-1.0, 1.0):
         g.box("spa_wall", "stone", sx, sy + dyy * 100.0, 6.0, 100.0, 300.0, 20.0)
     for exx in (-1.0, 1.0):
         g.box("spa_wall", "stone", sx + exx * 140.0, sy, 6.0, 100.0, 20.0, 160.0)
-    g.box("spa_water", "water", sx, sy, 80.0, 90.0, 250.0, 150.0)
+    g.box("spa_water", "water", sx, sy, 86.0, 96.0, 264.0, 184.0)
     g.box("spa_bench", "basin", sx, sy - 50.0, 6.0, 62.0, 220.0, 60.0)
     for dy in (-50.0, 50.0):
-        g.cyl("spa_jet", "jet", sx + 50.0, sy + dy, 90.0, 104.0, 4.0)
+        g.cyl("spa_jet", "jet", sx + 50.0, sy + dy, 92.0, 100.0, 4.0)
+    for dyy in (-1.0, 1.0):
+        g.box("spa_wet", "waterline", sx, sy + dyy * 89.0, 96.5, 98.5, 250.0, 2.0)
+    for exx in (-1.0, 1.0):
+        g.box("spa_wet", "waterline", sx + exx * 129.0, sy, 96.5, 98.5, 2.0, 150.0)
     for dyy in (-1.0, 1.0):
         g.box("spa_coping", "white", sx, sy + dyy * 105.0, 100.0, 108.0, 320.0, 30.0)
     for exx in (-1.0, 1.0):
@@ -672,7 +782,7 @@ def build_pool_screen(f, name):
     side_table(g, 390.0, 0.0)
     g.cyl("drink_glass", "glow", 390.0, 0.0, 52.0, 62.0, 3.0)
     g.cyl("drink_glass", "glow", 380.0, 10.0, 52.0, 60.0, 3.0)
-    g.cyl("ice_bucket", "brass", -380.0, 470.0, 108.0, 130.0, 10.0)
+    g.cyl("ice_bucket", "brass", -380.0, 465.0, 108.0, 130.0, 10.0)
     g.box("towel_stack", "white", 500.0, 0.0, 0.0, 22.0, 40.0, 60.0)
     projector(g, -420.0, -440.0)
     planter_topiary(g, 60.0, 440.0, 0)
@@ -681,8 +791,8 @@ def build_pool_screen(f, name):
     # festoon strings: one from a back pole to the screen's -y corner, one from the lantern to its +y corner
     g.cyl("fest_base", "brass", -520.0, -440.0, 0.0, 10.0, 14.0)
     g.cyl("fest_pole", "black", -520.0, -440.0, 10.0, 360.0, 6.0)
-    festoon(g, -520.0, -440.0, 360.0, 510.0, -240.0, 300.0)
-    festoon(g, 150.0, 440.0, 464.0, 510.0, 240.0, 300.0, sag=45.0)
+    festoon(g, -520.0, -440.0, 360.0, 510.0, -220.0, 260.0)
+    festoon(g, 150.0, 440.0, 464.0, 510.0, 220.0, 260.0, sag=45.0)
     screen_wall(g, 510.0, 0.0, 520.0, 260.0, name)
     g.light("pool_light_" + key, bx, by, 140.0, 700.0, 1000.0, (200, 230, 255))
     rail(g, -550.0, 550.0, -500.0, 500.0, gap=(-100.0, 100.0))
@@ -695,6 +805,7 @@ def build_float_cinema(f, name):
     key = slug(name)
     f.box("deck", "paving", 0.0, 0.0, 0.0, 6.0, FLOAT_W, FLOAT_D)
     f.box("deck_inlay", "granite", 0.0, 0.0, 6.0, 7.5, FLOAT_W - 80.0, FLOAT_D - 80.0)
+    deck_border(f, FLOAT_W, FLOAT_D)
     g = f.sub(0.0, 0.0, z=7.5)
     bx, by, bw, bd = -60.0, 0.0, 760.0, 560.0
     g.box("basin_floor", "basin", bx, by, 0.0, 6.0, bw, bd)
@@ -704,31 +815,31 @@ def build_float_cinema(f, name):
         g.box("basin_wall", "stone", bx + ex * (bw / 2.0 - 10.0), by, 6.0, 36.0, 20.0, bd - 40.0)
     g.box("shallow_water", "water", 35.0, by, 18.0, 24.0, 530.0, bd - 40.0)
     for k in range(3):
-        g.box("entry_step", "basin", bx - bw / 2.0 + 35.0 + k * 70.0, by, 6.0, 30.0 - k * 8.0, 70.0, bd - 40.0)
+        g.box("entry_step", "basin", bx - bw / 2.0 + 55.0 + k * 70.0, by, 6.0, 30.0 - k * 8.0, 70.0, bd - 40.0)
     for sy in (-1.0, 1.0):
         g.box("pool_coping", "white", bx, by + sy * (bd / 2.0 - 10.0), 36.0, 44.0, bw + 40.0, 40.0)
-        g.box("wet_edge", "waterline", bx, by + sy * (bd / 2.0 - 28.0), 24.0, 25.5, bw - 40.0, 10.0)
+        g.box("wet_edge", "waterline", bx, by + sy * (bd / 2.0 - 25.0), 24.5, 26.0, bw - 40.0, 10.0)
     for ex in (-1.0, 1.0):
         g.box("pool_coping", "white", bx + ex * (bw / 2.0 - 10.0), by, 36.0, 44.0, 40.0, bd - 60.0)
-    g.box("pool_light", "glow", bx, by - bd / 2.0 + 2.0, 26.0, 31.0, 300.0, 2.0)
-    pool_ladder(g, bx + bw / 2.0 + 45.0, by)
+    g.box("pool_light", "glow", bx, by - bd / 2.0 + 21.0, 26.0, 31.0, 300.0, 2.0)
+    pool_ladder(g, bx + bw / 2.0 - 35.0, by)
     # six floating loungers, two rows of three, facing the screen (+x)
     for row, y in enumerate((-140.0, 140.0)):
         for col, x in enumerate((-140.0, 40.0, 210.0)):
             float_lounger(g, x, y, yaw=-90.0)
             if (row + col) % 2 == 0:
                 g.box("float_towel", "cream", x + 20.0, y, 40.0, 44.0, 26.0, 14.0)
-    g.box("float_tray", "white", 40.0, 0.0, 24.0, 30.0, 60.0, 40.0)
-    g.cyl("tray_glass", "glow", 30.0, 0.0, 30.0, 38.0, 3.0)
-    g.cyl("tray_glass", "glow", 50.0, 0.0, 30.0, 38.0, 3.0)
+    g.box("float_tray", "white", 40.0, 0.0, 20.0, 26.0, 60.0, 40.0)
+    g.cyl("tray_glass", "glow", 30.0, 0.0, 26.0, 34.0, 3.0)
+    g.cyl("tray_glass", "glow", 50.0, 0.0, 26.0, 34.0, 3.0)
     # popcorn and drinks cart
     cx, cy = -450.0, 365.0
-    g.box("cart_body", "white", cx, cy, 0.0, 88.0, 90.0, 140.0)
+    g.box("cart_body", "white", cx, cy, 16.0, 88.0, 90.0, 140.0)
     g.box("cart_top", "table_top", cx, cy, 88.0, 96.0, 100.0, 150.0)
-    g.box("cart_glow", "glow", cx + 46.0, cy, 10.0, 80.0, 2.0, 140.0)
+    g.box("cart_glow", "glow", cx + 46.0, cy, 20.0, 84.0, 2.0, 140.0)
     for dx in (-36.0, 36.0):
         for dy in (-64.0, 64.0):
-            g.box("cart_leg", "black", cx + dx, cy + dy, 0.0, 12.0, 8.0, 8.0)
+            g.rod("cart_wheel", "black", cx + dx, cy + dy, 8.0, 4.0, 8.0, pitch=90.0)
     for i in range(4):
         g.box("cart_bottle", "bottle", cx, cy - 60.0 + i * 32.0, 96.0, 128.0, 8.0, 8.0)
     g.box("popcorn_box", "cream", cx, cy + 60.0, 96.0, 140.0, 22.0, 22.0)
@@ -738,7 +849,7 @@ def build_float_cinema(f, name):
     for sy2 in (-1.0, 1.0):
         g.cyl("fest_base", "brass", -530.0, sy2 * 430.0, 0.0, 10.0, 14.0)
         g.cyl("fest_pole", "black", -530.0, sy2 * 430.0, 10.0, 340.0, 6.0)
-        festoon(g, -530.0, sy2 * 430.0, 340.0, 510.0, sy2 * 220.0, 280.0)
+        festoon(g, -530.0, sy2 * 430.0, 340.0, 510.0, sy2 * 220.0, 240.0)
     screen_wall(g, 510.0, 0.0, 480.0, 240.0, name)
     g.light("float_water_" + key, bx, by, 80.0, 500.0, 800.0, (200, 230, 255))
     rail(g, -550.0, 550.0, -450.0, 450.0, gap=(-100.0, 100.0))
@@ -751,6 +862,7 @@ def build_sky_lounge(f, name):
     key = slug(name)
     f.box("deck", "paving", 0.0, 0.0, 0.0, 6.0, LOUNGE_W, LOUNGE_D)
     f.box("deck_inlay", "granite", 0.0, 0.0, 6.0, 7.5, LOUNGE_W - 80.0, LOUNGE_D - 80.0)
+    deck_border(f, LOUNGE_W, LOUNGE_D)
     g = f.sub(0.0, 0.0, z=7.5)
     # pergola over the bar
     pw, pd, ph = 560.0, 640.0, 320.0
@@ -770,16 +882,16 @@ def build_sky_lounge(f, name):
     bar_counter(g, px, 200.0, 0.0, 260.0)
     back_bar(g, px, -180.0, 0.0, 260.0)
     g.box("menu_board", "blade", px + 300.0, -260.0, 120.0, 200.0, 8.0, 80.0)
-    g.box("menu_glow", "glow", px + 295.0, -260.0, 130.0, 190.0, 1.0, 64.0)
+    g.box("menu_glow", "glow", px + 296.0, -260.0, 130.0, 190.0, 1.0, 64.0)
     for i in range(3):
-        g.box("bar_tap", "brass", px - 40.0 + i * 40.0, -140.0, 100.0, 120.0, 8.0, 8.0)
+        g.box("bar_tap", "brass", px - 40.0 + i * 40.0, 225.0, 116.0, 136.0, 8.0, 8.0)
     for i in range(4):
         g.cyl("bar_glass", "glow", -250.0 + i * 40.0, 210.0, 116.0, 126.0, 3.0)
     g.cyl("ice_bucket", "brass", -80.0, 210.0, 116.0, 136.0, 10.0)
     # lounge set and fire pit
     lounge_set(g, 250.0, 180.0, yaw=90.0)
-    fire_pit(g, 250.0, -200.0)
-    planter_topiary(g, 430.0, 300.0, 2)
+    fire_pit(g, 250.0, -140.0)
+    planter_topiary(g, 430.0, 285.0, 2)
     lantern_post(g, 430.0, 60.0, lit=True)
     name_sign(g, name, 60.0, 240.0)
     for sy2 in (-1.0, 1.0):
@@ -1048,12 +1160,12 @@ def place_all(clear, b, roofs):
 # ------------------------------------------------------------------ run
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
+    load_materials()
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors (nothing else touched)")
 
-    load_materials()
     clear = CC.Clearance(own_prefix=P, log=log)
     _IGN[:] = hidden_actors()
     log(f"roof traces look through {len(_IGN)} hidden actors (and HLOD stand-ins)")
