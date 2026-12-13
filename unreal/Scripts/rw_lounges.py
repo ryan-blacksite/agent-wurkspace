@@ -1,4 +1,39 @@
-"""rw_lounges: the River Walk's outer bank, lounges, pubs, coffee shops and shops built into it (job 56 of the swarm).
+"""pass_rw_lounges (job 202): photoreal pass on rw_lounges.py (the River Walk's outer-bank lounges, pubs, coffee
+shops and shops, job 56). Same prefix rwl_, same folder City/RiverWalk/Lounges.
+
+SWARM.md job table, row 202, word for word:
+"River Walk: photoreal pass on rw_lounges.py (job 56): lounges, pubs, coffee shops and shops"
+
+SWARM.md, "Detail and props (94-111)" rule that binds this job, word for word:
+"These edit the named script in place (same prefix, same folder): real meshes instead of engine cubes, real
+thickness and materials, lit glass, no browns, no people. Keep what it places where it places it unless something is
+plainly wrong; log any move."
+
+**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
+
+Dec 13 photoreal pass (job 202). What changed:
+- Real meshes where the project has them (each keeps the box-built fallback when its asset is missing): the floor 9
+  kit's side chair for the dining and cafe chairs, its backed stool for the bar stools and its pendant for the
+  hanging lamps; the CEO lounge kit's sofa and lounge chair for the seating groups; the HQ floor lamp; the CEO wine,
+  gin and champagne bottles on the back-bar shelves and the CEO wine and rocks glasses on the bar tops, booth
+  tables and lounge tables (glasses are new detail, added only where the meshes exist).
+- Lit glass: every upper-floor river-front window now has a glazing sheet in front of its lit pane, with the
+  mullion and transom 1.5 cm back behind it; the side windows' frames sit 0.5 cm deeper so they no longer share a
+  back plane with their panes.
+- Real thickness and materials: the wine wall's 40 cm solid black block buried its own shelves and every bottle;
+  it is a 4 cm back panel now, with the shelves under the bottles and the bottles resting on them.
+- No browns, no people: unchanged (the palette is stone, greys, black metal, navy and green; nothing here places
+  people).
+- Fixed, each plainly wrong and logged: the grand piano's lid was rolled the opposite way from the centre it was
+  placed at (the lid prop ran through it); the roof lounge's name board hung 1 cm off the slab edge and 4 cm under
+  it (now mounted); the pergola's back string-light swag stopped 27 cm short of the facade (now reaches it); the
+  entrance side table stood 13 cm inside the window-seat armchairs (now 22 cm in) and the bar-side armchair pair
+  cut 11 cm into their side table (now 20 cm further apart each).
+- String lights carry a real wire between the bulbs now (the wire material was loaded but unused): no floating bulbs.
+
+Everything below is rw_lounges.py's own docstring (job 56), kept word for word.
+
+rw_lounges: the River Walk's outer bank, lounges, pubs, coffee shops and shops built into it (job 56 of the swarm).
 
 SWARM.md job 56, word for word:
 "**Picture to match:** blacksite-comms `references/city/river-walk.png`. Falling short of it gets the hand-in sent back.
@@ -94,6 +129,28 @@ ESPRESSO = "/Game/FurnitureHQ/bsl_floor9/SM_f9_espresso"
 PASTRY = "/Game/FurnitureHQ/bsl_floor9/SM_f9_pastry_case"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"        # the emissive copy of the engine text material (job 18)
 
+# Real meshes the photoreal pass uses where the project has them (each with the box-built fallback):
+# - SM_f9_* props: front faces +x at yaw 0, pivot at the floor (pendant: at the ceiling), per floor9_build.py.
+# - kt_furn_ceo_* furniture: faces +y at yaw 0, pivot at the floor (yaw_kt in floor8_build.py); its slots are
+#   pillow / velvet / black (floor8_build skins them by those names).
+# - kt_furn_lamp_floor: pivot at the floor (f10_waiting_area stands it at z 0.8 on a rug).
+F9 = "/Game/FurnitureHQ/bsl_floor9/"
+CEO = "/Game/FurnitureHQ/kt_furn_ceo/"
+KIT_PATHS = {
+    "chair": F9 + "SM_f9_side_chair",
+    "stool": F9 + "SM_f9_stool_back",
+    "pendant": F9 + "SM_f9_pendant",
+    "sofa": CEO + "kt_furn_ceo_sofa",
+    "lounge_chair": CEO + "kt_furn_ceo_lounge_chair",
+    "floor_lamp": "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor",
+    "bottle_wine": CEO + "kt_furn_ceo_bottle_wine",
+    "bottle_gin": CEO + "kt_furn_ceo_bottle_gin",
+    "bottle_champagne": CEO + "kt_furn_ceo_bottle_champagne",
+    "glass_wine": CEO + "kt_furn_ceo_glass_wine",
+    "glass_rocks": CEO + "kt_furn_ceo_glass_rocks",
+}
+KIT = {}                                     # key -> loaded StaticMesh (only the ones that exist)
+
 # ------------------------------------------------------------------ the plan (all from district_plan)
 SIDE = 1.0                                   # +1: the buildings sit outward of the shopfront line (outer bank)
 FRONT = DP.RING["outer_walk"]                # 1500: back edge of the outer walkway = the wall line (job 55)
@@ -134,6 +191,27 @@ def log(msg):
 
 def count(key, n=1):
     CNT[key] = CNT.get(key, 0) + n
+
+
+def load_kit():
+    """Existing project meshes only, each checked before it is used (RULES checklist item 8): a missing one leaves
+    that prop box-built and says so in the log."""
+    for key, path in KIT_PATHS.items():
+        sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if sm is None:
+            log(f"  note: {path} missing: {key} stays box-built")
+        else:
+            KIT[key] = sm
+    log(f"real meshes: {len(KIT)} of {len(KIT_PATHS)} kit meshes loaded")
+
+
+def slot_mats(sm, slots):
+    """Material keys per slot of a kit mesh, by slot name (a slot with no match keeps its own material)."""
+    out = []
+    for m in sm.static_materials:
+        n = str(m.material_slot_name).lower()
+        out.append(next((v for k, v in slots.items() if k in n), None))
+    return tuple(out)
 
 
 # ------------------------------------------------------------------ materials (existing first)
@@ -303,10 +381,17 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (mk, mesh, shadow), ts in sorted(self.q.items(), key=lambda kv: (str(kv[0][0]), kv[0][1], kv[0][2])):
-            short = mesh.split("/")[-1].replace("SM_", "")
-            label = f"{mk or 'own'}_{short}" + ("" if shadow else "_ns")
-            ism_actor(label, mesh, [M[mk]] if mk else [], ts, shadow)
+        for (mk, mesh, shadow), ts in sorted(self.q.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]),
+                                                                           str(kv[0][2]))):
+            short = (mesh.split("/")[-1] if isinstance(mesh, str) else mesh.get_name()).replace("SM_", "")
+            if isinstance(mk, tuple):                      # one material key per slot (a real kit mesh)
+                head = "_".join(k for k in mk if k) or "own"
+                mats = [M[k] if k else None for k in mk]
+            else:
+                head = mk or "own"
+                mats = [M[mk]] if mk else []
+            label = f"{head}_{short}" + ("" if shadow else "_ns")
+            ism_actor(label, mesh, mats, ts, shadow)
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
         count("instances", n)
@@ -492,6 +577,16 @@ class Fr:
         x, y = self.w(lx, ly)
         B.mesh(mk, path, x, y, lz, self.yaw + yaw, s, sz, pitch, roll, shadow)
 
+    def wire(self, ax, ay, az, bx, by, bz, t=0.25):
+        """A thin wire segment between two local points (string lights, so the bulbs hang on something)."""
+        dx, dy, dz = bx - ax, by - ay, bz - az
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 0.5:
+            return
+        self.boxc("wire", (ax + bx) / 2.0, (ay + by) / 2.0, (az + bz) / 2.0, ln, t, t,
+                  yaw=math.degrees(math.atan2(dy, dx)),
+                  pitch=math.degrees(math.atan2(dz, math.hypot(dx, dy))), shadow=False)
+
     def light(self, label, lx, ly, z, cd, radius, color=(255, 190, 130)):
         x, y = self.w(lx, ly)
         return point_light(label, x, y, z, cd, radius, color)
@@ -533,7 +628,14 @@ def legs4(f, mk, x0, x1, y0, y1, z0, z1, t=4.0):
 
 
 def sofa(f, z, length, cloth, cush=None, depth=92.0, back_h=78.0, legs="bmetal"):
-    """Sofa with its seat facing +x: plinth, seat and back cushions with 1 cm gaps, arms, metal legs."""
+    """Sofa with its seat facing +x: the CEO kit's sofa or lounge chair when the mesh exists (it faces +y at yaw 0,
+    so -90 in this frame), else a box-built sofa with plinth, cushion gaps, arms and metal legs."""
+    kit = "sofa" if length >= 140.0 else "lounge_chair"
+    if kit in KIT:
+        f.mesh(slot_mats(KIT[kit], {"pillow": cush or "linen", "velvet": cloth, "black": "bmetal"}),
+               KIT[kit], 0.0, 0.0, z, yaw=-90.0)
+        count("kit_" + kit)
+        return
     cush = cush or cloth
     arm = 18.0
     hl = length / 2.0
@@ -571,6 +673,10 @@ def rug(f, x0, x1, y0, y1, z, mk):
 
 
 def floor_lamp(f, lx, ly, z, h=165.0):
+    if "floor_lamp" in KIT:                             # HQ floor lamp: pivot at the floor
+        f.mesh((), KIT["floor_lamp"], lx, ly, z)
+        count("kit_floor_lamps")
+        return
     f.cyl("bmetal", lx, ly, z, z + 2.0, 16.0, shadow=False)
     f.cyl("bmetal", lx, ly, z + 2.0, z + h - 30.0, 1.4, shadow=False)
     f.cyl("linen", lx, ly, z + h - 34.0, z + h, 22.0, shadow=False)
@@ -578,24 +684,44 @@ def floor_lamp(f, lx, ly, z, h=165.0):
 
 
 def pendant(f, lx, ly, ceil_z, drop=95.0, r=16.0, shade="bmetal"):
+    if "pendant" in KIT:                                # floor 9 kit pendant: pivot at the ceiling
+        f.mesh((), KIT["pendant"], lx, ly, ceil_z)
+        count("kit_pendants")
+        return
     f.cyl("bmetal", lx, ly, ceil_z - drop + 22.0, ceil_z, 0.6, shadow=False)
     f.cyl(shade, lx, ly, ceil_z - drop, ceil_z - drop + 22.0, r, shadow=False)
     f.cyl("disc", lx, ly, ceil_z - drop - 0.6, ceil_z - drop, r - 2.0, shadow=False)
 
 
 def chair(f, z, seat="charcoal", frame="bmetal"):
-    """Dining or cafe chair facing +x."""
+    """Dining or cafe chair facing +x: the floor 9 kit's side chair (front +x, pivot at the floor) when it exists."""
+    if "chair" in KIT:
+        f.mesh(slot_mats(KIT["chair"], {"grey": "linen", "black": "bmetal"}), KIT["chair"], 0.0, 0.0, z)
+        count("kit_chairs")
+        return
     legs4(f, frame, -22, 22, -22, 22, z, z + 43, t=3.0)
     f.box(seat, -22, 22, -22, 22, z + 43, z + 49)
     f.box(seat, -24, -19, -21, 21, z + 49, z + 88)
 
 
 def stool(f, z, seat="charcoal", h=76.0):
+    if "stool" in KIT:                                  # floor 9 kit backed stool (front +x, pivot at the floor)
+        f.mesh(slot_mats(KIT["stool"], {"black": "bmetal", "grey": "linen"}), KIT["stool"], 0.0, 0.0, z)
+        count("kit_stools")
+        return
     f.cyl("bmetal", 0.0, 0.0, z, z + 1.5, 21.0, shadow=False)
     f.cyl("steel", 0.0, 0.0, z + 1.5, z + h - 6.0, 2.5, shadow=False)
     f.cyl("steel", 0.0, 0.0, z + 24.0, z + 26.0, 16.0, shadow=False)
     f.cyl(seat, 0.0, 0.0, z + h - 6.0, z + h, 19.0)
     f.box(seat, -20, -16, -14, 14, z + h, z + h + 24.0)
+
+
+def glass_on(f, lx, ly, z, kind="wine"):
+    """A CEO kit glass on a table or bar top (only where the mesh exists: additions have no box stand-in)."""
+    key = "glass_" + kind
+    if key in KIT:
+        f.mesh((), KIT[key], lx, ly, z)
+        count("glasses")
 
 
 def plant(f, lx, ly, z, rng, h=150.0, r=26.0, pot="planter"):
@@ -645,7 +771,7 @@ def bar(f, z, length, top, front, ceil_z, rng):
     # back bar against the wall: cabinet, three lit glass shelves, a smoked mirror, bottles
     f.box("black", -185, -130, -hl, hl, z, z + 92)
     f.box(top, -187, -126, -hl - 2, hl + 2, z + 92, z + 96)
-    f.box("glass_up", -186, -183, -hl, hl, z + 96, z + 236)
+    f.box("glass_up", -186, -183, -hl, hl, z + 96, z + 236, shadow=False)
     for k, sz in enumerate((132.0, 172.0, 212.0)):
         f.box("glass", -183, -158, -hl + 10, hl - 10, z + sz, z + sz + 2.0, shadow=False)
         f.box("strip", -183, -181, -hl + 10, hl - 10, z + sz - 1.5, z + sz, shadow=False)
@@ -655,11 +781,18 @@ def bar(f, z, length, top, front, ceil_z, rng):
                 continue
             y = -hl + 15 + i * 11.0
             hb = rng.uniform(24.0, 31.0)
-            f.cyl("bottle", -170 + rng.uniform(-4, 4), y, z + sz + 2.0, z + sz + 2.0 + hb, 3.6, shadow=False)
-            f.cyl("bottle", -170, y, z + sz + 2.0 + hb, z + sz + 10.0 + hb, 1.3, shadow=False)
+            dx = rng.uniform(-4, 4)
+            bkey = ("bottle_wine", "bottle_gin", "bottle_champagne")[(i + k) % 3]
+            if bkey in KIT:                       # a real bottle on the shelf (same draws, same layout)
+                f.mesh((), KIT[bkey], -170 + dx, y, z + sz + 2.0, yaw=float((i * 37 + k * 53) % 360))
+            else:
+                f.cyl("bottle", -170 + dx, y, z + sz + 2.0, z + sz + 2.0 + hb, 3.6, shadow=False)
+                f.cyl("bottle", -170, y, z + sz + 2.0 + hb, z + sz + 10.0 + hb, 1.3, shadow=False)
             count("bottles")
     f.box("bmetal", -186, -130, -hl - 4, -hl, z, z + 240)                    # end posts of the back bar
     f.box("bmetal", -186, -130, hl, hl + 4, z, z + 240)
+    for j, gy in enumerate((-hl + 55.0, 0.0, hl - 55.0)):                    # a glass set down on the counter
+        glass_on(f, 8.0, gy, z + 106.0, "wine" if j % 2 else "rocks")
     for i in range(int(length / 140.0)):
         pendant(f, 0.0, -hl + 70 + i * 140.0, ceil_z, drop=105.0, r=13.0)
     # stools facing the counter
@@ -691,6 +824,8 @@ def seating_group(f, z, cloth, accent, rugm, rng, facing=-1.0):
     for s2 in (-1.0, 1.0):
         armchair(f.sub(-115 * -sgn, s2 * 60.0, 180.0 if sgn > 0 else 0.0), z, accent)
     low_table(f, z, 120.0, 62.0)
+    glass_on(f, 0.0, 16.0, z + 40.0, "rocks")
+    glass_on(f, 0.0, -16.0, z + 40.0, "wine")
     f.cyl("blackstone", 120 * -sgn, 140.0, z, z + 50.0, 22.0)               # side table
     floor_lamp(f, 120 * -sgn, -142.0, z)
     count("groups")
@@ -712,9 +847,11 @@ def grand_piano(f, z):
     f.cyl("lacquer", -110, 0.0, z + 62, z + 91.5, 74.0)
     f.box("lacquer", -60, 40, -73, 73, z + 92, z + 94.5, roll=0.0)
     lid = math.radians(38.0)                                                       # lid hinged on the bass side
+    # the centre is worked out for a lid that rises from the hinge at y -74 toward +y, so the roll must lift +y
+    # too (it was -38: the lid leaned back over its hinge and the prop ran through it)
     f.boxc("lacquer", -70.0, -74.0 + 74.0 * math.cos(lid), z + 95.5 + 74.0 * math.sin(lid), 160.0, 148.0, 2.0,
-           roll=-38.0, shadow=False)
-    f.box("lacquer", -62, -60, 39, 41, z + 94.5, z + 94.5 + 113.0 * math.tan(lid) - 2.0, shadow=False)  # lid prop
+           roll=38.0, shadow=False)
+    f.box("lacquer", -62, -60, 39, 41, z + 94.5, z + 94.5 + 113.0 * math.tan(lid) + 0.2, shadow=False)  # lid prop
     f.box("ivory", 40, 58, -60, 60, z + 72, z + 76)
     for i in range(36):
         if i % 7 in (2, 6):
@@ -730,9 +867,10 @@ def grand_piano(f, z):
 
 
 def wine_wall(f, z, width, rng):
-    """Floor-to-ceiling glass wine wall on a wall behind the frame origin (room on +x)."""
+    """Floor-to-ceiling glass wine wall on a wall behind the frame origin (room on +x). The back is a 4 cm panel
+    with the shelves in front of it, each bottle resting on its shelf (the old 40 cm solid block buried both)."""
     hw = width / 2.0
-    f.box("black", -40, 0, -hw, hw, z, z + 300)
+    f.box("black", -40, -36, -hw, hw, z, z + 300)
     f.box("bmetal", -40, 2, -hw - 6, -hw, z, z + 304)
     f.box("bmetal", -40, 2, hw, hw + 6, z, z + 304)
     f.box("bmetal", -40, 2, -hw - 6, hw + 6, z + 300, z + 306)
@@ -740,12 +878,13 @@ def wine_wall(f, z, width, rng):
     cols = int(width / 14.0)
     for r in range(rows):
         lz = z + 20 + r * 19.0
-        f.box("strip", -38, -36, -hw + 4, hw - 4, lz - 2.0, lz - 1.0, shadow=False)
+        f.box("stone_lt", -36, -4, -hw + 4, hw - 4, lz - 2.0, lz, shadow=False)       # the shelf
+        f.box("strip", -6, -4, -hw + 4, hw - 4, lz - 3.0, lz - 2.0, shadow=False)     # LED under its front edge
         for c in range(cols):
             if rng.random() < 0.1:
                 continue
             ly = -hw + (c + 0.5) * width / cols
-            f.hcyl("bottle", -12.0, ly, lz + 5.0, 26.0, 3.7, along="x", shadow=False)
+            f.hcyl("bottle", -21.0, ly, lz + 3.7, 26.0, 3.7, along="x", shadow=False)   # lying on the shelf
             count("bottles")
     f.box("glass", 1, 3, -hw, hw, z, z + 300, shadow=False)
 
@@ -805,6 +944,8 @@ def banquette(f, z, length, cloth, rng, ceil_z, table_top="blackstone"):
         tf_.box(table_top, -32, 32, -32, 32, z + 72, z + 76)
         tf_.cyl("bmetal", 0.0, 0.0, z, z + 72, 4.0, shadow=False)
         tf_.box("bmetal", -22, 22, -22, 22, z, z + 2, shadow=False)
+        glass_on(tf_, -14, 12, z + 76, "wine")
+        glass_on(tf_, 14, -12, z + 76, "rocks")
         chair(f.sub(178, y, 180.0), z)
         pendant(f, 108, y, ceil_z, drop=120.0, r=11.0, shade="steel")
         count("booth_tables")
@@ -1246,8 +1387,10 @@ def lounge(u):
     blen = min(720.0, XB - 380.0 - 260.0)
     bar(f.sub(380.0 + blen / 2.0, -yi + 185.0, 90.0), z, blen, v["top"], v["front"], CEIL, rng)
     plant(f, 380.0 + blen + 90.0, -yi + 60.0, z, rng, h=180.0)
-    armchair(f.sub(380.0 + blen + 190.0, -yi + 70.0, 90.0), z, v["accent"])
-    armchair(f.sub(380.0 + blen + 300.0, -yi + 70.0, 90.0), z, v["accent"])
+    # the pair used to sit at +190/+300 with the side table at +245, cutting 11 cm into both chairs' arms:
+    # 20 cm further apart each, so the table stands clear between them
+    armchair(f.sub(380.0 + blen + 170.0, -yi + 70.0, 90.0), z, v["accent"])
+    armchair(f.sub(380.0 + blen + 320.0, -yi + 70.0, 90.0), z, v["accent"])
     f.sub(380.0 + blen + 245.0, -yi + 75.0).cyl("blackstone", 0.0, 0.0, z, z + 50.0, 22.0)
     # booths along the +y wall when the room is wide enough
     has_booths = yi >= 780.0
@@ -1291,6 +1434,7 @@ def lounge(u):
             cy = -tl / 2 + (i + 0.5) * tl / nchair
             chair(tt.sub(-85.0, cy, 0.0), z, seat=v["cloth"])
             chair(tt.sub(85.0, cy, 180.0), z, seat=v["cloth"])
+            glass_on(tt, 0.0, cy, z + 76.0, "wine" if i % 2 else "rocks")
         for i in range(3):
             pendant(tt, 0.0, -tl / 3 + i * tl / 3, CEIL, drop=110.0, r=15.0, shade="steel")
     else:
@@ -1308,7 +1452,8 @@ def lounge(u):
     wy = yi - 260.0
     for sgn in (-1.0, 1.0):
         armchair(f.sub(200.0, wy + sgn * 58.0, 180.0), z, v["accent"])
-    f.sub(250.0, wy).cyl("blackstone", 0.0, 0.0, z, z + 48.0, 20.0)
+    # the side table stood 13 cm inside the window-seat armchairs' arms (their arms reach x 243); 22 cm in
+    f.sub(272.0, wy).cyl("blackstone", 0.0, 0.0, z, z + 48.0, 20.0)
     hs = f.sub(220.0, -yi + 200.0, 180.0)
     hs.box("black", -22, 22, -35, 35, z, z + 112)
     hs.box(v["top"], -25, 25, -38, 38, z + 112, z + 116)
@@ -1373,6 +1518,7 @@ def shallow_room(u):
                 stool(tt.sub(0.0, sgn * 62.0, -sgn * 90.0), z)
             else:
                 chair(tt.sub(0.0, sgn * 58.0, -sgn * 90.0), z, seat="charcoal")
+        glass_on(tt, 10.0, 0.0, z + h, "rocks" if v["kind"] == "pub" else "wine")
     for sgn in (-1.0, 1.0):
         plant(f, XB - 60.0, sgn * (yi - 55.0), z, rng, h=170.0)
     f.light(f"l_{u.idx}_a", 300.0, 0.0, CEIL - 45.0, 28.0, 650.0)
@@ -1498,17 +1644,27 @@ def pergola(u, a, b):
         x0, y0, _ = posts[i]
         x1, y1, _ = posts[i + 1]
         n = 9
+        prev = None
         for j in range(n + 1):
             t = j / float(n)
             sag = 28.0 * 4.0 * t * (1.0 - t)
-            f.sph("bulb", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, top - 10.0 - sag, 3.2, 3.2, 4.2, shadow=False)
+            p = (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, top - 10.0 - sag)
+            f.sph("bulb", p[0], p[1], p[2], 3.2, 3.2, 4.2, shadow=False)
             count("bulbs")
+            if prev is not None:
+                f.wire(prev[0], prev[1], prev[2], p[0], p[1], p[2])
+            prev = p
         mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-        for j in range(1, 8):
+        prev = (mx, my, top - 10.0)
+        for j in range(1, 9):
             t = j / 8.0
             sag = 22.0 * 4.0 * t * (1.0 - t)
-            f.sph("bulb", mx + (40.0 - mx) * t * 0.92, my, top - 10.0 - sag, 3.2, 3.2, 4.2, shadow=False)
+            # the run used to stop 8% short of the facade (t * 0.92); it now reaches the wall at x 40
+            p = (mx + (40.0 - mx) * t, my, top - 10.0 - sag)
+            f.sph("bulb", p[0], p[1], p[2], 3.2, 3.2, 4.2, shadow=False)
             count("bulbs")
+            f.wire(prev[0], prev[1], prev[2], p[0], p[1], p[2])
+            prev = p
     for (lx, ly, th) in posts:                              # a climbing jasmine at each post
         for j in range(3):
             s = 0.42
@@ -1555,13 +1711,14 @@ def upper_floors(u):
         for i in range(nbay + 1):                           # front piers
             py = -hw + 2 * hw * i / nbay
             f.box("stone_lt", x0, x0 + 36.0, py - 25.0, py + 25.0, z0, z1 - 60.0)
-        for i in range(nbay):                               # lit window bays, mullion and transom
+        for i in range(nbay):                               # glazed bays: lit pane, glass sheet, mullion, transom
             pa = -hw + 2 * hw * i / nbay + 25.0
             pb = -hw + 2 * hw * (i + 1) / nbay - 25.0
-            f.box(panel, x0 + 28.0, x0 + 32.0, pa, pb, z0 + 30.0, z1 - 70.0, shadow=False)
-            f.box("bmetal", x0 + 25.0, x0 + 28.0, (pa + pb) / 2 - 2.5, (pa + pb) / 2 + 2.5, z0 + 30.0, z1 - 70.0,
+            f.box(panel, x0 + 30.0, x0 + 32.0, pa, pb, z0 + 30.0, z1 - 70.0, shadow=False)      # lit pane
+            f.box("glass", x0 + 24.0, x0 + 26.5, pa, pb, z0 + 30.0, z1 - 70.0, shadow=False)     # glazing sheet
+            f.box("bmetal", x0 + 26.5, x0 + 29.5, (pa + pb) / 2 - 2.5, (pa + pb) / 2 + 2.5, z0 + 30.0, z1 - 70.0,
                   shadow=False)
-            f.box("bmetal", x0 + 25.0, x0 + 28.0, pa, pb, z1 - 112.0, z1 - 108.0, shadow=False)
+            f.box("bmetal", x0 + 26.5, x0 + 29.5, pa, pb, z1 - 112.0, z1 - 108.0, shadow=False)
             f.box("bmetal", x0 + 24.0, x0 + 32.0, pa, pb, z0 + 24.0, z0 + 30.0, shadow=False)
         f.box("stone_lt", x0 - 5.0, x0 + 36.0, -hw - 5.0, hw + 5.0, z1 - 60.0, z1)            # floor band
         if k == 0:
@@ -1572,7 +1729,9 @@ def upper_floors(u):
                 sx = x0 + 150.0 + j * 300.0
                 f.box(panel, sx - 60.0, sx + 60.0, sgn * (hw - 20.0), sgn * (hw - 17.0), z0 + 60.0, z1 - 90.0,
                       shadow=False)
-                f.box("bmetal", sx - 64.0, sx + 64.0, sgn * (hw - 20.0), sgn * (hw - 18.0), z0 + 56.0, z1 - 86.0,
+                # the frame's back used to be exactly coplanar with the pane's (both hw - 20, facing the room):
+                # 0.5 cm deeper, inside the core, so no two faces share a plane
+                f.box("bmetal", sx - 64.0, sx + 64.0, sgn * (hw - 20.5), sgn * (hw - 18.5), z0 + 56.0, z1 - 86.0,
                       shadow=False)
         nback = max(2, int((2 * hw - 200.0) / 260.0))      # street side windows
         for j in range(nback):
@@ -1609,11 +1768,17 @@ def balustrade(f, x0, x1, y0, y1, z, along="y"):
 
 
 def string_lights(f, ax, ay, bx, by, z, sag=30.0, n=12):
+    """A swag of bulbs on a real wire from (ax, ay) to (bx, by) at z."""
+    prev = None
     for j in range(n + 1):
         t = j / float(n)
         s = sag * 4.0 * t * (1.0 - t)
-        f.sph("bulb", ax + (bx - ax) * t, ay + (by - ay) * t, z - s, 3.2, 3.2, 4.2, shadow=False)
+        p = (ax + (bx - ax) * t, ay + (by - ay) * t, z - s)
+        f.sph("bulb", p[0], p[1], p[2], 3.2, 3.2, 4.2, shadow=False)
         count("bulbs")
+        if prev is not None:
+            f.wire(prev[0], prev[1], prev[2], p[0], p[1], p[2])
+        prev = p
 
 
 def terrace(u, f, x0, x1, hw, z, rng):
@@ -1658,7 +1823,9 @@ def roof_deck(u, f, x0, hw, z, rng):
             seating_group(f.sub(xm, ya + (i + 0.5) * (yb - ya) / ng), zt, "linen", "cnavy", "charcoal", rng,
                           facing=-1.0)
         sw = min(330.0, hw - 40.0)                          # the name over the river, on the top floor's band
-        f.box("bmetal", x0 - 6.0, x0 - 5.0, -sw, sw, z - 56.0, z - 4.0, shadow=False)
+        # mounted: the board used to hang 1 cm off the slab edge (x0 - 6..-5) and 4 cm under it (to z - 4);
+        # it now butts the slab edge and its underside (x0 - 6..-4, z - 56..z)
+        f.box("bmetal", x0 - 6.0, x0 - 4.0, -sw, sw, z - 56.0, z, shadow=False)
         x, y = f.w(x0 - 6.5, 0.0)
         text_at(f"roofsign_{u.idx}", u.name.upper() + "  ROOFTOP", x, y, z - 30.0, f.yaw + 180.0, 26.0)
         for i in range(5):
@@ -1709,6 +1876,7 @@ def run():
         log("nothing to build")
         return
     build_materials()
+    load_kit()
     for u in ok:
         try:
             build_front(u)
