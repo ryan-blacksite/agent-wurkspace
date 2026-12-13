@@ -1,5 +1,10 @@
 """amen_fashion_r: Fashion Row lofts and design hotel amenities (job 361 of the office swarm).
 
+Photoreal pass (job 436 `pass_amen_fashion_r`, different family from the job 361 author): same prefix,
+same folder, same placement; fixes stray world-space coordinates (sky-bar sign text, cabana festoon spans),
+seats the trough water inside its trough, charred-black coals, bulbs tucked to the pergola slats, and no
+emissive part casting shadows. Moves are logged in amen_fashion_r.txt.
+
 SWARM.md job table, row 361, word for word:
 "| 361 | `amen_fashion_r` | Apartment amenities (add-only): Fashion Row lofts and the design hotel: rooftop
 infinity pools with glass edges, a sky bar, cabanas and fire pits | `amfsx_` | `City/Amenities/Fashion` |
@@ -94,7 +99,7 @@ MATS = {
     "soil": [LX + "M_Lifex_Soil", "/Game/City/Plazas/M_PLZ_Soil"],
     "glow": [LX + "M_Lifex_BulbWarm"],
     "flame": [LX + "M_Lifex_BulbAmber", "/Game/City/Signage/M_SGN_GlowWarm"],
-    "coal": ["/Game/City/Plazas/M_PLZ_Soil", LX + "M_Lifex_Soil"],
+    "coal": [LX + "M_Lifex_Black", SF + "MI_SF_BlackMetal"],  # charred coals, never brown soil
     "bottle": [SF + "MI_SF_Bottle", "/Game/City/Signage/M_SGN_GlowWarm"],
     "water": ["/Game/City/Plazas/M_PLZ_Water"],
     "waterline": ["/Game/City/Plazas/M_PLZ_StoneDark", "/Game/City/Plazas/M_PLZ_Concrete"],
@@ -458,7 +463,8 @@ def ism_actor(label, sm, mat, transforms, no_shadow=False):
     return a
 
 
-NO_SHADOW_MATS = ("glass", "glow", "flame", "coal", "bulb", "bottle", "water", "waterline")
+NO_SHADOW_MATS = ("glass", "glow", "flame", "coal", "bulb", "bottle", "water", "waterline",
+                    "light", "strip", "cap")
 
 
 class Batch:
@@ -864,7 +870,7 @@ def build_pool_parts():
         "pool_bench": (MD().box(-300, 300, -40, 40, 0, 24, 1.0), "stone"),
         "pool_water": (MD().box(-378, 378, -176, 176, 0, 5, 0.2), "water"),
         "pool_trough": (MD().box(-25, 25, -200, 200, 0, 6, 0.8), "stone_mid"),
-        "pool_trough_water": (MD().box(-21, 21, -196, 196, 26, 31, 0.2), "water"),
+        "pool_trough_water": (MD().box(-21, 21, -196, 196, 1, 6, 0.2), "water"),
         "pool_glass": (MD().box(-1.5, 1.5, -190, 190, 0, 128, 0.2), "glass"),
         "pool_post": (MD().box(-3, 3, -3, 3, 0, 132, 0.4), "steel"),
         "pool_rail": (MD().box(-4, 4, -192, 192, 128, 134, 0.6), "brass"),
@@ -980,7 +986,7 @@ def build_pool(f, name, rng):
     f.mesh_part("pool_wall_e", 390.0, 0.0, 0.0)
     f.mesh_part("pool_lip", 393.0, 0.0, 84.0)
     f.mesh_part("pool_trough", 430.0, 0.0, 0.0)
-    f.mesh_part("pool_trough_water", 430.0, 0.0, 26.0)
+    f.mesh_part("pool_trough_water", 430.0, 0.0, 0.0)
     f.mesh_part("pool_water", 0.0, 0.0, 83.0)
     for x, piece in ((-352.5, "pool_step3"), (-297.5, "pool_step2"), (-242.5, "pool_step1")):
         f.mesh_part(piece, x, 0.0, 8.0)
@@ -1020,7 +1026,7 @@ def build_skybar(f, name, rng):
             f.mesh_part("bottle", -260.0 + i * 65.0, -378.0, sz + 4.0)
     f.mesh_part("pergola", 0.0, -80.0, 0.0)
     for i in range(10):
-        f.mesh_part("bulb", -280.0 + i * 62.0, -80.0, 268.0)
+        f.mesh_part("bulb", -280.0 + i * 62.0, -80.0, 277.0)  # tucked to the slat undersides (290), no floating bulbs
     f.mesh_part("sofa", 0.0, 360.0, 0.0, yaw=-90.0)
     f.mesh_part("coffee_table", 0.0, 250.0, 0.0)
     f.mesh_part("lounge_chair", -300.0, 250.0, 0.0, yaw=0.0)
@@ -1030,7 +1036,7 @@ def build_skybar(f, name, rng):
     f.mesh_part("planter_long", 440.0, -380.0, 0.0)
     f.mesh_part("lantern", 470.0, 330.0, 0.0)
     f.mesh_part("sign", -470.0, 250.0, 0.0)
-    f.b.text("sky_sign", name, -462.0, 250.0, f.oz + 212.0, 0.0, 36.0, (255, 236, 205))
+    f.b.text("sky_sign", name, f.ox - 462.0, f.oy + 250.0, f.oz + 212.0, 0.0, 36.0, (255, 236, 205))
     f.light("skybar_light", 0.0, -120.0, 270.0, 800.0, 1100.0)
     bump("sky bars")
 
@@ -1053,8 +1059,8 @@ def build_cabanas(f, name, rng):
         f.mesh_part("side_table", cx + 70.0, 210.0, 0.0)
         f.mesh_part("cab_lantern", cx + 80.0, 120.0, 182.0)
         if i:
-            festoon_line(f.b, (cx - 420.0 + 132.0, f.oy + 120.0, f.oz + 268.0),
-                          (cx - 132.0, f.oy + 120.0, f.oz + 268.0), sag=30.0, step=55.0)
+            festoon_line(f.b, (f.ox + cx - 420.0 + 132.0, f.oy + 120.0, f.oz + 268.0),
+                          (f.ox + cx - 132.0, f.oy + 120.0, f.oz + 268.0), sag=30.0, step=55.0)
     for x in (-300.0, 300.0):
         f.mesh_part("lounger", x, -180.0, 0.0, yaw=-90.0)
     f.mesh_part("planter_box", -560.0, 260.0, 0.0)
