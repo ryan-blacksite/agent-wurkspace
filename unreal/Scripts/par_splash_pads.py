@@ -13,9 +13,9 @@ and log instead. 400, 403 and 405 read blocks from `outskirts_plan.py` and stay 
 asphalt. Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by
 another AI family).
 
-What it builds (label prefix pspdx_, folder City/Paradise/SplashPads; existing materials
-and engine shapes only, no new assets, nothing hidden, nothing removed except its own
-prefix):
+What it builds (label prefix pspdx_, folder City/Paradise/SplashPads; existing materials,
+meshes and engine shapes only, no new assets, nothing hidden, nothing removed except its
+own prefix):
 - Up to three splash pads, each on the first empty block centre found at run time in the
   park-friendly districts tried in this order (gardens, wellness, sports, techpark, oldtown,
   then resort, lakeside, campus, market, music, cinema, fashion, estates), at most two pads
@@ -33,6 +33,31 @@ prefix):
   bollard path lights, lanterns, planters, palms, festoon lights and a lit entrance sign.
   Point lights cast no shadows and are capped; the rest of the night glow is emissive.
   No people, no real brands.
+
+Photoreal pass (job 535, pass_par_splash_pads): every pad keeps its block, footprint and
+pieces where they stood; the detail is what changes:
+- The pad top is pale paving with a stone border band, not turf, and the kerb is a low
+  edge instead of a 25 cm wall.
+- The wet deck sits 2 cm proud of the paving (no two tops at the same height), with a
+  perimeter drain grate and the foam seams on the water edge, where they belong.
+- Parasols are shallow cone canopies with a hanging valance, eight ribs and a finial;
+  the shade sail is a taut canvas whose four corners sit exactly on its pole tops;
+  benches use the real kit slat meshes on steel frames when the kit is present; palms
+  stand in the lathe-turned stone planter.
+- The mushroom fountain's solid water drum is a falling water curtain round the cap
+  rim; the kiosk counter is a real slab on its serving wall with the glow strip under
+  the lip and a lit glass display case; the entrance path and threshold are level with
+  the pad.
+- Terracotta (a brown) is gone: the accents are awning red, sage and navy.
+Every reused asset already exists on main; an optional kit mesh that is missing is
+logged and the engine shape it replaces is used, so the pads still build.
+
+Small moves (the only placements that changed): the wet deck and every water piece rise
+2 cm (they were flush with the pad top), the entrance path runs to the kerb gap (it
+stopped 85 cm short) and its threshold drops to 1 cm above the pad (it was 9 cm), the
+two festoon poles on the apron drop 3 cm onto the grass (they floated), and the kerb
+drops from 25 cm to 5 cm above the pad. The spot check now covers 14 m of height so it
+holds the palms (it covered 9 m).
 
 Run in the live editor (PC session only):
     py "Scripts/par_splash_pads.py"
@@ -74,7 +99,6 @@ RB = "/Game/City/RealBuildings/"
 # Existing materials only, first choice first, same order as the other paradise jobs.
 MATS = {
     "grass": [PD + "MI_ParkX_Grass"],
-    "turf": [RB + "M_RBT_Lawn", PD + "MI_ParkX_Grass"],
     "pave": [PD + "MI_ParkX_Pave"],
     "kerb": [PD + "MI_ParkX_Kerb"],
     "mulch": [PD + "MI_ParkX_Mulch"],
@@ -100,7 +124,13 @@ MATS = {
     "fabric_cream": [LX + "M_Lifex_UmbCream"],
     "fabric_navy": [LX + "M_Lifex_UmbNavy"],
     "fabric_sage": [LX + "M_Lifex_UmbSage"],
-    "fabric_terracotta": [LX + "M_Lifex_UmbTerracotta"],
+    "awning_red": [LX + "M_Lifex_AwningRed"],
+    "paver": [LX + "M_Lifex_PaverField", PD + "MI_ParkX_Pave"],
+    "paver_border": [LX + "M_Lifex_PaverBorder", PLZ + "M_PLZ_Stone"],
+    "benchslat": [PD + "M_ParkX_BenchSlat"],
+    "benchmetal": [PD + "M_ParkX_BlackMetal"],
+    "counter_glow": [LX + "M_Lifex_CounterGlow", LX + "M_Lifex_BulbWarm"],
+    "shelf_glow": [LX + "M_Lifex_ShelfGlow", LX + "M_Lifex_BulbWarm"],
     "planter": [LX + "M_Lifex_PlanterStone", PLZ + "M_PLZ_Stone"],
     "bloom": [PD + "M_ParkX_Bloom"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
@@ -110,12 +140,20 @@ MATS = {
 MESHES = {
     "palm": "/Game/Exterior/Props/SM_ext_palm",
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
-    "leaf": "/Game/Bay/ParkDetail/SM_ParkX_LeafA",
 }
+# Photoreal pass: existing kit meshes, optional. A missing one is logged and the engine shape
+# it replaces is used, so the pads still build.
+REAL = {
+    "bench_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",       # 180 long y, 9 deep x, 4 thick z
+    "bench_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",       # 180 long y, 3 deep x, 8 tall z
+    "bench_bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",             # 100 x 100 x 100, centred
+    "round_planter": "/Game/City/StreetLife/SM_Lifex_RoundPlanter",  # foot z 0, rim z 50, r 61
+}
+REAL_MESH = {}
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 PAD_NAMES = ["CORAL SPLASH", "TIDEPOOL PLAY", "SPRAY LAGOON"]
-ACCENTS = ["fabric_terracotta", "fabric_sage", "fabric_navy"]
+ACCENTS = ["awning_red", "fabric_sage", "fabric_navy"]
 RING2_ORDER = ["gardens", "wellness", "sports", "techpark", "oldtown"]
 RING3_ORDER = ["resort", "lakeside", "campus", "market", "music", "cinema",
                "fashion", "estates"]
@@ -142,6 +180,7 @@ eal = unreal.EditorAssetLibrary
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+CONE = "/Engine/BasicShapes/Cone"
 
 
 def log(msg):
@@ -171,7 +210,13 @@ def load_materials():
     for key, path in MESHES.items():
         if not eal.does_asset_exist(path) or unreal.load_asset(path) is None:
             raise RuntimeError(f"required mesh missing: {key} {path}")
-    log(f"materials: {len(M)} existing materials and {len(MESHES)} existing meshes loaded, none created")
+    for key, path in REAL.items():
+        if eal.does_asset_exist(path) and unreal.load_asset(path) is not None:
+            REAL_MESH[key] = path
+        else:
+            log(f"pass mesh {key} ({path}) is missing: the engine-shape fallback is used")
+    log(f"materials: {len(M)} existing materials and {len(MESHES)} existing meshes loaded, none created; "
+        f"{len(REAL_MESH)} of {len(REAL)} pass meshes loaded")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -190,6 +235,8 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
         log(f"mesh {mesh} did not load: {label} skipped")
         return None
     a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.set_actor_label(P + label)      # first, so a failure below still leaves a pspdx_ actor to clean next run
+    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -223,7 +270,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "bulb", "glass", "wire", "water", "jet", "bloom", "flower", "foam")
+NO_SHADOW = ("glow", "bulb", "glass", "wire", "water", "jet", "bloom", "flower", "foam", "paver")
 
 
 class Batch:
@@ -257,9 +304,20 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
-    def mesh(self, label, key, x, y, z, yaw, scale):
-        self._put(label, MESHES[key], None,
-                  xform(x, y, z, yaw, 0.0, 0.0, scale, scale, scale))
+    def cone(self, label, mk, x, y, zc, r, h, yaw=0.0, pitch=0.0, roll=0.0):
+        """The engine cone: base radius r at zc - h/2, apex at zc + h/2."""
+        if h < 0.5 or r < 0.3:
+            return
+        self._put(label, CONE, mk, xform(x, y, zc, yaw, pitch, roll, r / 50.0, r / 50.0, h / 100.0))
+
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """An instance of an existing project mesh at (x, y, z), turned yaw. sx is uniform unless
+        sy/sz override it; mk overrides the mesh's stand-in material."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -275,7 +333,8 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
             shadow = not (mk and any(w in mk for w in NO_SHADOW))
             ism_actor(f"{label}_{mk or 'mesh'}_{mesh.rsplit('/', 1)[-1]}", mesh,
                       M[mk] if mk else None, ts, shadow)
@@ -382,9 +441,25 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def cone(self, label, mk, lx, ly, z0, z1, r, yaw=0.0):
+        """A cone with its base radius r at z0 and its apex at z1."""
+        x, y = self.world(lx, ly)
+        self.b.cone(label, mk, x, y, self.oz + (z0 + z1) / 2.0, r, z1 - z0, self.yaw + yaw)
+
     def mesh(self, label, key, lx, ly, z, yaw, scale):
         x, y = self.world(lx, ly)
-        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale)
+        self.b.mesh(label, MESHES[key], None, x, y, self.oz + z, self.yaw + yaw, 0.0, 0.0, scale)
+
+    def real(self, label, key, lx, ly, zc, yaw=0.0, sx=1.0, sy=None, sz=None, mk=None):
+        """An instance of the optional kit mesh `key` at (lx, ly, zc), turned yaw; zc is the
+        mesh origin's height (the foot for the planter, the centre for the slats). False when
+        the mesh is not in the project, so the caller can fall back to its engine shape."""
+        path = REAL_MESH.get(key)
+        if path is None:
+            return False
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, path, mk, x, y, self.oz + zc, self.yaw + yaw, 0.0, 0.0, sx, sy, sz)
+        return True
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -438,11 +513,17 @@ def lantern(f, lx, ly, z0):
 
 
 def palm_at(f, rng, lx, ly, z0, scale=None):
-    """A palm in a low round stone planter ring, with a shrub at its foot."""
+    """A palm in a turned stone planter (a plain ring where the kit mesh is missing), with a
+    shrub at its foot."""
     s = scale or rng.uniform(0.95, 1.35)
-    f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
-    f.cyl("palm_soil", "soil", lx, ly, z0 + 16.0, z0 + 20.0, 66.0)
-    f.mesh("palm", "palm", lx, ly, z0 + 18.0, rng.uniform(0.0, 360.0), s)
+    if f.real("palm_pot", "round_planter", lx, ly, z0, rng.uniform(0.0, 360.0),
+              sx=78.0 / 61.0, mk="planter"):
+        rim = 50.0 * 78.0 / 61.0                      # the lathe-turned pot's lip
+    else:
+        f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
+        rim = 16.0
+    f.cyl("palm_soil", "soil", lx, ly, z0 + rim - 2.0, z0 + rim, 66.0)
+    f.mesh("palm", "palm", lx, ly, z0 + rim - 1.0, rng.uniform(0.0, 360.0), s)
     f.mesh("shrub", "shrub", lx + 105.0, ly + 40.0, z0, rng.uniform(0.0, 360.0),
            rng.uniform(0.55, 0.75))
     bump("palms")
@@ -462,34 +543,58 @@ def flower_dot(f, rng, lx, ly, z0):
 def planter_box(f, rng, lx, ly, z0):
     """A stone planter with soil and three shrubs, flanking the entrance path."""
     f.box("plant_body", "planter", lx, ly, z0, z0 + 40.0, 64.0, 180.0)
-    f.box("plant_soil", "soil", lx, ly, z0 + 40.0, z0 + 44.0, 52.0, 168.0)
-    for v, yd in ((-55.0, 20.0), (0.0, 140.0), (55.0, 260.0)):
-        f.mesh("shrub", "shrub", lx, ly + v, z0 + 44.0, rng.uniform(0.0, 360.0),
+    f.box("plant_cap", "stonewhite", lx, ly, z0 + 40.0, z0 + 42.0, 72.0, 188.0)
+    f.box("plant_soil", "soil", lx, ly, z0 + 42.0, z0 + 46.0, 52.0, 168.0)
+    for v in (-55.0, 0.0, 55.0):
+        f.mesh("shrub", "shrub", lx, ly + v, z0 + 46.0, rng.uniform(0.0, 360.0),
                rng.uniform(1.1, 1.35))
     bump("planters")
 
 
 def bench(f, lx, ly, z0, yaw=0.0):
-    """A stone bench: pale slats on steel end frames, backrest on the -ly side."""
+    """A park bench: slats on steel end frames, backrest on the -ly side. The real kit slats
+    and bar when they load, otherwise pale stone slats on dark steel boxes."""
     bf = f.sub(lx, ly, yaw, z0)
-    for sy in (-24.0, 0.0, 24.0):
-        bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 200.0, 18.0)
-    for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
-        bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 200.0, 6.0)
-    for sx in (-88.0, 88.0):
-        bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
-        bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
+    if bf.real("bench_slat", "bench_seat", 0.0, -21.0, 46.0, 90.0, sy=200.0 / 180.0,
+               mk="benchslat"):
+        for k in range(1, 5):                      # seat slats, 9 cm wide, 1.5 cm gaps
+            bf.real("bench_slat", "bench_seat", 0.0, -21.0 + k * 10.5, 46.0, 90.0,
+                    sy=200.0 / 180.0, mk="benchslat")
+        for k in range(2):                        # back slats
+            bf.real("bench_slat_back", "bench_back", -36.0, 0.0, 64.0 + k * 11.0, 90.0,
+                    sy=200.0 / 180.0, mk="benchslat")
+        for sx in (-88.0, 88.0):
+            bf.real("bench_frame", "bench_bar", sx, 0.0, 22.0, 0.0, sx=0.05, sy=0.04, sz=0.44,
+                    mk="benchmetal")
+            bf.real("bench_frame", "bench_bar", sx, -36.0, 43.0, 0.0, sx=0.05, sy=0.04, sz=0.86,
+                    mk="benchmetal")
+        bf.real("bench_frame", "bench_bar", 0.0, -2.0, 42.0, 0.0, sx=1.76, sy=0.04, sz=0.04,
+                mk="benchmetal")
+    else:
+        for sy in (-24.0, 0.0, 24.0):
+            bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 200.0, 18.0)
+        for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
+            bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 200.0, 6.0)
+        for sx in (-88.0, 88.0):
+            bf.box("bench_leg", "benchmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
+            bf.box("bench_backpost", "benchmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
     bump("benches")
 
 
 def parasol(f, lx, ly, z0, mk="fabric_cream"):
-    """A market parasol: a black pole, four sloped fabric panels and a brass finial."""
-    f.cyl("par_pole", "black", lx, ly, z0, z0 + 240.0, 2.5)
-    for k in range(4):
-        a = k * 90.0
-        cx, cy = rel(lx, ly, a, 70.0, 0.0)
-        f.boxc("par_panel", mk, cx, cy, z0 + 232.0 + k * 0.12, 150.0, 200.0, 2.0, yaw=a, pitch=-12.0)
-    f.cyl("par_finial", "brass", lx, ly, z0 + 240.0, z0 + 254.0, 3.0)
+    """A market parasol: a black pole, a shallow cone canopy with a hanging valance, eight
+    under-canopy ribs and a brass finial."""
+    f.cyl("par_pole", "black", lx, ly, z0, z0 + 252.0, 2.5)
+    f.cone("par_canopy", mk, lx, ly, z0 + 238.0, z0 + 264.0, 195.0)
+    for i in range(12):                            # the hanging valance round the rim
+        a = i * 30.0 + 15.0
+        px, py = rel(lx, ly, a, 191.0, 0.0)
+        f.box("par_valance", mk, px, py, z0 + 224.0, z0 + 239.0, 98.5, 4.0, yaw=a + 90.0)
+    for i in range(8):                            # under-canopy ribs from the hub to the rim
+        a = i * 45.0
+        px, py = rel(lx, ly, a, 97.5, 0.0)
+        f.box("par_rib", "steel", px, py, z0 + 249.4, z0 + 250.6, 196.0, 1.4, yaw=a, pitch=-7.6)
+    f.cyl("par_finial", "brass", lx, ly, z0 + 264.0, z0 + 278.0, 3.0)
     bump("parasols")
 
 
@@ -526,7 +631,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
             continue
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0,
@@ -535,38 +640,46 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
 
 
 def shade_sail(f, lx, ly, dyaw, mk, w=700.0, d=560.0, h=300.0):
-    """Four steel poles and a tilted canvas shade sail over seating."""
+    """Four steel poles and a taut canvas shade sail: the canvas is the tilted plane through
+    all four pole tops (rising 20 cm across the width and 40 cm across the depth), with a
+    corner pocket at each pole."""
     sf = f.sub(lx, ly, dyaw)
     hw, hd = w / 2.0, d / 2.0
     tops = []
-    for u, v, ph in ((-hw, -hd, h), (hw, -hd, h + 40.0), (-hw, hd, h + 80.0), (hw, hd, h + 120.0)):
+    for u, v in ((-hw, -hd), (hw, -hd), (-hw, hd), (hw, hd)):
+        ph = h + 60.0 + 20.0 * (u / hw) + 40.0 * (v / hd)
         sf.cyl("sail_pole", "steel", u, v, 0.0, ph, 5.0)
+        sf.cyl("sail_collar", "darkmetal", u, v, ph - 52.0, ph - 4.0, 7.0)
         tops.append((u, v, ph))
-    # canvas: one tilted slab over the pole tops (it meets the poles, joints closed)
-    sf.box("sail_canvas", mk, 0.0, 0.0, h + 50.0, h + 56.0, w + 60.0, d + 60.0, pitch=6.0)
-    for u, v, ph in tops:
-        sf.cyl("sail_collar", "darkmetal", u, v, ph - 6.0, ph + 62.0, 7.0)
+    pitch = math.degrees(math.atan2(20.0, hw))
+    roll = -math.degrees(math.atan2(40.0, hd))     # UE roll: +roll lowers +Y, so raise it with -
+    sf.box("sail_canvas", mk, 0.0, 0.0, h + 56.0, h + 64.0, w, d, pitch=pitch, roll=roll)
+    for u, v, ph in tops:                          # a corner pocket where the canvas meets the pole
+        sf.box("sail_pocket", "darkmetal", u, v, ph - 3.0, ph + 6.0, 18.0, 18.0)
     bump("shade sails")
 
 
 # ------------------------------------------------------------------ water play
 def ground_jet(f, lx, ly, z0, height, rng):
-    """A ground jet: steel nozzle cone, a rising water column and a foam collar."""
-    f.cyl("jet_nozzle", "steel", lx, ly, z0, z0 + 30.0, 14.0)
-    f.cyl("jet_throat", "jet", lx, ly, z0 + 30.0, z0 + 38.0, 6.0)
-    f.cyl("jet_column", "water", lx, ly, z0 + 38.0, z0 + 38.0 + height, 5.0)
-    f.ell("jet_spray", "water", lx, ly, z0 + 44.0 + height, 10.0, 10.0, 14.0)
-    f.cyl("jet_foam", "white", lx, ly, z0, z0 + 5.0, 22.0)
+    """A ground jet: steel nozzle with a brass lip, a rising water column and a soft spray
+    head over a foam collar."""
+    f.cyl("jet_nozzle", "steel", lx, ly, z0, z0 + 26.0, 14.0)
+    f.cyl("jet_lip", "brass", lx, ly, z0 + 26.0, z0 + 31.0, 9.0)
+    f.cyl("jet_throat", "jet", lx, ly, z0 + 31.0, z0 + 38.0, 6.0)
+    f.cyl("jet_column", "water", lx, ly, z0 + 38.0, z0 + 38.0 + height, 4.0)
+    f.ell("jet_spray", "water", lx, ly, z0 + 42.0 + height, 11.0, 11.0, 16.0)
+    f.cyl("jet_foam", "white", lx, ly, z0, z0 + 4.0, 22.0)
     bump("ground jets")
 
 
 def water_arch(f, lx0, lx1, ly, z0, apex, rng):
     """A walk-through water arch between two steel posts: an arched water tube of butted
-    segments springing from the post tops, with foam collars at the post feet."""
+    segments springing from brass nozzles on the post tops, with foam collars at the feet."""
     for lx in (lx0, lx1):
         f.cyl("arch_post", "steel", lx, ly, z0, z0 + 120.0, 9.0)
-        f.cyl("arch_collar", "darkmetal", lx, ly, z0 + 104.0, z0 + 126.0, 12.0)
-        f.cyl("arch_foam", "white", lx, ly, z0, z0 + 6.0, 20.0)
+        f.cyl("arch_collar", "darkmetal", lx, ly, z0 + 104.0, z0 + 122.0, 12.0)
+        f.cone("arch_nozzle", "brass", lx, ly, z0 + 120.0, z0 + 132.0, 7.0)
+        f.cyl("arch_foam", "white", lx, ly, z0, z0 + 5.0, 20.0)
     n = 11
     pts = []
     for i in range(n + 1):
@@ -579,56 +692,79 @@ def water_arch(f, lx0, lx1, ly, z0, apex, rng):
         if hl < 0.5:
             continue
         f.b.box("arch_stream", "water", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0,
-                (a[2] + c[2]) / 2.0, ln, 9.0, 9.0,
-                math.degrees(math.atan2(dy, dx)), -math.degrees(math.atan2(dz, hl)))
+                (a[2] + c[2]) / 2.0, ln, 7.0, 7.0,
+                math.degrees(math.atan2(dy, dx)), math.degrees(math.atan2(dz, hl)))
     bump("water arches")
 
 
 def mushroom(f, rng, lx, ly, z0, cap_mk):
-    """A mushroom fountain: steel stem, broad cap, a water sheet under the cap and foam ring."""
+    """A mushroom fountain: steel stem, a domed cap, a falling water curtain round its rim
+    (not a solid water drum) and a foam pool at the foot."""
     f.cyl("mush_stem", "steel", lx, ly, z0, z0 + 220.0, 26.0)
     f.cyl("mush_stem_collar", "darkmetal", lx, ly, z0 + 200.0, z0 + 228.0, 32.0)
-    f.cyl("mush_cap", cap_mk, lx, ly, z0 + 220.0, z0 + 250.0, 150.0)
-    f.cyl("mush_cap_top", "white", lx, ly, z0 + 250.0, z0 + 258.0, 170.0)
-    f.cyl("mush_sheet", "water", lx, ly, z0 + 180.0, z0 + 249.0, 165.0)
-    f.cyl("mush_foam", "white", lx, ly, z0, z0 + 6.0, 190.0)
+    f.cyl("mush_cap", cap_mk, lx, ly, z0 + 220.0, z0 + 246.0, 150.0)
+    f.ell("mush_cap_top", "white", lx, ly, z0 + 246.0, 150.0, 150.0, 16.0)
+    f.cyl("mush_lip", "white", lx, ly, z0 + 244.0, z0 + 246.0, 156.0)
+    n = 20
+    seg = 2.0 * 151.0 * math.sin(math.pi / n) - 0.2   # the chord, a hair short: no overlap
+    for i in range(n):                            # the water curtain, one panel per segment
+        a = i * 360.0 / n
+        px, py = rel(lx, ly, a, 151.0, 0.0)
+        f.box("mush_sheet", "water", px, py, z0 + 5.0, z0 + 245.0, seg, 4.0, yaw=a + 90.0)
+    f.cyl("mush_foam", "white", lx, ly, z0, z0 + 5.0, 190.0)
     bump("mushroom fountains")
 
 
 def tipping_bucket(f, lx, ly, z0, bucket_mk):
-    """A tipping bucket on a steel A-frame, spilling into a foam disc on the deck."""
+    """A tipping bucket on a steel A-frame with a pivot axle, spilling into a foam disc."""
     leg_len = math.hypot(120.0, 320.0) + 12.0
     ang = math.degrees(math.atan2(320.0, 120.0))
     f.box("bucket_leg_l", "steel", lx - 60.0, ly, z0, z0 + 320.0, leg_len, 10.0, 10.0,
-          yaw=0.0, pitch=-ang)
+          pitch=ang)
     f.box("bucket_leg_r", "steel", lx + 60.0, ly, z0, z0 + 320.0, leg_len, 10.0, 10.0,
-          yaw=180.0, pitch=-ang)
-    f.box("bucket_bar", "steel", lx, ly, z0 + 314.0, z0 + 326.0, 10.0, 200.0)
+          pitch=-ang)
+    f.box("bucket_bar", "steel", lx, ly, z0 + 314.0, z0 + 326.0, 160.0, 10.0)
+    f.box("bucket_axle", "darkmetal", lx, ly, z0 + 317.0, z0 + 323.0, 124.0, 4.0)
     f.boxc("bucket_body", bucket_mk, lx, ly, z0 + 268.0, 110.0, 110.0, 120.0, roll=18.0)
     f.boxc("bucket_rim", "darkmetal", lx, ly, z0 + 322.0, 118.0, 118.0, 8.0, roll=18.0)
     f.cyl("bucket_spill", "water", lx, ly + 60.0, z0, z0 + 210.0, 7.0)
-    f.ell("bucket_foam", "white", lx, ly + 60.0, z0 + 5.0, 46.0, 46.0, 5.0)
+    f.ell("bucket_foam", "white", lx, ly + 60.0, z0 + 4.0, 46.0, 46.0, 5.0)
     bump("tipping buckets")
 
 
 # ------------------------------------------------------------------ kiosk
 def kiosk(f, rng, name, accent):
-    """The cafe kiosk: stone counter hut with a serving counter, back bar with lit bottles,
-    a menu board, an awning over the counter and a lit fascia sign."""
-    # counter hut: side walls, back wall, low serving wall, counter top with brass rail
+    """The cafe kiosk: a stone hut with a real counter slab on its serving wall, a lit glass
+    display case, a back bar with lit bottles, a menu board, a sloping awning and a lit name
+    sign."""
+    # hut: side walls, back wall, serving wall with a counter slab and a brass foot rail
     f.box("ksk_side_w", "stone", -230.0, 0.0, 0.0, 260.0, 24.0, 340.0)
     f.box("ksk_side_e", "stone", 230.0, 0.0, 0.0, 260.0, 24.0, 340.0)
     f.box("ksk_back", "stone", 0.0, -158.0, 0.0, 260.0, 436.0, 24.0)
     f.box("ksk_serve_wall", "stone", 0.0, 140.0, 0.0, 100.0, 436.0, 40.0)
-    f.box("ksk_counter", "stonewhite", 0.0, 150.0, 100.0, 108.0, 480.0, 80.0)
-    f.box("ksk_led", "bulb_warm", 0.0, 112.0, 90.0, 96.0, 440.0, 4.0)
-    f.boxc("ksk_rail", "brass", 0.0, 192.0, 66.0, 440.0, 4.0, 4.0)
-    # roof slab on the walls with a dark fascia band
+    f.box("ksk_counter", "stonewhite", 0.0, 150.0, 100.0, 106.0, 480.0, 108.0)
+    f.box("ksk_counter_edge", "steel", 0.0, 206.0, 100.0, 106.0, 480.0, 4.0)
+    f.box("ksk_led", "counter_glow", 0.0, 196.0, 96.0, 100.0, 440.0, 4.0)
+    f.box("ksk_rail", "brass", 0.0, 224.0, 24.0, 28.0, 440.0, 4.0)
+    for sx in (-200.0, 200.0):
+        f.cyl("ksk_rail_post", "steel", sx, 224.0, 0.0, 24.0, 2.5)
+    # a lit glass pastry case on the counter
+    f.box("ksk_case_base", "stonewhite", 0.0, 130.0, 106.0, 112.0, 360.0, 64.0)
+    f.box("ksk_case_glass", "glass", 0.0, 160.0, 112.0, 148.0, 360.0, 3.0)
+    f.box("ksk_case_glass", "glass", 0.0, 100.0, 112.0, 148.0, 360.0, 3.0)
+    for sx in (-178.5, 178.5):
+        f.box("ksk_case_end", "glass", sx, 130.0, 112.0, 148.0, 3.0, 60.0)
+    f.box("ksk_case_top", "steel", 0.0, 130.0, 148.0, 152.0, 372.0, 70.0)
+    f.box("ksk_case_glow", "counter_glow", 0.0, 130.0, 112.0, 114.0, 330.0, 40.0)
+    f.box("ksk_case_tray", "stonewhite", 0.0, 130.0, 114.0, 116.0, 330.0, 40.0)
+    # roof slab on the walls with a dark fascia band, a shadow reveal and a warm ceiling strip
     f.box("ksk_roof", "concrete", 0.0, -9.0, 260.0, 282.0, 520.0, 400.0)
+    f.box("ksk_soffit", "black", 0.0, -9.0, 256.0, 260.0, 480.0, 380.0)
     f.box("ksk_fascia", "black", 0.0, 186.0, 234.0, 282.0, 520.0, 14.0)
+    f.box("ksk_ceiling_led", "counter_glow", 0.0, 0.0, 252.0, 256.0, 400.0, 4.0)
     # lit fascia sign facing the deck (+y), panel butted to the fascia face
-    f.box("ksk_sign", "black", 0.0, 196.0, 196.0, 244.0, 420.0, 10.0)
-    f.text("ksk_name", name, 0.0, 204.0, 220.0, 24.0, (255, 236, 205), yaw=90.0)
+    f.box("ksk_sign", "black", 0.0, 198.0, 196.0, 244.0, 420.0, 10.0)
+    f.text("ksk_name", name, 0.0, 204.5, 220.0, 24.0, (255, 236, 205), yaw=90.0)
     # back bar: shelves with bottles and a warm glow strip under the top shelf
     for zi in (120.0, 175.0, 230.0):
         f.box("ksk_shelf", "darkmetal", 0.0, -140.0, zi, zi + 6.0, 380.0, 30.0)
@@ -636,22 +772,26 @@ def kiosk(f, rng, name, accent):
             bx = -150.0 + i * 50.0 + (12.0 if int(zi) % 2 else 0.0)
             mk = "bottle" if (i + int(zi)) % 3 else "glass"
             f.cyl("ksk_bottle", mk, bx, -140.0, zi + 6.0, zi + 31.0, 4.6)
-    f.box("ksk_backled", "bulb_warm", 0.0, -126.0, 211.0, 216.0, 380.0, 4.0)
+    f.box("ksk_backled", "shelf_glow", 0.0, -124.0, 211.0, 216.0, 380.0, 4.0)
     # menu board beside the hatch, glowing face with the pad's short menu
     f.box("ksk_menu_post", "black", 340.0, 120.0, 0.0, 190.0, 10.0, 10.0)
     f.box("ksk_menu", "glow_warm", 340.0, 120.0, 120.0, 200.0, 170.0, 6.0)
     f.text("ksk_menu_text", "DRINKS ICE CREAM", 340.0, 124.0, 160.0, 12.0, (60, 38, 20), yaw=90.0)
-    # awning over the counter on two steel arms
-    f.box("ksk_awning", accent, 0.0, 250.0, 250.0, 258.0, 480.0, 200.0, pitch=-10.0)
+    # awning over the counter, sloping away from the hut, with a valance
+    f.box("ksk_awning", accent, 0.0, 250.0, 244.0, 250.0, 480.0, 200.0, roll=8.0)
+    f.box("ksk_awning_val", accent, 0.0, 348.0, 220.0, 234.0, 480.0, 4.0)
     for sx in (-200.0, 200.0):
-        f.cyl("ksk_arm", "steel", sx, 200.0, 108.0, 252.0, 3.0)
+        f.cyl("ksk_arm", "steel", sx, 200.0, 106.0, 254.0, 3.0)
     # stools along the serving wall
     for i in range(4):
         sx = -165.0 + i * 110.0
-        f.cyl("ksk_stool_seat", accent, sx, 250.0, 62.0, 70.0, 22.0)
-        f.cyl("ksk_stool_post", "steel", sx, 250.0, 4.0, 62.0, 3.5)
+        f.cyl("ksk_stool_seat", accent, sx, 250.0, 74.0, 82.0, 22.0)
+        f.cyl("ksk_stool_post", "steel", sx, 250.0, 4.0, 74.0, 3.5)
         f.cyl("ksk_stool_foot", "steel", sx, 250.0, 0.0, 4.0, 15.0)
-    f.light("ksk_light", 0.0, 0.0, 300.0, 55.0, 950.0)
+    # a bin by the hatch
+    f.cyl("ksk_bin", "black", 320.0, 240.0, 0.0, 80.0, 24.0)
+    f.cyl("ksk_bin_lid", "darkmetal", 320.0, 240.0, 80.0, 88.0, 26.0)
+    f.light("ksk_light", 0.0, 100.0, 250.0, 55.0, 950.0)
     bump("cafe kiosks")
 
 
@@ -660,19 +800,26 @@ def build_pad(b, cx, cy, pz, name, variant, rng):
     """The whole splash pad on its frame (axis-aligned, centre cx, cy, pad top pz)."""
     f = Frame(b, cx, cy, pz, 0.0)
     accent = ACCENTS[variant % len(ACCENTS)]
-    # the wet deck: pale non-slip slab, shallow water sheet, foam seams round the edge
-    f.box("deck_slab", "white", 0.0, DECK_CY, -8.0, 0.0, DECK_W, DECK_D)
-    f.box("deck_water", "water", 0.0, DECK_CY, 0.0, 2.5, DECK_W - 80.0, DECK_D - 80.0)
-    for (ex, ey, esx, esy) in ((0.0, DECK_CY - DECK_D / 2.0 + 8.0, DECK_W, 16.0),
-                               (0.0, DECK_CY + DECK_D / 2.0 - 8.0, DECK_W, 16.0),
-                               (-DECK_W / 2.0 + 8.0, DECK_CY, 16.0, DECK_D),
-                               (DECK_W / 2.0 - 8.0, DECK_CY, 16.0, DECK_D)):
-        f.box("deck_foam", "white", ex, ey, 2.5, 4.5, esx, esy)
-    # coloured rubber inlay bands on the dry pad round the wet deck (butted, edge to edge)
-    f.box("deck_band", "fabric_terracotta", 0.0, -755.0, 0.0, 3.0, 3000.0, 90.0)
-    f.box("deck_band", "fabric_navy", -1455.0, 245.0, 0.0, 3.0, 90.0, 1910.0)
-    f.box("deck_band", "fabric_sage", 1455.0, 245.0, 0.0, 3.0, 90.0, 1910.0)
-    f.box("deck_band", accent, 0.0, -755.0, 3.2, 3.6, 3000.0, 20.0)
+    # the wet deck: pale non-slip slab 2 cm proud of the paving, a shallow water sheet, a
+    # perimeter drain grate and foam seams on the water edge (not 30 cm away from it)
+    dw, dd = DECK_W - 80.0, DECK_D - 80.0
+    f.box("deck_slab", "white", 0.0, DECK_CY, -8.0, 2.0, DECK_W, DECK_D)
+    f.box("deck_water", "water", 0.0, DECK_CY, 2.0, 4.5, dw, dd)
+    for (ex, ey, esx, esy) in ((0.0, DECK_CY - dd / 2.0, dw, 16.0),
+                               (0.0, DECK_CY + dd / 2.0, dw, 16.0),
+                               (-dw / 2.0, DECK_CY, 16.0, dd),
+                               (dw / 2.0, DECK_CY, 16.0, dd)):
+        f.box("deck_foam", "white", ex, ey, 4.5, 6.0, esx, esy)
+    for (ex, ey, esx, esy) in ((0.0, DECK_CY - DECK_D / 2.0 + 8.0, DECK_W - 32.0, 16.0),
+                               (0.0, DECK_CY + DECK_D / 2.0 - 8.0, DECK_W - 32.0, 16.0),
+                               (-DECK_W / 2.0 + 8.0, DECK_CY, 16.0, DECK_D - 32.0),
+                               (DECK_W / 2.0 - 8.0, DECK_CY, 16.0, DECK_D - 32.0)):
+        f.box("deck_drain", "darkmetal", ex, ey, 2.0, 2.5, esx, esy)
+    # coloured rubber inlay bands on the dry paving round the wet deck (butted, edge to edge)
+    f.box("deck_band", "awning_red", 0.0, -755.0, 0.0, 1.2, 3000.0, 90.0)
+    f.box("deck_band", "fabric_navy", -1455.0, 245.0, 0.0, 1.2, 90.0, 1910.0)
+    f.box("deck_band", "fabric_sage", 1455.0, 245.0, 0.0, 1.2, 90.0, 1910.0)
+    f.box("deck_band_line", accent, 0.0, -755.0, 1.2, 1.6, 3000.0, 20.0)
     # ground jets in three columns, kept clear of the arch lanes and the mushroom
     jets = []
     for gx in (-1050.0, 0.0, 1050.0):
@@ -683,13 +830,16 @@ def build_pad(b, cx, cy, pz, name, variant, rng):
                 continue      # the mushroom
             jets.append((gx, gy))
     for (gx, gy) in jets:
-        ground_jet(f, gx, gy, 2.5, rng.uniform(120.0, 190.0), rng)
+        ground_jet(f, gx, gy, 4.5, rng.uniform(120.0, 190.0), rng)
+    for k in range(3):        # a low fan of bubblers round the mushroom
+        bx, by = rel(950.0, 950.0, 180.0 + k * 45.0, 320.0, 0.0)
+        ground_jet(f, bx, by, 4.5, rng.uniform(60.0, 90.0), rng)
     # two walk-through water arches over the deck lanes
-    water_arch(f, 550.0 - 260.0, 550.0 + 260.0, DECK_CY, 2.5, 260.0, rng)
-    water_arch(f, -550.0 - 260.0, -550.0 + 260.0, DECK_CY, 2.5, 260.0, rng)
+    water_arch(f, 290.0, 810.0, DECK_CY, 4.5, 260.0, rng)
+    water_arch(f, -810.0, -290.0, DECK_CY, 4.5, 260.0, rng)
     # mushroom fountain in the deck's north-east corner, tipping bucket south of the deck
-    mushroom(f, rng, 950.0, 950.0, 2.5, accent)
-    tipping_bucket(f, -950.0, -450.0, 0.0, "fabric_navy")
+    mushroom(f, rng, 950.0, 950.0, 4.5, accent)
+    tipping_bucket(f, -950.0, -450.0, 4.5, "fabric_navy")
     bump("splash pads")
     f.light("deck_light", 0.0, DECK_CY, 320.0, 45.0, 1200.0, (190, 225, 255))
     # south terrace: kiosk, cafe tables under a shade sail, benches clear of the deck
@@ -701,10 +851,12 @@ def build_pad(b, cx, cy, pz, name, variant, rng):
     bench(f, 1330.0, -200.0, 0.0, yaw=90.0)
     bench(f, -1330.0, 600.0, 0.0, yaw=270.0)
     f.light("terrace_light", 450.0, -1050.0, 300.0, 40.0, 900.0)
-    # festoon poles over the south lawn, clear of the shade sail, post to post
+    # festoon poles over the south lawn, clear of the shade sail, post to post (the two on
+    # the apron stand 3 cm lower, on the grass, not floating above it)
     for (px, py) in ((-750.0, -1450.0), (950.0, -1450.0), (-750.0, -650.0), (950.0, -650.0)):
-        f.cyl("fest_pole", "black", px, py, 0.0, 340.0, 4.0)
-        f.cyl("fest_foot", "black", px, py, 0.0, 5.0, 12.0)
+        pz0 = -3.0 if abs(py) > 1400.0 else 0.0
+        f.cyl("fest_pole", "black", px, py, pz0, pz0 + 340.0, 4.0)
+        f.cyl("fest_foot", "black", px, py, pz0, pz0 + 5.0, 12.0)
     wx0, wy0 = f.world(-750.0, -1450.0)
     wx1, wy1 = f.world(950.0, -1450.0)
     festoon(f.b, wx0, wy0, f.oz + 334.0, wx1, wy1, f.oz + 334.0)
@@ -727,14 +879,17 @@ def build_pad(b, cx, cy, pz, name, variant, rng):
     for (px, py) in ((-1600.0, 1150.0), (1600.0, 1150.0), (-1600.0, -1250.0), (1600.0, -1250.0)):
         palm_at(f, rng, px, py, 0.0, scale=rng.uniform(1.0, 1.3))
     for (px, py) in ((-1550.0, 200.0), (-1500.0, -1000.0)):
-        f.ell("rock_cluster", "rock", px, py, 40.0, 95.0, 75.0, 55.0, yaw=rng.uniform(0.0, 180.0))
-        f.ell("rock_cluster_b", "rock", px + 130.0, py + 40.0, 26.0, 62.0, 50.0, 36.0)
-        bump("boulders", 2)
-    # entrance path from the south kerb gap, a step up to the pad, lit sign at the gate
-    # (the apron top sits 3 cm under the pad top, so the path and gate stand 3 cm down)
-    f.box("path_gate", "pave", 0.0, -1650.0, -3.0, 3.0, 560.0, 300.0)
-    f.box("gate_step", "stone", 0.0, -1525.0, -3.0, 9.0, 560.0, 30.0)
-    gf = f.sub(0.0, -1525.0, 0.0, -3.0)
+        f.ell("rock_cluster", "rock", px, py, 38.0, 95.0, 75.0, 55.0, yaw=rng.uniform(0.0, 180.0))
+        f.ell("rock_cluster_b", "rock", px + 115.0, py + 30.0, 24.0, 62.0, 50.0, 34.0,
+              yaw=rng.uniform(0.0, 180.0))
+        f.ell("rock_cluster_c", "rock", px - 90.0, py - 45.0, 18.0, 48.0, 40.0, 26.0,
+              yaw=rng.uniform(0.0, 180.0))
+        bump("boulders", 3)
+    # entrance path from the south kerb gap, level with the pad, lit sign at the gate
+    # (the path now runs all the way to the kerb gap instead of stopping 85 cm short)
+    f.box("path_gate", "pave", 0.0, -1607.5, -3.0, 0.0, 560.0, 385.0)
+    f.box("gate_step", "stone", 0.0, -1525.0, -3.0, 1.0, 540.0, 30.0)
+    gf = f.sub(0.0, -1525.0, 0.0, 1.0)
     for sgn in (-1.0, 1.0):
         gf.box("gate_post", "stone", sgn * 153.0, 0.0, 0.0, 210.0, 34.0, 34.0)
     gf.box("gate_beam", "black", 0.0, 0.0, 210.0, 232.0, 60.0 + 340.0, 16.0)
@@ -750,24 +905,29 @@ def build_pad(b, cx, cy, pz, name, variant, rng):
 
 
 def pad_base(b, cx, cy, gz, foot, hw, hd):
-    """The pad ground: grass apron, pad body, kerb ring with a south entrance gap.
-    Returns the pad top the pad stands on."""
+    """The pad ground: grass apron, paved pad top with a stone border, low kerb ring with a
+    south entrance gap. Returns the pad top the pad stands on."""
     y0 = cy - hd
     gx, gd = hw + 300.0, hd + 300.0                      # grass apron past the kerb
     b.box("grass_soil", "soil", cx, cy, foot, gz + 5.0, 2 * gx, 2 * gd)
     b.box("grass_top", "grass", cx, cy, gz + 5.0, gz + 11.0, 2 * gx, 2 * gd)
     b.box("pad_body", "soil", cx, cy, foot, gz + 12.0, 2 * hw, 2 * hd)
-    # a turf skin over the pad body (its top is pz; distinct from the apron top below it)
-    b.box("pad_turf", "turf", cx, cy, gz + 12.0, gz + 14.0, 2 * hw, 2 * hd)
+    # the pad top is pale paving with a 1 m stone border, not turf: a splash pad plaza
+    b.box("pad_paving", "paver", cx, cy, gz + 12.0, gz + 14.0, 2 * hw - 200.0, 2 * hd - 200.0)
+    b.box("pad_border_n", "paver_border", cx, cy + hd - 50.0, gz + 12.0, gz + 14.0, 2 * hw, 100.0)
+    b.box("pad_border_s", "paver_border", cx, cy - hd + 50.0, gz + 12.0, gz + 14.0, 2 * hw, 100.0)
+    b.box("pad_border_w", "paver_border", cx - hw + 50.0, cy, gz + 12.0, gz + 14.0, 100.0, 2 * hd - 200.0)
+    b.box("pad_border_e", "paver_border", cx + hw - 50.0, cy, gz + 12.0, gz + 14.0, 100.0, 2 * hd - 200.0)
     pz = gz + 14.0
-    # kerbs sit on the pad edge; the south kerb leaves the entrance gap (x -280..+280 local)
+    # a low kerb on the pad edge (a 5 cm lip, not a 25 cm wall); the south kerb leaves the
+    # entrance gap (x -280..+280 local)
     for (lx, ly, sx, sy) in ((0.0, hd - 15.0, 2 * hw, 30.0),
                              (-hw + 15.0, 0.0, 30.0, 2 * hd),
                              (hw - 15.0, 0.0, 30.0, 2 * hd)):
-        b.box("kerb", "kerb", cx + lx, cy + ly, foot, pz + 25.0, sx, sy)
-    b.box("kerb_s_w", "kerb", cx + (-hw - 280.0) / 2.0, y0 + 15.0, foot, pz + 25.0,
+        b.box("kerb", "kerb", cx + lx, cy + ly, foot, pz + 5.0, sx, sy)
+    b.box("kerb_s_w", "kerb", cx + (-hw - 280.0) / 2.0, y0 + 15.0, foot, pz + 5.0,
           hw - 280.0, 30.0)
-    b.box("kerb_s_e", "kerb", cx + (280.0 + hw) / 2.0, y0 + 15.0, foot, pz + 25.0,
+    b.box("kerb_s_e", "kerb", cx + (280.0 + hw) / 2.0, y0 + 15.0, foot, pz + 5.0,
           hw - 280.0, 30.0)
     return pz
 
@@ -800,7 +960,8 @@ def try_block(b, clear, block, district, name, variant, rng):
         return None
     gz = max(zs)
     foot = min(zs) - 100.0
-    if not clear.is_clear(cx - gx, cx + gx, cy - gd, cy + gd, foot, gz + 900.0,
+    # 14 m tall: the clearance box must hold the tallest pieces (the palms reach ~13 m)
+    if not clear.is_clear(cx - gx, cx + gx, cy - gd, cy + gd, foot, gz + 1400.0,
                            what=f"splash pad {block} ({district})"):
         return None
     local = Batch()
@@ -813,7 +974,7 @@ def try_block(b, clear, block, district, name, variant, rng):
         COUNT.update(snap)
         log(f"pad FAILED on {block} ({district}), nothing from it kept: {e}\n{traceback.format_exc()[-1200:]}")
         return None
-    clear.claim(cx - gx, cx + gx, cy - gd, cy + gd, foot, gz + 900.0)
+    clear.claim(cx - gx, cx + gx, cy - gd, cy + gd, foot, gz + 1400.0)
     b.merge(local)
     log(f"built {name} on {block} ({district}) at ({cx:.0f}, {cy:.0f}, pad {pz:.0f})")
     return (cx, cy)
@@ -831,7 +992,7 @@ def run():
     batch = Batch()
     built = []                  # (district, block, cx, cy)
 
-    for order, ring in ((RING2_ORDER, "ring 2"), (RING3_ORDER, "ring 3")):
+    for order in (RING2_ORDER, RING3_ORDER):
         have = sum(1 for d, _, _, _ in built if d in order)
         for district in order:
             if have >= MAX_PER_RING or len(built) >= MAX_PADS:
@@ -846,7 +1007,11 @@ def run():
             for block in sorted(blocks, key=OP.seed):
                 rng = random.Random(OP.seed("pspdx-" + block))
                 name = PAD_NAMES[len(built) % len(PAD_NAMES)]
-                at = try_block(batch, clear, block, district, name, len(built), rng)
+                try:
+                    at = try_block(batch, clear, block, district, name, len(built), rng)
+                except Exception as e:  # noqa: BLE001
+                    log(f"skip {block} ({district}): {e}")
+                    at = None
                 if at is not None:
                     built.append((district, block, at[0], at[1]))
                     have += 1
