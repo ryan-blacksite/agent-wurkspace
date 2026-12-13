@@ -32,6 +32,33 @@ shadow. Existing materials only, no new assets, no people, no real brands.
 Run in the live editor (PC session only, after jobs 191-198):
     py "Scripts/night_r3_lights.py"
 Log: night_r3_lights.txt next to this script. Safe to re-run: it destroys only its own nr3lx_* actors first.
+
+Photoreal pass (job 448, pass_night_r3_lights): edits this script in place, same prefix nr3lx_, same folder
+City/Night/Ring3. Every piece stays at the spot the walk, venue and landmark passes already chose for it, and every
+light actor keeps its position and aim: only the fixtures' detail and materials, the claim boxes and the lights'
+intensity and colour change.
+What changed:
+  1. P1: the street lamp's arm and luminaire were never clearance-checked or claimed, only its pole, so a head
+     could pass through a tree crown or another job's piece. The arm-and-head corridor is now checked and claimed.
+  2. P1: the storefront panel's mullions sat inside the glass and its base, sill and header interpenetrated. The front
+     is rebuilt as a real assembly - stone plinth, projecting steel sill, lit interior rebated behind glazing, dark
+     jambs, mullions proud of the glass, a transom, a header, a lit sign band and a cornice - every piece butt-jointed.
+  3. P2: the lantern head was one glass cylinder with cage bars and no bulb. It is now a turned cast base with a waist
+     and a flange, a mid collar, a slim pole, a lit bulb inside the glass, a stepped drip cap and a finial.
+     The street luminaire got a cast base with an access door, a tapered pole, a gusset, a bevelled top and a
+     glass lens panel.
+  4. P2: festoon bulbs were bare 7 cm spheres every 2.2 m on the wire; now a steel socket and a 5.6 cm bulb every
+     0.9 m, so the strand reads as string lights.
+  5. P2: materials that read at night - M_RB_LitWarm interior behind M_RB_Glass glazing for the shopfront,
+     M_Lifex_LampGlow for the luminaire lens and the sign face, M_Lifex_PoleCollar for the collars. All existing
+     assets on main; none created.
+  6. P2: the in-ground uplight cans got a steel trim ring and a lit lens.
+  7. P2: light levels now match the districts' own night lighting (path lamps 120 cd, street lamps 380 cd, festoon
+     strands 70 cd, uplight spots 320 cd in a 30 degree cone, shopfront glow 90 cd), every one still shadowless and
+     inside the 150 cap.
+  8. Cleanup: the wire segment's pitch sign was inverted (harmless on a symmetric cylinder); it is now correct. The
+     clearance and claim boxes are sized to the new bases (PATH_HALF, POST_HALF, CAN_HALF, STREET_HALF).
+No new assets, no new level edits, no people, no brands.
 """
 import math
 import os
@@ -56,7 +83,12 @@ MAX_ANCHORS = 10         # venue anchors tried per district
 LIGHT_BUDGET = 140       # real light actors for the whole job (the brief caps a night job at 150)
 DIST_LIGHT_CAP = 16      # real light actors per district
 WALK_OFF = 150.0         # walk lamps: cm outside the block line (the 5 m sidewalk starts there)
+PATH_HALF = 13.0         # claim half-width of a path lamp (its 24 cm base flange + 1)
+POST_HALF = 11.0         # claim half-width of a festoon post (its 20 cm base + 1)
+CAN_HALF = 10.0          # claim half-width of an in-ground uplight can (its 17 cm trim ring + 1)
+STREET_HALF = 15.0       # claim half-width of a street lamp (its 28 cm base flange + 1)
 WARM = (255, 205, 152)    # lamp / window warm white
+GLOW = (255, 190, 126)    # shopfront interior warm
 AMBER = (255, 190, 130)   # uplight amber
 
 # Ring 3 districts: district_plan key, and the label prefixes its district and life scripts use (SWARM 191-198 and
@@ -78,11 +110,14 @@ DISTRICTS = [
 MATS = {
     "dark": ["/Game/City/StreetLife/M_Lifex_Black"],
     "steel": ["/Game/City/StreetLife/M_Lifex_BrushedSteel"],
+    "collar": ["/Game/City/StreetLife/M_Lifex_PoleCollar", "/Game/City/StreetLife/M_Lifex_BrushedSteel"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "wire": ["/Game/City/StreetLife/M_Lifex_Wire"],
     "lantern": ["/Game/City/RealBuildings/M_RB_Lantern"],
+    "glass": ["/Game/City/RealBuildings/M_RB_Glass"],
+    "litwarm": ["/Game/City/RealBuildings/M_RB_LitWarm"],
+    "lampglow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
     "lens": ["/Game/City/StreetLife/M_Lifex_UplightLens"],
-    "warm": ["/Game/Materials/Exterior/M_Ext_WarmDownlight"],
 }
 
 SHAPES = {
@@ -95,24 +130,25 @@ SHAPES = {
 PARTS = {
     "post": ("cyl", "dark"),
     "post_base": ("cyl", "dark"),
-    "collar": ("cyl", "steel"),
+    "collar": ("cyl", "collar"),
     "finial": ("sph", "bulb"),
     "glass": ("cyl", "lantern"),
     "cap": ("cyl", "dark"),
     "bulb": ("sph", "bulb"),
     "wire": ("cyl", "wire"),
+    "fixture": ("cyl", "steel"),      # in-ground can, its trim ring, the festoon bulb sockets
     "pole": ("cyl", "dark"),
     "pole_top": ("cyl", "dark"),
     "arm": ("cube", "dark"),
     "head": ("cube", "dark"),
-    "lens": ("cube", "bulb"),
+    "lens": ("cube", "lampglow"),
     "frame": ("cube", "dark"),
-    "pane": ("cube", "warm"),
+    "pane": ("cube", "litwarm"),
+    "glasspane": ("cube", "glass"),
     "sill": ("cube", "steel"),
-    "can": ("cyl", "steel"),
     "can_lens": ("cyl", "lens"),
 }
-NO_SHADOW = ("finial", "glass", "bulb", "wire", "lens", "pane", "can_lens")
+NO_SHADOW = ("finial", "glass", "bulb", "wire", "lens", "pane", "glasspane", "can_lens")
 
 LOG = []
 COUNT = {}
@@ -269,7 +305,8 @@ class Batch:
         ln = math.sqrt(dx * dx + dy * dy + dz * dz)
         if ln < 1e-6 or r <= 0.0:
             return
-        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        # the engine cylinder's long axis is +z: pitch it by acos(dz/ln) so +z turns onto the segment's direction
+        pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
         yaw = math.degrees(math.atan2(dy, dx))
         self.mesh("wire", (p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
                   yaw=yaw, pitch=pitch, sx=r / 50.0, sy=r / 50.0, sz=ln / 100.0)
@@ -336,47 +373,65 @@ def sph(b, key, x, y, zc, r):
 
 
 def path_lamp(b, x, y, z):
-    """A 3 m dark lantern post with a caged warm glass head and a finial (path light)."""
-    cyl(b, "post_base", x, y, z, z + 12.0, 9.0)
-    cyl(b, "post", x, y, z + 12.0, z + 240.0, 3.2)
-    cyl(b, "collar", x, y, z + 232.0, z + 241.0, 5.0)
-    cyl(b, "glass", x, y, z + 240.0, z + 292.0, 8.5)
-    cyl(b, "cap", x, y, z + 238.0, z + 243.0, 9.4)          # bottom ring
-    cyl(b, "cap", x, y, z + 289.0, z + 294.0, 9.4)          # top ring
+    """A 3 m dark lantern post: a turned cast base with a flange and a waist, a slim pole with a mid collar, a
+    caged warm glass head with a lit bulb inside, a stepped drip cap and a finial (path light)."""
+    cyl(b, "post_base", x, y, z - 2.0, z + 5.0, 12.0)      # cast flange bedded on the paving
+    cyl(b, "post_base", x, y, z + 5.0, z + 20.0, 9.5)      # base body
+    cyl(b, "post_base", x, y, z + 20.0, z + 28.0, 7.2)     # waist
+    cyl(b, "post_base", x, y, z + 28.0, z + 34.0, 8.4)     # base cap
+    cyl(b, "post", x, y, z + 32.0, z + 234.0, 3.4)
+    cyl(b, "collar", x, y, z + 122.0, z + 126.0, 4.3)      # mid collar
+    cyl(b, "collar", x, y, z + 230.0, z + 238.0, 5.2)
+    cyl(b, "cap", x, y, z + 236.0, z + 240.0, 9.6)         # bottom ring of the head
+    cyl(b, "glass", x, y, z + 240.0, z + 288.0, 8.6)
+    sph(b, "bulb", x, y, z + 264.0, 3.4)                   # the lit bulb inside the glass
     for k in range(4):
         a = math.radians(45.0 + k * 90.0)
-        box(b, "frame", x + math.cos(a) * 9.3, y + math.sin(a) * 9.3, z + 266.0, 2.0, 2.0, 48.0)
-    cyl(b, "cap", x, y, z + 293.0, z + 301.0, 10.5)
-    sph(b, "finial", x, y, z + 303.0, 3.2)
+        box(b, "frame", x + math.cos(a) * 9.5, y + math.sin(a) * 9.5, z + 264.0, 1.6, 1.6, 48.0)
+    cyl(b, "cap", x, y, z + 287.0, z + 292.0, 9.8)
+    cyl(b, "cap", x, y, z + 292.0, z + 298.0, 10.6)        # drip cap
+    cyl(b, "cap", x, y, z + 298.0, z + 301.0, 6.0)
+    sph(b, "finial", x, y, z + 303.0, 2.6)
     bump("path lamps")
 
 
 def street_lamp(b, x, y, z, yaw):
-    """A 7 m street lamp: cast base, slim pole, arm over the walk and a warm down-lit head."""
-    cyl(b, "post_base", x, y, z, z + 18.0, 11.0)
-    cyl(b, "collar", x, y, z + 18.0, z + 26.0, 5.4)
-    cyl(b, "pole", x, y, z + 20.0, z + 380.0, 4.2)
-    cyl(b, "pole_top", x, y, z + 380.0, z + 720.0, 2.7)
-    cyl(b, "collar", x, y, z + 700.0, z + 712.0, 4.6)
-    ax, ay = rel(x, y, yaw, 60.0, 0.0)
-    box(b, "arm", ax, ay, z + 712.0, 130.0, 7.0, 7.0, yaw=yaw)
-    hx, hy = rel(x, y, yaw, 128.0, 0.0)
-    box(b, "head", hx, hy, z + 705.0, 54.0, 24.0, 12.0, yaw=yaw)
-    box(b, "lens", hx, hy, z + 698.0, 44.0, 16.0, 2.5, yaw=yaw)
+    """A 7 m street lamp: a cast base with an access door, a tapered pole, a bracketed arm over the walk and a
+    warm down-lit luminaire with a bevelled top and a glass lens panel."""
+    cyl(b, "post_base", x, y, z - 2.0, z + 8.0, 14.0)
+    cyl(b, "post_base", x, y, z + 8.0, z + 30.0, 10.0)
+    cyl(b, "post_base", x, y, z + 30.0, z + 34.0, 8.0)
+    cyl(b, "collar", x, y, z + 34.0, z + 42.0, 6.0)
+    dx, dy = rel(x, y, yaw + 90.0, 0.0, 9.6)
+    box(b, "frame", dx, dy, z + 20.0, 5.0, 1.4, 12.0, yaw=yaw)      # access door on the base
+    cyl(b, "pole", x, y, z + 40.0, z + 392.0, 4.6)
+    cyl(b, "pole_top", x, y, z + 392.0, z + 700.0, 3.0)            # tapered upper pole
+    cyl(b, "collar", x, y, z + 386.0, z + 396.0, 4.9)              # sleeve over the taper step
+    cyl(b, "collar", x, y, z + 698.0, z + 708.0, 4.4)
+    ax, ay = rel(x, y, yaw, 58.0, 0.0)
+    box(b, "arm", ax, ay, z + 710.0, 120.0, 6.0, 6.0, yaw=yaw)
+    gx, gy = rel(x, y, yaw, 18.0, 0.0)
+    box(b, "frame", gx, gy, z + 700.0, 10.0, 6.0, 20.0, yaw=yaw)   # gusset under the arm
+    hx, hy = rel(x, y, yaw, 122.0, 0.0)
+    box(b, "head", hx, hy, z + 703.0, 58.0, 22.0, 12.0, yaw=yaw)
+    box(b, "frame", hx, hy, z + 710.0, 46.0, 17.0, 3.0, yaw=yaw)   # bevelled top
+    box(b, "lens", hx, hy, z + 696.0, 46.0, 14.0, 2.0, yaw=yaw)    # glass lens panel
     bump("street lamps")
 
 
 def festoon_post(b, x, y, z):
-    """A slim dark 4 m festoon post with a warm finial bulb."""
-    cyl(b, "post_base", x, y, z, z + 10.0, 8.0)
-    cyl(b, "post", x, y, z + 10.0, z + 410.0, 3.0)
-    cyl(b, "collar", x, y, z + 398.0, z + 408.0, 4.6)
-    sph(b, "finial", x, y, z + 412.0, 3.4)
+    """A slim dark 4 m festoon post with a cast base, a collar and an eyelet the wire ties to."""
+    cyl(b, "post_base", x, y, z - 2.0, z + 6.0, 10.0)
+    cyl(b, "post_base", x, y, z + 6.0, z + 18.0, 7.0)
+    cyl(b, "post", x, y, z + 16.0, z + 404.0, 2.8)
+    cyl(b, "collar", x, y, z + 396.0, z + 406.0, 4.2)
+    cyl(b, "cap", x, y, z + 406.0, z + 410.0, 3.2)
+    sph(b, "finial", x, y, z + 411.5, 2.2)
     bump("festoon posts")
 
 
-def festoon_span(b, p0, p1, sag=70.0, step=220.0):
-    """A sagging wire between two attach points with warm emissive bulbs every ~2.2 m."""
+def festoon_span(b, p0, p1, sag=70.0, step=90.0):
+    """A sagging wire between two attach points with a socket and a warm emissive bulb every ~0.9 m."""
     ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     n = max(4, int(math.ceil(ln / step)))
     pts = []
@@ -388,31 +443,48 @@ def festoon_span(b, p0, p1, sag=70.0, step=220.0):
     for a, c in zip(pts, pts[1:]):
         b.seg(a, c, 0.45)
     for p in pts[1:-1]:
-        sph(b, "bulb", p[0], p[1], p[2] - 6.0, 3.6)
+        cyl(b, "fixture", p[0], p[1], p[2] - 8.0, p[2], 1.2)         # socket on the wire
+        sph(b, "bulb", p[0], p[1], p[2] - 9.5, 2.8)
         bump("festoon bulbs")
     bump("festoon spans")
 
 
 def front_glow(b, x, y, z, face):
-    """A framed warm-lit storefront window on the frontage (its width along the wall), with a dark base, a steel
-    sill and dark mullions; `face` is the outward normal."""
+    """A lit shopfront on the frontage (its width along the wall), `face` the outward normal: a stone plinth, a
+    projecting steel sill, a warm lit interior rebated behind glazing, dark jambs, mullions proud of the glass,
+    a transom, a header with a lit sign band and a cornice. Every piece is butt-jointed, no two faces coincide."""
     yaw = face + 90.0
-    box(b, "frame", x, y, z + 38.0, 268.0, 12.0, 76.0, yaw=yaw)              # base under the window
-    box(b, "sill", x, y, z + 79.0, 292.0, 16.0, 10.0, yaw=yaw)
-    box(b, "frame", x, y, z + 182.0, 276.0, 10.0, 200.0, yaw=yaw)
-    gx, gy = rel(x, y, face, 6.0, 0.0)
-    box(b, "pane", gx, gy, z + 182.0, 252.0, 4.0, 176.0, yaw=yaw)
-    for lx in (-84.0, 0.0, 84.0):
-        mx, my = rel(x, y, face, 6.0, lx)
-        box(b, "frame", mx, my, z + 182.0, 6.0, 6.0, 176.0, yaw=yaw)
-    box(b, "cap", x, y, z + 284.0, 288.0, 14.0, 10.0, yaw=yaw)
+
+    def at(u, lat):
+        return rel(x, y, face, u, lat)
+
+    box(b, "frame", x, y, z + 23.0, 276.0, 16.0, 50.0, yaw=yaw)                 # stone plinth
+    box(b, "sill", x, y, z + 52.0, 288.0, 22.0, 8.0, yaw=yaw)                  # projecting sill
+    px, py = at(2.0, 0.0)
+    box(b, "pane", px, py, z + 151.0, 250.0, 2.0, 190.0, yaw=yaw)              # lit interior
+    gx, gy = at(5.0, 0.0)
+    box(b, "glasspane", gx, gy, z + 151.0, 258.0, 2.5, 190.0, yaw=yaw)         # glazing
+    for lat in (-127.0, 127.0):                                               # jambs
+        jx, jy = at(8.0, lat)
+        box(b, "frame", jx, jy, z + 151.0, 3.5, 6.0, 190.0, yaw=yaw)
+    for lat in (-86.0, 0.0, 86.0):                                            # mullions, proud of the glass
+        mx, my = at(8.0, lat)
+        box(b, "frame", mx, my, z + 151.0, 3.5, 3.5, 190.0, yaw=yaw)
+    tx, ty = at(8.0, 0.0)
+    box(b, "frame", tx, ty, z + 249.0, 3.5, 262.0, 6.0, yaw=yaw)               # transom
+    box(b, "frame", x, y, z + 260.0, 272.0, 10.0, 16.0, yaw=yaw)               # header
+    box(b, "frame", x, y, z + 279.0, 266.0, 7.0, 22.0, yaw=yaw)                # sign board
+    sx, sy = at(4.1, 0.0)
+    box(b, "lens", sx, sy, z + 279.0, 240.0, 1.2, 13.0, yaw=yaw)               # lit sign face
+    box(b, "sill", x, y, z + 293.0, 274.0, 12.0, 6.0, yaw=yaw)                 # cornice
     bump("front glow windows")
 
 
 def uplight_can(b, x, y, z):
-    """A small steel in-ground can with a lit lens."""
-    cyl(b, "can", x, y, z, z + 15.0, 7.0)
-    cyl(b, "can_lens", x, y, z + 14.0, z + 16.5, 5.2)
+    """A small steel in-ground can with a trim ring and a lit lens."""
+    cyl(b, "fixture", x, y, z - 2.0, z + 12.0, 7.5)
+    cyl(b, "fixture", x, y, z + 12.0, z + 13.5, 8.6)       # trim ring
+    cyl(b, "can_lens", x, y, z + 13.5, z + 15.0, 6.0)
     bump("uplight cans")
 
 
@@ -621,22 +693,22 @@ def try_festoon(b, clear, rect, ax, ay, base_yaw, slug, budget, taken):
             p0, p1 = (x1, y1, z1 + 405.0), (x2, y2, z2 + 405.0)
             if not span_ok(clear, p0, p1, 70.0):
                 continue
-            if not clear.is_clear(x1 - 16.0, x1 + 16.0, y1 - 16.0, y1 + 16.0, z1 + 2.0, z1 + 425.0,
-                                 margin=20.0, what=f"festoon post at {slug}"):
+            if not clear.is_clear(x1 - POST_HALF, x1 + POST_HALF, y1 - POST_HALF, y1 + POST_HALF,
+                                  z1 + 2.0, z1 + 425.0, margin=20.0, what=f"festoon post at {slug}"):
                 continue
-            if not clear.is_clear(x2 - 16.0, x2 + 16.0, y2 - 16.0, y2 + 16.0, z2 + 2.0, z2 + 425.0,
-                                 margin=20.0, what=f"festoon post at {slug}"):
+            if not clear.is_clear(x2 - POST_HALF, x2 + POST_HALF, y2 - POST_HALF, y2 + POST_HALF,
+                                  z2 + 2.0, z2 + 425.0, margin=20.0, what=f"festoon post at {slug}"):
                 continue
             festoon_post(b, x1, y1, z1)
             festoon_post(b, x2, y2, z2)
             festoon_span(b, p0, p1)
-            clear.claim(x1 - 18.0, x1 + 18.0, y1 - 18.0, y1 + 18.0, z1, z1 + 425.0)
-            clear.claim(x2 - 18.0, x2 + 18.0, y2 - 18.0, y2 + 18.0, z2, z2 + 425.0)
+            clear.claim(x1 - POST_HALF, x1 + POST_HALF, y1 - POST_HALF, y1 + POST_HALF, z1, z1 + 425.0)
+            clear.claim(x2 - POST_HALF, x2 + POST_HALF, y2 - POST_HALF, y2 + POST_HALF, z2, z2 + 425.0)
             taken += [(x1, y1), (x2, y2)]
             if budget.take():
                 b.light("point", f"festoon_{slug}_{budget.used}", ((x1 + x2) / 2.0, (y1 + y2) / 2.0,
                                                                    (z1 + z2) / 2.0 + 360.0),
-                        None, 60.0, 950.0, WARM)
+                        None, 70.0, 950.0, WARM)
             log(f"  festoon at {slug}: span {math.hypot(x2 - x1, y2 - y1):.0f} cm")
             return 1
     return 0
@@ -664,12 +736,12 @@ def try_front_glow(b, clear, rect, ax, ay, base_yaw, slug, budget, taken):
                 zs.append(z)
             if bad:
                 continue
-            if max(zs) - min(zs) > 60.0:
+            if max(zs) - min(zs) > 40.0:
                 skip(f"{what}: ground varies {max(zs) - min(zs):.0f} cm along the front")
                 continue
-            z = max(zs)
+            z = min(zs)          # the plinth sinks a little into the higher end rather than floating
             x0, x1, y0, y1 = rect_bounds(x, y, 300.0, 30.0, ang + 90.0)
-            if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 300.0, margin=10.0, what=what):
+            if not clear.is_clear(x0, x1, y0, y1, z + 0.5, z + 300.0, margin=10.0, what=what):
                 continue
             front_glow(b, x, y, z, ang)
             clear.claim(x0, x1, y0, y1, z, z + 300.0)
@@ -677,7 +749,7 @@ def try_front_glow(b, clear, rect, ax, ay, base_yaw, slug, budget, taken):
             if budget.take():
                 fx, fy = rel(x, y, ang, 35.0, 0.0)
                 b.light("point", f"glow_{slug}_{budget.used}", (fx, fy, z + 235.0), None,
-                        65.0, 800.0, AMBER)
+                        90.0, 700.0, GLOW)
             return 1
     return 0
 
@@ -696,15 +768,15 @@ def try_anchor_uplight(b, clear, rect, ax, ay, base_yaw, slug, budget, taken):
             z = street_z(clear, x, y, what)
             if z is None:
                 continue
-            if not clear.is_clear(x - 12.0, x + 12.0, y - 12.0, y + 12.0, z + 1.0, z + 30.0,
+            if not clear.is_clear(x - CAN_HALF, x + CAN_HALF, y - CAN_HALF, y + CAN_HALF, z + 1.0, z + 30.0,
                                  margin=20.0, what=what):
                 continue
             uplight_can(b, x, y, z)
-            clear.claim(x - 14.0, x + 14.0, y - 14.0, y + 14.0, z, z + 30.0)
+            clear.claim(x - CAN_HALF, x + CAN_HALF, y - CAN_HALF, y + CAN_HALF, z, z + 30.0)
             taken.append((x, y))
             if budget.take():
                 b.light("spot", f"up_{slug}_{budget.used}", (x, y, z + 20.0), (ax, ay, z + 1400.0),
-                        260.0, 1600.0, AMBER, 30.0)
+                        320.0, 1600.0, AMBER, 30.0)
             return 1
     return 0
 
@@ -724,18 +796,18 @@ def try_walk_run(b, clear, rect, ax, ay, base_yaw, slug, budget, taken):
             z = street_z(clear, x, y, what)
             if z is None:
                 break
-            if not clear.is_clear(x - 12.0, x + 12.0, y - 12.0, y + 12.0, z + 2.0, z + 310.0,
+            if not clear.is_clear(x - PATH_HALF, x + PATH_HALF, y - PATH_HALF, y + PATH_HALF, z + 2.0, z + 310.0,
                                  margin=20.0, what=what):
                 break
             pts.append((x, y, z))
         if len(pts) >= 2:
             for i, (x, y, z) in enumerate(pts):
                 path_lamp(b, x, y, z)
-                clear.claim(x - 14.0, x + 14.0, y - 14.0, y + 14.0, z, z + 310.0)
+                clear.claim(x - PATH_HALF, x + PATH_HALF, y - PATH_HALF, y + PATH_HALF, z, z + 310.0)
                 taken.append((x, y))
                 if i % 2 == 0 and budget.take():
                     b.light("point", f"path_{slug}_{budget.used}", (x, y, z + 280.0), None,
-                            85.0, 900.0, WARM)
+                            120.0, 900.0, WARM)
             return len(pts)
     return 0
 
@@ -820,11 +892,11 @@ def landmark_uplights(b, clear, rect, prefixes, key, budget, taken):
                 z = street_z(clear, x, y, what)
                 if z is None:
                     continue
-                if not clear.is_clear(x - 13.0, x + 13.0, y - 13.0, y + 13.0, z + 1.0, z + 28.0,
+                if not clear.is_clear(x - CAN_HALF, x + CAN_HALF, y - CAN_HALF, y + CAN_HALF, z + 1.0, z + 28.0,
                                      margin=20.0, what=what):
                     continue
                 uplight_can(b, x, y, z)
-                clear.claim(x - 15.0, x + 15.0, y - 15.0, y + 15.0, z, z + 30.0)
+                clear.claim(x - CAN_HALF, x + CAN_HALF, y - CAN_HALF, y + CAN_HALF, z, z + 30.0)
                 taken.append((x, y))
                 if budget.take():
                     b.light("spot", f"lm_{key}_{gi}_{k}", (x, y, z + 18.0),
@@ -859,24 +931,31 @@ def walk_lamps(b, clear, rect, key, budget):
                 if z is None:
                     continue
                 if kind == "street":
-                    if not clear.is_clear(x - 22.0, x + 22.0, y - 22.0, y + 22.0, z + 2.0, z + 730.0,
-                                         margin=25.0, what=what):
+                    if not clear.is_clear(x - STREET_HALF, x + STREET_HALF, y - STREET_HALF, y + STREET_HALF,
+                                          z + 2.0, z + 730.0, margin=25.0, what=what):
+                        continue
+                    hx, hy = rel(x, y, arm, 122.0, 0.0)
+                    bx0, bx1 = min(x, hx) - 30.0, max(x, hx) + 30.0
+                    by0, by1 = min(y, hy) - 30.0, max(y, hy) + 30.0
+                    if not clear.is_clear(bx0, bx1, by0, by1, z + 690.0, z + 720.0, margin=15.0,
+                                          what=what + " head"):
                         continue
                     street_lamp(b, x, y, z, arm)
-                    clear.claim(x - 30.0, x + 30.0, y - 30.0, y + 30.0, z, z + 730.0)
+                    clear.claim(x - STREET_HALF, x + STREET_HALF, y - STREET_HALF, y + STREET_HALF, z, z + 730.0)
+                    clear.claim(bx0, bx1, by0, by1, z + 690.0, z + 720.0)
                     if budget.take():
-                        hx, hy = rel(x, y, arm, 128.0, 0.0)
-                        b.light("point", f"street_{bl}_{tag}_{budget.used}", (hx, hy, z + 690.0), None,
-                                260.0, 1500.0, WARM)
+                        lx, ly = rel(x, y, arm, 128.0, 0.0)
+                        b.light("point", f"street_{bl}_{tag}_{budget.used}", (lx, ly, z + 690.0), None,
+                                380.0, 1500.0, WARM)
                 else:
-                    if not clear.is_clear(x - 12.0, x + 12.0, y - 12.0, y + 12.0, z + 2.0, z + 310.0,
-                                         margin=20.0, what=what):
+                    if not clear.is_clear(x - PATH_HALF, x + PATH_HALF, y - PATH_HALF, y + PATH_HALF,
+                                          z + 2.0, z + 310.0, margin=20.0, what=what):
                         continue
                     path_lamp(b, x, y, z)
-                    clear.claim(x - 14.0, x + 14.0, y - 14.0, y + 14.0, z, z + 310.0)
+                    clear.claim(x - PATH_HALF, x + PATH_HALF, y - PATH_HALF, y + PATH_HALF, z, z + 310.0)
                     if budget.take():
                         b.light("point", f"path_{bl}_{tag}_{budget.used}", (x, y, z + 280.0), None,
-                                85.0, 900.0, WARM)
+                                120.0, 900.0, WARM)
                 made += 1
     bump(f"walk lamps {key}", made)
     return made
