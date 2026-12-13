@@ -45,6 +45,44 @@ Rules this script keeps:
 Run in the live editor (PC session only, after job 194 r3_fashion):
     py "Scripts/r3_fashion_life.py"
 Log: r3_fashion_life.txt next to this script.
+
+Dec 13 photoreal pass (job 454 `pass_r3_fashion_life`, same prefix `fshl_`, same folder
+`City/Ring3/Fashion/Life`, edits this script in place: real thickness and materials, lit glass, no browns,
+no people). Nothing moves except the runway backdrop (rebuilt on its correct axes, see below), the menu
+board legs (under the board, see below) and sub-centimetre seating/glow tweaks; every other footprint,
+height and top is unchanged. What changed:
+- runway backdrop: the frame, glow and band were built thin in x and 1140-1200 cm long in y, a fin floating
+  35 cm over the catwalk centreline with the house name edge-on to it (every other end piece, the truss
+  posts and the entry portal are thin in y and wide in x). Rebuilt thin in y at y 1096-1104 and 1140-1160
+  cm wide in x between its two posts, glow 0.5 cm proud of the frame face, band backed into the frame, and
+  the house name and sub-line recentred on the glow face 0.5 cm proud of it.
+- cafe menu board: both legs stood 15 cm sideways of the board's yawed corners, so the board floated with
+  nothing under it. The legs now stand in a sub-frame yawed with the board at its local (0, +-30), tops
+  buried 4 cm into the board and passing through its edge bar.
+- runway LED skirt: both strips floated 0.5 cm off the catwalk face; they now sit backed on the face, 1 cm
+  proud.
+- runway end band: its top and bottom faces sat coplanar with the catwalk top and the white inlay ends
+  (220 x 6 cm flicker face); it now overlaps 0.6 cm into them and stands 0.5 cm proud.
+- runway spot heads: the housings floated 12 cm under the truss beam and the lens tops butt-jointed the
+  housing bottoms; each housing now runs up 1 cm into the beam and each lens overlaps 0.5 cm into its
+  housing.
+- bleacher seats and pads: both butt-jointed their tier tops (large coplanar seats); each now overlaps
+  0.5 cm into the piece below.
+- terrace rail hedges and runway back hedges: butt-jointed their walls at z 30/90; each now overlaps
+  0.5 cm into its wall.
+- patio heater: the glowing emitter cylinder sat fully inside the solid head, invisible; it is now a band
+  0.6 cm proud of the head surface.
+- valet key hooks and fobs: hook backs sat exactly on the cabinet face (coplanar); both now sit 0.25 cm
+  inside it with no shared face between hook, fob and cabinet.
+- fashion banner cloth: hung tangent to the pole surface; now overlaps 0.5 cm into the pole.
+- planter flowers: hovered 2 cm over the soil with no stems; now sit tangent on the soil.
+- luxury cars: the glasshouse butt-jointed the body top; it now overlaps 0.5 cm. Added a recessed grille
+  0.5 cm proud of the nose, door-top mirror arms with housings, and twin exhaust tips past the tail.
+- lit planters: the clearance claim rose to 300 cm so the ornamental tree crowns (top ~280 cm) stay inside
+  their own claim.
+Palette check: stone, pale stone, white trim, black and dark metal, brushed steel, cream/navy umbrellas,
+warm/amber bulbs, lit counter/window glow, car paints and glass only; soil and leaf greens read dark
+neutral; bark stays near-black; no brown facades, awnings or furniture, no people, no brands.
 """
 import math
 import os
@@ -542,8 +580,13 @@ def car(f, lx, ly, z0, yaw, paint):
     cf.box("car_body", paint, 0.0, 0.0, 22.0, 78.0, 500.0, 192.0)
     cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)          # bonnet
     cf.box("car_body", paint, -190.0, 0.0, 70.0, 90.0, 110.0, 186.0)                      # boot deck
-    cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
+    cf.box("car_glass", "car_glass", -25.0, 0.0, 77.5, 128.0, 230.0, 168.0)  # 0.5 into the body: no seat
     cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
+    cf.box("car_grille", "black", 249.25, 0.0, 34.0, 52.0, 2.5, 120.0)        # backed on the nose, 0.5 proud
+    for sy in (-1.0, 1.0):
+        cf.box("car_mirror_arm", "black", 81.0, sy * 93.0, 77.5, 86.0, 6.0, 10.0)  # feet 0.5 into the door top
+        cf.box("car_mirror", paint, 81.0, sy * 102.0, 80.0, 92.0, 8.0, 12.0)       # overlaps the arm
+        cf.rod("car_exhaust", "steel", -251.0, sy * 60.0, 30.0, 6.0, 4.0, pitch=90.0)  # tips 4 cm past the tail
     cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
     for dx in (-160.0, 158.0):
         for dy in (-84.0, 84.0):
@@ -581,13 +624,13 @@ def planter_shape(pf, rng, kind, s=1.0):
         for k in range(8):
             a = k * 45.0 + rng.uniform(-12.0, 12.0)
             dx, dy = rel(0.0, 0.0, a, rng.uniform(10.0, 44.0), 0.0)
-            pf.ell("planter_flower", "flower_white" if k % 2 else "flower_gold", dx, dy, top + 8.0,
+            pf.ell("planter_flower", "flower_white" if k % 2 else "flower_gold", dx, dy, top + 6.0,  # feet on the soil
                    8.0, 8.0, 6.0)
 
 
 def lit_planter(b, clear, rng, f, lx, ly, what):
     """A lit planter on the ground at f(lx, ly): checked, claimed and built. True when placed."""
-    pf = place_frame(b, clear, f, lx, ly, f.yaw, 75.0, 75.0, 270.0, what, max_slope=15.0)
+    pf = place_frame(b, clear, f, lx, ly, f.yaw, 80.0, 80.0, 300.0, what, max_slope=15.0)  # 300: tree crowns stay claimed
     if pf is None:
         return False
     planter_shape(pf, rng, rng.randrange(4))
@@ -601,11 +644,11 @@ def hedge_rail(pf, x0, x1, y0, y1):
     if ln_x >= ln_y:
         ly = (y0 + y1) / 2.0
         pf.box("rail_wall", "stone_light", (x0 + x1) / 2.0, ly, 0.0, 30.0, ln_x, 26.0)
-        pf.box("rail_hedge", "box_leaf", (x0 + x1) / 2.0, ly, 30.0, 56.0, ln_x - 10.0, 30.0)
+        pf.box("rail_hedge", "box_leaf", (x0 + x1) / 2.0, ly, 29.5, 56.0, ln_x - 10.0, 30.0)  # 0.5 into the wall
     else:
         lx = (x0 + x1) / 2.0
         pf.box("rail_wall", "stone_light", lx, (y0 + y1) / 2.0, 0.0, 30.0, 26.0, ln_y)
-        pf.box("rail_hedge", "box_leaf", lx, (y0 + y1) / 2.0, 30.0, 56.0, 30.0, ln_y - 10.0)
+        pf.box("rail_hedge", "box_leaf", lx, (y0 + y1) / 2.0, 29.5, 56.0, 30.0, ln_y - 10.0)  # 0.5 into the wall
 
 
 def cafe_terrace(b, clear, rng, f, lx, ly, name, tag, what):
@@ -625,13 +668,14 @@ def cafe_terrace(b, clear, rng, f, lx, ly, name, tag, what):
                      umbrella=tumb)
     tf.cyl("heater_post", "black", -180.0, 380.0, 0.0, 205.0, 3.5)
     tf.cyl("heater_head", "black", -180.0, 380.0, 200.0, 224.0, 20.0)
-    tf.cyl("heater_glow", "vitrine_glow", -180.0, 380.0, 202.0, 218.0, 15.0)
+    tf.cyl("heater_glow", "vitrine_glow", -180.0, 380.0, 206.0, 220.0, 20.6)  # a lit band proud of the head
     tf.cone("heater_cap", "black", -180.0, 380.0, 224.0, 238.0, 22.0)
     # menu board at the entrance, facing the street
     tf.box("menu_board", "black", 250.0, -380.0, 40.0, 130.0, 4.0, 70.0, yaw=-15.0)
     tf.box("menu_edge", "stone_trim", 252.0, -380.0, 38.0, 42.0, 5.0, 76.0, yaw=-15.0)
-    tf.box("menu_leg", "black", 244.0, -416.0, 0.0, 44.0, 3.0, 3.0)
-    tf.box("menu_leg", "black", 244.0, -344.0, 0.0, 44.0, 3.0, 3.0)
+    legf = tf.sub(250.0, -380.0, -15.0)   # yawed with the board: both legs stand under it, never beside it
+    legf.box("menu_leg", "black", 0.0, 30.0, 0.0, 44.0, 3.0, 3.0)    # tops 4 cm into the board, through its edge bar
+    legf.box("menu_leg", "black", 0.0, -30.0, 0.0, 44.0, 3.0, 3.0)
     tf.text(f"menu_text_{tag}", "MENU", 254.0, -380.0, 88.0, 9.0, (255, 238, 212), yaw=-15.0)
     # the cafe name on a lit panel over the back rail
     for sy in (-1.0, 1.0):
@@ -665,8 +709,8 @@ def valet_stand(b, clear, rng, f, lx, ly, what):
         for j in range(3):
             y = -14.0 + j * 32.0
             zb = 26.0 + i * 28.0
-            vf.box("valet_hook", "mullion_light", -49.0, y, zb, zb + 2.0, 2.0, 6.0)     # from the cabinet face
-            vf.box("valet_fob", "black", -49.0, y, zb - 8.0, zb + 1.0, 1.0, 5.0)         # hangs 1 cm into the hook
+            vf.box("valet_hook", "mullion_light", -48.75, y, zb, zb + 2.0, 2.0, 6.0)  # back 0.25 into the cabinet face
+            vf.box("valet_fob", "black", -48.75, y, zb - 8.0, zb + 1.0, 1.0, 5.0)      # inside the hook's slab, hangs below it
     # stanchions and a rope
     for sy in (-1.0, 1.0):
         vf.cyl("valet_stanchion", "steel", 105.0, sy * 95.0, 0.0, 96.0, 4.5)
@@ -683,16 +727,16 @@ def valet_stand(b, clear, rng, f, lx, ly, what):
 
 def fashion_banner(b, clear, f, lx, ly, what):
     """A tall banner pole with a vertical black-and-white fashion banner (no brand, a geometric mark)."""
-    bf = place_frame(b, clear, f, lx, ly, f.yaw, 30.0, 30.0, 620.0, what, max_slope=12.0)
+    bf = place_frame(b, clear, f, lx, ly, f.yaw, 30.0, 45.0, 620.0, what, max_slope=12.0)  # 45: the cloth spans y +-40
     if bf is None:
         return False
     bf.cyl("banner_base", "stone_light", 0.0, 0.0, -20.0, 8.0, 18.0)
     bf.cyl("banner_pole", "steel", 0.0, 0.0, 0.0, 600.0, 4.0)
     bf.ell("banner_finial", "mullion_light", 0.0, 0.0, 606.0, 6.0, 6.0, 8.0)
-    bf.box("banner_cloth", "black", 5.0, 0.0, 180.0, 540.0, 2.0, 80.0)
-    bf.box("banner_band", "stone_trim", 6.2, 0.0, 500.0, 516.0, 1.0, 80.0)
-    bf.box("banner_mark", "stone_trim", 6.2, 0.0, 330.0, 430.0, 1.0, 38.0)
-    bf.box("banner_mark", "stone_trim", 6.2, -20.0, 360.0, 400.0, 1.0, 38.0)
+    bf.box("banner_cloth", "black", 4.5, 0.0, 180.0, 540.0, 2.0, 80.0)  # back 0.5 into the pole
+    bf.box("banner_band", "stone_trim", 5.9, 0.0, 500.0, 516.0, 1.0, 80.0)  # backed on the cloth, 0.9 proud
+    bf.box("banner_mark", "stone_trim", 5.9, 0.0, 330.0, 430.0, 1.0, 38.0)
+    bf.box("banner_mark", "stone_trim", 5.9, -20.0, 360.0, 400.0, 1.0, 38.0)
     bf.box("banner_arm", "steel", 0.0, 0.0, 536.0, 540.0, 30.0, 3.0)
     bump("banners")
     return True
@@ -715,19 +759,20 @@ def runway_plaza(b, clear, rng, block, house):
     f.box("rw_top", "black", 0.0, 0.0, 39.5, 45.0, 220.0, 1980.0)
     for sx in (-1.0, 1.0):
         f.box("rw_inlay", "stone_trim", sx * 104.0, 0.0, 44.8, 45.4, 12.0, 1980.0)
-        f.box("rw_led", "crown_glow", sx * 121.0, 0.0, 20.0, 24.0, 1.0, 2000.0)
-    f.box("rw_end", "stone_trim", 0.0, 990.0, 44.8, 45.4, 220.0, 12.0)
+        f.box("rw_led", "crown_glow", sx * 120.5, 0.0, 20.0, 24.0, 1.0, 2000.0)  # backed on the face, 1 proud
+    f.box("rw_end", "stone_trim", 0.0, 990.0, 44.8, 45.9, 220.0, 12.0)  # overlaps top and inlay, 0.5 proud
     for k in range(2):                      # two treads; the court floor is the third
         z = 45.0 - (k + 1) * 15.0
         f.box("rw_step", "stone_white", 0.0, -1000.0 - k * 34.0 - 17.0, 0.0, z, 220.0, 34.0)
     # backdrop with the house name, facing the seating (-y)
     for sx in (-1.0, 1.0):
         f.cyl("rw_bd_post", "steel", sx * 640.0, 1100.0, 0.0, 540.0, 6.0)
-    f.box("rw_bd_frame", "stone_white", 0.0, 1100.0, 80.0, 520.0, 8.0, 1200.0)
-    f.box("rw_bd_glow", "crown_glow", 0.0, 1096.0, 110.0, 490.0, 1.0, 1140.0)
-    f.box("rw_bd_band", "black", 0.0, 1095.0, 80.0, 130.0, 1.5, 1160.0)
-    f.text(f"rw_name_{int(cx)}_{int(cy)}", house, -5.0, 1091.0, 330.0, 19.0, (255, 246, 230), yaw=-90.0)
-    f.text(f"rw_sub_{int(cx)}_{int(cy)}", "S/S COLLECTION", -5.0, 1091.0, 180.0, 10.0, (255, 236, 206), yaw=-90.0)
+    # thin in y and wide in x like every other end piece: spans between its posts, faces the seating (-y)
+    f.box("rw_bd_frame", "stone_white", 0.0, 1100.0, 80.0, 520.0, 1200.0, 8.0)
+    f.box("rw_bd_glow", "crown_glow", 0.0, 1096.0, 110.0, 490.0, 1140.0, 1.0)  # backed on the frame, 0.5 proud
+    f.box("rw_bd_band", "black", 0.0, 1095.5, 80.0, 130.0, 1160.0, 1.5)        # backed into the frame over the glow
+    f.text(f"rw_name_{int(cx)}_{int(cy)}", house, 0.0, 1095.0, 330.0, 19.0, (255, 246, 230), yaw=-90.0)
+    f.text(f"rw_sub_{int(cx)}_{int(cy)}", "S/S COLLECTION", 0.0, 1095.0, 180.0, 10.0, (255, 236, 206), yaw=-90.0)
     # trusses with spot heads, and festoon between them
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
@@ -735,8 +780,8 @@ def runway_plaza(b, clear, rng, block, house):
             f.box("rw_truss_foot", "black", sx * 260.0, sy * 1000.0, 0.0, 6.0, 36.0, 36.0)
         f.rod("rw_truss_beam", "steel", sx * 260.0, 0.0, 620.0, 2000.0, 4.0, roll=90.0)
         for k in range(-4, 5):
-            f.box("rw_spot_body", "black", sx * 260.0, k * 220.0, 592.0, 604.0, 16.0, 24.0)
-            f.box("rw_spot_lens", "bulb_warm", sx * 253.0, k * 220.0, 588.0, 592.0, 4.0, 12.0)
+            f.box("rw_spot_body", "black", sx * 260.0, k * 220.0, 592.0, 617.0, 16.0, 24.0)  # up 1 cm into the beam
+            f.box("rw_spot_lens", "bulb_warm", sx * 253.0, k * 220.0, 587.5, 592.5, 4.0, 12.0)  # 0.5 into the housing
     for k in range(-2, 3):
         p0, p1 = f.world(-260.0, k * 400.0), f.world(260.0, k * 400.0)
         festoon(b, p0[0], p0[1], s["base"] + 610.0, p1[0], p1[1], s["base"] + 610.0, sag=40.0, step=170.0)
@@ -746,11 +791,11 @@ def runway_plaza(b, clear, rng, block, house):
             z = (t + 1) * 35.0
             lx = sx * (360.0 + t * 120.0)
             f.box("rw_tier", "stone_white", lx, 0.0, 0.0, z, 120.0, 2000.0)
-            f.box("rw_seat", "black", lx, 0.0, z, z + 8.0, 104.0, 2000.0)
+            f.box("rw_seat", "black", lx, 0.0, z - 0.5, z + 8.0, 104.0, 2000.0)  # 0.5 into the tier
             for k in range(5):
-                f.box("rw_seat_pad", "chair", lx, -800.0 + k * 400.0, z + 8.0, z + 15.0, 96.0, 360.0)
+                f.box("rw_seat_pad", "chair", lx, -800.0 + k * 400.0, z + 7.5, z + 15.0, 96.0, 360.0)  # 0.5 into the seat
         f.box("rw_back_wall", "stone_white", sx * 690.0, 0.0, 0.0, 90.0, 20.0, 2020.0)
-        f.box("rw_back_hedge", "box_leaf", sx * 690.0, 0.0, 90.0, 130.0, 28.0, 1980.0)
+        f.box("rw_back_hedge", "box_leaf", sx * 690.0, 0.0, 89.5, 130.0, 28.0, 1980.0)  # 0.5 into the wall
         f.box("rw_end_wall", "stone_white", sx * 450.0, 1010.0, 0.0, 130.0, 240.0, 22.0)
         f.box("rw_end_wall", "stone_white", sx * 450.0, -1010.0, 0.0, 130.0, 240.0, 22.0)
     # entry portal behind the steps
