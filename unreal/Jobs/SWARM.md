@@ -257,6 +257,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 336 | `night_beaches` | Night lights for the beach clubs: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl336x_` | `City/Night/Beaches` |  | open |
 | 337 | `night_ring2` | Night lights for ring 2: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl337x_` | `City/Night/Ring2` |  | open |
 | 338 | `night_ring3` | Night lights for ring 3: string lights over patios, uplit palms and trees, lit pool edges, lanterns, warm window glow on hangout spots | `nl338x_` | `City/Night/Ring3` |  | open |
+| 339 | `fix_rw_keepout` | River Walk keep-out: no trees or palms in the river channel, walkways or inlet, and nothing on Bay Drive where the road bridge lands | `rwkx_` | `none (script fixes)` |  | open |
+| 340 | `fix_city_shops_towers` | city_shops builds no cafes on B-N1 or B-S1: those lots are city_enterable's walk-in towers | `cafx_` | `City/Shops` |  | open |
+| 341 | `rerun_rw_fixes` | PC: after 339 and 340 merge, re-run the fixed tree and palm scripts, city_shops, rw_banks (road bridge), city_enterable, then rw_water_falls (job 201) | `none` | `none` | 339, 340 | queued (PC) |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -861,6 +864,30 @@ from another AI family. No final pass.
   oldtown, sports, gardens, techpark, hillside, wellness; ring 3 = lakeside, campus, estates, fashion, market, music,
   cinema, resort), plus the River Walk, marina and bay front, and the beach clubs where the row says so. Lights cast no
   shadows, and each job places at most 150 real light actors; the rest is emissive.
+
+### River Walk and enterable-tower gaps from the PC (339-341, Dec 13)
+
+The PC dug the River Walk (rw_river.py, job 54) and built jobs 55-59 (PR #548). Three things got in each other's way.
+**These go before every other open job:** workers take 339 and 340 first.
+
+- **339 `fix_rw_keepout`.** (a) Add to `district_plan.py` one helper, `rw_keepout(x, y)`, True inside the River Walk
+  dig as `rw_river.py`'s docstring lists it (the river channel and plunge pool, both river-level walkways, the inlet
+  north of `FALLS_Y` to y -9000, and the OUTER_PLOTS and ISLAND_PLOTS arcs), and inside the road bridge box that
+  `rw_banks.road_bridge()` needs on road_bay_drive (`ROAD_X`, `ROAD_Y` from `rw_banks.py`, with 3 m extra each side).
+  Use the same constants those scripts use; don't copy numbers by hand where a constant exists. (b) In every script that
+  places trees, palms or shrubs in or near the River Walk site, skip any spot where `DP.rw_keepout(x, y)` is True and
+  log the count skipped. Check at least `bay_trees_detail.py`, `city_trees.py`, `street_life.py`, `cl_palms.py`,
+  `cl_bay_drive.py`, `out_park.py`, `out_promenade.py` and the bay/bayx street scripts; change only the placement
+  checks, nothing else in them. The rw_ scripts plant their own trees outside the cut and stay as they are. Hand in one
+  branch with all the edits and list each script changed. Why: the PC found street trees standing in the dry river
+  channel, and bay shore palms on Bay Drive stopped rw_banks building the road bridge.
+- **340 `fix_city_shops_towers`.** `city_shops.py` puts cafes on B-N1's south face and B-S1's north face (see the
+  `block == "B-N1"` check near line 568), which is exactly where `city_enterable.py`'s two walk-in towers and their
+  entrances stand, so city_enterable skips both towers. Make city_shops build nothing on B-N1 or B-S1 (log it), and
+  keep every other shop as it is. City_enterable's towers are the plan for those two lots.
+- **341 `rerun_rw_fixes` (PC).** After 339 and 340 merge: re-run each script 339 changed, then city_shops, rw_banks
+  (the road bridge builds once Bay Drive is clear), city_enterable, then `rw_water_falls.py` (job 201, on main since
+  PR #478) so the river has water and the boats float.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
