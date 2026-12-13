@@ -701,7 +701,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 780 | `par_bookshop_cafes` | Bookshop cafes with reading terraces on the old town streets: shelves, armchairs in grey, a coffee counter, a terrace | `pbkcx_` | `City/Paradise/BookshopCafes` |  | done |
 | 781 | `par_rooftop_cinema_pools` | Pool cinemas on resort roofs: a big screen over a pool with floating loungers and a bar | `prcpx_` | `City/Paradise/PoolCinemas` |  | done |
 | 782 | `par_flower_markets` | Covered flower markets: glass and steel market halls full of flower stalls, a cafe in the middle | `pflmx_` | `City/Paradise/FlowerMarkets` |  | done |
-| 783 | `par_cliff_restaurants` | Cliff-edge restaurants on the channel slopes: cantilevered glass dining rooms with sea views and a terrace bar | `pcrsx_` | `City/Paradise/CliffRestaurants` |  | open |
+| 783 | `par_cliff_restaurants` | Cliff-edge restaurants on the channel slopes: cantilevered glass dining rooms with sea views and a terrace bar | `pcrsx_` | `City/Paradise/CliffRestaurants` |  | done |
 | 784 | `par_rope_courses` | Rope courses in the canopy parks: high rope bridges, nets, platforms, a ground cafe (rideable: walkable course) | `prpcx_` | `City/Paradise/RopeCourses` |  | done |
 | 785 | `par_plaza_fountains_dance` | Dancing fountain plazas downtown: jet fountains in a stone plaza with cafes around the edge and benches | `ppfdx_` | `City/Paradise/DanceFountains` |  | done |
 | 786 | `par_marina_pool_decks` | Marina pool decks: a pool deck on the marina edge with loungers, cabanas and a bar looking at the yachts | `pmpdx_` | `City/Paradise/MarinaPoolDecks` |  | done |
@@ -709,7 +709,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 788 | `par_beach_clubs_cabanas_north` | Beach clubs on the north beaches: daybeds, cabanas, a restaurant pavilion, a DJ deck, umbrellas | `pbcnx_` | `City/Paradise/NorthBeachClubs` |  | done |
 | 789 | `par_sky_observatories` | Sky observatory lounges on the tallest towers: a glass dome lounge with telescopes and a bar | `psobx_` | `City/Paradise/SkyObservatories` |  | done |
 | 790 | `par_harbor_swim_baths` | Harbor swim baths: open-air sea baths built into the harbor with lanes, a sauna, sun decks (rideable: swimmable) | `phsbx_` | `City/Paradise/HarborBaths` |  | open |
-| 791 | `par_art_deco_hotels_pools` | Art deco hotel pool courtyards: white deco hotels around a pool courtyard with palms and a bar | `padpx_` | `City/Paradise/DecoPools` |  | open |
+| 791 | `par_art_deco_hotels_pools` | Art deco hotel pool courtyards: white deco hotels around a pool courtyard with palms and a bar | `padpx_` | `City/Paradise/DecoPools` |  | done |
 | 792 | `par_rooftop_mini_golf` | Rooftop mini golf on podium roofs: a nine-hole course with a bar and lounge seating (rideable: playable course) | `prmgx_` | `City/Paradise/RooftopMiniGolf` |  | open |
 | 793 | `par_jazz_barges` | Jazz barges moored on the river: barges with a small stage, a bar and deck seating, a gangway to the walk | `pjzbx_` | `City/Paradise/JazzBarges` |  | open |
 | 794 | `par_chocolate_cafes` | Chocolate and dessert cafes on the luxury streets: glass shopfronts, terrace tables, a dessert counter | `pchcx_` | `City/Paradise/DessertCafes` |  | open |
