@@ -45,6 +45,27 @@ Rules this script keeps:
 Run in the live editor (PC session only, after job 114 r2_sports):
     py "Scripts/r2_sports_life.py"
 Log: r2_sports_life.txt next to this script.
+
+Dec 13 photoreal pass (job 181 `pass_r2_sports_life`, same prefix `sptl_`, same folder
+`City/Ring2/Sports/Life`, edits this script in place: real thickness and materials, lit glass, no browns,
+no people). Nothing moves except the logged fixes below; every block keeps its use, footprint and height.
+What changed, on top of where each piece already stands:
+- fix 168 (open fix job, folded in here): the fan-plaza bulb wire endpoints only translated with the plaza,
+  so on a turned plaza the wire floated away from the bulbs; both endpoints now go through the frame helper
+  (`f.seg`), which rotates them like the bulbs.
+- three silently-dropped pieces restored (their z spans were inverted, so `Batch.box` dropped them and the
+  detail never appeared): the banner's diagonal sash, the kiosk fixture board's four lines, and the food
+  cart menu board's four lines.
+- the kiosk gets a warm interior light over the counter, so its glass front reads lit at night like the
+  cart hatch; the cart's lit hatch backing doubles to 4 cm so it reads as a lit room through the glass.
+- the banner name shrinks to fit its plaque (14-16 invented-team names overflowed the 62 cm plaque at 7 cm
+  letters); the plaque widens to 72 cm and the letters sit 1 cm proud of its face.
+- coplanar and embedded bits seated: the monument plaque stands 0.5 cm off the base face (its back was
+  exactly coplanar), the monument uplights move inside the cap edge, the bench back posts run 2 cm into the
+  seat frame, the planter flowers sit on the lip top instead of inside it, and the cart flag thins to cloth
+  thickness.
+Palette check: pale stone, granite, dark metal, brushed steel, brass trim, glass and team colours only; no
+brown facades, awnings or furniture (brass and gold are metal/paint trim, not brown surfaces).
 """
 import math
 import os
@@ -498,7 +519,7 @@ def planter_box(f, lx, ly, z0, length, width):
         x = lx - length / 2.0 + 40.0 + (length - 80.0) * i / max(1, n - 1)
         f.ell("plnt_shrub", "shrub", x, ly, z0 + 78.0, 34.0, width * 0.34, 32.0)
         if i % 2 == 0:
-            f.ell("plnt_flower", "white", x + 20.0, ly + width * 0.30, z0 + 54.0, 10.0, 9.0, 6.0)
+            f.ell("plnt_flower", "white", x + 20.0, ly + width * 0.30, z0 + 58.0, 10.0, 9.0, 6.0)
     bump("planter beds")
 
 
@@ -511,7 +532,7 @@ def bench(f, lx, ly, z0, yaw):
         bf.box("bench_slat", "pale", 22.0 + k * 3.0, 0.0, 58.0 + k * 18.0, 76.0 + k * 18.0, 4.0, 180.0)
     for sy in (-80.0, 80.0):
         bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "black", 24.0, sy, 46.0, 92.0, 5.0, 6.0)
+        bf.box("bench_frame", "black", 24.0, sy, 44.0, 92.0, 5.0, 6.0)   # 2 cm into the seat frame, never floating
         bf.box("bench_arm", "black", -6.0, sy, 40.0, 44.0, 4.0, 40.0)
     bump("benches")
 
@@ -557,8 +578,9 @@ def bulb_string(f, p0, p1, z0, z1, sag=24.0, every=42.0):
         pts.append((p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t,
                     z0 + (z1 - z0) * t - sag * 4.0 * t * (1.0 - t)))
     for k in range(n):
-        f.b.seg("bulb_wire", "wire", (f.ox + pts[k][0], f.oy + pts[k][1], f.oz + pts[k][2]),
-                (f.ox + pts[k + 1][0], f.oy + pts[k + 1][1], f.oz + pts[k + 1][2]), 0.7)
+        # both wire ends go through the frame (fix 168: f.ox + local only translated, so on a turned plaza the
+        # wire floated away from the bulbs; f.seg is the frame helper and rotates the endpoints like f.ell does)
+        f.seg("bulb_wire", "wire", pts[k], pts[k + 1], 0.7)
         if k:
             f.ell("bulb", "bulb", pts[k][0], pts[k][1], pts[k][2] - 5.0, 3.4, 3.4, 4.6)
     bump("bulb strings")
@@ -590,7 +612,7 @@ def team_banner(b, clear, f, lx, ly, yaw, team, idx, block, z_at=None):
         bf.box("bnr_band", team["b"], 2.0, 0.0, zb + 34.0, zb + 58.0, 0.6, cw)
         bf.box("bnr_band", team["b"], 2.0, 0.0, zb - 60.0, zb - 36.0, 0.6, cw)
     elif idx % 3 == 1:                                 # a diagonal sash
-        bf.box("bnr_sash", team["b"], 2.0, 0.0, zb, 0.6, cw * 1.24, 40.0, roll=32.0)
+        bf.box("bnr_sash", team["b"], 2.0, 0.0, zb - 20.0, zb + 20.0, 0.6, cw * 1.24, roll=32.0)
     else:                                              # halves
         bf.box("bnr_half", team["b"], 2.0, cw / 4.0, bz0, z1, 0.6, cw / 2.0)
     for s in (-1.0, 1.0):                               # brass hangers from the crossbar to the cloth
@@ -598,8 +620,8 @@ def team_banner(b, clear, f, lx, ly, yaw, team, idx, block, z_at=None):
     bf.box("bnr_trim", team["c"], 2.0, 0.0, bz0, bz0 + 12.0, 0.6, cw)
     bf.rod("bnr_crest", team["c"], 3.4, 0.0, z1 - 52.0, 3.0, 22.0, pitch=90.0)
     bf.rod("bnr_crest_in", team["b"], 5.4, 0.0, z1 - 52.0, 2.0, 15.0, pitch=90.0)
-    bf.box("bnr_plaque", "black", 4.0, 0.0, 112.0, 152.0, 8.0, 62.0)
-    bf.text(f"bnr_name_{block}_{idx}", team["name"], 8.5, 0.0, 132.0, 7.0, (235, 240, 245))
+    bf.box("bnr_plaque", "black", 4.0, 0.0, 112.0, 152.0, 8.0, 72.0)
+    bf.text(f"bnr_name_{block}_{idx}", team["name"], 9.0, 0.0, 132.0, 5.0, (235, 240, 245))
     bump("team banners")
     return True
 
@@ -628,6 +650,8 @@ def ticket_kiosk(b, clear, f, lx, ly, yaw, block, sign):
     for u in (-(W / 2.0 - 20.0), 0.0, W / 2.0 - 20.0):
         kf.box("kio_mullion", "black", D / 2.0 - 3.0, u, 98.0, 250.0, 5.0, 6.0)
     kf.box("kio_sill", "steel", D / 2.0 - 2.0, 0.0, 96.0, 100.0, 8.0, W - 30.0)
+    kf.light(f"kio_light_{block}", -30.0, 0.0, 220.0, 250.0, 700.0)   # warm interior over the counter, so the
+    # glass front reads lit at night (no shadows, like every other light this script makes)
     kf.box("kio_roof", "darkmetal", 0.0, 0.0, 268.0, 282.0, D + 30.0, W + 30.0)
     kf.box("kio_roof_edge", "steel", 0.0, 0.0, 282.0, 288.0, D + 38.0, W + 38.0)
     kf.box("kio_vent", "steel", -30.0, 90.0, 282.0, 306.0, 70.0, 60.0)
@@ -643,7 +667,7 @@ def ticket_kiosk(b, clear, f, lx, ly, yaw, block, sign):
     kf.box("kio_board", "glowwhite", -10.0, W / 2.0 + 7.5, 118.0, 228.0, 108.0, 1.0)
     kf.box("kio_board_head", "glowwarm", -10.0, W / 2.0 + 8.2, 204.0, 224.0, 100.0, 0.8)
     for k in range(4):
-        kf.box("kio_board_line", "black", -10.0, W / 2.0 + 8.0, 186.0 - k * 16.0, 182.0 - k * 16.0, 88.0, 0.8)
+        kf.box("kio_board_line", "black", -10.0, W / 2.0 + 8.0, 182.0 - k * 16.0, 186.0 - k * 16.0, 88.0, 0.8)
     # queue posts and rope out front, then a bin
     for sy in (-1.0, 1.0):
         kf.cyl("kio_que_post", "brass", D / 2.0 + 60.0, sy * 108.0, 0.0, 88.0, 3.4)
@@ -678,7 +702,7 @@ def food_cart(b, clear, f, lx, ly, yaw, team, name, block):
     cf.rod("cart_jockey", "black", 0.0, -278.0, 14.0, 5.0, 14.0, pitch=90.0)
     cf.box("cart_roof", "white", 0.0, 0.0, 182.0, 192.0, 200.0, 446.0)
     # serving side (+lx): lit hatch, counter, glass, striped awning
-    cf.box("cart_hatch_room", "int_cafe", 93.0, -20.0, 96.0, 166.0, 2.0, 230.0)
+    cf.box("cart_hatch_room", "int_cafe", 92.0, -20.0, 96.0, 166.0, 4.0, 230.0)
     cf.box("cart_hatch_frame", "black", 94.0, -20.0, 90.0, 96.0, 4.0, 240.0)
     cf.box("cart_hatch_frame", "black", 94.0, -20.0, 166.0, 172.0, 4.0, 240.0)
     for s in (-1.0, 1.0):
@@ -696,8 +720,8 @@ def food_cart(b, clear, f, lx, ly, yaw, team, name, block):
     cf.text(f"cart_name_{block}", name, 36.0, 0.0, 222.0, 17.0, (255, 222, 170))
     cf.box("cart_vent", "steel", -40.0, 120.0, 192.0, 226.0, 46.0, 46.0)
     cf.cyl("cart_flag_pole", "steel", -60.0, 200.0, 192.0, 330.0, 2.0)
-    cf.box("cart_flag", team["b"], -60.0, 172.0, 288.0, 322.0, 2.0, 52.0, roll=0.0, pitch=0.0)
-    cf.box("cart_flag_stripe", team["a"], -60.0, 172.0, 298.0, 306.0, 2.4, 52.0)
+    cf.box("cart_flag", team["b"], -60.0, 172.0, 288.0, 322.0, 1.2, 52.0, roll=0.0, pitch=0.0)
+    cf.box("cart_flag_stripe", team["a"], -60.0, 172.0, 298.0, 306.0, 1.6, 52.0)
     for k in range(4):                                  # warm bulbs under the awning
         cf.ell("cart_bulb", "bulb", 150.0, -120.0 + k * 70.0, 172.0, 3.2, 3.2, 4.2)
     # A-board and stools by the hatch
@@ -707,7 +731,7 @@ def food_cart(b, clear, f, lx, ly, yaw, team, name, block):
     ab.box("menu_board", "black", 6.0, 0.0, 20.0, 88.0, 3.0, 58.0, pitch=12.0)
     ab.box("menu_face", "glowwhite", 8.0, 0.0, 24.0, 84.0, 0.8, 50.0, pitch=12.0)
     for k in range(4):
-        ab.box("menu_line", "black", 8.6, 0.0, 76.0 - k * 13.0, 74.0 - k * 13.0, 0.5, 42.0, pitch=12.0)
+        ab.box("menu_line", "black", 8.6, 0.0, 74.0 - k * 13.0, 76.0 - k * 13.0, 0.5, 42.0, pitch=12.0)
     for sy in (-110.0, -40.0):
         cf.cyl("stool_seat", team["b"], 150.0, sy, 66.0, 72.0, 20.0)
         cf.cyl("stool_post", "black", 150.0, sy, 0.0, 66.0, 2.6)
@@ -794,10 +818,10 @@ def fan_plaza(b, clear, f, lx, ly, block, team, idx):
         px, py = rel(0.0, 0.0, a, 47.0, 0.0)
         pf.box("mon_orb_ring", team["c"], px, py, 297.0, 303.0, 26.0, 5.0, yaw=a + 90.0)
     for s in (-1.0, 1.0):
-        pf.box("mon_uplight", "lens", s * 84.0, 0.0, 106.0, 110.0, 18.0, 30.0)
-        pf.box("mon_uplight", "lens", 0.0, s * 84.0, 106.0, 110.0, 30.0, 18.0)
-    pf.box("mon_plaque", "brass", 89.0, 0.0, 30.0, 66.0, 2.0, 116.0)
-    pf.text(f"mon_name_{block}", team["name"], 91.0, 0.0, 48.0, 8.0, (35, 30, 20))
+        pf.box("mon_uplight", "lens", s * 80.0, 0.0, 106.0, 110.0, 18.0, 30.0)
+        pf.box("mon_uplight", "lens", 0.0, s * 80.0, 106.0, 110.0, 30.0, 18.0)
+    pf.box("mon_plaque", "brass", 89.5, 0.0, 30.0, 66.0, 2.0, 116.0)
+    pf.text(f"mon_name_{block}", team["name"], 91.5, 0.0, 48.0, 8.0, (35, 30, 20))
     # benches at the long edges, facing the monument
     for s in (-1.0, 1.0):
         bench(pf, 0.0, s * 560.0, 0.0, 90.0 if s > 0 else -90.0)
