@@ -269,7 +269,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | done |
 | 349 | `r3_lakeside_life` | Lakeside street life: lakeside cafe decks with string lights, paddle-boat docks, lake-view benches, lit jetty lamps, bikes | `lakl_` | `City/Ring3/Lakeside/Life` | 191 | open |
 | 350 | `r3_campus_life` | Campus street life: quad benches and picnic lawns, bike racks, lit paths, a food-truck row, outdoor study tables | `cmpl_` | `City/Ring3/Campus/Life` | 192 | open |
-| 351 | `r3_estates_life` | Estates life: lit drive gates, cars in drives, garden lighting, pool loungers, hedges and topiary along the lanes | `estl_` | `City/Ring3/Estates/Life` | 193 | open |
+| 351 | `r3_estates_life` | Estates life: lit drive gates, cars in drives, garden lighting, pool loungers, hedges and topiary along the lanes | `estl_` | `City/Ring3/Estates/Life` | 193 | done |
 | 352 | `r3_fashion_life` | Fashion Row street life: valet stands, lit planters, cafe terraces, a runway plaza with seating, luxury cars at the kerb | `fshl_` | `City/Ring3/Fashion/Life` | 194 | open |
 | 353 | `r3_market_life` | Night Market street life: lantern strings over the lanes, stall carts, shared tables, neon menu boards, scooters | `mktl_` | `City/Ring3/Market/Life` | 195 | open |
 | 354 | `r3_music_life` | Music Row street life: marquee-lit sidewalks, busker corners, outdoor bar patios, gig posters on kiosks, tour buses | `musl_` | `City/Ring3/Music/Life` | 196 | done |
