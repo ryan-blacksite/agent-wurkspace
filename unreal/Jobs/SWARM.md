@@ -115,7 +115,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 101 | `pass_city_bldg_types_r` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | done (#359) |
 | 102 | `pass_city_plazas_r` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | done (#360) |
 | 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | done (PR #291; fixed in #299) |
-| 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open (re-issued Dec 13) |
+| 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | done (#386) |
 | 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open (re-issued Dec 13) |
 | 106 | `pass_out_ship_r` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | done (#361) |
 | 107 | `pass_bay_boats_detail_r` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open (re-issued Dec 13) |
@@ -172,12 +172,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 158 | `fix3_r2_hillside` | Third fix on r2_hillside.py (base: main): see Fix jobs | `hilx_` | `City/Ring2/Hillside` |  | done (#364) |
 | 159 | `fix_city_hq_kit` | Fix on city_hq_kit.py (base: main): see Fix jobs | `hqk_` | `City/RealBuildings` |  | done (#366) |
 | 160 | `fix_city_buses_r` | Fix on city_buses_r.py (base: main): see Fix jobs | `busx_` | `City/Buses` |  | done (#365) |
-| 161 | `fix_northwest_life` | Fix on northwest_life.py (base: main): see Fix jobs | `nwl_` | `City/Outskirts/Northwest/Life` |  | open |
-| 162 | `fix_r2_gardens_life` | Fix on r2_gardens_life.py (base: main): see Fix jobs | `gdnl_` | `City/Ring2/Gardens/Life` |  | open |
-| 163 | `fix_r2_techpark_life` | Fix on r2_techpark_life.py (base: main): see Fix jobs | `tcpl_` | `City/Ring2/TechPark/Life` |  | open |
+| 161 | `fix_northwest_life` | Fix on northwest_life.py (base: main): see Fix jobs | `nwl_` | `City/Outskirts/Northwest/Life` |  | done (#377) |
+| 162 | `fix_r2_gardens_life` | Fix on r2_gardens_life.py (base: main): see Fix jobs | `gdnl_` | `City/Ring2/Gardens/Life` |  | done (#378) |
+| 163 | `fix_r2_techpark_life` | Fix on r2_techpark_life.py (base: main): see Fix jobs | `tcpl_` | `City/Ring2/TechPark/Life` |  | done (#380) |
 | 164 | `fix_city_bldg_types` | Fix on city_bldg_types.py (base: main): see Fix jobs | `bldk_` | `City/RealBuildings` |  | done (#369) |
 | 165 | `fix_out_ship` | Fix on out_ship.py (base: main): see Fix jobs | `shipx_` | `Bay/ShipDetail` |  | done (#371) |
-| 166 | `fix_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
+| 166 | `fix_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#379) |
 | 167 | `fix2_hoods_life_r` | Second fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | open |
 | 168 | `fix_r2_sports_life` | Fix on r2_sports_life.py (base: main): see Fix jobs | `sptl_` | `City/Ring2/Sports/Life` |  | open |
 | 169 | `pass_ring2_roads` | Photoreal pass on ring2_roads.py (job 112), edits that script | `r2rdx_` | `City/Ring2/Roads` |  | open |
@@ -187,6 +187,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 173 | `pass_r2_techpark` | Photoreal pass on r2_techpark.py (job 116), edits that script | `tchx_` | `City/Ring2/TechPark` |  | open |
 | 174 | `pass_r2_hillside` | Photoreal pass on r2_hillside.py (job 117), edits that script | `hilx_` | `City/Ring2/Hillside` |  | open |
 | 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | open |
+| 176 | `fix_out_seawall` | Fix on out_seawall.py (base: main): see Fix jobs | `wallx_` | `Bay/SeawallDetail` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -364,6 +365,8 @@ over its original name when it merged. For 132 onward, edit the original script 
 **167 fix2_hoods_life_r.** The lounger-vs-pool ellipse test only checks corners and the centre, so a footprint edge can cross the water (e.g. lagoon radii 860 x 660, 480 x 420 footprint at (1060, 0) yaw 90). Also test points along each footprint edge (every 20 cm) against the ellipse.
 
 **168 fix_r2_sports_life.** Fan plaza bulb wire endpoints are only translated, not rotated with the plaza, so on turned plazas the wire floats away from the bulbs. Put both endpoints through Frame.world() (or use a frame seg helper) before queuing the segments.
+
+**176 fix_out_seawall.** The wall-course clearance check runs once over a whole bank edge, so one boat hull touching it (e.g. bay_boat0_hull on the west bank) skips all 155 m of ashlar after the old actors are gone. Check each block, or spans of a few metres, and skip only the blocked ones.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
