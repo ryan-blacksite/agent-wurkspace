@@ -578,7 +578,7 @@ def _lay_tiles(b, clear, ax0, ax1, ay0, ay1, rx0, rx1, ry0, ry1):
             edge = min(cx - rx0, rx1 - cx, cy - ry0, ry1 - cy)
             if edge < 320.0:
                 mk = "plinth_cap"
-            elif (int((cx - rx0) / tx) + int((cy - ry0) / ty)) % 6 == 0:
+            elif int((cx - rx0) / tx) % 6 == 0 or int((cy - ry0) / ty) % 6 == 0:
                 mk = "pavers_light"
             else:
                 mk = "pavers"
@@ -866,8 +866,16 @@ def build_shell(b, clear, group, index):
         hx, hy = (b0[1] - b0[0]) / 2.0 + WRAP_OFF, (b0[3] - b0[2]) / 2.0 + WRAP_OFF
     skips = [it["bounds"] for it in group["items"]]
     label = ", ".join(it["label"] for it in group["items"])
-    bx0, bx1, by0, by1 = rect_bounds(cx, cy, 2 * hx + 2 * WRAP_T, 2 * hy + 2 * WRAP_T, yaw)
-    if not in_block(block, bx0, bx1, by0, by1, 100.0):
+    ew = min(hy * 1.2, 900.0)
+    apron = max(ew, 460.0)                             # the canopy and the longest entrance stair
+    xs, ys = [], []
+    for lx in (-hx - WRAP_T, hx + WRAP_T):             # the shell plus its front apron, in world AABB
+        for ly in (-hy - WRAP_T, hy + WRAP_T + apron):
+            wx, wy = rel(cx, cy, yaw, lx, ly)
+            xs.append(wx)
+            ys.append(wy)
+    bx0, bx1, by0, by1 = min(xs), max(xs), min(ys), max(ys)
+    if not in_block(block, bx0, bx1, by0, by1, 50.0):
         log(f"skip shell over {label}: its footprint x {bx0:.0f}..{bx1:.0f}, y {by0:.0f}..{by1:.0f} leaves {block}")
         return None
     zs = ring_ground(clear, cx, cy, math.hypot(hx, hy) + 200.0, n=16)
@@ -894,9 +902,8 @@ def build_shell(b, clear, group, index):
             log(f"skip shell over {label}: its {side} wall is blocked by {why}")
             return None
     cw2 = min(2 * hx * 0.6, 1000.0)                    # the front apron: canopy posts and entrance steps
-    ew = min(hy * 1.2, 900.0)
     x0, y0 = rel(cx, cy, yaw, -cw2 / 2.0, hy)
-    x1, y1 = rel(cx, cy, yaw, cw2 / 2.0, hy + WRAP_T + ew)
+    x1, y1 = rel(cx, cy, yaw, cw2 / 2.0, hy + WRAP_T + apron)
     q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), zmin - PLINTH_BELOW, top + 340.0)
     why = blocked_except(clear, q, skips)
     if why is not None:
@@ -1535,21 +1542,24 @@ def dress_block(b, clear, block, rng):
             u += 620.0
     # a district gateway pylon on the edge facing the district centre
     dyaw = district_yaw(block)
-    gx, gy = rel((x0 + x1) / 2.0, (y0 + y1) / 2.0, dyaw, 4500.0 - 650.0, 0.0)
-    f = Frame(b, gx, gy, 0.0, dyaw - 90.0)
-    _dress_one(clear, f, "district sign", 170.0, 70.0, 440.0, lambda ff: district_sign(ff))
+    for off in (0.0, -2600.0, 2600.0, -4300.0, 4300.0):
+        gx, gy = rel((x0 + x1) / 2.0, (y0 + y1) / 2.0, dyaw, 4500.0 - 650.0, off)
+        f = Frame(b, gx, gy, 0.0, dyaw - 90.0)
+        if _dress_one(clear, f, "district sign", 170.0, 70.0, 440.0, lambda ff: district_sign(ff)):
+            break
 
 
 def _dress_one(clear, f, what, hx, hy, h, build):
     wx, wy = f.world(0.0, 0.0)
     z = site_ground(clear, wx, wy)
     if z is None:
-        return
+        return False
     x0, x1, y0, y1 = rect_bounds(wx, wy, 2 * hx, 2 * hy, f.yaw)
     if not clear.is_clear(x0, x1, y0, y1, z - 10.0, z + h, margin=10.0, what=f"{what} at {wx:.0f},{wy:.0f}"):
-        return
+        return False
     clear.claim(x0, x1, y0, y1, z - 10.0, z + h)
     build(Frame(f.b, wx, wy, z, f.yaw))
+    return True
 
 
 # ================================================================== run
