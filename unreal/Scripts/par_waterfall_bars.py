@@ -15,6 +15,24 @@ terraces (413). 423 goes in the big parks, clear of the trails (370), the dome (
 canopy walks (381) and the tea gardens (410). Every RULES.md pass holds (bug pass, cleanup
 pass, photoreal bar, cross-check by another AI family)."
 
+Photoreal pass (job 540 `pass_par_waterfall_bars`, edits this script in place, same pwbx_ prefix
+and folder; every placement kept unless listed here): the boulders (falls mound, cascade basin
+stacks, lawn scatter) are the real faceted SM_Terrx_Rock1/2 and SM_Wallx_Stone0-5 rock meshes at
+the same sizes and spots instead of smooth stone ellipsoids; the fern clumps are SM_ParkX_LeafA/B
+leaf-card clusters over a low dark heart instead of flattened leaf ellipsoids; the park benches
+are the real eased-edge SM_ParkX_SlatSeat / SM_ParkX_SlatBack slats on SM_ParkX_Bar steel frames
+in M_ParkX_BenchSlat pale grey (the out_park.py bench precedent, no engine cubes); the three
+deck-corner planters are the lathe-turned SM_Lifex_RoundPlanter with a visible soil disc and a
+fern clump instead of square box planters. Bug fixes found in the pass: the pool-side glass rail
+panels stopped 10 cm below the top rail (they now meet it), the lit name panel reached into the
+pergola beam (its top drops from 286 to 274, glow and lettering with it, and the panel now butts
+the back wall instead of floating 3 cm off it), the hanging-lantern cords stopped 4 cm under the
+rafters (they now reach them), and the lounge table top was a glowing counter-glow drum (it is a
+pale stone top with a small lantern candle now). The bar stools gain a blackmetal foot ring;
+unused material keys (bark, the three umbrella-cushion tints, lawn, concrete, darkmetal,
+counterglow) are dropped so no unused browns are loaded. No browns added, no people, no moves of
+anything that stands where it should; nothing hidden, nothing removed except this prefix.
+
 City build-out / Outside cleanup / Wave 2 rules, as they apply here: additions only
 (destroy only your own prefix's actors at the start; Removes: nothing), every spot checked
 with Scripts/city_clear.py, stay in your job's places ("the big parks"), scripts only, no
@@ -56,6 +74,7 @@ Run in the live editor (PC session only, after the parks it sits between):
 Log: par_waterfall_bars.txt next to this script. Safe to re-run: it destroys every pwbx_
 actor first (after every reused asset path has loaded, so a missing asset stops the run
 before anything is destroyed).
+Model: Qwen4-35B-A3B-oQ4e-mtp (job 540 photoreal pass)
 """
 
 import math
@@ -95,24 +114,21 @@ MATS = {
     "stonedark": [PLZ + "M_PLZ_StoneDark", PLZ + "M_PLZ_Black"],
     "palestone": [SF + "M_SF_PaleStone", PLZ + "M_PLZ_White"],
     "white": [PLZ + "M_PLZ_White"],
-    "concrete": [PLZ + "M_PLZ_Concrete"],
     "water": [PLZ + "M_PLZ_Water", BAY + "M_Bay_Water"],
     "jet": [PLZ + "M_PLZ_Jet", PLZ + "M_PLZ_Glow"],
     "glow": [SG + "M_SGN_GlowWarm", LX + "M_Lifex_BulbWarm"],
     "black": [SF + "M_SF_Black", LX + "M_Lifex_Black"],
     "blackmetal": [SF + "M_SF_BlackMetal", PLZ + "M_PLZ_DarkMetal"],
-    "darkmetal": [PLZ + "M_PLZ_DarkMetal", SF + "M_SF_BlackMetal"],
     "steel": [LX + "M_Lifex_BrushedSteel", PLZ + "M_PLZ_Steel"],
     "brass": [SF + "M_SF_BrassGold", LX + "M_Lifex_Bronze"],
     "glass": [SF + "M_SF_Glass", RB + "M_RB_Glass"],
     "foliage": [SF + "M_SF_Foliage", LX + "M_Lifex_LeafA"],
+    "slat": [PD + "M_ParkX_BenchSlat"],
     "bottle": [SF + "M_SF_Bottle", SF + "M_SF_Glass"],
     "bulb": [LX + "M_Lifex_BulbWarm"],
     "lantern": [RB + "M_RB_Lantern", LX + "M_Lifex_BulbWarm"],
     "shelfglow": [LX + "M_Lifex_ShelfGlow", SG + "M_SGN_GlowWarm"],
-    "counterglow": [LX + "M_Lifex_CounterGlow", LX + "M_Lifex_BulbWarm"],
     "soil": [LX + "M_Lifex_Soil", PLZ + "M_PLZ_Soil"],
-    "lawn": [RB + "M_RBT_Lawn", PD + "MI_ParkX_Grass"],
     "leaf": [PD + "MI_ParkX_Leaf_plane", LX + "M_Lifex_LeafA"],
     "leaf2": [PD + "MI_ParkX_Leaf_lime", PD + "MI_ParkX_Leaf_plane"],
     "leaf3": [PD + "MI_ParkX_Leaf_oak", PD + "MI_ParkX_Leaf_orn"],
@@ -123,11 +139,7 @@ MATS = {
     "flowerwhite": [LX + "M_Lifex_FlowerWhite", PD + "M_ParkX_Bloom"],
     "flowerred": [LX + "M_Lifex_FlowerRed", PD + "M_ParkX_Bloom"],
     "flowergold": [LX + "M_Lifex_FlowerGold", LX + "M_Lifex_Bloom"],
-    "bark": [PD + "MI_ParkX_BarkDark", LX + "M_Lifex_Bark"],
     "planter": [LX + "M_Lifex_PlanterStone", SF + "M_SF_Planter"],
-    "cushion_sage": [LX + "M_Lifex_UmbSage"],
-    "cushion_navy": [LX + "M_Lifex_UmbNavy"],
-    "cushion_cream": [LX + "M_Lifex_UmbCream"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
@@ -161,6 +173,14 @@ LEAF_MESH_A = "/Game/Bay/ParkDetail/SM_ParkX_LeafA"
 LEAF_MESH_B = "/Game/Bay/ParkDetail/SM_ParkX_LeafB"
 PALM_MESH = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB_MESH = "/Game/Exterior/Props/SM_ext_shrub"
+# Photoreal pass (job 540): real meshes for the pieces that were engine shapes.
+ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"  # foot z 0, rim top z 50, r 61 at scale 1
+SLAT_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"   # 180 long, 9 deep, 4 thick, centred, eased edges
+SLAT_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"   # 180 long, 3 deep, 8 thick, centred
+BENCH_BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"        # 100 cm chamfered steel bar, centred
+TERRX_ROCKS = ("/Game/Bay/TerrainDetail/SM_Terrx_Rock1", "/Game/Bay/TerrainDetail/SM_Terrx_Rock2")
+WALLX_STONES = tuple("/Game/Bay/SeawallDetail/SM_Wallx_Stone%d" % i for i in range(6))
+ROCK_MESHES = TERRX_ROCKS + WALLX_STONES
 
 
 def log(msg):
@@ -189,7 +209,8 @@ def load_materials():
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required text material missing: {TEXT_MAT}")
-    for mesh_path in (LEAF_MESH_A, LEAF_MESH_B, PALM_MESH, SHRUB_MESH):
+    for mesh_path in (LEAF_MESH_A, LEAF_MESH_B, PALM_MESH, SHRUB_MESH, ROUND_PLANTER,
+                      SLAT_SEAT, SLAT_BACK, BENCH_BAR) + ROCK_MESHES:
         if not eal.does_asset_exist(mesh_path):
             raise RuntimeError(f"required mesh missing: {mesh_path}")
     log(f"materials: {len(M)} existing materials loaded, none created")
@@ -459,10 +480,13 @@ def keepout(x, y):
 
 # ------------------------------------------------------------------ small parts
 def boulder(f, rng, lx, ly, z0, s):
-    """A half-buried irregular rock."""
-    f.ell("boulder", rng.choice(("stone", "stonedark", "granite")), lx, ly, z0 + s * 0.28,
-          s * rng.uniform(0.85, 1.2), s * rng.uniform(0.7, 1.05), s * rng.uniform(0.42, 0.62),
-          yaw=rng.uniform(0.0, 360.0))
+    """A half-buried irregular rock: a real faceted rock mesh (SM_Terrx_Rock / SM_Wallx_Stone)
+    at the old ellipsoid's size and spot, never a smooth ball (photoreal pass, job 540)."""
+    f.mesh("boulder", rng.choice(ROCK_MESHES), rng.choice(("stone", "stonedark", "granite")),
+           lx, ly, z0 + s * 0.28, yaw=rng.uniform(0.0, 360.0),
+           pitch=rng.uniform(-8.0, 8.0), roll=rng.uniform(-8.0, 8.0),
+           sx=s * rng.uniform(0.85, 1.2) / 50.0, sy=s * rng.uniform(0.7, 1.05) / 50.0,
+           sz=s * rng.uniform(0.42, 0.62) / 42.0)
     bump("boulders")
 
 
@@ -505,15 +529,17 @@ def lantern_post(f, rng, lx, ly, z0):
 
 
 def bench(f, rng, lx, ly, z0, yaw):
-    """A park bench, 1.8 m: pale slats on black end frames; it faces local -x of its turn."""
+    """A park bench, 1.8 m: pale-grey composite slats (SM_ParkX_SlatSeat/SlatBack) on black
+    steel frames (SM_ParkX_Bar), the out_park.py bench construction, no engine cubes;
+    it faces local -x of its turn (photoreal pass, job 540)."""
     bf = f.sub(lx, ly, yaw, 0.0)
     for k in range(3):
-        bf.box("bench_slat", "white", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
-    bf.box("bench_back_a", "white", 22.0, 0.0, 58.0, 68.0, 3.0, 180.0)
-    bf.box("bench_back_b", "white", 22.0, 0.0, 74.0, 84.0, 3.0, 180.0)
+        bf.mesh("bench_slat", SLAT_SEAT, "slat", -18.0 + k * 14.0, 0.0, 44.0)
+    for k in range(2):
+        bf.mesh("bench_back", SLAT_BACK, "slat", 22.0, 0.0, 63.0 + k * 16.0)
     for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "blackmetal", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "blackmetal", 24.0, sy, 45.0, 86.0, 5.0, 6.0)
+        bf.mesh("bench_frame", BENCH_BAR, "blackmetal", 0.0, sy, 23.0, sx=0.46, sy=0.06, sz=0.46)
+        bf.mesh("bench_frame", BENCH_BAR, "blackmetal", 24.0, sy, 65.5, sx=0.05, sy=0.06, sz=0.41)
     bump("benches")
 
 
@@ -532,12 +558,17 @@ def shrub(f, rng, lx, ly, z0, s=1.0):
 
 
 def fern_clump(f, rng, lx, ly, z0, s=1.0):
-    for _ in range(4):
+    """A fern clump: a low dark heart under three SM_ParkX_LeafA/B leaf-card clusters,
+    not flattened leaf ellipsoids that read as green discs (photoreal pass, job 540)."""
+    f.ell("fern_heart", "fern", lx, ly, z0 + 6.0 * s, 22.0 * s, 22.0 * s, 6.0 * s)
+    for _ in range(3):
         a = rng.uniform(0.0, 360.0)
         dx, dy = rel(0.0, 0.0, a, rng.uniform(0.0, 20.0) * s, 0.0)
-        f.ell("fern", rng.choice(("fern", "leaf", "leaf2")), lx + dx, ly + dy,
-              z0 + rng.uniform(10.0, 22.0) * s, rng.uniform(16.0, 26.0) * s,
-              rng.uniform(16.0, 26.0) * s, rng.uniform(8.0, 13.0) * s, yaw=a)
+        fs = rng.uniform(0.5, 0.7) * s
+        f.mesh("fern", LEAF_MESH_A if rng.random() < 0.5 else LEAF_MESH_B,
+               rng.choice(("fern", "leaf", "leaf2")), lx + dx, ly + dy,
+               z0 + rng.uniform(12.0, 18.0) * s, yaw=a,
+               sx=fs, sy=fs * rng.uniform(0.9, 1.1), sz=fs * rng.uniform(0.26, 0.34))
     bump("ferns")
 
 
@@ -693,12 +724,12 @@ def build_deck(f, rng, name):
     for lx in (-440.0, -220.0, 0.0, 220.0, 440.0):
         df.box("rail_post", "steel", lx, -hd + 4.0, 8.0, 118.0, 6.0, 6.0)
     df.box("rail_shoe_s", "steel", 0.0, -hd + 4.0, 8.0, 30.0, DECK_W - 30.0, 10.0)
-    df.box("rail_glass_s", "glass", 0.0, -hd + 4.0, 30.0, 108.0, DECK_W - 30.0, 2.0)
+    df.box("rail_glass_s", "glass", 0.0, -hd + 4.0, 30.0, 118.0, DECK_W - 30.0, 2.0)  # meets the top rail
     df.box("rail_top_s", "steel", 0.0, -hd + 4.0, 118.0, 124.0, DECK_W - 20.0, 8.0)
     for ly in (-330.0, -165.0, 0.0, 165.0, 330.0):
         df.box("rail_post", "steel", -hw + 4.0, ly, 8.0, 118.0, 6.0, 6.0)
     df.box("rail_shoe_w", "steel", -hw + 4.0, 0.0, 8.0, 30.0, 10.0, DECK_D - 30.0)
-    df.box("rail_glass_w", "glass", -hw + 4.0, 0.0, 30.0, 108.0, 2.0, DECK_D - 30.0)
+    df.box("rail_glass_w", "glass", -hw + 4.0, 0.0, 30.0, 118.0, 2.0, DECK_D - 30.0)  # meets the top rail
     df.box("rail_top_w", "steel", -hw + 4.0, 0.0, 118.0, 124.0, 8.0, DECK_D - 20.0)
     # counter along the north side, stools facing it
     df.box("bar_body", "stone", 0.0, 220.0, 8.0, 104.0, 380.0, 60.0)
@@ -718,6 +749,7 @@ def build_deck(f, rng, name):
         df.cyl("stool_seat", "white", sx, 130.0, 74.0, 82.0, 17.0)
         df.cyl("stool_pole", "blackmetal", sx, 130.0, 8.0, 76.0, 3.0)
         df.cyl("stool_base", "blackmetal", sx, 130.0, 8.0, 11.0, 18.0)
+        df.cyl("stool_ring", "blackmetal", sx, 130.0, 30.0, 33.0, 14.0)   # foot ring (job 540)
     bump("stools")
     # back bar against the north hedge: foliage wall, glass shelves, lit bottles, glow
     df.box("back_base", "stone", 0.0, 312.0, 8.0, 92.0, 360.0, 42.0)
@@ -762,10 +794,10 @@ def build_deck(f, rng, name):
                    seg, 0.6, yaw=0.0,
                    pitch=-math.degrees(math.acos(max(-1.0, min(1.0, (p1[2] - p0[2]) / seg)))))
             df.ell("festoon_bulb", "bulb", p1[0], ay, p1[2] - 4.0, 3.0, 3.0, 4.5)
-    # hanging lanterns under the pergola
+    # hanging lanterns under the pergola (cords reach the rafter undersides at 292, job 540)
     for k in range(3):
         lx = -160.0 + k * 160.0
-        df.cyl("hang_cord", "blackmetal", lx, 190.0, 240.0, 288.0, 0.8)
+        df.cyl("hang_cord", "blackmetal", lx, 190.0, 240.0, 292.0, 0.8)
         df.cyl("hang_cap", "blackmetal", lx, 190.0, 232.0, 240.0, 9.0)
         df.ell("hang_body", "lantern", lx, 190.0, 222.0, 9.0, 9.0, 12.0)
         df.cyl("hang_base", "blackmetal", lx, 190.0, 208.0, 212.0, 6.0)
@@ -775,28 +807,36 @@ def build_deck(f, rng, name):
         df.box("sofa_back", "white", -300.0, -160.0 + sy * 92.0, 40.0, 78.0, 170.0, 10.0)
         for ex in (-80.0, 80.0):
             df.box("sofa_arm", "white", -300.0 + ex, -160.0 + sy * 60.0, 40.0, 58.0, 10.0, 66.0)
-    df.cyl("lounge_table", "counterglow", -300.0, -160.0, 44.0, 50.0, 40.0)
+    df.cyl("lounge_table", "palestone", -300.0, -160.0, 44.0, 50.0, 40.0)   # was a glowing top (job 540)
     df.cyl("lounge_stem", "blackmetal", -300.0, -160.0, 8.0, 44.0, 3.0)
+    df.cyl("lounge_candle", "lantern", -300.0, -160.0, 50.0, 62.0, 4.0)
     df.cyl("fire_bowl", "blackmetal", -140.0, -160.0, 8.0, 34.0, 34.0)
     df.cyl("fire_glow", "glow", -140.0, -160.0, 34.0, 38.0, 28.0)
     df.ell("fire_flame", "glow", -140.0, -160.0, 52.0, 12.0, 12.0, 16.0)
-    # planters at the deck corners with ferns
+    # planters at the deck corners: the lathe-turned SM_Lifex_RoundPlanter (foot z 0, rim top
+    # z 50, r 61 at scale 1, scaled to r 55) with soil just under the rim and a fern clump;
+    # the old square box planters read as concrete blocks (photoreal pass, job 540)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             px, py = sx * (hw - 60.0), sy * (hd - 60.0)
             if sy < 0 and sx < 0:
                 continue    # leave the lounge corner planting to the hedge side
-            df.box("deck_planter", "planter", px, py, 8.0, 48.0, 90.0, 90.0)
-            df.box("deck_soil", "soil", px, py, 44.0, 48.0, 74.0, 74.0)
-            fern_clump(df, rng, px, py, 48.0, 1.0)
+            rs = 55.0 / 61.0
+            rim = 50.0 * rs
+            df.mesh("deck_planter", ROUND_PLANTER, "planter", px, py, 8.0, sx=rs, sy=rs, sz=rs)
+            df.cyl("deck_soil", "soil", px, py, 8.0 + rim - 6.0, 8.0 + rim - 2.0, 45.0)
+            fern_clump(df, rng, px, py, 8.0 + rim - 4.0, 0.9)
     # hedge screen on the lawn behind the back bar (clear of the deck and the wall)
     for k in range(5):
         df.box("deck_hedge", "hedge", -200.0 + k * 100.0, 405.0, 0.0, 140.0, 80.0, 60.0)
         df.ell("deck_hedge_top", "hedge", -200.0 + k * 100.0, 405.0, 148.0, 42.0, 32.0, 16.0)
-    # lit fascia name over the back bar, facing the deck (local -y)
-    df.box("bar_sign_panel", "black", 0.0, 316.0, 238.0, 286.0, 340.0, 12.0)
-    df.box("bar_sign_glow", "glow", 0.0, 308.5, 244.0, 274.0, 2.0, 320.0)
-    df.text("bar_name", name, 0.0, 305.0, 256.0, 26.0, (255, 244, 224), yaw=-90.0)
+    # lit fascia name over the back bar, facing the deck (local -y). Job 540: the panel top
+    # drops from 286 to 274 so it clears the pergola beam (278-292 at ly 320), it butts the
+    # back wall (front face at 325) with a 5 mm bite so the faces never fight, and the glow
+    # strip and lettering sit flush on its front face.
+    df.box("bar_sign_panel", "black", 0.0, 318.0, 238.0, 274.0, 340.0, 15.0)
+    df.box("bar_sign_glow", "glow", 0.0, 310.0, 242.0, 270.0, 2.0, 320.0)
+    df.text("bar_name", name, 0.0, 308.0, 256.0, 26.0, (255, 244, 224), yaw=-90.0)
     df.light("bar_light", 0.0, 150.0, 220.0, 420.0, 900.0, (255, 200, 140))
     df.light("lounge_light", -220.0, -160.0, 190.0, 260.0, 700.0, (255, 190, 130))
     bump("bar decks")
