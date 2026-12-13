@@ -214,7 +214,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 293 | `amen_gardens` | Apartment amenities (add-only): Garden District terrace apartments: sky garden terraces, rooftop infinity pools, a garden lagoon with a waterfall | `amgdx_` | `City/Amenities/Gardens` | 115, 253 (PC order) | done |
 | 294 | `amen_hillside` | Apartment amenities (add-only): Hillside villas: cliff-edge infinity pools, a grotto pool under a waterfall, a slide down the slope into a splash pool | `amhlx_` | `City/Amenities/Hillside` | 117, 251 (PC order) | done |
 | 295 | `amen_estates` | Apartment amenities (add-only): The Estates: infinity and swim-up pools on the mansion lots, a private beach club lagoon with slides in the estate park | `amesx_` | `City/Amenities/Estates` | 193, 264 (PC order) | done |
-| 296 | `amen_lakeside` | Apartment amenities (add-only): Lakeside lofts: floating pool decks on the lake, a slide off the boathouse into the water, a lakeside beach | `amlkx_` | `City/Amenities/Lakeside` | 191 (PC order) | open |
+| 296 | `amen_lakeside` | Apartment amenities (add-only): Lakeside lofts: floating pool decks on the lake, a slide off the boathouse into the water, a lakeside beach | `amlkx_` | `City/Amenities/Lakeside` | 191 (PC order) | done |
 | 297 | `amen_uptown` | Apartment amenities (add-only): Uptown luxury towers: rooftop infinity pools with glass edges, sky lounges, a rooftop helipad club | `amupx_` | `City/Amenities/Uptown` | 35, 237 (PC order) | open |
 | 298 | `amen_downtown` | Apartment amenities (add-only): Downtown residential and real buildings (bldk_, entx_, hqk_ copies): rooftop pools, sky gardens, roof cabanas | `amdtx_` | `City/Amenities/Downtown` | 23, 265 (PC order) | done |
 | 299 | `amen_waterpark` | Apartment amenities (add-only): A public water park by the Lagoon Resort: a big wave pool with a beach, a lazy river, six or more slide towers, kids' splash zone | `amwpx_` | `City/Amenities/Waterpark` | 198 (PC order) | open |
@@ -223,7 +223,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 302 | `park_out_north` | Parking fix on out_north.py (base: main): hide the garage; see Parking | `onorx_` | `City/Outskirts/North` |  | done |
 | 303 | `park_out_south` | Parking fix on out_south.py (base: main): hide the garage; see Parking | `osoux_` | `City/Outskirts/South` |  | open |
 | 304 | `park_r2_sports` | Parking fix on r2_sports.py (base: main): hide the garage; see Parking | `sptx_` | `City/Ring2/Sports` |  | done |
-| 305 | `park_r3_fashion` | Parking fix on r3_fashion.py (base: main): hide the garage; see Parking | `fshx_` | `City/Ring3/Fashion` |  | open |
+| 305 | `park_r3_fashion` | Parking fix on r3_fashion.py (base: main): hide the garage; see Parking | `fshx_` | `City/Ring3/Fashion` |  | done |
 | 306 | `park_bayx_east_towers` | Parking fix on bayx_east_towers.py (base: main): hide the garage; see Parking | `bxet_` | `Bay/East/Towers` |  | open |
 | 307 | `park_out_northwest` | Parking fix on out_northwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `onwx_` | `City/Outskirts/Northwest` |  | open |
 | 308 | `park_out_southwest` | Parking fix on out_southwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `oswx_` | `City/Outskirts/Southwest` |  | open |
