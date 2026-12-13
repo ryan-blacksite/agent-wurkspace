@@ -36,6 +36,13 @@ candles and fire. No browns on facades, no people, no real brands, invented name
 Run in the live editor (PC session only, after the downtown jobs):
     py "Scripts/hang_business.py"
 Log: hang_business.txt next to this script.
+
+Photoreal pass (pass_hang_business, Dec 13, a different model family from the author): same places, same
+counts, same prefix and folder. Fixes: the cafe planter ran 8.6 m across the venue (through facades and
+into the walk) — now a 28 cm deep line along the street, and the name-sign posts stand on it; the venue
+clearance starts at the lot line so the wine-bar back, bench backs and parasol rims are checked too. Look:
+glass rails run to just under the handrail with a lit rail cap, sign glow strips and pool LEDs sit proud of
+their faces instead of half-buried, and the bar shelf/counter LEDs no longer cast shadows.
 """
 import math
 import os
@@ -136,7 +143,7 @@ def ism_actor(label, sm, mats, xforms, shadow=True):
 
 NO_SHADOW = ("bulb", "wire", "led", "glow", "flame", "lens", "strip", "water", "candle", "sign_glow", "string")
 NO_SHADOW_KEYS = {"table_flame", "side_candle", "cluster_candle", "fire_flame", "bar_pendant_bulb", "pool_led",
-                  "rail_glass"}
+                   "rail_glass", "bar_shelf_led", "bar_led", "rail_led"}
 
 
 class Batch:
@@ -709,7 +716,7 @@ def fire_table(f, M, r, lx, ly, yaw=0.0, w=150.0, d=85.0):
 def sign_at(f, M, text, lx, ly, z, face=0.0, width=160.0, size=26.0, foot=None):
     g = f.sub(lx, ly, face)
     g.box("sign_plate", M["granite"], 0.0, 0.0, z, 3.0, width, 34.0)
-    g.box("sign_glow", M["strip"], 1.6, 0.0, z + 3.0, 0.6, width - 12.0, 0.6, shadow=False)
+    g.box("sign_glow", M["strip"], 2.0, 0.0, z + 3.0, 0.6, width - 12.0, 0.6, shadow=False)
     if foot is not None and z > foot:
         for s in (-width / 2.0 + 12.0, width / 2.0 - 12.0):
             g.box("sign_post", M["dark"], 0.0, s, foot, 2.0, 2.0, z - foot)
@@ -771,8 +778,8 @@ def plunge_pool(f, M, cx, cy, w, d, z0):
     f.box("pool_cope", M["stone"], cx, cy + d / 2.0, z0 + 32.0, w + 6.0, 6.0, 3.0)
     f.box("pool_cope", M["stone"], cx - w / 2.0, cy, z0 + 32.0, 6.0, d - 6.0, 3.0)
     f.box("pool_cope", M["stone"], cx + w / 2.0, cy, z0 + 32.0, 6.0, d - 6.0, 3.0)
-    f.box("pool_led", M["strip"], cx, cy - d / 2.0 + t + 0.6, z0 + 29.0, w - 2.0 * t - 4.0, 1.0, 1.0, shadow=False)
-    f.box("pool_led", M["strip"], cx, cy + d / 2.0 - t - 0.6, z0 + 29.0, w - 2.0 * t - 4.0, 1.0, 1.0, shadow=False)
+    f.box("pool_led", M["strip"], cx, cy - d / 2.0 + t + 1.0, z0 + 29.0, w - 2.0 * t - 4.0, 1.0, 1.0, shadow=False)
+    f.box("pool_led", M["strip"], cx, cy + d / 2.0 - t - 1.0, z0 + 29.0, w - 2.0 * t - 4.0, 1.0, 1.0, shadow=False)
     count("plunge_pools")
 
 
@@ -805,16 +812,17 @@ def glass_rail(f, M, x0, x1, y0, y1, z0, post_mat, h=102.0):
             px, py = ax + (bx - ax) * t0 / ln, ay + (by - ay) * t0 / ln
             f.b.box("rail_post", post_mat, px, py, f.oz + z0 + h / 2.0, 4.0, 4.0, h)
             gx, gy = ax + (bx - ax) * (t0 + t1) / 2.0 / ln, ay + (by - ay) * (t0 + t1) / 2.0 / ln
-            f.b.box("rail_glass", M["rail_glass"], gx, gy, f.oz + z0 + 12.0 + (h - 22.0) / 2.0,
-                    (t1 - t0) - 5.0, 1.5, h - 22.0, yaw)
+            f.b.box("rail_glass", M["rail_glass"], gx, gy, f.oz + z0 + 12.0 + (h - 14.0) / 2.0,
+                    (t1 - t0) - 5.0, 1.5, h - 14.0, yaw)
         cx, cy = (ax + bx) / 2.0, (ay + by) / 2.0
         f.b.box("rail_top", post_mat, cx, cy, f.oz + z0 + h + 1.5, ln - 5.0, 5.0, 3.0, yaw)
+        f.b.box("rail_led", M["strip"], cx, cy, f.oz + z0 + h + 3.5, ln - 5.0, 1.2, 1.0, yaw)
     count("glass_rails")
 
 
 # ================================================================== ground frontages
 def ground_cafe(f, M, r, name):
-    planter_box(f, M, r, 29.0, 0.0, 860.0, 28.0, h=40.0, shrubs=3)
+    planter_box(f, M, r, 29.0, 0.0, 28.0, 860.0, h=40.0, shrubs=3)
     for k, ly in enumerate((-225.0, 225.0)):
         bistro_table(f, M, 132.0, ly, top_r=28.0, top_z=70.0)
         chair(f, M, 132.0, ly - 54.0, face=90.0, fabric=FABRICS[(k + 1) % len(FABRICS)])
@@ -1080,7 +1088,7 @@ def scan_ground(clear, b, M, rng):
                     continue                         # the walk is not flat here (a kerb ramp or a step)
                 z = max(z, za, zb)
                 f0 = Frame(None, wx, wy, z, yaw)
-                x0, x1, y0, y1 = f0.aabb(15.0, 200.0, off - 450.0, off + 450.0)
+                x0, x1, y0, y1 = f0.aabb(0.0, 200.0, off - 450.0, off + 450.0)
                 if not (in_area(x0, y0) and in_area(x1, y1)):
                     continue
                 if clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 330.0, margin=10.0):
@@ -1094,7 +1102,7 @@ def scan_ground(clear, b, M, rng):
         cy = wy + math.sin(math.radians(yaw)) * 107.5
         if any(math.hypot(cx - tx, cy - ty) < 3000.0 for tx, ty in taken):
             continue
-        x0, x1, y0, y1 = Frame(None, wx, wy, z, yaw).aabb(15.0, 200.0, off - 450.0, off + 450.0)
+        x0, x1, y0, y1 = Frame(None, wx, wy, z, yaw).aabb(0.0, 200.0, off - 450.0, off + 450.0)
         if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 330.0, margin=10.0,
                               what="frontage at %s %s" % (block, side)):
             continue
@@ -1225,6 +1233,7 @@ def run():
     b.flush()
     spawn_texts()
     spawn_lights()
+    log("photoreal pass: planter line along the street, venue check from the lot line, taller rail glass with a lit rail cap, proud sign/pool LEDs, no-shadow bar LEDs")
     log("places: %d rooftop, %d courtyard, %d street frontage" % (nr, ni, ng))
     log("built: " + (", ".join("%s %d" % (k, v) for k, v in sorted(placed.items())) or "nothing"))
     log("skipped %d clearance probes that were not clear" % clear.skipped)
