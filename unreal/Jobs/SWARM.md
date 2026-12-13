@@ -196,21 +196,22 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 182 | `pass_r2_gardens_life` | Photoreal pass on r2_gardens_life.py (job 145), edits that script | `gdnl_` | `City/Ring2/Gardens/Life` |  | done (#404) |
 | 183 | `pass_r2_techpark_life` | Photoreal pass on r2_techpark_life.py (job 146), edits that script | `tcpl_` | `City/Ring2/TechPark/Life` |  | done (#413) |
 | 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | done (#405) |
-| 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | open |
+| 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | done (#418) |
 | 186 | `pass_r2_pockets` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` |  | open |
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | open |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
-| 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
+| 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
 | 190 | `ring3_roads` | Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | open |
 | 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | open |
 | 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | open |
 | 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | open |
-| 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | open |
+| 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | done (#420) |
 | 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | open |
 | 196 | `r3_music` | Music Row: a concert hall, live music bar rows with marquees, jazz clubs, record store rows, music lofts | `musx_` | `City/Ring3/Music` | 190 (PC order) | open |
 | 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | open |
 | 198 | `r3_resort` | The Lagoon Resort: a huge lagoon pool with sand edges, resort hotels, cabana rows, a beach club, villas | `rsrx_` | `City/Ring3/Resort` | 190 (PC order) | open |
 | 199 | `fix_pass_r2_sports` | Fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | open |
+| 200 | `fix_r3_fashion` | Fix on r3_fashion.py (base: main): see Fix jobs | `fshx_` | `City/Ring3/Fashion` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -402,6 +403,8 @@ over its original name when it merged. For 132 onward, edit the original script 
 **189 fix_pass_r2_oldtown_life.** The new segmented bike tyres float about 1.5 cm above the ground: with ten segments starting at 0 degrees the lowest segment never reaches local z 0. Turn the ring half a segment, or size it, so the tyre underside touches the ground where `bike_rack()` stands the frame.
 
 **199 fix_pass_r2_sports.** The aquatic hall's new inner side-wall panes are offset along local y, which runs along the hall on the turned long walls, so they sit inside the outer glass. Offset them along local x, toward the hall, to leave a real double-glazing gap.
+
+**200 fix_r3_fashion.** (a) The flagship, hotel and gallery build depth on local x and width on local y, but `find_lot`, the plinth and the clearance claims get `(W, D)` the other way round, so the buildings overhang their plinths unchecked; the rooftop terraces also use width on x and hang past their roofs (hotel terrace to x 1900 over a crown ending at 920). Keep lot, plinth, claims and terraces in the building's own axes. (b) The window and entry frames are solid black-metal boxes in front of the glass, hiding every lit window and glass door. Build them from perimeter bars (or put a backing panel behind the glass instead).
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
