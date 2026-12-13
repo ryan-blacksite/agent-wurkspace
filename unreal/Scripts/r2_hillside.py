@@ -66,6 +66,11 @@ the upper wing's platform (dy 1850 inside the wing's 600..2000 rim); it now sits
 (its rim tucks 100 cm under the wing rim for a clean step, no gap), with its own height from the ground
 under it and its own clearance check and claim, and the forecourt steps now span the real grade change.
 
+Fix job 158 (Dec 13, third fix on this script): the hill hotel forecourt is skipped when any ground sample
+under it is None (it used to be built at a guessed height over nothing), and when the ground under it rises
+above its deck (it used to be clamped to -10 cm and buried under the terrain). Its deck height still comes
+from the highest ground under it + Z_STEP, a step below the wing terrace.
+
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_hillside.py"
 Log: r2_hillside.txt next to this script.
@@ -845,13 +850,22 @@ def build_hotel(b, clear, rng, block, name):
     fc_dy, fc_w, fc_d = 2400.0, 3600.0, 700.0
     fc_wx, fc_wy = rel(s["cx"], s["cy"], s["yaw"], 0.0, fc_dy)
     fgs = sample_ground(clear, fc_wx, fc_wy, fc_w, fc_d, s["yaw"], n=3)
-    top_fc = ((fgs[1] + Z_STEP) - s["base"]) if fgs is not None else -30.0
-    top_fc = min(top_fc, -10.0)
-    top_fc = max(top_fc, s["mn"] - PLINTH_BELOW - s["base"] + 80.0)
+    top_fc = -30.0
+    fc_why = None
+    if fgs is None:                             # Fix job 158: any ground sample missing: no forecourt
+        fc_why = "no ground under it"
+    else:
+        top_fc = min((fgs[1] + Z_STEP) - s["base"], -10.0)
+        top_fc = max(top_fc, s["mn"] - PLINTH_BELOW - s["base"] + 80.0)
+        if fgs[1] > s["base"] + top_fc + 0.5:    # Fix job 158: ground above the deck: don't bury it
+            fc_why = f"ground rises {fgs[1] - s['base'] - top_fc - 0.5:.0f} cm above its deck"
     fx0, fx1, fy0, fy1 = rect_bounds(fc_wx, fc_wy, fc_w + 2 * RIM, fc_d + 2 * RIM, s["yaw"])
-    fc_why = clear.blocked_by(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + top_fc + 700.0)
+    if fc_why is None:
+        why = clear.blocked_by(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + top_fc + 700.0)
+        if why is not None:
+            fc_why = f"blocked by {why}"
     if fc_why is not None:
-        log(f"hotel {name} forecourt skipped: blocked by {fc_why}")
+        log(f"hotel {name} forecourt skipped: {fc_why}")
     claim_site(clear, s)
     if fc_why is None:
         clear.claim(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + top_fc + 700.0)
