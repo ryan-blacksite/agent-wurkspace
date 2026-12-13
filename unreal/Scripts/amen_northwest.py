@@ -42,6 +42,23 @@ checked with city_clear.Clearance(own_prefix="amnwx_") and claimed after; roofs 
 Run in the live editor (PC session only):
     py "Scripts/amen_northwest.py"
 Log: amen_northwest.txt next to this script.
+Model: Muse Spark (job 291 original); photoreal pass job 492 by Muse Spark 1.3 Contributor.
+
+Photoreal pass 492 keeps every pool, garden, lagoon and slide where it is, with these fixes:
+- Roof pools: the paver deck used to run straight across the pool opening and the water sat
+  22 cm under the host roof, so no water showed. The deck is now an open ring round the water,
+  the water sits 6 cm under the deck, and new basin walls line the opening (fix 264 rule).
+- Sky garden pergola: the beams ran across the posts and floated; they now rest post to post
+  and the post-less middle beam is gone.
+- Roof pool daybeds shift 50 cm outward so the turned beds no longer overhang the pool opening.
+- Slide tower: run B's first tread floated 20 cm over the landing (now seated 4 cm into it),
+  the landing gets two support legs, and a railed gangway with legs now bridges run B's top
+  tread to the top platform (it used to stop 250 cm short and 64 cm low) with one gate tread up.
+  Accepted: one tower leg passes through the gangway edge (reads as a structural column) and the
+  gate tread meets the platform rail's corner post (reads as a gate post).
+- Lagoon: skirt walls drop 6 cm so their tops no longer sit coplanar with the sand deck
+  (flicker), the wet band rests 1 cm over the water instead of floating 4 cm, and the beach
+  entry gains a fourth tread that lands under the water.
 """
 import json
 import math
@@ -541,6 +558,10 @@ def m_pool_step(w):
     return [("step", MD().box(-w / 2, w / 2, -15.0, 15.0, -20.0, 0.0, 1.5), "stone_pale")]
 
 
+def m_poolwall(ln):
+    return [("wall", MD().box(-ln / 2, ln / 2, -5.0, 5.0, -70.0, 0.0, 1.0), "stone_pale")]
+
+
 def m_glass_pane(ln, h=107.0):
     return [("pane", MD().box(-ln / 2, ln / 2, -2.0, 2.0, 0.0, h, 0.4), "glass")]
 
@@ -735,7 +756,10 @@ def build_meshes():
             out[piece].append((key, MSH_TMP[tag], mk))
 
     MSH_TMP = {}
-    reg("deckpool", m_pavers(POOL_W + 1200.0, POOL_D + 1200.0))
+    reg("deckpoolNS", m_pavers(POOL_W + 1200.0, 600.0))
+    reg("deckpoolEW", m_pavers(600.0, POOL_D))
+    reg("poolwallL", m_poolwall(POOL_W))
+    reg("poolwallS", m_poolwall(POOL_D))
     reg("deckgarden", m_pavers(GARDEN_W, GARDEN_D))
     reg("copingL", m_coping_strip(POOL_W + 120.0))
     reg("copingS", m_coping_strip(POOL_D))
@@ -937,8 +961,24 @@ def build_roof_pool(clear, b, texts, lights, x, y, z, name):
         return False
     if not deck_supported(clear, x, y, z, hw, hd):
         return False
-    for key, sm, mk in MS["deckpool"]:
-        b.mesh("rpool_%s" % key, sm, MAT[mk], x, y, z + DECK, yaw)
+    # deck as an open ring round the water (never a slab over it): N/S strips full width,
+    # E/W strips between them; basin walls line the opening with tops 2 cm under the deck
+    for sy in (-1.0, 1.0):
+        for key, sm, mk in MS["deckpoolNS"]:
+            wx, wy = rel(x, y, yaw, 0.0, sy * (POOL_D / 2 + 300.0))
+            b.mesh("rpool_deckNS_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z + DECK, yaw)
+    for sx in (-1.0, 1.0):
+        for key, sm, mk in MS["deckpoolEW"]:
+            wx, wy = rel(x, y, yaw, sx * (POOL_W / 2 + 300.0), 0.0)
+            b.mesh("rpool_deckEW_%d_%s" % (int(sx), key), sm, MAT[mk], wx, wy, z + DECK, yaw)
+    for sy in (-1.0, 1.0):
+        for key, sm, mk in MS["poolwallL"]:
+            wx, wy = rel(x, y, yaw, 0.0, sy * POOL_D / 2)
+            b.mesh("rpool_wallL_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z + 6.0, yaw)
+    for sx in (-1.0, 1.0):
+        for key, sm, mk in MS["poolwallS"]:
+            wx, wy = rel(x, y, yaw, sx * POOL_W / 2, 0.0)
+            b.mesh("rpool_wallS_%d_%s" % (int(sx), key), sm, MAT[mk], wx, wy, z + 6.0, yaw + 90.0)
     for sy in (-1.0, 1.0):
         for key, sm, mk in MS["copingL"]:
             wx, wy = rel(x, y, yaw, 0.0, sy * (POOL_D / 2 + 30.0))
@@ -948,21 +988,21 @@ def build_roof_pool(clear, b, texts, lights, x, y, z, name):
             wx, wy = rel(x, y, yaw, sx * (POOL_W / 2 + 30.0), 0.0)
             b.mesh("rpool_copingS_%s" % key, sm, MAT[mk], wx, wy, z + 38.0, yaw + 90.0)
     for key, sm, mk in MS["poolwater"]:
-        b.mesh("rpool_%s" % key, sm, MAT[mk], x, y, z - 22.0, yaw)
+        b.mesh("rpool_%s" % key, sm, MAT[mk], x, y, z + 2.0, yaw)
     for sy in (-1.0, 1.0):
         for key, sm, mk in MS["wetL"]:
             wx, wy = rel(x, y, yaw, 0.0, sy * (POOL_D / 2 - 20.0))
-            b.mesh("rpool_wet_%s" % key, sm, MAT[mk], wx, wy, z - 18.0, yaw)
-    for i, dz in enumerate((0.0, -20.0, -40.0)):
+            b.mesh("rpool_wet_%s" % key, sm, MAT[mk], wx, wy, z + 3.0, yaw)
+    for i, dz in enumerate((0.0, -18.0, -36.0)):
         for key, sm, mk in MS["step"]:
             wx, wy = rel(x, y, yaw, -POOL_W / 2 + 60.0 + i * 32.0, 0.0)
-            b.mesh("rpool_step%d_%s" % (i, key), sm, MAT[mk], wx, wy, z - 6.0 + dz, yaw + 90.0)
+            b.mesh("rpool_step%d_%s" % (i, key), sm, MAT[mk], wx, wy, z + 3.0 + dz, yaw + 90.0)
     for key, sm, mk in MS["paneinf"]:
         wx, wy = rel(x, y, yaw, POOL_W / 2 + 30.0, 0.0)
         b.mesh("rpool_inf_%s" % key, sm, MAT[mk], wx, wy, z + 38.0, yaw + 90.0)
     rng = random.Random(int(round(x)) * 73856093 ^ int(round(y)) * 19349663 ^ 915)
-    for i, (lx, ly) in enumerate(((-POOL_W / 2 - 350.0, -420.0), (-POOL_W / 2 - 350.0, 420.0),
-                                  (POOL_W / 2 + 350.0, -420.0), (POOL_W / 2 + 350.0, 420.0))):
+    for i, (lx, ly) in enumerate(((-POOL_W / 2 - 350.0, -470.0), (-POOL_W / 2 - 350.0, 470.0),
+                                  (POOL_W / 2 + 350.0, -470.0), (POOL_W / 2 + 350.0, 470.0))):
         wx, wy = rel(x, y, yaw, lx, ly)
         for key, sm, mk in MS["daybed"]:
             b.mesh("rpool_bed%d_%s" % (i, key), sm, MAT[mk], wx, wy, z + DECK, yaw + (90.0 if i % 2 else 0.0))
@@ -1016,10 +1056,11 @@ def build_sky_garden(clear, b, texts, lights, x, y, z, name):
         wx, wy = rel(x, y, yaw, 480.0 + lx, ly)
         for key, sm, mk in MS["ppost"]:
             b.mesh("gard_pgpost%d_%s" % (i, key), sm, MAT[mk], wx, wy, z + DECK)
-    for i, off in enumerate((-160.0, 0.0, 160.0)):
+    # beams run post to post along x, seated on the post tops (the middle beam had no posts)
+    for i, off in enumerate((-160.0, 160.0)):
         wx, wy = rel(x, y, yaw, 480.0, off)
         for key, sm, mk in MS["pbeam4"]:
-            b.mesh("gard_pgbeam%d_%s" % (i, key), sm, MAT[mk], wx, wy, z + DECK + 286.0, yaw + 90.0)
+            b.mesh("gard_pgbeam%d_%s" % (i, key), sm, MAT[mk], wx, wy, z + DECK + 280.0, yaw)
     wx, wy = rel(x, y, yaw, 480.0, 0.0)
     for key, sm, mk in MS["sofa"]:
         b.mesh("gard_sofa_%s" % key, sm, MAT[mk], wx, wy, z + DECK, yaw + 180.0)
@@ -1095,15 +1136,16 @@ def build_lagoon_complex(clear, b, texts, lights, cx, cy, z0, yaw):
     for key, sm, mk in MS["sandLink"]:
         wx, wy = rel(cx, cy, yaw, 1350.0, 0.0)
         b.mesh("lagoon_link_%s" % key, sm, MAT[mk], wx, wy, z0 + 30.0, yaw)
-    # skirt walls round the site so the deck never floats over a dip
+    # skirt walls round the site so the deck never floats over a dip (tops 6 cm under the
+    # sand deck so no faces sit coplanar with it)
     for sy in (-1.0, 1.0):
         for key, sm, mk in MS["skirtL"]:
             wx, wy = rel(cx, cy, yaw, (SITE_X0 + SITE_X1) / 2, sy * SITE_Y1)
-            b.mesh("lagoon_skirtL_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z0 + 30.0, yaw)
+            b.mesh("lagoon_skirtL_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z0 + 24.0, yaw)
     for sx in (-1.0, 1.0):
         for key, sm, mk in MS["skirtS"]:
             wx, wy = rel(cx, cy, yaw, SITE_X0 if sx < 0 else SITE_X1, 0.0)
-            b.mesh("lagoon_skirtS_%d_%s" % (int(sx), key), sm, MAT[mk], wx, wy, z0 + 30.0, yaw)
+            b.mesh("lagoon_skirtS_%d_%s" % (int(sx), key), sm, MAT[mk], wx, wy, z0 + 24.0, yaw)
     # water 60 cm below the deck + wet dark band at the rim (long sides only, butted: no overlap flicker)
     wx, wy = rel(cx, cy, yaw, LAG_CX, 0.0)
     for key, sm, mk in MS["lagoonwater"]:
@@ -1111,9 +1153,9 @@ def build_lagoon_complex(clear, b, texts, lights, cx, cy, z0, yaw):
     for sy in (-1.0, 1.0):
         for key, sm, mk in MS["lagoonwet"]:
             wx, wy = rel(cx, cy, yaw, LAG_CX, sy * LAG_WATER_D / 2)
-            b.mesh("lagoon_wet_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z0 - 26.0, yaw)
-    # entry steps at the west end + swim-up bar and stools in the north shallows
-    for i, dz in enumerate((0.0, -18.0, -36.0)):
+            b.mesh("lagoon_wet_%d_%s" % (int(sy), key), sm, MAT[mk], wx, wy, z0 - 29.0, yaw)
+    # entry steps at the west end, the last tread landing under the water
+    for i, dz in enumerate((0.0, -18.0, -36.0, -54.0)):
         for key, sm, mk in MS["lagoonstep"]:
             wx, wy = rel(cx, cy, yaw, LAG_CX - LAG_WATER_W / 2 + 200.0 + i * 34.0, 0.0)
             b.mesh("lagoon_step%d_%s" % (i, key), sm, MAT[mk], wx, wy, z0 + 10.0 + dz, yaw + 90.0)
@@ -1179,9 +1221,23 @@ def build_lagoon_complex(clear, b, texts, lights, cx, cy, z0, yaw):
     wx, wy = rel(cx, cy, yaw, stair_x, 350.0)
     for key, sm, mk in MS["landing"]:
         b.mesh("slide_%s" % key, sm, MAT[mk], wx, wy, z0 + 620.0, yaw)
+    for i, (ox, oy) in enumerate(((-150.0, 150.0), (150.0, 150.0))):
+        lx, ly = rel(cx, cy, yaw, stair_x + ox, 350.0 + oy)
+        b.mesh("slide_land_leg%d" % i, MS["leg"][0][1], MAT["steel"], lx, ly, z0 + 20.0, yaw, 0.5)
     for i in range(8):
         wx, wy = rel(cx, cy, yaw, stair_x, 350.0 - i * 100.0)
-        b.mesh("slide_stairB%d" % i, MSH_STAIR[i], MAT["steel"], wx, wy, z0 + 700.0, yaw)
+        b.mesh("slide_stairB%d" % i, MSH_STAIR[i], MAT["steel"], wx, wy, z0 + 676.0, yaw)
+    # run B used to stop 250 cm short of the top platform and 64 cm under it: a steel gangway
+    # on legs bridges the last tread to the platform, with one gate tread up through the rail line
+    gx, gy = rel(cx, cy, yaw, stair_x + 350.0, -300.0)
+    for key, sm, mk in MS["landing"]:
+        b.mesh("slide_gangway_%s" % key, sm, MAT[mk], gx, gy, z0 + 1156.0, yaw)
+    for i, (ox, oy) in enumerate(((-150.0, -200.0), (150.0, -200.0), (-150.0, 200.0), (150.0, 200.0))):
+        lx, ly = rel(gx, gy, yaw, ox, oy)
+        b.mesh("slide_gangway_leg%d" % i, MS["leg"][0][1], MAT["steel"], lx, ly, z0 + 20.0, yaw,
+               (1156.0 - 20.0) / 1200.0)
+    wx, wy = rel(cx, cy, yaw, TOW_CX - 450.0, -300.0)
+    b.mesh("slide_gate_step", MSH_STAIR[1], MAT["steel"], wx, wy, z0 + 1100.0, yaw)
     put_sign(b, texts, cx, cy, z0 + 20.0, yaw, TOW_CX - 900.0, 0.0, "SLIDE TOWER")
     # --- two flumes off the top platform, running west into the lagoon shallows
     for k, pts in enumerate(flume_pts):
