@@ -32,7 +32,9 @@ Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with wlnl_, and nothing else. It never
   moves, hides, deletes, re-materials or rescales anything it did not make. Its "Removes" is nothing, and it
   hides nothing.
-- Every piece stands on clear.ground(x, y). A spot with no ground is skipped and logged.
+- Every piece stands on safe_ground(x, y): clear.ground(x, y) filtered by fix 156, which rejects a hit on
+  a wlnx_ building part that is not a ground-level surface (plinth, paving, deck, floor, terrace, runner, lawn,
+  path) or on any water surface (pool, pond, fountain, jet). A rejected or missing ground spot is skipped and logged.
 - Everything stays inside the wellness district's blocks (block_inner: the block inset by EDGE_KEEP on every side,
   the same line job 118 builds to), so job 112's future streets, sidewalks and lamps stay clear.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
@@ -351,6 +353,66 @@ def find_waters():
     return out
 
 
+# Fix 156: Clearance.ground() takes the top of whatever the trace hits, so a roof slab or a pool/pond/fountain
+# water surface counts as ground and gap lanterns/benches/reeds can land on hotel roofs or in pools
+# (for example gap lantern B-N6 2). Filter the hit by actor label prefix: a hit on a wlnx_ building part that is
+# not a ground-level surface, or on any water surface, is rejected and the spot is skipped.
+WATER_HIT_KEYS = ("water", "pond", "pool", "fountain", "jet")
+# wlnx_ ground-level surfaces life may stand on (plinth caps, paving, decks, floors, runners, lawns, paths).
+# Everything else starting with wlnx_ (roofs, crowns, parapets, walls, glass, furniture, planters) is a building
+# hit and is rejected, so lanterns never land on hotel roofs.
+ALLOWED_WLNX_GROUND = ("plinth", "pave", "deck", "floor", "terrace", "runner", "lawn", "path")
+
+
+def ground_hit(clear, x, y, z_top=60000.0):
+    """(z, actor) of what clear.ground(x, y) would stand on, with the hit actor kept so the caller can reject
+    roofs and water by label. Mirrors Clearance.ground's HLOD and mid-obstacle skips."""
+    if clear._ignore is None:
+        clear._ignore = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
+    ignore = list(clear._ignore)
+    for _ in range(12):
+        r = unreal.SystemLibrary.line_trace_single(clear.world, unreal.Vector(x, y, z_top),
+                                                    unreal.Vector(x, y, -20000.0),
+                                                    unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
+                                                    unreal.DrawDebugTrace.NONE, True)
+        h = CC.hit_of(r)
+        if h is None:
+            return None, None
+        t = h.to_tuple()
+        if not t[0]:
+            return None, None
+        z = t[5].z
+        a = t[9] if len(t) > 9 else None
+        if a is None:
+            return z, None
+        label = a.get_actor_label()
+        if a.get_class().get_name().startswith(CC._SKIP_CLASSES) or "HLOD" in label \
+                or clear._obstacle_top(x, y, z):
+            ignore.append(a)
+            continue
+        return z, a
+    return None, None
+
+
+def safe_ground(clear, x, y, what):
+    """Ground filtered for fix 156: None (and a logged skip) when the trace hits a building roof/structure or
+    any water surface; otherwise the ground z. Ground-level wlnx_ paving/plinth/deck is kept so poolside and
+    terrace dressing still places on the baths/cafe/court terraces."""
+    gz, actor = ground_hit(clear, x, y)
+    if gz is None:
+        log(f"skip {what}: no ground")
+        return None
+    label = actor.get_actor_label() if actor is not None else ""
+    low = label.lower()
+    if any(k in low for k in WATER_HIT_KEYS):
+        log(f"skip {what}: ground is water ({label})")
+        return None
+    if label.startswith("wlnx_") and not any(a in low for a in ALLOWED_WLNX_GROUND):
+        log(f"skip {what}: ground is a building ({label})")
+        return None
+    return gz
+
+
 # ------------------------------------------------------------------ the five pieces
 def lounger(f, lx, ly, z0, yaw, towel=True):
     """A poolside lounger: a low reclined chaise in white with a dark frame, and a rolled cream towel."""
@@ -430,9 +492,8 @@ def steam_vent(f, lx, ly, z0):
 # ------------------------------------------------------------------ placement (every spot checked, then claimed)
 def place_lounger_pair(b, clear, px, py, yaw, what):
     """Two loungers side by side with a side table between, facing local +x (toward the water)."""
-    gz = clear.ground(px, py)
+    gz = safe_ground(clear, px, py, what)
     if gz is None:
-        log(f"skip {what}: no ground")
         return False
     hx = hy = 200.0
     why = clear.blocked_by(px - hx, px + hx, py - hy, py + hy, gz + 5.0, gz + 170.0)
@@ -452,9 +513,8 @@ def place_lounger_pair(b, clear, px, py, yaw, what):
 
 
 def place_vent(b, clear, px, py, what):
-    gz = clear.ground(px, py)
+    gz = safe_ground(clear, px, py, what)
     if gz is None:
-        log(f"skip {what}: no ground")
         return False
     why = clear.blocked_by(px - 150.0, px + 150.0, py - 150.0, py + 150.0, gz + 5.0, gz + 520.0)
     if why:
@@ -466,9 +526,8 @@ def place_vent(b, clear, px, py, what):
 
 
 def place_lantern(b, clear, px, py, what, h=260.0):
-    gz = clear.ground(px, py)
+    gz = safe_ground(clear, px, py, what)
     if gz is None:
-        log(f"skip {what}: no ground")
         return False
     why = clear.blocked_by(px - 70.0, px + 70.0, py - 70.0, py + 70.0, gz + 5.0, gz + h + 60.0)
     if why:
@@ -480,9 +539,8 @@ def place_lantern(b, clear, px, py, what, h=260.0):
 
 
 def place_bench(b, clear, px, py, yaw, what):
-    gz = clear.ground(px, py)
+    gz = safe_ground(clear, px, py, what)
     if gz is None:
-        log(f"skip {what}: no ground")
         return False
     along, across = (150.0, 90.0) if yaw % 180 == 0 else (90.0, 150.0)
     why = clear.blocked_by(px - along, px + along, py - across, py + across, gz + 5.0, gz + 120.0)
@@ -495,9 +553,8 @@ def place_bench(b, clear, px, py, yaw, what):
 
 
 def place_reeds(b, clear, rng, px, py, yaw, what, w=260.0, d=120.0):
-    gz = clear.ground(px, py)
+    gz = safe_ground(clear, px, py, what)
     if gz is None:
-        log(f"skip {what}: no ground")
         return False
     along, across = (w / 2.0 + 40.0, d / 2.0 + 40.0) if yaw % 180 == 0 else (d / 2.0 + 40.0, w / 2.0 + 40.0)
     why = clear.blocked_by(px - along, px + along, py - across, py + across, gz + 5.0, gz + 260.0)
