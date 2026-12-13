@@ -67,6 +67,56 @@ DISTRICTS = {
 # Mix per district: what fraction of its blocks get each use (rounded; at least one park and one garage per district).
 MIX = {"midrise": 0.45, "housing": 0.30, "shops": 0.10, "park": 0.10, "parking": 0.05}
 
+# ------------------------------------------------------------------ ring 2 (Dec 13, jobs 112-118)
+# Ryan (Dec 12): "tomorrow when I wake up I want to see a whole bunch of new fucking districts in this city looking
+# good." A second ring of blocks round the outskirts at the same pitch (90 m blocks, 30 m streets), so every street
+# lines up again. Nobody has checked that the landscape reaches all of it: where Clearance.ground() finds no ground, or
+# only water, skip the spot and log it. Same rules as ring 1: follow the ground, plinths, SLOPE_*, EDGE_KEEP.
+COLS_RING2 = {                     # west of column G; the street between G and H is ring 1's outer edge road
+    "H": (-100330.0, -91330.0),
+    "I": (-112330.0, -103330.0),
+}
+ROWS_RING2 = {                     # north of N5 (past the north edge road) and south of S6 (past the south edge road)
+    "N6": (61500.0, 70500.0),
+    "N7": (73500.0, 82500.0),
+    "S7": (-82500.0, -73500.0),
+    "S8": (-94500.0, -85500.0),
+}
+ALL_COLS.update(COLS_RING2)
+ALL_ROWS.update(ROWS_RING2)
+OUTER_RING2 = (-115330.0, -7330.0, -97500.0, 85500.0)   # the whole city once ring 2 is built (streets included)
+
+# Ring 2's new streets (job 112 builds all of them, joined to ring 1's edge roads where they meet).
+RING2_AVENUES = [
+    (-103330.0, -100330.0, -97500.0, 85500.0),    # between H and I
+    (-115330.0, -112330.0, -97500.0, 85500.0),    # the new outer edge road
+] + [  # every ring 1 avenue (and the downtown avenues) carried on north and south across ring 2
+    (a[0], a[1], 61500.0, 85500.0) for a in CP.AVENUES + NEW_AVENUES[:3]
+] + [
+    (a[0], a[1], -97500.0, -73500.0) for a in CP.AVENUES + NEW_AVENUES[:3]
+] + [
+    (-91330.0, -88330.0, 61500.0, 85500.0), (-91330.0, -88330.0, -97500.0, -73500.0),   # ring 1's outer edge road on
+]
+RING2_CROSS_STREETS = [
+    (-115330.0, -7330.0, 70500.0, 73500.0),       # between N6 and N7
+    (-115330.0, -7330.0, 82500.0, 85500.0),       # the new north edge road
+    (-115330.0, -7330.0, -85500.0, -82500.0),     # between S7 and S8
+    (-115330.0, -7330.0, -97500.0, -94500.0),     # the new south edge road
+] + [  # ring 1's cross streets and edge roads carried west across H and I
+    (-115330.0, -91330.0, c[2], c[3]) for c in CP.CROSS_STREETS + NEW_CROSS_STREETS[:6]
+]
+
+# Ring 2's districts: one job each (113-118), no shared blocks. Themes are in district_plan.THEMES.
+DISTRICTS_RING2 = {
+    "oldtown": {"cols": ["A", "B", "C", "D"], "rows": ["S7", "S8"]},                       # job 113
+    "sports": {"cols": ["E", "F", "G", "H", "I"], "rows": ["S7", "S8"]},                   # job 114
+    "gardens": {"cols": ["H", "I"], "rows": ["S1", "S2", "S3", "S4", "S5", "S6"]},        # job 115
+    "techpark": {"cols": ["H", "I"], "rows": ["N5", "N4", "N3", "N2", "N1"]},             # job 116
+    "hillside": {"cols": ["E", "F", "G", "H", "I"], "rows": ["N6", "N7"]},                 # job 117
+    "wellness": {"cols": ["A", "B", "C", "D"], "rows": ["N6", "N7"]},                      # job 118
+}
+DISTRICTS.update(DISTRICTS_RING2)
+
 SLOPE_BUILD = 600.0    # max ground height difference under a building footprint (cm); more than this: skip the lot
 SLOPE_ROAD = 0.10      # max road grade (10 %); a street segment steeper than this stops there
 EDGE_KEEP = 1500.0     # keep buildings 15 m inside their block (sidewalk + setback)
