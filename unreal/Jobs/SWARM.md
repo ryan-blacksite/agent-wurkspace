@@ -698,8 +698,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 777 | `par_rooftop_bbq_terraces` | Rooftop grill terraces on the apartment towers: big shared grills, long tables, fire bowls, a bar and city views | `prbqx_` | `City/Paradise/RooftopGrills` |  | done |
 | 778 | `par_lazy_canal_tubes` | Rideable lazy canal for tubes winding through the resort gardens past swim-up bars (rideable: continuous loop the user can float) | `plctx_` | `City/Paradise/LazyCanalTubes` |  | done |
 | 779 | `par_bioluminescent_bay` | Glowing night swim cove: a calm cove with soft blue glowing water at night, kayak racks, a beach bar (rideable: swimmable) | `pbiox_` | `City/Paradise/GlowCove` |  | done |
-| 780 | `par_bookshop_cafes` | Bookshop cafes with reading terraces on the old town streets: shelves, armchairs in grey, a coffee counter, a terrace | `pbkcx_` | `City/Paradise/BookshopCafes` |  | open |
-| 781 | `par_rooftop_cinema_pools` | Pool cinemas on resort roofs: a big screen over a pool with floating loungers and a bar | `prcpx_` | `City/Paradise/PoolCinemas` |  | open |
+| 780 | `par_bookshop_cafes` | Bookshop cafes with reading terraces on the old town streets: shelves, armchairs in grey, a coffee counter, a terrace | `pbkcx_` | `City/Paradise/BookshopCafes` |  | done |
+| 781 | `par_rooftop_cinema_pools` | Pool cinemas on resort roofs: a big screen over a pool with floating loungers and a bar | `prcpx_` | `City/Paradise/PoolCinemas` |  | done |
 | 782 | `par_flower_markets` | Covered flower markets: glass and steel market halls full of flower stalls, a cafe in the middle | `pflmx_` | `City/Paradise/FlowerMarkets` |  | done |
 | 783 | `par_cliff_restaurants` | Cliff-edge restaurants on the channel slopes: cantilevered glass dining rooms with sea views and a terrace bar | `pcrsx_` | `City/Paradise/CliffRestaurants` |  | open |
 | 784 | `par_rope_courses` | Rope courses in the canopy parks: high rope bridges, nets, platforms, a ground cafe (rideable: walkable course) | `prpcx_` | `City/Paradise/RopeCourses` |  | open |
