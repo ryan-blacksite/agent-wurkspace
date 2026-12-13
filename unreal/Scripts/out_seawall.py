@@ -54,6 +54,9 @@ Parts:
   (M_Ext_Black). Rails meet closed at the slab corners, one post per corner.
 New materials in /Game/Bay/SeawallDetail: M_Wallx_Riprap, M_Wallx_Ashlar, M_Wallx_Mortar (M_Wallx_Rail only if
 M_Ext_Black is missing).
+Fix 176 (job `fix_out_seawall`, same prefix `wallx_`, same folder, edits this script in place): the wall-course
+clearance check ran once over a whole bank edge, so one boat hull touching it skipped all of that edge's ashlar.
+Each ashlar block is now clearance-checked on its own span and only blocked blocks are skipped.
 Meshes in the same folder: SM_Wallx_Stone0-7, SM_Wallx_Coping, SM_Wallx_Block, SM_Wallx_Mortar, SM_Wallx_Core,
 SM_Wallx_Post, SM_Wallx_Plate, SM_Wallx_Bolt, SM_Wallx_Tube.
 """
@@ -643,9 +646,12 @@ def build_edges():
 
 
 # ------------------------------------------------------------------ builders
-def courses(bt, e, rng, ms):
-    """Rows of dark ashlar blocks, 3 cm proud of the wall face, running bond, 2 cm joints."""
+def courses(bt, e, rng, ms, clear=None):
+    """Rows of dark ashlar blocks, 3 cm proud of the wall face, running bond, 2 cm joints. Each block is
+    clearance-checked on its own span (fix 176): one boat hull touching the edge skips only the blocks it
+    touches, never the whole bank. Returns (built, skipped)."""
     rowh, thick = 24.0, 3.0
+    built = skipped = 0
     for r in range(e.rows):
         z1 = e.top - r * (rowh + 1.0)
         pos = -(110.0 if r % 2 else 0.0) * rng.uniform(0.5, 1.0)
@@ -657,11 +663,18 @@ def courses(bt, e, rng, ms):
                 continue
             if e.riprap and r > 0 and e.riprap[0] - 60 < (s0 + s1) / 2 < e.riprap[1] + 60:
                 continue                       # the riprap hides the lower rows
+            if clear is not None:
+                x0, x1, y0, y1 = band_rect(e, e.off, e.off + 3.0, s0, s1)
+                if not clear.is_clear(x0, x1, y0, y1, z1 - rowh, z1, margin=0.0,
+                                      what=f"{e.name} wall course s {s0:.0f}..{s1:.0f} row {r}"):
+                    skipped += 1
+                    continue
             sm_ = (s0 + s1) / 2
             px, py = e.p(sm_, e.off + thick / 2)
             bt.add("blocks", ms["block"], "M_Wallx_Ashlar",
                    xform(px, py, z1 - rowh / 2, e.theta, 1.0, (s1 - s0 - 2.0) / 100, 1.0))
-    return
+            built += 1
+    return built, skipped
 
 
 def coping_line(bt, p0, t, length, yaw, z0, ms, open0=False, open1=False):
@@ -922,11 +935,8 @@ def run():
     # they stand against, so the host geometry is not an obstacle). The bay water is this job's place: allow_water.
     clear = CC.Clearance(own_prefix=P, log=L.append, allow_water=True)
     for e in edges:
-        course_ok = coping_ok = rail_ok = rip_ok = True
-        if e.rows:
-            x0, x1, y0, y1 = band_rect(e, e.off, e.off + 3.0)
-            course_ok = clear.is_clear(x0, x1, y0, y1, e.top - e.rows * 25.0, e.top, margin=0.0,
-                                      what=f"{e.name} wall courses")
+        coping_ok = rail_ok = rip_ok = True
+        course_built = course_skipped = 0
         if e.coping:
             x0, x1, y0, y1 = band_rect(e, -COPING_W + 2.0, 2.0)
             coping_ok = clear.is_clear(x0, x1, y0, y1, SLABZ, SLABZ - 1.0 + COPING_H, margin=0.0,
@@ -946,8 +956,8 @@ def run():
                 coping(bt, e, ms)                    # keep the slab's coping ring closed; no wall, rail or riprap
             L.append(f"edge {e.name}: SKIPPED (coping only), its water side is under the landscape")
             continue
-        if course_ok:
-            courses(bt, e, rng, ms)
+        if e.rows:
+            course_built, course_skipped = courses(bt, e, rng, ms, clear)
         if e.coping and coping_ok:
             coping(bt, e, ms)
         if e.rail and coping_ok and rail_ok:
@@ -957,13 +967,17 @@ def run():
             n, c = riprap(bt, e, stones, rng, ms)
             total_stones += n
         if e.riprap:
-            L.append(f"edge {e.name}: {e.len:.0f} cm, riprap {n} stones + {c} core panels, "
+            L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses {course_built} built + {course_skipped} skipped, riprap {n} stones + {c} core panels, "
                      f"coping={bool(e.coping and coping_ok)}, rail={bool(e.rail and coping_ok and rail_ok)}")
         else:
-            L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses{' only' if course_ok else ' skipped (not clear)'}")
-        for ok, what in ((course_ok, "wall courses"), (coping_ok, "coping"), (rail_ok, "rail"), (rip_ok, "riprap")):
+            L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses {course_built} built + {course_skipped} skipped")
+        for ok, what in ((coping_ok, "coping"), (rail_ok, "rail"), (rip_ok, "riprap")):
             if not ok:
                 L.append(f"edge {e.name}: {what} skipped (blocked; see the city_clear line above)")
+        if course_skipped and not course_built:
+            L.append(f"edge {e.name}: wall courses skipped (blocked; see the city_clear lines above)")
+        elif course_skipped:
+            L.append(f"edge {e.name}: wall courses partially skipped ({course_skipped} blocks; rest built)")
     land_coping(bt, ms, clear)
     L.append("skipped edges: " + (", ".join(skipped) or "none"))
 
