@@ -34,7 +34,12 @@ expansion-gap habit from city_marina.py. Everything instanced: one ISM actor per
 and material. Materials reused from the bay kit on main; new flat ones only in
 /Game/City/Paradise/Barges. No browns anywhere. No engine-cube look: bar fronts get
 reveals and LED lines, rails are posts plus two rails, counters have nosings, the dance
-floor is a dark mirror panel with a glowing edge, signs are lit panels with text actors.
+floor is a dark mirror panel with a glowing edge, signs are lit panels with text actors. Photoreal pass (pass_par_party_barges, Dec 13): same 4 barges, same spots; only the
+ plainly-wrong bits moved (logged at run time): planters inboard (ends hung past the
+ deck edge), side rails onto their posts, bar blade sign up to its pergola (hangers
+ added), bow-sign LED onto the panel face, mooring lines onto deck bollards. Tender
+ gains a rim, console with glass screen, bench, sunpad, outboard, cleat and bow
+ lights; footrail gets brackets; boot stripe at the waterline; weave goes grey.
 
 Run in the live editor (PC session only):  py "Scripts/par_party_barges.py"
 Log: par_party_barges.txt next to this script. Never saves. Safe to re-run: destroys
@@ -128,7 +133,7 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("bulb", "wire", "led", "lens", "glow", "leaf", "vine", "lantern", "glass",
-             "flame", "flower", "liquid", "mirror")
+             "flame", "flower", "liquid", "mirror", "navlite")
 
 
 class Batch:
@@ -306,12 +311,14 @@ MAT_SPEC = {
     "liquid_green": (None, "M_Pbgx_LiquidGreen", (0.10, 0.35, 0.16), 0.20, 0.0, 0.8),
     "leaf": (None, "M_Pbgx_Leaf", (0.045, 0.08, 0.03), 0.6, 0.0, 0.0),
     "soil": (None, "M_Pbgx_Soil", (0.025, 0.022, 0.02), 0.95, 0.0, 0.0),
-    "weave": (None, "M_Pbgx_Weave", (0.66, 0.63, 0.56), 0.85, 0.0, 0.0),
+    "weave": (None, "M_Pbgx_Weave", (0.60, 0.60, 0.59), 0.85, 0.0, 0.0),
     "cushion": (None, "M_Pbgx_Cushion", (0.74, 0.73, 0.70), 0.90, 0.0, 0.0),
     "canvas": (None, "M_Pbgx_CanvasNavy", (0.03, 0.05, 0.10), 0.85, 0.0, 0.0),
     "fender": (None, "M_Pbgx_Fender", (0.78, 0.79, 0.80), 0.45, 0.0, 0.0),
     "rope": (None, "M_Pbgx_Rope", (0.72, 0.72, 0.69), 0.90, 0.0, 0.0),
     "sign": (None, "M_Pbgx_SignPanel", (0.03, 0.04, 0.06), 0.35, 0.2, 0.15),
+    "nav_red": (None, "M_Pbgx_NavRed", (0.90, 0.05, 0.03), 0.4, 0.0, 6.0),
+    "nav_grn": (None, "M_Pbgx_NavGreen", (0.03, 0.80, 0.10), 0.4, 0.0, 6.0),
 }
 
 
@@ -534,6 +541,10 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
         for sy in (-601.0, 601.0):
             f.box("porthole_rim", M["dark"], px, sy, -60.0, 18.0, 2.0, 18.0)
             f.box("porthole", M["bulb"], px, sy * 1.002, -60.0, 13.0, 2.0, 13.0)
+    # pale boot stripe just over the waterline so the hull reads finished, not raw steel
+    for sy in (-600.0, 600.0):
+        f.box("hull_boot", M["white"], 0.0, sy + math.copysign(0.5, sy),
+              DECK - 85.0, 3000.0, 2.0, 10.0)
 
     # rails: posts every ~200 cm plus two rails round all four sides, gate gaps at the tender side
     for px in range(-1500, 1501, 200):
@@ -542,9 +553,9 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
                 continue  # tender boarding gap on the +y side
             f.box("rail_post", M["hull"], px, py, 52.0, 5.0, 5.0, 105.0)
     for hz in (95.0, 55.0):
-        f.box("rail", M["hull"], 0.0, -600.0, DECK + hz, 3000.0, 5.0, 4.0)
-        f.box("rail", M["hull"], -510.0, 600.0, DECK + hz, 1980.0, 5.0, 4.0)
-        f.box("rail", M["hull"], 1410.0, 600.0, DECK + hz, 180.0, 5.0, 4.0)
+        f.box("rail", M["hull"], 0.0, -594.0, DECK + hz, 3000.0, 5.0, 4.0)
+        f.box("rail", M["hull"], -510.0, 594.0, DECK + hz, 1980.0, 5.0, 4.0)
+        f.box("rail", M["hull"], 1410.0, 594.0, DECK + hz, 180.0, 5.0, 4.0)
         f.box("rail", M["hull"], -1500.0, 0.0, DECK + hz, 5.0, 1200.0, 4.0)
         f.box("rail", M["hull"], 1500.0, 0.0, DECK + hz, 5.0, 1200.0, 4.0)
 
@@ -563,6 +574,8 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
     for lx in range(-195, 196, 30):
         f.box("bar_reveal", M["hull"], lx, cb - 1.0, 54.0, 3.0, 1.6, 96.0)
     f.box("bar_footrail", M["hull"], 0.0, cb - 17.0, 27.0, 400.0, 3.0, 3.0)
+    for lx in (-150.0, -75.0, 0.0, 75.0, 150.0):
+        f.box("bar_footbracket", M["dark"], lx, cb - 17.0, 13.5, 2.0, 2.0, 27.0)
     f.box("bar_led", M["led"], 0.0, cb - 1.3, 104.0, 420.0, 1.6, 1.8)
     f.box("bar_backcab", M["granite"], 0.0, bb + 25.0, 52.0, 420.0, 50.0, 104.0)
     f.box("bar_backtop", M["marble"], 0.0, bb + 25.0, 105.75, 440.0, 60.0, 3.5)
@@ -607,10 +620,11 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
     lounge_chair(f, M, 1180.0, -152.0, -90.0)
     lounge_chair(f, M, 1180.0, -348.0, 90.0)
 
-    # planters along both rails
-    planter_box(f, M, -350.0, -560.0, 220.0, f"{tag} port")
-    planter_box(f, M, -350.0, 560.0, 220.0, f"{tag} starboard")
-    planter_box(f, M, 350.0, -560.0, 220.0, f"{tag} port2")
+    # planters along both rails (sized to stay on the deck: half-length 110 + 2 cm
+    # coping, so ly +-470 spans 358..582, inside the 600 cm deck edge)
+    planter_box(f, M, -350.0, -470.0, 220.0, f"{tag} port")
+    planter_box(f, M, -350.0, 470.0, 220.0, f"{tag} starboard")
+    planter_box(f, M, 350.0, -470.0, 220.0, f"{tag} port2")
 
     # festoon posts at the four corners and strands across + along the barge
     for px, py in ((-1450.0, -540.0), (-1450.0, 540.0), (1450.0, -540.0), (1450.0, 540.0),
@@ -628,19 +642,25 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
     for sy in (-240.0, 240.0):
         f.box("sign_post", M["dark"], 1420.0, sy, 66.0, 5.0, 5.0, 132.0)
     f.box("sign_panel", M["sign"], 1420.0, 0.0, 160.0, 4.0, 560.0, 56.0)
-    f.box("sign_led", M["led"], 1423.5, 0.0, 131.5, 1.0, 540.0, 1.6)
+    f.box("sign_led", M["led"], 1422.5, 0.0, 131.5, 1.0, 540.0, 1.6)
     f.text(f"{tag}_bow", name, 1423.0, 0.0, 160.0, 0.0, 17.0, WHITE_TEXT)
-    f.box("sign_panel", M["sign"], 0.0, cb - 34.0, 238.0, 416.0, 4.0, 56.0)
-    f.text(f"{tag}_bar", name, 0.0, cb - 37.5, 238.0, -90.0, 17.0, WHITE_TEXT)
+    f.box("sign_panel", M["sign"], 0.0, cb - 34.0, 247.0, 416.0, 4.0, 56.0)
+    for lx in (-150.0, 150.0):
+        f.box("sign_hanger", M["dark"], lx, cb - 34.0, 270.5, 2.0, 2.0, 9.0)
+    f.text(f"{tag}_bar", name, 0.0, cb - 36.9, 247.0, -90.0, 17.0, WHITE_TEXT)
     count("signs", 2)
 
     # mooring: four steel piles outside the corners, fenders on both sides, rope lines
+    # to deck bollards (landing at 0.89/0.76 stays on the deck; the old 0.92/0.82
+    # landed past the deck edge over the water)
     for px, py in PILES:
         wx, wy = f.w(px, py)
         b.cyl("moor_pile", M["hull"], wx, wy, WZ - 200.0, DECK + 80.0, 18.0)
         b.cyl("moor_cap", M["dark"], wx, wy, DECK + 80.0, DECK + 88.0, 21.0)
-        ex, ey = f.w(px * 0.92, py * 0.82)
-        world_rod(b, "rope", M["rope"], (wx, wy, DECK + 70.0), (ex, ey, DECK + 10.0), 4.0)
+        ex, ey = f.w(px * 0.89, py * 0.76)
+        b.cyl("moor_bollard", M["hull"], ex, ey, DECK, DECK + 26.0, 7.0)
+        b.cyl("moor_bollard_cap", M["dark"], ex, ey, DECK + 26.0, DECK + 30.0, 8.5)
+        world_rod(b, "rope", M["rope"], (wx, wy, DECK + 70.0), (ex, ey, DECK + 28.0), 4.0)
     for py in (-608.0, 608.0):
         for px in (-900.0, 0.0, 900.0):
             f.box("fender", M["fender"], px, py, DECK - 60.0, 60.0, 18.0, 50.0)
@@ -650,6 +670,26 @@ def build_barge(b, M, clear, tag, name, cx, cy, yaw):
     b.box("tender_hull", M["white"], tx, ty, WZ + 10.0, 800.0, 260.0, 120.0, yaw=yaw)
     b.box("tender_stripe", M["dark"], tx, ty, WZ + 55.0, 802.0, 262.0, 18.0, yaw=yaw)
     b.box("tender_deck", M["marble"], tx, ty, WZ + 70.0, 760.0, 220.0, 6.0, yaw=yaw)
+    # tender fit-out on a deck-top frame (t.oz = deck top): gunwale rim, console with
+    # a slanted lit-glass screen, aft bench + bow sunpad in pale cushions, an outboard
+    # motor on the stern, a bow cleat, red/green bow lights. Same footprint as before.
+    t = f.sub(900.0, 950.0, 0.0, (WZ + 73.0) - DECK)
+    t.box("tender_rim", M["white"], 0.0, 124.0, 8.0, 800.0, 12.0, 24.0)
+    t.box("tender_rim", M["white"], 0.0, -124.0, 8.0, 800.0, 12.0, 24.0)
+    t.box("tender_rim", M["white"], 394.0, 0.0, 8.0, 12.0, 236.0, 24.0)
+    t.box("tender_rim", M["white"], -394.0, 0.0, 8.0, 12.0, 236.0, 24.0)
+    t.box("tender_console", M["white"], -40.0, 0.0, 37.5, 70.0, 60.0, 75.0)
+    t.box("tender_console_top", M["dark"], -40.0, 0.0, 76.5, 66.0, 56.0, 3.0)
+    t.box("glass_screen", M["glass"], -8.0, 0.0, 95.0, 3.0, 56.0, 34.0, pitch=-18.0)
+    t.box("tender_bench", M["white"], -260.0, 0.0, 20.0, 120.0, 200.0, 40.0)
+    t.box("tender_benchpad", M["cushion"], -260.0, 0.0, 46.0, 110.0, 190.0, 12.0)
+    t.box("tender_sunpad", M["cushion"], 280.0, 0.0, 5.0, 150.0, 180.0, 10.0)
+    t.box("tender_bracket", M["dark"], -402.5, 0.0, -30.0, 15.0, 24.0, 80.0)
+    t.box("tender_motor", M["dark"], -425.0, 0.0, -30.0, 40.0, 30.0, 100.0)
+    t.box("tender_cowl", M["white"], -425.0, 0.0, 25.0, 34.0, 26.0, 10.0)
+    t.box("tender_cleat", M["hull"], 368.0, 0.0, 6.0, 20.0, 6.0, 6.0)
+    t.box("navlite_red", M["nav_red"], 380.0, 122.0, 22.0, 6.0, 6.0, 8.0)
+    t.box("navlite_grn", M["nav_grn"], 380.0, -122.0, 22.0, 6.0, 6.0, 8.0)
     f.rod("gang_plank", M["deck"], (900.0, 600.0, 2.0), (900.0, 830.0, -4.0), 80.0, 8.0)
     for px in (856.0, 944.0):
         for py in (610.0, 820.0):
