@@ -324,6 +324,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 403 | `par_splash_pads` | Splash pads in ring 2 and ring 3 parks: ground jets, water arches, shade sails, a cafe kiosk, benches | `pspdx_` | `City/Paradise/SplashPads` |  | done |
 | 404 | `par_beach_volleyball` | Beach volleyball courts on the wider beaches: nets, court lines, small bleachers, a beach bar beside each set of courts | `pbvx_` | `City/Paradise/BeachVolleyball` |  | done |
 | 405 | `par_lawn_games` | Lawn game gardens in ring 2: bocce courts, giant chess, croquet lawn, a pergola bar, lounge chairs | `pbcx_` | `City/Paradise/LawnGames` |  | done |
+| 406 | `par_luau_grounds` | Hawaii-style luau lawns by the beaches: tiki torches, long banquet tables, a fire-show stage, a thatch-roof bar, palms with uplights | `plux_` | `City/Paradise/Luau` |  | open |
+| 407 | `par_tide_pools` | Tide pool walks on the rocky stretches of coast: low boardwalks and stepping stones over the pools, rails, a small cafe deck | `ptpx_` | `City/Paradise/TidePools` |  | open |
+| 408 | `par_kayak_launches` | Kayak and paddleboard launches on calm bay coves and the lakeside: rental huts, racks of boards and kayaks, a short dock, a smoothie bar | `pkyx_` | `City/Paradise/KayakLaunches` |  | open |
+| 409 | `par_supper_clubs` | Bougie Chicago-style supper clubs: low glass pavilions with terraces, a piano lounge inside, a lit drive-up canopy, set in ring 2 | `pscx_` | `City/Paradise/SupperClubs` |  | open |
+| 410 | `par_tea_gardens` | Japanese-style tea gardens in ring 2 and ring 3 parks: raked gravel, a koi pond, a stone bridge, a glass tea pavilion with a bar | `ptgx_` | `City/Paradise/TeaGardens` |  | open |
+| 411 | `par_art_deco_lounges` | Miami art deco lounge pavilions on the bay front: pastel curved walls, neon trim (invented names), terraces with loungers and a bar | `padx_` | `City/Paradise/ArtDecoLounges` |  | open |
+| 412 | `par_balloon_field` | A hot-air balloon field on open ground at the city's edge: four or five tethered balloons, launch baskets, a field bar with lawn seating (balloons stand still; PC animates later) | `pbfx_` | `City/Paradise/BalloonField` |  | open |
+| 413 | `par_olive_terraces` | Athens-style hillside terrace restaurants: whitewashed walls, blue accents, olive trees, stepped dining terraces with views over the bay | `potx_` | `City/Paradise/OliveTerraces` |  | open |
+| 414 | `par_bandshells` | Park bandshells for live music: curved shell stages, lawn seating with blankets and low chairs, two bars, festoon lights | `pbsx_` | `City/Paradise/Bandshells` |  | open |
+| 415 | `par_hammock_groves` | Hammock groves under palms near the beaches and lagoons: hammocks strung between trees, a smoothie bar, lanterns, sand paths | `phgx_` | `City/Paradise/HammockGroves` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1941,6 +1951,17 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Island evenings (406-415, Dec 13): add-only
+Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
+every piece, stand on `clear.ground(x, y)`, and where that finds nothing usable, skip the spot and log it. Invented
+names, no people, no real brands, no browns on furniture. Never build on Ryan's tower or inside another job's footprint;
+skip and log instead. 406, 407, 408, 411 and 415 stay off the River Walk keep-out (`rw_keepout.py`), shipping lanes, the
+port piers and the marina berths, and never cut a beach built by 318-323 or a pier from 392. 409, 410 and 414 read
+blocks from `outskirts_plan.py` and stay off asphalt; 410 and 414 go in parks, clear of the trails (370), the dome (380)
+and the canopy walks (381). 412 stays on open ground, 30 m or more from any building. 413 keeps clear of the lookouts
+(373), the cliff bars (383) and the hot springs (395). Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar,
+cross-check by another AI family).
+
 ### Water and Vegas touches (396-405, Dec 13): add-only
 Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
 every piece, stand on `clear.ground(x, y)` (on the water's surface for 397's platforms), and where that finds nothing
