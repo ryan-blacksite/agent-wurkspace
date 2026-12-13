@@ -295,7 +295,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | done |
 | 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | done |
 | 376 | `night_r3_lights` | Night light for all of ring 3: path and street lamps along walks, warm glow on bar and cafe fronts, string lights over patios, soft uplights on each district's landmark buildings | `nr3lx_` | `City/Night/Ring3` | 191-198 (PC order) | done |
-| 377 | `hang_r3_rooftops` | Athens-style rooftop lounges on 6 to 10 ring 3 buildings with the best views: glass rails, daybeds, a bar, planters, shade sails | `hr3rx_` | `City/Hangouts/Ring3Rooftops` | 191-198 (PC order) | open |
+| 377 | `hang_r3_rooftops` | Athens-style rooftop lounges on 6 to 10 ring 3 buildings with the best views: glass rails, daybeds, a bar, planters, shade sails | `hr3rx_` | `City/Hangouts/Ring3Rooftops` | 191-198 (PC order) | done |
 | 378 | `par_ziplines` | Two or three ziplines from the coast hills down toward the beaches or the bay front: launch towers with a lounge bar at the top, landing decks with a beach bar | `pzlx_` | `City/Paradise/Ziplines` |  | done |
 | 379 | `par_skate_bowls` | Skate and BMX bowl plazas in ring 2 and ring 3: concrete bowls and rails, a cafe with a terrace, bleachers, string lights | `pskbx_` | `City/Paradise/SkateBowls` |  | done |
 | 380 | `par_botanic_dome` | A big glass botanic dome in one of the large parks: tropical trees, a waterfall into a koi lagoon, walkways, and a bar under the canopy | `pbdx_` | `City/Paradise/BotanicDome` |  | done |
@@ -305,12 +305,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 384 | `par_mini_golf` | Two or three tropical mini-golf courses with waterfalls, rock caves, palms, and a bar at the clubhouse | `pmgx_` | `City/Paradise/MiniGolf` |  | done |
 | 385 | `par_night_markets` | Night market lanes on plazas and pedestrian streets (never on roads): stalls, lantern strings overhead, long shared tables, a stage | `pnmx_` | `City/Paradise/NightMarkets` |  | done |
 | 386 | `par_aquarium` | A glass-walled aquarium on the bay front: big tanks, a walk-through glass tunnel, a jellyfish hall, and a rooftop bar over the water | `paqx_` | `City/Paradise/Aquarium` |  | open |
-| 387 | `par_ice_rink` | An open-air ice rink plaza in ring 2: lit rink with rails, a glass lodge bar, fire pits, benches, string lights | `pirx_` | `City/Paradise/IceRink` |  | open |
+| 387 | `par_ice_rink` | An open-air ice rink plaza in ring 2: lit rink with rails, a glass lodge bar, fire pits, benches, string lights | `pirx_` | `City/Paradise/IceRink` |  | done |
 | 388 | `par_go_karts` | A go-kart track at the edge of ring 3: curbed track with barriers, a pit lane, a grandstand, and a clubhouse bar overlooking it | `pgkx_` | `City/Paradise/GoKarts` |  | open |
 | 389 | `par_lighthouse` | A lighthouse on a point where the bay meets the open sea, with a bar terrace at its base and a lounge in the lantern room | `plhx_` | `City/Paradise/Lighthouse` |  | done |
 | 390 | `par_art_walks` | Art walks along pedestrian paths in old town and ring 2 pockets: freestanding mural walls, sculptures, lit benches, small gallery kiosks | `pawx_` | `City/Paradise/ArtWalks` |  | done |
 | 391 | `par_rooftop_gardens` | Downtown rooftop gardens on 4 to 6 roofs: glass greenhouses, pergolas, raised beds, a garden bar, lounge chairs | `prgx_` | `City/Paradise/RooftopGardens` |  | done |
-| 392 | `par_boardwalk` | A pier boardwalk off one beach: carousel, a small Ferris ring, prize-game stalls (no gambling), snack bars, lamps along the rail | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
+| 392 | `par_boardwalk` | A pier boardwalk off one beach: carousel, a small Ferris ring, prize-game stalls (no gambling), snack bars, lamps along the rail | `pbwx_` | `City/Paradise/Boardwalk` |  | done |
 | 393 | `par_observation_decks` | Cantilevered glass observation decks on 3 or 4 of the tallest business towers, each with a bar and loungers | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
 | 394 | `par_water_taxis` | Water taxi stops around the bay and up the ship channel: floating docks, a covered kiosk with seats, two or three moored taxi boats each | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
 | 395 | `par_hot_springs` | Terraced hot spring pools stepping down a hillside, steam cards, stone edges, a lodge with a bar and day beds | `phsx_` | `City/Paradise/HotSprings` |  | open |
