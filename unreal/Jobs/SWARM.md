@@ -307,11 +307,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 386 | `par_aquarium` | A glass-walled aquarium on the bay front: big tanks, a walk-through glass tunnel, a jellyfish hall, and a rooftop bar over the water | `paqx_` | `City/Paradise/Aquarium` |  | open |
 | 387 | `par_ice_rink` | An open-air ice rink plaza in ring 2: lit rink with rails, a glass lodge bar, fire pits, benches, string lights | `pirx_` | `City/Paradise/IceRink` |  | open |
 | 388 | `par_go_karts` | A go-kart track at the edge of ring 3: curbed track with barriers, a pit lane, a grandstand, and a clubhouse bar overlooking it | `pgkx_` | `City/Paradise/GoKarts` |  | open |
-| 389 | `par_lighthouse` | A lighthouse on a point where the bay meets the open sea, with a bar terrace at its base and a lounge in the lantern room | `plhx_` | `City/Paradise/Lighthouse` |  | open |
-| 390 | `par_art_walks` | Art walks along pedestrian paths in old town and ring 2 pockets: freestanding mural walls, sculptures, lit benches, small gallery kiosks | `pawx_` | `City/Paradise/ArtWalks` |  | open |
-| 391 | `par_rooftop_gardens` | Downtown rooftop gardens on 4 to 6 roofs: glass greenhouses, pergolas, raised beds, a garden bar, lounge chairs | `prgx_` | `City/Paradise/RooftopGardens` |  | open |
+| 389 | `par_lighthouse` | A lighthouse on a point where the bay meets the open sea, with a bar terrace at its base and a lounge in the lantern room | `plhx_` | `City/Paradise/Lighthouse` |  | done |
+| 390 | `par_art_walks` | Art walks along pedestrian paths in old town and ring 2 pockets: freestanding mural walls, sculptures, lit benches, small gallery kiosks | `pawx_` | `City/Paradise/ArtWalks` |  | done |
+| 391 | `par_rooftop_gardens` | Downtown rooftop gardens on 4 to 6 roofs: glass greenhouses, pergolas, raised beds, a garden bar, lounge chairs | `prgx_` | `City/Paradise/RooftopGardens` |  | done |
 | 392 | `par_boardwalk` | A pier boardwalk off one beach: carousel, a small Ferris ring, prize-game stalls (no gambling), snack bars, lamps along the rail | `pbwx_` | `City/Paradise/Boardwalk` |  | open |
-| 393 | `par_observation_decks` | Cantilevered glass observation decks on 3 or 4 of the tallest business towers, each with a bar and loungers | `pobx_` | `City/Paradise/ObservationDecks` |  | open |
+| 393 | `par_observation_decks` | Cantilevered glass observation decks on 3 or 4 of the tallest business towers, each with a bar and loungers | `pobx_` | `City/Paradise/ObservationDecks` |  | done |
 | 394 | `par_water_taxis` | Water taxi stops around the bay and up the ship channel: floating docks, a covered kiosk with seats, two or three moored taxi boats each | `pwtx_` | `City/Paradise/WaterTaxis` |  | open |
 | 395 | `par_hot_springs` | Terraced hot spring pools stepping down a hillside, steam cards, stone edges, a lodge with a bar and day beds | `phsx_` | `City/Paradise/HotSprings` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
@@ -401,7 +401,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 144 | `r2_sports_life` | Sports Quarter street life: fan plazas, ticket kiosks, team-colour banners (invented teams), bike racks, food carts | `sptl_` | `City/Ring2/Sports/Life` | 114 | done (#372) |
 | 145 | `r2_gardens_life` | Garden District life: benches along paths, garden lamps, pergolas, flower carts, pond lily pads and stepping stones | `gdnl_` | `City/Ring2/Gardens/Life` | 115 | done (#355) |
 | 146 | `r2_techpark_life` | Tech Park life: courtyard seating, scooter docks, glass bus shelters, lit wayfinding totems, outdoor work pods | `tcpl_` | `City/Ring2/TechPark/Life` | 116 | done (#357) |
-| 147 | `r2_hillside_life_r` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 11 | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 147 | `r2_hillside_life_r` | Hillside life: terrace lighting, infinity-edge pool furniture, lookout telescopes, stone stairs and rails between terraces | `hlsl_` | `City/Ring2/Hillside/Life` | 11 | done |
 | 148 | `r2_wellness_life` | Wellness Quarter life: loungers by the outdoor pools, steam vents, reed planting, lanterns, quiet garden benches | `wlnl_` | `City/Ring2/Wellness/Life` | 118 | done (#344) |
 | 149 | `r2_traffic` | Ring 2 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r2tr_` | `City/Ring2/Traffic` | 112 | done (#338) |
 | 150 | `r2_pockets` | Ring 2 pocket parks on leftover corners: lawn, trees, benches, a small fountain or play area | `r2pk_` | `City/Ring2/Pockets` | 112-118 | done (#343) |
