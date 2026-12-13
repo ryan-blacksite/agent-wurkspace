@@ -39,6 +39,12 @@ Hangout-layer rules (SWARM.md 265-289), as they apply here:
 Run in the live editor (PC session only, after jobs 194/200 have run):
     py "Scripts/hang_fashion.py"
 Log: hang_fashion.txt next to this script.
+
+Photoreal pass 467 (Dec 13, a different-family worker): edits this script in place, same prefix and
+folder. Nothing moves: every venue keeps the place and size the base script gives it. The pass adds
+lit glass (reused project glass MI_SF_Glass / M_RB_Glass, own translucent fallback), glass wind guards
+on the fire pits, table lanterns and glassware on the bar and table tops, a lit counter-front strip on
+the bars, and fixes the fire-pit coals (they poked through the bowl wall). No browns, no people.
 """
 import math
 import os
@@ -182,13 +188,15 @@ def is_water_z(z):
 
 
 # ------------------------------------------------------------------ materials (own, in ASSETS)
-def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
+def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None, opacity=None):
     path = f"{ASSETS}/{name}"
     m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
     if m is None:
         m = tools.create_asset(name, ASSETS, unreal.Material, unreal.MaterialFactoryNew())
     if m is None:
         raise RuntimeError(f"could not create material {path}")
+    if opacity is not None:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     mel.delete_all_material_expressions(m)
     try:
         m.set_editor_property("used_with_instanced_static_meshes", True)
@@ -207,12 +215,36 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
         e = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 350)
         e.set_editor_property("constant", unreal.LinearColor(rgb[0] * emit, rgb[1] * emit, rgb[2] * emit, 1.0))
         mel.connect_material_property(e, "", MP.MP_EMISSIVE_COLOR)
+    if opacity is not None:
+        o = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 450)
+        o.set_editor_property("r", float(opacity))
+        mel.connect_material_property(o, "", MP.MP_OPACITY)
     mel.recompile_material(m)
     return m
 
 
 MAT = {}
 MAT_OK = {}
+
+GLASS = [None]       # lit glass for glassware, lantern chimneys and fire-pit wind guards
+GLASS_CANDIDATES = ("/Game/City/Storefronts/MI/MI_SF_Glass", "/Game/City/RealBuildings/M_RB_Glass",
+                    "/Game/City/Shops/M_SHOP_Glass")
+
+
+def resolve_glass():
+    """Reuse a project glass material (the photoreal-pass recipe); only make our own when none exists."""
+    for path in GLASS_CANDIDATES:
+        m = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if m is not None:
+            GLASS[0] = m
+            MAT["glass"] = m
+            unreal.MaterialEditingLibrary.set_base_material_usage(
+                m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            log(f"glass: reusing project material {path}")
+            return
+    GLASS[0] = make_mat("M_Hfsx_GlassLit", (0.55, 0.62, 0.65), 0.08, 0.0, 0.35, opacity=0.35)
+    MAT["glass"] = GLASS[0]
+    log("glass: no project glass found, made M_Hfsx_GlassLit (translucent, opacity 0.35)")
 
 
 def build_materials():
@@ -230,7 +262,7 @@ def build_materials():
         "glow": ("M_Hfsx_GlowWarm", (1.00, 0.62, 0.28), 0.40, 0.0, 3.0),
         "flame": ("M_Hfsx_Flame", (1.00, 0.40, 0.06), 0.40, 0.0, 4.0),
         "coal": ("M_Hfsx_Coal", (0.50, 0.12, 0.02), 0.80, 0.0, 1.2),
-        "bottle_amber": ("M_Hfsx_BottleAmber", (0.35, 0.16, 0.03), 0.15, 0.0, 0.4),
+        "bottle_amber": ("M_Hfsx_BottleAmber", (0.55, 0.36, 0.12), 0.15, 0.0, 0.6),
         "bottle_green": ("M_Hfsx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
         "bottle_clear": ("M_Hfsx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
@@ -239,6 +271,7 @@ def build_materials():
         MAT_OK[key] = True
     MAT_OK["palm"] = unreal.EditorAssetLibrary.does_asset_exist(PALM)
     MAT_OK["shrub"] = unreal.EditorAssetLibrary.does_asset_exist(SHRUB)
+    resolve_glass()
     if not MAT_OK["palm"]:
         log(f"{PALM} not found: no palms")
     if not MAT_OK["shrub"]:
@@ -576,8 +609,10 @@ def m_bar_counter(ln):
         y += 18.0
     fins.box(38, 44, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)
     top = MD().box(-46, 46, -ln / 2 - 6, ln / 2 + 6, 104, 111, 1.5)
+    # pass 467: a lit counter-front strip under the top overhang (proud of the steel fins)
+    glowst = MD().box(40, 43, -ln / 2 + 10, ln / 2 - 10, 94, 100, 0.4)
     return [(f"bar_body{int(ln)}", body, "black_metal"), (f"bar_fins{int(ln)}", fins, "steel"),
-            (f"bar_top{int(ln)}", top, "stone")]
+            (f"bar_top{int(ln)}", top, "stone"), (f"bar_glow{int(ln)}", glowst, "glow")]
 
 
 def m_back_bar(ln):
@@ -596,7 +631,7 @@ def m_back_bar(ln):
 
 def m_bottle():
     prof = [(0.0, 4.2), (20.0, 4.2), (24.0, 3.4), (29.0, 1.5), (32.0, 1.3)]
-    return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), None)]
+    return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), "bottle_clear")]
 
 
 def m_pergola(span_y, span_x):
@@ -653,7 +688,8 @@ def m_planter_box(s=95):
 def m_fire_pit():
     bowl = MD().lathe(0.0, 0.0, [(0.0, 32.0), (8.0, 36.0), (30.0, 52.0), (40.0, 58.0)], 28, top=False, bottom=True)
     rim = MD().tube(0.0, 0.0, 38, 44, 62, 55, 28)
-    coals = MD().cyl(0.0, 0.0, 18, 34, 54, 24)
+    # pass 467: coals were r54 and poked through the bowl wall (bowl r ~43 at z 18); r40 sits inside it
+    coals = MD().cyl(0.0, 0.0, 16, 32, 40, 24)
     logs = MD()
     for a in (15.0, 75.0, 135.0):
         r = math.radians(a)
@@ -685,6 +721,37 @@ def m_bulb():
     return [("bulb", bulb, "glow")]
 
 
+def m_tumbler():
+    """A heavy-base whisky tumbler, foot at z 0, with a pour inside (pass 467: bar/table glassware)."""
+    glass = MD().lathe(0.0, 0.0, [(0.0, 3.4), (0.8, 3.6), (8.5, 4.0), (9.5, 3.8)], 14, top=False, bottom=True)
+    pour = MD().cyl(0.0, 0.0, 1.2, 4.5, 3.0, 14)
+    return [("tumbler", glass, "glass"), ("tumbler_pour", pour, "bottle_amber")]
+
+
+def m_coupe():
+    """A champagne coupe: foot, stem and wide bowl with a pale pour (pass 467)."""
+    stem = MD().lathe(0.0, 0.0, [(0.0, 4.4), (1.0, 4.4), (1.5, 1.0), (10.0, 0.9), (11.0, 2.6)], 12,
+                      top=False, bottom=True)
+    bowl = MD().lathe(0.0, 0.0, [(11.0, 2.4), (12.5, 5.2), (14.5, 6.0)], 12, top=False)
+    pour = MD().lathe(0.0, 0.0, [(11.6, 2.2), (12.6, 4.6), (13.4, 5.4)], 12, top=False)
+    return [("coupe_stem", stem, "glass"), ("coupe_bowl", bowl, "glass"), ("coupe_pour", pour, "bottle_clear")]
+
+
+def m_table_lantern():
+    """A small table lantern: dark base, warm core, lit-glass chimney, dark cap (pass 467)."""
+    base = MD().cyl(0.0, 0.0, 0, 3, 6.5, 16).cyl(0.0, 0.0, 3, 5, 2.0, 10)
+    core = MD().cyl(0.0, 0.0, 5, 16, 2.6, 10)
+    chim = MD().lathe(0.0, 0.0, [(5.0, 4.6), (17.0, 3.8), (19.0, 3.2)], 12, top=False)
+    cap = MD().cyl(0.0, 0.0, 19, 21, 3.6, 12)
+    return [("tlant_base", base, "black_metal"), ("tlant_core", core, "glow"),
+            ("tlant_chim", chim, "glass"), ("tlant_cap", cap, "black_metal")]
+
+
+def m_wind_guard():
+    """An open glass cylinder round the fire-pit flame, standing on the rim (pass 467)."""
+    return [("wind_guard", MD().tube(0.0, 0.0, 42.0, 82.0, 72.0, 69.5, 28), "glass")]
+
+
 def m_deck(w, d):
     """Pavers (110 cm module, 2 cm joints, 5 cm thick) and a dark border strip, for a w x d patio."""
     pave = MD()
@@ -714,6 +781,8 @@ def build_pieces():
         "stool": m_stool(), "umbrella": m_umbrella(), "planter_long": m_planter_long(),
         "planter_box": m_planter_box(), "fire_pit": m_fire_pit(),
         "bench": m_bench(), "festoon_pole": m_festoon_pole(), "bulb": m_bulb(),
+        "tumbler": m_tumbler(), "coupe": m_coupe(), "table_lantern": m_table_lantern(),
+        "wind_guard": m_wind_guard(),
     }
     for ln in (400.0, 600.0, 800.0):
         specs[f"bar{int(ln)}"] = m_bar_counter(ln)
@@ -722,7 +791,7 @@ def build_pieces():
         specs[f"pergola{int(sx)}x{int(sy)}"] = m_pergola(sy, sx)
     for ln in (420.0, 600.0):
         specs[f"sign{int(ln)}"] = m_sign_panel(ln)
-    specs["bottle"] = [("bottle", m_bottle()[0][1], None)]
+    specs["bottle"] = [("bottle", m_bottle()[0][1], "bottle_clear")]
     for piece, parts in specs.items():
         PARTS[piece] = []
         for key, md, mk in parts:
@@ -772,7 +841,29 @@ def bottles_on_shelf(b, cx, cy, z, yaw, ln, shelf_z, rng):
 
 
 # ------------------------------------------------------------------ lights and text
+# Pass 467: point lights and name texts spawn actors at once, while venue geometry waits in a Batch
+# that is dropped when a venue fails. Queue them per venue and flush only on success, so a failed
+# attempt leaves no orphan lights or texts behind.
+_DEFER = None
+
+
+def flush_deferred():
+    global _DEFER
+    ops = _DEFER if _DEFER is not None else []
+    _DEFER = None
+    for op in ops:
+        if op[0] == "light":
+            _, label, x, y, z, cd, radius, temp = op
+            point_light(label, x, y, z, cd, radius, temp)
+        else:
+            _, label, text, x, y, z, yaw, size = op
+            spawn_text(label, text, x, y, z, yaw, size)
+
+
 def point_light(label, x, y, z, cd, radius, temp=2700.0):
+    if _DEFER is not None:
+        _DEFER.append(("light", label, x, y, z, cd, radius, temp))
+        return
     if LIGHTS[0] >= MAX_LIGHTS:
         log(f"  light budget used up: {label} skipped")
         return
@@ -795,6 +886,9 @@ def point_light(label, x, y, z, cd, radius, temp=2700.0):
 
 def spawn_text(label, text, x, y, z, yaw, size):
     """Lit name lettering just off a sign panel's face (yaw = the way the text faces, its outward normal)."""
+    if _DEFER is not None:
+        _DEFER.append(("text", label, text, x, y, z, yaw, size))
+        return
     try:
         a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z),
                                       unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
@@ -870,6 +964,31 @@ def planter_row(b, cx, cy, z, lx0, ly0, lx1, ly1, n, rng):
             place_shrub(b, wx, wy, z + 54, rng.uniform(0.48, 0.60))
 
 
+def table_dressing(b, cx, cy, z, tx, ty, rng, top=78.0, r=44.0):
+    """A table lantern and glassware on a table top at z + top (pass 467: no layout moves, just dressing)."""
+    put(b, "table_lantern", cx, cy, z + top, tx, ty, rng.uniform(0, 360))
+    for i in range(2):
+        a = math.radians(rng.uniform(0, 360))
+        rr = rng.uniform(0.55 * r, 0.9 * r)
+        put(b, "tumbler" if i % 2 == 0 else "coupe", cx, cy, z + top,
+            tx + rr * math.cos(a), ty + rr * math.sin(a), rng.uniform(0, 360))
+
+
+def bar_dressing(b, cx, cy, z, bx, by, yaw, ln, rng):
+    """Bottles and tumblers along the bar counter top (top at z + 111) (pass 467)."""
+    sm = PARTS["bottle"][0][1]
+    for i in range(3):
+        ly = -ln / 2 + 90 + (ln - 180) * (i + 0.5) / 3 + rng.uniform(-14, 14)
+        wx, wy = local(cx + bx, cy + by, yaw, 0, ly)
+        b.mesh("bottle", sm, MAT[BOTTLE_MATS[i % 3]], wx, wy, z + 111, yaw,
+               rng.uniform(0.9, 1.1), no_shadow=True)
+        count("bottle_bar_top")
+    for i in range(2):
+        ly = -ln / 2 + 130 + (ln - 260) * (i + 0.5) / 2 + rng.uniform(-20, 20)
+        wx, wy = local(cx + bx, cy + by, yaw, rng.uniform(-14, 14), ly)
+        place(b, "tumbler", wx, wy, z + 111, rng.uniform(0, 360))
+
+
 # ------------------------------------------------------------------ venue layouts (local frame, deck top = z)
 def build_champagne(b, cx, cy, z, w, d, idx, name):
     """Champagne bar on a patio deck: back-bar and counter along the south edge under a pergola, stools,
@@ -882,6 +1001,7 @@ def build_champagne(b, cx, cy, z, w, d, idx, name):
         put(b, "stool", cx, cy, z, -60 - 330 + i * 132, bar_y + 105, -90.0)
     for sz_ in (58, 108, 158):
         bottles_on_shelf(b, cx - 60, cy - d / 2 + 88, z, 90.0, 800.0, sz_, rng)
+    bar_dressing(b, cx, cy, z, -60, bar_y, 90.0, 800.0, rng)
     # pergola over the bar; its name sign hangs on the front beam, facing into the venue (+y)
     put(b, "pergola900x360", cx, cy, z, -60, -d / 2 + 205, 0.0)
     sign_y = -d / 2 + 397
@@ -891,15 +1011,19 @@ def build_champagne(b, cx, cy, z, w, d, idx, name):
     # fire-pit lounge at the centre-north, chairs facing the fire
     fx, fy = -80, d * 0.10
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
+    put(b, "wind_guard", cx, cy, z, fx, fy, 0.0)
     put(b, "sofa", cx, cy, z, fx + 240, fy, 180.0)
     put(b, "lounge_chair", cx, cy, z, fx - 235, fy - 110, 45.0)
     put(b, "lounge_chair", cx, cy, z, fx - 235, fy + 110, -45.0)
     put(b, "side_table", cx, cy, z, fx + 240, fy + 170, 0.0)
     put(b, "side_table", cx, cy, z, fx - 120, fy + 205, 0.0)
+    put(b, "table_lantern", cx, cy, z + 57, fx + 240, fy + 170, 0.0)
+    put(b, "table_lantern", cx, cy, z + 57, fx - 120, fy + 205, 0.0)
     point_light(f"fire{idx}", cx + fx, cy + fy, z + 110, 65.0, 700.0, 2200.0)
     # dining tables on the east side, chairs facing in to the tables
     for (tx_, ty_) in ((w / 2 - 330, -d * 0.16), (w / 2 - 330, d * 0.30)):
         put(b, "dining_table", cx, cy, z, tx_, ty_, 0.0)
+        table_dressing(b, cx, cy, z, tx_, ty_, rng)
         for a in (40.0, 140.0, 220.0, 320.0):
             chx, chy = local(tx_, ty_, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
             put(b, "dining_chair", cx, cy, z, chx, chy, a + 180.0)
@@ -924,20 +1048,24 @@ def build_lounge(b, cx, cy, z, w, d, idx, name):
     put(b, "bench", cx, cy, z, w / 2 - 175, 0, 0.0)
     fx, fy = -w * 0.05, -d * 0.05
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
+    put(b, "wind_guard", cx, cy, z, fx, fy, 0.0)
     put(b, "sofa", cx, cy, z, fx - 250, fy, 0.0)
     put(b, "lounge_chair", cx, cy, z, fx + 150, fy - 190, 135.0)
     put(b, "lounge_chair", cx, cy, z, fx + 150, fy + 190, -135.0)
     put(b, "coffee_table", cx, cy, z, fx - 140, fy, 0.0)
+    table_dressing(b, cx, cy, z, fx - 140, fy, rng, top=46.0, r=20.0)
     point_light(f"fire{idx}", cx + fx, cy + fy, z + 110, 65.0, 700.0, 2200.0)
     # pergola shade over the north-west corner lounge
     put(b, "pergola700x520", cx, cy, z, -w / 2 + 470, d / 2 - 380, 0.0)
     put(b, "lounge_chair", cx, cy, z, -w / 2 + 380, d / 2 - 460, 90.0)
     put(b, "lounge_chair", cx, cy, z, -w / 2 + 560, d / 2 - 460, 90.0)
     put(b, "side_table", cx, cy, z, -w / 2 + 470, d / 2 - 300, 0.0)
+    put(b, "table_lantern", cx, cy, z + 57, -w / 2 + 470, d / 2 - 300, 0.0)
     # short drinks counter at the south-west (90 cm working gap behind it), stools facing it, sign on two
     # festoon posts facing +x (into the venue)
     put(b, "backbar400", cx, cy, z, -w / 2 + 70, -d * 0.20, 0.0)
     put(b, "bar400", cx, cy, z, -w / 2 + 215, -d * 0.20, 0.0)
+    bar_dressing(b, cx, cy, z, -w / 2 + 215, -d * 0.20, 0.0, 400.0, rng)
     for i in range(3):
         put(b, "stool", cx, cy, z, -w / 2 + 340, -d * 0.20 - 130 + i * 130, 180.0)
     for sz_ in (58, 108, 158):
@@ -976,6 +1104,7 @@ def build_roof_lounge(b, cx, cy, z, w, d, idx, name):
         put(b, "stool", cx, cy, z, -195 + i * 130, d / 2 - 340, 90.0)
     for sz_ in (58, 108, 158):
         bottles_on_shelf(b, cx, cy + d / 2 - 88, z, 90.0, 600.0, sz_, rng)
+    bar_dressing(b, cx, cy, z, 0, d / 2 - 235, 90.0, 600.0, rng)
     for ox in (-260, 260):
         put(b, "festoon_pole", cx, cy, z, ox, d / 2 - 160, 0.0)
     put(b, "sign600", cx, cy, z + 252, 0, d / 2 - 160, 90.0)
@@ -984,15 +1113,19 @@ def build_roof_lounge(b, cx, cy, z, w, d, idx, name):
     # fire-pit lounge centre-south-west, sofa facing east across the fire
     fx, fy = -250, -d * 0.18
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
+    put(b, "wind_guard", cx, cy, z, fx, fy, 0.0)
     put(b, "sofa", cx, cy, z, fx - 240, fy, 0.0)
     put(b, "lounge_chair", cx, cy, z, fx + 230, fy - 185, 135.0)
     put(b, "lounge_chair", cx, cy, z, fx + 230, fy + 185, -135.0)
     put(b, "coffee_table", cx, cy, z, fx - 130, fy, 0.0)
+    table_dressing(b, cx, cy, z, fx - 130, fy, rng, top=46.0, r=20.0)
     put(b, "side_table", cx, cy, z, fx - 240, fy + 175, 0.0)
+    put(b, "table_lantern", cx, cy, z + 57, fx - 240, fy + 175, 0.0)
     point_light(f"fire{idx}", cx + fx, cy + fy, z + 110, 65.0, 700.0, 2200.0)
     # one dining table on the east side, chairs facing in, umbrella beside it
     tx_, ty_ = w / 2 - 350, 40
     put(b, "dining_table", cx, cy, z, tx_, ty_, 0.0)
+    table_dressing(b, cx, cy, z, tx_, ty_, rng)
     for a in (40.0, 140.0, 220.0, 320.0):
         chx, chy = local(tx_, ty_, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
         put(b, "dining_chair", cx, cy, z, chx, chy, a + 180.0)
@@ -1165,10 +1298,17 @@ def build_ground_place(b, clear, block, kind, w, d, idx, name):
     for key, sm, mk in deck_meshes(w, d):
         lb.mesh(key, sm, MAT[mk], cx, cy, deck_top - 5.0, 0.0, 1.0, no_shadow=(mk in NO_SHADOW_MATS))
     count("deck")
-    if kind == "champagne":
-        build_champagne(lb, cx, cy, deck_top, w, d, idx, name)
-    else:
-        build_lounge(lb, cx, cy, deck_top, w, d, idx, name)
+    global _DEFER
+    _DEFER = []
+    try:
+        if kind == "champagne":
+            build_champagne(lb, cx, cy, deck_top, w, d, idx, name)
+        else:
+            build_lounge(lb, cx, cy, deck_top, w, d, idx, name)
+    except Exception:
+        _DEFER = None
+        raise
+    flush_deferred()
     b.merge(lb)
     count(f"venue_{kind}")
     log(f"place {idx}: '{name}' ({kind} patio, {w / 100:.0f} x {d / 100:.0f} m) on {block} at ({cx:.0f},{cy:.0f}), "
@@ -1307,7 +1447,14 @@ def build_roof_place(b, clear, cluster, idx, name):
         cx, cy, z_spot = spot
         clear.claim(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, z_spot + 1.0, z_spot + 400.0)
         lb = Batch()
-        build_roof_lounge(lb, cx, cy, z_spot + 0.5, w, d, idx, name)
+        global _DEFER
+        _DEFER = []
+        try:
+            build_roof_lounge(lb, cx, cy, z_spot + 0.5, w, d, idx, name)
+        except Exception:
+            _DEFER = None
+            raise
+        flush_deferred()
         b.merge(lb)
         count("venue_roof_lounge")
         log(f"place {idx}: '{name}' (roof lounge, {w / 100:.0f} x {d / 100:.0f} m) on the {cluster['block']} roof "
@@ -1323,6 +1470,8 @@ def run():
     for a in gone:
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors (no other actor touched)")
+    log("photoreal pass 467: lit glass, wind guards, lanterns/glassware, lit bar fronts; coals fix; "
+        "lights/texts deferred per venue")
 
     build_materials()
     build_pieces()
