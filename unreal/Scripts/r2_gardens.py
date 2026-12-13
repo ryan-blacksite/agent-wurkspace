@@ -16,6 +16,19 @@ What changed in this copy (same prefix gdnx_, same folder City/Ring2/Gardens, ad
   meant; they use dt on x now. In potting_house, the glass faces and the door sat at D/2 on the x faces of a
   W x D base; they sit on W/2 / D/2 now.
 
+Dec 13 photoreal pass (job 172 `pass_r2_gardens`, same prefix `gdnx_`, same folder `City/Ring2/Gardens`, edits
+this script in place: real meshes instead of engine cubes, real thickness and materials, lit glass, no browns,
+no people). Nothing moves except the two plainly-wrong spots logged below; every footprint, height and top is
+unchanged. What changed: the garage cars are the Traffic kit's real meshes now (body/glass/trim shells at unit
+scale with paint materials, wheels with rims, lit head/tail lamps, number plates; sedans and SUVs) instead of
+box-built saloon boxes; the conservatory gets a warm interior light so its glazed drum and dome read lit at
+night like the restaurant and market; the terrace-apartment name sign moves out to 8 cm proud of the lobby face
+(it was buried inside the solid lobby box, invisible); the botanical pond's lily pads float on the water top +
+0.5 cm (they sat inside the opaque water); the flower-bed soil drops a hair below the curb top (two up-faces
+coplanar); the bench back posts run a cm into the seat. Palette check: whites, pale stone, greys, black metal,
+glass and flower colours only; bench slats already map to brushed metal, bark and soil read dark neutral, no
+brown facades, awnings or furniture. Batch/Frame grow a mesh() helper that instances any project mesh.
+
 Everything below is r2_gardens.py's own docstring, kept word for word except the run line.
 
 r2_gardens: The Garden District, ring 2 west of the city (job 115 of the office swarm).
@@ -172,6 +185,9 @@ MATS = {
     "paint_perla": [TR + "M_Traf_Paint_perla"],
     "paint_argento": [TR + "M_Traf_Paint_argento"],
     "paint_notte": [TR + "M_Traf_Paint_notte"],
+    "trim": [TR + "M_Traf_Trim"],
+    "plate": [TR + "M_Traf_Plate"],
+    "rim_std": [TR + "M_Traf_Rim_std"],
     "car_glass": [TR + "M_Traf_Glass"],
     "tyre": [TR + "M_Traf_Tyre"],
     "rim": [TR + "M_Traf_Rim_lux", TR + "M_Traf_Chrome"],
@@ -329,6 +345,13 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, mesh_path, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """An instance of a real project mesh (a car body, a wheel): sx/sy/sz are raw scales (the mesh's own
+        size times the scale), unlike box/cyl which take centimetres."""
+        if mesh_path is None:
+            return
+        self._put(label, mesh_path, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -435,6 +458,11 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, label, mesh_path, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """An instance of a real project mesh at a local spot, turned with the frame."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh_path, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -632,7 +660,7 @@ def flower_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     """A low stone-edged flower bed: curb, soil, shrubs and drifts of white, red, gold and blooming flowers."""
     bf = f.sub(lx, ly, yaw, z0)
     bf.box("bed_curb", "planter", 0.0, 0.0, -5.0, 40.0, length, width)
-    bf.box("bed_soil", "soil", 0.0, 0.0, 30.0, 40.0, length - 16.0, width - 16.0)
+    bf.box("bed_soil", "soil", 0.0, 0.0, 30.0, 39.0, length - 16.0, width - 16.0)   # a hair below the curb top
     n = max(3, int(length / 55.0))
     for i in range(n):
         u = -length / 2.0 + 28.0 + (length - 56.0) * i / max(1, n - 1)
@@ -685,7 +713,7 @@ def bench(f, lx, ly, z0, yaw):
         bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
     for sy in (-80.0, 80.0):
         bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "black", 24.0, sy, 46.0, 86.0, 5.0, 6.0)
+        bf.box("bench_frame", "black", 24.0, sy, 45.0, 86.0, 5.0, 6.0)   # a cm into the seat, never floating
     bump("benches")
 
 
@@ -731,22 +759,50 @@ def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
     bump("cafe tables")
 
 
-def car(f, lx, ly, z0, yaw, paint):
-    """A low luxury saloon, 5.0 m x 1.95 m x 1.42 m: shaped body, glasshouse, wheels with rims, lit lamps."""
+# Real car meshes (the Traffic kit, shared with street_traffic.py and r2_traffic.py): body, glasshouse and
+# trim shells at unit scale, wheels/lamps/plates as 100 cm-box meshes scaled to centimetres. Dims from
+# r2_traffic.py KINDS so the wheels, lamps and plates sit on the shells, not through them.
+CAR_BODY = {"sedan": TR + "SM_Traf_Body_sedan", "suv": TR + "SM_Traf_Body_suv"}
+CAR_GLASS_M = {"sedan": TR + "SM_Traf_Glass_sedan", "suv": TR + "SM_Traf_Glass_suv"}
+CAR_TRIM = {"sedan": TR + "SM_Traf_Trim_sedan", "suv": TR + "SM_Traf_Trim_suv"}
+CAR_TYRE = {"std": TR + "SM_Traf_Tyre_std", "lux": TR + "SM_Traf_Tyre_lux"}
+CAR_RIM_M = {"std": TR + "SM_Traf_Rim_std", "lux": TR + "SM_Traf_Rim_lux"}
+CAR_SPEC = {
+    "sedan": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 33.0,
+              "head": (213.0, 42.0, 8.0, 30.0, 8.0), "tail": (-214.5, 42.0, 8.0, 30.0, 8.0),
+              "plate": (45.0, 48.0)},
+    "suv": {"len": 430.0, "bw": 90.0, "ax": 130.0, "tw": 24.0, "wheel": "std", "wr": 36.0,
+            "head": (213.5, 42.0, 9.0, 30.0, 9.0), "tail": (-214.5, 42.0, 12.0, 30.0, 12.0),
+            "plate": (50.0, 54.0)},
+}
+
+
+def car(f, lx, ly, z0, yaw, paint, kind="sedan"):
+    """A parked car from the Traffic kit's real meshes (same footprint and yaw as before, so every garage slot
+    still fits): body/glass/trim shells, four wheels with rims, lit head and tail lamps, number plates."""
+    spec = CAR_SPEC[kind]
+    half = spec["len"] / 2.0
     cf = f.sub(lx, ly, yaw, z0)
-    cf.box("car_body", paint, 0.0, 0.0, 22.0, 78.0, 500.0, 192.0)
-    cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)          # bonnet
-    cf.box("car_body", paint, -190.0, 0.0, 70.0, 90.0, 110.0, 186.0)                      # boot deck
-    cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
-    cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
-    cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
-    for dx in (-160.0, 158.0):
-        for dy in (-84.0, 84.0):
-            cf.rod("car_tyre", "tyre", dx, dy, 36.0, 26.0, 36.0, roll=90.0)
-            cf.rod("car_rim", "rim", dx, dy + (13.5 if dy > 0 else -13.5), 36.0, 1.5, 24.0, roll=90.0)
-    for dy in (-70.0, 70.0):
-        cf.box("car_head", "head_lamp", 250.5, dy, 60.0, 72.0, 2.0, 40.0)
-        cf.box("car_tail", "tail_lamp", -250.5, dy, 66.0, 76.0, 2.0, 46.0)
+    cf.mesh("car_body", CAR_BODY[kind], paint, 0.0, 0.0, 0.0)
+    cf.mesh("car_glass", CAR_GLASS_M[kind], "car_glass", 0.0, 0.0, 0.0)
+    cf.mesh("car_trim", CAR_TRIM[kind], "trim", 0.0, 0.0, 0.0)
+    wr, tw = spec["wr"], spec["tw"]
+    for dx in (-spec["ax"], spec["ax"]):
+        for dy in (-(spec["bw"] + 1.0 - tw / 2.0), spec["bw"] + 1.0 - tw / 2.0):
+            cf.mesh("car_tyre", CAR_TYRE[spec["wheel"]], "tyre", dx, dy, wr,
+                    sx=2.0 * wr / 100.0, sy=tw / 100.0, sz=2.0 * wr / 100.0)
+            cf.mesh("car_rim", CAR_RIM_M[spec["wheel"]], "rim_" + spec["wheel"], dx, dy, wr,
+                    sx=2.0 * wr / 100.0, sy=tw / 100.0, sz=2.0 * wr / 100.0)
+    for hx, hy, hz, lw, hh in (spec["head"],):
+        for dy in (-hy, hy):
+            cf.box("car_head", "head_lamp", hx, dy, hz, hz + hh, 6.0, lw)
+    for tx, ty, tz, lw, th in (spec["tail"],):
+        for dy in (-ty, ty):
+            cf.box("car_tail", "tail_lamp", tx, dy, tz, tz + th, 4.0, lw)
+    zf, zr = spec["plate"]
+    if zf is not None:
+        cf.box("car_plate", "plate", half + 0.6, 0.0, zf, zf + 11.0, 1.2, 52.0)
+    cf.box("car_plate", "plate", -half - 0.6, 0.0, zr, zr + 11.0, 1.2, 52.0)
     bump("cars")
 
 
@@ -1044,7 +1100,8 @@ def garage(b, clear, rng, cx, cy, yaw, w, d, decks, what, core_mk="stone_white")
                 if free(lx, ly, 100.0, 255.0):
                     if rng.random() < 0.72:
                         car(f, lx, ly, z, 90.0 if (ly < 0) else -90.0,
-                            rng.choice(("paint_nero", "paint_perla", "paint_argento", "paint_notte")))
+                            rng.choice(("paint_nero", "paint_perla", "paint_argento", "paint_notte")),
+                            kind=rng.choice(("sedan", "sedan", "suv")))
                     f.box("gar_stripe", "line_white", lx + 140.0, ly, z, z + 0.6, 8.0, 500.0)
                 lx += 280.0
         f.box("gar_light", "soffit_glow", 0.0, 0.0, (k + 1) * lh - 3.0, (k + 1) * lh, 40.0, d - 400.0)
@@ -1255,6 +1312,8 @@ def build_conservatory(b, clear, rng, block, name):
     canopy(pf, 0.0, 0.0, 650.0, 220.0, 460.0, posts=True, edge="brass", post_z0=2.0)
     pf.text("conservatory_name", name, 15.0, 0.0, 720.0, 38.0, (245, 235, 215))
     pf.light("conservatory_light", 0.0, 0.0, 640.0, 500.0, 1400.0)
+    f.light("conservatory_glow", 0.0, 0.0, 900.0, 650.0, 2600.0, (255, 220, 180))   # photoreal: warm interior
+    # light so the glazed drum and dome read lit at night, like the restaurant and market interiors
     # steps up to the portal on the +x face
     steps_down(Frame(b, s["cx"], s["cy"], s["base"], fy + 90.0), clear, dict(s, w=s["d"], d=s["w"]), -1.0, 320.0,
                what=f"conservatory steps {block}")
@@ -1399,9 +1458,9 @@ def pond(f, rng, lx, ly, z0, rx, ry):
     for k in range(7):
         px = lx + rng.uniform(-rx * 0.5, rx * 0.5)
         py = ly + rng.uniform(-ry * 0.5, ry * 0.5)
-        f.cyl("lily_pad", "lawn", px, py, z0 + 8.0, z0 + 9.5, rng.uniform(14.0, 26.0))
+        f.cyl("lily_pad", "lawn", px, py, z0 + 11.5, z0 + 13.0, rng.uniform(14.0, 26.0))   # water top + 0.5
         if k % 2:
-            f.ell("lily_flower", "flower_white", px, py, z0 + 14.0, 6.0, 6.0, 5.0)
+            f.ell("lily_flower", "flower_white", px, py, z0 + 16.0, 6.0, 6.0, 5.0)
     for k in range(20):                          # reeds round the edge
         a = rng.uniform(0.0, 360.0)
         ar = math.radians(a)
@@ -1559,7 +1618,8 @@ def build_apartments(b, clear, rng, block, name):
     shopfront(ff, rng, -W / 2.0 + 140.0, W / 2.0 - 140.0, 0.5, lobby - 40.0, interior="interior_warm", door_at=0.0,
               recess=50.0, room=320.0)
     canopy(ff, 0.0, 0.0, lobby - 20.0, 280.0, 1000.0, posts=True, edge="brass", post_z0=2.0)
-    f.text("apt_name", name, D / 2.0 - 88.0, 0.0, lobby - 100.0, 30.0, (235, 225, 205))
+    f.text("apt_name", name, D / 2.0 + 8.0, 0.0, lobby - 100.0, 30.0, (235, 225, 205))   # photoreal: was D/2-88,
+    # buried inside the solid lobby box; now 8 cm proud of the lobby face like the restaurant fascia sign
     ff.light("apt_lobby_light", 0.0, 0.0, lobby - 60.0, 500.0, 1300.0)
     # the stepped tower
     inset = 130.0
