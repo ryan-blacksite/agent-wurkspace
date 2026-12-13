@@ -37,19 +37,20 @@ string lights, small boutique hotels, a clock tower plaza at the district centre
 render, dark metal; no browns on facades." This job matches that look: stone, cream and pale stone, dark metal,
 brass, warm light, green planting. No browns anywhere.
 
-What it builds (label prefix hotx_, folder City/Hangout/OldTown): up to 10 hangout places in the Old Town blocks
-(A-D x S7-S8, outskirts_plan.DISTRICTS_RING2["oldtown"], centre (-30000, -85500)), each found at run time with
-city_clear.Clearance and skipped (logged) when the spot is blocked, steep, wet or has no ground:
+What it builds (label prefix hotx_, folder City/Hangout/OldTown): up to 10 hangout places (at most two per block)
+in the Old Town blocks (A-D x S7-S8, outskirts_plan.DISTRICTS_RING2["oldtown"], centre (-30000, -85500)), each
+found at run time with city_clear.Clearance and skipped (logged) when the spot is blocked, steep, wet or has no
+ground:
 - rooftop tavernas (Athens-style, up to 2): only on a flat free roof found by a downward trace the way
   city_rooftops.py finds roofs - a 12 m x 11 m footprint traced flat on an otwx_ slab at least 15 m above the
-  streets around its block, checked with a 4 m clearance margin. Stone deck tiles, a bar with back-bar shelves and
-  bottles, stools, a pergola dining table, a lounge sofa facing the view, olive planters, festoon lights and a
-  glass rail on the front and side edges. Old Town's houses have pitched slate roofs, so the only flat roofs that
-  can pass are flat decks (the parking block's top garage deck); if none fits, that is logged, not forced.
+  streets around its block, checked with a 4 m clearance margin. A flagged stone deck, a bar with back-bar
+  shelves and bottles, stools, a pergola dining table, a lounge sofa facing the view, olive planters, festoon
+  lights and a glass rail on the front and side edges. Old Town's houses have pitched slate roofs, so only a
+  flat deck can pass; if none fits, that is logged, not forced.
 - wine bars (16 m x 11 m stone decks): a counter with a pale stone top, panelled dark front, brass foot rail and
-  bar stools; a back-bar with three lit shelves of bottles and a lit name board over it; a vine pergola with three
+  bar stools; a back-bar with four lit shelves of bottles and a lit name board over it; a vine pergola with three
   dining tables; a lounge sofa and armchair; a stone fire pit with glowing coals and chairs round it; long stone
-  planters with shrubs; festoon poles and sagging festoon spans; two warm point lights.
+  planters with shrubs; festoon poles and sagging festoon spans; warm point lights.
 - cafe terraces (12 m x 9 m stone decks): a vine pergola with two dining tables, a small bar counter with stools
   and a back-bar, an umbrella table, a lounge sofa and armchair, olive and stone planters, a freestanding lit name
   sign, festoon lights and a warm point light.
@@ -59,6 +60,22 @@ and bistro courts, the park plaza, the forecourt bands in front of the wine bars
 and quarters. Every footprint stays inside its Old Town block, stands on clear.ground() (the deck top sits 2 cm
 above the highest sampled ground, with a stone skirt closing the low side), is checked with is_clear() and claimed
 after. A district with no room logs that and ends cleanly.
+
+Photoreal pass (job 476, by SubQ Savant, a different family from the author):
+- Fixed rel(): its y term added ly twice (sin(yaw) + cos(yaw)) instead of sin(yaw) * lx + cos(yaw) * ly, so every
+  piece offset sideways inside a turned frame landed in the wrong place. All placements are now where the
+  layout intends; no other script in the repo has that typo (r2_oldtown.py's rel is correct).
+- The deck is now a structural slab under 1 m stone flags with tight joints (the old deck was four 8 m x 5.5 m
+  slabs: it read as a block, not paving).
+- Denser vine canopies with hanging stems, more olive branches and crown clusters, bushier planter shrubs,
+  umbrella ribs under the canopy, a second bottle shape on the bar shelves, plates on the dining tables,
+  charcoal logs in the fire pits, and a knee brace at each pergola post.
+- Moved the roof taverna's pergola and dining table 50 cm along +y (y -150 to -100 in the deck frame): a bar stool
+  ran into the pergola's south post. Bar stools pulled in from x 128 to x 100 (they stood 59 cm off the counter,
+  too far to use) and scaled up 1.3 (a 60 cm seat under a 109 cm counter); the back-bar shelves re-spaced
+  44 cm apart (top shelf at 193) so the top row of bottles no longer passes through the back-bar's top slab.
+- At most two places per block: a stub run with nothing in the way took 7 of the 10 places on one block, so the
+  layer now spreads over the district.
 
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with hotx_, and nothing else. It hides
@@ -70,8 +87,8 @@ Rules this script keeps:
   festoon wire cylinder between two bulb points (r2_oldtown_life.py's fix 166 pattern), never a visible block.
 - Materials are existing assets only, loaded before anything is destroyed, so a missing material stops the run
   with the old hotx_ build intact. No people, no real brands, invented names only, no browns.
-- Real point lights are few (one or two per place) and cast no shadows; bulbs, coals, glow strips and lantern
-  glass are emissive materials.
+- Real point lights are few (two or three per place) and cast no shadows; bulbs, coals, glow strips and
+  lantern glass are emissive materials.
 
 Run in the live editor (PC session only, after jobs 113 r2_oldtown and 249 cl_ot_empty, in PC order):
     py "Scripts/hang_oldtown.py"
@@ -97,6 +114,7 @@ FOLDER = "City/Hangout/OldTown"
 ASSETS = "/Game/City/Hangout/OldTown"
 THEME = "oldtown"
 MAX_PLACES = 10
+PER_BLOCK = 2          # at most this many hangout places on one block, so the layer spreads over the district
 
 SF = "/Game/City/Storefronts/MI/"
 LX = "/Game/City/StreetLife/"
@@ -119,6 +137,7 @@ MATS = {
     "planter": [LX + "M_Lifex_PlanterStone"],
     "soil": [LX + "M_Lifex_Soil"],
     "leaf_shrub": ["/Game/Bay/ParkDetail/MI_ParkX_Leaf_shrub_a"],
+    "leaf_vine": [LX + "MI_Lifex_Leaf_shrub_c"],
     "bark": [LX + "MI_Lifex_BarkDark"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
     "flower_red": [LX + "M_Lifex_FlowerRed"],
@@ -482,6 +501,8 @@ def _pergola_md(w, d):
         for sy in (-1.0, 1.0):
             x, y = sx * (w / 2.0 - 30), sy * (d / 2.0 - 30)
             _box(md, x - 6, x + 6, y - 6, y + 6, 0, 262, 1.5)
+            md.bar((x - sx * 46, y, 230), (x, y, 257), 3.2)            # knee braces, both ways
+            md.bar((x, y - sy * 46, 230), (x, y, 257), 3.2)
     for sx in (-1.0, 1.0):                                                   # main beams along y
         x = sx * (w / 2.0 - 30)
         _box(md, x - 7, x + 7, -d / 2.0 - 20, d / 2.0 + 20, 258, 276, 1.5)
@@ -497,22 +518,30 @@ def _pergola_md(w, d):
 
 
 def _vine_md(w, d, seed):
-    """Leafy vine blobs draped over a pergola top (a fixed pattern; instances turn it)."""
+    """Leafy vine growth over a pergola top: many small leaf clusters of varied size, with a few stems hanging
+    below the beams (a fixed pattern; instances turn it)."""
     md = MD()
     rng = random.Random(seed)
-    for i in range(10):
+    for _ in range(26):
+        x = rng.uniform(-w / 2.0 + 30, w / 2.0 - 30)
+        y = rng.uniform(-d / 2.0 + 30, d / 2.0 - 30)
+        _spheroid(md, x, y, 288 + rng.uniform(-6, 16), rng.uniform(26, 58), rng.uniform(10, 20), n=12, steps=4)
+    for _ in range(7):
         x = rng.uniform(-w / 2.0 + 40, w / 2.0 - 40)
         y = rng.uniform(-d / 2.0 + 40, d / 2.0 - 40)
-        _spheroid(md, x, y, 292 + rng.uniform(-8, 14), rng.uniform(55, 90), rng.uniform(22, 32))
+        z = rng.uniform(238, 262)
+        md.bar((x, y, 288), (x + rng.uniform(-14, 14), y + rng.uniform(-14, 14), z), 1.6)
+        _spheroid(md, x, y, z, rng.uniform(9, 18), rng.uniform(6, 11), n=10, steps=3)
     return md
 
 
 def _olive_crown_md(variant):
     md = MD()
     blobs = ([(0, 0, 318, 88, 56), (58, 26, 288, 56, 40), (-52, -22, 292, 60, 42), (16, -56, 278, 52, 38),
-              (-28, 52, 284, 54, 40)] if variant == 0 else
+              (-28, 52, 284, 54, 40), (72, -38, 302, 34, 26), (-70, 30, 306, 32, 24), (34, 66, 298, 30, 22)]
+             if variant == 0 else
              [(6, -8, 312, 82, 52), (-56, 30, 290, 58, 42), (48, -34, 284, 54, 38), (-18, -52, 276, 50, 36),
-              (34, 48, 280, 52, 38)])
+              (34, 48, 280, 52, 38), (-66, -30, 304, 30, 22), (60, 40, 308, 28, 22), (-20, 68, 296, 30, 22)])
     for (x, y, z, rx, rz) in blobs:
         _spheroid(md, x, y, z, rx, rz)
     return md
@@ -576,7 +605,7 @@ def build_meshes():
         for yy in (-L / 4, 0.0, L / 4):
             t.bar((37, yy, 24), (52, yy, 24), 2.5)
         mesh_asset(f"counter{L}_brass", t, "brass")
-    # back-bars: dark uprights and back panel, pale shelves (tops at 71/121/171/221)
+    # back-bars: dark uprights and back panel, pale shelves (tops at 61/105/149/193)
     for L in (700, 500, 300):
         t = MD()
         for sy in (-1.0, 1.0):
@@ -586,8 +615,8 @@ def build_meshes():
         _box(t, -22, 22, -L / 2 - 8, L / 2 + 8, 228, 240, 2)
         mesh_asset(f"backbar{L}_dark", t, "dark_metal")
         t = MD()
-        for z in (66, 116, 166, 216):
-            _box(t, -15, 17, -L / 2 + 16, L / 2 - 16, z, z + 5, 1.0)
+        for z in (56, 100, 144, 188):
+            _box(t, -15, 17, -L / 2 + 32, L / 2 - 32, z, z + 5, 1.0)
         mesh_asset(f"backbar{L}_shelf", t, "stone_white")
     # bar stool: fabric seat, splayed dark legs, foot ring, low back (faces +x, backrest at -x)
     t = MD()
@@ -604,12 +633,15 @@ def build_meshes():
     # pergolas and their vines, per size
     for (w, d, seed) in ((700, 900, 11), (500, 700, 23)):
         mesh_asset(f"pergola{w}_{d}_dark", _pergola_md(w, d), "dark_metal")
-        mesh_asset(f"pergola{w}_{d}_vine", _vine_md(w, d, seed), "leaf_shrub")
-    # market umbrellas: weighted base, pole and finial (dark), octagonal canopy per colour
+        mesh_asset(f"pergola{w}_{d}_vine", _vine_md(w, d, seed), "leaf_vine")
+    # market umbrellas: weighted base, pole, finial and ribs (dark), octagonal canopy per colour
     t = MD()
     t.lathe(0, 0, [(0, 34), (6, 34), (10, 20)], 20, top=True, bottom=True)   # base r34: proud of a dining foot (r30)
     t.cyl(0, 0, 0, 252, 2.6, 12, top=True, bottom=True)
     t.lathe(0, 0, [(250, 4), (264, 4), (270, 1)], 12, top=True, bottom=False)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        t.bar((0, 0, 246), (150 * math.cos(a), 150 * math.sin(a), 228), 1.6)
     mesh_asset("umb_pole", t, "dark_metal")
     t = MD()
     t.lathe(0, 0, [(226, 158), (238, 92), (248, 22), (254, 3)], 8, top=True, bottom=False)
@@ -628,6 +660,10 @@ def build_meshes():
     _spheroid(t, 0, 0, 84, 34, 30)
     _spheroid(t, 18, 14, 74, 24, 22)
     _spheroid(t, -18, -14, 74, 24, 22)
+    _spheroid(t, 12, -20, 86, 18, 16, n=10, steps=4)
+    _spheroid(t, -14, 22, 88, 16, 14, n=10, steps=4)
+    _spheroid(t, 26, -2, 92, 14, 13, n=10, steps=4)
+    _spheroid(t, -24, 4, 82, 13, 12, n=10, steps=4)
     mesh_asset("planter_sq_shrub", t, "leaf_shrub")
     for key, mk, offs in (("flower_w", "flower_white", [(24, 20, 104), (-20, 14, 108), (6, -26, 106)]),
                           ("flower_r", "flower_red", [(-24, -16, 102), (20, -14, 108), (-6, 26, 104)])):
@@ -645,6 +681,8 @@ def build_meshes():
     t = MD()
     for yy in (-80, -28, 28, 80):
         _spheroid(t, 0, yy, 78, 30, 26)
+    for yy in (-54, 0, 54):
+        _spheroid(t, 6, yy, 94, 20, 16, n=12, steps=4)
     mesh_asset("planter_long_shrub", t, "leaf_shrub")
     t = MD()
     t.box(-55, 55, -55, 55, 0, 58, 2)
@@ -659,6 +697,10 @@ def build_meshes():
     t.bar((0, 0, 205), (-45, -25, 258), 6)
     t.bar((0, 0, 210), (10, -55, 272), 6)
     t.bar((0, 0, 208), (-20, 45, 282), 5)
+    t.bar((40, 14, 250), (78, 34, 288), 3.5)
+    t.bar((-34, -18, 245), (-66, -34, 278), 3.5)
+    t.bar((8, -42, 255), (22, -70, 282), 3.2)
+    t.bar((-12, 36, 258), (-30, 62, 286), 3.0)
     mesh_asset("olive_trunk", t, "bark")
     mesh_asset("olive_crown_a", _olive_crown_md(0), "leaf_shrub")
     mesh_asset("olive_crown_b", _olive_crown_md(1), "leaf_shrub")
@@ -676,6 +718,11 @@ def build_meshes():
                       (-4, -20, 36)):
         _spheroid(t, x, y, z, 13, 8, n=12, steps=4)
     mesh_asset("firepit_coals", t, "bulb_amber")
+    t = MD()
+    for a in (15, 75, 135):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        t.bar((-32 * ca, -32 * sa, 41), (32 * ca, 32 * sa, 37), 7.0)
+    mesh_asset("firepit_logs", t, "black")
     t = MD()
     for yy in (-22, 0, 22):
         t.bar((-44, yy, 50), (44, yy, 50), 2.5)
@@ -707,13 +754,19 @@ def build_meshes():
     t = MD()
     t.cyl(0, 0, -4, 2, 1.7, 10, top=True, bottom=True)
     mesh_asset("bulb_holder", t, "dark_metal")
-    # tabletop dressing: bottle, goblet, candle on its dish
+    # tabletop dressing: bottle (two shapes), goblet, plate, candle on its dish
     t = MD()
     t.lathe(0, 0, [(0, 4.3), (15, 4.3), (19, 3.6), (26, 1.5), (29, 1.5), (31, 2.0)], 14, top=True, bottom=True)
     mesh_asset("bottle", t, "bottle")
     t = MD()
+    t.lathe(0, 0, [(0, 5.2), (10, 5.2), (14, 4.4), (22, 3.0), (26, 2.4), (28, 1.4)], 14, top=True, bottom=True)
+    mesh_asset("bottle2", t, "bottle")
+    t = MD()
     t.lathe(0, 0, [(0, 3.6), (2, 3.6), (4, 1.2), (10, 1.2), (13, 2.2), (24, 4.8)], 14, top=True, bottom=True)
     mesh_asset("goblet", t, "glass")
+    t = MD()
+    t.lathe(0, 0, [(2, 10), (3, 14), (5, 14), (5, 11), (3.5, 11)], 20, top=True, bottom=True)
+    mesh_asset("plate", t, "stone_white")
     t = MD()
     t.lathe(0, 0, [(0, 6), (3, 6), (5, 4)], 14, top=True, bottom=True)
     mesh_asset("candle_dish", t, "dark_metal")
@@ -749,11 +802,14 @@ def build_meshes():
     t = MD()
     _box(t, -5, 5, -5, 5, 0, 112, 1.5)
     mesh_asset("rail_post", t, "dark_metal")
-    # deck tiles (per size) and the stone skirt strip that closes a deck's low side
-    for (w, d) in ((800, 550), (600, 450), (600, 550)):
-        t = MD()
-        t.box(-w / 2, w / 2, -d / 2, d / 2, 0, 10, 1.5)
-        mesh_asset(f"deck{w}_{d}", t, "pavers")
+    # deck: a structural slab and 1 m stone flags laid over it (tight joints show the slab), plus the stone skirt
+    # strip that closes a deck's low side
+    t = MD()
+    t.box(-50, 50, -50, 50, -12, -2, 0.8)
+    mesh_asset("deck_base", t, "stone")
+    t = MD()
+    t.box(-48, 48, -48, 48, -3, 0, 0.8)
+    mesh_asset("flag", t, "pavers")
     t = MD()
     t.box(-5, 5, -50, 50, -50, 17, 1.0)
     mesh_asset("skirt", t, "stone")
@@ -911,7 +967,7 @@ def light_now(label, x, y, z, intensity, radius, rgb):
 def rel(ox, oy, yaw, lx, ly):
     """A local offset (lx forward, ly left) on an object at (ox, oy) turned yaw degrees, in world x, y."""
     r = math.radians(yaw)
-    return ox + math.cos(r) * lx - math.sin(r) * ly, oy + math.sin(r) * ly + math.cos(r) * ly
+    return ox + math.cos(r) * lx - math.sin(r) * ly, oy + math.sin(r) * lx + math.cos(r) * ly
 
 
 class Frame:
@@ -985,6 +1041,9 @@ def dining_set(f, lx, ly, yaw, rng, umbrella=None):
     tf.mesh("goblet", 16, -20, 73)
     tf.mesh("goblet", -6, 22, 73)
     for a in (90.0, 210.0, 330.0):
+        px, py = rel(0, 0, a, 40, 0)
+        tf.mesh("plate", px, py, 73)
+    for a in (90.0, 210.0, 330.0):
         aa = a + rng.uniform(-8, 8)
         cx, cy = rel(0, 0, aa, 82, 0)
         chair_set(tf, cx, cy, aa + 180.0)
@@ -1011,20 +1070,20 @@ def bar_set(f, lx, ly, yaw, L, name, rng):
     put_all(bf, (f"counter{L}_stone", f"counter{L}_top", f"counter{L}_dark", f"counter{L}_brass"))
     n_stool = max(2, int(L // 150))
     for i in range(n_stool):
-        sy = -L / 2 + 90 + (L - 180) * i / max(1, n_stool - 1)
-        put_all(bf, ("stool_seat", "stool_frame"), 128, sy, 0, yaw=180.0 + rng.uniform(-6, 6))
+        sy = -L / 2 + 120 + (L - 240) * i / max(1, n_stool - 1)
+        put_all(bf, ("stool_seat", "stool_frame"), 100, sy, 0, yaw=180.0 + rng.uniform(-6, 6), sz=1.3)
     bb = bf.sub(-185, 0, 0)
     put_all(bb, (f"backbar{L}_dark", f"backbar{L}_shelf"))
-    for shelf_top in (71, 121, 171, 221):
+    for shelf_top in (61, 105, 149, 193):
         nb = max(3, int(L // 85))
         for i in range(nb):
             by = -L / 2 + 60 + (L - 120) * i / max(1, nb - 1) + rng.uniform(-9, 9)
-            bb.mesh("bottle", 2, by, shelf_top, yaw=rng.uniform(0, 360))
+            bb.mesh("bottle2" if i % 3 == 1 else "bottle", 2, by, shelf_top, yaw=rng.uniform(0, 360))
         bb.mesh("strip_glow", 15, 0, shelf_top - 6, yaw=90.0, sx=(L - 60) / 100.0)
     bb.mesh("strip_glow", 18, 0, 226, yaw=90.0, sx=(L - 40) / 100.0)
     sign_len = 560 if L >= 500 else 400
-    put_all(bb, (f"sign{sign_len}_board", f"sign{sign_len}_brass"), 10, 0, 264)
-    bb.text("bar_name", name, 17, 0, 264, 20 if sign_len == 560 else 17, (255, 224, 182))
+    put_all(bb, (f"sign{sign_len}_board", f"sign{sign_len}_brass"), 10, 0, 267)
+    bb.text("bar_name", name, 17, 0, 267, 20 if sign_len == 560 else 17, (255, 224, 182))
     put_all(bf, ("bottle",), -6, -L / 5, 109)
     bf.mesh("goblet", 14, L / 6, 109)
     bf.mesh("goblet", -12, L / 4, 109)
@@ -1057,7 +1116,7 @@ def planter_set(f, lx, ly, yaw, kind, rng):
 def firepit_set(f, lx, ly, yaw):
     """A stone fire pit with ash, glowing coals and a grate; a small warm light over the coals."""
     pf = f.sub(lx, ly, yaw)
-    put_all(pf, ("firepit_stone", "firepit_ash", "firepit_coals", "firepit_grate"))
+    put_all(pf, ("firepit_stone", "firepit_ash", "firepit_coals", "firepit_logs", "firepit_grate"))
     pf.light(0, 0, 95, 130, 520, (255, 170, 100))
     bump("fire pits")
 
@@ -1097,13 +1156,15 @@ def festoon(b, f, x0, y0, wz0, x1, y1, wz1, sag=60.0, step=240.0, what="festoon 
     bump("festoon spans")
 
 
-def deck_set(f, w, d, tile_w, tile_d):
-    """Stone deck tiles (top at f's z 0) with a stone skirt round the edge, 1 cm proud of the tile faces, closing
-    the gap to lower ground. Tiles butt edge to edge; their chamfers read as joints."""
-    nx, ny = int(round(w / tile_w)), int(round(d / tile_d))
+def deck_set(f, w, d):
+    """A stone terrace deck (top at f's z 0): a structural slab with 1 m stone flags laid over it (their joints
+    show the slab), and a stone skirt round the edge, 1 cm proud of the flags, closing the gap to lower ground.
+    Flags butt edge to edge; w and d are whole metres so the grid fits exactly."""
+    nx, ny = int(round(w / 100.0)), int(round(d / 100.0))
+    f.mesh("deck_base", 0, 0, 0, sx=w / 100.0, sy=d / 100.0)
     for i in range(nx):
         for j in range(ny):
-            f.mesh(f"deck{tile_w}_{tile_d}", -w / 2 + tile_w * (i + 0.5), -d / 2 + tile_d * (j + 0.5), -10)
+            f.mesh("flag", -w / 2 + 100.0 * (i + 0.5), -d / 2 + 100.0 * (j + 0.5))
     f.mesh("skirt", w / 2 - 4, 0, -24, sy=d / 100.0)
     f.mesh("skirt", -(w / 2 - 4), 0, -24, sy=d / 100.0)
     f.mesh("skirt", 0, d / 2 - 4, -24, yaw=90.0, sy=w / 100.0)
@@ -1138,7 +1199,7 @@ def glass_rail_run(f, lx0, ly0, lx1, ly1):
 # ------------------------------------------------------------------ the places
 def wine_bar(f, name, rng):
     """A 16 m x 11 m wine bar on a stone deck (see the module docstring for the layout)."""
-    deck_set(f, 1600, 1100, 800, 550)
+    deck_set(f, 1600, 1100)
     bar_set(f, -360, 0, 0, 700, name, rng)
     pergola_set(f, 180, 0, 0, 700, 900)
     for ly in (-280, 0, 280):
@@ -1171,7 +1232,7 @@ def wine_bar(f, name, rng):
 
 def cafe_terrace(f, name, rng):
     """A 12 m x 9 m cafe terrace: vine pergola with dining tables, a small bar, an umbrella table, a lounge."""
-    deck_set(f, 1200, 900, 600, 450)
+    deck_set(f, 1200, 900)
     pergola_set(f, -60, 0, 0, 500, 700)
     dining_set(f, -60, -170, 0, rng)
     dining_set(f, -60, 170, 0, rng)
@@ -1195,15 +1256,15 @@ def cafe_terrace(f, name, rng):
 def roof_taverna(f, name, rng):
     """A 12 m x 11 m rooftop taverna (Athens-style): glass rails on the front and side edges, a bar with stools,
     a pergola dining table, a lounge facing the view, olive planters in the front corners, festoon lights."""
-    deck_set(f, 1200, 1100, 600, 550)
+    deck_set(f, 1200, 1100)
     glass_rail_run(f, 575, -550, 575, 550)         # front edge (the view side)
     glass_rail_run(f, -550, 535, 550, 535)         # side edges
     glass_rail_run(f, -550, -535, 550, -535)
     for sy in (-535, 535):
         f.mesh("rail_post", 575, sy, 0)
     bar_set(f, -360, 0, 0, 500, name, rng)
-    pergola_set(f, 0, -150, 0, 500, 700)
-    dining_set(f, 0, -150, 0, rng)
+    pergola_set(f, 0, -100, 0, 500, 700)
+    dining_set(f, 0, -100, 0, rng)
     sofa_set(f, 300, 180, 0)
     coffee_table_set(f, 418, 180, 0)
     armchair_set(f, 320, -20, 0)
@@ -1222,16 +1283,16 @@ def roof_taverna(f, name, rng):
     planter_set(f, -520, 420, 0, "square", rng)
     lantern_set(f, 500, -300)
     lantern_set(f, 500, 300)
-    festoon(f.b, f, 220, -470, f.oz + 262, 220, 170, f.oz + 262, sag=60)
-    festoon(f.b, f, 220, 170, f.oz + 262, -523, 250, f.oz + 240, sag=75)
-    festoon(f.b, f, 220, -470, f.oz + 262, -523, -250, f.oz + 240, sag=75)
-    f.light(0, -150, 235, 380, 950)
+    festoon(f.b, f, 220, -420, f.oz + 262, 220, 220, f.oz + 262, sag=60)
+    festoon(f.b, f, 220, 220, f.oz + 262, -523, 250, f.oz + 240, sag=75)
+    festoon(f.b, f, 220, -420, f.oz + 262, -523, -250, f.oz + 240, sag=75)
+    f.light(0, -100, 235, 380, 950)
     f.light(-360, 0, 210, 260, 750)
     bump("rooftop tavernas")
 
 
 BUILDERS = {"wine": wine_bar, "cafe": cafe_terrace, "roof": roof_taverna}
-FOOT = {"wine": (1600.0, 1100.0, 430.0), "cafe": (1200.0, 900.0, 430.0), "roof": (1200.0, 1100.0, 360.0)}
+FOOT = {"wine": (1600.0, 1100.0, 430.0), "cafe": (1200.0, 900.0, 430.0), "roof": (1200.0, 1100.0, 430.0)}
 
 
 # ------------------------------------------------------------------ ground, lots, roofs
@@ -1475,7 +1536,7 @@ def try_roof(b, clear, blocks, street_min, placed_centres):
         bump("places")
         return True
     log("no (further) flat free Old Town roof at least 12 m x 11 m and 15 m up fitted a taverna (Old Town "
-        "houses are pitched; only flat decks such as the parking block's top deck can pass)")
+        "houses are pitched; only a flat deck can pass)")
     return False
 
 
@@ -1538,6 +1599,8 @@ def run():
     for a in gone:
         ea.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors (no other actor touched)")
+    log("photoreal pass 476: rel() y term fixed (every turned frame); roof pergola and dining table 50 cm along +y; "
+        "bar stools x 128 -> 100, 1.3x tall; back-bar shelves re-spaced")
 
     blocks = DP.theme_blocks(THEME)
     DISTRICT = district_bounds(blocks)
@@ -1564,11 +1627,13 @@ def run():
         if len(PLACES) >= MAX_PLACES:
             break
         rng = random.Random(OP.seed(block) + 276)
+        n_here = 0
         for kind, wx, wy, yaw in ground_candidates(block, uses[block]):
-            if len(PLACES) >= MAX_PLACES:
+            if len(PLACES) >= MAX_PLACES or n_here >= PER_BLOCK:
                 break
-            try_ground(batch, clear, kind, wx, wy, yaw, block,
-                       f"{kind} place on {block} at ({wx:.0f}, {wy:.0f})", rng)
+            if try_ground(batch, clear, kind, wx, wy, yaw, block,
+                          f"{kind} place on {block} at ({wx:.0f}, {wy:.0f})", rng):
+                n_here += 1
 
     batch.flush()
     log("places: " + ("; ".join(PLACES) if PLACES else "none - no clear spot in Old Town, district left as built"))
