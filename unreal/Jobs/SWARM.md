@@ -578,8 +578,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 657 | `par_glow_golf` | Glow-in-the-dark mini golf halls in the Neon District: black-lit holes with neon props, a lounge bar, arcade corner | `pgldx_` | `City/Paradise/GlowGolf` |  | done |
 | 658 | `par_bike_parks` | Pump-track bike parks on the outskirts: dirt rollers and berms, a start ramp, a bike hut, benches and shade sails | `pbkpx_` | `City/Paradise/BikeParks` |  | open |
 | 659 | `par_snow_dome` | An indoor snow dome on the Strip (rideable): a huge glazed shed with a ski slope, a chair lift, a snow park, a lodge bar at the bottom | `psnox_` | `City/Paradise/SnowDome` |  | open |
-| 660 | `par_boardwalk_rides` | A boardwalk ride strip on the east beach (rideable): a small roller coaster, a swing ride, a drop tower, game stalls, a candy kiosk | `pbrdx_` | `City/Paradise/BoardwalkRides` |  | open |
-| 661 | `par_piano_bars` | Dueling piano bars on the Strip: two grand pianos on a stage, a horseshoe bar, booths, neon signs with invented names | `ppnox_` | `City/Paradise/PianoBars` |  | open |
+| 660 | `par_boardwalk_rides` | A boardwalk ride strip on the east beach (rideable): a small roller coaster, a swing ride, a drop tower, game stalls, a candy kiosk | `pbrdx_` | `City/Paradise/BoardwalkRides` |  | done |
+| 661 | `par_piano_bars` | Dueling piano bars on the Strip: two grand pianos on a stage, a horseshoe bar, booths, neon signs with invented names | `ppnox_` | `City/Paradise/PianoBars` |  | done |
 | 662 | `par_street_art_alleys` | Street-art alleys in the Arts District and Old Town: murals on walls, festoon lights over the lane, cafe tables, planters, a small gallery | `pstrx_` | `City/Paradise/StreetArtAlleys` |  | open |
 | 663 | `par_cliff_clubs` | Cliff beach clubs on the hill shores: decks stepped down the cliff, a pool, cabanas, a DJ booth, stairs to a cove | `pclbx_` | `City/Paradise/CliffClubs` |  | open |
 | 664 | `par_farmers_markets` | Weekend farmers markets in the plazas: striped stalls with produce crates, a flower stand, a juice cart, picnic tables | `pmrkx_` | `City/Paradise/FarmersMarkets` |  | open |
