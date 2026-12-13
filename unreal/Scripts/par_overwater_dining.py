@@ -55,6 +55,31 @@ anywhere: whites, light and mid greys, dark steel, dark tinted glass, warm lamps
 Everything is instanced: one ISM actor per part and material. No engine-cube look: planked
 floors, layered rails, counter nosings, reveals and LED lines, hood and pendants in the bar.
 
+Photoreal pass (job 444, pass_par_overwater_dining, edits this script in place; same prefix,
+folder and placements except the one logged move below): real kit meshes replace the box-built
+soft goods where the project has them, each with the old build as fallback: SM_f9_side_chair for
+the bistro chairs, SM_f9_stool_back for the bar stools, SM_f9_pendant over both bars, the CEO
+lounge chair on deck B, CEO wine/gin/champagne bottles on the back-bar shelves and CEO
+wine/rocks glasses on the tables and counters, and SM_ext_shrub in every planter (was smooth
+ellipsoid blobs). Deck planks are now butt-jointed ~3 m boards with staggered joints and two
+close grey tones, ending flush at both edges (the north edge had a bare 16 cm steel strip).
+Rail glass and pavilion glass now butt their posts and sit in their shoes/sills; duplicate
+corner rail posts are gone. Bug fixes found on the pass: the bench backrest was a small panel
+across the bench end, floating 3 cm over the seat (benches rebuilt facing in, back spanning the
+seat width on posts); the sign's steel trim plate covered its whole front panel (trim is now a
+backing plate showing as a rim); the bar nosing sat on the back edge (now the front edge);
+reveals, footrail, LED, fridge fronts, back-bar mirror, menu board and roof ribs/LED floated
+1-15 cm off their faces (all now touch, with footrail brackets and kiosk shelf posts added);
+bottle liquid was sealed inside opaque bottle bodies (fallback bottles are now coloured lower
+body, shoulder and neck, no hidden parts); the tender's centre rail ran through its console
+(replaced by side grab rails on stanchions, with angled bow panels and a stem instead of the
+square bow block, and the windscreen leaned the right way); the landing ladder's rungs were
+inside its solid plate (now two rails and open rungs outside the float face); pendant bulbs
+hung 1 cm below their shades. THE MOVE: deck B's side table sat behind the lounge chairs'
+backs at (-600, 500); it now stands between them at (-600, 420). Sign text uses the lit
+storefront text material. Materials and kit meshes now load before the old pwdx_* actors are
+destroyed, so a load failure leaves the old decks standing.
+
 Safety: the ONLY actors ever destroyed are pwdx_* from a previous run of this script; nothing
 else is moved, hidden, re-materialled or deleted, and nothing is hidden.
 
@@ -65,6 +90,7 @@ Units are cm, z is up.
 
 import math
 import os
+import re
 import sys
 import traceback
 
@@ -87,6 +113,26 @@ ASSETS = "/Game/City/Paradise/OverwaterDining"
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"   # the emissive copy of the engine text material (job 18)
+
+# Real kit meshes for the photoreal pass (each checked at run time; missing ones leave the old build as fallback):
+# - SM_f9_*: front faces +x at yaw 0, pivot at the floor (pendant: at the ceiling), per floor9_build.py.
+# - kt_furn_ceo_*: faces +y at yaw 0, pivot at the floor (yaw_kt in floor8_build.py); slots pillow / velvet / black.
+F9 = "/Game/FurnitureHQ/bsl_floor9/"
+CEO = "/Game/FurnitureHQ/kt_furn_ceo/"
+KIT_PATHS = {
+    "stool": F9 + "SM_f9_stool_back",
+    "chair": F9 + "SM_f9_side_chair",
+    "pendant": F9 + "SM_f9_pendant",
+    "lounge_chair": CEO + "kt_furn_ceo_lounge_chair",
+    "bottle_wine": CEO + "kt_furn_ceo_bottle_wine",
+    "bottle_gin": CEO + "kt_furn_ceo_bottle_gin",
+    "bottle_champagne": CEO + "kt_furn_ceo_bottle_champagne",
+    "glass_wine": CEO + "kt_furn_ceo_glass_wine",
+    "glass_rocks": CEO + "kt_furn_ceo_glass_rocks",
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",     # ~1 m strap-leaf shrub, pivot at the soil
+}
+KIT = {}                                     # key -> loaded StaticMesh (only the ones that exist)
 
 WZ = -3750.0              # bay water surface (tower_city_bay.WZ)
 DECK = WZ + 140.0         # main deck top: 1.4 m over the water
@@ -143,7 +189,11 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    if mat is not None:
+    if isinstance(mat, (tuple, list)):          # one material per slot (a real kit mesh); None keeps its own
+        for i, m in enumerate(mat):
+            if m is not None:
+                comp.set_material(i, m)
+    elif mat is not None:
         comp.set_material(0, mat)
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
     for _m in comp.get_materials():
@@ -170,8 +220,14 @@ class Batch:
         self.warned = 0
 
     def _add(self, key, mesh, mat, t):
-        mname = mat.get_name() if mat is not None else "-"
+        if isinstance(mat, (tuple, list)):
+            mname = "+".join(m.get_name() if m is not None else "~" for m in mat)
+        else:
+            mname = mat.get_name() if mat is not None else "-"
         self.q.setdefault((key, mesh, mname), (mat, []))[1].append(t)
+
+    def mesh(self, key, sm, mat, x, y, z, yaw=0.0, s=1.0):
+        self._add(key, sm, mat, xform(x, y, z, yaw, 0.0, s, s, s))
 
     def box(self, key, mat, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
         if sx < 0.5 or sy < 0.5 or sz < 0.5:
@@ -197,9 +253,17 @@ class Batch:
         names = {}
         for (key, _mesh, _mname) in self.q:
             names[key] = names.get(key, 0) + 1
+        used = set()
         n = 0
         for (key, mesh, mname), (mat, ts) in self.q.items():
-            label = key if names[key] == 1 else f"{key}_{mname}"
+            safe = re.sub(r"[^A-Za-z0-9_]", "_", mname)
+            label = key if names[key] == 1 else f"{key}_{safe}"
+            # kit meshes with their own materials all share mname "-": keep every actor label unique
+            base, k = label, 2
+            while label in used:
+                label = f"{base}_{k}"
+                k += 1
+            used.add(label)
             ism_actor(label, mesh, mat, ts, shadow=not key.startswith(NO_SHADOW))
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
@@ -256,9 +320,24 @@ class Frame:
         x, y = self.w(lx, ly)
         TEXT_Q.append((label, words, x, y, self.oz + lz, self.yaw + normal_deg, size, color))
 
+    def mesh(self, key, sm, mat, lx, ly, lz, yaw=0.0, s=1.0):
+        """A real kit mesh at a local spot: lz is the height of its pivot (the floor for furniture and bottles,
+        the ceiling for the pendant), mat a material, None (its own) or one material per slot."""
+        x, y = self.w(lx, ly)
+        self.b.mesh(key, sm, mat, x, y, self.oz + lz, self.yaw + yaw, s)
+
     def aabb(self, lx0, lx1, ly0, ly1):
         pts = [self.w(a, b) for a in (lx0, lx1) for b in (ly0, ly1)]
         return min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
+
+
+def slot_mats(sm, slots):
+    """Material per slot of a kit mesh, by slot name (a slot with no match keeps its own material)."""
+    out = []
+    for m in sm.static_materials:
+        n = str(m.material_slot_name).lower()
+        out.append(next((v for k, v in slots.items() if k in n), None))
+    return tuple(out)
 
 
 def world_rod(b, key, mat, p, q, w):
@@ -291,6 +370,11 @@ def spawn_texts():
                 c.set_editor_property("cast_shadow", False)
             except Exception:  # noqa: BLE001
                 pass
+            if unreal.EditorAssetLibrary.does_asset_exist(TEXT_MAT):
+                try:
+                    c.set_editor_property("text_material", unreal.load_asset(TEXT_MAT))
+                except Exception as e:  # noqa: BLE001
+                    log(f"  text material not set for {label}: {e}")
             a.set_actor_label(P + label)
             a.set_folder_path(FOLDER + "/Text")
             n += 1
@@ -322,7 +406,9 @@ def spawn_lights():
 # ------------------------------------------------------------------ materials
 # key: (existing asset or None, fallback name, rgb, roughness, metallic, emissive)
 MAT_SPEC = {
-    "deck": ("/Game/Bay/MI_Bay_PaveLight", "M_Pwdx_Deck", (0.62, 0.63, 0.64), 0.55, 0.0, 0.0),
+    "deck": (None, "M_Pwdx_Deck", (0.60, 0.61, 0.62), 0.65, 0.0, 0.0),
+    "deck_alt": (None, "M_Pwdx_DeckAlt", (0.53, 0.54, 0.55), 0.65, 0.0, 0.0),
+    "mirror": (None, "M_Pwdx_Mirror", (0.72, 0.75, 0.78), 0.05, 1.0, 0.0),
     "deck_dark": (None, "M_Pwdx_DeckEdge", (0.10, 0.10, 0.11), 0.50, 0.60, 0.0),
     "steel": ("/Game/Bay/M_Bay_Steel", "M_Pwdx_Steel", (0.35, 0.36, 0.37), 0.30, 0.85, 0.0),
     "white": ("/Game/Bay/M_Bay_BoatWhite", "M_Pwdx_White", (0.86, 0.87, 0.88), 0.35, 0.0, 0.0),
@@ -336,14 +422,14 @@ MAT_SPEC = {
     "cushion": (None, "M_Pwdx_Cushion", (0.78, 0.77, 0.73), 0.90, 0.0, 0.0),
     "canvas": (None, "M_Pwdx_Canvas", (0.84, 0.85, 0.86), 0.85, 0.0, 0.0),
     "leaf": (None, "M_Pwdx_Leaf", (0.035, 0.07, 0.03), 0.60, 0.0, 0.0),
-    "soil": (None, "M_Pwdx_Soil", (0.02, 0.018, 0.016), 0.95, 0.0, 0.0),
+    "soil": (None, "M_Pwdx_Soil", (0.030, 0.030, 0.030), 0.95, 0.0, 0.0),
     "bulb": (None, "M_Pwdx_Bulb", (1.0, 0.76, 0.46), 0.40, 0.0, 10.0),
     "led": (None, "M_Pwdx_LED", (1.0, 0.62, 0.30), 0.50, 0.0, 8.0),
     "rope": (None, "M_Pwdx_Rope", (0.72, 0.71, 0.68), 0.90, 0.0, 0.0),
     "fender": (None, "M_Pwdx_Fender", (0.75, 0.76, 0.77), 0.45, 0.0, 0.0),
     "sign": (None, "M_Pwdx_Sign", (0.03, 0.04, 0.06), 0.35, 0.20, 0.10),
     "bottle": (None, "M_Pwdx_Bottle", (0.05, 0.12, 0.09), 0.12, 0.0, 0.0),
-    "liquid": (None, "M_Pwdx_Liquid", (0.80, 0.50, 0.15), 0.20, 0.0, 0.8),
+    "liquid": (None, "M_Pwdx_Liquid", (0.55, 0.32, 0.08), 0.20, 0.0, 0.0),
 }
 
 
@@ -401,8 +487,34 @@ def build_materials():
     return M
 
 
+def load_kit():
+    for key, path in KIT_PATHS.items():
+        sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if sm is None:
+            log(f"  note: {path} missing: {key} stays box-built")
+        else:
+            KIT[key] = sm
+    log(f"real meshes: {len(KIT)} of {len(KIT_PATHS)} kit meshes loaded")
+
+
 # ------------------------------------------------------------------ furniture
+def glass_on(f, M, lx, ly, lz, kind="wine", yaw=0.0):
+    """A CEO kit glass standing on a top at height lz (only where the mesh exists: additions have no stand-in)."""
+    key = "glass_" + kind
+    if key in KIT:
+        f.mesh("glass", KIT[key], None, lx, ly, lz, yaw=yaw)
+        count("kit_glass")
+
+
 def bistro_chair(f, M, lx, ly, face):
+    if "chair" in KIT:
+        # SM_f9_side_chair: faces +x at yaw 0, pivot at the floor
+        f.mesh("chair", KIT["chair"],
+               slot_mats(KIT["chair"], {"grey": M["cushion"], "shell": M["cushion"],
+                                        "black": M["black"], "fabric": M["cushion"], "leather": M["cushion"]}),
+               lx, ly, 0.0, yaw=face)
+        count("kit_chair")
+        return
     g = f.sub(lx, ly, face)
     for sx in (-18.0, 18.0):
         for sy in (-19.0, 19.0):
@@ -414,8 +526,8 @@ def bistro_chair(f, M, lx, ly, face):
     g.slab("chair_seat", M["cushion"], -21.0, 21.0, -21.0, 21.0, 44.0, 47.5)
     for sy in (-19.0, 19.0):
         g.rod("chair_back_frame", M["steel"], (-19.0, sy, 46.0), (-24.0, sy, 86.0), 2.2)
-    g.box("chair_back", M["cushion"], -22.5, 0.0, 74.0, 2.0, 38.0, 20.0)
-    g.box("chair_back_cap", M["steel"], -24.0, 0.0, 86.0, 2.6, 41.0, 2.6)
+    g.box("chair_back", M["cushion"], -22.5, 0.0, 74.0, 2.0, 38.0, 20.0, pitch=7.0)
+    g.box("chair_back_cap", M["steel"], -23.5, 0.0, 84.5, 2.6, 41.0, 2.6, pitch=7.0)
 
 
 def table_round(f, M, lx, ly, r=38.0):
@@ -425,23 +537,44 @@ def table_round(f, M, lx, ly, r=38.0):
     g.cyl("table_stem", M["steel"], 0.0, 0.0, 2.0, 72.0, 3.4)
     g.box("table_foot", M["steel"], 0.0, 0.0, 1.2, r * 1.5, 6.0, 2.4)
     g.box("table_foot", M["steel"], 0.0, 0.0, 1.1, 6.0, r * 1.5, 2.2)
-    g.cyl("table_vase", M["glass"], 0.0, 0.0, 75.0, 89.0, 4.5)
-    g.ell("flower", M["white"], 0.0, 0.0, 92.0, 7.0, 7.0, 5.0)
-    g.ell("flower_heart", M["cushion"], 0.0, 0.0, 96.0, 2.5, 2.5, 2.0)
+    # candle lantern at the centre: open steel cage (the flame stays visible), warm flame, steel rim
+    for px, py in ((4.0, 0.0), (-4.0, 0.0), (0.0, 4.0), (0.0, -4.0)):
+        g.box("table_candle_post", M["steel"], px, py, 82.75, 1.0, 1.0, 12.5)
+    g.ell("candle_flame", M["bulb"], 0.0, 0.0, 82.0, 2.0, 2.0, 3.5)
+    g.cyl("table_candle_rim", M["steel"], 0.0, 0.0, 89.0, 90.5, 5.0)
+    g.cyl("table_candle_base", M["steel"], 0.0, 0.0, 75.0, 76.5, 5.5)
 
 
 def table_set(f, M, lx, ly, seats=2, r=38.0):
     table_round(f, M, lx, ly, r)
+    # place settings: a plate and a kit glass at each seat (top at z 75)
     if seats >= 2:
+        f.cyl("table_plate", M["marble"], lx + r * 0.55, ly, 75.0, 76.5, 9.0)
+        f.cyl("table_plate", M["marble"], lx - r * 0.55, ly, 75.0, 76.5, 9.0)
+        glass_on(f, M, lx + r * 0.38, ly + 13.0, 75.0, "wine", yaw=40.0)
+        glass_on(f, M, lx - r * 0.38, ly - 13.0, 75.0, "rocks", yaw=200.0)
         bistro_chair(f, M, lx + r + 33.0, ly, 180.0)
         bistro_chair(f, M, lx - r - 33.0, ly, 0.0)
     if seats >= 4:
+        f.cyl("table_plate", M["marble"], lx, ly + r * 0.55, 75.0, 76.5, 9.0)
+        f.cyl("table_plate", M["marble"], lx, ly - r * 0.55, 75.0, 76.5, 9.0)
+        glass_on(f, M, lx - 13.0, ly + r * 0.38, 75.0, "rocks", yaw=110.0)
+        glass_on(f, M, lx + 13.0, ly - r * 0.38, 75.0, "wine", yaw=290.0)
         bistro_chair(f, M, lx, ly + r + 33.0, -90.0)
         bistro_chair(f, M, lx, ly - r - 33.0, 90.0)
     count("tables")
 
 
 def lounge_chair(f, M, lx, ly, face):
+    """Lounge chair facing local +x (back on -x): the CEO kit chair when it exists (it faces +y at yaw 0,
+    pivot at the floor, so face-90 here), else the box-built chair with padded arms on steel posts and a
+    back cushion leaning back onto its frame (positive pitch leans the top toward -x)."""
+    if "lounge_chair" in KIT:
+        f.mesh("lounge_chair", KIT["lounge_chair"],
+               slot_mats(KIT["lounge_chair"], {"pillow": M["cushion"], "velvet": M["cushion"], "black": M["black"]}),
+               lx, ly, 0.0, yaw=face - 90.0)
+        count("kit_lounge_chair")
+        return
     g = f.sub(lx, ly, face)
     for sx in (-33.0, 33.0):
         for sy in (-31.0, 31.0):
@@ -449,24 +582,36 @@ def lounge_chair(f, M, lx, ly, face):
     g.slab("lounge_frame", M["steel"], -36.0, 36.0, -34.0, 34.0, 18.0, 22.0)
     g.slab("lounge_cushion", M["cushion"], -33.0, 34.0, -32.0, 32.0, 22.0, 38.0)
     for s in (-1.0, 1.0):
-        g.slab("lounge_arm", M["steel"], -38.0, 34.0, s * 30.0, s * 36.0, 38.0, 56.0)
-        g.box("lounge_armleg", M["steel"], -35.0, s * 33.0, 28.0, 5.0, 5.0, 20.0)
-    g.box("lounge_back", M["cushion"], -27.0, 0.0, 58.0, 14.0, 64.0, 34.0, pitch=-12.0)
-    g.box("lounge_backframe", M["steel"], -34.0, 0.0, 58.0, 2.4, 68.0, 36.0, pitch=-12.0)
+        g.box("lounge_arm_pad", M["cushion"], -1.0, s * 33.0, 55.0, 74.0, 12.0, 6.0)
+        g.box("lounge_arm_post", M["steel"], 28.0, s * 33.0, 37.0, 5.0, 5.0, 30.0)
+        g.box("lounge_arm_post", M["steel"], -30.0, s * 33.0, 37.0, 5.0, 5.0, 30.0)
+    g.box("lounge_back", M["cushion"], -27.0, 0.0, 56.0, 14.0, 64.0, 44.0, pitch=12.0)
+    g.box("lounge_backframe", M["steel"], -33.0, 0.0, 56.0, 2.4, 68.0, 46.0, pitch=12.0)
 
 
 def side_table(f, M, lx, ly):
     g = f.sub(lx, ly)
     g.cyl("side_table_top", M["marble"], 0.0, 0.0, 44.0, 47.0, 26.0)
-    g.cyl("side_table_stem", M["steel"], 0.0, 0.0, 2.0, 44.0, 2.8)
+    g.cyl("side_table_apron", M["steel"], 0.0, 0.0, 39.0, 44.0, 20.0)
+    g.cyl("side_table_stem", M["steel"], 0.0, 0.0, 2.0, 39.0, 2.8)
     g.cyl("side_table_foot", M["steel"], 0.0, 0.0, 0.0, 2.0, 16.0)
+    glass_on(f, M, lx + 10.0, ly - 8.0, 47.0, "wine", yaw=70.0)
 
 
 def bar_stool(f, M, lx, ly):
+    """Bar stool facing local +x (toward the bar): the SM_f9_stool_back kit stool when it exists (its
+    backrest sits on the -x side at yaw 0, pivot at the floor), else a pedestal stool raised to bar height."""
+    if "stool" in KIT:
+        f.mesh("stool", KIT["stool"],
+               slot_mats(KIT["stool"], {"black": M["black"], "grey": M["cushion"], "leather": M["cushion"]}),
+               lx, ly, 0.0, yaw=0.0)
+        count("kit_stool")
+        return
     g = f.sub(lx, ly)
     g.cyl("stool_base", M["steel"], 0.0, 0.0, 0.0, 2.5, 19.0)
-    g.cyl("stool_stem", M["steel"], 0.0, 0.0, 2.5, 62.0, 2.6)
-    g.cyl("stool_seat", M["cushion"], 0.0, 0.0, 62.0, 67.0, 21.0)
+    g.cyl("stool_stem", M["steel"], 0.0, 0.0, 2.5, 68.0, 2.6)
+    g.cyl("stool_ring", M["steel"], 0.0, 0.0, 27.0, 29.5, 16.0)
+    g.cyl("stool_seat", M["cushion"], 0.0, 0.0, 68.0, 73.5, 21.0)
 
 
 def lantern(f, M, lx, ly, z, scale=1.0):
@@ -474,6 +619,8 @@ def lantern(f, M, lx, ly, z, scale=1.0):
     s = scale
     g.cyl("lantern_base", M["black"], 0.0, 0.0, z, z + 1.5 * s, 6.5 * s)
     g.cyl("lantern_glass", M["bulb"], 0.0, 0.0, z + 1.5 * s, z + 17.0 * s, 5.5 * s)
+    for rx, ry in ((5.5, 0.0), (-5.5, 0.0), (0.0, 5.5), (0.0, -5.5)):     # cage ribs round the sleeve
+        g.box("lantern_rib", M["black"], rx * s, ry * s, z + 9.25 * s, 1.1 * s, 1.1 * s, 15.5 * s)
     g.cyl("lantern_cap", M["black"], 0.0, 0.0, z + 17.0 * s, z + 18.5 * s, 5.0 * s)
 
 
@@ -487,51 +634,59 @@ def lantern_post(f, M, lx, ly, h=230.0):
 
 
 def planter_box(f, M, lx, ly, length, tag, along="y"):
-    """A hollow steel-and-stone planter with shrubs (inside the deck's checked box)."""
+    """A hollow steel planter with stone coping on all four sides, soil set 8 cm below the rim, and a
+    row of real SM_ext_shrub shrubs on the soil (inside the deck's checked box). Built along local +y;
+    along="x" turns the sub-frame -90 so the length runs along the parent's x."""
     hw = length / 2.0
-    if along == "y":
-        f.box("planter_wall", M["steel"], lx - 18.0, ly, 28.0, 4.0, length, 56.0)
-        f.box("planter_wall", M["steel"], lx + 18.0, ly, 28.0, 4.0, length, 56.0)
-        f.box("planter_wall", M["steel"], lx, ly - hw + 2.0, 28.0, 32.0, 4.0, 56.0)
-        f.box("planter_wall", M["steel"], lx, ly + hw - 2.0, 28.0, 32.0, 4.0, 56.0)
-        f.slab("planter_soil", M["soil"], lx - 16.0, lx + 16.0, ly - hw + 4.0, ly + hw - 4.0, 42.0, 48.0)
-        f.box("planter_coping", M["stone"], lx - 18.0, ly, 58.0, 7.0, length + 4.0, 4.0)
-        f.box("planter_coping", M["stone"], lx + 18.0, ly, 58.0, 7.0, length + 4.0, 4.0)
-        for i, dy in enumerate((-hw / 3.0, 0.0, hw / 3.0)):
-            f.ell("leaf_shrub", M["leaf"], lx, ly + dy, 72.0, 22.0, 22.0, 26.0, yaw=(i * 120.0) % 360.0)
-        for i, dy in enumerate((-hw + 45.0, hw - 45.0)):
-            f.ell("bulb_shrub", M["bulb"] if i % 2 else M["leaf"], lx + 8.0, ly + dy, 60.0, 3.0, 3.0, 3.0)
-    else:
-        f.box("planter_wall", M["steel"], lx, ly - 18.0, 28.0, length, 4.0, 56.0)
-        f.box("planter_wall", M["steel"], lx, ly + 18.0, 28.0, length, 4.0, 56.0)
-        f.box("planter_wall", M["steel"], lx - hw + 2.0, ly, 28.0, 4.0, 32.0, 56.0)
-        f.box("planter_wall", M["steel"], lx + hw - 2.0, ly, 28.0, 4.0, 32.0, 56.0)
-        f.slab("planter_soil", M["soil"], lx - hw + 4.0, lx + hw - 4.0, ly - 16.0, ly + 16.0, 42.0, 48.0)
-        f.box("planter_coping", M["stone"], lx, ly - 18.0, 58.0, length + 4.0, 7.0, 4.0)
-        f.box("planter_coping", M["stone"], lx, ly + 18.0, 58.0, length + 4.0, 7.0, 4.0)
-        for i, dx in enumerate((-hw / 3.0, 0.0, hw / 3.0)):
-            f.ell("leaf_shrub", M["leaf"], lx + dx, ly, 72.0, 22.0, 22.0, 26.0, yaw=(i * 120.0) % 360.0)
-        for i, dx in enumerate((-hw + 45.0, hw - 45.0)):
-            f.ell("bulb_shrub", M["bulb"] if i % 2 else M["leaf"], lx + dx, ly + 8.0, 60.0, 3.0, 3.0, 3.0)
+    g = f.sub(lx, ly, -90.0 if along == "x" else 0.0)
+    for sx in (-18.0, 18.0):
+        g.box("planter_wall", M["steel"], sx, 0.0, 28.0, 4.0, length, 56.0)
+        g.box("planter_coping", M["stone"], sx, 0.0, 58.0, 7.0, length, 4.0)
+    for sy in (-(hw - 2.0), hw - 2.0):
+        g.box("planter_wall", M["steel"], 0.0, sy, 28.0, 32.0, 4.0, 56.0)
+        g.box("planter_coping", M["stone"], 0.0, sy, 58.0, 29.0, 7.0, 4.0)
+    g.slab("planter_soil", M["soil"], -16.0, 16.0, -hw + 4.0, hw - 4.0, 42.0, 48.0)
+    seed = sum(ord(c) for c in tag)
+    for i, fr in enumerate((-0.38, -0.19, 0.0, 0.19, 0.38)):
+        dy = fr * length
+        if "shrub" in KIT:
+            g.mesh("shrub", KIT["shrub"], None, 0.0, dy, 48.0, yaw=float((seed * 37 + i * 83) % 360), s=0.42)
+            count("kit_shrub")
+        else:
+            g.ell("leaf_shrub", M["leaf"], 0.0, dy, 66.0, 19.0, 19.0, 21.0, yaw=float((seed * 37 + i * 83) % 360))
     count("planters")
 
 
 def bench(f, M, lx, ly, face):
+    """Bench facing local +x, 136 cm wide along local y: steel frame, cushion seat, and a backrest
+    spanning the seat width on two posts, leaning back (positive pitch tips the top toward -x)."""
     g = f.sub(lx, ly, face)
-    for sx in (-60.0, 60.0):
-        for sy in (-18.0, 18.0):
+    for sx in (-18.0, 18.0):
+        for sy in (-60.0, 60.0):
             g.box("bench_leg", M["steel"], sx, sy, 18.0, 5.0, 5.0, 36.0)
-    g.slab("bench_seat", M["cushion"], -68.0, 68.0, -22.0, 22.0, 40.0, 46.0)
-    g.slab("bench_frame", M["steel"], -70.0, 70.0, -24.0, 24.0, 36.0, 40.0)
-    g.box("bench_back", M["cushion"], -64.0, 0.0, 62.0, 8.0, 44.0, 26.0, pitch=-10.0)
+    g.slab("bench_frame", M["steel"], -24.0, 24.0, -70.0, 70.0, 36.0, 40.0)
+    g.slab("bench_seat", M["cushion"], -22.0, 22.0, -68.0, 68.0, 40.0, 46.0)
+    for sy in (-48.0, 48.0):
+        g.rod("bench_back_post", M["steel"], (-20.0, sy, 38.0), (-30.0, sy, 92.0), 3.0)
+    g.box("bench_back", M["cushion"], -27.0, 0.0, 68.0, 5.0, 136.0, 44.0, pitch=12.0)
+    g.box("bench_backframe", M["steel"], -30.0, 0.0, 68.0, 2.4, 140.0, 46.0, pitch=12.0)
 
 
 def bottle_row(f, M, z, pts, phase):
+    """Bottles standing on a shelf at height z: the CEO kit bottles when they exist (pivot at the base,
+    scaled to clear the shelf above), else a coloured lower body, shoulder and neck (nothing sealed inside)."""
+    keys = ("bottle_wine", "bottle_gin", "bottle_champagne")
     for i, (lx, ly) in enumerate(pts):
-        liq = "liquid" if (i + phase) % 2 else "bottle"
-        f.cyl("bottle_body", M["bottle"], lx, ly, z, z + 21.0, 4.0)
-        f.cyl("liquid_fill", M[liq], lx, ly, z + 1.0, z + 15.0, 3.3)
-        f.cyl("bottle_neck", M["bottle"], lx, ly, z + 21.0, z + 29.0, 1.6)
+        bk = keys[(i + phase) % 3]
+        if bk in KIT:
+            f.mesh("bottle", KIT[bk], None, lx, ly, z, yaw=float((i * 37 + phase * 91) % 360), s=0.85)
+            count("kit_bottle")
+        else:
+            body = M["liquid"] if (i + phase) % 2 else M["bottle"]
+            f.cyl("bottle_body", body, lx, ly, z, z + 16.0, 4.0)
+            f.cyl("bottle_shoulder", M["bottle"], lx, ly, z + 16.0, z + 21.0, 2.6)
+            f.cyl("bottle_neck", M["bottle"], lx, ly, z + 21.0, z + 29.0, 1.6)
+            count("bottle")
 
 
 def strand(b, M, f, a, c, top=250.0):
@@ -555,14 +710,29 @@ def strand(b, M, f, a, c, top=250.0):
 
 # ------------------------------------------------------------------ deck kit
 def deck_floor(f, M, lx0, lx1, ly0, ly1):
-    """Substructure, planks and edge fascia, all topped at z 0 of the frame."""
+    """Substructure, planks and edge fascia, all topped at z 0 of the frame. Planks are ~20 cm boards
+    in ~3 m butt-jointed lengths with staggered joints and two close grey tones; the row pitch is the
+    span divided evenly so the last board ends flush at ly1 (the old fixed pitch left a bare steel
+    strip along the north edge)."""
     f.slab("deck_slab", M["steel"], lx0 + 6.0, lx1 - 6.0, ly0 + 6.0, ly1 - 6.0, -20.0, -4.0)
-    w, gap = 20.0, 1.5
-    n = max(1, int((ly1 - ly0) / (w + gap)))
+    span_y = ly1 - ly0
+    n = max(1, int(math.ceil(span_y / 21.5)))
+    pitch = span_y / n
+    w = pitch - 1.5
+    made = 0
     for i in range(n):
-        ly = ly0 + (i + 0.5) * (w + gap)
-        f.box("deck_plank", M["deck"], (lx0 + lx1) / 2.0, ly, -2.0, lx1 - lx0, w, 4.0)
-    count("deck_planks", n)
+        ly = ly0 + (i + 0.5) * pitch
+        start = lx0 - (i % 3) * 110.0
+        j = 0
+        while start < lx1:
+            s0, s1 = max(start, lx0), min(start + 300.0, lx1)
+            if s1 - s0 >= 40.0:
+                mat = M["deck_alt"] if (i + j) % 3 == 0 else M["deck"]
+                f.box("deck_plank", mat, (s0 + s1) / 2.0, ly, -2.0, s1 - s0, w, 4.0)
+                made += 1
+            start += 302.0
+            j += 1
+    count("deck_planks", made)
     f.box("deck_fascia", M["deck_dark"], (lx0 + lx1) / 2.0, ly1 + 2.0, -12.0, lx1 - lx0 + 8.0, 4.0, 20.0)
     f.box("deck_fascia", M["deck_dark"], (lx0 + lx1) / 2.0, ly0 - 2.0, -12.0, lx1 - lx0 + 8.0, 4.0, 20.0)
     f.box("deck_fascia", M["deck_dark"], lx1 + 2.0, (ly0 + ly1) / 2.0, -12.0, 4.0, ly1 - ly0, 20.0)
@@ -593,7 +763,10 @@ def deck_piles(f, M, lx0, lx1, ly0, ly1, step=450.0):
     count("stilt_piles", n)
 
 
-def rail_run(f, M, a, b):
+def rail_run(f, M, a, b, skip_start=False, skip_end=False):
+    """One railing run: posts, handrail, a bottom shoe on the deck, and glass panels butting the posts
+    and seated in the shoe under the handrail. skip_start/skip_end drop a corner post that the
+    neighbouring edge already placed (no two posts in the same spot)."""
     ax, ay = a
     bx, by = b
     ln = math.hypot(bx - ax, by - ay)
@@ -602,14 +775,18 @@ def rail_run(f, M, a, b):
     ang = math.degrees(math.atan2(by - ay, bx - ax))
     n = max(1, int(round(ln / 170.0)))
     for i in range(n + 1):
+        if i == 0 and skip_start:
+            continue
+        if i == n and skip_end:
+            continue
         t = i / float(n)
         f.box("rail_post", M["steel"], ax + (bx - ax) * t, ay + (by - ay) * t, 51.75, 5.0, 5.0, 103.5, yaw=ang)
-    f.box("rail_top", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, 106.0, ln - 6.0, 6.5, 5.0, yaw=ang)
-    f.box("rail_mid", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, 8.0, ln - 6.0, 4.0, 4.0, yaw=ang)
+    f.box("rail_top", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, 106.0, ln - 6.5, 6.5, 5.0, yaw=ang)
+    f.box("rail_shoe", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, 5.0, ln - 6.5, 6.0, 10.0, yaw=ang)
     for i in range(n):
         t = (i + 0.5) / n
-        f.box("glass_rail", M["glass"], ax + (bx - ax) * t, ay + (by - ay) * t, 57.0,
-              ln / n - 8.0, 1.2, 90.0, yaw=ang)
+        f.box("glass_rail", M["glass"], ax + (bx - ax) * t, ay + (by - ay) * t, 56.75,
+              ln / n - 5.0, 1.2, 93.5, yaw=ang)
 
 
 def deck_rails(f, M, lx0, lx1, ly0, ly1, gaps=()):
@@ -633,8 +810,9 @@ def deck_rails(f, M, lx0, lx1, ly0, ly1, gaps=()):
                 cur = max(cur, hi)
             if cur < span[1]:
                 segs.append((cur, span[1]))
-            for s0, s1 in segs:
-                rail_run(f, M, (s0, y), (s1, y))
+            for k, (s0, s1) in enumerate(segs):
+                rail_run(f, M, (s0, y), (s1, y),
+                         skip_end=(edge == "s" and k == len(segs) - 1))
         else:
             span = (a[1], b[1])
             x = a[0]
@@ -645,8 +823,10 @@ def deck_rails(f, M, lx0, lx1, ly0, ly1, gaps=()):
                 cur = max(cur, hi)
             if cur < span[1]:
                 segs.append((cur, span[1]))
-            for s0, s1 in segs:
-                rail_run(f, M, (x, s0), (x, s1))
+            for k, (s0, s1) in enumerate(segs):
+                rail_run(f, M, (x, s0), (x, s1),
+                         skip_start=(edge == "w" and k == 0),
+                         skip_end=(edge in ("e", "w") and k == len(segs) - 1))
 
 
 def glass_wall(f, M, a, b, z0, z1, panel=120.0):
@@ -665,19 +845,22 @@ def glass_wall(f, M, a, b, z0, z1, panel=120.0):
     for i in range(n):
         t = (i + 0.5) / n
         f.box("glass_wall", M["glass"], ax + (bx - ax) * t, ay + (by - ay) * t, (z0 + z1) / 2.0,
-              ln / n - 6.0, 1.2, z1 - z0 - 8.0, yaw=ang)
-    f.box("wall_sill", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, z0 + 2.0, ln - 12.0, 6.0, 4.0, yaw=ang)
-    f.box("wall_head", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, z1 - 2.0, ln - 12.0, 6.0, 4.0, yaw=ang)
+              ln / n - 4.0, 1.2, z1 - z0 - 8.0, yaw=ang)
+    f.box("wall_sill", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, z0 + 2.0, ln - 4.0, 6.0, 4.0, yaw=ang)
+    f.box("wall_head", M["steel"], (ax + bx) / 2.0, (ay + by) / 2.0, z1 - 2.0, ln - 4.0, 6.0, 4.0, yaw=ang)
 
 
 def name_sign(f, M, lx, ly, face, words, tag, w=360.0):
+    """Lit name sign facing local +x: posts behind, a steel backing plate showing as a rim round the
+    dark panel, an LED strip on the panel face under the lettering (was: the trim plate sat in front
+    of the panel and hid it)."""
     g = f.sub(lx, ly, yaw=face)
-    g.box("sign_post", M["steel"], 0.0, -w / 2.0 + 18.0, 62.0, 8.0, 8.0, 116.0)
-    g.box("sign_post", M["steel"], 0.0, w / 2.0 - 18.0, 62.0, 8.0, 8.0, 116.0)
-    g.box("sign_panel", M["sign"], 1.5, 0.0, 148.0, 5.0, w, 56.0)
-    g.box("sign_trim", M["steel"], 4.2, 0.0, 148.0, 1.0, w + 6.0, 60.0)
-    g.box("sign_led", M["led"], 5.0, 0.0, 122.0, 1.0, w - 30.0, 1.6)
-    g.text(f"{tag}_sign", words, 6.5, 0.0, 150.0, 0.0, 18.0, WARM_TEXT)
+    g.box("sign_post", M["steel"], -3.0, -w / 2.0 + 18.0, 62.0, 8.0, 8.0, 124.0)
+    g.box("sign_post", M["steel"], -3.0, w / 2.0 - 18.0, 62.0, 8.0, 8.0, 124.0)
+    g.box("sign_trim", M["steel"], -0.5, 0.0, 148.0, 3.0, w + 6.0, 60.0)
+    g.box("sign_panel", M["sign"], 2.0, 0.0, 148.0, 4.0, w, 56.0)
+    g.box("sign_led", M["led"], 4.5, 0.0, 122.0, 1.0, w - 30.0, 1.6)
+    g.text(f"{tag}_sign", words, 5.5, 0.0, 150.0, 0.0, 18.0, WARM_TEXT)
     g.box("sign_foot", M["stone"], 0.0, 0.0, 2.0, 34.0, w - 20.0, 4.0)
     count("name_signs")
 
@@ -716,9 +899,10 @@ def landing_float(f, M, lx_c, ly0, ly1, width=900.0, tender=False):
     for ly in (ly0 + 60.0, ly1 - 60.0):
         f.box("cleat", M["steel"], lx_c + hw - 18.0, ly, -107.5, 26.0, 6.0, 5.0)
         f.box("cleat", M["steel"], lx_c - hw + 18.0, ly, -107.5, 26.0, 6.0, 5.0)
-    f.box("float_ladder", M["steel"], lx_c - hw + 6.0, (ly0 + ly1) / 2.0, -171.0, 4.0, 60.0, 118.0)
+    for sy in (-27.0, 27.0):     # swim ladder on the west face: two rails against the float, open rungs
+        f.box("float_ladder", M["steel"], lx_c - hw - 1.5, (ly0 + ly1) / 2.0 + sy, -169.0, 3.0, 4.0, 118.0)
     for i in range(5):
-        f.box("ladder_rung", M["steel"], lx_c - hw + 6.0, (ly0 + ly1) / 2.0, -225.0 + i * 21.0, 4.0, 54.0, 2.5)
+        f.box("ladder_rung", M["steel"], lx_c - hw - 1.5, (ly0 + ly1) / 2.0, -225.0 + i * 21.0, 3.0, 50.0, 2.5)
     count("landing_floats")
     if tender:
         tender_boat(f, M, lx_c + hw + 300.0, (ly0 + ly1) / 2.0, -90.0)
@@ -733,16 +917,22 @@ def tender_boat(f, M, cx, cy, yaw):
     g.box("tender_deck", M["stone"], 0.0, 0.0, -89.0, 560.0, 196.0, 6.0)
     g.box("tender_gunwale", M["steel"], 0.0, -105.0, -84.0, 560.0, 6.0, 12.0)
     g.box("tender_gunwale", M["steel"], 0.0, 105.0, -84.0, 560.0, 6.0, 12.0)
-    g.box("tender_bow", M["white"], 300.0, 0.0, -100.0, 90.0, 150.0, 46.0, yaw=0.0)
+    for s in (-1.0, 1.0):     # angled bow panels meeting at a stem instead of a square bow block
+        g.box("tender_bowpanel", M["white"], 305.0, s * 60.0, -100.0, 165.0, 5.0, 46.0, yaw=-s * 42.0)
+    g.box("tender_stem", M["white"], 345.0, 0.0, -102.0, 50.0, 16.0, 50.0)
+    g.box("tender_bowcleat", M["steel"], 285.0, 0.0, -92.0, 20.0, 5.0, 4.0)
     g.box("tender_console", M["black"], 60.0, 0.0, -60.0, 100.0, 120.0, 60.0)
-    g.box("glass_screen", M["glass"], 110.0, 0.0, -20.0, 4.0, 116.0, 36.0, pitch=-18.0)
+    g.box("glass_screen", M["glass"], 110.0, 0.0, -20.0, 4.0, 116.0, 36.0, pitch=18.0)
     g.slab("tender_bench", M["cushion"], -260.0, -160.0, -80.0, 80.0, -86.0, -64.0)
     g.slab("tender_bench", M["cushion"], -60.0, 20.0, -80.0, 80.0, -86.0, -64.0)
     g.box("tender_motor", M["hull"], -320.0, 0.0, -120.0, 44.0, 46.0, 70.0)
     g.box("tender_skeg", M["hull"], -334.0, 0.0, -160.0, 12.0, 10.0, 40.0)
     for ly in (-112.0, 112.0):
         g.cyl("tender_fender", M["fender"], 150.0, ly, -110.0, -70.0, 9.0)
-    g.box("tender_rail", M["steel"], 0.0, 0.0, -78.0, 620.0, 2.0, 2.0)
+    for s in (-1.0, 1.0):     # side grab rails on stanchions (the old centre rail ran through the console)
+        for px in (-200.0, 0.0, 200.0):
+            g.cyl("tender_rail_post", M["steel"], px, s * 92.0, -86.0, -68.0, 1.2)
+        g.box("tender_rail", M["steel"], 0.0, s * 92.0, -66.0, 520.0, 2.5, 2.5)
     count("tenders")
 
 
@@ -766,19 +956,21 @@ def kitchen_bar(f, M, tag):
     # roof with a deep overhang over the stools and a warm lit edge
     f.slab("bar_roof", M["white"], 600.0, 1450.0, -500.0, 500.0, 334.0, 346.0)
     f.slab("bar_roof_soffit", M["canvas"], 608.0, 1442.0, -492.0, 492.0, 331.0, 334.0)
-    f.box("bar_roof_led", M["led"], 604.0, 0.0, 331.5, 1.4, 960.0, 1.6)
+    f.box("bar_roof_led", M["led"], 604.0, 0.0, 332.5, 1.4, 960.0, 3.0)
     for ly in (-360.0, 0.0, 360.0):
-        f.box("roof_rib", M["steel"], 1025.0, ly, 326.0, 820.0, 6.0, 4.0)
+        f.box("roof_rib", M["steel"], 1025.0, ly, 329.0, 820.0, 6.0, 4.0)
     # interior floor tile band (8..10)
     f.slab("bar_floor", M["marble"], 662.0, 1390.0, -438.0, 438.0, 8.0, 10.0)
     # front bar counter, top, nosing, reveal, foot rail, LED (customer side is west, x < the front)
     f.box("bar_front", M["granite"], 730.0, 0.0, 59.5, 90.0, 720.0, 99.0)
     f.box("bar_top", M["marble"], 730.0, 0.0, 112.0, 120.0, 780.0, 6.0)
-    f.box("bar_nosing", M["marble"], 793.0, 0.0, 107.0, 8.0, 790.0, 4.0)
+    f.box("bar_nosing", M["marble"], 674.0, 0.0, 107.0, 8.0, 790.0, 4.0)
     for ly in range(-330, 331, 45):
-        f.box("bar_reveal", M["steel"], 683.0, float(ly), 58.0, 2.0, 3.0, 96.0)
+        f.box("bar_reveal", M["steel"], 684.0, float(ly), 58.0, 2.0, 3.0, 96.0)
     f.box("bar_footrail", M["steel"], 683.0, 0.0, 26.0, 3.0, 700.0, 3.0)
-    f.box("bar_led", M["led"], 684.0, 0.0, 104.0, 1.4, 700.0, 1.8)
+    for ly in range(-300, 301, 150):
+        f.box("bar_footrail_bracket", M["steel"], 682.0, float(ly), 26.0, 7.0, 3.0, 3.0)
+    f.box("bar_led", M["led"], 684.3, 0.0, 104.0, 1.4, 700.0, 1.8)
     # back bar: cabinet, top, shelves, mirror, bottles
     f.box("back_bar", M["granite"], 1240.0, 0.0, 58.0, 120.0, 700.0, 96.0)
     f.box("back_top", M["marble"], 1240.0, 0.0, 109.0, 140.0, 720.0, 6.0)
@@ -786,14 +978,14 @@ def kitchen_bar(f, M, tag):
         f.box("back_shelf_post", M["steel"], 1240.0, ly, 196.0, 5.0, 5.0, 168.0)
     for z in (150.0, 196.0):
         f.slab("back_shelf", M["glass"], 1226.0, 1254.0, -350.0, 350.0, z, z + 3.0)
-    f.box("mirror_back", M["glass"], 1258.0, 0.0, 175.0, 2.0, 660.0, 120.0)
+    f.box("mirror_back", M["mirror"], 1255.0, 0.0, 175.0, 2.0, 660.0, 120.0)
     ys = [float(v) for v in range(-320, 321, 40)]
     bottle_row(f, M, 153.0, [(1240.0, y) for y in ys], 1)
     bottle_row(f, M, 199.0, [(1240.0, y) for y in ys], 2)
     # undercounter fridges and dishwasher front, with handles
     for ly in (-250.0, 0.0, 250.0):
-        f.box("fridge_front", M["steel"], 1177.0, ly, 56.0, 3.0, 200.0, 92.0)
-        f.box("fridge_handle", M["black"], 1172.0, ly, 80.0, 3.0, 80.0, 3.0)
+        f.box("fridge_front", M["steel"], 1178.5, ly, 56.0, 3.0, 200.0, 92.0)
+        f.box("fridge_handle", M["black"], 1175.5, ly, 80.0, 3.0, 80.0, 3.0)
     # cook line and hood
     f.box("range", M["black"], 1050.0, 0.0, 36.0, 200.0, 300.0, 52.0)
     f.box("range_top", M["steel"], 1050.0, 0.0, 64.0, 210.0, 310.0, 4.0)
@@ -802,17 +994,22 @@ def kitchen_bar(f, M, tag):
     f.box("hood", M["steel"], 1050.0, 0.0, 240.0, 220.0, 340.0, 60.0)
     f.box("hood_lip", M["steel"], 1050.0, 0.0, 208.0, 240.0, 360.0, 8.0)
     f.box("hood_flue", M["steel"], 1050.0, 0.0, 300.5, 80.0, 80.0, 61.0)
-    # pendants over the bar
+    # pendants over the bar: the SM_f9_pendant kit mesh (pivot at the ceiling) or cord, shade and bulb
     for ly in (-230.0, 0.0, 230.0):
-        f.rod("pendant_wire", M["black"], (730.0, ly, 331.0), (730.0, ly, 251.0), 1.2)
-        f.ell("pendant_shade", M["steel"], 730.0, ly, 246.0, 13.0, 13.0, 5.0)
-        f.ell("bulb_pendant", M["bulb"], 730.0, ly, 236.0, 5.0, 5.0, 4.0)
-    # stools at the open front
-    for ly in (-240.0, -80.0, 80.0, 240.0):
+        if "pendant" in KIT:
+            f.mesh("pendant", KIT["pendant"], None, 730.0, ly, 331.0)
+            count("kit_pendant")
+        else:
+            f.rod("pendant_wire", M["black"], (730.0, ly, 331.0), (730.0, ly, 251.0), 1.2)
+            f.ell("pendant_shade", M["steel"], 730.0, ly, 246.0, 13.0, 13.0, 5.0)
+            f.ell("bulb_pendant", M["bulb"], 730.0, ly, 238.0, 5.0, 5.0, 4.0)
+    # stools at the open front, with a glass on the counter at each
+    for i, ly in enumerate((-240.0, -80.0, 80.0, 240.0)):
         bar_stool(f, M, 635.0, ly)
+        glass_on(f, M, 700.0, ly, 115.0, "wine" if i % 2 else "rocks", yaw=float(i * 53))
     # menu board on the east glass
-    f.box("menu_board", M["sign"], 1384.0, 0.0, 210.0, 3.0, 300.0, 80.0)
-    f.text(f"{tag}_menu", "RAW BAR  /  GRILL  /  COLD PLATES", 1381.0, 0.0, 210.0, 180.0, 9.0, WHITE_TEXT)
+    f.box("menu_board", M["sign"], 1388.0, 0.0, 210.0, 3.0, 300.0, 80.0)
+    f.text(f"{tag}_menu", "RAW BAR  /  GRILL  /  COLD PLATES", 1385.0, 0.0, 210.0, 180.0, 9.0, WHITE_TEXT)
     LIGHT_Q.append((f"bar_{tag}", f.w(1025.0, 0.0)[0], f.w(1025.0, 0.0)[1], DECK + 250.0, 700.0, 1200.0))
     count("kitchen_bars")
 
@@ -830,16 +1027,27 @@ def bar_kiosk(f, M, tag):
     f.box("kiosk_roof_led", M["led"], 324.0, 0.0, 279.2, 1.4, 540.0, 1.6)
     f.box("kiosk_counter", M["granite"], 410.0, 0.0, 57.0, 70.0, 420.0, 98.0)
     f.box("kiosk_top", M["marble"], 410.0, 0.0, 109.0, 100.0, 460.0, 6.0)
-    f.box("kiosk_led", M["led"], 373.5, 0.0, 103.0, 1.2, 410.0, 1.8)
+    f.box("kiosk_led", M["led"], 374.4, 0.0, 103.0, 1.2, 410.0, 1.8)
     f.box("kiosk_back", M["granite"], 790.0, 0.0, 57.0, 80.0, 420.0, 98.0)
     f.box("kiosk_back_top", M["marble"], 790.0, 0.0, 109.0, 100.0, 440.0, 6.0)
+    for ly in (-200.0, 200.0):
+        f.box("kiosk_shelf_post", M["steel"], 790.0, ly, 158.5, 5.0, 5.0, 93.0)
     for z in (140.0, 178.0):
         f.slab("kiosk_shelf", M["glass"], 776.0, 804.0, -200.0, 200.0, z, z + 3.0)
     ys = [float(v) for v in range(-180, 181, 40)]
     bottle_row(f, M, 143.0, [(790.0, y) for y in ys], 1)
     bottle_row(f, M, 181.0, [(790.0, y) for y in ys], 2)
-    for ly in (-130.0, 0.0, 130.0):
+    for ly in (-130.0, 130.0):
+        if "pendant" in KIT:
+            f.mesh("pendant", KIT["pendant"], None, 410.0, ly, 280.0)
+            count("kit_pendant")
+        else:
+            f.rod("pendant_wire", M["black"], (410.0, ly, 280.0), (410.0, ly, 205.0), 1.2)
+            f.ell("pendant_shade", M["steel"], 410.0, ly, 200.0, 13.0, 13.0, 5.0)
+            f.ell("bulb_pendant", M["bulb"], 410.0, ly, 192.0, 5.0, 5.0, 4.0)
+    for i, ly in enumerate((-130.0, 0.0, 130.0)):
         bar_stool(f, M, 320.0, ly)
+        glass_on(f, M, 385.0, ly, 112.0, "rocks" if i % 2 else "wine", yaw=float(i * 71))
     LIGHT_Q.append((f"kiosk_{tag}", f.w(600.0, 0.0)[0], f.w(600.0, 0.0)[1], DECK + 240.0, 500.0, 900.0))
     count("bar_kiosks")
 
@@ -898,7 +1106,10 @@ def build_deck_b(b, M, x, y, yaw):
     table_set(f, M, -200.0, -60.0, seats=4)
     lounge_chair(f, M, -700.0, 420.0, -90.0)
     lounge_chair(f, M, -500.0, 420.0, -90.0)
-    side_table(f, M, -600.0, 500.0)
+    # photoreal pass move: the side table stood behind the loungers' backs at (-600, 500);
+    # between them at (-600, 420) it serves both chairs
+    log("deck B: side table moved from (-600, 500) to (-600, 420), between the lounge chairs")
+    side_table(f, M, -600.0, 420.0)
     bar_kiosk(f, M, "b")
     for lx in (-820.0, 0.0):
         planter_box(f, M, lx, -460.0, 220.0, f"b south {lx:.0f}")
@@ -1024,9 +1235,12 @@ def clean_old():
 
 
 def main():
+    # materials and kit meshes load first: if anything fails to load or make, the run aborts
+    # with the previous run's decks still standing
+    M = build_materials()
+    load_kit()
     n_old = clean_old()
     log(f"destroyed {n_old} {P}* actors (earlier run); nothing else touched")
-    M = build_materials()
     clear = CC.Clearance(own_prefix=P, log=log, allow_water=True)
     b = Batch()
     built = []
