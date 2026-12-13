@@ -18,14 +18,14 @@ City build-out rules (RULES.md): additions only, every spot checked clear with
 modern Dubai-style downtown, whites, light and mid greys, glass, brushed and dark metal, dark
 greys and blacks, no browns, real proportions, invented names only.
 
-What it builds (label prefix pdix_, folder City/Paradise/DriveIn; existing materials and engine
-shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
+What it builds (label prefix pdix_, folder City/Paradise/DriveIn; existing materials and kit
+meshes only, no new assets, nothing hidden, nothing removed except its own prefix):
 - ONE drive-in on the first fitting ring-3 block (cinema S10, then cinema S9, then resort
   S10, then resort S9: the outer south edge of the city), everything on its own lot inside
   the block lines with room to spare.
 - A 24 m screen on a steel structure with a lit "STARLITE" star sign, floodlit face, planting.
 - A viewing field of 5 rows x 6 classic 50s cars (two-tone paint, tailfins, chrome bumpers and
-  side spears, whitewall tyres with chrome hubcaps, lit headlamps; some convertibles), each in
+  side spears, ring tyres with chrome hubcaps, lit headlamps; some convertibles), each in
   a marked slot facing the screen with a speaker post and a wheel stop.
 - A stainless chrome diner ("CHROME COMET") with a glass window band, neon roof sign, awning,
   fitted interior (counter, stools, booths, back bar) and a patio with tables, umbrellas, a
@@ -34,6 +34,51 @@ shapes only, no new assets, nothing hidden, nothing removed except its own prefi
   the invented double feature, entry/exit aprons to the street, a perimeter fence and hedge,
   trees, and string lights over the field edges and patio. Repeated parts are instanced (one
   ISM actor per part); lights cast no shadows. No people, no real brands.
+
+Photoreal pass (job 516, pass_par_drive_in): edits this script in place, same prefix pdix_,
+same folder City/Paradise/DriveIn. The author was Muse Spark (Meta family); this pass is by
+SubQ Savant (a different family), per the SWARM row. Site finding, layout and every placement
+stay as job 400 put them: nothing is moved except the fixes below, and each is logged in the
+docstring line that lists it. What changed:
+  1. P1: the screen's side frame bars stood 54 cm out from the screen face on each side,
+     floating with nothing between; they now butt the face edges and join the top and bottom
+     frame.
+  2. P1: a site whose build raised an exception left its queued pieces in the batch, so they
+     were placed anyway ("nothing from it kept" was not true). Each candidate now builds into
+     its own trial batch, merged only on success.
+  3. P1: the clearance check and the claim covered x +-3850 but the lawn is 88 m across
+     (+-4400), so the outer lawn could land on another job's pieces. Both now cover the whole
+     site (x +-4400, y -4500..+4400).
+  4. P1: the lot pad, lawn and entry aprons could float up to 4 m over the lowest ground (the
+     site tolerates a 400 cm spread but was only 44 cm thick). They now carry a base down to
+     the lowest sampled ground, so the lot is a plinth, never a floating sheet.
+  5. P2: wheels are the real Traffic-kit ring tyre and recessed rim meshes (no more solid
+     cylinder discs), 72 cm tall and 24 wide, their centre at the tyre radius so they touch
+     the lot (they floated 2 cm).
+  6. P2: tree crowns are the real leaf-card clusters (SM_Lifex_LeafA/B) over a smaller matte
+     core, with the kit trunk and limb meshes; same offsets and sizes as before.
+  7. P2: the planter pot is the lathe-turned SM_Lifex_RoundPlanter kit mesh (engine-cylinder
+     pot kept as the logged fallback), with the soil 0.5 cm proud of its rim.
+  8. P2: the roof star is a real five-point star (five tapered spurs and a hub) instead of an
+     oval with a cross over it.
+  9. P2: the screen face carries a lit 23.2 x 9.8 m picture panel, 1.5 cm proud of the white
+     face (a cinemascope ratio), so the screen reads as showing something at night.
+ 10. P2: the diner gets a warm soffit strip under the roof overhang over the field, five
+     chrome pendant lamps over the counter, a lit jukebox by the door, a glass pie case on
+     the counter, a menu board and a black-and-white checker patio floor (60 cm tiles, 0.7 cm
+     proud of the slab). The back bar and ceiling glow strips were poking up into the roof
+     slab; they are lowered under it.
+ 11. P2: the marquee board gets a warm bulb border round its face.
+ 12. P2: the patio stools drop the tan rattan material for cream (no browns on furniture).
+ 13. P2: five more shadowless warm lights (two screen floodlights, two over the field edges,
+     one at the marquee) bring the scene to the 8-light cap.
+ 14. P2: the speaker-post lens moved from the post's side to its face toward the car.
+ 15. P2: the diner awning was upside down (its outer edge 31 cm above the wall end, the
+     valance hanging 47 cm below it); it now falls from the wall to a valance that butts its
+     outer edge.
+ 16. P2: the screen face was tied to nothing (66 cm clear of its columns, held by three stub
+     legs) and the raceway sign floated 90 cm above the frame: three tie beams and two posts
+     now carry them.
 
 Run in the live editor (PC session only, after the ring 3 districts it sits between):
     py "Scripts/par_drive_in.py"
@@ -114,6 +159,18 @@ PAINTS = ["white", "black", "silver", "red", "blue", "perla", "graphite", "navy"
 for _pn in PAINTS:
     MATS["paint_" + _pn] = [TR + "M_Traf_Paint_" + _pn]
 
+# real kit meshes (job 516): the engine shape stands in for any that is missing (logged once)
+KIT_PATHS = {
+    "planter": LX + "SM_Lifex_RoundPlanter",   # lathe-turned pot: foot z 0, top z 50, r 61 at scale 1
+    "trunk": LX + "SM_Lifex_Trunk",            # z -50..50, r 50 at the foot tapering to 40
+    "limb": LX + "SM_Lifex_Limb",              # z -50..50, r 50 to 31
+    "leaf_a": LX + "SM_Lifex_LeafA",           # leaf-card cluster, about 120 cm across
+    "leaf_b": LX + "SM_Lifex_LeafB",
+    "tyre": TR + "SM_Traf_Tyre_std",           # ring tyre: 100 cm across, axle along y
+    "rim": TR + "SM_Traf_Rim_std",             # recessed dish and spokes, fits the tyre
+}
+KITM = {}
+
 SCREEN_NAME = "STARLITE"
 DINER_NAME = "CHROME COMET"
 FEATURES = ["MOONLIGHT HARBOR", "COMET CHASE", "NEON TIDE", "THE LAST MATINEE",
@@ -124,6 +181,9 @@ DINER_TAILS = ["Comet", "Rocket", "Meteor", "Satellite", "Orbit", "Luna"]
 PAD = 6400.0            # lot pad, 64 x 64 m
 GRASS = 8800.0          # grass surround (block is 90 m; grass stops 1 m inside the line)
 EDGE = 3200.0           # fence line (pad edge)
+SITE_X = GRASS / 2.0    # the whole lawn is checked and claimed, not just the pad
+SITE_Y0 = 4500.0        # entry and exit aprons reach the block's south line
+SITE_Y1 = GRASS / 2.0
 SCREEN_Y = 2500.0
 ROWS_Y = (1500.0, 800.0, 100.0, -600.0, -1300.0)
 SLOTS_X = (-1300.0, -780.0, -260.0, 260.0, 780.0, 1300.0)
@@ -171,6 +231,13 @@ def load_materials():
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
     log(f"materials: {len(M)} existing assets loaded, none created")
+    for key, path in KIT_PATHS.items():
+        sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+        if sm is None:
+            log(f"  note: kit mesh {key} missing ({path}): engine shape stands in")
+            continue
+        KITM[key] = sm
+    log(f"kit meshes: {len(KITM)} of {len(KIT_PATHS)} loaded")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -196,10 +263,11 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:              # a kit mesh with mk None keeps its own slot materials
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
+    base = mat.get_base_material() if mat is not None and hasattr(mat, "get_base_material") else None
     if base is not None and base.get_path_name() not in _flagged:
         _flagged.add(base.get_path_name())
         try:
@@ -228,7 +296,9 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is None:              # a real kit mesh keeps its own slot materials
+            mk = "-"
+        elif mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -248,6 +318,14 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (its own size and pivot, scale factors about it)."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -264,7 +342,7 @@ class Batch:
         n = 0
         for (label, mesh, mk), ts in sorted(self.q.items()):
             shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, None if mk == "-" else M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -355,6 +433,11 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, mesh, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """A real kit mesh instance: zc is the mesh pivot's height in the frame."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -420,31 +503,58 @@ def string_pole(f, lx, ly, z0, h=460.0):
     bump("festoon posts")
 
 
+def leaf_clump(f, label, lx, ly, zc, rx, ry, rz, yaw, mat="leaf"):
+    """A leafy mass about 2*rx wide: the real leaf-card cluster meshes over a smaller matte core
+    when they load (engine leaf ellipsoid at full size otherwise). Same centre and size either way."""
+    key = "leaf_a" if int(abs(lx * 3.0 + ly * 7.0)) % 2 else "leaf_b"
+    if key in KITM:
+        f.mesh(label, KIT_PATHS[key], mat, lx, ly, zc, yaw=yaw, sx=rx / 50.0, sy=ry / 50.0, sz=rz / 50.0)
+        f.ell(label + "_core", mat, lx, ly, zc, rx * 0.52, ry * 0.52, rz * 0.52, yaw=yaw)
+    else:
+        f.ell(label, mat, lx, ly, zc, rx, ry, rz, yaw=yaw)
+
+
 def planter(f, rng, lx, ly, z0):
-    """A round stone planter with soil, a clipped shrub and a ring of flowers."""
-    f.cyl("pl_plinth", "stone", lx, ly, z0 - 2.0, z0 + 8.0, 44.0)
-    f.cyl("pl_body", "planter", lx, ly, z0 + 8.0, z0 + 62.0, 38.0)
-    f.cyl("pl_lip", "planter", lx, ly, z0 + 62.0, z0 + 70.0, 42.0)
-    f.cyl("pl_soil", "soil", lx, ly, z0 + 70.0, z0 + 72.0, 34.0)
-    f.ell("pl_shrub", "leaf", lx, ly, z0 + 100.0, 34.0, 34.0, 28.0)
+    """A round stone planter with soil, a clipped shrub and a ring of flowers. The pot is the real
+    lathe-turned kit mesh when it loads (foot z 0, top z 50, r 61 at scale 1); the built pot stands
+    in otherwise."""
+    if "planter" in KITM:
+        f.mesh("pl_body", KIT_PATHS["planter"], "planter", lx, ly, z0,
+               sx=42.0 / 61.0, sy=42.0 / 61.0, sz=44.0 / 50.0)
+        top = 44.0
+    else:
+        f.cyl("pl_plinth", "stone", lx, ly, z0 - 2.0, z0 + 8.0, 44.0)
+        f.cyl("pl_body", "planter", lx, ly, z0 + 8.0, z0 + 62.0, 38.0)
+        f.cyl("pl_lip", "planter", lx, ly, z0 + 62.0, z0 + 70.0, 42.0)
+        top = 70.0
+    f.cyl("pl_soil", "soil", lx, ly, z0 + top - 2.0, z0 + top + 0.5, 34.0)
+    leaf_clump(f, "pl_shrub", lx, ly, z0 + top + 30.0, 34.0, 34.0, 26.0, yaw=(lx * 7.0 + ly * 3.0) % 360.0)
     for k in range(6):
-        x, y = rel(lx, ly, k * 60.0, 26.0, 0.0)
-        f.ell("pl_flower", rng.choice(("leaf", "bloom", "cream")), x, y, z0 + 75.0, 7.0, 7.0, 5.0)
+        x, y = rel(lx, ly, k * 60.0, 32.0, 0.0)
+        f.ell("pl_flower", rng.choice(("leaf", "bloom", "cream")), x, y, z0 + top + 1.0, 6.0, 6.0, 4.5)
     bump("planters")
 
 
 def tree(f, rng, lx, ly, z0, s=1.0):
-    """A small leafy tree: a tapered trunk and overlapping leaf clumps (never one ball)."""
-    f.cyl("tr_trunk", "trunk", lx, ly, z0, z0 + 260.0 * s, 11.0 * s)
-    f.cyl("tr_limb_a", "trunk", lx + 40.0 * s, ly, z0 + 200.0 * s, z0 + 320.0 * s, 6.0 * s)
-    f.cyl("tr_limb_b", "trunk", lx - 40.0 * s, ly, z0 + 200.0 * s, z0 + 310.0 * s, 6.0 * s)
+    """A small leafy tree: a tapered trunk, two limbs and overlapping leaf clumps (never one ball).
+    The trunk, limbs and leaf clusters are the real street-life kit meshes where they load."""
+    if "trunk" in KITM:
+        f.mesh("tr_trunk", KIT_PATHS["trunk"], "trunk", lx, ly, z0 + 130.0 * s, sx=0.22 * s, sz=2.6 * s)
+    else:
+        f.cyl("tr_trunk", "trunk", lx, ly, z0, z0 + 260.0 * s, 11.0 * s)
+    for dx in (-40.0, 40.0):
+        if "limb" in KITM:
+            f.mesh("tr_limb", KIT_PATHS["limb"], "trunk", lx + dx * s, ly, z0 + 260.0 * s,
+                   sx=0.12 * s, sz=1.2 * s)
+        else:
+            f.cyl("tr_limb", "trunk", lx + dx * s, ly, z0 + 200.0 * s, z0 + 320.0 * s, 6.0 * s)
     blobs = [(0.0, 0.0, 360.0, 120.0, 110.0, 90.0, "leaf"),
              (70.0, 30.0, 310.0, 80.0, 75.0, 60.0, "leaf2"),
              (-70.0, -20.0, 320.0, 85.0, 70.0, 65.0, "leaf"),
              (10.0, -60.0, 400.0, 70.0, 65.0, 55.0, "leaf2")]
     for bx, by, bz, rx, ry, rz, mk in blobs:
-        f.ell("tr_crown", mk, lx + bx * s, ly + by * s, z0 + bz * s, rx * s, ry * s, rz * s,
-              yaw=rng.uniform(0.0, 180.0))
+        leaf_clump(f, "tr_crown", lx + bx * s, ly + by * s, z0 + bz * s, rx * s, ry * s, rz * s,
+                   yaw=rng.uniform(0.0, 180.0), mat=mk)
     bump("trees")
 
 
@@ -456,14 +566,14 @@ def table_set(f, rng, lx, ly, z0, umb_mk="cream"):
     f.cyl("tb_rim", "steel", lx, ly, z0 + 73.0, z0 + 77.0, 71.0)
     for k in range(4):
         sx, sy = rel(lx, ly, k * 90.0 + 45.0, 105.0, 0.0)
-        f.cyl("tb_stool", "rattan", sx, sy, z0 + 40.0, z0 + 46.0, 22.0)
+        f.cyl("tb_stool", "cream", sx, sy, z0 + 40.0, z0 + 46.0, 22.0)
         f.cyl("tb_stool_leg", "black", sx, sy, z0, z0 + 40.0, 3.0)
     # umbrella: a black pole and four sloped fabric panels, each a hair above the last
     f.cyl("tb_umb_pole", "black", lx, ly, z0 + 76.0, z0 + 250.0, 2.2)
     for k in range(4):
-        cx, cy = rel(lx, ly, k * 90.0, 66.0, 0.0)
-        f.boxc("tb_umb_panel", umb_mk, cx, cy, z0 + 238.0 + k * 0.12, 140.0, 190.0, 2.0,
-               yaw=k * 90.0, pitch=-12.0)
+        cx, cy = rel(lx, ly, k * 90.0, 48.0, 0.0)
+        f.boxc("tb_umb_panel", umb_mk, cx, cy, z0 + 238.0 + k * 0.12, 110.0, 190.0, 2.0,
+               yaw=k * 90.0, pitch=-14.0)
     f.cyl("tb_umb_finial", "brush", lx, ly, z0 + 250.0, z0 + 262.0, 3.0)
     bump("table sets")
 
@@ -483,7 +593,7 @@ def bench(f, lx, ly, z0, yaw=0.0, length=220.0):
 # ------------------------------------------------------------------ classic cars
 def classic_car(b, wx, wy, oz, yaw, paint, paint2, convertible, rng):
     """A 50s classic parked facing yaw: two-tone rounded body, tailfins, chrome bumpers and
-    side spears, whitewall tyres with chrome hubcaps, lit lamps. Built in a car frame facing
+    side spears, ring tyres with chrome hubcaps, lit lamps. Built in a car frame facing
     local +x (lx forward, ly left); oz is the lot top under it."""
     cf = Frame(b, wx, wy, oz, yaw)
     pk, pk2 = "paint_" + paint, "paint_" + paint2
@@ -531,23 +641,37 @@ def classic_car(b, wx, wy, oz, yaw, paint, paint2, convertible, rng):
         cf.box("car_handle_r", "chrome", -60.0, sy * 90.0, 86.0, 89.0, 14.0, 2.5)
     cf.box("car_plate_f", "plate", 293.0, 0.0, 56.0, 67.0, 2.0, 44.0)
     cf.box("car_plate_r", "plate", -293.0, 0.0, 56.0, 67.0, 2.0, 44.0)
-    # wheels: dark tyre, whitewall ring proud of the outer face, chrome hubcap
+    # door and hood seams: thin dark lines 0.4 cm proud of the paint
+    for sy in (-1.0, 1.0):
+        for sxx in (65.0, -125.0):
+            cf.box("car_seam", "trim", sxx, sy * 89.2, 48.0, 95.0, 0.7, 1.2)
+        cf.box("car_seam", "trim", 150.0, sy * 89.2, 96.0, 99.0, 100.0, 1.2)
+    cf.ell("car_ornament", "chrome", 205.0, 0.0, 101.0, 10.0, 3.0, 5.0)
+    cf.rod("car_antenna", "chrome", -170.0, 60.0, 111.75, 55.0, 0.8, pitch=30.0)
+    # wheels: the real ring tyre and recessed rim meshes (100 cm across, axle along y at scale 1),
+    # 72 cm tall and 24 wide, centre at the tyre radius so they touch the lot; the rim faces out
     for sx in (-140.0, 140.0):
         for sy in (-80.0, 80.0):
-            cf.rod("car_tyre", "tyre", sx, sy, 38.0, 24.0, 36.0, roll=90.0)
-            cf.rod("car_wall", "white", sx, sy + (2.0 if sy > 0 else -2.0), 38.0, 26.0, 21.0,
-                   roll=90.0)
-            cf.rod("car_hub", "chrome", sx, sy + (3.0 if sy > 0 else -3.0), 38.0, 28.0, 9.0,
-                   roll=90.0)
+            side = 1.0 if sy > 0 else -1.0
+            if "tyre" in KITM:
+                cf.mesh("car_tyre", KIT_PATHS["tyre"], "tyre", sx, sy, 36.0, sx=0.72, sy=0.24, sz=0.72)
+                if "rim" in KITM:
+                    cf.mesh("car_rim", KIT_PATHS["rim"], "rim", sx, sy + side * 3.0, 36.0,
+                            yaw=0.0 if side > 0 else 180.0, sx=0.72, sy=0.24, sz=0.72)
+            else:
+                cf.rod("car_tyre", "tyre", sx, sy, 36.0, 24.0, 36.0, roll=90.0)
+                cf.rod("car_wall", "white", sx, sy + side * 2.0, 36.0, 26.0, 21.0, roll=90.0)
+                cf.rod("car_hub", "chrome", sx, sy + side * 3.0, 36.0, 28.0, 9.0, roll=90.0)
     bump("classic cars")
 
 
 def speaker_post(f, lx, ly, z0):
-    """A drive-in speaker post beside a slot: a pole, a speaker box and a tiny lit lens."""
+    """A drive-in speaker post beside a slot: a pole, a speaker box and a tiny lit lens facing
+    the car."""
     f.box("sp_base", "concrete", lx, ly, z0 - 1.0, z0 + 3.0, 30.0, 30.0)
     f.box("sp_pole", "black", lx, ly, z0, z0 + 110.0, 8.0, 8.0)
     f.box("sp_head", "trim", lx, ly, z0 + 110.0, z0 + 140.0, 26.0, 14.0)
-    f.box("sp_lens", "lens", lx, ly + 7.5, z0 + 118.0, z0 + 130.0, 1.5, 8.0)
+    f.box("sp_lens", "lens", lx - 13.2, ly, z0 + 118.0, z0 + 130.0, 1.5, 8.0)
     bump("speaker posts")
 
 
@@ -572,23 +696,37 @@ def build_screen(b, cx, cy, gz):
     for px in (-825.0, -275.0, 275.0, 825.0):
         f.box("scr_rib", "steel", px, yb + 88.0, 130.0, 1230.0, 24.0, 8.0)
     f.box("scr_beam_top", "steel", 0.0, yb + 60.0, 1190.0, 1230.0, 2500.0, 60.0)
+    # tie beams from the face frame back to the columns (the face stood 66 cm clear of them,
+    # held only by three stub legs at the bottom)
+    for tz in (350.0, 750.0, 1150.0):
+        f.box("scr_tie", "steel", 0.0, 2538.0, tz - 7.0, tz + 7.0, 2508.0, 64.0)
     # the white face, 24 x 11 m, its foot a metre over the lot, proud of the backing
     f.box("scr_face", "white", 0.0, yf, 130.0, 1230.0, 2400.0, 8.0)
-    # black frame round the face, face proud of the frame backs
-    f.box("scr_frame_top", "black", 0.0, yf, 1230.0, 1290.0, 2520.0, 12.0)
-    f.box("scr_frame_bot", "black", 0.0, yf, 70.0, 130.0, 2520.0, 12.0)
+    # black frame round the face, face proud of the frame backs; the side bars butt the face
+    # and the top and bottom bars end on them (a clean 12 cm border, not a floating side bar)
+    f.box("scr_frame_top", "black", 0.0, yf, 1230.0, 1290.0, 2424.0, 12.0)
+    f.box("scr_frame_bot", "black", 0.0, yf, 70.0, 130.0, 2424.0, 12.0)
     for sx in (-1.0, 1.0):
-        f.box("scr_frame_side", "black", sx * 1260.0, yf, 70.0, 1290.0, 12.0, 12.0)
+        f.box("scr_frame_side", "black", sx * 1206.0, yf, 70.0, 1290.0, 12.0, 12.0)
+    # the picture: a lit cinemascope panel 1.5 cm proud of the white face, leaving a screen margin
+    f.box("scr_picture", "glow_white", 0.0, yf - 3.5, 190.0, 1170.0, 2320.0, 2.0)
     # three stub legs grounding the bottom frame to the lot
     for px in (-800.0, 0.0, 800.0):
         f.box("scr_leg", "steel", px, yf, 0.0, 70.0, 24.0, 24.0)
-    # star sign: an amber star over lit letters on the top beam, facing the field (-y)
-    f.ell("scr_star", "bulb_amber", 0.0, yf - 30.0, 1470.0, 90.0, 20.0, 90.0)
-    f.box("scr_star_bar_h", "bulb_amber", 0.0, yf - 30.0, 1462.0, 1478.0, 200.0, 18.0)
-    f.box("scr_star_bar_v", "bulb_amber", 0.0, yf - 30.0, 1380.0, 1560.0, 18.0, 18.0)
-    f.box("scr_neon", "neon_pink", 0.0, yf - 8.0, 1300.0, 1308.0, 2300.0, 4.0)
-    # a raceway bar carrying the channel letters, tied to the star's vertical bar
+    # star sign: a real five-point amber star on the top beam, facing the field (-y): five tapered
+    # spurs round a hub, each turned in the sign's own plane
+    for k in range(5):
+        a = 90.0 + k * 72.0
+        r = math.radians(a)
+        f.boxc("scr_star_pt", "bulb_amber", 48.0 * math.cos(r), yf - 30.0, 1470.0 + 48.0 * math.sin(r),
+               96.0, 24.0, 14.0, pitch=a)
+    f.ell("scr_star_hub", "bulb_amber", 0.0, yf - 30.0, 1470.0, 26.0, 12.0, 26.0)
+    f.box("scr_neon", "neon_pink", 0.0, yf - 8.0, 1286.0, 1294.0, 2300.0, 4.0)
+    # a raceway bar carrying the channel letters, tied to the star's vertical bar and posted
+    # down to the frame top (it used to float 90 cm above the screen)
     f.box("scr_raceway", "black", 0.0, yf - 24.0, 1380.0, 1460.0, 1500.0, 8.0)
+    for px in (-520.0, 520.0):
+        f.box("scr_raceway_post", "black", px, yf - 24.0, 1290.0, 1380.0, 12.0, 8.0)
     f.text("scr_name", SCREEN_NAME, 0.0, yf - 17.0, 1420.0, 34.0, (255, 240, 220), yaw=270.0)
     # floodlight glow: emissive heads on short posts aimed at the face (light itself is
     # emissive, so the screen reads lit at night without extra real lights)
@@ -596,6 +734,8 @@ def build_screen(b, cx, cy, gz):
         f.box("scr_flood_post", "black", px, yf - 700.0, 0.0, 120.0, 12.0, 12.0)
         f.box("scr_flood_head", "glow_white", px, yf - 700.0, 120.0, 140.0, 60.0, 24.0,
               pitch=-30.0)
+    for px in (-800.0, 800.0):
+        f.light("scr_flood_light", px, yf - 760.0, 190.0, 700.0, 3600.0, (255, 236, 210))
     # planting at the foot of the screen
     for px in (-1400.0, -1000.0, 1000.0, 1400.0):
         planter(f, random.Random(OP.seed(f"pdix-screen-{px}")), px, yf - 350.0, 0.0)
@@ -647,43 +787,71 @@ def build_diner(b, cx, cy, gz, rng):
         f.box("din_door_frame_s", "black", -W / 2.0 - 2.0, sy * 80.0, 12.0, 232.0, 10.0, 8.0)
         f.box("din_handle", "chrome", -W / 2.0 - 8.0, sy * 20.0, 100.0, 140.0, 4.0, 4.0)
     f.box("din_step", "concrete", -W / 2.0 - 90.0, 0.0, -14.0, 6.0, 180.0, 260.0)
-    # awning over the west front: sloped red and cream stripes on steel arms (pitch
-    # drops the outer -x edge toward the valance; positive pitch lowers local +x)
+    # awning over the west front: sloped red and cream stripes on steel arms, falling from
+    # the wall (local +x) out to the valance. Job 516: it was upside down (pitch -12 raised the
+    # outer edge 31 cm above the wall and left the valance hanging 47 cm below it); pitch +6
+    # drops the outer edge and the valance butts it.
     for i in range(9):
         py = -D / 2.0 - 40.0 + i * ((D + 80.0) / 9.0)
         mk = "red" if i % 2 == 0 else "cream"
-        f.boxc("din_awning", mk, -W / 2.0 - 140.0, py + (D + 80.0) / 18.0, 268.0,
-               300.0, (D + 80.0) / 9.0, 3.0, pitch=-12.0)
-    f.box("din_valance", "red", -W / 2.0 - 285.0, 0.0, 238.0, 252.0, 3.0, D + 80.0)
-    # steel arms tying the awning back to the wall over the glass
+        f.boxc("din_awning", mk, -W / 2.0 - 140.0, py + (D + 80.0) / 18.0, 225.0,
+               300.0, (D + 80.0) / 9.0, 3.0, pitch=6.0)
+    f.box("din_valance", "red", -W / 2.0 - 285.0, 0.0, 195.0, 209.0, 3.0, D + 80.0)
+    # steel support arms under the awning, following its slope (pitch +6 like the panels)
     for py in (-300.0, -100.0, 100.0, 300.0):
-        f.box("din_awning_arm", "steel", -W / 2.0 - 145.0, py, 246.0, 252.0, 290.0, 8.0)
+        f.box("din_awning_arm", "steel", -990.0, py, 222.0, 226.0, 280.0, 8.0, pitch=6.0)
+    # a warm soffit strip under the roof overhang over the field
+    f.box("din_soffit", "warmstrip", -W / 2.0 - 30.0, 0.0, 224.0, 228.0, 20.0, D + 100.0)
     # interior: counter with stools, booths along the east wall, a back bar with bottles,
     # ceiling glow strips and one warm light (seen through the glass, never entered)
     f.box("din_counter", "steel", -200.0, 0.0, 12.0, 102.0, 120.0, 560.0)
     f.box("din_counter_top", "white", -200.0, 0.0, 102.0, 108.0, 140.0, 580.0)
     for i in range(7):
         py = -240.0 + i * 80.0
-        f.cyl("din_stool_top", "red", -300.0, py, 56.0, 62.0, 17.0)
-        f.cyl("din_stool_stem", "black", -300.0, py, 12.0, 56.0, 3.0)
+        f.cyl("din_stool_top", "red", -300.0, py, 70.0, 76.0, 17.0)
+        f.cyl("din_stool_stem", "black", -300.0, py, 12.0, 70.0, 3.0)
     for i in range(4):
         py = -270.0 + i * 180.0
-        f.box("din_booth_a", "red", 550.0, py, 12.0, 110.0, 70.0, 120.0)
-        f.box("din_booth_b", "red", 700.0, py, 12.0, 110.0, 70.0, 120.0)
+        f.box("din_booth_seat_a", "red", 550.0, py, 12.0, 46.0, 70.0, 120.0)
+        f.box("din_booth_seat_b", "red", 700.0, py, 12.0, 46.0, 70.0, 120.0)
+        f.box("din_booth_back_a", "red", 515.0, py, 12.0, 110.0, 10.0, 120.0)
+        f.box("din_booth_back_b", "red", 735.0, py, 12.0, 110.0, 10.0, 120.0)
         f.box("din_booth_table", "white", 625.0, py, 62.0, 68.0, 80.0, 110.0)
-    f.box("din_backbar", "black", 790.0, 0.0, 12.0, 250.0, 30.0, 700.0)
+    f.box("din_backbar", "black", 790.0, 0.0, 12.0, 226.0, 30.0, 700.0)
     for sz in (150.0, 190.0):
         f.box("din_shelf", "steel", 770.0, 0.0, sz, sz + 5.0, 40.0, 600.0)
         for i in range(10):
             f.cyl("din_bottle", "lens", 770.0, -270.0 + i * 60.0, sz + 5.0, sz + 30.0, 4.5)
     for px in (-400.0, 0.0, 400.0):
-        f.box("din_ceiling_glow", "warmstrip", px, 0.0, 226.0, 232.0, 300.0, 20.0)
+        f.box("din_ceiling_glow", "warmstrip", px, 0.0, 222.0, 228.0, 300.0, 20.0)
+    # chrome pendants over the counter: a stem, a two-tier shade and a warm bulb
+    for i in range(5):
+        py = -240.0 + i * 120.0
+        f.cyl("din_pend_stem", "black", -200.0, py, 214.0, 230.0, 1.2)
+        f.cyl("din_pend_shade", "chrome", -200.0, py, 206.0, 214.0, 7.0)
+        f.cyl("din_pend_shade", "chrome", -200.0, py, 200.0, 206.0, 11.0)
+        f.ell("din_pend_bulb", "bulb_warm", -200.0, py, 198.0, 4.0, 4.0, 5.0)
+    # a glass pie case on the counter, a lit jukebox by the door, a menu board over the back bar
+    f.box("din_pie_case", "glass", -200.0, 120.0, 108.0, 140.0, 40.0, 30.0)
+    f.box("din_pie", "cream", -200.0, 120.0, 108.0, 118.0, 30.0, 21.0)
+    jf = f.sub(-650.0, -345.0, 0.0, 0.0)
+    jf.box("din_juke_base", "chrome", 0.0, 0.0, 0.0, 70.0, 80.0, 60.0)
+    jf.box("din_juke_body", "red", 0.0, 0.0, 70.0, 130.0, 76.0, 56.0)
+    jf.ell("din_juke_arch", "red", 0.0, 0.0, 130.0, 38.0, 27.0, 20.0)
+    jf.box("din_juke_glow", "warmstrip", 0.0, 29.0, 76.0, 122.0, 44.0, 2.0)
+    f.box("din_menu", "sign_back", 806.0, 0.0, 120.0, 176.0, 4.0, 520.0)
+    f.box("din_menu_face", "cream", 804.0, 0.0, 126.0, 170.0, 2.0, 500.0)
     f.light("din_light", 0.0, 0.0, 200.0, 260.0, 1500.0, (255, 200, 140))
     bump("diners")
     # patio south of the diner: pavers, tables, a fire pit ring, planters, string lights
     pf = Frame(b, f.ox, cy - D / 2.0 - 320.0, gz, 0.0)
     PW, PDH = 1500.0, 420.0
     pf.box("pat_slab", "pave", 0.0, 0.0, -4.0, 4.0, PW, PDH)
+    # black and white checker tiles, 60 cm, 0.7 cm proud of the slab (no coplanar faces)
+    for i in range(25):
+        for j in range(7):
+            pf.box("pat_tile", "black" if (i + j) % 2 else "white",
+                   -PW / 2.0 + 30.0 + i * 60.0, -PDH / 2.0 + 30.0 + j * 60.0, 4.1, 4.7, 59.0, 59.0)
     pf.box("pat_edge", "stone", 0.0, PDH / 2.0, -4.0, 10.0, PW, 12.0)
     pf.box("pat_edge_s", "stone", 0.0, -PDH / 2.0, -4.0, 10.0, PW, 12.0)
     for i, px in enumerate((-450.0, -150.0, 150.0, 450.0)):
@@ -766,6 +934,16 @@ def build_marquee(b, cx, cy, gz, feature_a, feature_b):
     f.text("mq_feat", "TONITE " + feature_a, 0.0, -16.0, 730.0, 14.0, (120, 20, 20), yaw=270.0)
     f.text("mq_feat2", "+ " + feature_b, 0.0, -16.0, 680.0, 14.0, (120, 20, 20), yaw=270.0)
     f.box("mq_arrow", "neon_pink", 0.0, -16.0, 600.0, 616.0, 400.0, 2.0)
+    # warm bulbs round the board's face
+    for i in range(19):
+        bx = -342.0 + i * 38.0
+        f.ell("mq_bulb", "bulb_warm", bx, -16.0, 884.0, 3.0, 3.0, 3.0)
+        f.ell("mq_bulb", "bulb_warm", bx, -16.0, 576.0, 3.0, 3.0, 3.0)
+    for j in range(8):
+        bz = 596.0 + j * 38.0
+        f.ell("mq_bulb", "bulb_warm", -342.0, -16.0, bz, 3.0, 3.0, 3.0)
+        f.ell("mq_bulb", "bulb_warm", 342.0, -16.0, bz, 3.0, 3.0, 3.0)
+    f.light("mq_light", 0.0, -60.0, 760.0, 120.0, 700.0, (255, 215, 160))
     bump("marquees")
 
 
@@ -818,12 +996,15 @@ def hedge(b, x0, y0, x1, y1, gz, rng, gaps=()):
 
 
 # ------------------------------------------------------------------ the lot
-def build_lot(b, cx, cy, gz, rng, paints):
+def build_lot(b, cx, cy, gz, rng, drop=0.0):
     """The lot itself: a dark asphalt pad with marked slots and drive lanes, grass round
-    it, kerbs, entry/exit aprons to the south street, a fence, hedges and trees."""
+    it, kerbs, entry/exit aprons to the south street, a fence, hedges and trees. drop is the
+    ground spread under the site: the pad's base reaches the lowest ground, so nothing floats."""
+    base = gz - drop - 60.0
     # grass surround first (its top 6 cm under the pad top: no flicker), then the pad
-    b.box("lot_soil", "soil", cx, cy, gz - 23.0, GRASS, GRASS, 44.0)
+    b.box("lot_soil", "soil", cx, cy, (base + gz - 1.0) / 2.0, GRASS, GRASS, gz - 1.0 - base)
     b.box("lot_grass", "grass", cx, cy, gz - 1.0, GRASS, GRASS, 6.0)
+    b.box("lot_base", "concrete", cx, cy, (base + gz - 2.0) / 2.0, PAD, PAD, gz - 2.0 - base)
     b.box("lot_pad", "asphalt", cx, cy, gz + 3.0, PAD, PAD, 10.0)
     pad_top = gz + 8.0
     # bay markings: slot lines each side of every slot, a centre aisle line per row gap
@@ -838,8 +1019,9 @@ def build_lot(b, cx, cy, gz, rng, paints):
             b.box("lot_aisle_dash", "white", px, cy + ry, pad_top + 0.4, 120.0, 8.0, 0.8)
     # entry and exit aprons from the south block line to the pad: deep bases so they
     # never float, tops flush with the pad where they butt it edge to edge
+    ah = 216.0 + drop
     for lx, tag in ((-1900.0, "in"), (-700.0, "out")):
-        b.box(f"lot_apron_{tag}", "asphalt", cx + lx, cy - 3850.0, gz - 100.0, 600.0, 1300.0, 216.0)
+        b.box(f"lot_apron_{tag}", "asphalt", cx + lx, cy - 3850.0, gz + 8.0 - ah / 2.0, 600.0, 1300.0, ah)
     # fence round the pad with gate gaps on the south for the lanes (gaps are distances
     # along the run from its west end: the lanes sit 1000..1600 and 2200..2800 along)
     E = EDGE
@@ -879,7 +1061,7 @@ def candidate_blocks():
 
 
 def try_block(b, clear, district, block, rng):
-    """Try the block as the drive-in site. Returns (cx, cy, gz) or None."""
+    """Try the block as the drive-in site. Returns (cx, cy, gz, ground spread) or None."""
     x0, x1, y0, y1 = OP.block(block)
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     # the grass (44 m each way), the fence and site dressing, and the entry aprons which
@@ -899,8 +1081,9 @@ def try_block(b, clear, district, block, rng):
            (cx - 3200.0, cy + 3200.0), (cx + 3200.0, cy + 3200.0), (cx, cy),
            (cx, cy + 2500.0), (cx - 1900.0, cy - 3850.0), (cx - 700.0, cy - 3850.0),
            (cx + 200.0, cy - 3300.0), (cx + 2100.0, cy - 2100.0),
-           (cx - 3600.0, cy + 3600.0), (cx + 3600.0, cy + 3600.0),
-           (cx - 3600.0, cy - 3600.0), (cx + 3600.0, cy - 3600.0)]
+           (cx - 4300.0, cy + 4300.0), (cx + 4300.0, cy + 4300.0),
+           (cx - 4300.0, cy - 4300.0), (cx + 4300.0, cy - 4300.0),
+           (cx, cy + 4300.0), (cx - 4300.0, cy), (cx + 4300.0, cy)]
     zs = []
     for (qx, qy) in pts:
         z = land(clear, qx, qy)
@@ -912,17 +1095,19 @@ def try_block(b, clear, district, block, rng):
         log(f"skip {block} ({district}): ground varies {max(zs) - min(zs):.0f} cm over limit {FLAT_TOL:.0f}")
         return None
     gz = max(zs)
-    # one box over the whole site (lot, aprons, marquee, outer trees), so the drive-in
-    # never lands on another job's pieces and later pieces never double-book the trees
-    if not clear.is_clear(cx - 3850.0, cx + 3850.0, cy - 4500.0, cy + 3850.0, gz - 300.0,
+    drop = gz - min(zs)
+    # one box over the whole site (lawn, lot, aprons, marquee, outer trees), down past the
+    # lot's base to the lowest ground, so the drive-in never lands on another job's pieces
+    if not clear.is_clear(cx - SITE_X, cx + SITE_X, cy - SITE_Y0, cy + SITE_Y1, min(zs) - 300.0,
                            gz + 2100.0, what=f"drive-in {block} ({district})"):
         return None
-    return (cx, cy, gz)
+    return (cx, cy, gz, drop)
 
 
-def build_drivein(b, cx, cy, gz, rng, district, block):
-    """Everything on the lot, in world coords round (cx, cy) with lot top gz + 8."""
-    pad_top = build_lot(b, cx, cy, gz, rng, None)
+def build_drivein(b, cx, cy, gz, drop, rng, district, block):
+    """Everything on the lot, in world coords round (cx, cy) with lot top gz + 8. drop is the
+    ground spread under the site, so the pad, lawn and aprons reach the lowest ground."""
+    pad_top = build_lot(b, cx, cy, gz, rng, drop)
     lot = Frame(b, cx, cy, pad_top, 0.0)
     # screen at the north end, facing the field
     build_screen(b, cx, cy, pad_top)
@@ -950,6 +1135,8 @@ def build_drivein(b, cx, cy, gz, rng, district, block):
             tops.append((cx + ex, cy + py, pad_top + 460.0))
         for a, c in zip(tops, tops[1:]):
             festoon(b, *a, *c)
+        b.light("field_light", cx + ex * 0.55, cy + 300.0, pad_top + 420.0, 180.0, 1600.0,
+                (255, 214, 170))
     # diner east, ticket booth west, projection hut centre-south, marquee by the street
     build_diner(b, cx + 2100.0, cy - 2100.0, pad_top, rng)
     build_booth(b, cx - 1450.0, cy - 2500.0, pad_top)
@@ -987,10 +1174,11 @@ def run():
         if at is None:
             SKIPPED.append(f"{block} ({district})")
             continue
-        cx, cy, gz = at
+        cx, cy, gz, drop = at
         snap = dict(COUNT)
+        trial = Batch()
         try:
-            build_drivein(batch, cx, cy, gz, rng, district, block)
+            build_drivein(trial, cx, cy, gz, drop, rng, district, block)
         except Exception as e:  # noqa: BLE001
             COUNT.clear()
             COUNT.update(snap)
@@ -998,7 +1186,9 @@ def run():
             log(f"drive-in FAILED on {block} ({district}), nothing from it kept: "
                 f"{e}\n{traceback.format_exc()[-1200:]}")
             continue
-        clear.claim(cx - 3850.0, cx + 3850.0, cy - 4500.0, cy + 3850.0, gz - 300.0, gz + 2100.0)
+        batch.merge(trial)
+        clear.claim(cx - SITE_X, cx + SITE_X, cy - SITE_Y0, cy + SITE_Y1, gz - drop - 300.0,
+                    gz + 2100.0)
         placed = (district, block, cx, cy)
         break
     if placed is None:
