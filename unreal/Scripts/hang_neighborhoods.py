@@ -29,8 +29,9 @@ SWARM.md, top of file (the utopia rule), in short: the city is a utopia, a virtu
 job adds places where people gather and talk on top of what is built, and never tears out a built building. This
 script follows the hangout-layer rules above exactly.
 
-What it builds (label prefix hnbx_, folder City/Hangout/Neighborhoods; engine shapes and existing materials only,
-no new assets, nothing hidden, nothing removed but its own hnbx_ actors). All on the southwest district blocks
+What it builds (label prefix hnbx_, folder City/Hangout/Neighborhoods; runtime-generated chamfered boxes and
+tapered rounds (SM_HNBX_* meshes in /Game/City/Hangout/Neighborhoods, built the street_life.py / city_rooftops.py
+way) with existing materials only, nothing hidden, nothing removed but its own hnbx_ actors). All on the southwest district blocks
 (district_plan.theme_blocks("neighborhoods"): outskirts_plan "southwest", columns E-G, rows S4-S6, nine 90 m blocks).
 Every place is found at run time: candidate spots inside a block are generated on a lattice that keeps each
 footprint at least 12 m inside the block line (so job 34's sidewalks and the 3 m walking width stay clear), each
@@ -76,6 +77,22 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 39 and 248 in the PC order):
     py "Scripts/hang_neighborhoods.py"
 Log: hang_neighborhoods.txt next to this script.
+
+Photoreal pass (job 473 `pass_hang_neighborhoods`, Dec 13; edits this script in place, same hnbx_ prefix, same
+folder, same places found the same way, same seeds): every engine cube, cylinder, sphere and cone is now a
+runtime-generated mesh at its real size (chamfered boxes cached by size; 24-sided drums and cones and a 20-sided
+sphere with both end caps, centred where the engine shapes were centred), so nothing stretches a 100 cm primitive.
+Fixes for pieces that were plainly floating or wrong, all logged in the hand-in: the cafe and pub interior panels
+hung 30 cm above their floors; five name signs floated beside their canopies, beams or roof edges and now mount
+on the face they letter (tops embedded where they hang from a canopy); the pub door handle floated 6 cm off the
+door and the brass foot rail had no brackets; the blade sign's iron was buried inside its pier; the swim-up bar
+counter stopped 25 cm short of the basin wall; deck stripes and the sand strip shared their bottom face with the
+plinth cap; festoon wire segments ignored their slope and stepped at the joints; the lounger backrest pitched
+forwards like a ramp; cafe and pub floors ended coplanar with column and pier faces; umbrella canopies were flat
+slabs crossing at the hub and are now cones; palm fronds narrow from 64 cm planks to tapered widths; glass,
+lantern, bulb, fire, bottle and basin pieces no longer cast shadows; a roof lounge deck could be pierced by a
+roof spot 12 cm high, so the flat recheck now allows 6 cm. One placement move: the rooftop planter beds shift
+10 cm west, clear of the bar back (they embedded 5 cm in it).
 """
 import math
 import os
@@ -163,11 +180,9 @@ M = {}            # material key -> loaded existing material (load_materials)
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
 eal = unreal.EditorAssetLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
 
-CUBE = "/Engine/BasicShapes/Cube"
-CYL = "/Engine/BasicShapes/Cylinder"
-SPHERE = "/Engine/BasicShapes/Sphere"
-CONE = "/Engine/BasicShapes/Cone"
+ASSETS = "/Game/City/Hangout/Neighborhoods"      # runtime-generated SM_HNBX_* meshes live here (created in the editor, never saved by this script)
 
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
@@ -208,13 +223,159 @@ def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
                             unreal.Vector(sx, sy, sz))
 
 
+# ------------------------------------------------------------------ runtime meshes (photoreal pass: no engine primitives)
+FLIP = True
+PMESH = {}          # rounded box size -> chamfered box mesh at its real size
+MESH = {}           # "drum" / "cone" / "sphere": centred tapered rounds, 100 cm across and tall
+
+
+def build_mesh(name, verts, uvs, tris, centre_of):
+    """A static mesh asset ASSETS/name from raw triangles (street_life.py's recipe). Every triangle is turned to
+    face away from centre_of(its centroid), and the caller need not care about winding."""
+    path = ASSETS + "/" + name
+    sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+    if sm is None:
+        sm = tools.create_asset(name, ASSETS, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError("could not create mesh " + path)
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(verts))
+    d.reserve_new_vertex_instances(len(verts))
+    d.reserve_new_triangles(len(tris))
+    vi = []
+    for (x, y, z), (u, v) in zip(verts, uvs):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for a, b, c in tris:
+        pa, pb, pc = verts[a], verts[b], verts[c]
+        u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+        v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+        nrm = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        cen = ((pa[0] + pb[0] + pc[0]) / 3.0, (pa[1] + pb[1] + pc[1]) / 3.0, (pa[2] + pb[2] + pc[2]) / 3.0)
+        o = centre_of(cen)
+        if nrm[0] * (cen[0] - o[0]) + nrm[1] * (cen[1] - o[1]) + nrm[2] * (cen[2] - o[2]) < 0.0:
+            b, c = c, b
+        d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    for _ in range(max(sm.get_num_sections(0), 1) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    return sm
+
+
+def chamfer_box_data(sx, sy, sz, e):
+    """A box sx x sy x sz centred on the origin with every edge chamfered by e (street_life.py's)."""
+    a, b, c = sx / 2.0, sy / 2.0, sz / 2.0
+    A, B, C = a - e, b - e, c - e
+    verts, uvs, tris = [], [], []
+
+    def quad(ps):
+        i = len(verts)
+        verts.extend(ps)
+        uvs.extend([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
+        tris.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+    for s in (-1.0, 1.0):
+        quad([(s * a, -B, -C), (s * a, B, -C), (s * a, B, C), (s * a, -B, C)])
+        quad([(-A, s * b, -C), (A, s * b, -C), (A, s * b, C), (-A, s * b, C)])
+        quad([(-A, -B, s * c), (A, -B, s * c), (A, B, s * c), (-A, B, s * c)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            quad([(s1 * a, s2 * B, -C), (s1 * A, s2 * b, -C), (s1 * A, s2 * b, C), (s1 * a, s2 * B, C)])
+            quad([(s1 * a, -B, s2 * C), (s1 * A, -B, s2 * c), (s1 * A, B, s2 * c), (s1 * a, B, s2 * C)])
+            quad([(-A, s1 * b, s2 * C), (-A, s1 * B, s2 * c), (A, s1 * B, s2 * c), (A, s1 * b, s2 * C)])
+    for s1 in (-1.0, 1.0):
+        for s2 in (-1.0, 1.0):
+            for s3 in (-1.0, 1.0):
+                i = len(verts)
+                verts.extend([(s1 * a, s2 * B, s3 * C), (s1 * A, s2 * b, s3 * C), (s1 * A, s2 * B, s3 * c)])
+                uvs.extend([(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+                tris.append((i, i + 1, i + 2))
+    return verts, uvs, tris
+
+
+def box_mesh(sx, sy, sz):
+    """The chamfered box at its real size, cached by rounded size: a 100 cm cube stretched to a 9 m plinth would
+    smear its edges and its material. Sizes round to whole centimetres (under half a centimetre of edge shift)."""
+    e = min(2.2, 0.10 * min(sx, sy, sz))
+    e = max(0.2, min(e, 0.45 * min(sx, sy, sz)))
+    rx, ry, rz = max(1, round(sx)), max(1, round(sy)), max(1, round(sz))
+    key = "b_%d_%d_%d" % (rx, ry, rz)
+    if key not in PMESH:
+        vs, uvs, ts = chamfer_box_data(rx, ry, rz, round(e, 1))
+        PMESH[key] = build_mesh("SM_HNBX_" + key, vs, uvs, ts, lambda c: (0.0, 0.0, 0.0))
+        bump("custom_meshes")
+    return PMESH[key]
+
+
+def taper_data(rings, sides, vrep=1.0):
+    """A z-up round bar centred on the origin; rings [(z, radius)] bottom to top, seam vertices doubled for UVs,
+    flat caps at both ends (street_life.py's, caps both sides so rod ends are never open)."""
+    verts, uvs, tris = [], [], []
+    n = len(rings)
+    zlo, zhi = rings[0][0], rings[-1][0]
+    for (z, r) in rings:
+        for j in range(sides + 1):
+            a = 2.0 * math.pi * (j % sides) / sides
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+            uvs.append((j / float(sides), vrep * (z - zlo) / (zhi - zlo)))
+    w = sides + 1
+    for i in range(n - 1):
+        for j in range(sides):
+            a, b = i * w + j, i * w + j + 1
+            c, e = a + w, b + w
+            tris.append((a, b, e))
+            tris.append((a, e, c))
+    zt, rt = rings[-1]                       # top cap fan
+    base = len(verts)
+    verts.append((0.0, 0.0, zt + 0.02 * rt))
+    uvs.append((0.5, vrep))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rt * math.cos(a), rt * math.sin(a), zt))
+        uvs.append((0.5 + 0.5 * math.cos(a), vrep))
+    for j in range(sides):
+        tris.append((base, base + 1 + j, base + 1 + (j + 1) % sides))
+    zb, rb = rings[0]                        # bottom cap fan, reversed
+    base = len(verts)
+    verts.append((0.0, 0.0, zb - 0.02 * rb))
+    uvs.append((0.5, 0.0))
+    for j in range(sides):
+        a = 2.0 * math.pi * j / sides
+        verts.append((rb * math.cos(a), rb * math.sin(a), zb))
+        uvs.append((0.5 + 0.5 * math.cos(a), 0.0))
+    for j in range(sides):
+        tris.append((base, base + 1 + (j + 1) % sides, base + 1 + j))
+    return verts, uvs, tris
+
+
+def make_meshes():
+    """The three centred rounds every cylinder, rod, cone and ellipsoid instance scales (100 cm across, 100 tall,
+    centred on the origin exactly where the engine shapes were centred, so no placement moves). Built once,
+    before anything is destroyed: a failure here stops the run with the old build intact."""
+    axis = lambda c: (0.0, 0.0, c[2])          # noqa: E731
+    MESH["drum"] = build_mesh("SM_HNBX_Drum", *taper_data([(-50.0, 50.0), (50.0, 50.0)], 24), centre_of=axis)
+    MESH["cone"] = build_mesh("SM_HNBX_Cone", *taper_data([(-50.0, 50.0), (50.0, 1.0)], 24), centre_of=axis)
+    MESH["sphere"] = build_mesh("SM_HNBX_Sphere", *taper_data(
+        [(-50.0, 1.0), (-42.0, 26.0), (-28.0, 41.0), (-12.0, 49.0), (0.0, 50.0), (12.0, 49.0), (28.0, 41.0),
+         (42.0, 26.0), (50.0, 1.0)], 20), centre_of=axis)
+    bump("custom_meshes", 3)
+    log("custom meshes: drum, cone and sphere built in " + ASSETS + " (chamfered boxes are cached by size as they queue)")
+
+
 _sds = [None]
 _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
     """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
+    if sm is None:
+        raise RuntimeError("missing mesh for " + label)
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -229,13 +390,13 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
-        _flagged.add(base.get_path_name())
-        try:
+    try:
+        base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
+        if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
+            _flagged.add(base.get_path_name())
             mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: ISM usage not flagged on {label}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -243,7 +404,8 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen")   # material keys that never cast shadows
+NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen", "glass", "lantern", "bulb", "fire",
+             "bottle", "basin")   # material keys that never cast shadows (photoreal pass: lit glass and glows cast none)
 
 
 class Batch:
@@ -261,26 +423,27 @@ class Batch:
         self.q.setdefault((label, mesh, mk), []).append(t)
 
     def box(self, label, mk, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        """A chamfered box mesh at its real size (photoreal pass), centred on x, y, z. No engine cube."""
         if min(sx, sy, sz) < 0.5:
             return
-        self._put(label, CUBE, mk, xform(x, y, z, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0))
+        self._put(label, box_mesh(sx, sy, sz), mk, xform(x, y, z, yaw, pitch, roll, 1.0, 1.0, 1.0))
 
     def cyl(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
-        """A cylinder centred on x, y, z, its axis along local z before the turn."""
+        """A 24-sided drum centred on x, y, z, its axis along local z before the turn (the centred engine cylinder's place)."""
         ry = r if ry is None else ry
         if min(r, ry) < 0.3 or length < 0.3:
             return
-        self._put(label, CYL, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
+        self._put(label, MESH["drum"], mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
 
     def cone(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0):
         if r < 0.3 or length < 0.3:
             return
-        self._put(label, CONE, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, r / 50.0, length / 100.0))
+        self._put(label, MESH["cone"], mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, r / 50.0, length / 100.0))
 
     def ell(self, label, mk, x, y, z, rx, ry, rz, yaw=0.0, pitch=0.0, roll=0.0):
         if min(rx, ry, rz) < 0.3:
             return
-        self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+        self._put(label, MESH["sphere"], mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -299,9 +462,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        for (label, mesh, mk), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0], kv[0][2], str(kv[0][1]))):
             shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+            mname = mesh.rsplit("/", 1)[-1] if isinstance(mesh, str) else mesh.get_name()
+            ism_actor(f"{label}_{mk}_{mname}", mesh, M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -595,10 +759,11 @@ def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="bark", grate=True):
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
         zc = z0 + h * rng.uniform(0.62, 0.9)
         s = crown * rng.uniform(0.42, 0.62)
-        f.ell("tree_crown", leaf, lx + dx, ly + dy, zc, s, s * rng.uniform(0.85, 1.1), s * 0.72, yaw=a)
+        f.ell("tree_crown", "box_leaf" if i % 3 == 2 else leaf, lx + dx, ly + dy, zc, s, s * rng.uniform(0.85, 1.1),
+              s * 0.72, yaw=a)          # photoreal pass: a third of the crown masses in the shrub's leaf, varied up close
     f.ell("tree_crown", leaf, lx, ly, z0 + h * 0.93, crown * 0.55, crown * 0.55, crown * 0.42)
     if grate:
-        f.box("tree_grate", "dark_metal", lx, ly, -1.0, 1.5, 150.0, 150.0)
+        f.box("tree_grate", "dark_metal", lx, ly, z0 - 1.0, z0 + 1.5, 150.0, 150.0)   # photoreal fix: the grate ignored z0 and sat at frame zero
     bump("trees")
 
 
@@ -626,17 +791,18 @@ def palm(f, rng, lx, ly, z0, h, uplight=True, light=False):
         l1, l2 = ln * 0.52, ln * 0.52
         rl = rng.uniform(-12.0, 12.0)
         cx, cy = rel(x, y, a, math.cos(math.radians(p)) * l1 / 2.0, 0.0)
-        f.boxc("palm_frond", "frond", cx, cy, top + 40.0 + math.sin(math.radians(p)) * l1 / 2.0, l1, 64.0, 4.0,
-               yaw=a, pitch=p, roll=rl)
+        f.boxc("palm_frond", "frond", cx, cy, top + 40.0 + math.sin(math.radians(p)) * l1 / 2.0, l1, 38.0, 2.5,
+               yaw=a, pitch=p, roll=rl)          # photoreal pass: 38 cm wide tapering to 26, not 64 cm planks
         ex = math.cos(math.radians(p)) * l1
         ez = top + 40.0 + math.sin(math.radians(p)) * l1
         cx, cy = rel(x, y, a, ex + math.cos(math.radians(p2)) * l2 / 2.0, 0.0)
-        f.boxc("palm_frond", "frond", cx, cy, ez + math.sin(math.radians(p2)) * l2 / 2.0, l2, 40.0, 4.0,
+        f.boxc("palm_frond", "frond", cx, cy, ez + math.sin(math.radians(p2)) * l2 / 2.0, l2, 26.0, 2.0,
                yaw=a, pitch=p2, roll=rl)
     if uplight:
-        f.cyl("palm_uplight", "uplight", lx, ly, -1.0, 4.0, 18.0)
+        # photoreal fix: the uplight and its light ignored z0 and sat at frame zero
+        f.cyl("palm_uplight", "uplight", lx, ly, z0 - 1.0, z0 + 4.0, 18.0)
         if light:
-            f.light("palm_light", lx, ly, 120.0, 900.0, 900.0, (255, 214, 170))
+            f.light("palm_light", lx, ly, z0 + 120.0, 900.0, 900.0, (255, 214, 170))
     bump("palms")
 
 
@@ -686,7 +852,7 @@ def bench(f, lx, ly, z0, yaw):
 
 
 def bistro_set(f, rng, lx, ly, z0, umbrella_mk="umbrella", chairs=2, yaw0=0.0):
-    """A round cafe table with bistro chairs facing it and, if umbrella_mk, a square market umbrella over it."""
+    """A round cafe table with bistro chairs facing it and, if umbrella_mk, a cone market umbrella over it."""
     f.cyl("cafe_top", "table_top", lx, ly, z0 + 72.0, z0 + 75.0, 36.0)
     f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 72.0, 3.0)
     f.cyl("cafe_foot", "black", lx, ly, z0 - 1.0, z0 + 2.0, 24.0)
@@ -699,10 +865,9 @@ def bistro_set(f, rng, lx, ly, z0, umbrella_mk="umbrella", chairs=2, yaw0=0.0):
             cf.box("chair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
     if umbrella_mk:
         f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 255.0, 2.5)
-        for k in range(4):
-            a = k * 90.0
-            cx, cy = rel(lx, ly, a, 70.0, 0.0)
-            f.boxc("umb_panel", umbrella_mk, cx, cy, z0 + 238.0, 150.0, 210.0, 2.0, yaw=a, pitch=-14.0)
+        # photoreal pass: one sloping cone canopy (rim at the old panels' outer drop, apex at the old hub)
+        # instead of four flat slabs crossing through each other at the centre
+        f.cone("umb_canopy", umbrella_mk, lx, ly, z0 + 218.0, z0 + 254.0, 148.0)
         f.cyl("umb_finial", "black", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
     bump("cafe tables")
 
@@ -767,7 +932,12 @@ def string_lights(f, p0, p1, sag=55.0):
         mx, my = (pts[i][0] + pts[i + 1][0]) / 2.0, (pts[i][1] + pts[i + 1][1]) / 2.0
         mz = (pts[i][2] + pts[i + 1][2]) / 2.0
         seg = math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2])
-        f.boxc("string_wire", "black", mx, my, mz, seg + 4.0, 1.8, 1.8, yaw=yaw)
+        # photoreal fix: pitch each segment along the sag curve (positive pitch raises +x, as Frame.rod assumes);
+        # unpitched segments stepped at every joint and never met the bulbs
+        sdz = pts[i + 1][2] - pts[i][2]
+        plan = math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])
+        f.boxc("string_wire", "black", mx, my, mz, seg + 4.0, 1.8, 1.8, yaw=yaw,
+               pitch=math.degrees(math.atan2(sdz, plan)))
         if i % 2 == 0:
             f.ell("string_bulb", "bulb", pts[i][0], pts[i][1], pts[i][2] - 9.0, 5.5, 5.5, 7.0)
     bump("string lights")
@@ -801,18 +971,16 @@ def lounger(f, lx, ly, z0, yaw, mk):
         for dy in (-30.0, 30.0):
             lf.box("lounger_leg", "steel", dx, dy, 0.0, 18.0, 4.0, 4.0)
     lf.box("lounger_cushion", mk, 25.0, 0.0, 30.0, 38.0, 130.0, 64.0)
-    lf.boxc("lounger_back", mk, -62.0, 0.0, 52.0, 60.0, 64.0, 8.0, pitch=40.0)
+    lf.boxc("lounger_back", mk, -62.0, 0.0, 52.0, 60.0, 64.0, 8.0, pitch=-40.0)   # photoreal fix: pitch +40 raised the front edge like a ramp; -40 puts the low edge on the cushion and the top at the rear
     bump("loungers")
 
 
 def umbrella(f, lx, ly, z0, mk):
-    """A round beach umbrella: a steel pole in a weighted base and an eight-panel canopy."""
+    """A round beach umbrella: a steel pole in a weighted base and a sloping cone canopy (photoreal pass: one
+    cone at the old panels' rim and hub heights instead of eight flat slabs crossing at the centre)."""
     f.cyl("umb_base", "black", lx, ly, z0, z0 + 8.0, 22.0)
     f.cyl("umb_pole", "steel", lx, ly, z0 + 8.0, z0 + 250.0, 2.5)
-    for k in range(8):
-        a = k * 45.0
-        cx, cy = rel(lx, ly, a, 62.0, 0.0)
-        f.boxc("umb_panel", mk, cx, cy, z0 + 232.0, 130.0, 100.0, 2.0, yaw=a, pitch=-16.0)
+    f.cone("umb_canopy", mk, lx, ly, z0 + 214.0, z0 + 252.0, 118.0)
     f.cyl("umb_finial", "steel", lx, ly, z0 + 248.0, z0 + 262.0, 4.0)
     bump("umbrellas")
 
@@ -890,8 +1058,10 @@ def build_cafe(b, s, rng, name):
     f.box("cafe_back_wall", "stone_white", -w / 2.0 + 13.0, 0.0, 0.0, 320.0, 26.0, d - 60.0)
     for sy in (-1.0, 1.0):
         f.box("cafe_side_wall", "stone_white", -w / 4.0 - 75.0, sy * (d / 2.0 - 43.0), 0.0, 320.0, w / 2.0 - 150.0, 26.0)
-    f.box("cafe_interior", "int_cafe", -w / 2.0 + 40.0, 0.0, 30.0, 300.0, 6.0, d - 140.0)
-    _fx0, _fx1 = -w / 2.0 + 43.0, -13.0                  # interior floor: back panel to column faces, top clear of the cap
+    # photoreal fix: the lit back panel hung 30 cm above the floor (a dark slot behind the counter) and its face
+    # sat exactly on the floor's west edge; it now stands on the floor, 4 cm clear of that edge
+    f.box("cafe_interior", "int_cafe", -w / 2.0 + 36.0, 0.0, 2.0, 300.0, 6.0, d - 140.0)
+    _fx0, _fx1 = -w / 2.0 + 43.0, -16.0                  # interior floor: back panel to just short of the column faces (no coplanar ends), top clear of the cap
     f.box("cafe_floor", "interior_floor", (_fx0 + _fx1) / 2.0, 0.0, -3.0, 1.5, _fx1 - _fx0, d - 116.0)
     f.box("cafe_roof", "black", -w / 4.0 - 60.0, 0.0, 320.0, 344.0, w / 2.0 + 120.0, d - 20.0)
     f.box("cafe_soffit", "soffit_glow", -320.0, 0.0, 316.0, 320.0, 560.0, d - 90.0)
@@ -903,7 +1073,14 @@ def build_cafe(b, s, rng, name):
     f.box("espresso", "steel", -w / 4.0 - 185.0, -d / 4.0, 112.0, 152.0, 46.0, 90.0)
     for dy in (-24.0, 0.0, 24.0):
         f.cyl("espresso_knob", "black", -w / 4.0 - 185.0, -d / 4.0 + dy, 152.0, 158.0, 4.0)
+    # photoreal pass detail: the machine's group-head bar and drip tray on its front face, and a steel frame
+    # round the pastry case (was a bare steel block beside a bare glass block)
+    f.box("espresso_bar", "black", -w / 4.0 - 158.0, -d / 4.0, 132.0, 140.0, 10.0, 80.0)
+    f.box("espresso_tray", "dark_metal", -w / 4.0 - 166.0, -d / 4.0, 112.0, 116.0, 16.0, 86.0)
     f.box("pastry_case", "glass", -w / 4.0 - 160.0, d / 4.0, 112.0, 142.0, 40.0, 120.0)
+    for sy in (-1.0, 1.0):
+        f.box("pastry_frame", "steel", -w / 4.0 - 160.0, d / 4.0 + sy * 58.0, 112.0, 142.0, 44.0, 4.0)
+    f.box("pastry_top", "steel", -w / 4.0 - 160.0, d / 4.0, 142.0, 145.0, 46.0, 124.0)
     f.box("pastry_shelf", "table_top", -w / 4.0 - 160.0, d / 4.0, 118.0, 121.0, 34.0, 110.0)
     for k in range(2):                                    # cup shelves on the back wall
         f.box("cup_shelf", "dark_metal", -w / 2.0 + 74.0, -d / 5.0, 150.0 + k * 55.0, 154.0 + k * 55.0, 34.0, 300.0)
@@ -922,6 +1099,11 @@ def build_cafe(b, s, rng, name):
         ly = -d / 2.0 + 80.0 + (d - 160.0) * (i + 0.5) / n
         f.boxc("cafe_awning", "awning_teal" if i % 2 else "awning_cream", 70.0, ly, 278.0, 360.0,
                (d - 160.0) / n - 1.0, 4.0, pitch=-10.0)
+    # photoreal fix: the awning's top edge stopped 7 cm short of the soffit with nothing holding it; a header
+    # rail along that edge and two straps up into the soffit carry it
+    f.box("awning_rail", "black", -102.0, 0.0, 300.0, 310.0, 10.0, d - 160.0)
+    for sy in (-1.0, 1.0):
+        f.box("awning_strap", "black", -102.0, sy * (d / 2.0 - 120.0), 310.0, 318.0, 6.0, 10.0)
     # patio: bistro tables in a row, a sofa pair at the front, planters and string lights
     for ly in (-d / 3.2, 0.0, d / 3.2):
         bistro_set(f, rng, 190.0, ly, 0.0, umbrella_mk=None, chairs=2, yaw0=rng.uniform(0.0, 180.0))
@@ -940,7 +1122,7 @@ def build_cafe(b, s, rng, name):
     string_lights(f, (w / 2.0 - 190.0, -(d / 2.0 - 90.0), 285.0), (240.0, -(d / 2.0 - 90.0), 285.0))
     string_lights(f, (w / 2.0 - 190.0, d / 2.0 - 90.0, 285.0), (240.0, d / 2.0 - 90.0, 285.0))
     tree(f, rng, w / 2.0 - 260.0, -d / 2.0 + 120.0, 0.0, 560.0)
-    name_sign(f, "cafe_sign", name, 2.0, 0.0, 296.0, 340.0, d - 240.0, size=46.0)
+    name_sign(f, "cafe_sign", name, -3.0, 0.0, 296.0, 340.0, d - 240.0, size=46.0)   # photoreal fix: board back now on the roof edge face (was a 5 cm float)
     f.light("cafe_patio_light", 260.0, 0.0, 260.0, 400.0, 900.0)
     bump("corner cafes")
     log(f"  cafe '{name}' on {s['block']} at ({s['cx']:.0f},{s['cy']:.0f}) yaw {s['yaw']:.0f}")
@@ -960,8 +1142,9 @@ def build_pub(b, s, rng, name):
     f.box("pub_back_wall", "stone_cream", -w / 2.0 + 13.0, 0.0, 0.0, 360.0, 26.0, d - 60.0)
     for sy in (-1.0, 1.0):
         f.box("pub_side_wall", "stone_cream", -w / 4.0 - 100.0, sy * (d / 2.0 - 43.0), 0.0, 360.0, w / 2.0 - 200.0, 26.0)
-    f.box("pub_interior", "int_pub", -w / 2.0 + 44.0, 0.0, 30.0, 330.0, 6.0, d - 150.0)
-    _fx0, _fx1 = -w / 2.0 + 41.0, fx + 27.0              # interior floor: back panel to pier faces, top clear of the cap
+    # photoreal fix: as at the cafe, the lit back panel hung 30 cm off the floor; it now stands on it
+    f.box("pub_interior", "int_pub", -w / 2.0 + 44.0, 0.0, 2.0, 330.0, 6.0, d - 150.0)
+    _fx0, _fx1 = -w / 2.0 + 41.0, fx + 24.0              # interior floor: back panel to just short of the pier faces (no coplanar ends), top clear of the cap
     f.box("pub_floor", "interior_floor", (_fx0 + _fx1) / 2.0, 0.0, -3.0, 1.5, _fx1 - _fx0, d - 116.0)
     f.box("pub_roof", "black", -w / 4.0 - 60.0, 0.0, 360.0, 386.0, w / 2.0 + 160.0, d - 10.0)
     f.box("pub_soffit", "soffit_glow", fx + 60.0, 0.0, 352.0, 360.0, 180.0, d - 110.0)
@@ -976,14 +1159,18 @@ def build_pub(b, s, rng, name):
         for u in (a + (bb - a) / 3.0, a + 2.0 * (bb - a) / 3.0):
             f.box("pub_mullion", "black", fx + 8.0, u, 48.0, 296.0, 6.0, 7.0)
     door_y = d / 6.0 + 130.0                               # a brass-handled door in the middle bay
-    f.box("pub_door", "dark_metal", fx + 10.0, door_y, 0.0, 250.0, 8.0, 110.0)
-    f.cyl("door_handle", "brass", fx + 22.0, door_y - 38.0, 95.0, 160.0, 2.2)
+    # photoreal fix: the door sat proud of the glazing and its handle floated 6 cm off the door face; the leaf
+    # now sits in the glass line (face with the mullions) and the pull bar touches it
+    f.box("pub_door", "dark_metal", fx + 6.0, door_y, 0.0, 250.0, 8.0, 110.0)
+    f.cyl("door_handle", "brass", fx + 12.0, door_y - 38.0, 95.0, 160.0, 2.2)
     f.box("pub_step", "plinth_cap", fx + 55.0, door_y, -4.0, 3.0, 110.0, 160.0)
     # the bar: counter along the back wall, shelves of bottles behind it, five stools, a brass foot rail
     bar_y0, bar_y1 = -d / 3.4, d / 3.4
     f.box("bar_counter", "dark_metal", -w / 2.0 + 190.0, (bar_y0 + bar_y1) / 2.0, 0.0, 106.0, 62.0, bar_y1 - bar_y0)
     f.box("bar_top", "table_top", -w / 2.0 + 190.0, (bar_y0 + bar_y1) / 2.0, 106.0, 114.0, 78.0, bar_y1 - bar_y0 + 30.0)
     f.rod("foot_rail", "brass", -w / 2.0 + 252.0, (bar_y0 + bar_y1) / 2.0, 28.0, bar_y1 - bar_y0 - 20.0, 2.6, roll=90.0)
+    for ly in (bar_y0 + 60.0, (bar_y0 + bar_y1) / 2.0, bar_y1 - 60.0):   # photoreal fix: brackets from the counter face to the rail (it floated 31 cm out)
+        f.rod("foot_rail_bracket", "brass", -w / 2.0 + 236.0, ly, 28.0, 34.0, 1.8, pitch=90.0)
     for ly in (-d / 3.4 + 60.0, -d / 6.8, 0.0, d / 6.8, d / 3.4 - 60.0):
         bar_stool(f, -w / 2.0 + 320.0, ly, 0.0)
     for k in range(2):
@@ -1050,12 +1237,16 @@ def build_pub(b, s, rng, name):
         bollard(f, w / 2.0 - 60.0, sy * (d / 2.0 - 120.0), 0.0)
         topiary(f, fx + 150.0, sy * (d / 2.0 - 120.0), 0.0, kind=1, size=1.0)
     f.light("pub_patio_light", (px0 + px1) / 2.0, 0.0, 250.0, 500.0, 1000.0)
-    name_sign(f, "pub_sign", name, fx + 30.0, 0.0, 302.0, 352.0, d - 300.0, size=50.0)
+    name_sign(f, "pub_sign", name, fx + 24.5, 0.0, 300.0, 352.0, d - 300.0, size=50.0)   # photoreal fix: board back on the head-beam face (was a 5 cm float)
     # blade sign hanging from the south corner pier, lettered on its street face
     by = -(d / 2.0 - 60.0)
     f.box("blade_sign", "dark_metal", fx + 40.0, by, 238.0, 322.0, 84.0, 8.0)
     f.box("blade_edge", "brass", fx + 82.0, by, 238.0, 322.0, 3.0, 12.0)
-    f.rod("blade_iron", "black", fx + 28.0, by, 336.0, 70.0, 2.2, yaw=90.0, pitch=90.0)
+    # photoreal fix: the old iron rod ran along y inside the pier, buried and holding nothing; an arm out of
+    # the pier face over the blade, with two straps down to the blade's top edge, carries it instead
+    f.rod("blade_iron", "black", fx + 40.0, by, 330.0, 120.0, 2.2, pitch=90.0)
+    for sx in (fx + 18.0, fx + 64.0):
+        f.cyl("blade_strap", "black", sx, by, 322.0, 330.0, 1.8)
     f.text("blade_text", name.split()[0].upper(), fx + 40.0, by - 8.0, 280.0, 34.0, (255, 238, 205), yaw=-90.0)
     bump("pubs")
     log(f"  pub '{name}' on {s['block']} at ({s['cx']:.0f},{s['cy']:.0f}) yaw {s['yaw']:.0f}")
@@ -1091,15 +1282,19 @@ def build_pool_club(b, clear, s, rng, name):
         f.cyl("ladder_rail", "steel", bcx - bw_ / 2.0 + 40.0, bcy + ly, -140.0, 75.0, 2.6)
         f.rod("ladder_grip", "steel", bcx - bw_ / 2.0 - 60.0, bcy + ly, 72.0, 210.0, 2.6, pitch=90.0)
         f.cyl("ladder_rail", "steel", bcx - bw_ / 2.0 - 160.0, bcy + ly, 0.0, 75.0, 2.6)
-    f.box("deck_stripe", "dark_metal", bcx, bcy - bd_ / 2.0 - 130.0, 0.5, 2.0, bw_ + 500.0 * k, 10.0)
-    f.box("deck_stripe", "dark_metal", bcx, bcy + bd_ / 2.0 + 130.0, 0.5, 2.0, bw_ + 500.0 * k, 10.0)
+    # photoreal fix: stripes and sand started exactly on the cap top (0.5), sharing that face; they now embed
+    # 0.4 cm into the cap (sand top 3.4, so the loungers and umbrella bases at z 3 sit 0.4 into it)
+    f.box("deck_stripe", "dark_metal", bcx, bcy - bd_ / 2.0 - 130.0, 0.1, 2.0, bw_ + 500.0 * k, 10.0)
+    f.box("deck_stripe", "dark_metal", bcx, bcy + bd_ / 2.0 + 130.0, 0.1, 2.0, bw_ + 500.0 * k, 10.0)
     # a sand strip along the south deck where the loungers stand (banked against the coping)
-    f.box("sand_strip", "sand", bcx - 100.0 * k, -(bd_ / 2.0 + 280.0 * k) - 10.0, 0.5, 3.0, bw_ + 300.0 * k, 380.0)
+    f.box("sand_strip", "sand", bcx - 100.0 * k, -(bd_ / 2.0 + 280.0 * k) - 10.0, 0.1, 3.4, bw_ + 300.0 * k, 380.0)
     # swim-up bar across the east end of the pool: counter over the water, stools standing in it, a shelf behind
     bx = bcx + bw_ / 2.0 - 60.0
     shelf_x = bcx + bw_ / 2.0 + 190.0 * k
-    f.box("swimup_counter", "stone_white", bx, bcy, -140.0, 104.0, 70.0, 760.0 * k)
-    f.box("swimup_top", "table_top", bx, bcy, 104.0, 112.0, 92.0, 800.0 * k)
+    # photoreal fix: the counter stopped 25 cm short of the basin wall, a freestanding pier in the water with
+    # the bartender's side a water slot; it now runs through the wall to the coping (front face 5 cm east)
+    f.box("swimup_counter", "stone_white", bx + 25.0, bcy, -140.0, 104.0, 110.0, 760.0 * k)
+    f.box("swimup_top", "table_top", bx + 25.0, bcy, 104.0, 112.0, 132.0, 800.0 * k)
     for ly in (-300.0 * k, -100.0 * k, 100.0 * k, 300.0 * k):
         f.cyl("swimup_stool_seat", "dark_metal", bx - 85.0, bcy + ly, -14.0, -4.0, 22.0)
         f.cyl("swimup_stool_stem", "steel", bx - 85.0, bcy + ly, -140.0, -14.0, 3.0)
@@ -1112,9 +1307,11 @@ def build_pool_club(b, clear, s, rng, name):
         f.box("swimup_post", "dark_metal", bx + 70.0, bcy + sy * 410.0 * k, 0.0, 300.0, 14.0, 14.0)
     f.box("swimup_canopy", "black", (bx + shelf_x) / 2.0 + 30.0, bcy, 300.0, 322.0, shelf_x - bx + 170.0, 900.0 * k)
     f.box("swimup_soffit", "soffit_glow", (bx + shelf_x) / 2.0 + 30.0, bcy, 296.0, 300.0, shelf_x - bx + 140.0, 860.0 * k)
-    name_sign(f, "pool_sign", name, bx - 55.0, bcy, 262.0, 298.0, 760.0 * k, size=42.0, facing_yaw=180.0)
+    # photoreal fix: the sign floated west of and below the canopy edge holding nothing; its board now overlaps
+    # the canopy's west edge and its top embeds 6 cm into the canopy slab
+    name_sign(f, "pool_sign", name, bx - 48.0, bcy, 260.0, 306.0, 760.0 * k, size=42.0, facing_yaw=180.0)
     for ly in (-240.0 * k, 0.0, 240.0 * k):
-        f.ell("swimup_lantern", "lantern", bx + 30.0, bcy + ly, 282.0, 9.0, 9.0, 11.0)
+        f.ell("swimup_lantern", "lantern", bx + 30.0, bcy + ly, 286.0, 9.0, 9.0, 11.0)   # top 1 cm into the soffit (was a 3 cm float)
     f.light("pool_bar_light", bx + 40.0, bcy, 260.0, 500.0, 900.0)
     # beach bar at the west end: counter, canopy on posts, bottles, stools on the deck
     wx = bcx - bw_ / 2.0 - 250.0 * k
@@ -1130,7 +1327,9 @@ def build_pool_club(b, clear, s, rng, name):
     f.box("beachbar_canopy", "black", wx, bcy, 295.0, 316.0, 260.0, 820.0 * k)
     f.box("beachbar_soffit", "soffit_glow", wx, bcy, 291.0, 295.0, 220.0, 780.0 * k)
     f.light("pool_beachbar_light", wx, bcy, 255.0, 500.0, 900.0)
-    name_sign(f, "beachbar_sign", name, wx + 132.0, bcy, 256.0, 292.0, 700.0 * k, size=38.0)
+    # photoreal fix: the board floated 5 cm east of the canopy face and 3 cm below its slab; it now mounts on
+    # that face with its top 7 cm into the canopy edge
+    name_sign(f, "beachbar_sign", name, wx + 127.0, bcy, 258.0, 302.0, 700.0 * k, size=38.0)
     # cabanas along the north deck and the west deck, facing the water; loungers on the sand to the south
     cabana(f, rng, bcx - bw_ / 6.0, bcy + bd_ / 2.0 + 300.0 * k, 0.0, -90.0)
     cabana(f, rng, bcx + bw_ / 4.0 + 100.0 * k, bcy + bd_ / 2.0 + 300.0 * k, 0.0, -90.0)
@@ -1160,8 +1359,9 @@ def build_pool_club(b, clear, s, rng, name):
     glass_rail(f, -ex, ex, ey, ey, 0.0, gap=(ex - 260.0, ex + 260.0))
     glass_rail(f, -ex, -ex, -ey, ey, 0.0)
     glass_rail(f, ex, ex, -ey, ey, 0.0)
-    # entrance totem by the steps, lettered toward the street (+ly)
-    f.box("totem_post", "dark_metal", 420.0, ey - 90.0, 0.0, 300.0, 12.0, 12.0)
+    # entrance totem by the steps, lettered toward the street (+ly); the post now ends level with the board
+    # top it carries through (photoreal pass: the two tops shared one plane over the post)
+    f.box("totem_post", "dark_metal", 420.0, ey - 90.0, 0.0, 306.0, 12.0, 12.0)
     name_sign(f, "totem_sign", name, 420.0, ey - 90.0, 170.0, 300.0, 560.0, size=36.0, facing_yaw=90.0)
     bump("pool clubs")
     log(f"  pool club '{name}' on {s['block']} at ({s['cx']:.0f},{s['cy']:.0f}) yaw {s['yaw']:.0f}, "
@@ -1203,14 +1403,17 @@ def build_roof_lounge(b, cx, cy, z_roof, yaw, rng, name, tag):
         bottles(f, rng, px0 + 62.0, 0.0, z0 + 124.0 + kk * 60.0, d - 580.0, n=8)
     for ly in (-d / 5.0, d / 5.0):
         f.ell("roof_lantern", "lantern", px0 + 200.0, ly, z0 + 250.0, 9.0, 9.0, 11.0)
+        f.cyl("roof_lantern_rod", "black", px0 + 200.0, ly, z0 + 261.0, z0 + 285.0, 1.6)   # photoreal fix: a stem up to the pergola slats (the globes floated 24 cm under them)
     f.light("roof_bar_light", px0 + 200.0, 0.0, z0 + 240.0, 450.0, 850.0)
-    name_sign(f, "roof_sign", name, px1 + 8.0, 0.0, z0 + 225.0, z0 + 268.0, d - 520.0, size=40.0)
+    # photoreal fix: the board floated east of and below the pergola beam; it now hangs on that beam, top embedded
+    name_sign(f, "roof_sign", name, px1 + 0.5, 0.0, z0 + 222.0, z0 + 274.0, d - 520.0, size=40.0)
     # sofas round a fire pit in the middle, cafe tables toward the front edge, planters along the back
     fire_pit(f, rng, 130.0, 0.0, z0)
     for ly in (-d / 3.4, d / 3.4):
         bistro_set(f, rng, w / 2.0 - 320.0, ly, z0, umbrella_mk=None, chairs=2, yaw0=rng.uniform(0.0, 180.0))
     for sy in (-1.0, 1.0):
-        planter_bed(f.sub(px0 + 55.0, sy * 280.0, yaw=90.0), rng, 0.0, 0.0, z0, 460.0, 60.0)
+        # photoreal move: beds 10 cm west, clear of the bar back (their east edge embedded 5 cm in it)
+        planter_bed(f.sub(px0 + 45.0, sy * 280.0, yaw=90.0), rng, 0.0, 0.0, z0, 460.0, 60.0)
         topiary(f, w / 2.0 - 130.0, sy * (d / 2.0 - 160.0), z0, kind=0, size=1.1)
     tree(f, rng, w / 2.0 - 140.0, -250.0, z0, 520.0, grate=False)
     string_lights(f, (px1, -(d / 2.0 - 170.0), z0 + 265.0), (px1, d / 2.0 - 170.0, z0 + 265.0))
@@ -1289,7 +1492,8 @@ def place_roofs(b, clear, blocks, names):
                          (w / 2.0 - 80.0, -d / 2.0 + 80.0), (w / 2.0 - 80.0, d / 2.0 - 80.0),
                          (-w / 2.0 + 80.0, 0.0), (w / 2.0 - 80.0, 0.0), (0.0, -d / 2.0 + 80.0), (0.0, d / 2.0 - 80.0)):
             zn = clear.ground(x + ox, y + oy)
-            if zn is None or abs(zn - z) > 12.0:
+            # photoreal fix: 6 cm, not 12 — the deck top is 9 cm over the slab, so a spot 12 cm high poked through it
+            if zn is None or abs(zn - z) > 6.0:
                 flat = False
                 break
         if not flat:
@@ -1351,6 +1555,7 @@ def build_place(kind, b, clear, blocks, names):
 
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run with the old build intact
+    make_meshes()               # likewise: the three centred rounds exist before the old build comes down
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
