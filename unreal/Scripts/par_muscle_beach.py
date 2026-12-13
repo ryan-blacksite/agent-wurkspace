@@ -5,6 +5,28 @@ shade sails.
 Job row, word for word: "Outdoor beach gyms on the wider beaches: rings, pull-up rigs, a
 lifting platform, a juice bar, shade sails | `pmbx_` | `City/Paradise/MuscleBeach` |  | open"
 
+Photoreal pass (job 527, pass_par_muscle_beach; same prefix `pmbx_`, same folder, same
+footprints). Nothing moved except the entrance sign, which stood 520 cm off the sand path
+and the entrance steps it belongs to; it now spans the path (piers x -200/320, panel x 60,
+logged at run time). What the pass fixed and added, all inside the claimed boxes:
+- dumbbell rack: the upper rail stood 10 cm off its end frames with all five upper
+  dumbbells floating; both rails now sit on the frames with tie bars, and every handle
+  rests on its rail with the heads hanging either side (was: hovering);
+- shade sails: the fabric panels were built flat (atan2 of the slope over the width, so
+  ~0 tilt) leaving stepped seams; panels now follow the hypar slope with matching spans;
+- back-bar glass floated 10 cm over the counter; it now stands on the counter top with a
+  steel top rail between the uprights, so it reads as framed glass;
+- bar sign panel floated 8 cm off its canopy beam; it now hangs on the beam face, with the
+  trim and lettering re-seated on it;
+- kegs overhung the bar deck edge by 10 cm; seated fully on the deck;
+- floor-barbell plates sat mid-bar with long empty ends; loaded out by the bar ends with
+  collars outside them, like a real loaded bar;
+- paver deck joints stood only 0.2 cm proud (flicker risk); now 0.6 cm;
+- hanging lantern cords stopped 3 cm short of their bulbs, and the bar-canopy lantern
+  wires stopped 14 cm short of the slats; both now connect;
+- new detail: framed top rail on the back-bar glass, water in the fountain bowl, end caps
+  on the pull-up bars, feet on the chalk stand, tie bars on the rack end frames.
+
 Ryan (Dec 13, utopia rule, word for word): "We need to remember this needs to be utopia. Tons of
 places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!). Dubai + Vegas +
 Miami + bougie Chicago + Rodeo drive + Hawaii paradise ... all loaded with places to hang out and
@@ -74,7 +96,7 @@ is moved, hidden, re-materialled or deleted; nothing is hidden by this job.
 Run in the live editor (PC session only):
     py "Scripts/par_muscle_beach.py"
 Log: par_muscle_beach.txt next to this script. Safe to re-run (destroys only pmbx_* first).
-Model: SubQ Savant 1.4 Free
+Model: Muse Spark (photoreal pass 527; base script by SubQ Savant 1.4 Free)
 """
 
 import math
@@ -591,7 +613,7 @@ def lantern_post(f, lx, ly, base, h=185.0):
     f.cyl("lantern_base", "dark_metal", lx, ly, base - 2.0, base + 10.0, 16.0)
     f.rod("lantern_arm", "black", lx + 24.0, ly, base + h - 8.0, 95.0, 3.5, pitch=90.0)
     x, y = rel(lx, ly, 0.0, 42.0, 0.0)
-    f.cyl("lantern_cord", "wire", x, y, base + h - 22.0, base + h - 6.0, 1.5)
+    f.cyl("lantern_cord", "wire", x, y, base + h - 26.0, base + h - 6.0, 1.5)
     f.ell("lantern_lamp", "bulb_warm", x, y, base + h - 36.0, 9.0, 9.0, 11.0)
     f.box("lantern_cap", "black", x, y, base + h - 48.0, base + h - 42.0, 24.0, 24.0)
     bump("path lanterns")
@@ -681,6 +703,7 @@ def pull_up_rig(f, rng, cx, cy):
         g.rod("pullup_bar", "steel", 0.0, ly, z, 2 * hx - 4.0, 2.2, pitch=90.0)
         for sgn in (-1.0, 1.0):
             g.rod("pullup_collar", "dark_metal", sgn * (hx - 30.0), ly, z, 4.0, 3.2, pitch=90.0)
+            g.ell("pullup_cap", "dark_metal", sgn * (hx - 2.0), ly, z, 3.0, 3.0, 3.0)
         bump("pullup bars")
     # gymnastic rings on webbing straps hanging from the west top cross beam
     for ly in (-55.0, 5.0):
@@ -704,6 +727,7 @@ def pull_up_rig(f, rng, cx, cy):
     # chalk bowl on a small shelf by the rig
     for ly in (-12.0, 12.0):
         g.cyl("chalk_leg", "steel", -300.0, ly, 0.0, 78.0, 1.6)
+        g.cyl("chalk_foot", "dark_metal", -300.0, ly, 0.0, 3.0, 8.0)
     g.box("chalk_shelf", "steel", -300.0, 0.0, 78.0, 82.0, 46.0, 34.0)
     g.cyl("chalk_bowl", "black", -300.0, 0.0, 82.0, 96.0, 18.0)
     g.ell("chalk", "render", -300.0, 0.0, 96.0, 15.0, 15.0, 4.0)
@@ -742,10 +766,10 @@ def lifting_platform(f, rng, cx, cy):
     zc = 8.0 + 22.5
     g.rod("floor_bar", "steel", 40.0, 0.0, zc, 220.0, 1.5, roll=90.0)
     for sgn in (-1.0, 1.0):
-        for off, r in ((52.0, 22.5), (59.0, 22.5)):
+        for off, r in ((88.0, 22.5), (95.0, 22.5)):
             g.rod("bumper_plate", "black", 40.0, sgn * off, zc, 5.0, r, roll=90.0)
             g.rod("bumper_hub", "steel", 40.0, sgn * off, zc, 5.4, 5.0, roll=90.0)
-        g.rod("plate_collar", "brass", 40.0, sgn * 66.0, zc, 2.6, 2.8, roll=90.0)
+        g.rod("plate_collar", "brass", 40.0, sgn * 101.5, zc, 2.6, 2.8, roll=90.0)
     bump("floor bars")
     # chalk bowl on a stand and a rolled mat at the platform corner
     g.cyl("pchalk_post", "steel", 180.0, 105.0, 8.0, 88.0, 2.6)
@@ -756,20 +780,23 @@ def lifting_platform(f, rng, cx, cy):
 
 
 def dumbbell_rack(f, rng, cx, cy):
-    """A two-tier dumbbell rack: steel A-frame, sloped rails, five dumbbells per tier."""
+    """A two-tier dumbbell rack: steel A-frame, two level rails, five dumbbells per tier."""
     g = f.sub(cx, cy)
     for lx in (-170.0, 170.0):
         for sgn in (-1.0, 1.0):
             g.bar("db_leg", "dark_metal", lx, sgn * 40.0, 0.0, lx, sgn * 30.0, 54.0, 5.0)
             g.bar("db_leg", "dark_metal", lx, sgn * 44.0, 0.0, lx, sgn * 34.0, 96.0, 5.0)
     for z in (54.0, 96.0):
-        g.box("db_rail", "steel", 0.0, -32.0 if z < 70.0 else -22.0, z, z + 5.0, 380.0, 7.0)
+        g.box("db_rail", "steel", 0.0, -32.0, z, z + 5.0, 380.0, 7.0)
+    for lx in (-170.0, 170.0):       # tie bars join each end frame's legs, so the rails stand on the frame
+        g.bar("db_tie", "dark_metal", lx, -34.0, 54.0, lx, 34.0, 54.0, 5.0)
+        g.bar("db_tie", "dark_metal", lx, -34.0, 96.0, lx, 34.0, 96.0, 5.0)
     bump("dumbbell racks")
-    for rail_top, ly in ((59.0, -32.0), (101.0, -22.0)):
+    for rail_top, ly in ((59.0, -32.0), (101.0, -32.0)):
         for i in range(5):
             lx = -150.0 + 75.0 * i
             r = 7.0 + 0.8 * i
-            zc = rail_top + r          # each head rests on its rail
+            zc = rail_top + 1.6        # the handle rests on the rail; the heads hang either side of it
             g.rod("db_handle", "steel", lx, ly, zc, 17.0, 1.6, roll=90.0)
             for sgn in (-1.0, 1.0):
                 g.rod("db_head", "black", lx, ly + sgn * 9.0, zc, 8.0, r, roll=90.0)
@@ -819,6 +846,7 @@ def water_station(f, lx, ly):
     f.box("fountain_filler", "dark_metal", lx, ly - 20.0, 104.0, 132.0, 14.0, 16.0)
     f.box("fountain_led", "warm_glow", lx, ly - 28.6, 126.0, 128.0, 8.0, 1.2)
     f.cyl("fountain_drain", "black", lx, ly, 110.0, 111.0, 4.0)
+    f.cyl("fountain_water", "glass_teal", lx, ly, 108.0, 110.6, 16.0)
     bump("water stations")
 
 
@@ -928,10 +956,10 @@ def shade_sail(f, x0, x1, y0, y1, z00, z10, z11, z01, mk="cream", nx=5, ny=4):
             cz = (za + zb + zc + zd) / 4.0
             dzdx = ((zb + zc) - (za + zd)) / 2.0 / dx
             dzdy = ((zd + zc) - (za + zb)) / 2.0 / dy
-            pitch = -math.degrees(math.atan2(dzdx, dx))
-            roll = -math.degrees(math.atan2(dzdy, dy))
-            f.boxc("sail_panel", mk, cx, cy, cz, math.hypot(dx, dzdx) * 1.02,
-                   math.hypot(dy, dzdy) * 1.02, 0.8, pitch=pitch, roll=roll)
+            pitch = -math.degrees(math.atan2(dzdx * dx, dx))
+            roll = -math.degrees(math.atan2(dzdy * dy, dy))
+            f.boxc("sail_panel", mk, cx, cy, cz, math.hypot(dx, dzdx * dx) * 1.02,
+                   math.hypot(dy, dzdy * dy) * 1.02, 0.8, pitch=pitch, roll=roll)
             bump("sail panels")
     for p0, p1 in (((x0, y0, z00), (x1, y0, z10)), ((x1, y0, z10), (x1, y1, z11)),
                    ((x1, y1, z11), (x0, y1, z01)), ((x0, y1, z01), (x0, y0, z00))):
@@ -945,7 +973,7 @@ def juice_bar(f, rng, name):
     # paver deck laid on the sand, top DECK_TOP over the sand top
     f.box("bar_deck", "pavers", -760.0, 690.0, 0.0, DECK_TOP, 980.0, 420.0)
     for ly in range(500, 901, 100):
-        f.box("bar_deck_joint", "stone_light", -760.0, float(ly), DECK_TOP, DECK_TOP + 0.2, 960.0, 4.0)
+        f.box("bar_deck_joint", "stone_light", -760.0, float(ly), DECK_TOP, DECK_TOP + 0.6, 960.0, 4.0)
     bump("bar decks")
     bf = f.sub(-760.0, 690.0, 0.0, DECK_TOP)   # bar pieces stand on the deck top
     # counter: stone base behind a fluted black front, stone top with a warm LED strip, brass foot rail
@@ -968,7 +996,8 @@ def juice_bar(f, rng, name):
     # back bar: cabinet, glass back, uprights, three shelves with lit jars and bottles
     bf.box("backbar_cabinet", "dark_metal", 0.0, 190.0, 0.0, 92.0, 700.0, 55.0)
     bf.box("backbar_top", "stone_light", 0.0, 190.0, 92.0, 98.0, 720.0, 68.0)
-    bf.box("backbar_glass", "glass_teal", 0.0, 213.0, 108.0, 252.0, 700.0, 4.0)
+    bf.box("backbar_glass", "glass_teal", 0.0, 213.0, 98.0, 252.0, 700.0, 4.0)
+    bf.box("backbar_glass_rail", "steel", 0.0, 213.0, 250.0, 256.0, 700.0, 6.0)
     for sgn in (-1.0, 1.0):
         bf.box("backbar_upright", "black", sgn * 335.0, 197.0, 0.0, 258.0, 10.0, 10.0)
     jar_mks = ("glass_teal", "cream", "bulb_amber", "fruit_orange", "fruit_green")
@@ -1013,18 +1042,18 @@ def juice_bar(f, rng, name):
         bump("canopy slats")
         ly += 82.0
     for lx in (-280.0, 0.0, 280.0):
-        bf.cyl("bar_lantern_wire", "wire", lx, -120.0, 242.0, 268.0, 0.8)
+        bf.cyl("bar_lantern_wire", "wire", lx, -120.0, 242.0, 282.0, 0.8)
         bf.ell("bar_lantern", "bulb_warm", lx, -120.0, 234.0, 6.0, 6.0, 8.0)
         bump("bar lanterns")
     plen = min(720.0, max(340.0, len(name) * 30.0 * 0.72 + 90.0))
-    bf.box("bar_sign_panel", "dark_metal", 0.0, -208.0, 228.0, 272.0, plen, 6.0)
-    bf.box("bar_sign_trim", "warm_glow", 0.0, -212.0, 224.0, 228.0, plen - 20.0, 4.0)
-    bf.text("bar_sign", name, 0.0, -214.0, 252.0, 26.0, (255, 226, 180), yaw=180.0)
-    bf.text("bar_sub", "JUICE BAR", 0.0, -214.0, 231.0, 13.0, (230, 225, 210), yaw=180.0)
+    bf.box("bar_sign_panel", "dark_metal", 0.0, -198.0, 228.0, 272.0, plen, 6.0)
+    bf.box("bar_sign_trim", "warm_glow", 0.0, -202.0, 224.0, 228.0, plen - 20.0, 4.0)
+    bf.text("bar_sign", name, 0.0, -207.0, 252.0, 26.0, (255, 226, 180), yaw=180.0)
+    bf.text("bar_sub", "JUICE BAR", 0.0, -207.0, 231.0, 13.0, (230, 225, 210), yaw=180.0)
     bump("bar signs")
     festoon(bf, (-430.0, -190.0, 262.0), (430.0, -190.0, 262.0), sag=40.0)
     # kegs, ice chest and a bin at the back-bar ends
-    for lx in (-470.0, 470.0):
+    for lx in (-450.0, 450.0):
         bf.cyl("keg", "steel", lx, 180.0, 0.0, 88.0, 30.0)
         bf.cyl("keg_rim", "dark_metal", lx, 180.0, 88.0, 94.0, 24.0)
         bump("kegs")
@@ -1045,14 +1074,16 @@ def juice_bar(f, rng, name):
 
 def entrance_sign(f, name):
     """The gym entrance: two stone piers on the plinth rim and a lit panel over the path,
-    facing the landward arrival (+ly). Panel underside 215 cm over the sand top."""
+    facing the landward arrival (+ly). Panel underside 215 cm over the sand top. Centred
+    on the path axis (x 60) so it spans the sand-disc path and the entrance steps."""
     for sgn in (-1.0, 1.0):
-        f.box("gate_pier", "stone", 520.0 + sgn * 260.0, 840.0, -2.0, 285.0, 70.0, 70.0)
-        f.box("gate_pier_cap", "bulb_warm", 520.0 + sgn * 260.0, 840.0, 285.0, 293.0, 76.0, 76.0)
-    f.box("gate_panel", "stone_light", 520.0, 840.0, 215.0, 285.0, 560.0, 22.0)
-    f.box("gate_trim", "warm_glow", 520.0, 852.0, 211.0, 215.0, 520.0, 24.0)
-    f.text("gate_name", "MUSCLE BEACH", 520.0, 854.0, 257.0, 32.0, (255, 226, 180))
-    f.text("gate_sub", name, 520.0, 854.0, 230.0, 16.0, (230, 225, 210))
+        f.box("gate_pier", "stone", 60.0 + sgn * 260.0, 840.0, -2.0, 285.0, 70.0, 70.0)
+        f.box("gate_pier_cap", "bulb_warm", 60.0 + sgn * 260.0, 840.0, 285.0, 293.0, 76.0, 76.0)
+    f.box("gate_panel", "stone_light", 60.0, 840.0, 215.0, 285.0, 560.0, 22.0)
+    f.box("gate_trim", "warm_glow", 60.0, 852.0, 211.0, 215.0, 520.0, 24.0)
+    f.text("gate_name", "MUSCLE BEACH", 60.0, 854.0, 257.0, 32.0, (255, 226, 180))
+    f.text("gate_sub", name, 60.0, 854.0, 230.0, 16.0, (230, 225, 210))
+    log("  entrance sign spans the path (piers x -200/320, panel x 60)")
     bump("entrance signs")
 
 
@@ -1072,7 +1103,8 @@ def build_gym(clear, rng, name, spot, min_z):
     kettlebell_row(f, rng, -440.0, 250.0)
     gym_bench(f, 250.0, 260.0)
     mat_area(f, rng, -950.0, 250.0)
-    # shade sails over the rig and the lifting platform (the rig sail clears the rig top by 20 cm)
+    # a cream sail over the lifting platform and a teal sail over the rig (its lowest
+    # corner clears the rig frame by about 15-20 cm)
     shade_sail(f, -1180.0, -380.0, -800.0, -100.0, 295.0, 255.0, 275.0, 310.0, mk="cream")
     shade_sail(f, 150.0, 1050.0, -800.0, -150.0, 370.0, 335.0, 320.0, 355.0, mk="teal")
     juice_bar(f, rng, name)
