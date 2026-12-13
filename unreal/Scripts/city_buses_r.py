@@ -797,13 +797,16 @@ def build_shelter(seg, s, off, d, route_label):
     ink = unreal.LinearColor(0.02, 0.022, 0.025, 1.0)
     tag = COUNTS["shelter"]
     if along_y:
-        queue_text("stop_a_%d" % tag, "BUS STOP", px, py, z + 283.0, 90.0, 16.0, ink)
-        queue_text("stop_b_%d" % tag, "BUS STOP", px, py, z + 283.0, -90.0, 16.0, ink)
+        # the blade is 90 long but only 4 thick: its broad faces look across the street
+        # (+-x), so the text stands 1 cm in front of each face (blade half-thickness 2.0)
+        queue_text("stop_a_%d" % tag, "BUS STOP", px + 3.0, py, z + 283.0, 0.0, 16.0, ink)
+        queue_text("stop_b_%d" % tag, "BUS STOP", px - 3.0, py, z + 283.0, 180.0, 16.0, ink)
         queue_text("route_a_%d" % tag, route_label, px - 1.6, py, z + 232.0, 180.0, 10.0, ink)
         queue_text("route_b_%d" % tag, route_label, px + 1.6, py, z + 232.0, 0.0, 10.0, ink)
     else:
-        queue_text("stop_a_%d" % tag, "BUS STOP", px, py, z + 283.0, 0.0, 16.0, ink)
-        queue_text("stop_b_%d" % tag, "BUS STOP", px, py, z + 283.0, 180.0, 16.0, ink)
+        # cross-street blade: 90 long in x, 4 thick in y; broad faces look +-y
+        queue_text("stop_a_%d" % tag, "BUS STOP", px, py + 3.0, z + 283.0, 90.0, 16.0, ink)
+        queue_text("stop_b_%d" % tag, "BUS STOP", px, py - 3.0, z + 283.0, -90.0, 16.0, ink)
         queue_text("route_a_%d" % tag, route_label, px, py - 1.6, z + 232.0, -90.0, 10.0, ink)
         queue_text("route_b_%d" % tag, route_label, px, py + 1.6, z + 232.0, 90.0, 10.0, ink)
     CLEAR.claim(x0, x1, y0, y1, z, z + SHELTER_H)
@@ -861,12 +864,17 @@ def build_stops(seg):
                     break
             if got is None:
                 continue
-            # the bus: front door at the shelter, sliding along when a parked car holds the kerb
+            # the bus: front door at the shelter, sliding along when a parked car holds the kerb.
+            # Every slide is rechecked with clear_of_juncs: the shelter above may have slid up to
+            # 600 cm from the pre-checked s_hold, so the bus footprint is tested at its final spot.
             xb, yb = at(seg, got - d * FRONT_DOOR_C, off_bus)
             what = "bus at %s stop (%.0f, %.0f)" % (route["name"], xb, yb)
             placed = False
             for k, slide in enumerate(SLIDES):
-                xc, yc = at(seg, got - d * FRONT_DOOR_C + d * slide, off_bus)
+                sc = got - d * FRONT_DOOR_C + d * slide
+                if not clear_of_juncs(seg, sc - d * 607.0, sc + d * 625.0, JPAD_STOP):
+                    continue
+                xc, yc = at(seg, sc, off_bus)
                 spot = bus_spot(xc, yc, yaw, what, GRADE_STOP)
                 if spot is None:
                     continue
