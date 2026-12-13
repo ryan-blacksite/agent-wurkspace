@@ -693,7 +693,7 @@ def playground(b, f, lx, ly, z0):
     """A fenced playground on a soft pad: a swing frame with two seats, a slide tower, a climbing dome and
     two spring riders. z0 is the platform top it stands on (the core was already checked clear, so no new
     clearance check is needed inside it)."""
-    pf = Frame(b, *f.world(lx, ly), z0, f.yaw)
+    pf = Frame(b, *f.world(lx, ly), f.oz + z0, f.yaw)
     pf.box("play_pad", "play_pad", 0.0, 0.0, -12.0, 4.0, 1120.0, 920.0)
     for sx in (-1.0, 1.0):                       # a low railing round the pad, with a gate gap on the +x side
         pf.box("play_rail", "black", sx * 560.0, 0.0, 4.0, 90.0, 5.0, 920.0)
