@@ -50,6 +50,18 @@ What each place builds (all meshes generated here, instanced one actor per part 
   market loft or garage roof, palms in planter boxes, lantern strings, sign, warm lights.
 - rooftop court (second roof only): the seating-court layout on a railed roof deck.
 
+Photoreal pass (job 471, edits this script in place; same venues in the same places except where noted):
+bottles now batch per material (the batch key ignored material, so every back-bar bottle took the first
+bottle colour queued); the stall canopy pitch sign is fixed so its front edge is low and the posts meet
+its underside (it was raised, floating the front posts and poking the back ones through), and the canopy
+is built as alternating canvas stripes; benches sit 85 cm from long-table centres (was 130, a 65 cm gap
+from the table edge); the beer-garden sign gantry stands in front of the stools instead of through the
+counter, and its palm boxes clear the east table ends at the smallest size; the rooftop beer's east
+table is staggered south, clear of the fire pit (at the smallest roof the pit overlapped the table);
+umbrella canopies get an inner liner so they read from below; dining-table pedestals reach their tops,
+the back-bar light strip touches its top, tap drip necks reach their trays, stall rear shelves meet the
+back posts, stool back supports start on the seat rim; sign lettering is sized to fit its boards/panels.
+
 Run in the live editor (PC session only, after job 195 r3_market):
     py "Scripts/hang_market.py"
 Log: hang_market.txt next to this script.
@@ -171,7 +183,10 @@ class Batch:
         self.lights = []
 
     def mesh(self, key, sm, mat, x, y, z, yaw=0.0, s=1.0, no_shadow=False):
-        ent = self.q.setdefault((key, sm, no_shadow), (mat, []))
+        # the material is part of the key: one key can be queued in several colours (back-bar bottles),
+        # and without it every piece after the first would silently take the first colour queued
+        mtag = mat.get_path_name() if mat is not None else ""
+        ent = self.q.setdefault((key, sm, no_shadow, mtag), (mat, []))
         ent[1].append(xform(x, y, z, yaw, s))
 
     def text(self, label, text, x, y, z, yaw, size):
@@ -192,7 +207,7 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (key, sm, no_shadow), (mat, ts) in self.q.items():
+        for (key, sm, no_shadow, _mtag), (mat, ts) in self.q.items():
             ism_actor(key, sm, [mat], ts, no_shadow)
             n += len(ts)
         for t in self.texts:
@@ -591,7 +606,7 @@ def m_side_table():
 
 def m_dining_table():
     top = MD().cyl(0.0, 0.0, 72, 78, 58, 32)
-    ped = MD().lathe(0.0, 0.0, [(0.0, 27.0), (5.0, 27.0), (8.0, 12.0), (62.0, 9.0), (70.0, 14.0)], 24, top=True)
+    ped = MD().lathe(0.0, 0.0, [(0.0, 27.0), (5.0, 27.0), (8.0, 12.0), (66.0, 9.0), (72.0, 14.0)], 24, top=True)
     return [("dtable_top", top, "white"), ("dtable_ped", ped, "black_metal")]
 
 
@@ -628,8 +643,8 @@ def m_stool():
     seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
     back = MD()
     back.add(tilted_box(6, 40, 24), (-20, 0, 95), pitch=-8.0)         # low backrest on the -x side
-    back.bar((-19.0, -14.0, 84.0), (-21.0, -12.0, 92.0), 3.0)         # its two supports from the seat edge
-    back.bar((-19.0, 14.0, 84.0), (-21.0, 12.0, 92.0), 3.0)
+    back.bar((-16.0, -12.0, 84.0), (-21.0, -12.0, 92.0), 3.0)         # its two supports from the seat top (rim r21)
+    back.bar((-16.0, 12.0, 84.0), (-21.0, 12.0, 92.0), 3.0)
     return [("stool_metal", metal, "black_metal"), ("stool_seat", seat, "fabric"), ("stool_back", back, "black_metal")]
 
 
@@ -657,7 +672,7 @@ def m_back_bar(ln):
     shelves = MD()
     for z in (58, 108, 158):                                          # three bottle shelves
         shelves.box(-16, 17, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.6)
-    strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 196, 199, 0.5)   # warm strip under the top
+    strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 202, 206, 0.5)   # warm strip under the top (touches its underside)
     return [(f"back_frame{int(ln)}", frame, "black_metal"), (f"back_shelf{int(ln)}", shelves, "dark_stone"),
             (f"back_strip{int(ln)}", strip, "glow")]
 
@@ -676,7 +691,7 @@ def m_beer_taps():
         steel.cyl(0.0, y, 5, 34, 4.0, 12)                             # column
         steel.bar((0.0, y, 34.0), (17.0, y, 30.0), 4.5)               # gooseneck toward the front
         steel.cyl(17.0, y, 27, 34, 2.6, 8)                            # nozzle over the drip side
-        steel.box(15, 19, y - 2, y + 2, 14, 27, 0.5)                  # drip tray neck
+        steel.box(15, 19, y - 2, y + 2, 3, 27, 0.5)                   # neck down to the drip tray (tray top z 3)
     handles = MD()
     for i, y in enumerate((-60.0, 0.0, 60.0)):
         handles.box(-4, 4, y - 4, y + 4, 34, 52, 0.6)                 # tap handle sticks
@@ -710,6 +725,7 @@ def m_umbrella():
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
     canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    canopy.lathe(0.0, 0.0, [(231.0, 174.0), (243.0, 120.0), (253.0, 60.0), (261.0, 8.0)], 12, top=False, inner=True)  # liner, seen from below
     canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
     return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"), ("umb_canopy", canopy, "fabric_white")]
 
@@ -784,14 +800,20 @@ def m_paper_lantern():
 def m_stall(canopy_mk):
     """A 3.8 m market bar stall, front (+x) toward the court: four posts, a sloped canopy with a valance,
     a stone-topped counter with crates of goods, a back shelf, a hanging name board and downlights.
-    The canopy is pitched -3 degrees (front edge low): front posts meet its underside at z 274, back posts
-    at z 290, so no post pokes through or floats short of the canopy."""
+    The canopy is pitched +3 degrees (front edge low; positive pitch tips local +x down): front posts meet
+    its underside at z 274, back posts at z 290, so no post pokes through or floats short of the canopy."""
     posts = MD()
     for sx, sy, top in ((-150.0, -180.0, 290.0), (-150.0, 180.0, 290.0),
                         (150.0, -180.0, 274.0), (150.0, 180.0, 274.0)):
         posts.box(sx - 4, sx + 4, sy - 4, sy + 4, 0, top, 0.8)
-    canopy = MD()
-    canopy.add(MD().box(-170, 170, -210, 210, -2, 2, 0.5), (0.0, 0.0, 284.0), pitch=-3.0)   # sloped toward +x
+    # canopy in seven 60 cm canvas stripes (colour, white, colour ...), pitched +3 degrees so the front
+    # (+x) edge is low: underside at the front posts (x 150) is z 274, at the back posts (x -150) z 290
+    canopy_parts = []
+    for seg in range(7):
+        y0 = -210.0 + seg * 60.0
+        seg_md = MD()
+        seg_md.add(MD().box(-170, 170, y0, y0 + 60.0, -2, 2, 0.5), (0.0, 0.0, 284.0), pitch=3.0)
+        canopy_parts.append((f"stall_cstripe{seg}", seg_md, canopy_mk if seg % 2 == 0 else "fabric_white"))
     valance = MD()
     valance.box(168, 172, -208, 208, 236, 272, 0.5)                   # front valance meets the canopy edge (underside 273)
     counter = MD()
@@ -801,8 +823,8 @@ def m_stall(canopy_mk):
     for sy in (-1.0, 1.0):
         counter.box(-60, 105, sy * 181 - 4, sy * 181 + 4, 0, 88, 0.8)  # end panels
     shelf = MD()
-    shelf.box(-140, -95, -180, 180, 128, 134, 0.6)                    # rear shelf
-    shelf.box(-140, -95, -180, 180, 96, 102, 0.6)                     # lower shelf
+    shelf.box(-149, -95, -180, 180, 128, 134, 0.6)                    # rear shelf (meets the back posts at x -150)
+    shelf.box(-149, -95, -180, 180, 96, 102, 0.6)                     # lower shelf
     crates = MD()
     for i, u in enumerate((-120.0, 0.0, 120.0)):
         crates.box(-30, 55, u - 42, u + 42, 96, 122, 0.8)             # crate on the counter
@@ -819,8 +841,7 @@ def m_stall(canopy_mk):
     glow.box(-40, 40, -170, 170, 274, 278, 0.4)                       # warm strip hung just under the canopy centre
     for sy in (-150.0, 150.0):
         glow.box(-3, 3, sy - 3, sy + 3, 278, 283, 0.4)                # hangers meeting the canopy underside (282 at x 0)
-    return [("stall_post", posts, "black_metal"),
-            ("stall_canopy", canopy, canopy_mk),
+    return [("stall_post", posts, "black_metal")] + canopy_parts + [
             ("stall_valance", valance, canopy_mk),
             ("stall_counter", counter, "dark_stone"),
             ("stall_shelf", shelf, "stone"),
@@ -1175,15 +1196,15 @@ def build_court(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=None):
     put(b, "side_table", cx, cy, z, fx - 260, fy + 185, 0.0)
     put(b, "side_table", cx, cy, z, fx + 120, fy + 300, 0.0)
     b.light(f"fire{idx}", cx + fx, cy + fy, z + 115, 60.0, 720.0, 2200.0)
-    # sign on the pergola's south beam face (+y is into the court from the bar side... beam at pgy-356 face -y):
-    # panel length along x, face -y toward the bar and court centre
-    put(b, "sign420", cx, cy, z + 248, pgx, pgy - 362, 90.0)
-    b.text(f"sign{idx}", name, cx + pgx, cy + pgy - 362 - 6, z + 264, -90.0, 50.0)
+    # sign as a fascia board on the pergola's south edge: slat ends at local y -364, so the panel back
+    # (-367 + 3) sits flush on them; panel length along x, face -y toward the bar
+    put(b, "sign420", cx, cy, z + 248, pgx, pgy - 367, 90.0)
+    b.text(f"sign{idx}", name, cx + pgx, cy + pgy - 367 - 6, z + 264, -90.0, 36.0)
     # dining tables east side, chairs facing the tables, an umbrella beside each
     for (tx_, ty_) in ((w / 2 - 320, -d * 0.18), (w / 2 - 320, d * 0.28)):
         put(b, "dining_table", cx, cy, z, tx_, ty_, 0.0)
         for a in (40.0, 140.0, 220.0, 320.0):
-            chx, chy = local(tx_, ty_, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
+            chx, chy = local(tx_, ty_, 0.0, 95 * math.cos(math.radians(a)), 95 * math.sin(math.radians(a)))
             put(b, "dining_chair", cx, cy, z, chx, chy, a + 180.0)
         put(b, "umbrella", cx, cy, z, tx_ - 175, ty_ + 175, 0.0)
     # planters along the north edge and east edge (clear of dining tables)
@@ -1216,9 +1237,9 @@ def build_stalls(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=None):
     for i, sx_ in enumerate((-820.0, 0.0, 820.0)):
         put(b, f"stall_s{tags[i]}", cx, cy, z, sx_, stall_y, -90.0)   # front (+x local) faces -y, the court
         # name board is on the stall front (local +x face at lx 170): world offset turned -90
-        wx, wy = local(cx + sx_, cy + stall_y, -90.0, 176, 0)
+        wx, wy = local(cx + sx_, cy + stall_y, -90.0, 173, 0)
         b.text(f"stall{idx}_{i}", STALL_NAMES[(idx * 3 + i) % len(STALL_NAMES)],
-               wx, wy, z + 204, -90.0, 26.0)
+               wx, wy, z + 204, -90.0, 19.0)
         b.light(f"stall{idx}_{i}", cx + sx_, cy + stall_y - 190, z + 245, 45.0, 620.0, 2700.0)
     # communal long tables in two rows facing the stalls (tables run along x, benches on both long sides:
     # a bench turned 90 degrees runs its 200 cm along x, beside the table's 90 cm depth)
@@ -1226,7 +1247,7 @@ def build_stalls(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=None):
         for tx_ in (-620.0, 120.0):
             put(b, "long_table", cx, cy, z, tx_, row_y, 0.0)
             for sgn in (-1.0, 1.0):
-                put(b, "bench", cx, cy, z, tx_, row_y + sgn * 130, 90.0)
+                put(b, "bench", cx, cy, z, tx_, row_y + sgn * 85, 90.0)
     # poles at the court corners and between the stalls; lantern strings along the stall frontage and zigzag south
     pole_pts = []
     for (px_, py_) in ((-w / 2 + 215, -d / 2 + 215), (w / 2 - 215, -d / 2 + 215),
@@ -1248,7 +1269,7 @@ def build_stalls(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=None):
     for ox in (-300, 300):
         put(b, "festoon_pole", cx, cy, z, ox, -d / 2 + 300, 0.0)
     put(b, "sign600", cx, cy, z + 252, 0, -d / 2 + 300, 90.0)
-    b.text(f"sign{idx}", name, cx, cy - d / 2 + 300 + 6, z + 268, 90.0, 44.0)
+    b.text(f"sign{idx}", name, cx, cy - d / 2 + 300 + 6, z + 268, 90.0, 36.0)
     b.light(f"court{idx}", cx, cy, z + 240, 50.0, 950.0, 2700.0)
 
 
@@ -1260,24 +1281,27 @@ def build_beer_garden(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=Non
     # serving bar along the west edge, front facing +x into the garden; counter line -w/2+260 puts the
     # back-bar's back at -w/2+128, clear of the deck edge, with the working gap behind the counter
     stocked_bar(b, cx, cy, z, -w / 2 + 260, 0.0, 0.0, 800.0, idx, rng, stools=6)
-    for oy in (-260, 260):
-        put(b, "festoon_pole", cx, cy, z, -w / 2 + 250, oy, 0.0)
-    put(b, "sign600", cx, cy, z + 252, -w / 2 + 250, 0, 0.0)
-    b.text(f"sign{idx}", name, cx - w / 2 + 256, cy, z + 268, 0.0, 44.0)
+    # sign gantry in front of the stools (stools end at -w/2+386): poles at -w/2+430 meet the panel ends,
+    # panel face +x into the garden; the poles stand clear of the counter top (was through it at +250)
+    for oy in (-300, 300):
+        put(b, "festoon_pole", cx, cy, z, -w / 2 + 430, oy, 0.0)
+    put(b, "sign600", cx, cy, z + 252, -w / 2 + 430, 0, 0.0)
+    b.text(f"sign{idx}", name, cx - w / 2 + 430 + 6, cy, z + 268, 0.0, 36.0)
     # communal tables: two columns east of the bar (tables run along x, benches on both long sides)
     for tx_ in (-120.0, 620.0):
         for ty_ in (-560.0, 0.0, 560.0):
             put(b, "long_table", cx, cy, z, tx_, ty_, 0.0)
             for sgn in (-1.0, 1.0):
-                put(b, "bench", cx, cy, z, tx_, ty_ + sgn * 130, 90.0)
+                put(b, "bench", cx, cy, z, tx_, ty_ + sgn * 85, 90.0)
     # umbrellas standing at the east ends of two tables (clear of the table tops and the palm boxes)
     put(b, "umbrella", cx, cy, z, 90, -560, 0.0)
     put(b, "umbrella", cx, cy, z, 830, 0.0, 0.0)
-    # planters along the east edge, palms in boxes at the NE/SE corners
+    # planters along the east edge, palms in boxes at the NE/SE corners (x w/2-215: clear of the east
+    # tables' ends and of the planter row at the smallest size, where w/2-330 met the table tops)
     planter_row(b, cx, cy, z, w / 2 - 115, -d * 0.30, w / 2 - 115, d * 0.30, 3, rng)
     for py_ in (d / 2 - 330, -d / 2 + 330):
-        put(b, "planter_box", cx, cy, z, w / 2 - 330, py_, 0.0)
-        place_palm(b, cx + w / 2 - 330, cy + py_, z + 52, 0.55)
+        put(b, "planter_box", cx, cy, z, w / 2 - 215, py_, 0.0)
+        place_palm(b, cx + w / 2 - 215, cy + py_, z + 52, 0.55)
     # strings: bar sign poles to corner poles, along the east edge, zigzag over the tables
     pole_pts = []
     for (px_, py_) in ((w / 2 - 215, d / 2 - 215), (w / 2 - 215, -d / 2 + 215),
@@ -1285,8 +1309,8 @@ def build_beer_garden(b, cx, cy, zbase, w, d, idx, name, roof=False, skirt_h=Non
         put(b, "festoon_pole", cx, cy, z, px_, py_, 0.0)
         pole_pts.append((px_, py_, 5 + 312))
     wires = MD()
-    lantern_run_at(b, wires, cx, cy, zbase, (-w / 2 + 250, -260, 5 + 312), pole_pts[3])
-    lantern_run_at(b, wires, cx, cy, zbase, (-w / 2 + 250, 260, 5 + 312), pole_pts[2])
+    lantern_run_at(b, wires, cx, cy, zbase, (-w / 2 + 430, -300, 5 + 312), pole_pts[3])
+    lantern_run_at(b, wires, cx, cy, zbase, (-w / 2 + 430, 300, 5 + 312), pole_pts[2])
     lantern_run_at(b, wires, cx, cy, zbase, pole_pts[2], pole_pts[0])
     lantern_run_at(b, wires, cx, cy, zbase, pole_pts[3], pole_pts[1])
     bulb_run_at(b, wires, cx, cy, zbase, pole_pts[0], pole_pts[1])
@@ -1306,14 +1330,16 @@ def build_roof_beer(b, cx, cy, zroof, w, d, idx, name):
     for ox in (-300, 300):
         put(b, "festoon_pole", cx, cy, z, -w * 0.06 + ox, -d / 2 + 470, 0.0)
     put(b, "sign600", cx, cy, z + 252, -w * 0.06, -d / 2 + 470, 90.0)
-    b.text(f"sign{idx}", name, cx - w * 0.06, cy - d / 2 + 470 + 6, z + 268, 90.0, 44.0)
-    # two communal long tables centre-north with benches on both long sides (benches turned 90 to run along x)
-    for (tx_, ty_) in ((-w * 0.22, d * 0.14), (w * 0.20, d * 0.14)):
+    b.text(f"sign{idx}", name, cx - w * 0.06, cy - d / 2 + 470 + 6, z + 268, 90.0, 36.0)
+    # two communal long tables with benches on both long sides (benches turned 90 to run along x); the
+    # east table is staggered south, clear of the fire-pit lounge (both on one row overlapped the pit
+    # at the smallest roof size)
+    for (tx_, ty_) in ((-w * 0.22, d * 0.14), (w * 0.20, -d * 0.18)):
         put(b, "long_table", cx, cy, z, tx_, ty_, 0.0)
         for sgn in (-1.0, 1.0):
-            put(b, "bench", cx, cy, z, tx_, ty_ + sgn * 130, 90.0)
+            put(b, "bench", cx, cy, z, tx_, ty_ + sgn * 85, 90.0)
     put(b, "umbrella", cx, cy, z, -w * 0.22 + 210, d * 0.14, 0.0)
-    put(b, "umbrella", cx, cy, z, w * 0.20 + 210, d * 0.14, 0.0)
+    put(b, "umbrella", cx, cy, z, w * 0.20 + 210, -d * 0.18, 0.0)
     # fire pit lounge at the east end, sofa facing west across it
     fx, fy = w / 2 - 560, d * 0.10
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
