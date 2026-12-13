@@ -1,5 +1,18 @@
 """par_rooftop_cinemas: open-air rooftop cinemas on ring 2 and ring 3 roofs (job 382 of the office swarm).
 
+Photoreal pass (pass_par_rooftop_cinemas, Dec 13, SubQ Savant): edited in place, same prefix, folder and
+placements. Moved: the rail gate (it opened onto the bar stools; now at the +y end of the back rail) and
+the venue name (it floated in front of the screen; now on a lit board mounted on the screen beam).
+- Bugs: the lounger backrest was tilted the wrong way (raised at the foot end); the popcorn heap was wider
+  than its glass case and ran through it; the rail gate sat behind the snack-bar stools; the tube rim had a
+  degenerate triangle (two identical points); the deck pavers shared a plane with the sub-slab.
+- Photoreal: no browns (the amber bottle glass is now blue), cooler porcelain pavers, the name on a lit sign
+  board, a lamp inside the popcorn case, a warm strip under the bar top and under the shelf boards, a glass
+  cake dome on the bar, a glass and a candle on the side tables, loungers with a fixed backrest, pillow,
+  folded throw, castors and cup holder, beanbags with a dimple, seam and handle, a proper stool back.
+- Roof scan unchanged (city_rooftops.py's method); the dressed-roof keep-out list now also covers the newer
+  paradise rooftop jobs (gardens, tracks, pools, DJ decks, hot tubs, tavernas).
+
 SWARM.md job 382, word for word:
 "Open-air rooftop cinemas on 3 or 4 ring 2 and ring 3 roofs: a big screen, rows of loungers and beanbags, a snack
 bar, low warm light"
@@ -99,7 +112,7 @@ DRESSED_PREFIXES = (
     "amrx_", "amnwx_", "amnbx_", "amgdx_", "amhlx_", "amesx_", "amlkx_", "amupx_", "amdtx_", "amwpx_",
     "amcpx_", "amfsx_", "ammkx_", "ammux_", "amcix_", "amrsx_", "amolx_", "amtpx_", "amspx_",
     "pskx_", "ptrx_", "pisx_", "pbgx_", "phlx_", "pftx_", "pgax_", "pzlx_", "pskbx_", "pbdx_", "pcwx_",
-    "pcbx_", "pmgx_", "pnmx_",
+    "pcbx_", "pmgx_", "pnmx_", "prgx_", "prkx_", "pinfx_", "pdjx_", "prhtx_", "prtx_",
     "nl332x_", "nl333x_", "nl334x_", "nl335x_", "nl336x_", "nl337x_", "nl338x_", "nr3lx_", "rtopx_",
 )
 
@@ -168,12 +181,12 @@ def make_mat(name, rgb, rough=0.5, metal=0.0, emit=None):
 
 MAT = {}
 MAT_OK = {}
-NO_SHADOW_MATS = ("glass", "glow", "screen", "pop", "bottle")
+NO_SHADOW_MATS = ("glass", "glow", "led", "lens", "screen", "pop", "bottle")
 
 
 def build_materials():
     specs = {
-        "deck": ("M_Prcx_DeckStone", (0.60, 0.59, 0.56), 0.62, 0.0, None),
+        "deck": ("M_Prcx_DeckStone", (0.58, 0.58, 0.57), 0.55, 0.0, None),
         "deck_dark": ("M_Prcx_DeckDark", (0.08, 0.08, 0.09), 0.55, 0.15, None),
         "stone": ("M_Prcx_WhiteStone", (0.80, 0.80, 0.78), 0.35, 0.0, None),
         "steel": ("M_Prcx_Steel", (0.56, 0.56, 0.58), 0.32, 1.0, None),
@@ -186,9 +199,10 @@ def build_materials():
         "planter": ("M_Prcx_PlanterStone", (0.50, 0.50, 0.49), 0.70, 0.0, None),
         "screen": ("M_Prcx_ScreenFace", (0.90, 0.91, 0.92), 0.30, 0.0, 0.55),
         "glow": ("M_Prcx_GlowWarm", (1.00, 0.62, 0.30), 0.40, 0.0, 3.0),
+        "led": ("M_Prcx_LedWarm", (1.00, 0.72, 0.42), 0.40, 0.0, 1.5),
         "lens": ("M_Prcx_LensGlow", (1.00, 0.85, 0.55), 0.30, 0.0, 2.2),
         "pop": ("M_Prcx_Popcorn", (0.95, 0.80, 0.55), 0.85, 0.0, 0.7),
-        "bottle_amber": ("M_Prcx_BottleAmber", (0.35, 0.16, 0.03), 0.15, 0.0, 0.4),
+        "bottle_blue": ("M_Prcx_BottleBlue", (0.06, 0.12, 0.32), 0.12, 0.0, 0.35),
         "bottle_green": ("M_Prcx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
         "bottle_clear": ("M_Prcx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
@@ -366,16 +380,20 @@ class MD:
             self.t.append((c, rim[j], rim[(j + 1) % n], ("dir", (0.0, 0.0, up))))
         return self
 
-    def tube(self, cx, cy, z0, z1, ro, ri, n=24):
-        self.lathe(cx, cy, [(z0, ro), (z1, ro)], n, top=False)
-        self.lathe(cx, cy, [(z0, ri), (z1, ri)], n, top=False, inner=True)
+    def annulus(self, cx, cy, z, ro, ri, n=24, up=1.0):
+        """A flat ring (the rim of a tube): ro outside, ri inside, facing up or down."""
         for j in range(n):
             a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
             c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
-            self.quad([(cx + ri * c0, cy + ri * s0, z1), (cx + ro * c0, cy + ro * s0, z1),
-                       (cx + ro * c1, cy + ro * s1, z1), (cx + ri * c1, cy + ri * s1, z1)], ("dir", (0.0, 0.0, 1.0)))
-            self.quad([(cx + ri * c0, cy + ri * s0, z0), (cx + ro * c0, cy + ro * s0, z0),
-                       (cx + ri * c1, cy + ri * s1, z0), (cx + ri * c1, cy + ri * s1, z0)], ("dir", (0.0, 0.0, -1.0)))
+            self.quad([(cx + ri * c0, cy + ri * s0, z), (cx + ro * c0, cy + ro * s0, z),
+                       (cx + ro * c1, cy + ro * s1, z), (cx + ri * c1, cy + ri * s1, z)], ("dir", (0.0, 0.0, up)))
+
+    def tube(self, cx, cy, z0, z1, ro, ri, n=24):
+        """A hollow round wall: outside, inside, and both rims (no degenerate triangles)."""
+        self.lathe(cx, cy, [(z0, ro), (z1, ro)], n, top=False)
+        self.lathe(cx, cy, [(z0, ri), (z1, ri)], n, top=False, inner=True)
+        self.annulus(cx, cy, z1, ro, ri, n, 1.0)
+        self.annulus(cx, cy, z0, ro, ri, n, -1.0)
         return self
 
 
@@ -490,9 +508,19 @@ class Batch:
             self.q.setdefault(k, (mat, []))[1].extend(ts)
 
     def flush(self):
+        """Spawn one actor per (part, mesh, material). The material name is part of the label (beanbags and
+        bottles come in several colours) and a counter keeps every label unique."""
         n = 0
+        used = set()
         for (key, sm, mat, no_shadow), (_m, ts) in self.q.items():
-            ism_actor(key, sm, [mat], ts, no_shadow)
+            tag = mat.get_name() if mat is not None else "nomat"
+            lab = f"{key}_{tag}"
+            k = 2
+            while lab in used:
+                lab = f"{key}_{tag}{k}"
+                k += 1
+            used.add(lab)
+            ism_actor(lab, sm, [mat], ts, no_shadow)
             n += len(ts)
         k = len(self.q)
         self.q = {}
@@ -515,7 +543,7 @@ def m_deck(w, d):
     for i in range(nx):
         for j in range(ny):
             x0, y0 = -w / 2 + i * pw, -d / 2 + j * pd
-            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 6, 12, 0.4)
+            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 6.2, 12, 0.4)
     bord = MD()
     bw = 22.0
     bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 6, 13, 0.5)
@@ -530,11 +558,12 @@ def m_deck(w, d):
 
 def m_rail(w, d):
     """Glass balustrade round a w x d deck, inset 12 cm from the edge, placed on the border tops: posts, a shoe,
-    glass panes and a steel top rail. The back edge (-x) has a 150 cm gate gap centred at y = -d/2 + 450, with a
-    gate post and a warm cap light at each side of the gap."""
+    glass panes and a steel top rail. The back edge (-x) has a 150 cm gate gap centred at y = d/2 - 450, clear of
+    the snack bar and its stools (it used to open straight onto them), with a gate post and a warm cap light at
+    each side of the gap."""
     inset = 12.0
     hw, hd = w / 2 - inset, d / 2 - inset
-    gy, gw = -d / 2 + 450.0, 75.0
+    gy, gw = d / 2 - 450.0, 75.0
     runs = [
         ((-hw, -hd), (-hw, gy - gw)), ((-hw, gy + gw), (-hw, hd)),          # back, with the gate gap
         ((-hw, hd), (hw, hd)), ((hw, hd), (hw, -hd)), ((-hw, -hd), (hw, -hd)),
@@ -596,9 +625,10 @@ def m_screen(sw):
         bars.box(-16, -6, sy * sw / 2 - 5, sy * sw / 2 + 5, 110, 810, 0.8)
     bars.box(-16, -6, -sw / 2 - 5, sw / 2 + 5, 795, 810, 0.8)
     bars.box(-16, -6, -sw / 2 - 5, sw / 2 + 5, 110, 125, 0.8)
-    face = MD().box(-6, 6, -sw / 2, sw / 2, 120, 800, 1.0)
+    face = MD().box(-6, -2, -sw / 2, sw / 2, 120, 800, 0.6)                  # the lit face, front only
+    backing = MD().box(-2, 8, -sw / 2, sw / 2, 55, 800, 1.0)                 # dark back and skirt of the screen
     return [(f"screen_frame{int(sw)}", frame, "dark"), (f"screen_bars{int(sw)}", bars, "black"),
-            (f"screen_face{int(sw)}", face, "screen")]
+            (f"screen_face{int(sw)}", face, "screen"), (f"screen_back{int(sw)}", backing, "black")]
 
 
 def m_speaker():
@@ -632,26 +662,35 @@ def m_projector():
 
 
 def m_lounger():
-    """Chaise lounger facing +x (head at -x, raised): steel frame, white mattress, pillow."""
+    """Chaise lounger facing +x (head at -x, backrest raised at the head): steel frame on castors, a thick white
+    mattress, a pillow, a folded throw at the foot and a cup holder in the frame."""
     frame = MD()
-    frame.box(-92, 92, -32, 32, 22, 30, 1.2)
+    frame.box(-92, 92, -32, 32, 22, 30, 1.2)                                # seat deck
     for sx in (-78.0, 78.0):
         for sy in (-26.0, 26.0):
-            frame.box(sx - 4, sx + 4, sy - 4, sy + 4, 0, 22, 0.6)
+            frame.box(sx - 4, sx + 4, sy - 4, sy + 4, 0, 22, 0.6)           # legs
+    for sx in (-84.0, 84.0):
+        frame.cyl(sx, 0.0, 0, 9, 5.5, 12)                                   # castors
+    frame.tube(20.0, -26.0, 40.2, 42.7, 6.4, 4.6, 14)                       # cup holder ring, set in the mattress
     fabric = MD()
-    fabric.box(-90, 90, -29, 29, 30, 39, 2.5)
-    fabric.add(tilted_box(58, 54, 9), (-66, 0, 54), pitch=-32.0)
-    fabric.box(-88, -62, -17, 17, 39, 47, 2.5)
+    fabric.box(-90, 90, -29, 29, 30, 40, 2.5)                               # mattress
+    fabric.add(tilted_box(60, 54, 10), (-63, 0, 52), pitch=32.0)            # backrest, raised at the head (-x)
+    fabric.box(-88, -60, -17, 17, 40.2, 50, 3.0)                            # pillow
+    fabric.box(42, 76, -24, 24, 40.2, 45, 2.0)                              # folded throw at the foot
     return [("lounge_frame", frame, "steel"), ("lounge_fabric", fabric, "fabric")]
 
 
 def m_beanbag():
-    """Beanbag chair: a puffy lathed bag, widest low, closing over the top with a shallow seat dimple."""
-    prof = [(0.0, 44.0), (6.0, 58.0), (20.0, 62.0), (34.0, 54.0), (44.0, 38.0), (50.0, 16.0),
-            (52.0, 0.0)]
-    bag = MD().lathe(0.0, 0.0, prof, 28, top=True, bottom=False)
-    seam = MD().tube(0.0, 0.0, 30, 33, 57.0, 55.0, 28)
-    return [("bean_bag", bag, None), ("bean_seam", seam, None)]   # material set per placement (slate / teal)
+    """Beanbag chair: a puffy lathed bag, widest low, with a shallow seat dimple, a stitched seam and a top handle."""
+    prof = [(0.0, 44.0), (7.0, 55.0), (20.0, 61.0), (34.0, 57.0), (44.0, 47.0),
+            (50.0, 33.0), (52.0, 18.0), (48.0, 6.0), (42.0, 3.0)]
+    bag = MD().lathe(0.0, 0.0, prof, 28, top=True)
+    seam = MD().tube(0.0, 0.0, 31, 34, 59.0, 56.5, 28)
+    handle = MD().bar((-13.0, 0.0, 54.0), (13.0, 0.0, 54.0), 2.6)
+    handle.bar((-13.0, 0.0, 54.0), (-13.0, 0.0, 50.0), 2.6)
+    handle.bar((13.0, 0.0, 54.0), (13.0, 0.0, 50.0), 2.6)
+    return [("bean_bag", bag, None), ("bean_seam", seam, None), ("bean_handle", handle, None)]
+    # material set per placement (slate / teal)
 
 
 def m_side_table():
@@ -661,7 +700,8 @@ def m_side_table():
 
 
 def m_snackbar():
-    """Snack counter 700 long (local x), front facing +y: dark finned body, steel footrail, stone top."""
+    """Snack counter 700 long (local x), front facing +y: dark finned body, steel footrail, stone top with a warm
+    strip under its overhang, and a glass cake dome on the counter."""
     body = MD().box(-350, 350, -35, 35, 8, 104, 2.0)
     body.box(-338, 338, -28, 28, 0, 8, 0.8)
     fins = MD()
@@ -671,11 +711,19 @@ def m_snackbar():
         x += 18.0
     fins.box(-340, 340, 38, 44, 22, 27, 0.8)
     top = MD().box(-358, 358, -46, 46, 104, 111, 1.5)
-    return [("snack_body", body, "dark"), ("snack_fins", fins, "steel"), ("snack_top", top, "stone")]
+    led = MD().box(-346, 346, 40, 44, 101, 103.5, 0.3)
+    dome = MD().lathe(-240.0, 0.0, [(114.0, 26.0), (120.0, 23.0), (127.0, 15.0), (131.0, 6.0), (132.0, 1.0)],
+                      24, top=False)
+    plinth = MD().cyl(-240.0, 0.0, 111, 114, 28, 24)
+    cake = MD().cyl(-240.0, 0.0, 114, 121, 18, 24).cyl(-240.0, 0.0, 121, 127, 9, 24)
+    return [("snack_body", body, "dark"), ("snack_fins", fins, "steel"), ("snack_top", top, "stone"),
+            ("snack_led", led, "led"), ("snack_dome", dome, "glass"), ("snack_plinth", plinth, "stone"),
+            ("snack_cake", cake, "fabric")]
 
 
 def m_popcorn():
-    """Popcorn machine for the counter top: dark base, corner posts, glass case, steel kettle, a warm heap."""
+    """Popcorn machine for the counter top: dark base, corner posts, a lit glass case, a steel kettle hanging
+    from the top and a warm heap of popped corn in the bottom of the case (inside the glass, under the kettle)."""
     base = MD().box(-72, 72, -30, 30, 0, 18, 1.5)
     posts = MD()
     for sx in (-1.0, 1.0):
@@ -687,11 +735,12 @@ def m_popcorn():
     glass.box(-68, 68, -26.5, -25, 20, 96, 0.3)
     glass.box(66, 68, -26, 26, 20, 96, 0.3)
     glass.box(-68, -66, -26, 26, 20, 96, 0.3)
-    kettle = MD().cyl(0.0, 0.0, 30, 84, 17, 16)
-    heap = MD().lathe(0.0, 0.0, [(18.0, 30.0), (24.0, 48.0), (32.0, 42.0), (40.0, 20.0), (44.0, 0.0)], 20,
-                      top=True)
+    kettle = MD().cyl(0.0, 0.0, 46, 92, 17, 16).cyl(0.0, 0.0, 42, 46, 9, 12).cyl(0.0, 0.0, 92, 100, 4, 8)
+    heap = MD().lathe(0.0, 0.0, [(18.0, 20.0), (21.0, 22.0), (28.0, 22.0), (34.0, 17.0), (38.0, 9.0),
+                                (39.0, 3.0)], 20, top=True)
+    lamp = MD().box(-62, 62, 21, 22, 92, 94, 0.3)
     return [("pop_base", base, "dark"), ("pop_post", posts, "steel"), ("pop_glass", glass, "glass"),
-            ("pop_kettle", kettle, "steel"), ("pop_heap", heap, "pop")]
+            ("pop_kettle", kettle, "steel"), ("pop_heap", heap, "pop"), ("pop_lamp", lamp, "led")]
 
 
 def m_backshelf():
@@ -706,9 +755,12 @@ def m_backshelf():
     for z in (58, 108, 158):
         shelves.box(-344, 344, -16, 17, z, z + 4, 0.6)
     strip = MD().box(-340, 340, 14, 17, 196, 199, 0.5)
+    under = MD()
+    for z in (58, 108, 158):
+        under.box(-340, 340, 12, 15, z - 2.0, z, 0.3)          # warm strip under each shelf board
     menu = MD().box(-210, 210, 16, 21, 214, 282, 1.0)
     return [("shelf_frame", frame, "dark"), ("shelf_board", shelves, "steel"), ("shelf_strip", strip, "glow"),
-            ("shelf_menu", menu, "black")]
+            ("shelf_under", under, "led"), ("shelf_menu", menu, "black")]
 
 
 def m_bottle():
@@ -716,7 +768,31 @@ def m_bottle():
     return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), None)]
 
 
+def m_cup():
+    """A short rocks glass: thick base, thin hollow wall, open top."""
+    md = MD().cyl(0.0, 0.0, 0.0, 2.0, 4.0, 14)
+    md.tube(0.0, 0.0, 2.2, 11.0, 4.0, 3.6, 14)
+    return [("cup", md, "glass")]
+
+
+def m_candle():
+    """A small scented candle: a glass votive, white wax and a warm flame."""
+    jar = MD().tube(0.0, 0.0, 0, 8, 4.2, 3.6, 14)
+    wax = MD().cyl(0.0, 0.0, 0.0, 7.0, 3.5, 14)
+    flame = MD().lathe(0.0, 0.0, [(7.0, 1.6), (10.0, 1.2), (12.0, 0.2)], 8, top=False)
+    return [("candle_jar", jar, "glass"), ("candle_wax", wax, "fabric"), ("candle_flame", flame, "led")]
+
+
+def m_sign_board():
+    """The venue-name board hanging on the screen's top beam: a dark blade with a thin lit lip."""
+    board = MD().box(-4, 4, -500, 500, 0, 80, 1.0)
+    lip = MD().box(-5, 5, -496, 496, 74, 78.5, 0.4)
+    return [("sign_board", board, "black"), ("sign_lip", lip, "led")]
+
+
 def m_stool():
+    """Bar stool facing -y (toward the counter): steel pedestal and footrest, a padded seat and a low back on
+    two uprights."""
     metal = MD()
     metal.cyl(0.0, 0.0, 7, 76, 4.5, 16)
     metal.cyl(0.0, 0.0, 0, 7, 24, 24)
@@ -726,9 +802,9 @@ def m_stool():
         metal.bar((0.0, 0.0, 29.0), (16 * math.cos(r), 16 * math.sin(r), 29.0), 3.0)
     seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
     back = MD()
-    back.box(-22, -18, -14, 14, 90, 106, 1.2)
-    back.bar((-19.0, -12.0, 84.0), (-20.0, -12.0, 92.0), 3.0)
-    back.bar((-19.0, 12.0, 84.0), (-20.0, 12.0, 92.0), 3.0)
+    back.box(-25, -20, -15, 15, 88, 108, 1.5)
+    for sy in (-12.0, 12.0):
+        back.bar((-21.0, sy, 84.0), (-22.5, sy, 89.0), 2.4)
     return [("stool_metal", metal, "steel"), ("stool_seat", seat, "fabric"), ("stool_back", back, "dark")]
 
 
@@ -800,7 +876,7 @@ def build_pieces():
         "projector": m_projector(), "snackbar": m_snackbar(), "popcorn": m_popcorn(),
         "backshelf": m_backshelf(), "stool": m_stool(), "planter_long": m_planter_long(),
         "festoon_pole": m_festoon_pole(), "bulb": m_bulb(), "beanbag": m_beanbag(),
-        "bottle": m_bottle(),
+        "bottle": m_bottle(), "cup": m_cup(), "candle": m_candle(), "sign_board": m_sign_board(),
     }
     for piece, parts in specs.items():
         PARTS[piece] = [(k, mesh_of(k, md), mk) for k, md, mk in parts]
@@ -1150,7 +1226,7 @@ def venue_layout(w, d):
     }, ""
 
 
-BOTTLE_MATS = ("bottle_amber", "bottle_green", "bottle_clear")
+BOTTLE_MATS = ("bottle_blue", "bottle_green", "bottle_clear")
 
 
 def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
@@ -1180,6 +1256,8 @@ def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
     for key, sm, mk in sp["screen"]:
         b.mesh(key, sm, MAT[mk], sx_, sy_, zdeck, vyaw, 1.0, no_shadow=(mk in NO_SHADOW_MATS))
     count("screen")
+    bx_, by_ = local(cx, cy, vyaw, lay["screen_x"] - 40.0, 0.0)
+    place(b, PARTS["sign_board"], bx_, by_, zdeck + 800.0, vyaw)      # name board on the beam, not floating text
     for sgn, sang in ((1.0, 22.0), (-1.0, -22.0)):
         put("speaker", lay["screen_x"] - 260.0, sgn * (d / 2 - 110.0), sang)
     put("projector", lay["proj_x"], lay["aud_c"])
@@ -1190,7 +1268,10 @@ def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
         if ri in (0, 2):
             for ci in range(len(lay["col_ys"]) - 1):
                 if ci % 2 == 0:
-                    put("side_table", rx, (lay["col_ys"][ci] + lay["col_ys"][ci + 1]) / 2.0)
+                    sty = (lay["col_ys"][ci] + lay["col_ys"][ci + 1]) / 2.0
+                    put("side_table", rx, sty)
+                    put("candle", rx - 8.0, sty, z=zdeck + 57.0)
+                    put("cup", rx + 9.0, sty, z=zdeck + 57.0)
     for ci, cyv in enumerate(lay["col_ys"]):
         mk = "slate" if ci % 2 == 0 else "teal"
         wx, wy = local(cx, cy, vyaw, lay["bean_x"], cyv)
@@ -1204,6 +1285,7 @@ def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
         put("stool", lay["bar_x"] + sox, lay["stool_y"], -90.0)
     put("backshelf", lay["bar_x"], lay["shelf_y"])
     put("popcorn", lay["bar_x"] + 220.0, lay["bar_y"], z=zdeck + 111.0)
+    put("cup", lay["bar_x"] - 150.0, lay["bar_y"] + 5.0, z=zdeck + 111.0)
     sm_bottle = PARTS["bottle"][0][1]
     for shelf_z in (62.0, 112.0, 162.0):
         nb = 9
@@ -1218,10 +1300,10 @@ def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
     for px in (-700.0, -250.0):
         put("planter_long", px, d / 2 - 110.0)
         if MAT_OK.get("shrub"):
-            for off in (-70.0, 0.0, 70.0):
+            for off in (-96.0, -48.0, 0.0, 48.0, 96.0):
                 wx, wy = local(cx, cy, vyaw, px + off, d / 2 - 110.0)
                 b.mesh("shrub", SHRUB, None, wx, wy, zdeck + 54, vyaw + rng.uniform(0, 360),
-                       rng.uniform(0.48, 0.60))
+                       rng.uniform(0.42, 0.62))
                 count("shrub")
     # festoon poles, wires, bulbs
     for (px, py) in lay["poles"]:
@@ -1242,10 +1324,10 @@ def build_cinema(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
     count("cinema")
     # texts and lights, spawned by the caller once this venue's meshes have merged cleanly
     texts = []
-    tx, ty = local(cx, cy, vyaw, lay["screen_x"] - 42.0, 0.0)
-    texts.append((f"sign{idx}", name, tx, ty, zdeck + 840.0, vyaw + 180.0, 66.0))
+    tx, ty = local(cx, cy, vyaw, lay["screen_x"] - 50.0, 0.0)
+    texts.append((f"sign{idx}", name, tx, ty, zdeck + 840.0, vyaw + 180.0, 58.0))
     mx, my = local(cx, cy, vyaw, lay["bar_x"], lay["shelf_y"] + 30.0)
-    texts.append((f"menu{idx}", "POPCORN - SODA - TREATS", mx, my, zdeck + 248.0, vyaw + 90.0, 40.0))
+    texts.append((f"menu{idx}", "POPCORN - SODA - TREATS", mx, my, zdeck + 248.0, vyaw + 90.0, 30.0))
     lights = []
     lx1, ly1 = local(cx, cy, vyaw, lay["bar_x"], lay["bar_y"] + 60.0)
     lights.append((f"bar{idx}", lx1, ly1, zdeck + 250.0, 70.0, 1000.0, 2700.0))
@@ -1269,6 +1351,8 @@ def run():
     DressedBox = [(box, who) for (box, who) in clear.boxes
                   if box is not None and who.startswith(DRESSED_PREFIXES)]
     log(f"dressed-roof pieces to keep clear of: {len(DressedBox)}")
+    log("pass note: rail gate at the +y end of the back rail (was behind the bar stools); venue name on a "
+        "board on the screen beam (was floating text)")
     build_materials()
     build_pieces()
 
