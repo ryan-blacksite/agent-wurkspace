@@ -74,6 +74,20 @@ Rules this script keeps:
 Run in the live editor (PC session only, after jobs 197 and 263 in the PC order):
     py "Scripts/hang_cinema.py"
 Log: hang_cinema.txt next to this script.
+
+Photoreal pass (job pass_hang_cinema, different family from the hang_cinema author): edits this script in
+place, same prefix and folder, every place kept where it was unless the note below says moved. Bug fixes:
+the third lounger row on the two smaller lawns stood past the apron on bare cap (rows adapt to the lawn size and sit at lawn/apron height); the lounge pergola's back and side
+posts stood outside the paving (paving grown, pergola narrowed to land on it); the cafe sofa pair sat half off the
+paving edge (moved in); the poster cases were solid dark slabs with the glow and art buried inside (rebuilt as a
+back panel with a proud lightbox and applied art film); the cafe/lounge/rooftop name boards floated 3 cm off their
+beams (mounts set 3 cm deeper, backs flush); the back-bar light strip floated 7 cm under the top (raised to 1 cm
+under it); the premiere bench faced the street (turned to the marquee); the cafe/lounge clearance heights did not
+cover the festoon pole tops (360/380 raised to 400); the roof claim/check (360) did not cover the pole tops (420).
+Upgrades to the photoreal bar: a base shoe under every glass rail (was an open slit); deck edge trims on all four
+roof deck sides (was two); a warm light strip under every bar counter front edge; speaker stacks flanking the
+screen on the screening lawn; marquee lettering set onto the fascia face. No footprint moved between blocks, no
+other job's actors touched, nothing hidden, re-run safe.
 """
 import math
 import os
@@ -734,6 +748,7 @@ def bar_counter(f, cx, cy, width, z0):
         f.box("bar_fin", "steel", cx + 36.0, y, z0 + 12.0, z0 + 98.0, 5.0, 5.0)
         y += 17.0
     f.box("bar_top", "stone_cream", cx, cy, z0 + 104.0, z0 + 112.0, 92.0, width + 12.0)
+    f.box("bar_glowline", "glow_warm", cx + 35.0, cy, z0 + 90.0, z0 + 94.0, 2.0, width - 20.0)
     f.rod("bar_footrail", "steel", cx + 56.0, cy, z0 + 26.0, width - 80.0, 3.0, roll=90.0)
     bump("bar counters")
 
@@ -745,7 +760,7 @@ def back_bar(f, rng, cx, cy, width, z0):
         f.box("back_end", "dark_metal", cx, cy + sy * (width / 2.0 - 6.0), z0, z0 + 212.0, 40.0, 12.0)
     f.box("back_panel", "dark_metal", cx - 17.0, cy, z0, z0 + 212.0, 6.0, width)
     f.box("back_top", "dark_metal", cx, cy, z0 + 206.0, z0 + 214.0, 44.0, width + 4.0)
-    f.box("back_strip", "glow_warm", cx + 17.0, cy, z0 + 196.0, z0 + 199.0, 3.0, width - 20.0)
+    f.box("back_strip", "glow_warm", cx + 17.0, cy, z0 + 202.0, z0 + 205.0, 3.0, width - 20.0)
     for sz in (62.0, 112.0, 162.0):
         f.box("back_shelf", "black", cx, cy, z0 + sz, z0 + sz + 4.0, 34.0, width - 16.0)
         bottles(f, rng, cx, cy, z0 + sz + 4.0, width - 60.0, max(5, int(width // 75.0)))
@@ -832,8 +847,9 @@ def lounger(f, lx, ly, z0, yaw, mk):
 
 
 def glass_rail(f, lx0, lx1, ly0, ly1, z0, gap=None):
-    """A glass panel rail with a steel top rail along one straight edge from (lx0, ly0) to (lx1, ly1) at deck z0.
-    gap, if given, is (lo, hi) along the edge's length to leave open (an entrance or roof access)."""
+    """A glass panel rail with a dark base shoe, glass panels and a steel top rail along one straight edge
+    from (lx0, ly0) to (lx1, ly1) at deck z0. gap, if given, is (lo, hi) along the edge's length to leave open
+    (an entrance or roof access)."""
     length = math.hypot(lx1 - lx0, ly1 - ly0)
     yaw = math.degrees(math.atan2(ly1 - ly0, lx1 - lx0))
     segs = []
@@ -848,6 +864,7 @@ def glass_rail(f, lx0, lx1, ly0, ly1, z0, gap=None):
         seg_len = b - a
         mid = (a + b) / 2.0
         mx, my = lx0 + (lx1 - lx0) * mid / length, ly0 + (ly1 - ly0) * mid / length
+        f.boxc("rail_shoe", "dark_metal", mx, my, z0 + 5.0, seg_len, 8.0, 10.0, yaw=yaw)
         f.boxc("rail_glass", "glass", mx, my, z0 + 57.0, seg_len, 3.0, 104.0, yaw=yaw)
         f.boxc("rail_top", "steel", mx, my, z0 + 112.0, seg_len, 7.0, 6.0, yaw=yaw)
         np_ = max(2, int(seg_len // 450.0) + 1)
@@ -885,7 +902,7 @@ def screen_wall(f, cx, cy, z0, width, height, name=None):
     f.box("screen_beam", "dark_metal", cx, cy, z0 + height - 26.0, z0 + height, 30.0, width)
     f.box("screen_frame", "black", cx - 4.0, cy, z0 + 110.0, z0 + height - 30.0, 14.0, width - 60.0)
     f.box("screen_face", "screen", cx - 13.0, cy, z0 + 130.0, z0 + height - 50.0, 4.0, width - 110.0)
-    f.box("screen_glow", "screen_glow", cx - 16.5, cy, z0 + 150.0, z0 + height - 70.0, 2.0, width - 180.0)
+    # (no glow slab: an opaque box behind the face could never be seen; the face itself is the lit surface)
     if name:
         pw = min(width - 200.0, 900.0)
         sz = max(30.0, min(52.0, (pw - 24.0) / max(1, len(name) * 0.55)))
@@ -909,6 +926,17 @@ def build_screen_lawn(b, clear, s, rng, name):
     f.box("apron", "pavers", (lawn_x1 + w / 2.0 - 200.0) / 2.0, 0.0, 0.5, 5.0,
           (w / 2.0 - 200.0) - lawn_x1, d - 500.0)
     screen_wall(f, w / 2.0 - 420.0, 0.0, 5.0, min(d - 500.0, 2100.0), 640.0, name)
+    # speaker stacks flanking the screen, standing on the apron (top 5.0): a planter base, a dark cab, two
+    # driver rings with steel rims facing the audience (-x)
+    spk_w = min(d - 500.0, 2100.0)
+    for sy in (-1.0, 1.0):
+        py = sy * (spk_w / 2.0 - 150.0)
+        px = w / 2.0 - 420.0
+        f.box("speaker_base", "planter", px, py, 5.0, 45.0, 90.0, 90.0)
+        f.box("speaker_cab", "black", px, py, 45.0, 200.0, 70.0, 70.0)
+        for dz, dr in ((150.0, 26.0), (95.0, 20.0)):
+            f.rod("speaker_ring", "black", px - 36.0, py, dz, 8.0, dr, yaw=0.0, pitch=90.0)
+            f.rod("speaker_rim", "steel", px - 40.0, py, dz, 3.0, dr + 2.0, yaw=0.0, pitch=90.0)
     # projector booth at the back centre, lens facing the screen (+x)
     bx = -w / 2.0 + 480.0
     f.box("proj_booth", "dark_metal", bx, 0.0, 0.5, 250.0, 280.0, 440.0)
@@ -916,15 +944,20 @@ def build_screen_lawn(b, clear, s, rng, name):
     f.box("proj_lens", "glow_warm", bx + 143.0, 0.0, 150.0, 210.0, 4.0, 120.0)
     f.box("proj_window", "glass", bx + 143.0, 0.0, 88.0, 140.0, 4.0, 260.0)
     f.light("proj_light", bx + 60.0, 0.0, 300.0, 180.0, 800.0)
-    # lounger rows facing the screen, a side table at the end of each pair of rows
+    # lounger rows facing the screen: two rows on the smaller lawns, three where the lawn fits them. A row
+    # on the grass sits at lawn height (6.0), a row past the lawn edge on the apron (5.0); nothing stands on the
+    # bare cap.
+    rows = 3 if w >= 2900.0 else 2
+    lx0 = -w / 2.0 + 1150.0 if rows == 3 else -w / 2.0 + 950.0
     cols = max(2, int((d - 1300.0) // 430.0) + 1)
-    for r in range(3):
-        lx = -w / 2.0 + 1150.0 + r * 720.0
+    for r in range(rows):
+        lx = lx0 + r * 720.0
+        rz = 6.0 if lx <= lawn_x1 - 100.0 else 5.0
         for c in range(cols):
             ly = -d / 2.0 + 650.0 + c * 430.0 + r * 60.0
-            lounger(f, lx, ly, 6.0, 0.0, rng.choice(SOFA))
-        side_table(f, lx, -d / 2.0 + 430.0, 6.0)
-        side_table(f, lx, d / 2.0 - 430.0, 6.0)
+            lounger(f, lx, ly, rz, 0.0, rng.choice(SOFA))
+        side_table(f, lx, -d / 2.0 + 430.0, rz)
+        side_table(f, lx, d / 2.0 - 430.0, rz)
     # snack kiosk at the back-left corner: counter, canopy on four posts, popcorn machine, sign
     kx, ky = -w / 2.0 + 420.0, -d / 2.0 + 430.0
     f.box("kiosk_counter", "stone_cream", kx, ky, 0.5, 104.0, 150.0, 420.0)
@@ -950,7 +983,7 @@ def build_screen_lawn(b, clear, s, rng, name):
     string_lights(f, poles[1], poles[2], sag=70.0)
     string_lights(f, poles[0], poles[1], sag=60.0)
     string_lights(f, poles[2], poles[3], sag=60.0)
-    # two palms in stone planters flanking the screen apron
+    # two palms in stone planters flanking the screen apron, the planters standing on the lawn (top 6.0)
     for sy in (-1.0, 1.0):
         px_, py_ = lawn_x1 - 500.0, sy * (d / 2.0 - 430.0)
         f.box("palm_planter", "planter", px_, py_, 6.0, 54.0, 130.0, 130.0)
@@ -970,12 +1003,12 @@ def build_cafe_patio(b, clear, s, rng, name):
     plinth(f, s)
     entrance_steps(f, clear, s, "cafe patio steps")
     w, d = s["w"], s["d"]
-    f.box("patio_pave", "pavers", 0.0, 0.0, 0.5, 5.0, w - 400.0, d - 400.0)
+    f.box("patio_pave", "pavers", 0.0, 0.0, 0.5, 5.0, w - 200.0, d - 200.0)
     # pergola over the back half, coffee counter under it facing +x
     px0, px1 = -w / 2.0 + 200.0, -w / 2.0 + 200.0 + min(750.0, w * 0.45)
     py0, py1 = -d / 2.0 + 250.0, d / 2.0 - 250.0
     pergola(f, px0, px1, py0, py1, 5.0, h=300.0)
-    name_sign(f, "cafe_name", name, px1 + 1.0, 0.0, 248.0, 302.0, min(d - 500.0, 900.0), size=42.0)
+    name_sign(f, "cafe_name", name, px1 - 2.0, 0.0, 248.0, 302.0, min(d - 500.0, 900.0), size=42.0)
     f.box("cafe_counter", "stone_cream", px0 + 180.0, 0.0, 5.0, 109.0, 62.0, d - 640.0)
     f.box("cafe_counter_top", "table_top", px0 + 180.0, 0.0, 109.0, 117.0, 78.0, d - 610.0)
     f.box("espresso", "steel", px0 + 165.0, -d / 4.0, 117.0, 157.0, 46.0, 90.0)
@@ -1002,14 +1035,17 @@ def build_cafe_patio(b, clear, s, rng, name):
     for i, ty in enumerate((-d / 2.0 + 450.0, d / 2.0 - 450.0)):
         bistro_set(f, rng, tx, ty, 5.0, umbrella_mk=umb[i % 2], chairs=2, yaw0=rng.uniform(0.0, 90.0))
     if w >= 1600.0:
-        sofa(f, w / 2.0 - 200.0, -d / 2.0 + 400.0, 5.0, 90.0, rng.choice(SOFA), width=190.0)
-        coffee_table(f, w / 2.0 - 200.0, -d / 2.0 + 530.0, 5.0, 90.0)
-        tree(f, rng, w / 2.0 - 320.0, d / 2.0 - 330.0, 5.0, 520.0)
+        sofa(f, w / 2.0 - 230.0, -d / 2.0 + 400.0, 5.0, 90.0, rng.choice(SOFA), width=190.0)
+        coffee_table(f, w / 2.0 - 230.0, -d / 2.0 + 530.0, 5.0, 90.0)
+        tree(f, rng, w / 2.0 - 320.0, 0.0, 5.0, 520.0)
     else:
         bench(f, w / 2.0 - 350.0, 0.0, 5.0, 0.0)
-        tree(f, rng, w / 2.0 - 320.0, -(d / 2.0 - 330.0), 5.0, 520.0)
-    planter_bed(f, rng, tx + 150.0, -d / 2.0 + 230.0, 5.0, 700.0, 150.0)
-    planter_bed(f, rng, tx + 150.0, d / 2.0 - 230.0, 5.0, 700.0, 150.0)
+        tree(f, rng, tx - 550.0, -(d / 2.0 - 330.0), 5.0, 520.0)
+    # side beds run along the patio's right half, right-aligned inside the paving with 200 cm to spare
+    blen = min(700.0, w - 800.0)
+    bx = w / 2.0 - 200.0 - blen / 2.0
+    planter_bed(f, rng, bx, -d / 2.0 + 230.0, 5.0, blen, 150.0)
+    planter_bed(f, rng, bx, d / 2.0 - 230.0, 5.0, blen, 150.0)
     # menu board by the entrance, topiary pair flanking the steps
     f.box("menu_board", "dark_metal", -w / 2.0 + 430.0, d / 2.0 - 430.0, 60.0, 150.0, 6.0, 90.0)
     for mz in (78.0, 100.0, 122.0):
@@ -1037,18 +1073,18 @@ def build_lounge_bar(b, clear, s, rng, name):
     plinth(f, s)
     entrance_steps(f, clear, s, "lounge bar steps")
     w, d = s["w"], s["d"]
-    f.box("lounge_pave", "pavers", 0.0, 0.0, 0.5, 5.0, w - 400.0, d - 400.0)
+    f.box("lounge_pave", "pavers", 0.0, 0.0, 0.5, 5.0, w - 200.0, d - 200.0)
     bar_w = min(d - 600.0, 1100.0)
     back_x = -w / 2.0 + 280.0
     counter_x = back_x + 270.0
-    pergola(f, back_x - 120.0, counter_x + 260.0, -bar_w / 2.0 - 200.0, bar_w / 2.0 + 200.0, 5.0, h=310.0)
+    pergola(f, back_x - 120.0, counter_x + 260.0, -bar_w / 2.0 - 170.0, bar_w / 2.0 + 170.0, 5.0, h=310.0)
     back_bar(f, rng, back_x, 0.0, bar_w, 5.0)
     bar_counter(f, counter_x, 0.0, bar_w, 5.0)
     n_stools = max(4, int(bar_w // 130.0))
     for i in range(n_stools):
         sy = -bar_w / 2.0 + 90.0 + i * (bar_w - 180.0) / max(1, n_stools - 1)
         bar_stool(f, counter_x + 125.0, sy, 5.0)
-    name_sign(f, "lounge_name", name, counter_x + 261.0, 0.0, 256.0, 310.0, min(bar_w, 900.0), size=44.0)
+    name_sign(f, "lounge_name", name, counter_x + 258.0, 0.0, 256.0, 310.0, min(bar_w, 900.0), size=44.0)
     f.light("bar_light", counter_x + 60.0, 0.0, 280.0, 600.0, 900.0)
     # fire-pit lounge centre-front, backs outward, clear of the stools and side planters
     fire_pit(f, rng, counter_x + 560.0, 0.0, 5.0)
@@ -1088,7 +1124,7 @@ def build_premiere(b, clear, s, rng, name):
     f.box("marq_slab", "dark_metal", (mx0 + mx1) / 2.0, 0.0, 350.0, 382.0, mx1 - mx0 + 60.0, my1 - my0 + 60.0)
     f.box("marq_soffit", "glow_warm", (mx0 + mx1) / 2.0, 0.0, 344.0, 350.0, mx1 - mx0 - 20.0, my1 - my0 - 20.0)
     f.box("marq_fascia", "white_panel", mx1 + 16.0, 0.0, 322.0, 382.0, 6.0, my1 - my0 + 40.0)
-    f.text("marq_name", name, mx1 + 24.0, 0.0, 352.0, 54.0, (42, 46, 54))
+    f.text("marq_name", name, mx1 + 21.0, 0.0, 352.0, 54.0, (42, 46, 54))
     nb = max(4, int((my1 - my0) // 110.0))
     for i in range(nb + 1):
         by = my0 + (my1 - my0) * i / nb
@@ -1101,15 +1137,17 @@ def build_premiere(b, clear, s, rng, name):
     sofa(f, mx1 - 260.0, d / 4.0, 5.0, 0.0, rng.choice(SOFA), width=210.0)
     coffee_table(f, mx1 - 120.0, -d / 4.0, 5.0, 0.0)
     coffee_table(f, mx1 - 120.0, d / 4.0, 5.0, 0.0)
-    # lit poster cases facing the entrance (-x) at the front corners, on low planter bases
+    # lit poster cases facing the entrance (-x) at the front corners: a low planter base, a dark back
+    # panel, a glowing lightbox proud of the panel and the poster art applied on the lightbox face
     pw = 170.0
     for sy in (-1.0, 1.0):
         py = sy * 240.0
         px = w / 2.0 - 420.0
         f.box("poster_base", "planter", px, py, 5.0, 55.0, 60.0, pw + 40.0)
         f.box("poster_frame", "dark_metal", px - 26.0, py, 55.0, 245.0, 8.0, pw)
-        f.box("poster_glow", "glow_warm", px - 31.0, py, 67.0, 233.0, 3.0, pw - 24.0)
-        f.box("poster_art", rng.choice(("linen_teal", "linen_navy", "awning_cream")), px - 33.0, py, 91.0, 209.0, 2.0, pw - 60.0)
+        f.box("poster_glow", "glow_warm", px - 32.0, py, 67.0, 233.0, 4.0, pw - 24.0)
+        f.box("poster_art", rng.choice(("linen_teal", "linen_navy", "awning_cream")), px - 35.0, py, 91.0, 209.0,
+              2.0, pw - 60.0)
     # front patio: bistro tables, planters, festoon strings, topiary at the entrance corners
     bistro_set(f, rng, w / 2.0 - 650.0, -280.0, 5.0, umbrella_mk="umbrella", chairs=2, yaw0=10.0)
     bistro_set(f, rng, w / 2.0 - 650.0, 280.0, 5.0, umbrella_mk="awning_navy", chairs=2, yaw0=80.0)
@@ -1124,7 +1162,7 @@ def build_premiere(b, clear, s, rng, name):
     string_lights(f, p0, p3)
     string_lights(f, p1, p2)
     string_lights(f, p2, p3)
-    bench(f, w / 2.0 - 420.0, 0.0, 5.0, 180.0)
+    bench(f, w / 2.0 - 420.0, 0.0, 5.0, 0.0)
     bump("premiere terraces")
     log(f"  premiere terrace '{name}' on {s['block']} at ({s['cx']:.0f},{s['cy']:.0f}) yaw {s['yaw']:.0f}")
 
@@ -1139,6 +1177,8 @@ def build_roof_place(b, x, y, z_roof, yaw, rng, name, kind):
     f.box("roof_deck", "deck", 0.0, 0.0, 0.5, 6.0, w, d)
     f.box("deck_trim", "dark_metal", 0.0, -d / 2.0 + 14.0, 6.0, 8.0, w, 28.0)
     f.box("deck_trim", "dark_metal", 0.0, d / 2.0 - 14.0, 6.0, 8.0, w, 28.0)
+    f.box("deck_trim", "dark_metal", -w / 2.0 + 14.0, 0.0, 6.0, 8.0, 28.0, d - 56.0)
+    f.box("deck_trim", "dark_metal", w / 2.0 - 14.0, 0.0, 6.0, 8.0, 28.0, d - 56.0)
     ex, ey = w / 2.0 - 70.0, d / 2.0 - 70.0
     glass_rail(f, -ex, ex, -ey, -ey, 6.0)
     glass_rail(f, -ex, ex, ey, ey, 6.0)
@@ -1153,7 +1193,7 @@ def build_roof_place(b, x, y, z_roof, yaw, rng, name, kind):
         bar_counter(f, -w / 2.0 + 680.0, 0.0, bar_w, 6.0)
         for i in range(6):
             bar_stool(f, -w / 2.0 + 680.0 + 125.0, -bar_w / 2.0 + 90.0 + i * (bar_w - 180.0) / 5.0, 6.0)
-        name_sign(f, "roof_name", name, -w / 2.0 + 821.0, 0.0, 246.0, 300.0, min(bar_w, 800.0), size=44.0)
+        name_sign(f, "roof_name", name, -w / 2.0 + 818.0, 0.0, 246.0, 300.0, min(bar_w, 800.0), size=44.0)
         f.light("roofbar_light", -w / 2.0 + 760.0, 0.0, 270.0, 600.0, 900.0)
         fire_pit(f, rng, 380.0, 0.0, 6.0)
         bistro_set(f, rng, 300.0, -420.0, 6.0, umbrella_mk="awning_teal", chairs=2, yaw0=30.0)
@@ -1237,7 +1277,7 @@ def place_roofs(b, clear, blocks, names):
             continue
         yaw = 0.0
         x0, x1, y0, y1 = rect_bounds(x, y, w, d, yaw)
-        if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 360.0, margin=400.0,
+        if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 420.0, margin=400.0,
                               what=f"roof place on {block} at ({x:.0f},{y:.0f},{z:.0f})"):
             continue
         flat = True
@@ -1260,10 +1300,10 @@ def place_roofs(b, clear, blocks, names):
         except Exception as e:  # noqa: BLE001
             log(f"FAILED rooftop {kind} on {block}: {e}\n{traceback.format_exc()[-1500:]}")
             SKIPPED.append(f"rooftop {kind} {block} (error)")
-            clear.claim(x0, x1, y0, y1, z + 1.0, z + 360.0)
+            clear.claim(x0, x1, y0, y1, z + 1.0, z + 420.0)
             continue
         b.merge(local)
-        clear.claim(x0, x1, y0, y1, z + 1.0, z + 360.0)
+        clear.claim(x0, x1, y0, y1, z + 1.0, z + 420.0)
         placed.append((block, x, y))
     if not placed:
         log("rooftop places: no flat free roof at least 12 x 12 m and 15 m up found, none built")
@@ -1279,8 +1319,8 @@ BUILDERS = {
 }
 SIZES = {
     "screen": [(3400.0, 2600.0, 850.0, 200.0), (2900.0, 2200.0, 850.0, 200.0), (2400.0, 1800.0, 850.0, 250.0)],
-    "cafe": [(1700.0, 1300.0, 360.0, 250.0), (1500.0, 1150.0, 360.0, 250.0), (1300.0, 1000.0, 360.0, 300.0)],
-    "lounge": [(2100.0, 1600.0, 380.0, 250.0), (1800.0, 1400.0, 380.0, 250.0)],
+    "cafe": [(1700.0, 1300.0, 400.0, 250.0), (1500.0, 1150.0, 400.0, 250.0), (1300.0, 1000.0, 400.0, 300.0)],
+    "lounge": [(2100.0, 1600.0, 400.0, 250.0), (1800.0, 1400.0, 400.0, 250.0)],
     "premiere": [(1900.0, 1500.0, 420.0, 250.0), (1600.0, 1250.0, 420.0, 250.0)],
 }
 
