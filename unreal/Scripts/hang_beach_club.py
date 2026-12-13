@@ -66,6 +66,16 @@ removed except hbcx_* actors from a previous run of this script.
 Run in the live editor (PC session only, after jobs 10 and 13):
     py "Scripts/hang_beach_club.py"
 Log: hang_beach_club.txt next to this script. Safe to re-run (destroys only hbcx_* first).
+
+Photoreal pass (SWARM.md job 463, Dec 13): floor traces start just above the boardwalk instead of from
+the sky; colliding pieces were separated - umbrella base vs side-table base, fire-ring blocks vs
+armchair seats (the blocks are 46-59 cm now; they were up to 1 m long and filled each other's space),
+cabana curtains kept inside their posts, string-light poles off the tray edge and the planters, the
+cushion stack off the lifeguard legs, the daybed shrub planter out of the daybed, the cabana lanterns
+off the tray edge; the daybed pillow and side-table bottles rest on what they sit on instead of
+floating; the back-bar shelves stop at the backing glass and carry warm LED strips so the glass reads
+lit; the lounge lanterns stand on the rug; the sand is a paler beach tone and the amber bottle is a
+rose glass (no browns). Only hbcx_* actors are destroyed, nothing is hidden, nothing else is touched.
 """
 
 import math
@@ -113,6 +123,8 @@ PALM = "/Game/Exterior/Props/SM_ext_palm"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 SAND_UP = 6.5           # sand top this far above the traced deck paving (tray bottom is 0.5 over it)
+DECK_TRACE_TOP = -3600.0  # ground traces start ~1 m above the boardwalk paving (about -3698.6), never from the sky:
+                         # a trace from z 60000 would hit whatever hangs above the deck instead of the deck
 
 
 def log(msg):
@@ -551,7 +563,7 @@ n = saturate(n * 1.07);
 SAND_CODE = SAND_NOISE.replace("SCALE", "0.045") + """
 float3 pg = WP * 0.6;
 float grain = frac(sin(dot(floor(pg), float3(12.9898, 78.233, 37.719))) * 43758.5453);
-float3 col = float3(0.50, 0.42, 0.28) * (0.84 + 0.32 * n) * (0.93 + 0.14 * grain);
+float3 col = float3(0.58, 0.52, 0.39) * (0.84 + 0.32 * n) * (0.93 + 0.14 * grain);
 float fleck = frac(sin(dot(floor(WP * 1.4), float3(31.7, 11.3, 57.1))) * 24634.63);
 col = lerp(col, col * 0.55, step(0.965, fleck));
 col = lerp(col, col * 1.18, step(fleck, 0.03));
@@ -602,7 +614,7 @@ def build_materials():
     MAT["sand"] = make_sand()
     bump("materials_made")
     specs = {   # key: (fallback name, rgb linear, rough, metal, emit)
-        "sand_wet": ("M_Hbcx_SandWet", (0.21, 0.17, 0.11), 0.45, 0.0, 0.0),
+        "sand_wet": ("M_Hbcx_SandWet", (0.25, 0.22, 0.17), 0.45, 0.0, 0.0),
         "canvas_white": ("M_Hbcx_CanvasWhite", (0.80, 0.79, 0.74), 0.9, 0.0, 0.0),
         "canvas_teal": ("M_Hbcx_CanvasTeal", (0.02, 0.23, 0.26), 0.88, 0.0, 0.0),
         "canvas_navy": ("M_Hbcx_CanvasNavy", (0.015, 0.035, 0.10), 0.88, 0.0, 0.0),
@@ -620,7 +632,7 @@ def build_materials():
         "flame_o": ("M_Hbcx_FlameOrange", (1.0, 0.36, 0.05), 0.4, 0.0, 3.0),
         "flame_y": ("M_Hbcx_FlameYellow", (1.0, 0.72, 0.25), 0.4, 0.0, 4.0),
         "bottle_teal": ("M_Hbcx_BottleTeal", (0.02, 0.13, 0.10), 0.15, 0.0, 0.7),
-        "bottle_amber": ("M_Hbcx_BottleAmber", (0.30, 0.12, 0.02), 0.15, 0.0, 0.7),
+        "bottle_rose": ("M_Hbcx_BottleRose", (0.30, 0.09, 0.12), 0.15, 0.0, 0.7),
         "bottle_white": ("M_Hbcx_BottleWhite", (0.55, 0.54, 0.50), 0.2, 0.0, 0.4),
         "led_warm": ("M_Hbcx_LedWarm", (1.0, 0.62, 0.30), 0.5, 0.0, 6.0),
     }
@@ -703,9 +715,9 @@ def sand_tray(f):
     f.put("sand", MESH["slab"], MAT["sand"], -30.0, 0.0, -3.0, sx=3.1, sy=11.2, sz=1.0, shadow=False)
     f.put("sand_wet", MESH["slab"], MAT["sand_wet"], 155.0, 0.0, -3.8, sx=0.6, sy=11.2, sz=1.0, shadow=False)
     for lx in (-195.0, 195.0):
-        f.put("tray_edge", MESH["beam"], MAT["deck_edge"], lx, 0.0, -0.5, sx=1.0, sy=11.2, sz=1.0)
+        f.put("tray_edge", MESH["beam"], MAT["deck_edge"], lx, 0.0, -1.0, sx=1.0, sy=11.2, sz=1.0)
     for ly in (-570.0, 570.0):
-        f.put("tray_edge", MESH["beam"], MAT["deck_edge"], 0.0, ly, -0.5, dyaw=90.0, sx=1.0, sy=3.7, sz=1.0)
+        f.put("tray_edge", MESH["beam"], MAT["deck_edge"], 0.0, ly, -1.0, dyaw=90.0, sx=1.0, sy=3.7, sz=1.0)
     bump("sand_trays")
 
 
@@ -752,10 +764,11 @@ def planter(f, lx, ly, dyaw, kind):
             bump("shrubs")
 
 
-def lantern_ground(f, lx, ly):
-    f.put("lantern_base", MESH["disc"], MAT["black"], lx, ly, -1.0, sx=0.7, sy=0.7, sz=1.0)
-    f.put("lantern_bulb", MESH["bulb"], MAT["bulb"], lx, ly, 14.0, sx=1.5, sy=1.5, sz=1.5, shadow=False)
-    f.put("lantern_cap", MESH["disc"], MAT["black"], lx, ly, 24.0, sx=0.7, sy=0.7, sz=1.0)
+def lantern_ground(f, lx, ly, base=-1.0):
+    """Ground lantern; base is the disc bottom (raise it when it stands on a rug)."""
+    f.put("lantern_base", MESH["disc"], MAT["black"], lx, ly, base, sx=0.7, sy=0.7, sz=1.0)
+    f.put("lantern_bulb", MESH["bulb"], MAT["bulb"], lx, ly, base + 15.0, sx=1.5, sy=1.5, sz=1.5, shadow=False)
+    f.put("lantern_cap", MESH["disc"], MAT["black"], lx, ly, base + 24.0, sx=0.7, sy=0.7, sz=1.0)
     bump("lanterns")
 
 
@@ -765,13 +778,14 @@ def side_table(f, lx, ly, with_bottle=True):
     f.put("table_top", MESH["disc"], MAT["stone_white"], lx, ly, 54.0, sx=0.85, sy=0.85, sz=1.0)
     bump("side_tables")
     if with_bottle:
-        f.put("bottle_counter", MESH["bottle"], MAT["bottle_teal"], lx + 8.0, ly - 6.0, 61.5,
+        f.put("bottle_counter", MESH["bottle"], MAT["bottle_teal"], lx + 8.0, ly - 6.0, 60.9,
               dyaw=f.rng.uniform(0.0, 360.0), sx=0.9, sy=0.9, sz=0.9, shadow=False)
         bump("bottles")
 
 
 def umbrella(f, lx, ly, canopy_mat, canopy_key):
-    f.put("umbrella_base", MESH["disc"], MAT["grey_base"], lx, ly, -1.0, sx=1.6, sy=1.6, sz=1.4)
+    # 92 cm cast base: it is 90 cm from the side-table base, clear of it (a 1.6 base overlapped it by 23 cm)
+    f.put("umbrella_base", MESH["disc"], MAT["grey_base"], lx, ly, -1.0, sx=1.0, sy=1.0, sz=1.4)
     f.put("umbrella_pole", MESH["post"], MAT["white_paint"], lx, ly, -2.0, sx=1.3, sy=1.3, sz=2.35)
     f.put(canopy_key, MESH["canopy"], canopy_mat, lx, ly, 228.0, sx=1.15, sy=1.15, sz=1.0)
     f.put("umbrella_finial", MESH["bulb"], MAT["white_paint"], lx, ly, 272.0, sx=0.7, sy=0.7, sz=0.7, shadow=False)
@@ -787,7 +801,7 @@ def daybed(f, lx, ly, cushion_mat, cushion_key, pillow_mat, pillow_key):
     for a in (-80.0, -40.0, 0.0, 40.0, 80.0):
         f.put("bed_slat", MESH["slat"], MAT["white_paint"], lx + a, ly, 44.5, sx=1.0, sy=1.05, sz=1.0)
     f.put(cushion_key, MESH["cushion"], cushion_mat, lx, ly, 57.5, dyaw=90.0, sx=0.95, sy=1.0, sz=1.0)
-    f.put(pillow_key, MESH["cushionsq"], pillow_mat, lx - 58.0, ly, 79.0, dyaw=90.0, sx=0.9, sy=0.9, sz=0.9)
+    f.put(pillow_key, MESH["cushionsq"], pillow_mat, lx - 58.0, ly, 77.6, dyaw=90.0, sx=0.9, sy=0.9, sz=0.9)
     for b in (-45.0, 45.0):
         f.put("bed_headpost", MESH["fin"], MAT["black"], lx - 108.0, ly + b, 48.0, sx=1.2, sy=1.2, sz=100.0 / 110.0)
     f.put("bed_headboard", MESH["headboard"], MAT["grey_base"], lx - 100.0, ly, 75.0, sx=1.0, sy=1.0, sz=1.0)
@@ -806,10 +820,12 @@ def cabana(f, cx, cy, roof_mat, roof_key, curtain_mat, curtain_key, cushion_mat,
     for b in (-125.0, 125.0):
         f.put("cabana_beam_x", MESH["beam"], MAT["white_paint"], cx, cy + b, 258.0, dyaw=90.0, sx=1.4, sy=1.82, sz=1.4)
     f.put(roof_key, MESH["slab"], roof_mat, cx, cy, 270.0, sx=2.5, sy=3.1, sz=1.0)
-    # back curtain (land side) and side curtains; the water side stays open
-    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 105.0, cy, 141.0, sx=1.0, sy=0.86, sz=1.47)
+    # back curtain (land side) and side curtains; the water side stays open. They hang from the beams
+    # to the sand (a 1.47 curtain stopped 31 cm above the sand and read as floating) and stay inside
+    # the posts (a 0.86/0.75 curtain ran through them).
+    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 105.0, cy, 125.0, sx=1.0, sy=0.82, sz=1.68)
     for b in (-125.0, 125.0):
-        f.put(curtain_key, MESH["curtain"], curtain_mat, cx, cy + b, 141.0, dyaw=90.0, sx=1.0, sy=0.75, sz=1.47)
+        f.put(curtain_key, MESH["curtain"], curtain_mat, cx, cy + b, 125.0, dyaw=90.0, sx=1.0, sy=0.68, sz=1.68)
     # hanging lantern from the front beam
     f.put("cabana_lantern_wire", MESH["fin"], MAT["black"], cx + 105.0, cy, 233.0, sx=0.4, sy=0.4, sz=0.3, shadow=False)
     f.put("cabana_lantern", MESH["bulb"], MAT["bulb"], cx + 105.0, cy, 212.0, sx=1.3, sy=1.3, sz=1.3, shadow=False)
@@ -876,7 +892,7 @@ def string_lights(f, corners, pole_h=320.0):
     tops = []
     for (lx, ly) in corners:
         f.put("string_pole", MESH["post"], MAT["black"], lx, ly, -2.0, sx=1.4, sy=1.4, sz=pole_h / 100.0)
-        f.put("string_base", MESH["disc"], MAT["black"], lx, ly, -1.0, sx=1.1, sy=1.1, sz=1.0)
+        f.put("string_base", MESH["disc"], MAT["black"], lx, ly, -1.0, sx=0.7, sy=0.7, sz=1.0)
         tops.append((lx, ly, pole_h - 5.0))
         bump("string_poles")
     for i in range(len(tops)):
@@ -914,7 +930,7 @@ def build_daybeds(f):
     lantern_ground(f, 140.0, -180.0)
     lantern_ground(f, 140.0, 180.0)
     planter(f, 150.0, -480.0, 0.0, "palm")
-    planter(f, -150.0, 480.0, 0.0, "shrub")
+    planter(f, 150.0, 0.0, 0.0, "shrub")   # was (-150, 480), where it ran into the daybed at ly 360
     corner_sign(f, f.place_name or "DAYBED TERRACE", z_panel=205.0, size=28.0)
     add_light(f, "light_daybeds", 20.0, 0.0, 210.0, 60.0, 900.0)
 
@@ -926,8 +942,8 @@ def build_cabanas(f):
     cabana(f, -20.0, 285.0, MAT["canvas_teal"], "cabana_roof_teal", MAT["canvas_white"], "curtain_white",
            MAT["cushion_teal"], "cushion_teal", MAT["towel_white"], "pillow_white")
     planter(f, 145.0, 0.0, 0.0, "shrub")
-    lantern_ground(f, 160.0, -480.0)
-    lantern_ground(f, 160.0, 480.0)
+    lantern_ground(f, 140.0, -480.0)
+    lantern_ground(f, 140.0, 480.0)
     corner_sign(f, f.place_name or "SOLMARA CABANAS", z_panel=305.0, size=30.0)
     add_light(f, "light_cabanas", 40.0, 0.0, 230.0, 70.0, 950.0)
 
@@ -935,12 +951,13 @@ def build_cabanas(f):
 def fire_pit(f):
     for i in range(9):
         phi = 2.0 * math.pi * i / 9.0
-        lx, ly = 85.0 * math.cos(phi), 85.0 * math.sin(phi)
-        s = f.rng.uniform(0.9, 1.2)
+        lx, ly = 80.0 * math.cos(phi), 80.0 * math.sin(phi)
+        # 46-59 cm ring blocks (was 84-100 cm: they filled each other's space)
+        s = f.rng.uniform(0.55, 0.7)
         f.put("fire_stone", MESH["stone"], MAT["stone_white"], lx, ly, 14.0,
               dyaw=math.degrees(phi) + 90.0, sx=s, sy=s, sz=s * f.rng.uniform(0.85, 1.1))
         bump("fire_stones")
-    f.put("fire_bowl", MESH["bowl"], MAT["black"], 0.0, 0.0, 6.0, sx=1.15, sy=1.15, sz=1.1)
+    f.put("fire_bowl", MESH["bowl"], MAT["black"], 0.0, 0.0, 6.0, sx=1.05, sy=1.05, sz=1.1)
     f.put("fire_coal", MESH["disc"], MAT["coal"], 0.0, 0.0, 24.0, sx=0.85, sy=0.85, sz=1.0, shadow=False)
     for ang in (20.0, 80.0, 140.0):
         r = math.radians(ang)
@@ -959,12 +976,13 @@ def build_firepit(f):
     sand_tray(f)
     fire_pit(f)
     # two sofas along the shore facing each other across the fire, armchairs at the land/water ends;
-    # every footprint stays inside the sand tray (lx -185..185, ly -560..560)
+    # every footprint stays inside the sand tray (lx -185..185, ly -560..560). The stone ring (outer
+    # 99.6) clears the armchair seat bases (inner edge 104.6).
     sofa(f, 0.0, -190.0, 90.0)
     sofa(f, 0.0, 190.0, 270.0)
     armchair(f, -145.0, 0.0, 0.0)
     armchair(f, 145.0, 0.0, 180.0)
-    string_lights(f, [(-165.0, -520.0), (165.0, -520.0), (165.0, 520.0), (-165.0, 520.0)])
+    string_lights(f, [(-150.0, -520.0), (150.0, -520.0), (150.0, 520.0), (-150.0, 520.0)])
     corner_sign(f, "FIRE PIT LOUNGE", z_panel=205.0, size=28.0, ly_c=0.0)
     add_light(f, "light_firepit", 0.0, 0.0, 240.0, 60.0, 950.0)
 
@@ -983,7 +1001,7 @@ def build_lifeguard(f):
         f.put("guard_step", MESH["slab"], MAT["deck_edge"], lx, 0.0, (top - 2.0) / 2.0,
               sx=0.3, sy=0.9, sz=(top + 2.0) / 6.0)
         bump("guard_steps")
-    f.put("guard_seat", MESH["cushionsq"], MAT["pillow_coral"], -12.0, 0.0, 196.0, sx=1.0, sy=1.0, sz=1.0)
+    f.put("guard_seat", MESH["cushionsq"], MAT["pillow_coral"], -12.0, 0.0, 195.5, sx=1.0, sy=1.0, sz=1.0)
     f.put("guard_back", MESH["backcush"], MAT["pillow_coral"], -42.0, 0.0, 222.0, sx=1.0, sy=0.55, sz=1.0)
     for a in (-42.0, 42.0):
         for b in (-42.0, 42.0):
@@ -993,10 +1011,10 @@ def build_lifeguard(f):
     f.put("guard_board_stripe", MESH["slab"], MAT["pillow_coral"], 77.0, 128.0, 190.0, sx=0.05, sy=0.5, sz=2.2, shadow=False)
     for i in range(3):
         if i % 2:
-            f.put("stack_teal", MESH["cushion"], MAT["cushion_teal"], -95.0, 135.0, 12.0 + i * 23.0,
+            f.put("stack_teal", MESH["cushion"], MAT["cushion_teal"], -115.0, 155.0, 11.0 + i * 21.5,
                   dyaw=90.0 + i * 7.0, sx=0.95, sy=1.0, sz=1.0)
         else:
-            f.put("stack_white", MESH["cushion"], MAT["cushion_white"], -95.0, 135.0, 12.0 + i * 23.0,
+            f.put("stack_white", MESH["cushion"], MAT["cushion_white"], -115.0, 155.0, 11.0 + i * 21.5,
                   dyaw=90.0 + i * 7.0, sx=0.95, sy=1.0, sz=1.0)
         bump("guard_stacked_cushions")
     # the stand's own name board, facing the water
@@ -1020,7 +1038,7 @@ def bar_counter(f, lx, length, with_stools):
           sx=0.06, sy=length / 100.0, sz=0.4, shadow=False)
     f.put("bar_rail", MESH["tube"], MAT["steel"], lx + 58.0, 0.0, 28.0, sx=0.8, sy=length / 100.0, sz=0.8)
     for ly in range(int(-length / 2 + 60.0), int(length / 2 - 40.0), 180):
-        seg_post(f, "bar_rail_bracket", MAT["steel"], (lx + 34.0, float(ly), 28.0), (lx + 58.0, float(ly), 28.0), 0.55)
+        seg_post(f, "bar_rail_bracket", MAT["steel"], (lx + 30.0, float(ly), 28.0), (lx + 58.0, float(ly), 28.0), 0.55)
         bump("bar_rail_brackets")
     bump("bars")
     if with_stools:
@@ -1033,22 +1051,28 @@ def bar_counter(f, lx, length, with_stools):
             bump("bar_stools")
 
 
-def back_bar(f, lx, length, shelves=3):
-    """Back-bar cabinet, glass backing, lit bottle shelves, uprights (main bar and tiki variant)."""
+def back_bar(f, lx, length, shelves=3, up_top=305.0):
+    """Back-bar cabinet, glass backing, lit bottle shelves, uprights (main bar and tiki variant).
+    up_top is the upright top: the tiki canopy sits just above it."""
     f.put("backbar_cabinet", MESH["cabinet"], MAT["dark_panel"], lx, 0.0, 44.0, sx=1.0, sy=length / 100.0, sz=1.0)
     f.put("backbar_top", MESH["slab"], MAT["grey_base"], lx, 0.0, 92.0, sx=0.5, sy=length / 100.0, sz=0.5)
     f.put("backbar_glass", MESH["glasspanel"], MAT["glass"], lx - 17.0, 0.0, 195.0, sx=1.0, sy=length / 100.0, sz=1.3)
     for sgn in (-1.0, 1.0):
-        f.put("backbar_upright", MESH["fin"], MAT["black"], lx - 8.0, sgn * (length / 2 - 20.0), 160.0,
-              sx=1.4, sy=1.4, sz=290.0 / 110.0)
-    mats = [(MAT["bottle_teal"], "bottle_teal"), (MAT["bottle_amber"], "bottle_amber"),
+        f.put("backbar_upright", MESH["fin"], MAT["black"], lx - 8.0, sgn * (length / 2 - 20.0), (up_top + 15.0) / 2.0,
+              sx=1.4, sy=1.4, sz=(up_top - 15.0) / 110.0)
+    mats = [(MAT["bottle_teal"], "bottle_teal"), (MAT["bottle_rose"], "bottle_rose"),
             (MAT["bottle_white"], "bottle_white")]
     for si in range(shelves):
         sz_ = 150.0 + si * 45.0
-        f.put("backbar_shelf", MESH["slab"], MAT["steel"], lx - 3.0, 0.0, sz_, sx=0.3, sy=length / 100.0, sz=0.4)
+        f.put("backbar_shelf", MESH["slab"], MAT["steel"], lx - 3.0, 0.0, sz_, sx=0.26, sy=length / 100.0, sz=0.4)
+        # warm LED strip along the back of each shelf, behind the bottles: the back-bar glass reads lit
+        f.put("backbar_led", MESH["slab"], MAT["led_warm"], lx - 9.0, 0.0, sz_ + 1.5,
+              sx=0.05, sy=length / 100.0, sz=0.12, shadow=False)
+        bump("backbar_leds")
         for i, ly in enumerate(range(int(-length / 2 + 45.0), int(length / 2 - 40.0), 52)):
             bm, bk = mats[(i + si) % 3]
-            f.put(bk, MESH["bottle"], bm, lx - 3.0, float(ly) + (si % 2) * 17.0, sz_ + 1.2,
+            # bottle base 0.3 cm into the shelf: it used to sit exactly on it (coplanar)
+            f.put(bk, MESH["bottle"], bm, lx - 3.0, float(ly) + (si % 2) * 17.0, sz_ + 0.9,
                   dyaw=f.rng.uniform(0.0, 360.0), sx=0.95, sy=0.95, sz=f.rng.uniform(0.9, 1.12), shadow=False)
             bump("bottles")
 
@@ -1074,7 +1098,7 @@ def build_bar_main(f):
     f.put("main_sign_panel", MESH["signpanel"], MAT["dark_panel"], -178.0, 0.0, 332.0, sx=1.0, sy=1.0, sz=1.0)
     add_text(f, "main_sign_text", "SOLMARA BEACH CLUB", -170.0, 0.0, 332.0, 58.0)
     for ly in (-220.0, 0.0, 220.0):
-        f.put("bottle_amber", MESH["bottle"], MAT["bottle_amber"], -18.0, ly, 126.5, sx=0.85, sy=0.85, sz=0.85, shadow=False)
+        f.put("bottle_rose", MESH["bottle"], MAT["bottle_rose"], -18.0, ly, 125.8, sx=0.85, sy=0.85, sz=0.85, shadow=False)
         bump("bottles")
     lantern_ground(f, 150.0, -480.0)
     planter(f, 150.0, 480.0, 0.0, "palm")
@@ -1085,7 +1109,7 @@ def build_bar_main(f):
 def build_bar_tiki(f):
     sand_tray(f)
     bar_counter(f, -30.0, 700.0, True)
-    back_bar(f, -165.0, 640.0, shelves=2)
+    back_bar(f, -165.0, 640.0, shelves=2, up_top=277.0)
     for a in (-165.0, 60.0):
         for b in (-320.0, 320.0):
             f.put("tiki_post", MESH["fin"], MAT["black"], a, b, 138.0, sx=1.5, sy=1.5, sz=280.0 / 110.0)
@@ -1097,8 +1121,8 @@ def build_bar_tiki(f):
         f.put("tiki_slat", MESH["beam"], MAT["deck_edge"], -52.0, float(ly), 283.0, dyaw=90.0, sx=0.8, sy=2.4, sz=0.8)
         bump("tiki_slats")
     f.put("tiki_canopy", MESH["slab"], MAT["canvas_teal"], -52.0, 0.0, 290.0, sx=2.55, sy=7.0, sz=1.0)
-    f.put("tiki_sign_panel", MESH["signpanel"], MAT["dark_panel"], 68.0, 0.0, 238.0, sx=1.0, sy=0.72, sz=0.9)
-    add_text(f, "tiki_sign_text", "PAU HANA TIKI", 76.0, 0.0, 238.0, 46.0)
+    f.put("tiki_sign_panel", MESH["signpanel"], MAT["dark_panel"], 68.0, 0.0, 233.5, sx=1.0, sy=0.72, sz=0.9)
+    add_text(f, "tiki_sign_text", "PAU HANA TIKI", 76.0, 0.0, 233.5, 46.0)
     for ly in (-160.0, 0.0, 160.0):
         f.put("tiki_bulb", MESH["bulb"], MAT["bulb"], 58.0, ly, 259.0, sx=0.8, sy=0.8, sz=0.8, shadow=False)
         bump("tiki_bulbs")
@@ -1110,21 +1134,21 @@ def build_bar_tiki(f):
 def build_lounge(f):
     sand_tray(f)
     # rug: two stacked slabs under the seating (tops a few cm apart, never coplanar)
-    f.put("lounge_rug", MESH["slab"], MAT["cushion_navy"], 0.0, 0.0, 2.5, sx=3.2, sy=7.6, sz=0.85, shadow=False)
-    f.put("lounge_rug_in", MESH["slab"], MAT["cushion_teal"], 0.0, 0.0, 6.0, sx=2.7, sy=7.0, sz=0.6, shadow=False)
+    f.put("lounge_rug", MESH["slab"], MAT["cushion_navy"], 0.0, 0.0, 2.5, sx=3.2, sy=5.8, sz=0.85, shadow=False)
+    f.put("lounge_rug_in", MESH["slab"], MAT["cushion_teal"], 0.0, 0.0, 6.0, sx=2.7, sy=5.2, sz=0.6, shadow=False)
     sofa(f, -135.0, 0.0, 0.0)
     sofa(f, 135.0, 0.0, 180.0)
     # low table between the sofas, on the rug (post planted in the rug, top on the post)
     f.put("lounge_table_post", MESH["post"], MAT["black"], 7.0, 0.0, 6.0, sx=1.1, sy=1.1, sz=0.42)
     f.put("lounge_table_top", MESH["disc"], MAT["stone_white"], 7.0, 0.0, 48.0, sx=1.5, sy=1.5, sz=1.0)
-    f.put("lounge_table_book", MESH["slab"], MAT["pillow_coral"], 2.0, -18.0, 56.5, sx=0.28, sy=0.22, sz=0.35, shadow=False)
-    lantern_ground(f, -120.0, -300.0)
-    lantern_ground(f, 120.0, 300.0)
-    lantern_ground(f, 120.0, -300.0)
+    f.put("lounge_table_book", MESH["slab"], MAT["pillow_coral"], 2.0, -18.0, 55.9, sx=0.28, sy=0.22, sz=0.35, shadow=False)
+    lantern_ground(f, -120.0, -250.0, base=7.8)
+    lantern_ground(f, 120.0, 250.0, base=7.8)
+    lantern_ground(f, 120.0, -250.0, base=7.8)
     planter(f, 150.0, -480.0, 0.0, "palm")
     planter(f, 150.0, 480.0, 0.0, "palm")
     planter(f, -150.0, 480.0, 0.0, "shrub")
-    string_lights(f, [(-165.0, -380.0), (165.0, -380.0), (165.0, 380.0), (-165.0, 380.0)])
+    string_lights(f, [(-145.0, -330.0), (145.0, -330.0), (145.0, 330.0), (-145.0, 330.0)])
     corner_sign(f, "SUNSET LOUNGE", z_panel=205.0, size=28.0, ly_c=0.0)
     add_light(f, "light_lounge", 10.0, 0.0, 230.0, 65.0, 950.0)
 
@@ -1199,7 +1223,7 @@ def sample_ground(clear, x0, x1, y0, y1):
     pts = [(xs[0], ys[0]), (xs[1], ys[0]), (xs[1], ys[1]), (xs[0], ys[1]), (xs[2], ys[2])]
     zs = []
     for (x, y) in pts:
-        z = clear.ground(x, y)
+        z = clear.ground(x, y, DECK_TRACE_TOP)
         if z is None:
             return None
         zs.append(z)
