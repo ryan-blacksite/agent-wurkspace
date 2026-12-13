@@ -7,6 +7,9 @@ is what stops two workers taking the same job, so always claim before you start.
 Before you hand in, do the self-review passes in `RULES.md` (at least one bug pass and one cleanup pass, held to the
 photoreal bar) and list what each pass found. A script handed in without them goes back to the worker.
 
+**Dec 13, Ryan: no final passes on the city yet.** He'll clean up and move things around first. Until he says so, no
+city job goes to `cleanup` or `final`: no Kori/Astra, no Fable finish. Build-out, fix jobs and photoreal passes go on.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
@@ -77,6 +80,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 204 | `pass_rw_island` | River Walk: photoreal pass on rw_island.py (job 57): island shops, plaza, fountain, The Halo | `rwi_` | `City/RiverWalk/Island` | | open |
 | 205 | `pass_rw_streets` | River Walk: photoreal pass on rw_streets.py (job 59): the promenade along the top, railings, lamps, signs | `rws_` | `City/RiverWalk/Streets` | | open |
 | 206 | `pass_rw_banks` | River Walk: photoreal pass on rw_banks.py (job 55): walls, walkways, stairs, bridges, the overlook | `rwb_` | `City/RiverWalk/Banks` | | open |
+| 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | open |
+| 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -212,11 +217,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | open |
 | 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | open |
 | 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | done (#420) |
-| 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | open |
-| 196 | `r3_music` | Music Row: a concert hall, live music bar rows with marquees, jazz clubs, record store rows, music lofts | `musx_` | `City/Ring3/Music` | 190 (PC order) | open |
+| 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | done (#423) |
+| 196 | `r3_music` | Music Row: a concert hall, live music bar rows with marquees, jazz clubs, record store rows, music lofts | `musx_` | `City/Ring3/Music` | 190 (PC order) | done (#427) |
 | 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | open |
 | 198 | `r3_resort` | The Lagoon Resort: a huge lagoon pool with sand edges, resort hotels, cabana rows, a beach club, villas | `rsrx_` | `City/Ring3/Resort` | 190 (PC order) | open |
-| 199 | `fix_pass_r2_sports` | Fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | open |
+| 199 | `fix_pass_r2_sports` | Fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | done (#422) |
 | 200 | `fix_r3_fashion` | Fix on r3_fashion.py (base: main): see Fix jobs | `fshx_` | `City/Ring3/Fashion` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
@@ -411,6 +416,10 @@ over its original name when it merged. For 132 onward, edit the original script 
 **199 fix_pass_r2_sports.** The aquatic hall's new inner side-wall panes are offset along local y, which runs along the hall on the turned long walls, so they sit inside the outer glass. Offset them along local x, toward the hall, to leave a real double-glazing gap.
 
 **200 fix_r3_fashion.** (a) The flagship, hotel and gallery build depth on local x and width on local y, but `find_lot`, the plinth and the clearance claims get `(W, D)` the other way round, so the buildings overhang their plinths unchecked; the rooftop terraces also use width on x and hang past their roofs (hotel terrace to x 1900 over a crown ending at 920). Keep lot, plinth, claims and terraces in the building's own axes. (b) The window and entry frames are solid black-metal boxes in front of the glass, hiding every lit window and glass door. Build them from perimeter bars (or put a backing panel behind the glass instead).
+
+**207 fix_r3_market.** (a) The full-size `loft_core` cube fills the lofts' ground floor up to the facade, hiding the recessed shopfronts behind solid render; split it into walls round the openings or move its front back behind the shops. (b) On slopes the market hall's entrance steps are always rejected by the hall's own claim (claimed 20 cm out, steps start 4 cm out); check the steps before claiming, or claim them together.
+
+**208 fix_r3_music.** (a) The live rows, jazz club, record row and lofts build depth on local x and width on local y, but `find_lot`, `plinth` and `claim_site` get them the other way round, so row ends hang off their plinths unchecked; keep all of them in the building's own axes. (b) `upper_windows` puts a solid black-metal box over every pane; build the frame from perimeter bars so lit windows show.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
