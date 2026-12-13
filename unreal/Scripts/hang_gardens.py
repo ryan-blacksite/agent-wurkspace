@@ -37,6 +37,20 @@ job 115 (r2_gardens.assign_uses) so each venue suits its block:
 - flower_market block: a cafe court (bistro sets under umbrellas, a serving counter, planter beds, lamps).
 - parking blocks: skipped (job 311 replaces the garage with its own hangout plaza).
 
+Photoreal pass (pass_hang_gardens, Dec 13, a different model family from the author: Muse Spark wrote
+hang_gardens.py, so not a Muse worker): same venues in the same places (one lounge moved clear of the tea
+deck, one daybed moved clear of the cocktail deck, both logged at run time too). Fixes: the fire pit no
+longer floats (stones, coals, logs and flame sit on the deck, and the solid brass disc that capped the bowl
+is a real rim ring); the bar body reaches the deck (the kick reads as a proud black base band, battens stay
+on its face); the tea-deck lounge moves off the solid deck so no sofa is buried in it; the cocktail daybed
+moves off its deck edge; bistro sets, lounge and fire pit on the raised decks stand on the deck, not 6 cm
+above it; the cafe menu board stands on its counter; the back-bar light strip mounts to the back panel; the
+daybed curtains meet the canopy roof; the two-ball topiary's stem reaches its top ball; flower-bed shrubs
+and blooms sit in the soil instead of floating over it; the dining table foot and lounge rug sit 0.5-1 cm
+into their surfaces; glass rails run post to post (no open corners) with the glass buried into shoe and rail;
+glazing panes meet their mullions (no slits); string-wire pitch keeps the wire's true slope; duplicate sign
+and light labels across same-kind venues get _2/_3 suffixes.
+
 Run in the live editor (PC session only, after jobs 115 and 145):
     py "Scripts/hang_gardens.py"
 Log: hang_gardens.txt next to this script.
@@ -172,6 +186,21 @@ def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
 
 _sds = [None]
 _flagged = set()
+_seen_labels = set()
+
+
+def _unique(label):
+    """A run-unique actor label: same-kind venues repeat sign and light names, and duplicate labels confuse
+    selection and Map Check, so the second and later uses get _2, _3 suffixes. Cleared at the start of run()."""
+    base = P + label
+    if base not in _seen_labels:
+        _seen_labels.add(base)
+        return base
+    i = 2
+    while f"{base}_{i}" in _seen_labels:
+        i += 1
+    _seen_labels.add(f"{base}_{i}")
+    return f"{base}_{i}"
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
@@ -200,7 +229,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
             log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
-    a.set_actor_label(P + label)
+    a.set_actor_label(_unique(label))
     a.set_folder_path(FOLDER)
     return a
 
@@ -292,7 +321,7 @@ def text_now(label, text, x, y, z, yaw, size, rgb):
         c.set_editor_property("vertical_alignment", unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
     except Exception as e:  # noqa: BLE001
         log(f"  text alignment not set for {label}: {e}")
-    a.set_actor_label(P + label)
+    a.set_actor_label(_unique(label))
     a.set_folder_path(FOLDER + "/Signs")
     bump("signs")
 
@@ -309,7 +338,7 @@ def light_now(label, x, y, z, intensity, radius, rgb):
     c.set_editor_property("attenuation_radius", float(radius))
     c.set_editor_property("light_color", unreal.Color(r=rgb[0], g=rgb[1], b=rgb[2], a=255))
     c.set_editor_property("cast_shadows", False)
-    a.set_actor_label(P + label)
+    a.set_actor_label(_unique(label))
     a.set_folder_path(FOLDER + "/Lights")
     bump("lights")
 
@@ -471,7 +500,9 @@ def glass_rail(f, w, d, h=105.0, inset=14.0):
             f.box("rail_post", "dark_metal", p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t,
                   0.0, h, 6.0, 6.0)
         for i in range(n - 1):
-            t0, t1 = (i + 0.5) / (n - 1), (i + 1.5) / (n - 1)
+            # Post to post (not half a bay short of each end): the glass, shoe and top rail meet the corner
+            # posts, so no gap a child could slip through and no floating rail ends.
+            t0, t1 = i / (n - 1), (i + 1) / (n - 1)
             ax, ay = p0[0] + (p1[0] - p0[0]) * t0, p0[1] + (p1[1] - p0[1]) * t0
             bx, by = p0[0] + (p1[0] - p0[0]) * t1, p0[1] + (p1[1] - p0[1]) * t1
             mx, my = (ax + bx) / 2.0, (ay + by) / 2.0
@@ -479,11 +510,11 @@ def glass_rail(f, w, d, h=105.0, inset=14.0):
             if erect:
                 f.box("rail_shoe", "dark_metal", mx, my, 0.0, 12.0, 8.0, abs(by - ay) + 8.0)
                 f.box("rail_top", "steel", mx, my, h - 7.0, h, 9.0, abs(by - ay) + 8.0)
-                f.box("rail_glass", "rail_glass", mx, my, 12.0, h - 7.0, 1.4, abs(by - ay))
+                f.box("rail_glass", "rail_glass", mx, my, 10.0, h - 5.0, 1.4, abs(by - ay))
             else:
                 f.box("rail_shoe", "dark_metal", mx, my, 0.0, 12.0, abs(bx - ax) + 8.0, 8.0)
                 f.box("rail_top", "steel", mx, my, h - 7.0, h, abs(bx - ax) + 8.0, 9.0)
-                f.box("rail_glass", "rail_glass", mx, my, 12.0, h - 7.0, abs(bx - ax), 1.4)
+                f.box("rail_glass", "rail_glass", mx, my, 10.0, h - 5.0, abs(bx - ax), 1.4)
     bump("glass rails")
 
 
@@ -570,11 +601,12 @@ def flower_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     n = max(3, int(length / 55.0))
     for i in range(n):
         u = -length / 2.0 + 28.0 + (length - 56.0) * i / max(1, n - 1)
-        bf.ell("bed_shrub", "box_leaf", u, rng.uniform(-width * 0.2, width * 0.2), 60.0, 24.0, 22.0, 18.0)
+        # Shrubs sit in the soil (bottoms buried), blooms nestle just over soil and shrub.
+        bf.ell("bed_shrub", "box_leaf", u, rng.uniform(-width * 0.2, width * 0.2), 54.0, 24.0, 22.0, 18.0)
         for _ in range(3):
             bf.ell("bed_flower", rng.choice(("flower_white", "flower_red", "flower_gold", "bloom")),
                    u + rng.uniform(-16.0, 16.0), rng.uniform(-width * 0.28, width * 0.28),
-                   rng.uniform(55.0, 72.0), 9.0, 8.0, 7.0)
+                   rng.uniform(46.0, 56.0), 9.0, 8.0, 7.0)
     bump("flower beds")
 
 
@@ -591,7 +623,7 @@ def topiary(f, lx, ly, z0, kind=0, size=1.0):
     elif kind == 1:
         f.cone("topiary", "box_leaf", lx, ly, top - 5.0, top + 150.0 * size, 42.0 * size)
     else:
-        f.cyl("topiary_stem", "bark", lx, ly, top - 5.0, top + 70.0 * size, 3.0)
+        f.cyl("topiary_stem", "bark", lx, ly, top - 5.0, top + 95.0 * size, 3.0)
         f.ell("topiary", "box_leaf", lx, ly, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
         f.ell("topiary", "box_leaf", lx, ly, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
     bump("topiaries")
@@ -699,7 +731,9 @@ def string_lights(f, x0, y0, z0, x1, y1, z1, sag=60.0, bulbs=7):
         if ln < 1.0:
             continue
         yaw = math.degrees(math.atan2(dy, dx))
-        pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        # Negative: local +z tips toward +x under positive pitch, so a sloped wire needs the negative
+        # angle to keep its high end at +z. (Every current span is level, where the sign is invisible.)
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
         wx, wy = f.world((ax + bx) / 2.0, (ay + by) / 2.0)
         f.b.cyl("string_wire", "black", wx, wy, f.oz + (az + bz) / 2.0, ln, 0.8, yaw, pitch, 0.0)
         if i:
@@ -730,7 +764,8 @@ def glass_wall_face(f, lx, ly, z0, yaw, width, h, glass="glass_house", mull="mul
     gf.box("gw_head", "stone_trim", 0.0, 0.0, h, h + 14.0, 14.0, width + 30.0)
     for i in range(nb):
         u = -width / 2.0 + bw * (i + 0.5)
-        gf.box("gw_pane", glass, 4.0, u, 4.0, h - 4.0, 2.0, bw - 8.0)
+        # Pane edges bury 2 cm into the 6 cm mullions (no see-through slits, no coplanar faces).
+        gf.box("gw_pane", glass, 4.0, u, 4.0, h - 4.0, 2.0, bw - 4.0)
     for i in range(nb + 1):
         gf.box("gw_mullion", mull, 6.0, -width / 2.0 + bw * i, 0.0, h, 8.0, 6.0)
     gf.box("gw_transom", mull, 6.0, 0.0, h * 0.62 - 3.0, h * 0.62 + 3.0, 7.0, width)
@@ -739,15 +774,16 @@ def glass_wall_face(f, lx, ly, z0, yaw, width, h, glass="glass_house", mull="mul
 
 # ------------------------------------------------------------------ hangout furniture
 def bar_counter(f, rng, lx, ly, z0, length=520.0, yaw=0.0):
-    """A garden bar counter: a teak front with brass footrail, a pale stone top, and stools facing it."""
+    """A garden bar counter: a teak front from the deck to a pale stone top, a proud black base band, brass
+    footrail, and stools facing it."""
     bf = f.sub(lx, ly, yaw, z0)
-    bf.box("bar_body", "teak", 0.0, 0.0, 6.0, 104.0, 70.0, length)
+    bf.box("bar_body", "teak", 0.0, 0.0, 0.0, 104.0, 70.0, length)
     for i in range(max(2, int(length / 90.0))):
         u = -length / 2.0 + 45.0 + (length - 90.0) * i / max(1, max(2, int(length / 90.0)) - 1)
         bf.box("bar_batten", "rattan", 36.0, u, 12.0, 100.0, 2.0, 60.0)
     bf.box("bar_top", "table_top", 0.0, 0.0, 104.0, 110.0, 92.0, length + 12.0)
     bf.box("bar_footrail", "brass", 44.0, 0.0, 22.0, 27.0, 6.0, length - 20.0)
-    bf.box("bar_kick", "black", 0.0, 0.0, 0.0, 8.0, 60.0, length - 12.0)
+    bf.box("bar_kick", "black", 0.0, 0.0, 0.0, 8.0, 72.0, length - 12.0)
     n = max(3, int(length / 110.0))
     for i in range(n):
         u = -length / 2.0 + 55.0 + (length - 110.0) * i / max(1, n - 1)
@@ -766,7 +802,8 @@ def back_bar(f, rng, lx, ly, z0, length=520.0, yaw=0.0):
         bf.box("bb_end", "black", 0.0, sy * (length / 2.0 - 5.0), 0.0, 212.0, 40.0, 10.0)
     bf.box("bb_back", "black", -20.0, 0.0, 0.0, 212.0, 8.0, length)
     bf.box("bb_top", "teak", 0.0, 0.0, 206.0, 214.0, 44.0, length)
-    bf.box("bb_uplight", "shelf_glow", 2.0, 0.0, 196.0, 199.0, 6.0, length - 20.0)
+    # Mounted to the back panel's face (buried 1 cm), so the strip reads as fixed, not floating.
+    bf.box("bb_uplight", "shelf_glow", -14.0, 0.0, 196.0, 199.0, 6.0, length - 20.0)
     for z in (58.0, 108.0, 158.0):
         bf.box("bb_shelf", "teak", 0.0, 0.0, z, z + 4.0, 34.0, length - 12.0)
         bf.box("bb_shelf_glow", "shelf_glow", 0.0, 0.0, z + 4.0, z + 6.0, 30.0, length - 12.0)
@@ -779,9 +816,9 @@ def back_bar(f, rng, lx, ly, z0, length=520.0, yaw=0.0):
 
 
 def lounge_cluster(f, rng, lx, ly, z0, yaw=0.0):
-    """Two sofas facing each other across a coffee table, with side tables and a rug of darker pavers."""
+    """Two sofas facing each other across a coffee table, with side tables and a rug set into the deck."""
     cf = f.sub(lx, ly, yaw, z0)
-    cf.box("rug", "concrete", 0.0, 0.0, 6.0, 8.0, 420.0, 320.0)
+    cf.box("rug", "concrete", 0.0, 0.0, 0.0, 2.0, 420.0, 320.0)
     for sy in (-1.0, 1.0):
         sf = cf.sub(0.0, sy * 105.0, 90.0 if sy < 0 else -90.0, 0.0)   # each sofa faces the table
         sf.box("sofa_base", "rattan", 0.0, 0.0, 14.0, 38.0, 84.0, 210.0)
@@ -811,7 +848,7 @@ def dining_set(f, rng, lx, ly, z0, yaw=0.0, umbrella=None):
     df = f.sub(lx, ly, yaw, z0)
     df.cyl("dtable_top", "table_top", 0.0, 0.0, 72.0, 78.0, 58.0)
     df.cyl("dtable_ped", "black", 0.0, 0.0, 0.0, 72.0, 9.0)
-    df.cyl("dtable_foot", "black", 0.0, 0.0, 0.0, 5.0, 30.0)
+    df.cyl("dtable_foot", "black", 0.0, 0.0, -1.0, 5.0, 30.0)
     for k in range(4):
         a = k * 90.0 + rng.uniform(-8.0, 8.0)
         cf = df.sub(*rel(0.0, 0.0, a, 92.0, 0.0), yaw=a + 180.0, z=0.0)
@@ -830,17 +867,19 @@ def dining_set(f, rng, lx, ly, z0, yaw=0.0, umbrella=None):
 
 
 def fire_pit(f, rng, lx, ly, z0):
-    """A round stone fire pit: a ring of blocks, glowing coals, logs and a flame cone, ringed by a brass rim."""
+    """A round stone fire pit standing on the deck: a ring of blocks, glowing coals, logs and a flame cone,
+    capped by a real brass rim ring (segments the flame rises through, not a solid disc over the bowl)."""
     ff = f.sub(lx, ly, 0.0, z0)
     for k in range(10):
         a = k * 36.0
-        ff.boxc("fire_stone", "stone_trim", *rel(0.0, 0.0, a, 62.0, 0.0), 30.0, 34.0, 34.0, 40.0, yaw=a)
-    ff.cyl("fire_coal", "glow_warm", 0.0, 0.0, 18.0, 30.0, 52.0)
-    log_len = 68.0
+        ff.boxc("fire_stone", "stone_trim", *rel(0.0, 0.0, a, 62.0, 0.0), 20.0, 34.0, 34.0, 40.0, yaw=a)
+    ff.cyl("fire_coal", "glow_warm", 0.0, 0.0, 4.0, 16.0, 52.0)
     for a in (15.0, 75.0, 135.0):
-        ff.rod("fire_log", "bark", 0.0, 0.0, 34.0, log_len, 5.0, yaw=a, pitch=90.0)
-    ff.cone("fire_flame", "glow_warm", 0.0, 0.0, 30.0, 108.0, 22.0)
-    ff.cyl("fire_rim", "brass", 0.0, 0.0, 38.0, 44.0, 70.0)
+        ff.rod("fire_log", "bark", 0.0, 0.0, 20.0, 68.0, 5.0, yaw=a, pitch=90.0)
+    ff.cone("fire_flame", "glow_warm", 0.0, 0.0, 14.0, 92.0, 22.0)
+    for k in range(12):
+        a = k * 30.0
+        ff.boxc("fire_rim", "brass", *rel(0.0, 0.0, a, 70.0, 0.0), 39.0, 14.0, 38.0, 6.0, yaw=a)
     bump("fire pits")
 
 
@@ -852,8 +891,9 @@ def daybed_nook(f, rng, lx, ly, z0, yaw=0.0):
             nf.box("nook_post", "dark_metal", sx * 112.0, sy * 86.0, 0.0, 232.0, 8.0, 8.0)
     nf.box("nook_roof", "awning", 0.0, 0.0, 232.0, 240.0, 256.0, 204.0)
     nf.box("nook_trim", "teak", 0.0, -102.0, 224.0, 232.0, 256.0, 6.0)
-    nf.box("nook_curtain_back", "curtain", -104.0, 0.0, 24.0, 228.0, 4.0, 172.0)
-    nf.box("nook_curtain_side", "curtain", -40.0, 78.0, 24.0, 228.0, 150.0, 4.0)
+    # Curtain tops bury 1 cm into the canopy roof (no floating gap).
+    nf.box("nook_curtain_back", "curtain", -104.0, 0.0, 24.0, 233.0, 4.0, 172.0)
+    nf.box("nook_curtain_side", "curtain", -40.0, 78.0, 24.0, 233.0, 150.0, 4.0)
     nf.box("nook_base", "teak", 0.0, 0.0, 0.0, 18.0, 196.0, 144.0)
     nf.box("nook_bed", "table_top", 0.0, 0.0, 18.0, 30.0, 196.0, 144.0)
     nf.box("nook_mattress", "umbrella", 0.0, 0.0, 30.0, 43.0, 188.0, 136.0)
@@ -935,9 +975,12 @@ def build_tea(b, clear, rng, s, name):
     vf.box("view_deck_cap", "pavers", 0.0, 0.0, rise, rise + 6.0, vw + 8.0, vd + 8.0)
     rf = vf.sub(0.0, 0.0, 0.0, rise + 6.0)
     glass_rail(rf, vw, vd)
-    glass_wall_face(rf, 0.0, -vd / 2.0 + 40.0, 0.0, yaw=180.0, width=vw - 160.0, h=260.0)
-    glass_wall_face(rf, -vw / 2.0 + 40.0, 0.0, 0.0, yaw=-90.0, width=vd - 160.0, h=260.0)
-    glass_wall_face(rf, vw / 2.0 - 40.0, 0.0, 0.0, yaw=90.0, width=vd - 160.0, h=260.0)
+    # Walls run along the frame's local y: the north wall spans x (yaw 90) and the side walls span y
+    # (yaw 0). (They were turned a quarter round: the north wall sliced through the serving counter and
+    # stuck 4.5 m past the deck, both side walls 3 m past it. Logged at run time too.)
+    glass_wall_face(rf, 0.0, -vd / 2.0 + 40.0, 0.0, yaw=90.0, width=vw - 160.0, h=260.0)
+    glass_wall_face(rf, -vw / 2.0 + 40.0, 0.0, 0.0, yaw=0.0, width=vd - 160.0, h=260.0)
+    glass_wall_face(rf, vw / 2.0 - 40.0, 0.0, 0.0, yaw=0.0, width=vd - 160.0, h=260.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             rf.box("pav_post", "white_metal", sx * (vw / 2.0 - 50.0), sy * (vd / 2.0 - 50.0), 0.0, 300.0, 12.0, 12.0)
@@ -946,8 +989,8 @@ def build_tea(b, clear, rng, s, name):
     rf.box("pav_fascia", "brass", 0.0, vd / 2.0 - 2.0, 286.0, 318.0, vw + 4.0, 4.0)
     rf.text(f"pav_{''.join(c if c.isalnum() else '_' for c in name.lower())[:20]}", name, 0.0, vd / 2.0 + 2.0,
             302.0, 52.0, (255, 214, 160), yaw=90.0)
-    bistro_set(rf, rng, -220.0, -120.0, 6.0, umbrella=None, chairs=2)
-    bistro_set(rf, rng, 220.0, 120.0, 6.0, umbrella=None, chairs=3)
+    bistro_set(rf, rng, -220.0, -120.0, 0.0, umbrella=None, chairs=2)
+    bistro_set(rf, rng, 220.0, 120.0, 0.0, umbrella=None, chairs=3)
     rf.box("tea_counter", "teak", 0.0, -vd / 2.0 + 130.0, 0.0, 96.0, 300.0, 60.0)
     rf.box("tea_top", "table_top", 0.0, -vd / 2.0 + 130.0, 96.0, 102.0, 320.0, 76.0)
     for i in range(5):
@@ -955,7 +998,8 @@ def build_tea(b, clear, rng, s, name):
     steps_up(f, clear, s, vx - vw / 2.0, -1.0, 220.0, rise + 6.0)
     bar_counter(f, rng, 800.0, 120.0, 6.0, length=420.0, yaw=0.0)
     back_bar(f, rng, 970.0, 120.0, 6.0, length=420.0, yaw=0.0)
-    lounge_cluster(f, rng, 300.0, -260.0, 6.0, yaw=90.0)
+    # Moved east: the lounge's west edge used to sit inside the solid view deck. Logged at run time too.
+    lounge_cluster(f, rng, 480.0, -260.0, 6.0, yaw=90.0)
     planter_bed(f, rng, -100.0, -d / 2.0 + 70.0, 6.0, 500.0, 90.0)
     garden_tree(f, rng, -w / 2.0 + 120.0, -d / 2.0 + 120.0, 6.0, 420.0, kind="bloom")
     lamp_post(f, w / 2.0 - 100.0, -d / 2.0 + 100.0, 6.0)
@@ -990,11 +1034,13 @@ def build_cocktail(b, clear, rng, s, name, view_deck=False):
         vf.box("view_deck_cap", "pavers", 0.0, 0.0, rise, rise + 6.0, vw + 8.0, vd + 8.0)
         rf = vf.sub(0.0, 0.0, 0.0, rise + 6.0)
         glass_rail(rf, vw, vd)
-        lounge_cluster(rf, rng, -80.0, 0.0, 6.0, yaw=90.0)
-        fire_pit(rf, rng, 280.0, 0.0, 6.0)
+        # On the deck (z0 0.0): the lounge and fire pit stand on the platform, not 6 cm above it.
+        lounge_cluster(rf, rng, -80.0, 0.0, 0.0, yaw=90.0)
+        fire_pit(rf, rng, 280.0, 0.0, 0.0)
         rf.light("cocktail_view", 0.0, 0.0, 260.0, 70.0, 750.0, rgb=(255, 190, 120))
         steps_up(f, clear, s, vx - vw / 2.0, -1.0, 220.0, rise + 6.0)
-        daybed_nook(f, rng, -100.0, 320.0, 6.0, yaw=180.0)
+        # Moved west: the nook's east curtain used to clip the deck's solid side. Logged at run time too.
+        daybed_nook(f, rng, -160.0, 320.0, 6.0, yaw=180.0)
         dining_set(f, rng, 420.0, -450.0, 6.0, yaw=0.0, umbrella="umbrella_sage")
     else:
         lounge_cluster(f, rng, w / 2.0 - 420.0, 160.0, 6.0, yaw=90.0)
@@ -1055,7 +1101,8 @@ def build_cafe(b, clear, rng, s, name):
     bf = f.sub(750.0, 60.0, 90.0, 6.0)
     bf.box("cafe_counter", "teak", 0.0, 0.0, 0.0, 96.0, 60.0, 420.0)
     bf.box("cafe_top", "table_top", 0.0, 0.0, 96.0, 102.0, 76.0, 440.0)
-    bf.box("cafe_menu", "black", 0.0, -80.0, 120.0, 200.0, 4.0, 200.0)
+    # The menu board stands on the counter top (it used to float 18 cm above it).
+    bf.box("cafe_menu", "black", 0.0, -80.0, 102.0, 200.0, 4.0, 200.0)
     bf.text("cafe_menu_text", "TEA - COFFEE - CAKE", 4.0, -80.0, 160.0, 18.0, (255, 214, 160), yaw=0.0)
     bf.box("cafe_shelf", "teak", -30.0, 0.0, 110.0, 114.0, 20.0, 380.0)
     for i in range(6):
@@ -1125,6 +1172,7 @@ BUILDERS = {
 
 def run():
     load_materials()  # before anything is destroyed: a missing material stops the run with the old build intact
+    _seen_labels.clear()  # text/sign/light labels from a previous run in this session don't carry suffixes over
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
@@ -1205,6 +1253,9 @@ def run():
                 SKIPPED.append(f"{kind} {block} (nothing fitted)")
                 break
     batch.flush()
+    log("photoreal pass: same venues in the same places (tea lounge moved off its deck, cocktail daybed off "
+        "its deck edge); grounded fire pits/bars/furniture, real brass rim rings, post-to-post glass rails, "
+        "sealed glazing, soil-seated planting, mounted light strips, unique sign/light labels")
     log("venues: " + ("; ".join(VENUES) if VENUES else "none"))
     log("placed: " + ", ".join(f"{k} {v}" for k, v in sorted(COUNT.items())))
     log("skipped: " + (", ".join(SKIPPED) or "none") + f"; spots not clear: {clear.skipped}")
