@@ -150,7 +150,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 229 | `cl_ep_flat_towers` | Cleanup: Neon pad towers: glass, frames, balconies, no white walls with black squares | `cl229x_` | `City/Cleanup/EastPad` | | done |
 | 230 | `cl_ep_sw_street` | Cleanup: Neon pad: south-west street joins a road or ends in a turning place | `cl230x_` | `City/Cleanup/EastPad` | | done |
 | 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | done |
-| 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | open |
+| 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | done |
 | 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | done |
 | 234 | `cl_park_tree_spacing` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | | open |
 | 235 | `cl_palms` | Cleanup: Harbor palms: full fronds and rough bark | `cl235x_` | `City/Cleanup/Planting` | | done |
@@ -158,10 +158,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 237 | `cl_up_streets` | Cleanup: Uptown: streets between all blocks | `cl237x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
 | 238 | `cl_up_paving` | Cleanup: Uptown B-N5/C-N5: whole flat paving, buildings clear of dirt | `cl238x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
 | 239 | `cl_up_empty_blocks` | Cleanup: Uptown B-N5/C-N5: fill the empty block centres | `cl239x_` | `City/Cleanup/Uptown` | | done |
-| 240 | `cl_up_houses` | Cleanup: Uptown houses: gardens, real garages, roads that join a street | `cl240x_` | `City/Cleanup/Uptown` | | open |
+| 240 | `cl_up_houses` | Cleanup: Uptown houses: gardens, real garages, roads that join a street | `cl240x_` | `City/Cleanup/Uptown` | | done |
 | 241 | `cl_strip_missing` | Cleanup: The Strip: boulevard and buildings along its full length | `cl241x_` | `City/Cleanup/Strip` | | held: re-check after the grade (#376) and the PC re-runs |
 | 242 | `cl_strip_grass_cars` | Cleanup: The Strip: asphalt under the parked cars and buses | `cl242x_` | `City/Cleanup/Strip` | | held: re-check after the grade (#376) and the PC re-runs |
-| 243 | `cl_strip_black_palms` | Cleanup: The Strip: palms show green fronds and lit trunks | `cl243x_` | `City/Cleanup/Planting` | | open |
+| 243 | `cl_strip_black_palms` | Cleanup: The Strip: palms show green fronds and lit trunks | `cl243x_` | `City/Cleanup/Planting` | | done |
 | 244 | `cl_arts_empty` | Cleanup: Arts District: streets, filled blocks, F-N1 on level paving | `cl244x_` | `City/Cleanup/Arts` | | held: re-check after the grade (#376) and the PC re-runs |
 | 245 | `cl_arts_seam` | Cleanup: Arts District: blend the straight brown/green ground seam (PC Claude session only: landscape) | `cl245x_` | `City/Cleanup/Arts` | | queued (PC) |
 | 246 | `cl_nw_empty` | Cleanup: Northwest: streets, filled blocks, F-N4 on level paving | `cl246x_` | `City/Cleanup/Northwest` | | held: re-check after the grade (#376) and the PC re-runs |
@@ -186,15 +186,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 265 | `hang_rooftops` | Hangout layer (add-only): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars on the downtown tower and real-building roofs | `hrtx_` | `City/Hangout/Downtown` | 33 (PC order) | done |
 | 266 | `hang_business` | Hangout layer (add-only): Business District street life: cafe patios, wine bars, lounge terraces with fire pits, seating clusters in the plazas | `hbzx_` | `City/Hangout/Business` | 219 (PC order) | open |
 | 267 | `hang_riverwalk` | Hangout layer (add-only): River Walk: waterside bars and lounges on the walkways, a floating deck bar, an island plaza lounge, bank-top terraces | `hrwx_` | `City/Hangout/RiverWalk` | 56, 57, 58 (PC order) | open |
-| 268 | `hang_strip` | Hangout layer (add-only): The Strip nightlife (Vegas): club entries with rope lines, neon bar fronts, rooftop pool clubs on the hotels, lounge patios | `hstx_` | `City/Hangout/Strip` | 36, 241 (PC order) | open |
-| 269 | `hang_neon` | Hangout layer (add-only): Neon District: rooftop lounges, canal-side bars, club terraces round the globe | `hnex_` | `City/Hangout/Neon` | 43, 71 (PC order) | open |
-| 270 | `hang_marina` | Hangout layer (add-only): Marina and harbour walk: yacht club lounge, waterfront seafood patios, dock bars, a sunset deck | `hmrx_` | `City/Hangout/Marina` | 29, 47 (PC order) | open |
-| 271 | `hang_beach_club` | Hangout layer (add-only): Bay beach club (Miami/Hawaii): a sand beach on open shore with cabanas, daybeds, umbrellas, a beach bar, fire pits, palms | `hbcx_` | `City/Hangout/BeachClub` | 10, 13 (PC order) | open |
+| 268 | `hang_strip` | Hangout layer (add-only): The Strip nightlife (Vegas): club entries with rope lines, neon bar fronts, rooftop pool clubs on the hotels, lounge patios | `hstx_` | `City/Hangout/Strip` | 36, 241 (PC order) | done |
+| 269 | `hang_neon` | Hangout layer (add-only): Neon District: rooftop lounges, canal-side bars, club terraces round the globe | `hnex_` | `City/Hangout/Neon` | 43, 71 (PC order) | done |
+| 270 | `hang_marina` | Hangout layer (add-only): Marina and harbour walk: yacht club lounge, waterfront seafood patios, dock bars, a sunset deck | `hmrx_` | `City/Hangout/Marina` | 29, 47 (PC order) | done |
+| 271 | `hang_beach_club` | Hangout layer (add-only): Bay beach club (Miami/Hawaii): a sand beach on open shore with cabanas, daybeds, umbrellas, a beach bar, fire pits, palms | `hbcx_` | `City/Hangout/BeachClub` | 10, 13 (PC order) | done |
 | 272 | `hang_uptown` | Hangout layer (add-only): Uptown luxury street (Rodeo Drive): palm-lined boutique patios, a champagne bar, awning cafes, valet stands with lux cars | `hupx_` | `City/Hangout/Uptown` | 35, 237, 239 (PC order) | open |
-| 273 | `hang_arts` | Hangout layer (add-only): Arts District: gallery wine bars, courtyard cafes, a rooftop sculpture terrace bar | `hartx_` | `City/Hangout/Arts` | 37, 244 (PC order) | open |
-| 274 | `hang_northwest` | Hangout layer (add-only): Northwest: neighbourhood pubs, rooftop lounges on the apartments, a beer garden | `hnwx_` | `City/Hangout/Northwest` | 38, 246 (PC order) | open |
-| 275 | `hang_neighborhoods` | Hangout layer (add-only): Neighborhoods: corner cafes, pubs, a pool club at the resort apartments | `hnbx_` | `City/Hangout/Neighborhoods` | 39, 248 (PC order) | open |
-| 276 | `hang_oldtown` | Hangout layer (add-only): Old Town: rooftop tavernas with views (Athens), wine bars and cafe tables on the square | `hotx_` | `City/Hangout/OldTown` | 113, 249 (PC order) | open |
+| 273 | `hang_arts` | Hangout layer (add-only): Arts District: gallery wine bars, courtyard cafes, a rooftop sculpture terrace bar | `hartx_` | `City/Hangout/Arts` | 37, 244 (PC order) | done |
+| 274 | `hang_northwest` | Hangout layer (add-only): Northwest: neighbourhood pubs, rooftop lounges on the apartments, a beer garden | `hnwx_` | `City/Hangout/Northwest` | 38, 246 (PC order) | done |
+| 275 | `hang_neighborhoods` | Hangout layer (add-only): Neighborhoods: corner cafes, pubs, a pool club at the resort apartments | `hnbx_` | `City/Hangout/Neighborhoods` | 39, 248 (PC order) | done |
+| 276 | `hang_oldtown` | Hangout layer (add-only): Old Town: rooftop tavernas with views (Athens), wine bars and cafe tables on the square | `hotx_` | `City/Hangout/OldTown` | 113, 249 (PC order) | done |
 | 277 | `hang_sports` | Hangout layer (add-only): Sports Quarter: sports bar patios, a rooftop watch lounge with big screens, a beer garden by the stadium | `hspx_` | `City/Hangout/Sports` | 114, 252 (PC order) | open |
 | 278 | `hang_gardens` | Hangout layer (add-only): Garden District: garden restaurant terraces, a conservatory tea lounge, a cocktail garden | `hgdx_` | `City/Hangout/Gardens` | 115, 253 (PC order) | open |
 | 279 | `hang_techpark` | Hangout layer (add-only): Tech Park: rooftop bars on the glass campus, food hall terraces, outdoor work-and-talk lounges | `htpx_` | `City/Hangout/TechPark` | 116, 255 (PC order) | open |
