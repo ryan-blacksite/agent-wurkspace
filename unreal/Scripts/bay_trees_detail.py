@@ -1,17 +1,38 @@
-"""fix_bay_trees_detail: fix job 126 on bay_trees_detail.py (base: main).
+"""fix_bay_trees_detail: the River Walk keep-out fix on bay_trees_detail.py (swarm job 342; base: main).
 
-Ryan's request (SWARM.md job 126, word for word): "removing the old `blob` guard changed how many
-random numbers each crown draws, so every later tree changes size. Draw the same numbers as before
-so heights and crowns match."
+Ryan's request (SWARM.md row 342, word for word): "Bay shore palms and trees: skip every spot
+inside the River Walk keep-out (hand in `bay_trees_detail.py`)".
 
-What changed: in `build_tree`'s crown loop the photoreal pass dropped the `blob and` guard on the
-yellow-green highlight draw (`if hf > 0.45 and rng.random() < 0.20`), so every upper-crown clump
-drew a highlight number where before only blob clumps did -- shifting the shared `random.Random(12)`
-stream so every later tree changed height and crown size. The loop draws one roll per clump again
-(same 0.55 threshold as before) and draws the highlight number only on a blob roll in the upper
-crown, exactly as before; the same roll picks the blob/blobB variant (under 0.40 takes blobB), so
-no extra numbers are drawn and every clump is still a faceted blob. Nothing else changed: same
-label prefix, same folder, same trunk spots from the committed source file, same builders.
+The hand-in rule (SWARM.md, jobs 342-347, word for word): "Each hands in `fix_<script>.py`: a copy
+of that script from main whose only change is, at every point where it places a tree, palm, shrub
+or planting, `import rw_keepout as RWK` and skip the spot when `RWK.rw_keepout(x, y)` is True,
+counting the skips and logging the total. Keep the original's prefix, folder, seeds and everything
+else the same. Bridget moves each over its original on merge."
+
+What this copy changes: in run()'s trunk loop, `RWK.rw_keepout(x, y)` (job 339's helper, made from
+the same constants rw_river.py and rw_banks.py use) is asked for every trunk spot. When it is True
+the tree is never placed: it is counted, its reason is logged (river channel or walkway, inlet,
+plunge pool, outer/island plot arc, or the Bay Drive road-bridge box), and it is still generated
+into a throwaway batch so the shared `random.Random(12)` stream advances exactly as it would have
+if it were built: every other tree keeps the height and crown it had. This script places no palms,
+so there is nothing to skip for them. Everything else is the original: same label prefix treex_,
+folder Bay/TreesDetail, seed, source file and builders.
+
+What the original builds and where (kept as it was): at every old trunk spot (bayfront lawn,
+promenades, city streets, ground z -3800), in folder Bay/TreesDetail, one instanced actor per part:
+`treex_trunk`, `treex_branch`, `treex_crown_<green>_<blob|blobb>`, `treex_grate`. New assets (not
+saved here) go in /Game/Bay/TreesDetail: materials M_TreeX_Bark / M_TreeX_Grate / M_TreeX_Leaf*,
+meshes SM_TreeX_Trunk / SM_TreeX_Branch / SM_TreeX_Blob / SM_TreeX_BlobB / SM_TreeX_Grate. No shared
+materials are used. Palms are untouched.
+
+The old bay_trees_* actors were removed by the original job (PR #123); their transforms live in the
+committed bay_trees_detail_source.json and every run builds from that file, checking each trunk
+column clear with city_clear first (skipped spots are logged).
+
+Run in the live editor (no save step here: whoever reviews the result saves it):
+    py "Scripts/bay_trees_detail.py"
+Log: bay_trees_detail.txt next to this script.
+Safe to re-run: it destroys every treex_* actor first, then rebuilds (the original's own-prefix cleanup).
 
 Ryan (SWARM.md job 5): "Street trees are spheres on sticks: `bay_trees_trunks` (102 trunks),
 `bay_trees_crowns_leaf` (55 crowns), `bay_trees_crowns_leaf2` (103 crowns). Palms (`bay_trees_palms`,
@@ -36,19 +57,6 @@ grey bark, no browns; dark metal grate), lit-glass N/A, no people. Tree spots,
 heights and crown widths are unchanged: every trunk still builds at its cached
 (x, y, g) with random.Random(12). No moves, nothing hidden, nothing else touched.
 
-What it builds and where: at every old trunk spot (bayfront lawn, promenades, city streets, ground
-z -3800), in folder Bay/TreesDetail, one instanced actor per part: `treex_trunk`, `treex_branch`,
-`treex_crown_<green>_<blob|blobb>`, `treex_grate`. New assets (not saved here) go in /Game/Bay/TreesDetail:
-materials M_TreeX_Bark / M_TreeX_Grate / M_TreeX_Leaf*, meshes SM_TreeX_Trunk / SM_TreeX_Branch /
-SM_TreeX_Blob / SM_TreeX_BlobB / SM_TreeX_Grate. No shared materials are used. Palms are untouched.
-
-The old bay_trees_* actors were removed by the original job (PR #123); their transforms live in the
-committed bay_trees_detail_source.json and every run builds from that file, checking each trunk
-column clear with city_clear first (skipped spots are logged).
-
-Run in the live editor (no save step here: whoever reviews the result saves it):
-    py "Scripts/bay_trees_detail.py"
-Safe to re-run: it destroys every treex_* actor first, then rebuilds.
 """
 import json
 import math
@@ -63,6 +71,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import city_clear as CC  # noqa: E402
+import rw_keepout as RWK  # noqa: E402 -- job 339's River Walk keep-out helper; import-safe (it only audits as __main__)
 
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 
@@ -514,19 +523,37 @@ def run():
 
     rng = random.Random(12)
     bt = Batch(FOLDER, P)
+    discard = Batch(FOLDER, P)   # keep-out trees are generated here and thrown away (never flushed)
     trunks.sort(key=lambda t: (t[0], t[1]))
     hs, ws, nc = [], [], 0
     skipped = 0
+    keepout = 0
     for (x, y, g, _h, _r) in trunks:
+        # River Walk keep-out (job 342): no tree in the river channel or plunge pool, on either
+        # river-level walkway, in the inlet, on the outer/island plot arcs, or in the road-bridge
+        # box on Bay Drive. rw_keepout is job 339's helper, built from the same constants
+        # rw_river.py and rw_banks.py use; a spot inside it is never built.
+        in_keepout = RWK.rw_keepout(x, y)
+        if in_keepout:
+            keepout += 1
+            L.append("tree at (%.0f, %.0f) is inside the River Walk keep-out (%s): not placed"
+                     % (x, y, "+".join(RWK.rw_keepout_why(x, y))))
         if not clear.is_clear(x - 40.0, x + 40.0, y - 40.0, y + 40.0, g - 20.0, g + 1000.0,
                               margin=30.0, what="tree at (%.0f, %.0f)" % (x, y)):
             skipped += 1
+            continue
+        if in_keepout:
+            # Generate it into a batch that is never flushed, so the shared random stream advances
+            # exactly as it would have if the tree were built: every other tree keeps the height
+            # and crown it had before this fix.
+            build_tree(discard, x, y, g, rng, mats, meshes)
             continue
         h, w, n = build_tree(bt, x, y, g, rng, mats, meshes)
         clear.claim(x - 40.0, x + 40.0, y - 40.0, y + 40.0, g - 20.0, g + 1000.0)
         hs.append(h)
         ws.append(w)
         nc += n
+    L.append("River Walk keep-out: skipped %d trees (not placed)" % keepout)
     if skipped:
         L.append("skipped %d trees: spot not clear (logged above)" % skipped)
     ka, ni, counts = bt.flush()
