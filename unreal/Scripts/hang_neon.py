@@ -34,6 +34,31 @@ Rules kept:
 - Ground-following: every place stands on clear.ground(x, y); a spot with no ground is skipped and logged.
 - Repeated parts are instanced: one actor per part and material. No light actors with shadows.
 
+Photoreal pass (job 474, pass_hang_neon) over this script, same prefix hnex_, same folder, same eight
+places at the same centres (one planter shuffle, logged below; no place moved):
+- P1 bug fix: every Batch call passes (label, material, ...) but the Batch methods took a material key
+  first, so the first deck piece raised TypeError (float(material)) and nothing was ever built. Batch now
+  takes the (label, material, ...) form the calls use, groups instances by (material, mesh, shadow),
+  and gains seg() (a cylinder between two points, the night_ring2.py wire convention). The rooftop
+  sign call also dropped its yaw argument (TypeError on the first roof), and the bar lounge sofa
+  intersected the counter's east end; both fixed in place.
+- P1 orientation fix: the piece builders face local +y (bar stools, glass screen and deck neon all sit at
+  +ly), so a place's yaw is its view direction minus 90 degrees. The site yaws were the view directions
+  themselves, turning every bar 90 degrees across the promenade (decks jutting 3 m into the canal band,
+  MERIDIAN COURT's corner inside the globe plaza circle). Site/roof yaws now follow the builders, and
+  every is_clear/claim box is the world bounding box of the rotated footprint.
+- P2 detail, all inside the footprints already checked and claimed: planked decks with grooves,
+  counter battens and an LED strip, back-bar shelf lights and bottle necks, chair backs on the dining
+  and bar stools, sofa arms with the backrests seated on the bases and soft seat cushions, a framed DJ
+  screen on end posts with turntables and speaker cones that protrude from the boxes, pergola side
+  beams with rafters centred over the deck (they were centred at the side beams, hanging past the
+  deck edge) and sagging cylinder wires with bulbs hung under them, planter rim frames with soil, uplights
+  and dwarf palms/shrubs sized to their planters, a rimmed fire bowl with slab benches, glass-screen
+  clamp posts, roof-rail mid rails and corner posts, and the missing fourth roof planter.
+- Moves (plainly wrong, logged): the two west canal-bar planters shift east/north-south clear of the
+  pergola corner posts and the back bar, and the two east canal-bar planters shift east clear of the
+  fire-pit benches. Nothing else moves.
+
 Run in the live editor (PC session only, after jobs 42, 43 and 69):
     py "Scripts/hang_neon.py"
 Log: hang_neon.txt next to this script.
@@ -79,6 +104,7 @@ GLASS = "/Game/City/Storefronts/M_SF_Glass"
 
 L = []
 CNT = {}
+SHRUB_OK = True       # cleared in run() if SM_ext_shrub is missing, so no empty shrub instances are queued
 
 
 def log(msg):
@@ -135,52 +161,87 @@ def ism_actor(label, sm, mats, transforms, shadow=True):
 
 
 class Batch:
-    """Queues instances by (material key, mesh, shadow); each queue becomes one ISM actor. Sizes in cm."""
+    """Queues instances by (material, mesh, shadow); each queue becomes one ISM actor. Sizes in cm.
+
+    Every call passes (label, material, ...): the label is only a readability hint, instances group by
+    the material object itself. (The pre-pass methods took a material key first while every call site
+    passed a label and a material, so the first piece raised TypeError and nothing was built.)"""
 
     def __init__(self):
         self.q = {}
+        self.mats = {}          # material path name -> material object (the queue keys)
 
-    def add(self, mk, mesh, t, shadow=True):
-        self.q.setdefault((mk, mesh, shadow), []).append(t)
+    def _key(self, mat, mesh, shadow):
+        if isinstance(mat, str):
+            mat = M.get(mat)
+        mk = None
+        if mat is not None:
+            mk = mat.get_path_name() if hasattr(mat, "get_path_name") else str(mat)
+            self.mats[mk] = mat
+        return (mk, mesh, bool(shadow))
 
-    def box(self, mk, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0, shadow=True):
+    def add(self, mat, mesh, t, shadow=True):
+        self.q.setdefault(self._key(mat, mesh, shadow), []).append(t)
+
+    def box(self, name, mat, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0, shadow=True):
         if sx < 0.1 or sy < 0.1 or sz < 0.1:
             return                                      # never a zero-size piece
-        self.add(mk, CUBE, tf(x, y, z, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0), shadow)
+        self.add(mat, CUBE, tf(x, y, z, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0), shadow)
 
-    def obox(self, mk, x, y, z, yaw, lx, ly, lz, shadow=True, pitch=0.0):
+    def obox(self, name, mat, x, y, z, yaw, lx, ly, lz, shadow=True, pitch=0.0):
         """A box centred at x, y, z: lx along its yaw direction, ly across it, lz up."""
         if lx < 0.1 or ly < 0.1 or lz < 0.1:
             return
-        self.add(mk, CUBE, tf(x, y, z, yaw, pitch, 0.0, lx / 100.0, ly / 100.0, lz / 100.0), shadow)
+        self.add(mat, CUBE, tf(x, y, z, yaw, pitch, 0.0, lx / 100.0, ly / 100.0, lz / 100.0), shadow)
 
-    def cyl(self, mk, x, y, z0, z1, r, shadow=True):
+    def cyl(self, name, mat, x, y, z0, z1, r, shadow=True):
         h = abs(z1 - z0)
         if h < 0.1 or r < 0.05:
             return
-        self.add(mk, CYL, tf(x, y, (z0 + z1) / 2.0, 0.0, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0), shadow)
+        self.add(mat, CYL, tf(x, y, (z0 + z1) / 2.0, 0.0, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0), shadow)
 
-    def sph(self, mk, x, y, z, rx, ry, rz, yaw=0.0, shadow=True):
-        self.add(mk, SPHERE, tf(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0), shadow)
+    def seg(self, name, mat, p0, p1, r, shadow=False):
+        """A thin cylinder stretched between two world points (a festoon/string wire)."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1e-6 or r <= 0.01:
+            return
+        # the engine cylinder's long axis is +z: pitch it by acos(dz/ln) so +z turns onto the segment
+        pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        yaw = math.degrees(math.atan2(dy, dx))
+        self.add(mat, CYL, tf((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
+                              yaw, pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0), shadow)
 
-    def cone(self, mk, x, y, z, r, h, yaw=0.0, shadow=True):
+    def sph(self, name, mat, x, y, z, rx, ry, rz, yaw=0.0, shadow=True):
+        self.add(mat, SPHERE, tf(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0), shadow)
+
+    def cone(self, name, mat, x, y, z, r, h, yaw=0.0, shadow=True):
         if h < 0.1 or r < 0.05:
             return
-        self.add(mk, CONE, tf(x, y, z, yaw, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0), shadow)
+        self.add(mat, CONE, tf(x, y, z, yaw, 0.0, 0.0, r / 50.0, r / 50.0, h / 100.0), shadow)
 
-    def mesh(self, mk, path, x, y, z, yaw=0.0, s=1.0, sz=None, shadow=True):
-        self.add(mk, path, tf(x, y, z, yaw, 0.0, 0.0, s, s, s if sz is None else sz), shadow)
+    def mesh(self, name, path, x, y, z, yaw=0.0, s=1.0, sz=None, shadow=True):
+        self.add(None, path, tf(x, y, z, yaw, 0.0, 0.0, s, s, s if sz is None else sz), shadow)
 
     def flush(self):
         n = 0
         for (mk, mesh, shadow), ts in sorted(self.q.items(), key=lambda kv: (str(kv[0][0]), kv[0][1], kv[0][2])):
             short = mesh.split("/")[-1].replace("SM_", "")
-            label = f"{mk or 'own'}_{short}" + ("" if shadow else "_ns")
-            ism_actor(label, mesh, [M[mk]] if mk else [], ts, shadow)
+            mname = "own"
+            if mk is not None:
+                mname = self.mats[mk].get_name() if hasattr(self.mats[mk], "get_name") else str(mk)
+                for pre in ("M_Hnex_", "M_Lifex_", "M_SF_", "M_"):
+                    if mname.startswith(pre):
+                        mname = mname[len(pre):]
+                        break
+                mname = mname.lower()
+            label = f"{mname}_{short}" + ("" if shadow else "_ns")
+            ism_actor(label, mesh, [self.mats[mk]] if mk else [], ts, shadow)
             n += len(ts)
         log(f"instanced {n} pieces in {len(self.q)} actors")
         count("instances", n)
         self.q = {}
+        self.mats = {}
 
 
 B = Batch()
@@ -189,6 +250,7 @@ M = {}
 # ------------------------------------------------------------------ materials
 NEW_MATS = {  # key: (asset name, rgb, roughness, metallic, emissive gain or None)
     "deck": ("M_Hnex_Deck", (0.42, 0.42, 0.43), 0.70, 0.0, None),
+    "deck_b": ("M_Hnex_DeckB", (0.33, 0.33, 0.34), 0.75, 0.0, None),
     "deck_edge": ("M_Hnex_DeckEdge", (0.16, 0.16, 0.17), 0.50, 0.2, None),
     "white": ("M_Hnex_White", (0.82, 0.83, 0.82), 0.35, 0.1, None),
     "teal": ("M_Hnex_NeonTeal", (0.0, 0.95, 0.85), 0.4, 0.0, 9.0),
@@ -235,7 +297,10 @@ def make_mat(name, rgb, rough, metal, emit):
 
 def load_materials():
     for key, path in (("black", BLACK), ("steel", STEEL), ("planter", PLANTER),
-                      ("bulb", BULB), ("glass", GLASS)):
+                      ("bulb", BULB), ("glass", GLASS),
+                      ("tabletop", "/Game/City/StreetLife/M_Lifex_TableTop"),
+                      ("soil", "/Game/City/StreetLife/M_Lifex_Soil"),
+                      ("wiremat", "/Game/City/StreetLife/M_Lifex_Wire")):
         a = unreal.load_asset(path)
         if a is None:
             raise RuntimeError(f"missing existing material (all should be on main): {path}")
@@ -307,15 +372,18 @@ def load_blocks():
 
 
 # A place: (name, sign text, neon key, fabric key, kind, cx, cy, yaw, w, d).
-# yaw faces the view (canal centre y=0 for canal bars, the globe for terraces, the district for roofs).
-# Canal bars sit on the promenade strips (|y| 1000..2000) and keep 3 m of walk on the canal side.
+# The builders face local +y (stools, glass screen and the deck's neon strip all sit at +ly), so yaw
+# here is the view direction minus 90 degrees: north canal bars face south to the canal (view -90,
+# yaw 180), south canal bars face north (view +90, yaw 0), globe terraces face south (yaw 180).
+# (The pre-pass yaws were the view directions themselves, turning every place 90 degrees across the
+# promenade.) Canal bars sit on the promenade strips (|y| 1000..2000) and keep 3 m of walk canal-side.
 SITES = [
-    ("canal_nw", "TEAL CURRENT", "teal", "fabric_a", "bar", 27650.0, 1600.0, -90.0, 1800.0, 600.0),
-    ("canal_sw", "PINK TIDE", "pink", "fabric_b", "bar", 27650.0, -1600.0, 90.0, 1800.0, 600.0),
-    ("canal_ne", "GLOWTIDE DECK", "teal", "fabric_c", "bar", 36100.0, 1600.0, -90.0, 1800.0, 600.0),
-    ("canal_se", "NEON DRIFT", "violet", "fabric_a", "bar", 36100.0, -1600.0, 90.0, 1800.0, 600.0),
-    ("terrace_globe_w", "ORRERY OVERLOOK", "pink", "fabric_b", "terrace", 34300.0, 9200.0, -90.0, 1600.0, 1000.0),
-    ("terrace_globe_e", "MERIDIAN COURT", "teal", "fabric_c", "terrace", 37600.0, 9100.0, -90.0, 1600.0, 1000.0),
+    ("canal_nw", "TEAL CURRENT", "teal", "fabric_a", "bar", 27650.0, 1600.0, 180.0, 1800.0, 600.0),
+    ("canal_sw", "PINK TIDE", "pink", "fabric_b", "bar", 27650.0, -1600.0, 0.0, 1800.0, 600.0),
+    ("canal_ne", "GLOWTIDE DECK", "teal", "fabric_c", "bar", 36100.0, 1600.0, 180.0, 1800.0, 600.0),
+    ("canal_se", "NEON DRIFT", "violet", "fabric_a", "bar", 36100.0, -1600.0, 0.0, 1800.0, 600.0),
+    ("terrace_globe_w", "ORRERY OVERLOOK", "pink", "fabric_b", "terrace", 34300.0, 9200.0, 180.0, 1600.0, 1000.0),
+    ("terrace_globe_e", "MERIDIAN COURT", "teal", "fabric_c", "terrace", 37600.0, 9100.0, 180.0, 1600.0, 1000.0),
 ]
 
 # job 69's globe plaza must stay clear: the NE (globe) block's plaza circle (centre, radius),
@@ -346,11 +414,29 @@ def rect_hits_circle(x0, x1, y0, y1, cx, cy, r):
     return math.hypot(min(max(cx, x0), x1) - cx, min(max(cy, y0), y1) - cy) < r
 
 
+def world_bbox(cx, cy, yaw, w, d):
+    """(x0, x1, y0, y1) of a w x d footprint centred at cx, cy and turned by yaw.
+
+    Clearance checks and claims must cover the rotated footprint, not an axis-aligned guess:
+    at yaw 180 a w x d box and a d x w box are different ground."""
+    r = math.radians(yaw)
+    ex = abs(math.cos(r)) * w / 2.0 + abs(math.sin(r)) * d / 2.0
+    ey = abs(math.sin(r)) * w / 2.0 + abs(math.cos(r)) * d / 2.0
+    return cx - ex, cx + ex, cy - ey, cy + ey
+
+
 # ------------------------------------------------------------------ piece builders (local frame: x along the place, y across, z up from deck top)
 def deck(B_, cx, cy, z, yaw, w, d, neon):
     hw, hd = w / 2.0, d / 2.0
-    B_.obox("deck", M["deck"], cx, cy, z + 4.0, yaw, w, d, 8.0)
     B_.obox("deck_edge", M["deck_edge"], cx, cy, z + 0.5, yaw, w + 12.0, d + 12.0, 5.0)
+    # planked top: boards run along the place's length with 3 cm grooves down to the dark edge slab,
+    # alternating two greys so the deck reads as decking at eye level, not one flat slab
+    n = max(1, int(d // 62.0))
+    pw = d / n
+    for i in range(n):
+        ly = -hd + pw * (i + 0.5)
+        wx, wy = loc_xy(cx, cy, yaw, 0.0, ly)
+        B_.obox("deck_plank", M["deck" if i % 2 == 0 else "deck_b"], wx, wy, z + 5.0, yaw, w, pw - 3.0, 6.0)
     # neon toe strip round three sides (open on the entry side); side strips stop short so no two
     # top faces share a plane at the corners
     for lx, ly, llx, lly in ((0.0, hd - 8.0, w - 6.0, 3.0), (-hw + 8.0, 0.0, 3.0, d - 22.0),
@@ -362,7 +448,14 @@ def deck(B_, cx, cy, z, yaw, w, d, neon):
 def bar_unit(B_, cx, cy, z, yaw, neon, fabric):
     """A 6 m bar counter with stools, back bar with lit shelves and bottles."""
     B_.obox("bar_counter", M["black"], *loc_xy(cx, cy, yaw, 0.0, 0.0), z + 55.0, yaw, 600.0, 70.0, 110.0)
-    B_.obox("bar_top", M["white"], *loc_xy(cx, cy, yaw, 0.0, 0.0), z + 112.0, yaw, 620.0, 84.0, 4.0)
+    B_.obox("bar_top", M["tabletop"], *loc_xy(cx, cy, yaw, 0.0, 0.0), z + 112.0, yaw, 620.0, 84.0, 4.0)
+    # vertical battens on the counter front; the foot rail sits on their faces, and a neon LED strip
+    # under the top's overhang lights the front without floating in front of the counter
+    for k in range(12):
+        wx, wy = loc_xy(cx, cy, yaw, -275.0 + k * 50.0, 37.0)
+        B_.obox("bar_batten", M["steel"], wx, wy, z + 52.0, yaw, 6.0, 4.0, 104.0)
+    lx_, ly_ = loc_xy(cx, cy, yaw, 0.0, 40.0)
+    B_.obox("bar_led", M[neon], lx_, ly_, z + 109.0, yaw, 600.0, 3.0, 2.0, shadow=False)
     B_.obox("bar_foot", M["steel"], *loc_xy(cx, cy, yaw, 0.0, 42.0), z + 18.0, yaw, 560.0, 6.0, 6.0)
     # back bar: a thin back panel, shelves projecting toward the bar, bottles lit on each shelf
     bx, by = loc_xy(cx, cy, yaw, 0.0, -160.0)
@@ -370,30 +463,54 @@ def bar_unit(B_, cx, cy, z, yaw, neon, fabric):
     for i, sz in enumerate((70.0, 140.0, 210.0)):
         sx, sy = loc_xy(cx, cy, yaw, 0.0, -132.0)
         B_.obox("backbar_shelf", M["steel"], sx, sy, z + sz, yaw, 560.0, 56.0, 3.0)
+        ex, ey = loc_xy(cx, cy, yaw, 0.0, -106.0)
+        B_.obox("shelf_led", M["lamp"], ex, ey, z + sz - 2.5, yaw, 560.0, 3.0, 2.0, shadow=False)
         for k in range(9):
-            lx = -240.0 + k * 60.0
+            lx = -240.0 + k * 60.0 + ((k * 7 + i * 3) % 5 - 2) * 2.0
             wx, wy = loc_xy(sx, sy, yaw, lx, 0.0)
             mat = "bottle_g" if (k + i) % 2 == 0 else "bottle_a"
-            B_.cyl(mat, wx, wy, z + sz + 1.5, z + sz + 26.0, 7.0, shadow=False)
-    B_.obox("backbar_neon", M[neon], bx, by, z + 224.0, yaw, 560.0, 14.0, 3.0, shadow=False)
+            B_.cyl("bottle", M[mat], wx, wy, z + sz + 1.5, z + sz + 21.0, 6.5, shadow=False)
+            B_.cyl("bottle_neck", M[mat], wx, wy, z + sz + 21.0, z + sz + 30.0, 2.3, shadow=False)
+    # neon cap seated on the back panel's top face (it floated 2.5 cm above it before)
+    B_.obox("backbar_neon", M[neon], bx, by, z + 221.5, yaw, 560.0, 14.0, 3.0, shadow=False)
     for k in range(5):
         wx, wy = loc_xy(cx, cy, yaw, -240.0 + k * 120.0, 95.0)
-        B_.cyl("stool_leg", M["steel"], wx, wy, z + 0.0, z + 72.0, 3.0)
+        B_.cyl("stool_base", M["steel"], wx, wy, z + 0.0, z + 2.5, 14.0)
+        B_.cyl("stool_leg", M["steel"], wx, wy, z + 2.5, z + 72.0, 3.0)
         B_.cyl("stool_seat", M[fabric], wx, wy, z + 72.0, z + 80.0, 22.0)
+        # low back pad on two posts at the seat's outer edge, facing the counter
+        for px in (-13.0, 13.0):
+            ex, ey = loc_xy(wx, wy, yaw, px, 16.0)
+            B_.cyl("stool_back_post", M["steel"], ex, ey, z + 72.0, z + 100.0, 1.8)
+        B_.obox("stool_back", M[fabric], *loc_xy(wx, wy, yaw, 0.0, 17.0), z + 100.0, yaw, 40.0, 5.0, 16.0)
 
 
 def table_set(B_, cx, cy, z, yaw, lx, ly, fabric, umbrella=False):
-    """A dining table with four stools, or an umbrella over it."""
+    """A dining table with four chairs, or an umbrella over it."""
     wx, wy = loc_xy(cx, cy, yaw, lx, ly)
-    B_.cyl("table_leg", M["steel"], wx, wy, z + 0.0, z + 72.0, 4.0)
-    B_.cyl("table_top", M["white"], wx, wy, z + 72.0, z + 76.0, 55.0)
+    B_.cyl("table_base", M["steel"], wx, wy, z + 0.0, z + 3.0, 26.0)
+    B_.cyl("table_leg", M["steel"], wx, wy, z + 3.0, z + 72.0, 4.0)
+    B_.cyl("table_apron", M["steel"], wx, wy, z + 66.0, z + 72.0, 44.0)
+    B_.cyl("table_top", M["tabletop"], wx, wy, z + 72.0, z + 76.0, 55.0)
     for dx, dy in ((75.0, 0.0), (-75.0, 0.0), (0.0, 75.0), (0.0, -75.0)):
         sx, sy = loc_xy(wx, wy, yaw, dx, dy)
-        B_.cyl("stool_leg", M["steel"], sx, sy, z + 0.0, z + 60.0, 3.0)
+        B_.cyl("stool_base", M["steel"], sx, sy, z + 0.0, z + 2.5, 13.0)
+        B_.cyl("stool_leg", M["steel"], sx, sy, z + 2.5, z + 60.0, 3.0)
         B_.cyl("stool_seat", M[fabric], sx, sy, z + 60.0, z + 67.0, 20.0)
+        # chair back on the side away from the table: two posts and a pad square to the seat
+        ux, uy = dx / 75.0, dy / 75.0
+        tx, ty = -uy, ux
+        for s in (-1.0, 1.0):
+            px, py = loc_xy(sx, sy, yaw, ux * 17.0 + tx * s * 13.0, uy * 17.0 + ty * s * 13.0)
+            B_.cyl("chair_back_post", M["steel"], px, py, z + 62.0, z + 92.0, 1.6)
+        bx, by = loc_xy(sx, sy, yaw, ux * 19.0, uy * 19.0)
+        tang = math.degrees(math.atan2(uy, ux)) + 90.0
+        B_.obox("chair_back", M[fabric], bx, by, z + 90.0, yaw + tang, 38.0, 5.0, 20.0)
     if umbrella:
         B_.cyl("umb_pole", M["steel"], wx, wy, z + 0.0, z + 250.0, 3.0)
         B_.cone("umb_canopy", M[fabric], wx, wy, z + 250.0, 130.0, 45.0)
+        B_.cyl("umb_tip", M["steel"], wx, wy, z + 268.0, z + 282.0, 1.5)
+        B_.sph("umb_finial", M["steel"], wx, wy, z + 284.0, 4.0, 4.0, 4.0)
 
 
 def sofa_set(B_, cx, cy, z, yaw, lx, ly, fabric):
@@ -403,12 +520,16 @@ def sofa_set(B_, cx, cy, z, yaw, lx, ly, fabric):
     for s in (-1.0, 1.0):
         sx, sy = loc_xy(wx, wy, yaw, 0.0, s * 75.0)
         B_.obox("sofa_base", M[fabric], sx, sy, z + 22.0, yaw, 220.0, 70.0, 44.0)
-        # backrest on the outer side, standing on the base
-        ox, oy = loc_xy(sx, sy, yaw, 0.0, s * 44.0)
+        # backrest seated on the base's outer rear edge (it hung off the base before), arms on the
+        # base top at both ends, and soft ellipsoid seat cushions instead of sharp white blocks
+        ox, oy = loc_xy(sx, sy, yaw, 0.0, s * 26.0)
         B_.obox("sofa_back", M[fabric], ox, oy, z + 64.0, yaw, 220.0, 18.0, 40.0)
         for px in (-70.0, 70.0):
             px_, py_ = loc_xy(sx, sy, yaw, px, -s * 10.0)
-            B_.obox("sofa_cushion", M["white"], px_, py_, z + 48.0, yaw, 60.0, 44.0, 8.0)
+            B_.sph("sofa_cushion", M["white"], px_, py_, z + 50.0, 30.0, 20.0, 7.0, yaw=yaw)
+        for px in (-101.0, 101.0):
+            ax_, ay_ = loc_xy(sx, sy, yaw, px, 0.0)
+            B_.obox("sofa_arm", M[fabric], ax_, ay_, z + 60.0, yaw, 18.0, 70.0, 32.0)
     B_.obox("lounge_table", M["black"], wx, wy, z + 16.0, yaw, 110.0, 60.0, 32.0)
     B_.obox("lounge_table_top", M["white"], wx, wy, z + 33.5, yaw, 116.0, 66.0, 3.0)
     lx_, ly_ = loc_xy(wx, wy, yaw, 190.0, 90.0)
@@ -420,14 +541,29 @@ def dj_booth(B_, cx, cy, z, yaw, lx, ly, neon):
     wx, wy = loc_xy(cx, cy, yaw, lx, ly)
     B_.obox("dj_desk", M["black"], wx, wy, z + 47.0, yaw, 220.0, 80.0, 94.0)
     B_.obox("dj_top", M["steel"], wx, wy, z + 95.5, yaw, 230.0, 90.0, 3.0)
-    for s in (-1.0, 1.0):  # screen posts standing on the desk
-        px, py = loc_xy(wx, wy, yaw, 60.0, s * 30.0)
-        B_.obox("dj_post", M["black"], px, py, z + 107.0, yaw, 6.0, 6.0, 26.0)
+    # turntables and a mixer on the desk top (top face z + 97)
+    for px_ in (-55.0, 55.0):
+        tx, ty = loc_xy(wx, wy, yaw, px_, 0.0)
+        B_.cyl("dj_platter", M["black"], tx, ty, z + 97.0, z + 99.5, 15.0)
+        B_.cyl("dj_label", M["white"], tx, ty, z + 99.5, z + 100.5, 6.0)
+    B_.obox("dj_mixer", M["steel"], wx, wy, z + 99.0, yaw, 36.0, 18.0, 4.0)
+    # screen in a black frame, held by two posts behind it standing on the desk (the posts used to
+    # stand clear of the screen at its sides and touched nothing)
+    fx, fy = loc_xy(wx, wy, yaw, 0.0, -3.0)
+    B_.obox("dj_screen_frame", M["black"], fx, fy, z + 133.0, yaw, 188.0, 2.0, 42.0)
     B_.obox("dj_screen", M[neon], wx, wy, z + 133.0, yaw, 180.0, 4.0, 34.0, shadow=False)
+    for s in (-1.0, 1.0):
+        px, py = loc_xy(wx, wy, yaw, s * 80.0, -5.0)
+        B_.obox("dj_post", M["black"], px, py, z + 118.0, yaw, 6.0, 6.0, 48.0)
     for s in (-1.0, 1.0):
         px, py = loc_xy(wx, wy, yaw, -140.0, s * 60.0)
         B_.obox("dj_speaker", M["black"], px, py, z + 75.0, yaw, 60.0, 60.0, 150.0)
-        B_.sph("dj_cone", M["deck_edge"], px, py, z + 112.0, 18.0, 18.0, 18.0, shadow=False)
+        # woofer and tweeter domes on the speaker's front face (+ly); centred on the box before,
+        # the cone sphere sat wholly inside it and never showed
+        dx_, dy_ = loc_xy(px, py, yaw, 0.0, 24.0)
+        B_.sph("dj_cone", M["deck_edge"], dx_, dy_, z + 82.0, 17.0, 17.0, 17.0, shadow=False)
+        tx, ty = loc_xy(px, py, yaw, 0.0, 28.0)
+        B_.sph("dj_tweeter", M["steel"], tx, ty, z + 128.0, 6.0, 6.0, 6.0, shadow=False)
 
 
 def pergola(B_, cx, cy, z, yaw, w, d, neon):
@@ -437,56 +573,85 @@ def pergola(B_, cx, cy, z, yaw, w, d, neon):
         for sy in (-hd, hd):
             wx, wy = loc_xy(cx, cy, yaw, sx, sy)
             B_.obox("perg_post", M["black"], wx, wy, z + 132.0, yaw, 12.0, 12.0, 264.0)
+    # longitudinal beams under the rafters, so the middle rafters land on a beam at each end
     for sy in (-hd, hd):
-        for k in range(5):
-            lx = -hw + 2 * hw * k / 4.0
-            wx, wy = loc_xy(cx, cy, yaw, lx, sy)
-            B_.obox("perg_beam", M["black"], wx, wy, z + 271.0, yaw, 14.0, 2 * hd + 24.0, 14.0)
-    # string lights: sagging runs across, bulbs every 60 cm
+        wx, wy = loc_xy(cx, cy, yaw, 0.0, sy)
+        B_.obox("perg_side_beam", M["black"], wx, wy, z + 257.0, yaw, 2 * hw + 24.0, 14.0, 14.0)
+    for k in range(5):
+        lx = -hw + 2 * hw * k / 4.0
+        wx, wy = loc_xy(cx, cy, yaw, lx, 0.0)
+        B_.obox("perg_beam", M["black"], wx, wy, z + 271.0, yaw, 14.0, 2 * hd + 24.0, 14.0)
+    # string lights: sagging runs across under the rafters, bulbs hung just under the wire.
+    # The wire is a cylinder between bulb tops (seg), so it follows the sag instead of stepping
+    # horizontally through the air between bulb centres.
     for k in range(5):
         lx = -hw + 2 * hw * k / 4.0
         prev = None
         for s in range(9):
             t = s / 8.0
-            ly = -hd + 2 * hd * t
+            ly = -hd + 16.0 + 2.0 * (hd - 16.0) * t   # ends hang under the rafters, clear of the side beams
             sag = 26.0 * math.sin(math.pi * t)
             wx, wy = loc_xy(cx, cy, yaw, lx, ly)
-            wz = z + 272.0 - sag
-            B_.sph("bulb", M["bulb"], wx, wy, wz, 5.0, 5.0, 5.0, shadow=False)
+            wz = z + 264.0 - sag
+            B_.sph("bulb", M["bulb"], wx, wy, wz - 5.0, 5.0, 5.0, 5.0, shadow=False)
             if prev is not None:
-                mx, my, mz = (prev[0] + wx) / 2, (prev[1] + wy) / 2, (prev[2] + wz) / 2
-                ln = math.dist(prev, (wx, wy, wz))
-                ang = math.degrees(math.atan2(wy - prev[1], wx - prev[0]))
-                B_.obox("wire", M["black"], mx, my, mz, ang, ln, 1.2, 1.2, shadow=False)
+                B_.seg("wire", M["wiremat"], prev, (wx, wy, wz), 0.6)
             prev = (wx, wy, wz)
 
 
 def planter_palm(B_, cx, cy, z, yaw, lx, ly, palm=True):
     wx, wy = loc_xy(cx, cy, yaw, lx, ly)
     B_.obox("planter", M["planter"], wx, wy, z + 22.0, yaw, 120.0, 120.0, 44.0)
-    B_.obox("planter_soil", M["deck_edge"], wx, wy, z + 44.5, yaw, 108.0, 108.0, 3.0)
+    # rim frame (four strips) standing proud of the box, soil recessed inside it
+    for rx, ry, slx, sly in ((0.0, 58.0, 128.0, 12.0), (0.0, -58.0, 128.0, 12.0),
+                             (58.0, 0.0, 12.0, 104.0), (-58.0, 0.0, 12.0, 104.0)):
+        ex, ey = loc_xy(wx, wy, yaw, rx, ry)
+        B_.obox("planter_rim", M["planter"], ex, ey, z + 46.0, yaw, slx, sly, 4.0)
+    B_.obox("planter_soil", M["soil"], wx, wy, z + 45.0, yaw, 104.0, 104.0, 3.0)
+    # a small uplight in the deck on the planter side facing the place centre (a fixed corner
+    # offset would land off the deck for the corner planters)
+    toward = -72.0 if lx > 0.0 else 72.0
+    ux, uy = loc_xy(wx, wy, yaw, toward, 0.0)
+    B_.cyl("planter_uplight", M["steel"], ux, uy, z + 0.0, z + 3.0, 6.0)
+    B_.cyl("planter_uplight_lens", M["lamp"], ux, uy, z + 3.0, z + 4.5, 4.0, shadow=False)
+    # dwarf planting sized to a 1.2 m planter (a scale-0.9 palm is 4.2 m of crown through the
+    # pergola beams); yaw varies by planter so the crowns do not all repeat the same turn
+    vary = float(int(lx * 0.37 + ly * 0.73) % 360)
     if palm:
-        B_.mesh("palm", PALM, wx, wy, z + 46.0, yaw=yaw + 20.0, s=0.9)
-    else:
-        B_.mesh("shrub", SHRUB, wx, wy, z + 46.0, yaw=yaw, s=1.4)
+        B_.mesh("palm", PALM, wx, wy, z + 46.0, yaw=yaw + 20.0 + vary, s=0.45)
+    elif SHRUB_OK:
+        B_.mesh("shrub", SHRUB, wx, wy, z + 46.0, yaw=yaw + vary, s=1.05)
 
 
 def firepit(B_, cx, cy, z, yaw, lx, ly):
     wx, wy = loc_xy(cx, cy, yaw, lx, ly)
-    B_.cyl("fire_bowl", M["black"], wx, wy, z + 0.0, z + 45.0, 55.0)
-    B_.cyl("fire_coals", M["fire"], wx, wy, z + 38.0, z + 48.0, 45.0, shadow=False)
-    B_.sph("flame", M["fire"], wx, wy, z + 70.0, 16.0, 16.0, 26.0, shadow=False)
+    B_.cyl("fire_bowl", M["black"], wx, wy, z + 0.0, z + 42.0, 55.0)
+    # steel rim disc whose top face rings the coal disc sitting on it (a rim disc under the coals
+    # would read as a lid from above), then a cone flame instead of a solid ellipsoid egg
+    B_.cyl("fire_rim", M["steel"], wx, wy, z + 42.0, z + 45.0, 58.0)
+    B_.cyl("fire_coals", M["fire"], wx, wy, z + 45.0, z + 48.0, 44.0, shadow=False)
+    B_.cone("flame", M["fire"], wx, wy, z + 69.0, 19.0, 42.0, shadow=False)
+    # stone slab benches on steel legs, in the place's own frame so the ring turns with the deck
     for k in range(4):
         a = math.radians(45.0 + k * 90.0)
-        B_.obox("fire_bench", M["deck_edge"], wx + 110.0 * math.cos(a), wy + 110.0 * math.sin(a),
-                z + 18.0, math.degrees(a) + 90.0, 90.0, 40.0, 36.0)
+        bx, by = 110.0 * math.cos(a), 110.0 * math.sin(a)
+        tx, ty = -math.sin(a), math.cos(a)
+        sx, sy = loc_xy(wx, wy, yaw, bx, by)
+        B_.obox("fire_bench", M["planter"], sx, sy, z + 33.0, yaw + math.degrees(a) + 90.0, 96.0, 42.0, 6.0)
+        for s in (-1.0, 1.0):
+            gx, gy = loc_xy(wx, wy, yaw, bx + tx * s * 32.0, by + ty * s * 32.0)
+            B_.obox("fire_bench_leg", M["steel"], gx, gy, z + 15.0, yaw + math.degrees(a) + 90.0, 12.0, 32.0, 30.0)
 
 
 def glass_screen(B_, cx, cy, z, yaw, w, lx, ly):
-    """A frameless glass wind screen with a steel cap, centred on the place's local (lx, ly)."""
+    """A glass wind screen with a steel cap and clamp posts, centred on the place's local (lx, ly)."""
     wx, wy = loc_xy(cx, cy, yaw, lx, ly)
     B_.obox("screen", M["glass"], wx, wy, z + 53.0, yaw, w, 2.0, 106.0, shadow=False)
     B_.obox("screen_cap", M["steel"], wx, wy, z + 108.0, yaw, w, 6.0, 5.0)
+    n = max(2, int(w // 350.0))
+    for k in range(n + 1):
+        px, py = loc_xy(wx, wy, yaw, -w / 2.0 + w * k / n, 0.0)
+        B_.obox("screen_clamp", M["steel"], px, py, z + 53.0, yaw, 5.0, 5.0, 106.0)
 
 
 def sign_panel(B_, cx, cy, z, yaw, lx, ly, neon):
@@ -498,6 +663,7 @@ def sign_panel(B_, cx, cy, z, yaw, lx, ly, neon):
     for s in (-1.0, 1.0):
         px, py = loc_xy(wx, wy, yaw, 0.0, s * 130.0)
         B_.obox("sign_post", M["black"], px, py, z + 122.0, yaw, 10.0, 10.0, 244.0)
+        B_.sph("sign_finial", M["steel"], px, py, z + 247.0, 5.0, 5.0, 5.0)
     B_.obox("sign_blade", M["black"], wx, wy, z + 200.0, yaw, 8.0, 420.0, 90.0)
     B_.obox("sign_neon", M[neon], wx, wy, z + 153.5, yaw, 10.0, 420.0, 3.0, shadow=False)
     fx, fy = loc_xy(wx, wy, yaw, 6.0, 0.0)
@@ -511,18 +677,20 @@ def build_bar(name, text, neon, fabric, cx, cy, yaw, w, d, gz):
     hw, hd = w / 2.0, d / 2.0
     deck(B, cx, cy, gz, yaw, w, d, neon)
     bar_unit(B, *loc_xy(cx, cy, yaw, -w / 2.0 + 420.0, 0.0), gz + 8.0, yaw, neon, fabric)
-    sofa_set(B, cx, cy, gz + 8.0, yaw, -100.0, -80.0, fabric)
+    sofa_set(B, cx, cy, gz + 8.0, yaw, 80.0, -80.0, fabric)   # clear of the counter's east end
     table_set(B, cx, cy, gz + 8.0, yaw, -100.0, 170.0, fabric, umbrella=False)
     table_set(B, cx, cy, gz + 8.0, yaw, 550.0, 100.0, fabric, umbrella=True)
     firepit(B, cx, cy, gz + 8.0, yaw, 550.0, -170.0)
     # pergola over the bar and lounge half only, so the umbrella stands clear of its beams and lights
     px, py = loc_xy(cx, cy, yaw, -250.0, 0.0)
     pergola(B, px, py, gz + 8.0, yaw, 1200.0, d - 60.0, neon)
-    planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 90.0, -hd + 90.0, palm=True)
-    planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 90.0, hd - 90.0, palm=False)
-    planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 200.0, hd - 90.0, palm=True)
-    planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 200.0, -hd + 90.0, palm=False)
-    # glass wind screen on the canal side (the side facing yaw)
+    # west planters moved east clear of the pergola corner posts (they stood on them) and, on the
+    # back-bar side, south clear of the back bar; east planters moved east clear of the fire benches
+    planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 240.0, -hd + 70.0, palm=True)
+    planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 240.0, hd - 90.0, palm=False)
+    planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 140.0, hd - 90.0, palm=True)
+    planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 140.0, -hd + 90.0, palm=False)
+    # glass wind screen on the canal side (local +y, the view side)
     glass_screen(B, cx, cy, gz + 8.0, yaw, w - 300.0, 0.0, hd - 20.0)
     tsize = min(55.0, 620.0 / len(text))
     for i, (tx, ty, tz, tyaw) in enumerate(sign_panel(B, cx, cy, gz + 8.0, yaw, hw - 60.0, 0.0, neon)):
@@ -561,8 +729,9 @@ def build_roof(name, text, neon, fabric, cx, cy, yaw, gz):
     """A rooftop lounge on a traced bxet_ roof: sofas, a bar, pergola, planters, glass rail, sign."""
     w, d = 1600.0, 1200.0
     hw, hd = w / 2.0, d / 2.0
-    B.obox("roof_rug_deck", M["deck"], cx, cy, gz + 4.0, yaw, w, d, 8.0)
-    B.obox("roof_neon", M[neon], cx, cy, gz + 8.5, yaw, w, 3.0, 1.5, shadow=False)
+    # the same planked deck as the ground places (its neon toe strip was previously a lit line
+    # across the middle of the lounge, under the furniture)
+    deck(B, cx, cy, gz, yaw, w, d, neon)
     bar_unit(B, *loc_xy(cx, cy, yaw, -w / 2.0 + 420.0, 0.0), gz + 8.0, yaw, neon, fabric)
     sofa_set(B, cx, cy, gz + 8.0, yaw, 300.0, -150.0, fabric)
     sofa_set(B, cx, cy, gz + 8.0, yaw, 300.0, 200.0, fabric)
@@ -571,15 +740,20 @@ def build_roof(name, text, neon, fabric, cx, cy, yaw, gz):
     planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 90.0, -hd + 90.0, palm=True)
     planter_palm(B, cx, cy, gz + 8.0, yaw, -hw + 90.0, hd - 90.0, palm=False)
     planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 90.0, hd - 90.0, palm=True)
-    # glass rail round the lounge's own edge
+    planter_palm(B, cx, cy, gz + 8.0, yaw, hw - 90.0, -hd + 90.0, palm=False)   # the missing 4th corner
+    # glass rail round the lounge's own edge: corner posts, a mid rail and the cap
+    for px_ in (-hw + 10.0, hw - 10.0):
+        for py_ in (-hd + 10.0, hd - 10.0):
+            wx, wy = loc_xy(cx, cy, yaw, px_, py_)
+            B.obox("roof_rail_post", M["steel"], wx, wy, gz + 53.0, yaw, 5.0, 5.0, 106.0)
     for lx, ly, along in ((0.0, hd - 10.0, w), (0.0, -hd + 10.0, w), (hw - 10.0, 0.0, d), (-hw + 10.0, 0.0, d)):
         wx, wy = loc_xy(cx, cy, yaw, lx, ly)
-        B.obox("roof_rail", M["glass"], wx, wy, gz + 53.0, yaw if along == w else yaw + 90.0,
-               along, 2.0, 106.0, shadow=False)
-        B.obox("roof_rail_cap", M["steel"], wx, wy, gz + 108.0, yaw if along == w else yaw + 90.0,
-               along, 6.0, 5.0)
+        ryaw = yaw if along == w else yaw + 90.0
+        B.obox("roof_rail", M["glass"], wx, wy, gz + 53.0, ryaw, along, 2.0, 106.0, shadow=False)
+        B.obox("roof_rail_mid", M["steel"], wx, wy, gz + 56.0, ryaw, along, 3.0, 3.0)
+        B.obox("roof_rail_cap", M["steel"], wx, wy, gz + 108.0, ryaw, along, 6.0, 5.0)
     for i, (tx, ty, tz, tyaw) in enumerate(sign_panel(B, cx, cy, gz + 8.0, yaw, hw - 40.0, 0.0, neon)):
-        text_at(f"sign_{name}" + ("_r" if i else ""), text, tx, ty, tz, min(55.0, 620.0 / len(text)))
+        text_at(f"sign_{name}" + ("_r" if i else ""), text, tx, ty, tz, tyaw, min(55.0, 620.0 / len(text)))
     point_light(f"{name}_bar", *loc_xy(cx, cy, yaw, -w / 2.0 + 420.0, 0.0), gz + 320.0, 60.0, 1500.0)
     point_light(f"{name}_lounge", *loc_xy(cx, cy, yaw, 300.0, 0.0), gz + 300.0, 45.0, 1300.0)
     count("places")
@@ -611,7 +785,8 @@ def roof_at(clear, x, y, ignore):
 
 
 def find_roofs(clear, blocks, lot_z):
-    """Flat bxet_ roofs at least 14 m over the lot: lattice trace, 6 of 8 neighbours level, 12x12 m clear."""
+    """Flat bxet_ roofs at least 14 m over the lot: lattice trace, 6 of 8 neighbours level, and the
+    1600 x 1200 lounge footprint's four inset corners traced level at pick time."""
     cands = []
     ignore = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for b in blocks:
@@ -641,7 +816,20 @@ def find_roofs(clear, blocks, lot_z):
             break
         if any(math.hypot(x - px, y - py) < 8000.0 for _, px, py in picks):
             continue
-        if clear.is_clear(x - 900.0, x + 900.0, y - 700.0, y + 700.0, z + 1.0, z + 500.0,
+        # the lounge footprint is 1600 x 1200 turned to face the district centre (builders face
+        # local +y, so yaw = view - 90); trace its four inset corners level before trusting it
+        yaw_c = math.degrees(math.atan2(1000.0 - y, 32000.0 - x)) - 90.0
+        corners_ok = True
+        for ox, oy in ((-650.0, -450.0), (650.0, -450.0), (-650.0, 450.0), (650.0, 450.0)):
+            wx, wy = loc_xy(x, y, yaw_c, ox, oy)
+            zn, w2 = roof_at(clear, wx, wy, list(ignore))
+            if zn is None or abs(zn - z) > 60.0 or not w2.startswith("bxet_"):
+                corners_ok = False
+                break
+        if not corners_ok:
+            continue
+        bx0, bx1, by0, by1 = world_bbox(x, y, yaw_c, 1600.0, 1200.0)
+        if clear.is_clear(bx0, bx1, by0, by1, z + 1.0, z + 500.0,
                            margin=400.0, what=f"rooftop lounge at ({x:.0f},{y:.0f},{z:.0f})"):
             picks.append((z, x, y))
     return picks
@@ -671,34 +859,35 @@ def run():
         log(f"palm mesh ok: {PALM}")
     else:
         raise RuntimeError(f"missing palm mesh (should be on main): {PALM}")
-    if not unreal.EditorAssetLibrary.does_asset_exist(SHRUB):
+    global SHRUB_OK
+    SHRUB_OK = unreal.EditorAssetLibrary.does_asset_exist(SHRUB)
+    if not SHRUB_OK:
         log(f"  note: {SHRUB} missing: shrubs skipped")
     if unreal.load_asset(CONE) is None:
         raise RuntimeError("missing engine cone mesh (/Engine/BasicShapes/Cone)")
 
-    # ground sites: keep out of the canal water band (|y| under 1050), keep terraces clear of the
-    # globe plaza circle, then check the whole footprint first, build and claim
+    # ground sites: keep out of the canal corridor (|y| under 1000), keep terraces clear of the
+    # globe plaza circle, then check the whole rotated footprint first, build and claim it
     for (name, text, neon, fabric, kind, cx, cy, yaw, w, d) in SITES:
-        hw, hd = w / 2.0, d / 2.0
-        if kind == "bar" and abs(cy) - hd < 1050.0:
-            log(f"skip {name}: footprint would enter the canal water band")
+        bx0, bx1, by0, by1 = world_bbox(cx, cy, yaw, w, d)
+        if kind == "bar" and by0 < 1000.0 and by1 > -1000.0:
+            log(f"skip {name}: footprint would enter the canal corridor")
             continue
-        if kind == "terrace" and rect_hits_circle(cx - hw, cx + hw, cy - hd, cy + hd, gx, gy, GLOBE_R + 100.0):
+        if kind == "terrace" and rect_hits_circle(bx0, bx1, by0, by1, gx, gy, GLOBE_R + 100.0):
             log(f"skip {name}: footprint overlaps the globe plaza circle")
             continue
         gz = clear.ground(cx, cy)
         if gz is None:
             log(f"skip {name}: no ground at ({cx:.0f},{cy:.0f})")
             continue
-        hw, hd = w / 2.0, d / 2.0
-        if not clear.is_clear(cx - hw, cx + hw, cy - hd, cy + hd, gz + 1.0, gz + 500.0,
+        if not clear.is_clear(bx0, bx1, by0, by1, gz + 1.0, gz + 500.0,
                                what=f"{name} {kind} at ({cx:.0f},{cy:.0f},{gz:.0f})"):
             continue
         if kind == "bar":
             build_bar(name, text, neon, fabric, cx, cy, yaw, w, d, gz)
         else:
             build_terrace(name, text, neon, fabric, cx, cy, yaw, w, d, gz)
-        clear.claim(cx - hw, cx + hw, cy - hd, cy + hd, gz + 1.0, gz + 500.0)
+        clear.claim(bx0, bx1, by0, by1, gz + 1.0, gz + 500.0)
 
     # rooftop lounges on traced bxet_ roofs
     try:
@@ -706,12 +895,15 @@ def run():
     except Exception as e:  # noqa: BLE001
         log(f"roof scan failed ({e}): no rooftop lounges")
         roofs = []
+    roofs.sort(key=lambda c: c[1])   # west roof first, so the labels match the places
     roof_names = [("roof_west", "SKYLINE TEAL", "teal", "fabric_a"),
                   ("roof_east", "PINK HORIZON", "pink", "fabric_b")]
     for (rz, rx, ry), (name, text, neon, fabric) in zip(roofs, roof_names):
-        yaw = math.degrees(math.atan2(1000.0 - ry, 32000.0 - rx))  # face the district centre
+        # builders face local +y, so yaw is the view direction (to the district centre) minus 90
+        yaw = math.degrees(math.atan2(1000.0 - ry, 32000.0 - rx)) - 90.0
         build_roof(name, text, neon, fabric, rx, ry, yaw, rz)
-        clear.claim(rx - 900.0, rx + 900.0, ry - 700.0, ry + 700.0, rz + 1.0, rz + 500.0)
+        bx0, bx1, by0, by1 = world_bbox(rx, ry, yaw, 1600.0, 1200.0)
+        clear.claim(bx0, bx1, by0, by1, rz + 1.0, rz + 500.0)
     if not roofs:
         log("no flat bxet_ roof with room: rooftop lounges skipped")
 
