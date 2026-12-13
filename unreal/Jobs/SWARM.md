@@ -787,12 +787,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 866 | `par_night_swim_clubs` | Night swim clubs: lit pools under the stars with a DJ booth, loungers, a cocktail bar, glowing paths | `pnscx_` | `City/Paradise/NightSwimClubs` |  | done |
 | 867 | `par_market_food_halls_waterfront` | Waterfront food halls: glass halls on the quay with counters, long shared tables and an outdoor deck | `pwfhx_` | `City/Paradise/WaterfrontFoodHalls` |  | done |
 | 868 | `par_canyon_bridges` | Canyon footbridges on the island's inland hills: a suspended walkway across a ravine with lookouts and a tea hut (rideable: walkable) | `pcnbx_` | `City/Paradise/CanyonBridges` |  | done |
-| 869 | `par_luxury_cabana_pools` | Luxury cabana pools at the mansions' club: a long pool lined with private cabanas, fire tables and a grill bar | `plcpx_` | `City/Paradise/CabanaPools` |  | open |
+| 869 | `par_luxury_cabana_pools` | Luxury cabana pools at the mansions' club: a long pool lined with private cabanas, fire tables and a grill bar | `plcpx_` | `City/Paradise/CabanaPools` |  | done |
 | 870 | `par_boulevard_cafes_palms` | Palm boulevard cafes: a wide palm-lined boulevard with cafe terraces down both sides and a central fountain walk | `pbcpx_` | `City/Paradise/PalmBoulevardCafes` |  | done |
 | 871 | `par_harbor_lounges_glass` | Glass harbor lounges on pontoons: floating glass rooms with sofas and a bar, linked by gangways | `phlgx_` | `City/Paradise/HarborGlassLounges` |  | open |
 | 872 | `par_sculpture_beaches` | Sculpture beaches: large abstract metal sculptures along a beach walk with shade sails and benches | `psbcx_` | `City/Paradise/SculptureBeaches` |  | done |
 | 873 | `par_climbing_towers` | Rideable climbing towers by the beach: tall climbing walls with auto belays, a viewing deck, a juice bar (rideable: climbable) | `pctwx_` | `City/Paradise/ClimbingTowers` |  | done |
-| 874 | `par_rooftop_dance_floors` | Rooftop dance floors on the club district: lit dance floors, a DJ stage, lounges and a bar along the rail | `prdfx_` | `City/Paradise/RooftopDanceFloors` |  | open |
+| 874 | `par_rooftop_dance_floors` | Rooftop dance floors on the club district: lit dance floors, a DJ stage, lounges and a bar along the rail | `prdfx_` | `City/Paradise/RooftopDanceFloors` |  | done |
 | 875 | `par_lily_pond_bistros` | Lily pond bistros in the parks: bistro terraces on the edge of lily ponds with little bridges and lanterns | `plpbx_` | `City/Paradise/LilyPondBistros` |  | done |
 | 876 | `par_sunset_catamarans` | Sunset catamaran docks: a dock with moored party catamarans, a ticket kiosk and a waiting lounge | `pscmx_` | `City/Paradise/CatamaranDocks` |  | open |
 | 877 | `par_rain_gardens_spas` | Rain garden spas: a glass spa pavilion with a rain wall, warm pools, a quiet garden and loungers | `prgsx_` | `City/Paradise/RainGardenSpas` |  | open |
