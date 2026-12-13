@@ -20,6 +20,21 @@ small steel tower into the water, a spring diving board on a stand, a swim ladde
 lines, a dive flag, two warm bollard lights, and a buoy line enclosing the swim area. All pieces are instanced (one
 ISM actor per part and material).
 
+Photoreal pass (pass_par_swim_platforms, job 445, Dec 13, by Muse Ember 1.1 Free; the original
+397 script was by SubQ Savant 1.4 Free): same six planned spots, same platform footprint and
+clearance box. Plainly-wrong placements moved (also logged at run time): fenders in against the
+hull (they hung 20 cm off it), the side table and umbrella from empty deck at ly -70/-150 to
+between / over the two loungers, the diving-board ladder from under the board to its +lx side
+where a climber can step onto the board, and a long towel centred on each lounger. Everything
+else keeps its spot and gains the structure a real platform needs: cushions seated on their
+frames (they floated 1.5 cm), a table at dining height (it was 12 cm high) on a pedestal base,
+two trestles carrying the previously cantilevered flume plus a pale wet slide bed, X-braces on
+the slide tower with its ladder-side rail opened, beams under the board fulcrum wedge (it
+floated), a grip pad on the board, shore-side mooring piles to match the water-side pair,
+umbrella ribs / hub / finial, bollard lights at real bollard diameter with a cap over the warm
+bulb, a white diagonal on the dive flag, alternating deck-plank shades, a deck storage box and
+a wet foot pad at the swim ladder. No browns, no people, lit warm bulbs only.
+
 Helpers read and reused: city_clear.py (Clearance: allow_water=True because this job floats, like jobs 29 and 372;
 ground() for the water surface; is_clear()/claim() for every platform) and rw_keepout.py (rw_keepout() is called on
 every candidate spot). The pontoon/deck look follows city_marina.py and par_party_barges.py; the water-level habits
@@ -33,7 +48,7 @@ meshes go in /Game/City/Paradise/SwimPlatforms.
 Run in the live editor (PC session only):  py "Scripts/par_swim_platforms.py"
 Log: par_swim_platforms.txt next to this script. Never saves. Safe to re-run (destroys only pspfx_* first).
 Units are cm, z is up. Water surface z -3750 (tower_city_bay.WZ).
-Model: SubQ Savant 1.4 Free
+Model: Muse Ember 1.1 Free (photoreal pass on the SubQ Savant 1.4 Free original)
 """
 
 import math
@@ -400,6 +415,9 @@ FLUME_PATH = flume_path()
 # A U-channel: 4 cm floor and walls, 88 cm across the inside, 22 cm walls.
 FLUME_PROFILE = [(-44.0, 0.0), (44.0, 0.0), (44.0, 22.0), (40.0, 22.0),
                  (40.0, 4.0), (-40.0, 4.0), (-40.0, 22.0), (-44.0, 22.0)]
+# Pale wet bed strip sitting 0.7 cm over the flume floor (photoreal pass): a glossy sheet the
+# water runs on, narrower than the channel so the teal walls still read round it.
+FLUME_BED_PROFILE = [(-38.0, 4.7), (38.0, 4.7), (38.0, 5.4), (-38.0, 5.4)]
 
 
 def build_meshes():
@@ -420,6 +438,9 @@ def build_meshes():
         ("SM_Pspfx_Board", lambda: chamfer_box(150.0, 25.0, 2.5, 1.2), origin),
         ("SM_Pspfx_Wedge", lambda: extrude_y([(-30.0, 0.0), (30.0, 0.0), (0.0, 38.0)], 25.0), wedge_c),
         ("SM_Pspfx_Flag", lambda: chamfer_box(22.0, 0.8, 15.0, 0.4), origin),
+        ("SM_Pspfx_FlagStripe", lambda: chamfer_box(19.0, 1.05, 4.0, 0.8), origin),
+        ("SM_Pspfx_DeckBox", lambda: chamfer_box(45.0, 30.0, 22.0, 3.0), origin),
+        ("SM_Pspfx_DeckBoxLid", lambda: chamfer_box(47.0, 32.0, 3.5, 1.5), origin),
         ("SM_Pspfx_Post", lambda: lathe([(2.6, 0.0), (2.6, 97.0), (1.8, 100.0)], 12), zaxis),
         ("SM_Pspfx_Pile", lambda: lathe([(10.0, 0.0), (10.0, 96.0), (13.0, 98.0), (13.0, 100.0)], 14), zaxis),
         ("SM_Pspfx_Disc", lambda: lathe([(0.5, 0.0), (50.0, 0.0), (50.0, 5.0), (0.5, 5.0)], 20), zaxis),
@@ -433,6 +454,7 @@ def build_meshes():
         ("SM_Pspfx_TableTop", lambda: lathe([(0.5, 0.0), (34.0, 0.0), (36.0, 2.0), (36.0, 4.0),
                                             (0.5, 4.0)], 20), zaxis),
         ("SM_Pspfx_Flume", lambda: sweep(FLUME_PROFILE, FLUME_PATH, caps=False), flume_c),
+        ("SM_Pspfx_FlumeBed", lambda: sweep(FLUME_BED_PROFILE, FLUME_PATH, caps=False), flume_c),
     ]
     for name, data, centre_of in specs:
         verts, tris = data()
@@ -458,6 +480,8 @@ MAT_SPEC = {
     "orange": (None, "M_Pspfx_Buoy", (0.78, 0.16, 0.02), 0.50, 0.0, 0.0),
     "buoyw": (None, "M_Pspfx_BuoyWhite", (0.85, 0.85, 0.82), 0.50, 0.0, 0.0),
     "slide": (None, "M_Pspfx_Slide", (0.03, 0.32, 0.34), 0.25, 0.0, 0.0),
+    "deckb": (None, "M_Pspfx_DeckB", (0.71, 0.72, 0.69), 0.62, 0.0, 0.0),
+    "slidebed": (None, "M_Pspfx_SlideBed", (0.45, 0.68, 0.72), 0.18, 0.0, 0.0),
 }
 
 
@@ -557,22 +581,39 @@ class Frame:
 # ------------------------------------------------------------------ pieces
 def lounge(f, b, lx, ly, cushion, ckey):
     """A 60 x 170 sun lounger facing the water (+ly): frame, cushion, raised back, legs, towel.
-    ckey names the cushion colour so each material gets its own instanced part."""
+    ckey names the cushion colour so each material gets its own instanced part.
+    Stack heights (photoreal pass): 10 cm square legs embedded 0.5 cm in the deck, frame
+    bottom at 49, cushion seated 0.5 cm into the frame (top 70.5, a 30 cm seat), back raised
+    with it, and a long 88 cm towel lying on the cushion instead of a 36 cm square pad."""
     for ax in (-22.0, 22.0):
         for ay in (-70.0, 70.0):
-            f.put(b, "lounge_leg", MESH["cushsq"], M["steel"], lx + ax, ly + ay, 42.0,
-                  sx=0.18, sy=0.18, sz=0.8)
-    f.put(b, "lounge_base", MESH["loungebase"], M["white"], lx, ly, 50.0)
-    f.put(b, f"lounge_cush_{ckey}", MESH["loungecush"], cushion, lx, ly + 8.0, 62.5)
-    f.put(b, f"lounge_back_{ckey}", MESH["loungeback"], cushion, lx, ly - 72.0, 78.0, roll=-55.0)
-    f.put(b, "lounge_towel", MESH["cushsq"], M["teal"], lx, ly + 55.0, 69.0,
-          sx=0.8, sy=0.9, sz=0.18)
+            f.put(b, "lounge_leg", MESH["cushsq"], M["steel"], lx + ax, ly + ay, 44.5,
+                  sx=0.16, sy=0.16, sz=1.0)
+    f.put(b, "lounge_base", MESH["loungebase"], M["white"], lx, ly, 55.0)
+    f.put(b, f"lounge_cush_{ckey}", MESH["loungecush"], cushion, lx, ly + 8.0, 65.5)
+    f.put(b, f"lounge_back_{ckey}", MESH["loungeback"], cushion, lx, ly - 72.0, 83.0, roll=-55.0)
+    # towel in the opposite fabric to the cushion, or it vanishes on the matching lounger
+    towel_mat, towel_key = (M["cushion"], "cream") if cushion is M["teal"] else (M["teal"], "teal")
+    f.put(b, f"lounge_towel_{towel_key}", MESH["cushsq"], towel_mat, lx, ly + 20.0, 71.2,
+          sx=0.85, sy=2.2, sz=0.18)
 
 
 def umbrella(f, b, lx, ly, canopy_mat, ckey):
-    f.put(b, "umb_base", MESH["disc"], M["hull"], lx, ly, DECK, sx=0.55, sy=0.55)
-    f.rod(b, "umb_pole", MESH["post"], M["white"], (lx, ly, DECK), (lx, ly, 238.0), 1.0)
+    f.put(b, "umb_base", MESH["disc"], M["hull"], lx, ly, DECK - 0.5, sx=0.55, sy=0.55)
+    f.rod(b, "umb_pole", MESH["post"], M["white"], (lx, ly, DECK - 1.0), (lx, ly, 238.0), 1.0)
     f.put(b, f"umb_canopy_{ckey}", MESH["canopy"], canopy_mat, lx, ly, 236.0)
+    # ribs tucked just under the canopy cone (two segments each, following its slope
+    # stations r55 z~250 / r104 z~265 at 236+profile), a hub at the pole, finial on top
+    for i in range(8):
+        a = 2.0 * math.pi * i / 8.0
+        ca, sa = math.cos(a), math.sin(a)
+        p0 = (lx + 6.0 * ca, ly + 6.0 * sa, 239.0)
+        p1 = (lx + 55.0 * ca, ly + 55.0 * sa, 247.0)
+        p2 = (lx + 104.0 * ca, ly + 104.0 * sa, 263.0)
+        f.rod(b, "umb_rib", MESH["post"], M["steel"], p0, p1, 0.5, shadow=False)
+        f.rod(b, "umb_rib", MESH["post"], M["steel"], p1, p2, 0.5, shadow=False)
+    f.put(b, "umb_hub", MESH["disc"], M["steel"], lx, ly, 238.0, sx=0.14, sy=0.14, sz=0.8)
+    f.put(b, "umb_finial", MESH["bulb"], M["steel"], lx, ly, 271.0, sx=0.8, sy=0.8, sz=0.8)
 
 
 def build_platform(b, clear, cx, cy, yaw, tag, variant):
@@ -622,23 +663,32 @@ def build_platform(b, clear, cx, cy, yaw, tag, variant):
     for lx in (-445.0, 445.0):
         f.put(b, "fascia_end", MESH["rubend"], M["white"], lx, 0.0, 32.0, dyaw=90.0)
     for i in range(19):
-        f.put(b, "plank", MESH["plank"], M["deck"], 0.0, -229.5 + i * 25.5, DECK - 1.5)
+        # two close composite shades alternating plank by plank, so the deck does not
+        # read as one cast white slab; the 1 cm gaps still show the dark hull beneath
+        if i % 2:
+            f.put(b, "plank_b", MESH["plank"], M["deckb"], 0.0, -229.5 + i * 25.5, DECK - 1.5)
+        else:
+            f.put(b, "plank", MESH["plank"], M["deck"], 0.0, -229.5 + i * 25.5, DECK - 1.5)
 
     # ---- cleats
     for lx, ly in ((-390.0, 220.0), (390.0, 220.0), (-390.0, -220.0), (390.0, -220.0)):
-        f.put(b, "cleat_base", MESH["cushsq"], M["steel"], lx, ly, DECK + 2.0, sx=0.5, sy=0.22, sz=0.4)
-        f.rod(b, "cleat_horn", MESH["post"], M["steel"], (lx - 15.0, ly, DECK + 7.0),
-              (lx + 15.0, ly, DECK + 7.0), 0.9, shadow=False)
+        f.put(b, "cleat_base", MESH["cushsq"], M["steel"], lx, ly, DECK + 1.0, sx=0.5, sy=0.22, sz=0.4)
+        f.rod(b, "cleat_horn", MESH["post"], M["steel"], (lx - 15.0, ly, DECK + 5.0),
+              (lx + 15.0, ly, DECK + 5.0), 0.9, shadow=False)
 
-    # ---- mooring piles, lines and fenders
+    # ---- mooring piles, lines and fenders (photoreal pass: a matched shore-side pair,
+    # so the platform is held at four corners, not two; fenders tight to the hull/rub
+    # rail instead of hanging 20 cm off it in free water)
     for lx in (-420.0, 420.0):
-        f.put(b, "pile", MESH["pile"], M["steel"], lx, 300.0, -200.0, sz=4.7)
-        f.put(b, "pile_cap", MESH["disc"], M["white"], lx, 300.0, 270.0, sx=0.34, sy=0.34)
-        f.rod(b, "moor_line", MESH["post"], M["white"], (lx, 245.0, 38.0), (lx, 300.0, 250.0),
-              0.7, shadow=False)
+        for side in (300.0, -300.0):
+            f.put(b, "pile", MESH["pile"], M["steel"], lx, side, -200.0, sz=4.7)
+            f.put(b, "pile_cap", MESH["disc"], M["white"], lx, side, 269.0, sx=0.34, sy=0.34)
+            edge = 245.0 if side > 0 else -245.0
+            f.rod(b, "moor_line", MESH["post"], M["white"], (lx, edge, 38.0), (lx, side, 250.0),
+                  0.7, shadow=False)
     for lx in (-200.0, 0.0, 200.0):
-        f.put(b, "fender", MESH["fender"], M["white"], lx, 275.0, 8.0)
-        f.rod(b, "fender_line", MESH["post"], M["white"], (lx, 250.0, DECK + 2.0), (lx, 275.0, 45.0),
+        f.put(b, "fender", MESH["fender"], M["white"], lx, 253.0, 2.0)
+        f.rod(b, "fender_line", MESH["post"], M["white"], (lx, 238.0, DECK + 2.0), (lx, 253.0, 41.0),
               0.5, shadow=False)
 
     # ---- swim ladder into the water
@@ -647,65 +697,112 @@ def build_platform(b, clear, cx, cy, yaw, tag, variant):
     for z in (20.0, -10.0, -40.0, -70.0):
         f.rod(b, "ladder_rung", MESH["post"], M["steel"], (100.0, 250.0, z), (140.0, 250.0, z),
               0.7, shadow=False)
+    # dark wet foot pad where a swimmer steps from the ladder onto the deck
+    f.put(b, "ladder_pad", MESH["cushsq"], M["black"], 120.0, 222.0, DECK + 0.3,
+          sx=1.2, sy=0.7, sz=0.12)
 
     # ---- slide tower and curved flume into the water
     tx, ty = -320.0, -150.0
     for ax in (-45.0, 45.0):
         for ay in (-45.0, 45.0):
-            f.rod(b, "tower_post", MESH["post"], M["steel"], (tx + ax, ty + ay, DECK),
-                  (tx + ax, ty + ay, 250.0), 1.6)
+            f.rod(b, "tower_post", MESH["post"], M["steel"], (tx + ax, ty + ay, DECK - 1.0),
+                  (tx + ax, ty + ay, 250.0), 2.0)
+    # X-braces on the east/west faces, so the 2.1 m tower reads as a welded frame
+    for ax in (-45.0, 45.0):
+        f.rod(b, "tower_brace", MESH["post"], M["steel"], (tx + ax, ty - 45.0, DECK + 12.0),
+              (tx + ax, ty + 45.0, 240.0), 0.7, shadow=False)
+        f.rod(b, "tower_brace", MESH["post"], M["steel"], (tx + ax, ty + 45.0, DECK + 12.0),
+              (tx + ax, ty - 45.0, 240.0), 0.7, shadow=False)
     for z in (245.0,):
         for ay in (-45.0, 45.0):
             f.rod(b, "tower_beam", MESH["post"], M["steel"], (tx - 45.0, ty + ay, z),
-                  (tx + 45.0, ty + ay, z), 0.9, shadow=False)
+                  (tx + 45.0, ty + ay, z), 1.1, shadow=False)
         for ax in (-45.0, 45.0):
             f.rod(b, "tower_beam", MESH["post"], M["steel"], (tx + ax, ty - 45.0, z),
-                  (tx + ax, ty + 45.0, z), 0.9, shadow=False)
+                  (tx + ax, ty + 45.0, z), 1.1, shadow=False)
     f.put(b, "tower_deck", MESH["towerdeck"], M["white"], tx, ty, 248.0)
     for ax, ay in ((-45.0, -45.0), (45.0, -45.0), (-45.0, 45.0), (45.0, 45.0)):
         f.rod(b, "tower_rail_post", MESH["post"], M["steel"], (tx + ax, ty + ay, 251.0),
               (tx + ax, ty + ay, 340.0), 0.7, shadow=False)
+    # no rail on the ladder (shore, -ly) side: that is the entry the ladder climber steps
+    # through onto the tower deck (photoreal pass; the water side stays open for the slide)
     for z in (300.0, 336.0):
-        f.rod(b, "tower_rail", MESH["post"], M["steel"], (tx - 45.0, ty - 45.0, z),
-              (tx + 45.0, ty - 45.0, z), 0.6, shadow=False)
         f.rod(b, "tower_rail", MESH["post"], M["steel"], (tx - 45.0, ty - 45.0, z),
               (tx - 45.0, ty + 45.0, z), 0.6, shadow=False)
         f.rod(b, "tower_rail", MESH["post"], M["steel"], (tx + 45.0, ty - 45.0, z),
               (tx + 45.0, ty + 45.0, z), 0.6, shadow=False)
     for ax in (-30.0, 30.0):
-        f.rod(b, "tower_ladder", MESH["post"], M["steel"], (tx + ax, ty - 62.0, DECK),
+        f.rod(b, "tower_ladder", MESH["post"], M["steel"], (tx + ax, ty - 62.0, DECK - 1.0),
               (tx + ax, ty - 62.0, 300.0), 0.8)
     for z in range(70, 291, 40):
         f.rod(b, "tower_rung", MESH["post"], M["steel"], (tx - 30.0, ty - 62.0, float(z)),
               (tx + 30.0, ty - 62.0, float(z)), 0.6, shadow=False)
     f.put(b, "flume", MESH["flume"], M["slide"], tx, ty + 45.0, 250.0, dyaw=90.0)
+    f.put(b, "flume_bed", MESH["flumebed"], M["slidebed"], tx, ty + 45.0, 250.0, dyaw=90.0)
+    # trestles under the flume (photoreal pass: it used to cantilever 5.2 m from the tower).
+    # Station t=0.50 of flume_path: ly 155 over the deck, path z 120. Station t~0.68:
+    # ly 249 just off the deck edge, path z ~53, on piles driven into the water.
+    for ax in (-48.0, 48.0):
+        f.rod(b, "slide_support_post", MESH["post"], M["steel"], (tx + ax, 155.0, DECK - 1.0),
+              (tx + ax, 155.0, 116.0), 1.4)
+        f.rod(b, "slide_brace", MESH["post"], M["steel"], (tx + ax, 155.0, 100.0),
+              (tx + ax, 192.0, DECK - 1.0), 0.7, shadow=False)
+        f.rod(b, "slide_support_post", MESH["post"], M["steel"], (tx + ax, 249.0, -120.0),
+              (tx + ax, 249.0, 50.0), 1.6)
+    f.rod(b, "slide_support_beam", MESH["post"], M["steel"], (tx - 52.0, 155.0, 116.0),
+          (tx + 52.0, 155.0, 116.0), 1.4)
+    f.rod(b, "slide_support_beam", MESH["post"], M["steel"], (tx - 52.0, 249.0, 50.0),
+          (tx + 52.0, 249.0, 50.0), 1.4)
 
     # ---- spring diving board on a stand
     bx, by = 330.0, 120.0
     for ay in (by, by + 70.0):
         for ax in (bx - 35.0, bx + 35.0):
-            f.rod(b, "board_leg", MESH["post"], M["steel"], (ax, ay, DECK), (ax, ay, 150.0), 1.2)
+            f.rod(b, "board_leg", MESH["post"], M["steel"], (ax, ay, DECK - 1.0), (ax, ay, 150.0), 1.8)
     f.rod(b, "board_beam", MESH["post"], M["steel"], (bx - 35.0, by + 35.0, 145.0),
-          (bx + 35.0, by + 35.0, 145.0), 1.0)
-    f.put(b, "board_fulcrum", MESH["wedge"], M["white"], bx, by + 60.0, 110.0, dyaw=90.0)
+          (bx + 35.0, by + 35.0, 145.0), 1.3)
+    # longitudinal beams the fulcrum wedge stands on (it floated before), wedge raised
+    # 1.5 cm so its peak meets the board underside at 149.5
+    for ax in (bx - 35.0, bx + 35.0):
+        f.rod(b, "board_beam", MESH["post"], M["steel"], (ax, by, 108.0), (ax, by + 70.0, 108.0), 1.2)
+    f.put(b, "board_fulcrum", MESH["wedge"], M["white"], bx, by + 60.0, 111.5, dyaw=90.0)
     f.put(b, "board", MESH["board"], M["white"], bx, by + 180.0, 152.0, dyaw=90.0)
-    for lx in (bx - 20.0, bx + 20.0):
-        f.rod(b, "board_ladder", MESH["post"], M["steel"], (lx, by + 95.0, DECK),
-              (lx, by + 95.0, 150.0), 0.6)
-    for z in (60.0, 90.0, 120.0):
-        f.rod(b, "board_rung", MESH["post"], M["steel"], (bx - 20.0, by + 95.0, z),
-              (bx + 20.0, by + 95.0, z), 0.5, shadow=False)
+    # teal grip pad on the board top, nose left bare (photoreal pass)
+    f.put(b, "board_pad", MESH["board"], M["teal"], bx, by + 205.0, 154.9, dyaw=90.0,
+          sx=0.62, sy=0.72, sz=0.22)
+    # ladder on the +lx side of the stand (photoreal pass: it was under the board, where
+    # the top rung met the board underside); rails rise above board level as grabs, and
+    # the climber steps sideways onto the board
+    for ly_ in (by + 55.0, by + 95.0):
+        f.rod(b, "board_ladder", MESH["post"], M["steel"], (bx + 54.0, ly_, DECK - 1.0),
+              (bx + 54.0, ly_, 164.0), 0.7)
+    for z in (70.0, 100.0, 130.0, 158.0):
+        f.rod(b, "board_rung", MESH["post"], M["steel"], (bx + 54.0, by + 55.0, z),
+              (bx + 54.0, by + 95.0, z), 0.5, shadow=False)
 
-    # ---- sun deck: two loungers, umbrella table, towel
+    # ---- sun deck: two loungers sharing an umbrella between them and a side table
+    # (photoreal pass: table raised from a 12 cm deck stub to a 74 cm pedestal table and
+    # moved with the umbrella from empty deck at ly -70/-150 to serve the loungers)
     lounge(f, b, -40.0, 60.0, cushion_a, key_a)
     lounge(f, b, 100.0, 60.0, cushion_b, key_b)
-    f.rod(b, "table_post", MESH["post"], M["steel"], (30.0, -70.0, DECK), (30.0, -70.0, 48.0), 1.6)
-    f.put(b, "table_top", MESH["tabletop"], M["white"], 30.0, -70.0, 48.0)
-    umbrella(f, b, 30.0, -150.0, canopy, ckey)
+    f.put(b, "table_base", MESH["disc"], M["black"], 30.0, 110.0, DECK - 0.5, sx=0.45, sy=0.45)
+    f.rod(b, "table_post", MESH["post"], M["steel"], (30.0, 110.0, DECK - 1.0), (30.0, 110.0, 112.0), 1.6)
+    f.put(b, "table_top", MESH["tabletop"], M["white"], 30.0, 110.0, 110.0, sx=0.8, sy=0.8)
+    umbrella(f, b, 30.0, 15.0, canopy, ckey)
+    # white storage / seat box on the shore side of the deck, with lid, handle and latch
+    f.put(b, "deckbox", MESH["deckbox"], M["white"], -210.0, -175.0, DECK + 21.0)
+    f.put(b, "deckbox_lid", MESH["deckboxlid"], M["white"], -210.0, -175.0, DECK + 44.5)
+    f.rod(b, "deckbox_handle", MESH["post"], M["steel"], (-225.0, -175.0, DECK + 49.5),
+          (-195.0, -175.0, DECK + 49.5), 0.6, shadow=False)
+    f.put(b, "deckbox_latch", MESH["cushsq"], M["steel"], -210.0, -144.0, DECK + 38.0,
+          sx=0.25, sy=0.12, sz=0.5)
 
     # ---- dive flag
-    f.rod(b, "flag_pole", MESH["post"], M["steel"], (440.0, -230.0, DECK), (440.0, -230.0, 260.0), 0.8)
+    f.rod(b, "flag_pole", MESH["post"], M["steel"], (440.0, -230.0, DECK - 1.0), (440.0, -230.0, 260.0), 0.8)
     f.put(b, "flag", MESH["flag"], M["orange"], 462.0, -230.0, 245.0)
+    # dive-flag white diagonal, protruding 0.25 cm on both faces (photoreal pass)
+    f.put(b, "flag_stripe", MESH["flagstripe"], M["white"], 462.0, -230.0, 245.0,
+          pitch=-34.0, shadow=False)
 
     # ---- buoy line round the swim area
     poly = [(-430.0, 260.0), (-430.0, 650.0), (430.0, 650.0), (430.0, 260.0)]
@@ -719,12 +816,14 @@ def build_platform(b, clear, cx, cy, yaw, tag, variant):
             f.rod(b, "buoy_rope", MESH["post"], M["white"], (qx, qy, 2.0), (px, py, 2.0),
                   0.45, shadow=False)
 
-    # ---- warm bollard lights
+    # ---- warm bollard lights: 15 cm bollards (photoreal pass; they were 5 cm posts)
+    # with the warm bulb under a black cap, point light at bulb height
     for lx in (-400.0, 400.0):
-        f.put(b, "bollard", MESH["post"], M["steel"], lx, -210.0, DECK, sz=0.55)
-        f.put(b, "bollard_bulb", MESH["bulb"], M["bulb"], lx, -210.0, 95.0, shadow=False)
+        f.put(b, "bollard", MESH["post"], M["steel"], lx, -210.0, DECK - 1.0, sx=3.0, sy=3.0, sz=0.57)
+        f.put(b, "bollard_bulb", MESH["bulb"], M["bulb"], lx, -210.0, 95.0, sx=1.6, sy=1.6, shadow=False)
+        f.put(b, "bollard_cap", MESH["disc"], M["black"], lx, -210.0, 106.0, sx=0.28, sy=0.28)
         wx, wy = f.at(lx, -210.0)
-        LIGHTS.append((f"{tag}_bollard_{'w' if lx < 0 else 'e'}", wx, wy, WZ + 110.0, 180.0, 550.0))
+        LIGHTS.append((f"{tag}_bollard_{'w' if lx < 0 else 'e'}", wx, wy, WZ + 102.0, 180.0, 550.0))
 
     clear.claim(x0, x1, y0, y1, WZ - 200.0, WZ + 430.0)
     count("platforms")
@@ -811,6 +910,12 @@ def run():
     global WORLD
     WORLD = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     log(f"par_swim_platforms: start (prefix {P}, folder {FOLDER})")
+    log("photoreal pass (job 445): same spots/footprint; moved: fenders in to the hull, "
+        "table+umbrella to the loungers, board ladder to the stand's +lx side, long towel "
+        "centred on each lounger; added: flume trestles + wet bed, tower X-braces, fulcrum "
+        "beams, board grip pad, shore mooring piles, umbrella ribs/hub/finial, bollard caps, "
+        "flag diagonal, storage box, ladder foot pad; raised: table to dining height, "
+        "lounger seat stack, wedge onto its beams")
     build_materials()
     build_meshes()
     n_old = clear_old()
@@ -830,7 +935,7 @@ def run():
     log(f"skipped spots: {clear.skipped}")
     for key in sorted(CNT):
         log(f"count {key}: {CNT[key]}")
-    log("nothing hidden, nothing moved, nothing removed except pspfx_* actors from the previous run")
+    log("nothing hidden, no existing actor moved or removed; only pspfx_* actors from the previous run destroyed")
 
 
 try:
