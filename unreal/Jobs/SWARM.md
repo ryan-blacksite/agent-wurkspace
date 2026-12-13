@@ -294,6 +294,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 373 | `par_hilltop_lookouts` | Athens-style lookout terraces on the coast hills: white stone terraces with rooftop-style bars, pergolas and views of the city | `phlx_` | `City/Paradise/Lookouts` |  | done |
 | 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | done |
 | 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | done |
+| 376 | `night_r3_lights` | Night light for all of ring 3: path and street lamps along walks, warm glow on bar and cafe fronts, string lights over patios, soft uplights on each district's landmark buildings | `nr3lx_` | `City/Night/Ring3` | 191-198 (PC order) | open |
+| 377 | `hang_r3_rooftops` | Athens-style rooftop lounges on 6 to 10 ring 3 buildings with the best views: glass rails, daybeds, a bar, planters, shade sails | `hr3rx_` | `City/Hangouts/Ring3Rooftops` | 191-198 (PC order) | open |
+| 378 | `par_ziplines` | Two or three ziplines from the coast hills down toward the beaches or the bay front: launch towers with a lounge bar at the top, landing decks with a beach bar | `pzlx_` | `City/Paradise/Ziplines` |  | open |
+| 379 | `par_skate_bowls` | Skate and BMX bowl plazas in ring 2 and ring 3: concrete bowls and rails, a cafe with a terrace, bleachers, string lights | `pskbx_` | `City/Paradise/SkateBowls` |  | open |
+| 380 | `par_botanic_dome` | A big glass botanic dome in one of the large parks: tropical trees, a waterfall into a koi lagoon, walkways, and a bar under the canopy | `pbdx_` | `City/Paradise/BotanicDome` |  | open |
+| 381 | `par_canopy_walks` | Treetop canopy walkways through the big parks and wooded hills: rope-rail bridges between platforms, one platform with a small bar, lanterns | `pcwx_` | `City/Paradise/CanopyWalks` |  | open |
+| 382 | `par_rooftop_cinemas` | Open-air rooftop cinemas on 3 or 4 ring 2 and ring 3 roofs: a big screen, rows of loungers and beanbags, a snack bar, low warm light | `prcx_` | `City/Paradise/RooftopCinemas` |  | open |
+| 383 | `par_cliff_bars` | Cliff-edge bars where the hills drop to the bay or the ship channel: stepped glass-rail terraces, fire tables, a bar, lounge seating | `pcbx_` | `City/Paradise/CliffBars` |  | open |
+| 384 | `par_mini_golf` | Two or three tropical mini-golf courses with waterfalls, rock caves, palms, and a bar at the clubhouse | `pmgx_` | `City/Paradise/MiniGolf` |  | open |
+| 385 | `par_night_markets` | Night market lanes on plazas and pedestrian streets (never on roads): stalls, lantern strings overhead, long shared tables, a stage | `pnmx_` | `City/Paradise/NightMarkets` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1911,6 +1921,18 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Ring 3 nights and more paradise (376-385, Dec 13): add-only
+More of Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance`
+before every piece, stand on `clear.ground(x, y)`, and where that finds nothing or only water, skip the spot and log it.
+Invented names, no people, no real brands, no browns on furniture. Never build on Ryan's tower or inside another job's
+footprint; skip and log instead. 376-377 run after the PC has built 191-198 and stay inside
+`outskirts_plan.DISTRICTS_RING3`; read each district's script first and match its look; 376 adds light only, never
+re-lights or re-materials a built piece. 377 and 382 find roofs the way `city_rooftops.py` does, never Ryan's tower and
+never a roof another job already dressed. 378 and 383 stay off the River Walk keep-out (`rw_keepout.py`), shipping lanes
+and the port; 378's lines keep 8 m clear of every building and tree crown. 379, 382 and 385 read blocks and avenues from
+`outskirts_plan.py`; 385 never sits on asphalt. 380 and 381 go in the big parks, clear of the trails from 370 and the
+lookouts from 373. Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by another AI family).
+
 ### Paradise hangouts (369-375, Dec 13): add-only
 More of Ryan's utopia rule ("Dubai + Vegas + Miami + bougie Chicago + Rodeo Drive + Hawaii paradise ... loaded with places
 to hang out"), in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before every
