@@ -44,6 +44,15 @@ What it does not do:
 Run in the live editor (PC session only, after job 192 r3_campus):
     py "Scripts/r3_campus_life.py"
 Log: r3_campus_life.txt next to this script.
+
+Photoreal pass (job 452, SWARM.md row 452, same prefix cmpl_, same folder): keeps everything
+it places where it places it. Fixes, all logged in the hand-in: festoon wires used a negated
+pitch so every span sloped the wrong way (now +atan2, matching amen_campus.py); festoon posts
+were built at datum height instead of the ground under them (now a ground-relative sub-frame);
+picnic blanket stripes were 0.4 cm thick so Batch dropped every one (now 0.5); the cab side
+glass, service-window glass and frame, and the menu board floated 0.5-3 cm off the truck body
+(now seated on it); the grille slats sat inside the grille box, invisible (now proud of it).
+No moves, nothing hidden, no new pieces.
 """
 import math
 import os
@@ -667,10 +676,10 @@ def picnic(f, rng, lx, ly, z0, yaw):
     W, D = 200.0, 260.0
     pf.box("pic_under", "fabric_red", 0.0, 0.0, 0.1, 0.6, W + 12.0, D + 12.0)   # red border under the blanket
     pf.box("pic_blanket", "fabric_cream", 0.0, 0.0, 0.2, 1.2, W, D)
-    for i in range(4):                       # red stripes across the blanket, 0.3 cm proud
-        pf.box("pic_stripe", "fabric_red", 0.0, -D / 2.0 + 30.0 + i * 62.0, 1.1, 1.5, W - 6.0, 12.0)
+    for i in range(4):                       # red stripes across the blanket (0.5 thick: Batch drops under 0.5)
+        pf.box("pic_stripe", "fabric_red", 0.0, -D / 2.0 + 30.0 + i * 62.0, 1.15, 1.65, W - 6.0, 12.0)
     for i in range(3):                      # and along it
-        pf.box("pic_stripe", "fabric_red", -W / 2.0 + 34.0 + i * 66.0, 0.0, 1.1, 1.5, 10.0, D - 6.0)
+        pf.box("pic_stripe", "fabric_red", -W / 2.0 + 34.0 + i * 66.0, 0.0, 1.15, 1.65, 10.0, D - 6.0)
     for mk in rng.sample(("fabric_sage", "fabric_navy", "fabric_red"), 3):
         x, y = -60.0, -80.0 + ("fabric_sage", "fabric_navy", "fabric_red").index(mk) * 60.0
         pf.ell("pic_cushion", mk, x, y, 7.0, 20.0, 20.0, 6.0)
@@ -782,7 +791,7 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
             continue
         b.box("fest_wire", "wire", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 2.0, p[2] + 1.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0, 3.6, 3.6, 5.0)
@@ -794,9 +803,10 @@ def festoon_post(b, clear, f, lx, ly, h=400.0):
     z = spot(clear, f, lx, ly, 16.0, 16.0, h, "festoon post")
     if z is None:
         return None
-    f.cyl("fest_post", "black", lx, ly, -2.0, h, 3.5)
-    f.cyl("fest_cap", "brass", lx, ly, h - 4.0, h + 2.0, 5.0)
-    f.ell("fest_finial", "brass", lx, ly, h + 8.0, 4.0, 4.0, 6.0)
+    pf = f.sub(lx, ly, 0.0, z)   # the frame carries oz 0, so build in a sub-frame at the ground, not at datum
+    pf.cyl("fest_post", "black", 0.0, 0.0, -2.0, h, 3.5)
+    pf.cyl("fest_cap", "brass", 0.0, 0.0, h - 4.0, h + 2.0, 5.0)
+    pf.ell("fest_finial", "brass", 0.0, 0.0, h + 8.0, 4.0, 4.0, 6.0)
     bump("festoon posts")
     wx, wy = f.world(lx, ly)
     return wx, wy, z + h
@@ -823,22 +833,22 @@ def food_truck(f, lx, ly, z0, name, accent, awning):
     tf.box("trk_hood", "stone_white", 0.0, 292.0, 58.0, 92.0, W - 20.0, 24.0)
     tf.boxc("trk_windshield", "glass", 0.0, 301.0, 160.0, W - 40.0, 3.0, 62.0, pitch=-12.0)
     for sx in (-1.0, 1.0):
-        tf.boxc("trk_cab_win", "glass", sx * (hx - 7.0), 228.0, 152.0, 2.0, 74.0, 52.0)
+        tf.boxc("trk_cab_win", "glass", sx * (hx - 10.5), 228.0, 152.0, 2.0, 74.0, 52.0)
     tf.box("trk_bumper", "dark_metal", 0.0, 303.0, 46.0, 66.0, W - 8.0, 10.0)
     tf.box("trk_grille", "black", 0.0, 301.0, 70.0, 88.0, 90.0, 5.0)
     for k in range(3):
-        tf.box("trk_grille_slat", "steel", 0.0, 302.0, 72.0 + k * 5.0, 75.0 + k * 5.0, 86.0, 2.0)
+        tf.box("trk_grille_slat", "steel", 0.0, 303.0, 72.0 + k * 5.0, 75.0 + k * 5.0, 86.0, 2.0)
     for sx in (-1.0, 1.0):
-        tf.box("trk_headlight", "glow_white", sx * 72.0, 302.0, 74.0, 86.0, 22.0, 3.0)
+        tf.box("trk_headlight", "glow_white", sx * 72.0, 301.5, 74.0, 86.0, 22.0, 3.0)
     # the service window, counter and interior
     sy0, sy1 = -250.0, -30.0
-    tf.box("trk_win", "glow_warm", -hx - 1.5, (sy0 + sy1) / 2.0, 148.0, 236.0, 2.0, sy1 - sy0)
-    tf.box("trk_win_head", "black", -hx - 3.0, (sy0 + sy1) / 2.0, 236.0, 244.0, 4.0, sy1 - sy0 + 14.0)
-    tf.box("trk_win_sill", "black", -hx - 3.0, (sy0 + sy1) / 2.0, 140.0, 148.0, 4.0, sy1 - sy0 + 14.0)
+    tf.box("trk_win", "glow_warm", -hx - 0.5, (sy0 + sy1) / 2.0, 148.0, 236.0, 2.0, sy1 - sy0)
+    tf.box("trk_win_head", "black", -hx - 1.5, (sy0 + sy1) / 2.0, 236.0, 244.0, 4.0, sy1 - sy0 + 14.0)
+    tf.box("trk_win_sill", "black", -hx - 1.5, (sy0 + sy1) / 2.0, 140.0, 148.0, 4.0, sy1 - sy0 + 14.0)
     for sy in (sy0 - 4.0, sy1 + 4.0):
-        tf.box("trk_win_jamb", "black", -hx - 3.0, sy, 148.0, 236.0, 4.0, 8.0)   # butts the sill and head
+        tf.box("trk_win_jamb", "black", -hx - 1.5, sy, 148.0, 236.0, 4.0, 8.0)   # butts the sill and head
     for sy in (-180.0, -106.0):
-        tf.box("trk_win_mull", "black", -hx - 4.0, sy, 148.0, 236.0, 3.0, 5.0)
+        tf.box("trk_win_mull", "black", -hx - 1.5, sy, 148.0, 236.0, 3.0, 5.0)
     tf.box("trk_counter", "steel", -hx - 14.0, (sy0 + sy1) / 2.0, 140.0, 147.0, 30.0, sy1 - sy0 + 20.0)
     for i in range(6):                        # bottles standing on the counter, in front of the lit window
         sy = sy0 + 22.0 + i * 33.0
@@ -854,9 +864,9 @@ def food_truck(f, lx, ly, z0, name, accent, awning):
         sy = sy0 + 16.0 + i * (sy1 - sy0 - 32.0) / 6.0
         tf.ell("trk_bulb", "bulb_warm", -hx - 104.0, sy, 228.0, 3.0, 3.0, 4.0)
     # menu board on the body, beside the window
-    tf.box("trk_menu", "black", -hx - 5.0, 55.0, 150.0, 226.0, 4.0, 70.0)
+    tf.box("trk_menu", "black", -hx - 2.0, 55.0, 150.0, 226.0, 4.0, 70.0)
     for i in range(4):
-        tf.box("trk_menu_line", "glow_white", -hx - 7.5, 55.0, 196.0 - i * 14.0, 199.0 - i * 14.0, 1.0, 46.0)
+        tf.box("trk_menu_line", "glow_white", -hx - 4.5, 55.0, 196.0 - i * 14.0, 199.0 - i * 14.0, 1.0, 46.0)
     # roof plant and the lit name sign
     tf.box("trk_vent", "steel", 40.0, 40.0, 294.0, 316.0, 40.0, 40.0)
     tf.box("trk_vent", "steel", 40.0, -20.0, 294.0, 310.0, 36.0, 36.0)
