@@ -664,12 +664,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 743 | `par_cliff_slides` | Cliffside water slides into the bay: tube slides down the channel slopes into a swim area, a launch deck you can walk to (rideable) | `pcslx_` | `City/Paradise/CliffSlides` |  | done |
 | 744 | `par_sky_bars_cranes` | Sky bars on cranes: a platform bar lifted on a tower crane over the harbor, with seats around the rail and a lift up | `pskcx_` | `City/Paradise/SkyCraneBars` |  | done |
 | 745 | `par_tapas_terraces` | Tapas terraces on the hillside streets: stepped terraces with small tables, a tapas counter, string lights, sea views | `ptapx_` | `City/Paradise/TapasTerraces` |  | done |
-| 746 | `par_rooftop_tennis` | Rooftop tennis and padel clubs with a lounge: courts on podium roofs, a clubhouse bar, shaded seating | `prtnx_` | `City/Paradise/RooftopTennis` |  | open |
-| 747 | `par_mirror_mazes` | Mirror maze pavilions by the boardwalk: glass and mirror pavilions with a neon entrance and a cafe | `pmmzx_` | `City/Paradise/MirrorMazes` |  | open |
+| 746 | `par_rooftop_tennis` | Rooftop tennis and padel clubs with a lounge: courts on podium roofs, a clubhouse bar, shaded seating | `prtnx_` | `City/Paradise/RooftopTennis` |  | done |
+| 747 | `par_mirror_mazes` | Mirror maze pavilions by the boardwalk: glass and mirror pavilions with a neon entrance and a cafe | `pmmzx_` | `City/Paradise/MirrorMazes` |  | done |
 | 748 | `par_floating_spas` | Floating spa platforms in the calm coves: decks with plunge pools, saunas, loungers, a gangway to shore | `pfspx_` | `City/Paradise/FloatingSpas` |  | done |
 | 749 | `par_ramen_alleys` | Ramen and noodle alleys: narrow lanes with counter bars, hanging lanterns, steam vents, stools | `prmnx_` | `City/Paradise/RamenAlleys` |  | done |
-| 750 | `par_sunset_amphitheaters` | Sunset amphitheaters on the west shore: stone tiers facing the water, a small stage, a bar at the top | `psamx_` | `City/Paradise/SunsetAmphitheaters` |  | open |
-| 751 | `par_glass_bottom_bridges` | Glass-bottom footbridges between towers with a lounge in the middle, walkable from both towers | `pgbbx_` | `City/Paradise/GlassBridges` |  | open |
+| 750 | `par_sunset_amphitheaters` | Sunset amphitheaters on the west shore: stone tiers facing the water, a small stage, a bar at the top | `psamx_` | `City/Paradise/SunsetAmphitheaters` |  | done |
+| 751 | `par_glass_bottom_bridges` | Glass-bottom footbridges between towers with a lounge in the middle, walkable from both towers | `pgbbx_` | `City/Paradise/GlassBridges` |  | done |
 | 752 | `par_luge_track` | Rideable hillside luge track: a continuous track down a slope with a lift back up and a cafe at the top (rideable) | `plugx_` | `City/Paradise/LugeTrack` |  | open |
 | 753 | `par_oyster_bars` | Oyster bars on the piers: open-air raw bars with stools, ice displays, a deck over the water | `poysx_` | `City/Paradise/OysterBars` |  | open |
 | 754 | `par_secret_gardens` | Secret walled gardens downtown: walled courtyards with fountains, climbing flowers, benches, a small tea bar | `psgwx_` | `City/Paradise/SecretGardens` |  | open |
