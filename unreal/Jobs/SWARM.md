@@ -278,6 +278,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 357 | `r3_traffic` | Ring 3 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r3tr_` | `City/Ring3/Traffic` | 190 | done |
 | 358 | `r3_pockets` | Ring 3 pocket parks on leftover corners: lawn, trees, benches, a small fountain, a play area or a dog park | `r3pk_` | `City/Ring3/Pockets` | 190-198 | done |
 | 359 | `r3_seams` | Where ring 3's roads meet ring 2's edge roads: patch gaps, steps and overlaps with kerb, sidewalk, lamp and planting pieces | `r3sm_` | `City/Ring3/Seams` | 190 | done |
+| 360 | `amen_campus` | Apartment amenities (add-only): Campus dorms: a rooftop pool deck with daybeds on the dorm blocks, a campus lagoon with a sand beach and a slide tower by the quad | `amcpx_` | `City/Amenities/Campus` | 192 (PC order) | open |
+| 361 | `amen_fashion` | Apartment amenities (add-only): Fashion Row lofts and the design hotel: rooftop infinity pools with glass edges, a sky bar, cabanas and fire pits | `amfsx_` | `City/Amenities/Fashion` | 194 (PC order) | open |
+| 362 | `amen_market` | Apartment amenities (add-only): Night Market lofts: rooftop plunge pools and sky gardens with lanterns, a roof hot tub terrace over the food lanes | `ammkx_` | `City/Amenities/Market` | 195 (PC order) | open |
+| 363 | `amen_music` | Apartment amenities (add-only): Music Row lofts: rooftop pools with stage decks and lounge seating, a hot tub terrace with a view of the concert hall | `ammux_` | `City/Amenities/Music` | 196 (PC order) | open |
+| 364 | `amen_cinema` | Apartment amenities (add-only): Cinema Quarter lofts: a rooftop pool facing an outdoor screen, float-in cinema loungers, a sky lounge | `amcix_` | `City/Amenities/Cinema` | 197 (PC order) | open |
+| 365 | `amen_resort` | Apartment amenities (add-only): Lagoon Resort hotels and villas: swim-up bars, private plunge pools at the villas, a slide tower from a hotel terrace into the lagoon | `amrsx_` | `City/Amenities/Resort` | 198 (PC order) | open |
+| 366 | `amen_oldtown` | Apartment amenities (add-only): Old Town apartments: courtyard pools with tiled edges, rooftop terraces with plunge pools and pergolas | `amolx_` | `City/Amenities/OldTown` | 113 (PC order) | open |
+| 367 | `amen_techpark` | Apartment amenities (add-only): Tech Park apartments: sky gardens and rooftop infinity pools on the towers, a resident wave pool with a beach | `amtpx_` | `City/Amenities/TechPark` | 116 (PC order) | open |
+| 368 | `amen_wellness` | Apartment amenities (add-only): Wellness District residences: terraced thermal pools, a hot-spring grotto, cliff-edge infinity pools, cabanas | `amspx_` | `City/Amenities/Wellness` | 118 (PC order) | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -744,7 +753,7 @@ Rules for every hangout job:
 - **288 `hang_cinema`** (`hang_cinema.py`): Cinema Quarter: a rooftop cocktail bar, cafe patios, an outdoor screening lawn with loungers.
 - **289 `hang_resort`** (`hang_resort.py`): Lagoon Resort (Hawaii): a swim-up bar, beach club daybeds, tiki bars, sunset cabanas.
 
-### Apartment amenities (290-299, Dec 13): add-only
+### Apartment amenities (290-299, 360-368, Dec 13): add-only
 
 Ryan's apartment rule (top of this file): over-the-top amenities people can explore and use, everything beautiful.
 Every rule of the hangout layer (265-289) holds here too: additions only, your own prefix, `Clearance`, no people, no
