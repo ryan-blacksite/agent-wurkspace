@@ -782,7 +782,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 861 | `par_cascade_pools` | Cascade pools down the resort hillside: a chain of pools stepping down the slope with small falls between them and swim-up bars (rideable: swimmable) | `pcspx_` | `City/Paradise/CascadePools` |  | open |
 | 862 | `par_rooftop_wine_bars` | Rooftop wine bars on the luxury streets: wine walls behind glass, high tables, olive trees in planters, city views | `prwbx_` | `City/Paradise/RooftopWineBars` |  | done |
 | 863 | `par_sea_caves_kayak` | Rideable sea cave kayak trail along the cliffs: kayak launch, a marked water route through lit sea caves, a beach bar at the end (rideable) | `pskyx_` | `City/Paradise/SeaCaveKayak` |  | open |
-| 864 | `par_garden_rooftop_bars` | Garden rooftop bars on the mid-rise blocks: lawns, planters, fairy lights, a container-style bar in grey | `pgrbx_` | `City/Paradise/GardenRooftopBars` |  | open |
+| 864 | `par_garden_rooftop_bars` | Garden rooftop bars on the mid-rise blocks: lawns, planters, fairy lights, a container-style bar in grey | `pgrbx_` | `City/Paradise/GardenRooftopBars` |  | done |
 | 865 | `par_bay_view_ferris` | Second big wheel on the north pier: a lit observation wheel with a plaza, cafes and benches around its base (rideable: turning cabins) | `pbvfx_` | `City/Paradise/NorthWheel` |  | done |
 | 866 | `par_night_swim_clubs` | Night swim clubs: lit pools under the stars with a DJ booth, loungers, a cocktail bar, glowing paths | `pnscx_` | `City/Paradise/NightSwimClubs` |  | done |
 | 867 | `par_market_food_halls_waterfront` | Waterfront food halls: glass halls on the quay with counters, long shared tables and an outdoor deck | `pwfhx_` | `City/Paradise/WaterfrontFoodHalls` |  | done |
