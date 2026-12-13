@@ -12,6 +12,46 @@ Ryan's tower or inside another job's footprint; skip and log instead. 387, 388 a
 from `outskirts_plan.py` and stay off asphalt. Every RULES.md pass holds (bug pass, cleanup pass,
 photoreal bar, cross-check by another AI family).
 
+Photoreal pass (job 523, pass_par_ice_rink): the plaza rebuilt from real kit meshes and honest
+pieces instead of engine shapes, in the same footprint on the same block.
+- Benches are SM_ParkX_SlatSeat / SlatBack slats on SM_ParkX_Bar black steel legs and rails
+  (M_ParkX_BenchSlat pale grey composite, M_ParkX_BlackMetal), not engine boxes: the spectator
+  benches, the team benches and the penalty-box benches all go through one slat_bank().
+- Corner trees are real: SM_ParkX_Flare root flare, SM_ParkX_Trunk tapered trunk, SM_ParkX_Limb
+  scaffold limbs rooted through the trunk and SM_ParkX_LeafA / LeafB leaf-card crowns sized from
+  their own bounds (MI_ParkX_Bark, MI_ParkX_Leaf_plane / _lime); the grate and soil stay. This also
+  fixes a placement bug: the limbs and crowns were built by adding the frame origin to offsets that
+  were already frame-relative, so on any turned frame the whole crown sat hundreds of metres away
+  from its trunk. Everything is now placed in frame-local space.
+- Entrance palms stand in the lathe-turned SM_Lifex_RoundPlanter (scaled to r 78, a soil disc just
+  under the rim) instead of a 16 cm engine cylinder ring; a clipped shrub still sits at each foot.
+- Fire pits: the stone ring now stands *outside* the steel bowl (16 butted courses, pale cap
+  course proud of the wall, the bowl butting into the ring so there is no slot between them) with a
+  steel lip, a coal bed under five grate bars and three amber flame tongues; the terrace pit takes a
+  smaller ring so its sofas still clear it.
+- Lodge: a black knee wall closes the 72 cm slot that used to run under the glass walls (split
+  at the doors so the threshold stays open), the eave LED strip is a soffit downlight flush under
+  the roof instead of a strip hanging in mid-air, the bar and back-bar glow strips sit flush on
+  the faces they light, the back-bar strip is under the top shelf where it belongs, the walls are
+  M_RB_LobbyGlass (translucent, two-sided) and the sign fascia is deep enough to carry the name at
+  a readable size instead of the 20 cm it had to fit under the roof edge.
+- Kiosk: skate blades are under the boots (they used to sit on top), the counter glow strip is
+  flush to the counter face and the fascia now stands clear of the roof slab.
+- Rink boards: the LED strips are flush to the board face they light (they floated 3.5 cm off, and
+  on the north and east runs they faced away from the ice) and the gate leaves get a kickplate;
+  floodlight heads aim at the rink centre instead of all four facing the same way.
+- Sofas are built with real proportions (steel feet, base, arms, two seat cushions, pillows against
+  the back instead of one sunk into it), dining chairs get a steel back frame, the coffee table is
+  built in its own frame so its legs stay under the top, and the kiosk's rental benches stand on the
+  plaza instead of floating 12 cm above it.
+- Two moves: the west spectator bench on the north side stood on the pergola terrace's own stone
+  deck inside its seating, so it now stands in the free strip west of the pergola, still facing ice;
+  the north-west corner tree stood with its grate buried in that same deck, so it moved 180 cm west
+  (its crown still shades the terrace). Nothing else moved.
+Every mesh above is an existing asset on main; if one is missing the pass logs it and falls back
+to the engine shape it replaces, so the rink still builds. Never creates, saves or destroys
+anything outside its own prefix.
+
 What it builds (label prefix pirx_, folder City/Paradise/IceRink; existing materials and engine
 shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
 - One ice rink plaza ("FROST HOLLOW") on the first ring 2 block centre that fits a clear
@@ -107,6 +147,10 @@ MATS = {
     "fabric_navy": [LX + "M_Lifex_UmbNavy"],
     "fabric_sage": [LX + "M_Lifex_UmbSage"],
     "planter": [LX + "M_Lifex_PlanterStone"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_White"],
+    "bench_metal": [PD + "M_ParkX_BlackMetal", PLZ + "M_PLZ_Black"],
+    "bark": [PD + "MI_ParkX_Bark", PD + "M_ParkX_Bark", PLZ + "M_PLZ_Trunk"],
+    "lobbyglass": [RB + "M_RB_LobbyGlass", SF + "M_SF_Glass"],
     "trunk": [PLZ + "M_PLZ_Trunk"],
     "leaf": [PD + "MI_ParkX_Leaf_plane", LX + "M_Lifex_LeafA"],
     "leaf2": [PD + "MI_ParkX_Leaf_lime"],
@@ -121,6 +165,22 @@ MESHES = {
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
     "leaf": "/Game/Bay/ParkDetail/SM_ParkX_LeafA",
 }
+
+# photoreal pass: real kit meshes. Optional, because the rink has to build even where one of them
+# is missing: each key falls back to the engine shape it replaces, and says so in the log.
+REAL = {
+    "leaf_b": "/Game/Bay/ParkDetail/SM_ParkX_LeafB",
+    "trunk": "/Game/Bay/ParkDetail/SM_ParkX_Trunk",
+    "limb": "/Game/Bay/ParkDetail/SM_ParkX_Limb",
+    "flare": "/Game/Bay/ParkDetail/SM_ParkX_Flare",
+    "bench_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",
+    "bench_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",
+    "bench_bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",
+    "round_planter": "/Game/City/StreetLife/SM_Lifex_RoundPlanter",
+}
+
+MESH_PATHS = dict(MESHES)          # key -> asset path, for the REAL keys that are present
+MESH_BOUNDS = {}                   # leaf cluster key -> ((sx, sy, sz), (cx, cy, cz)) at scale 1
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 RINK_NAME = "FROST HOLLOW"
@@ -185,9 +245,28 @@ def load_materials():
     for key, path in MESHES.items():
         if not eal.does_asset_exist(path) or unreal.load_asset(path) is None:
             raise RuntimeError(f"required mesh missing: {key} {path}")
+    for key, path in REAL.items():
+        if eal.does_asset_exist(path) and unreal.load_asset(path) is not None:
+            MESH_PATHS[key] = path
+        else:
+            log(f"pass mesh {key} ({path}) is missing: the engine-shape fallback is used")
+    for key in ("leaf", "leaf_b"):     # leaf clusters are sized from their own bounds, not guessed
+        path = MESH_PATHS.get(key)     # leaf_b is optional, so a missing one is just skipped
+        sm = unreal.load_asset(path) if path is not None else None
+        if sm is None:
+            continue
+        try:
+            bb = sm.get_bounding_box()
+            MESH_BOUNDS[key] = ((bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z),
+                                ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0,
+                                 (bb.max.z + bb.min.z) / 2.0))
+        except Exception as e:  # noqa: BLE001
+            MESH_BOUNDS.pop(key, None)
+            log(f"mesh {key}: bounds not read ({e}); the ellipsoid foliage fallback is used")
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required text material missing: {TEXT_MAT}")
-    log(f"materials: {len(M)} existing materials and {len(MESHES)} existing meshes loaded, none created")
+    log(f"materials: {len(M)} existing materials, {len(MESHES)} required meshes and "
+        f"{len(MESH_PATHS) - len(MESHES)} of {len(REAL)} pass meshes loaded, none created")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -242,6 +321,39 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
 NO_SHADOW = ("glow", "bulb", "glass", "ice", "wire", "bloom", "flower", "line_")
 
 
+def seg_transform(p, q, r):
+    """A transform for a tapered project mesh whose own size is 100 cm tall along +z and r 50 at its
+    foot (SM_ParkX_Trunk / Limb / Flare): it runs from world point p to world point q at foot radius
+    r. The pitch is negative for a z-up piece (positive pitch raises local +x, so a +z piece needs
+    the opposite sign) -- the same form out_park.py and arts_life.py use for their segs."""
+    dx, dy, dz = q[0] - p[0], q[1] - p[1], q[2] - p[2]
+    ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if ln < 1.0:
+        return None
+    pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+    yaw = math.degrees(math.atan2(dy, dx))
+    return unreal.Transform(unreal.Vector((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0, (p[2] + q[2]) / 2.0),
+                            unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw),
+                            unreal.Vector(r / 50.0, r / 50.0, ln / 100.0))
+
+
+def leaf_mass(b, label, mk, x, y, z, rx, ry, rz, yaw=0.0, key="leaf"):
+    """A mass of foliage in world coords: the real ParkX leaf-card cluster (SM_ParkX_LeafA / LeafB)
+    scaled to the ellipsoid it replaces, when its mesh bounds read; otherwise the ellipsoid itself.
+    Same centre and size either way."""
+    if MESH_BOUNDS.get(key):
+        size, centre = MESH_BOUNDS[key]
+        if min(size) > 1.0:
+            sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+            r = math.radians(yaw)
+            ox, oy = centre[0] * sx, centre[1] * sy
+            b.mesh(label, key, x - (math.cos(r) * ox - math.sin(r) * oy),
+                   y - (math.sin(r) * ox + math.cos(r) * oy), z - centre[2] * sz,
+                   yaw, sx, sy=sy, sz=sz, mk=mk)
+            return
+    b.ell(label, mk, x, y, z, rx, ry, rz, yaw)
+
+
 class Batch:
     """Queues instances by (part label, mesh, material key), plus text signs and lights.
     flush() makes one ISM actor per queue. A rink builds into its own Batch, merged only
@@ -278,9 +390,29 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
-    def mesh(self, label, key, x, y, z, yaw, scale):
-        self._put(label, MESHES[key], None,
-                  xform(x, y, z, yaw, 0.0, 0.0, scale, scale, scale))
+    def mesh(self, label, key, x, y, z, yaw, scale, sy=None, sz=None, mk=None):
+        """An instance of a project mesh at (x, y, z) turned yaw. scale is uniform; sy/sz override
+        it for meshes that are not the same in every axis. mk overrides the material the mesh carries
+        (the saved kit meshes hold a stand-in slot)."""
+        path = MESH_PATHS.get(key)
+        if path is None:
+            log(f"mesh {key} did not load: {label} skipped")
+            return
+        sy = scale if sy is None else sy
+        sz = scale if sz is None else sz
+        if min(scale, sy, sz) < 0.01:
+            return
+        self._put(label, path, mk, xform(x, y, z, yaw, 0.0, 0.0, scale, sy, sz))
+
+    def seg(self, label, key, mk, p, q, r):
+        """A tapered project mesh (trunk, limb, flare) running from world p to world q, radius r."""
+        path = MESH_PATHS.get(key)
+        if path is None:
+            log(f"mesh {key} did not load: {label} skipped")
+            return
+        t = seg_transform(p, q, r)
+        if t is not None:
+            self._put(label, path, mk, t)
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -403,9 +535,16 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
-    def mesh(self, label, key, lx, ly, z, yaw, scale):
+    def mesh(self, label, key, lx, ly, z, yaw, scale, sy=None, sz=None, mk=None):
         x, y = self.world(lx, ly)
-        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale)
+        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale, sy=sy, sz=sz, mk=mk)
+
+    def seg(self, label, key, mk, a, b, r):
+        """A tapered project mesh (trunk, limb, flare) from local point a to local point b, radius r
+        at its foot. Each point is (lx, ly, lz) in this frame."""
+        pa = self.world(a[0], a[1])
+        pb = self.world(b[0], b[1])
+        self.b.seg(label, key, mk, (pa[0], pa[1], self.oz + a[2]), (pb[0], pb[1], self.oz + b[2]), r)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -450,33 +589,67 @@ def bollard(f, lx, ly, z0):
 
 
 def leaf_tree(f, rng, lx, ly, z0, scale=None):
-    """A small leafy tree in a round stone grate: trunk, limbs and a crown of leaf clusters."""
+    """A small leafy tree in a round stone grate: root flare, tapered trunk, scaffold limbs rooted
+    through the trunk and a crown of leaf-card clusters (SM_ParkX meshes when they load, the same
+    tree in engine shapes otherwise). Everything is placed in the frame's own local space, so a
+    turned frame still puts the crown over the trunk."""
     s = scale or rng.uniform(0.9, 1.25)
     f.cyl("tree_grate", "darkmetal", lx, ly, z0, z0 + 8.0, 78.0)
-    f.cyl("tree_soil", "soil", lx, ly, z0 + 8.0, z0 + 12.0, 66.0)
-    f.cyl("tree_trunk", "trunk", lx, ly, z0 + 12.0, z0 + 190.0 * s, 11.0 * s)
-    for a in (30.0, 150.0, 270.0):
-        bx, by = rel(lx, ly, a, 55.0 * s, 0.0)
-        f.b.box("tree_limb", "trunk", f.ox + bx, f.oy + by,
-                f.oz + z0 + 150.0 * s, 7.0 * s, 7.0 * s, 90.0 * s, yaw=a, pitch=28.0)
-    for k in range(6):
+    f.cyl("tree_soil", "soil", lx, ly, z0 + 8.0, z0 + 13.0, 66.0)
+    base = z0 + 13.0
+    trunk_h = 190.0 * s
+    trunk_r = 11.0 * s
+    if "trunk" in MESH_PATHS:      # these meshes are 100 cm tall with r 50 at the foot at scale 1
+        flare_h = 44.0 * s
+        f.mesh("tree_flare", "flare", lx, ly, base - 4.0 + flare_h / 2.0, rng.uniform(0.0, 360.0),
+               trunk_r * 1.7 / 86.0, sy=trunk_r * 1.7 / 86.0, sz=flare_h / 100.0, mk="bark")
+        f.mesh("tree_trunk", "trunk", lx, ly, base + trunk_h / 2.0, rng.uniform(0.0, 360.0),
+               trunk_r / 50.0, sy=trunk_r / 50.0, sz=trunk_h / 100.0, mk="bark")
+    else:
+        f.cyl("tree_trunk", "bark", lx, ly, base, base + trunk_h, trunk_r)
+    fork = (lx, ly, base + trunk_h * 0.72)
+    for k in range(4):
         a = rng.uniform(0.0, 360.0)
-        rr = rng.uniform(30.0, 95.0) * s
-        cx, cy = rel(lx, ly, a, rr, rng.uniform(-30.0, 30.0))
+        rr = rng.uniform(70.0, 120.0) * s
+        tip = rel(lx, ly, a, rr, 0.0)
+        cz = z0 + rng.uniform(215.0, 300.0) * s
+        if "limb" in MESH_PATHS:
+            f.seg("tree_limb", "limb", "bark", fork, (tip[0], tip[1], cz), 6.5 * s)
+        else:
+            bx, by = rel(lx, ly, a, rr * 0.5, 0.0)
+            f.boxc("tree_limb", "bark", bx, by, (fork[2] + cz) / 2.0,
+                   math.hypot(rr, cz - fork[2]), 7.0 * s, 7.0 * s, yaw=a,
+                   pitch=math.degrees(math.atan2(cz - fork[2], rr)))
+    for k in range(8):
+        a = rng.uniform(0.0, 360.0)
+        rr = rng.uniform(20.0, 95.0) * s
+        cx, cy = rel(lx, ly, a, rr, rng.uniform(-30.0, 30.0) * s)
+        wx, wy = f.world(cx, cy)
         mk = "leaf" if k % 2 == 0 else "leaf2"
-        f.b.ell("tree_crown", mk, f.ox + cx, f.oy + cy,
-                f.oz + z0 + rng.uniform(210.0, 300.0) * s,
-                rng.uniform(55.0, 85.0) * s, rng.uniform(50.0, 75.0) * s,
-                rng.uniform(45.0, 65.0) * s, yaw=rng.uniform(0.0, 180.0))
+        leaf_mass(f.b, "tree_crown", mk, wx, wy,
+                  f.oz + z0 + rng.uniform(205.0, 300.0) * s,
+                  rng.uniform(55.0, 88.0) * s, rng.uniform(50.0, 78.0) * s,
+                  rng.uniform(45.0, 68.0) * s, yaw=f.yaw + rng.uniform(0.0, 180.0),
+                  key="leaf" if k % 2 == 0 else "leaf_b")
     bump("trees")
 
 
 def palm_at(f, rng, lx, ly, z0, scale=None):
-    """A palm in a low round stone planter ring, with a shrub at its foot."""
+    """A palm in a lathe-turned stone planter (SM_Lifex_RoundPlanter, r 61 at scale 1) with soil
+    under the rim and a shrub at its foot; the low engine ring it used to stand in when the pot is
+    missing."""
     s = scale or rng.uniform(0.95, 1.25)
-    f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
-    f.cyl("palm_soil", "soil", lx, ly, z0 + 16.0, z0 + 20.0, 66.0)
-    f.mesh("palm", "palm", lx, ly, z0 + 18.0, rng.uniform(0.0, 360.0), s)
+    if "round_planter" in MESH_PATHS:   # foot z 0, rim top z 50, r 61 at scale 1 -> scaled to r 78
+        rs = 78.0 / 61.0
+        rim = 50.0 * rs
+        f.mesh("palm_planter", "round_planter", lx, ly, z0, rng.uniform(0.0, 360.0), rs, mk="planter")
+        soil = z0 + rim - 6.0             # a soil disc just under the rim, as the kit planters do
+        f.cyl("palm_soil", "soil", lx, ly, soil, z0 + rim - 2.0, 68.0)
+    else:
+        f.cyl("palm_ring", "planter", lx, ly, z0, z0 + 16.0, 78.0)
+        f.cyl("palm_soil", "soil", lx, ly, z0 + 16.0, z0 + 20.0, 66.0)
+        soil = z0 + 18.0
+    f.mesh("palm", "palm", lx, ly, soil, rng.uniform(0.0, 360.0), s)
     f.mesh("shrub", "shrub", lx + 105.0, ly + 40.0, z0, rng.uniform(0.0, 360.0),
            rng.uniform(0.55, 0.75))
     bump("palms")
@@ -506,38 +679,79 @@ def planter_bed(f, rng, lx, ly, z0, sx, sy):
     bump("planter beds")
 
 
+def slat_bank(bf, length, seat_ly=-20.0, back_ly=-26.0, legs=(-98.0, 98.0), back=True):
+    """A bench of real composite slats (SM_ParkX_SlatSeat / SlatBack stretched to `length` along
+    bf's x, five seat slats and two back slats) on chamfered black steel end frames, with a back rail
+    that reaches both end frames. Returns False when the meshes are missing, so the caller can fall
+    back to engine shapes."""
+    if "bench_seat" not in MESH_PATHS:
+        return False
+    sy = length / 180.0              # the slat meshes are 180 cm along their y, so y is the length
+    rail = (abs(legs[0]) + abs(legs[-1]) + 4.0) / 100.0   # the back rail reaches both end frames
+    for k in range(5):
+        bf.mesh("bench_seat", "bench_seat", 0.0, seat_ly + (k - 2.0) * 10.5, 46.0, 90.0, 1.0,
+                sy=sy, mk="bench_slat")
+    if back:
+        for k in range(2):
+            bf.mesh("bench_back", "bench_back", 0.0, back_ly, 64.0 + k * 11.0, 90.0, 1.0,
+                    sy=sy, mk="bench_slat")
+        bf.mesh("bench_backrail", "bench_bar", 0.0, back_ly - 3.0, 76.0, 0.0, rail, sy=0.035,
+                sz=0.04, mk="bench_metal")
+    for sx in legs:
+        bf.mesh("bench_leg", "bench_bar", sx, seat_ly + 2.0, 22.0, 0.0, 0.06, sy=0.05, sz=0.44,
+                mk="bench_metal")
+        if back:
+            bf.mesh("bench_post", "bench_bar", sx, back_ly, 39.0, 0.0, 0.06, sy=0.05, sz=0.78,
+                    mk="bench_metal")
+        bf.mesh("bench_rail", "bench_bar", sx, seat_ly, 42.0, 0.0, 0.04, sy=0.52, sz=0.04,
+                mk="bench_metal")
+    return True
+
+
 def bench(f, lx, ly, z0, yaw=0.0):
-    """A stone spectator bench: pale slats on steel end frames, backrest on the -ly side."""
+    """A spectator bench: pale composite slats on black steel (SM_ParkX meshes through slat_bank,
+    otherwise pale stone slats on dark steel). Backrest on the -ly side, so it faces the frame's
+    +ly; 220 cm long."""
     bf = f.sub(lx, ly, yaw, z0)
-    for sy in (-24.0, 0.0, 24.0):
-        bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 220.0, 18.0)
-    for z0b, z1b in ((68.0, 76.0), (92.0, 100.0)):
-        bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 220.0, 6.0)
-    for sx in (-98.0, 98.0):
-        bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
-        bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
+    if not slat_bank(bf, 220.0):
+        for sy in (-24.0, 0.0, 24.0):
+            bf.box("bench_seat", "concrete", 0.0, sy, 44.0, 49.0, 220.0, 18.0)
+        for zb, zt in ((68.0, 76.0), (92.0, 100.0)):
+            bf.box("bench_back", "concrete", 0.0, -36.0, zb, zt, 220.0, 6.0)
+        for sx in (-98.0, 98.0):
+            bf.box("bench_leg", "darkmetal", sx, 0.0, -2.0, 44.0, 8.0, 62.0)
+            bf.box("bench_backpost", "darkmetal", sx, -36.0, 44.0, 100.0, 6.0, 6.0)
     bump("benches")
 
 
 def sofa(f, lx, ly, z0, yaw):
-    """A low lounge sofa: concrete base, pale cushion, navy and cream pillows (no browns)."""
+    """A low lounge sofa on black steel feet: base, back and arms, two seat cushions and two
+    pillows leaning on the back rather than sunk into it (no browns)."""
     sf = f.sub(lx, ly, yaw, z0)
-    sf.box("sofa_base", "concrete", 0.0, 0.0, 0.0, 45.0, 220.0, 84.0)
-    sf.box("sofa_back", "concrete", 0.0, -33.0, 45.0, 105.0, 220.0, 18.0)
-    sf.box("sofa_cushion", "fabric_cream", 0.0, 4.0, 45.0, 63.0, 200.0, 72.0)
-    sf.box("sofa_pillow", "fabric_navy", -52.0, -12.0, 63.0, 88.0, 84.0, 30.0)
-    sf.box("sofa_pillow_b", "fabric_cream", 52.0, -12.0, 63.0, 88.0, 84.0, 30.0)
+    for sx in (-92.0, 92.0):
+        for sy in (-30.0, 30.0):
+            sf.box("sofa_foot", "darkmetal", sx, sy, -1.0, 12.0, 8.0, 8.0)
+    sf.box("sofa_base", "concrete", 0.0, 0.0, 12.0, 38.0, 220.0, 84.0)
+    sf.box("sofa_back", "concrete", 0.0, -36.0, 38.0, 108.0, 192.0, 12.0)
+    for sx in (-103.0, 103.0):
+        sf.box("sofa_arm", "concrete", sx, 0.0, 38.0, 72.0, 14.0, 84.0)
+    for sx in (-49.0, 49.0):
+        sf.box("sofa_cushion", "fabric_cream", sx, 4.0, 38.0, 58.0, 92.0, 68.0)
+    sf.box("sofa_pillow", "fabric_navy", -56.0, -23.0, 58.0, 100.0, 44.0, 14.0)
+    sf.box("sofa_pillow_b", "fabric_cream", 56.0, -23.0, 58.0, 100.0, 44.0, 14.0)
     bump("sofas")
 
 
 def chair(f, lx, ly, z0, yaw):
-    """A dining chair facing local +x of its own frame."""
+    """A dining chair facing local +x of its own frame: pale seat and back pad on a black steel
+    frame, the rear legs carrying the back posts."""
     cf = f.sub(lx, ly, yaw, z0)
-    cf.box("chair_seat", "fabric_cream", 0.0, 0.0, 45.0, 50.0, 46.0, 44.0)
-    cf.box("chair_back", "fabric_cream", -21.0, 0.0, 50.0, 92.0, 5.0, 44.0)
-    for sx in (-18.0, 18.0):
+    for sx in (-21.5, 21.5):
         for sy in (-18.0, 18.0):
-            cf.cyl("chair_leg", "darkmetal", sx, sy, -2.0, 45.0, 2.2)
+            cf.cyl("chair_leg", "darkmetal", sx, sy, -2.0, 44.0, 2.2)
+    cf.box("chair_seat", "fabric_cream", 0.0, 0.0, 44.0, 52.0, 44.0, 42.0)
+    cf.box("chair_back_frame", "darkmetal", -24.0, 0.0, 44.0, 106.0, 4.0, 42.0)
+    cf.box("chair_back", "fabric_cream", -19.5, 0.0, 56.0, 102.0, 5.0, 36.0)
     bump("chairs")
 
 
@@ -555,24 +769,46 @@ def dining_table(f, lx, ly, z0, mk):
 
 
 def coffee_table(f, lx, ly, z0):
-    f.box("ctab_top", "stonewhite", lx, ly, z0 + 36.0, z0 + 42.0, 130.0, 65.0)
+    """A low stone-top coffee table on four steel legs. Built in its own turned frame so the legs
+    stay under the top on a turned frame too (the offsets used to be added to the raw position)."""
+    tf = f.sub(lx, ly, 0.0, z0)
+    tf.box("ctab_top", "stonewhite", 0.0, 0.0, 36.0, 42.0, 130.0, 65.0)
     for sx in (-52.0, 52.0):
         for sy in (-22.0, 22.0):
-            f.box("ctab_leg", "darkmetal", lx + sx, ly + sy, z0, z0 + 36.0, 6.0, 6.0)
-    f.cyl("ctab_vase", "glass", lx, ly, z0 + 42.0, z0 + 58.0, 7.0)
-    f.ell("ctab_bloom", "bloom", lx, ly, z0 + 62.0, 12.0, 12.0, 9.0)
+            tf.box("ctab_leg", "darkmetal", sx, sy, 0.0, 36.0, 6.0, 6.0)
+    tf.cyl("ctab_vase", "glass", 0.0, 0.0, 42.0, 58.0, 7.0)
+    tf.ell("ctab_bloom", "bloom", 0.0, 0.0, 62.0, 12.0, 12.0, 9.0)
     bump("coffee tables")
 
 
-def firepit(f, lx, ly, z0, light_it=True):
-    for k in range(10):
-        a = 360.0 * k / 10.0
-        cx, cy = rel(lx, ly, a, 92.0, 0.0)
-        f.boxc("fire_stone", "stone", cx, cy, z0 + 16.0, 56.0, 30.0, 32.0, yaw=a + 90.0)
-    f.cyl("fire_bowl", "black", lx, ly, z0, z0 + 26.0, 130.0)
-    f.cyl("fire_coal", "black", lx, ly, z0 + 26.0, z0 + 32.0, 100.0)
-    f.box("fire_flame", "bulb_amber", lx, ly, z0 + 32.0, z0 + 72.0, 24.0, 24.0)
-    f.boxc("fire_flame_hi", "bulb_warm", lx, ly, z0 + 84.0, 14.0, 14.0, 26.0)
+def firepit(f, lx, ly, z0, ring_ri=115.0, light_it=True):
+    """An open fire pit: a stone seat ring standing *outside* the steel bowl (16 butted courses with
+    a pale cap course proud of the wall), the bowl butting into the ring so there is no slot between
+    them, a coal bed under five grate bars and three amber flame tongues. ring_ri is the ring's inner
+    radius, so a tight terrace takes a smaller pit (its outer radius is ring_ri + 46)."""
+    rm = ring_ri + 23.0
+    n = 16
+    chord = 2.0 * rm * math.tan(math.pi / n) + 2.0        # a touch long so the joints close
+    for k in range(n):
+        a = 360.0 * k / n
+        cx, cy = rel(lx, ly, a, rm, 0.0)
+        f.boxc("fire_stone", "stone", cx, cy, z0 + 20.0, chord, 46.0, 40.0, yaw=a + 90.0)
+        f.boxc("fire_cap", "stonewhite", cx, cy, z0 + 43.0, chord + 4.0, 52.0, 6.0, yaw=a + 90.0)
+    bowl_r = ring_ri + 4.0                                # 4 cm into the ring's inner face
+    f.cyl("fire_bowl", "black", lx, ly, z0, z0 + 26.0, bowl_r)
+    f.cyl("fire_lip", "steel", lx, ly, z0 + 25.0, z0 + 31.0, bowl_r - 7.0)
+    f.cyl("fire_coal", "black", lx, ly, z0 + 26.0, z0 + 32.0, bowl_r - 16.0)
+    for k in range(5):
+        gy = (k - 2) * (bowl_r - 26.0) / 2.0
+        half = math.sqrt(max(0.0, (bowl_r - 20.0) ** 2 - gy * gy))
+        if half > 10.0:
+            f.box("fire_grate", "darkmetal", lx, ly + gy, z0 + 31.0, z0 + 35.0, half * 2.0, 5.0)
+    for k in range(3):
+        fx, fy = rel(lx, ly, 30.0 + k * 120.0, 26.0, 0.0)
+        fr = (34.0, 25.0, 17.0)[k]
+        fh = (62.0, 46.0, 32.0)[k]
+        f.ell("fire_flame", "bulb_amber" if k < 2 else "bulb_warm", fx, fy,
+              z0 + 35.0 + fh / 2.0, fr, fr, fh / 2.0)
     bump("fire pits")
     if light_it:
         f.light("fire_light", lx, ly, z0 + 150.0, 45.0, 750.0, (255, 150, 80))
@@ -613,23 +849,35 @@ def mast_post(b, ox, oy, oz, top_z):
     bump("festoon posts")
 
 
-def flood_mast(f, lx, ly, z0):
-    """A 12 m floodlight mast: dark tapered pole, crossbar and three glowing heads."""
+def mast_aim(lx, ly):
+    """The turn that points a floodlight mast's heads at the rink centre, in the plaza frame:
+    flood_mast's heads face local +y of a frame turned by the return value (bearing less 90 degrees).
+    The heads stay level -- a pitch that tips them over the ice would need a roll whose sign this
+    script has no proven use for, and level heads read fine at 11 m."""
+    return math.degrees(math.atan2(RINK_CY - ly, -lx)) - 90.0
+
+
+def flood_mast(f, lx, ly, z0, aim=0.0):
+    """A 12 m floodlight mast: dark tapered pole, a crossbar turned to `aim` and three glowing heads
+    on it, all facing the rink centre instead of one fixed bearing."""
     f.box("mast_base", "concrete", lx, ly, z0 - 2.0, z0 + 30.0, 90.0, 90.0)
     f.cyl("mast_pole", "darkmetal", lx, ly, z0 + 30.0, z0 + 1150.0, 22.0)
     f.cyl("mast_collar", "brass", lx, ly, z0 + 180.0, z0 + 200.0, 26.0)
-    f.box("mast_bar", "darkmetal", lx, ly, z0 + 1130.0, z0 + 1150.0, 340.0, 18.0)
+    mf = f.sub(lx, ly, aim)        # the heads face local +y of the turned frame
+    mf.box("mast_bar", "darkmetal", 0.0, 0.0, z0 + 1130.0, z0 + 1150.0, 340.0, 18.0)
     for sx in (-140.0, 0.0, 140.0):
-        f.box("mast_head", "black", lx + sx, ly, z0 + 1080.0, z0 + 1130.0, 64.0, 40.0)
-        f.box("mast_lens", "glow_white", lx + sx, ly + 21.0, z0 + 1092.0, z0 + 1118.0, 52.0, 3.0)
+        mf.box("mast_head", "black", sx, 0.0, z0 + 1080.0, z0 + 1130.0, 64.0, 40.0)
+        mf.box("mast_lens", "glow_white", sx, 21.0, z0 + 1092.0, z0 + 1118.0, 52.0, 3.0)
     f.light("mast_light", lx, ly, z0 + 1050.0, 90.0, 2600.0, (235, 242, 255))
     bump("floodlight masts")
 
 
 # ------------------------------------------------------------------ the rink
-def board_run(f, r, cx, cy, x0, x1, horizontal=True):
+def board_run(f, r, cx, cy, x0, x1, horizontal=True, side=1.0):
     """One straight run of boards + glass along local line cy (horizontal) or cx (vertical),
-    from x0 to x1 in the run direction. Base heights are above the rink frame (ice top = 14)."""
+    from x0 to x1 in the run direction. side is the way the board faces the ice (+-1), so the LED
+    strip sits on the face that looks onto the rink. Base heights are above the rink frame
+    (ice top = 14)."""
     ln = x1 - x0
     if ln < 60.0:
         return
@@ -638,7 +886,8 @@ def board_run(f, r, cx, cy, x0, x1, horizontal=True):
         f.box("board_kick", "kick", mx, cy, 14.0, 32.0, ln, 10.0)
         f.box("board_white", "stonewhite", mx, cy, 32.0, BOARD_TOP + 14.0, ln, 10.0)
         f.box("board_cap", "steel", mx, cy, BOARD_TOP + 14.0, CAP_TOP + 14.0, ln, 14.0)
-        f.box("board_led", "bulb_warm", mx, cy + 9.5, BOARD_TOP + 8.0, BOARD_TOP + 13.0, ln - 20.0, 2.0)
+        f.box("board_led", "bulb_warm", mx, cy + side * 5.0, BOARD_TOP + 8.0, BOARD_TOP + 13.0,
+              ln - 20.0, 2.0)
         f.box("glass", "glass", mx, cy, CAP_TOP + 14.0, GLASS_TOP + 14.0, ln, 3.0)
         n = max(2, int(math.ceil(ln / 240.0)))
         for k in range(n + 1):
@@ -648,7 +897,8 @@ def board_run(f, r, cx, cy, x0, x1, horizontal=True):
         f.box("board_kick_v", "kick", cx, mx, 14.0, 32.0, 10.0, ln)
         f.box("board_white_v", "stonewhite", cx, mx, 32.0, BOARD_TOP + 14.0, 10.0, ln)
         f.box("board_cap_v", "steel", cx, mx, BOARD_TOP + 14.0, CAP_TOP + 14.0, 14.0, ln)
-        f.box("board_led_v", "bulb_warm", cx + 9.5, mx, BOARD_TOP + 8.0, BOARD_TOP + 13.0, 2.0, ln - 20.0)
+        f.box("board_led_v", "bulb_warm", cx + side * 5.0, mx, BOARD_TOP + 8.0, BOARD_TOP + 13.0,
+              2.0, ln - 20.0)
         f.box("glass_v", "glass", cx, mx, CAP_TOP + 14.0, GLASS_TOP + 14.0, 3.0, ln)
         n = max(2, int(math.ceil(ln / 240.0)))
         for k in range(n + 1):
@@ -700,12 +950,12 @@ def build_rink(f, rng):
     bump("ice markings")
     # boards: north run whole, south run split for two team gates, ends whole, corners diagonal
     edge = hx - cut
-    board_run(f, rng, 0.0, hy, -edge, edge, horizontal=True)
+    board_run(f, rng, 0.0, hy, -edge, edge, horizontal=True, side=-1.0)
     board_run(f, rng, 0.0, -hy, -edge, -900.0 - GATE_HALF, horizontal=True)
     board_run(f, rng, 0.0, -hy, -900.0 + GATE_HALF, 900.0 - GATE_HALF, horizontal=True)
     board_run(f, rng, 0.0, -hy, 900.0 + GATE_HALF, edge, horizontal=True)
-    board_run(f, rng, hx, 0.0, -hy + cut, -170.0, horizontal=False)
-    board_run(f, rng, hx, 0.0, 170.0, hy - cut, horizontal=False)
+    board_run(f, rng, hx, 0.0, -hy + cut, -170.0, horizontal=False, side=-1.0)
+    board_run(f, rng, hx, 0.0, 170.0, hy - cut, horizontal=False, side=-1.0)
     board_run(f, rng, -hx, 0.0, -hy + cut, hy - cut, horizontal=False)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
@@ -716,6 +966,7 @@ def build_rink(f, rng):
             f.box("gate_post", "steel", gx + s * GATE_HALF, -hy, 14.0, GLASS_TOP + 14.0, 10.0, 10.0)
         door = f.sub(gx - GATE_HALF, -hy, 28.0)
         door.box("gate_door", "glass", 110.0, 0.0, CAP_TOP + 14.0, GLASS_TOP + 14.0, 220.0, 3.0)
+        door.box("gate_door_kick", "kick", 110.0, 0.0, 14.0, 32.0, 220.0, 8.0)
         door.box("gate_door_frame", "steel", 110.0, 0.0, 32.0, BOARD_TOP + 14.0, 228.0, 6.0)
     bump("team gates", 2)
     # wide resurfacer gate centred on the east end: two open steel-framed glass leaves
@@ -724,6 +975,7 @@ def build_rink(f, rng):
     for s in (-1.0, 1.0):
         leaf = f.sub(hx, s * 160.0, s * 55.0)
         leaf.box("gate_leaf", "glass", 130.0, 0.0, CAP_TOP + 14.0, GLASS_TOP + 14.0, 260.0, 3.0)
+        leaf.box("gate_leaf_kick", "kick", 130.0, 0.0, 14.0, 32.0, 260.0, 8.0)
         leaf.box("gate_leaf_frame", "steel", 130.0, 0.0, 32.0, BOARD_TOP + 14.0, 268.0, 6.0)
     bump("resurfacer gates", 1)
     # team benches and penalty boxes behind the south glass, facing the ice (+y)
@@ -733,17 +985,19 @@ def build_rink(f, rng):
         for px in (-260.0, 260.0):
             bf.box("team_shelter_post", "steel", px, -85.0, 0.0, 250.0, 10.0, 10.0)
             bf.box("team_shelter_post_f", "steel", px, 85.0, 0.0, 250.0, 10.0, 10.0)
-        bf.box("team_bench", "concrete", 0.0, -20.0, 44.0, 52.0, 480.0, 40.0)
-        for px in (-200.0, 200.0):
-            bf.box("team_bench_leg", "darkmetal", px, -20.0, 0.0, 44.0, 10.0, 36.0)
-        bf.box("team_bench_back", "darkmetal", 0.0, -48.0, 52.0, 120.0, 480.0, 8.0)
+        if not slat_bank(bf, 480.0, seat_ly=-20.0, back_ly=-44.0, legs=(-200.0, 200.0)):
+            bf.box("team_bench", "concrete", 0.0, -20.0, 44.0, 52.0, 480.0, 40.0)
+            for px in (-200.0, 200.0):
+                bf.box("team_bench_leg", "darkmetal", px, -20.0, 0.0, 44.0, 10.0, 36.0)
+            bf.box("team_bench_back", "darkmetal", 0.0, -48.0, 52.0, 120.0, 480.0, 8.0)
         bf.box("team_shelf", "darkmetal", 0.0, 60.0, 90.0, 96.0, 480.0, 30.0)
     for px in (-320.0, 320.0):
         bf = f.sub(px, -hy - 420.0, 0.0)
-        bf.box("pen_bench", "concrete", 0.0, 0.0, 44.0, 52.0, 220.0, 40.0)
-        for qx in (-80.0, 80.0):
-            bf.box("pen_bench_leg", "darkmetal", qx, 0.0, 0.0, 44.0, 10.0, 36.0)
-        bf.box("pen_back", "darkmetal", 0.0, -28.0, 52.0, 120.0, 220.0, 8.0)
+        if not slat_bank(bf, 220.0, seat_ly=0.0, back_ly=-24.0, legs=(-80.0, 80.0)):
+            bf.box("pen_bench", "concrete", 0.0, 0.0, 44.0, 52.0, 220.0, 40.0)
+            for qx in (-80.0, 80.0):
+                bf.box("pen_bench_leg", "darkmetal", qx, 0.0, 0.0, 44.0, 10.0, 36.0)
+            bf.box("pen_back", "darkmetal", 0.0, -28.0, 52.0, 120.0, 220.0, 8.0)
         bf.box("pen_roof", "glass", 0.0, 0.0, 250.0, 258.0, 260.0, 160.0)
         for qx in (-120.0, 120.0):
             bf.box("pen_post", "steel", qx, -70.0, 0.0, 250.0, 8.0, 8.0)
@@ -781,20 +1035,27 @@ def build_lodge(f, rng):
     for gx in range(-1500, 1501, 250):
         lodge.box("lodge_mullion_s", "black", float(gx), -300.0, 18.0, 300.0, 10.0, 10.0)
         lodge.box("lodge_mullion_n", "black", float(gx), 300.0, 18.0, 300.0, 10.0, 10.0)
-    lodge.box("lodge_glass_s", "glass", 0.0, -300.0, 90.0, 300.0, 3400.0, 6.0)
-    lodge.box("lodge_glass_n", "glass", 0.0, 300.0, 90.0, 300.0, 3400.0, 6.0)
-    lodge.box("lodge_glass_e", "glass", 1700.0, 0.0, 90.0, 300.0, 6.0, 600.0)
-    lodge.box("lodge_glass_w", "glass", -1700.0, 0.0, 90.0, 300.0, 6.0, 600.0)
-    lodge.box("lodge_sill_s", "black", 0.0, -300.0, 80.0, 90.0, 3400.0, 10.0)
-    lodge.box("lodge_sill_n", "black", 0.0, 300.0, 80.0, 90.0, 3400.0, 10.0)
+    lodge.box("lodge_glass_s", "lobbyglass", 0.0, -300.0, 90.0, 300.0, 3400.0, 6.0)
+    lodge.box("lodge_glass_n", "lobbyglass", 0.0, 300.0, 90.0, 300.0, 3400.0, 6.0)
+    lodge.box("lodge_glass_e", "lobbyglass", 1700.0, 0.0, 90.0, 300.0, 6.0, 600.0)
+    lodge.box("lodge_glass_w", "lobbyglass", -1700.0, 0.0, 90.0, 300.0, 6.0, 600.0)
+    # knee walls closing the deck-to-glass slot (split at the doors, so the threshold stays open)
+    lodge.box("lodge_knee_sw", "black", -908.0, -300.0, 18.0, 90.0, 1584.0, 12.0)
+    lodge.box("lodge_knee_se", "black", 908.0, -300.0, 18.0, 90.0, 1584.0, 12.0)
+    lodge.box("lodge_knee_n", "black", 0.0, 300.0, 18.0, 90.0, 3400.0, 12.0)
+    lodge.box("lodge_knee_e", "black", 1700.0, 0.0, 18.0, 90.0, 12.0, 600.0)
+    lodge.box("lodge_knee_w", "black", -1700.0, 0.0, 18.0, 90.0, 12.0, 600.0)
     lodge.box("lodge_head", "black", 0.0, 0.0, 300.0, 312.0, 3448.0, 648.0)
     lodge.box("lodge_roof", "concrete", 0.0, 0.0, 312.0, 336.0, 3520.0, 720.0)
-    lodge.box("lodge_fascia", "black", 0.0, -352.0, 292.0, 336.0, 3520.0, 12.0)
-    lodge.box("lodge_fascia_n", "black", 0.0, 352.0, 292.0, 336.0, 3520.0, 12.0)
-    lodge.box("lodge_fascia_e", "black", 1752.0, 0.0, 292.0, 336.0, 12.0, 720.0)
-    lodge.box("lodge_fascia_w", "black", -1752.0, 0.0, 292.0, 336.0, 12.0, 720.0)
-    lodge.box("lodge_eave_led", "bulb_warm", 0.0, -361.0, 288.0, 291.0, 3400.0, 2.0)
-    lodge.text("lodge_name", LODGE_NAME, 0.0, -360.0, 302.0, 20.0, (255, 236, 205), yaw=270.0)
+    # a deeper sign fascia on all four sides: at 292..336 the roof edge only left a 20 cm band to
+    # hang the name in, which is why the sign was tiny. 272..336 gives it room at a readable size.
+    lodge.box("lodge_fascia", "black", 0.0, -352.0, 272.0, 336.0, 3520.0, 12.0)
+    lodge.box("lodge_fascia_n", "black", 0.0, 352.0, 272.0, 336.0, 3520.0, 12.0)
+    lodge.box("lodge_fascia_e", "black", 1752.0, 0.0, 272.0, 336.0, 12.0, 720.0)
+    lodge.box("lodge_fascia_w", "black", -1752.0, 0.0, 272.0, 336.0, 12.0, 720.0)
+    # soffit downlight on the rink side, flush to the roof soffit (no strip hanging in mid-air)
+    lodge.box("lodge_eave_led", "bulb_warm", 0.0, -340.0, 309.0, 312.0, 3200.0, 6.0)
+    lodge.text("lodge_name", LODGE_NAME, 0.0, -360.0, 292.0, 34.0, (255, 236, 205), yaw=270.0)
     bump("lodge shells", 1)
     # double doors centred on the rink face, glass leaves standing open
     for s in (-1.0, 1.0):
@@ -807,7 +1068,7 @@ def build_lodge(f, rng):
     lodge.box("bar_plinth", "black", 0.0, 190.0, 18.0, 28.0, 2200.0, 90.0)
     lodge.box("bar_base", "darkmetal", 0.0, 190.0, 28.0, 122.0, 2140.0, 76.0)
     lodge.box("bar_top", "stonewhite", 0.0, 190.0, 122.0, 130.0, 2240.0, 102.0)
-    lodge.box("bar_led", "bulb_warm", 0.0, 143.0, 112.0, 118.0, 2140.0, 4.0)
+    lodge.box("bar_led", "bulb_warm", 0.0, 150.0, 112.0, 118.0, 2140.0, 4.0)
     for i in range(6):
         sx = -875.0 + i * 350.0
         lodge.cyl("bar_stool_seat", "fabric_navy", sx, 90.0, 80.0, 90.0, 24.0)
@@ -820,8 +1081,8 @@ def build_lodge(f, rng):
             bx = -990.0 + i * 180.0 + (30.0 if int(zi) % 2 else 0.0)
             mk = "bottle" if (i + int(zi)) % 3 else "glass"
             lodge.cyl("backbar_bottle", mk, bx, 272.0, zi + 6.0, zi + 32.0, 4.6)
-    lodge.box("backbar_led", "bulb_warm", 0.0, 258.0, 240.0, 245.0, 2200.0, 4.0)
-    lodge.box("bar_backglow", "litwarm", 0.0, 290.0, 120.0, 270.0, 2200.0, 3.0)
+    lodge.box("backbar_led", "bulb_warm", 0.0, 272.0, 254.0, 260.0, 2200.0, 6.0)
+    lodge.box("bar_backglow", "litwarm", 0.0, 295.5, 120.0, 270.0, 2200.0, 3.0)
     bump("lodge bars", 1)
     # stone fireplace on the east end, hearth, amber fire, steel flue through the roof
     lodge.box("fire_hearth", "stone", 1400.0, 0.0, 18.0, 60.0, 320.0, 200.0)
@@ -859,7 +1120,9 @@ def build_lodge(f, rng):
     sofa(perg, -150.0, -150.0, 8.0, 270.0)
     sofa(perg, 150.0, 150.0, 8.0, 90.0)
     coffee_table(perg, 0.0, 0.0, 8.0)
-    firepit(perg, 0.0, -260.0, 8.0)
+    # the terrace pit takes a small ring: its outer radius is ring_ri + 46 = 100, which clears the
+    # sofas either side (their nearest corners are 108 cm from the pit centre)
+    firepit(perg, 0.0, -260.0, 8.0, ring_ri=54.0)
     wx0, wy0 = perg.world(-450.0, -330.0)
     wx1, wy1 = perg.world(450.0, -330.0)
     festoon(f.b, wx0, wy0, perg.oz + perg_top - 10.0, wx1, wy1, perg.oz + perg_top - 10.0)
@@ -879,22 +1142,23 @@ def build_kiosk(f, rng):
     k.box("kiosk_side_r", "stonewhite", 220.0, 0.0, 12.0, 300.0, 20.0, 340.0)
     k.box("kiosk_roof", "darkmetal", 0.0, 0.0, 300.0, 322.0, 520.0, 400.0)
     k.box("kiosk_fascia", "black", 0.0, -192.0, 272.0, 322.0, 520.0, 12.0)
-    k.text("kiosk_name", "SKATE HIRE", 0.0, -200.0, 297.0, 26.0, (255, 236, 205), yaw=270.0)
+    k.text("kiosk_name", "SKATE HIRE", 0.0, -200.0, 286.0, 20.0, (255, 236, 205), yaw=270.0)
     k.box("kiosk_counter", "stonewhite", 0.0, -140.0, 92.0, 100.0, 400.0, 60.0)
     k.box("kiosk_counter_base", "darkmetal", 0.0, -140.0, 12.0, 92.0, 380.0, 50.0)
-    k.box("kiosk_counter_glow", "glow_warm", 0.0, -168.0, 60.0, 88.0, 380.0, 3.0)
+    k.box("kiosk_counter_glow", "glow_warm", 0.0, -166.5, 60.0, 88.0, 380.0, 3.0)
     for zi in (130.0, 185.0, 240.0):
         k.box("kiosk_shelf", "darkmetal", 0.0, 130.0, zi, zi + 5.0, 400.0, 40.0)
         for i in range(8):
             bx = -175.0 + i * 50.0
-            k.box("kiosk_skate", "black", bx, 130.0, zi + 5.0, zi + 22.0, 34.0, 12.0)
-            k.box("kiosk_blade", "steel", bx, 130.0, zi + 22.0, zi + 26.0, 34.0, 3.0)
+            k.box("kiosk_blade", "steel", bx, 130.0, zi + 5.0, zi + 9.0, 34.0, 3.0)
+            k.box("kiosk_skate", "black", bx, 130.0, zi + 9.0, zi + 26.0, 34.0, 12.0)
     k.cyl("kiosk_pendant_rod", "black", 0.0, -40.0, 262.0, 300.0, 1.8)
     k.ell("kiosk_pendant", "bulb_warm", 0.0, -40.0, 256.0, 9.0, 9.0, 12.0)
     k.light("kiosk_light", 0.0, -40.0, 250.0, 35.0, 700.0)
-    # rental benches outside the hatch, facing the rink (+y)
-    bench(k, -160.0, -320.0, 12.0, yaw=0.0)
-    bench(k, 160.0, -320.0, 12.0, yaw=0.0)
+    # rental benches outside the hatch, on the plaza (the kiosk floor stops at ly -170), facing
+    # the rink (+y)
+    bench(k, -160.0, -320.0, 0.0, yaw=0.0)
+    bench(k, 160.0, -320.0, 0.0, yaw=0.0)
     bump("kiosks", 1)
 
 
@@ -949,10 +1213,10 @@ def build_plaza(b, cx, cy, gz, foot, hw, hd, rng):
     bump("entrance gates", 1)
 
     # floodlight masts at the rink corners (inside the pad, clear of the slab and lodge)
-    flood_mast(f, -3300.0, RINK_CY - 1500.0, 0.0)
-    flood_mast(f, 3300.0, RINK_CY - 1500.0, 0.0)
-    flood_mast(f, -3300.0, RINK_CY + 1500.0, 0.0)
-    flood_mast(f, 3300.0, RINK_CY + 1500.0, 0.0)
+    flood_mast(f, -3300.0, RINK_CY - 1500.0, 0.0, mast_aim(-3300.0, RINK_CY - 1500.0))
+    flood_mast(f, 3300.0, RINK_CY - 1500.0, 0.0, mast_aim(3300.0, RINK_CY - 1500.0))
+    flood_mast(f, -3300.0, RINK_CY + 1500.0, 0.0, mast_aim(-3300.0, RINK_CY + 1500.0))
+    flood_mast(f, 3300.0, RINK_CY + 1500.0, 0.0, mast_aim(3300.0, RINK_CY + 1500.0))
 
     # fire pits with seat rings on the south terrace (clear of the entrance walk)
     for fx in (-2200.0, 2200.0):
@@ -965,8 +1229,12 @@ def build_plaza(b, cx, cy, gz, foot, hw, hd, rng):
     # spectator benches: south side facing the ice (+y), north side flanks facing it (-y)
     for sx in (-2800.0, -1400.0, 1400.0, 2800.0):
         bench(f, sx, -1850.0, 0.0, yaw=0.0)
-    for sx in (-2500.0, 2500.0):
-        bench(f, sx, 2010.0, 0.0, yaw=180.0)
+    # the west north bench moved from x -2500 to x -3300 (logged in the header): at -2500 it stood
+    # on the pergola terrace's own stone deck (x -3100..-2100, y 1920..2680). Out here it is clear
+    # of the pergola edge, the west kerb (x -3500..-3470) and the north-west floodlight mast, and
+    # it still faces the ice.
+    bench(f, -3300.0, 2010.0, 0.0, yaw=180.0)
+    bench(f, 2500.0, 2010.0, 0.0, yaw=180.0)
 
     # string lights over the south terrace and the entrance walk
     for (px0, py0, px1, py1) in ((-2600.0, -1900.0, -1400.0, -1900.0),
@@ -982,7 +1250,11 @@ def build_plaza(b, cx, cy, gz, foot, hw, hd, rng):
     festoon(b, cx + 400.0, cy - 2500.0, pz + 332.0, cx + 400.0, cy - 1700.0, pz + 332.0)
 
     # planting: corner trees, edge planters, bollards along the entrance walk
-    leaf_tree(f, rng, -3100.0, 2500.0, 0.0)
+    # the north-west tree moved from x -3100 to x -3280 (logged in the header): at -3100 its grate
+    # (r 78) was buried in the pergola terrace deck, whose west edge is at x -3100. Out here it is
+    # clear of the deck, the west kerb and the north-west mast, and its crown still shades the
+    # terrace.
+    leaf_tree(f, rng, -3280.0, 2500.0, 0.0)
     leaf_tree(f, rng, 3100.0, 2500.0, 0.0)
     leaf_tree(f, rng, -3100.0, -2500.0, 0.0)
     leaf_tree(f, rng, 3100.0, -2500.0, 0.0)
