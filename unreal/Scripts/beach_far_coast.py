@@ -72,6 +72,28 @@ mesh and leaf clusters for planting. New materials/meshes go in
 No people, no real brands, invented names only, nothing hidden, nothing removed except
 bchfx_* actors from a previous run of this script.
 
+Photoreal pass (SWARM.md job 544, Dec 13):
+  - floor traces start 120 m over the water, not from the sky (RULES.md checklist 3);
+  - the plinth bottom is a local height now: it was the world base used as a local z, so the
+    plinth core and back steps ran ~37 m underground;
+  - the deck pavers are full 300 cm tiles on the 300 cm grid (the old 280 left a 20 cm trench of bare
+    core between every tile), the pool front band sits 0.5 cm under them instead of z-fighting, the
+    borders sit on the core top and butt the pavers, and a joint strip closes the boardwalk slot;
+  - a stone apron fills the 2.6 m strip of bare plinth round both pool sides between the coping and
+    the pavers;
+  - the fire-ring blocks are 46-59 cm and rest on the rug (they were 76-101 cm and ran through each
+    other); the fire bowl rests on the rug too;
+  - the daybed pillow and the side-table bottle rest on what they sit on instead of floating;
+  - the back-bar bottles sit 0.3 cm into their shelves and every shelf carries a warm LED strip, so
+    the glass backing reads lit;
+  - the cabana curtains hang from the beams down to the deck and stay inside the posts;
+  - the umbrella base is a 92 cm cast base, not a 1.5 m one;
+  - the amber bottle is a rose glass (no browns);
+  - the tiki cross beams lap 1 cm over the side beams (their faces were coplanar), the lifeguard sign
+    is mounted on its posts, and the sea-channel keep-out matches city_ocean's 12 + 10 degrees;
+  - the four tiki stools moved 65 cm toward the counter (they stood 130 cm off the bar front).
+Nothing else moved, and only bchfx_* actors are ever destroyed.
+
 Run in the live editor (PC session only, after job 51 coast_houses):
     py "Scripts/beach_far_coast.py"
 Log: beach_far_coast.txt next to this script. Safe to re-run (destroys only bchfx_* first).
@@ -103,6 +125,9 @@ LOG = os.path.splitext(__file__)[0] + ".txt"
 FLIP = True             # triangle winding of generated meshes (same convention as out_park.py / hang_beach_club.py)
 
 WZ = -3750.0            # bay water surface (tower_city_bay.py / city_plan.py WATER_Z)
+TRACE_TOP = WZ + 12000.0  # floor traces start 120 m over the water (above every coast house, palm and club; the
+                         # beach sits within a few m of the waterline), never from the sky: a trace from z 60000
+                         # lands on whatever hangs above the coast (RULES.md checklist 3)
 
 # club footprint (local cm: +lx toward the water, ly along the shore, deck top z 0)
 DECK_LX0, DECK_LX1 = -2300.0, 300.0
@@ -114,7 +139,7 @@ MAX_CLUBS = 5                    # SWARM beaches: 3 to 6 clubs per job
 MIN_SPACING = 18000.0            # cm between club centres along the coast
 HOUSE_KEEP = 8000.0              # cm from any coast house instance to a club centre
 CHANNEL_HC = 40.0                # city_ocean.py sea channel heading (deg)
-CHANNEL_EXCL = 20.0              # excluded half-angle around it (HW 12 + falloff 10, trimmed)
+CHANNEL_EXCL = 22.0              # excluded half-angle around it (HW 12 + falloff 10, city_ocean.py)
 CHANNEL_R = 36000.0              # ... beyond this radius (channel ramp starts at 40 km)
 
 CLUB_NAMES = ["SOLMAR BEACH CLUB", "PALMERA COVE CLUB", "KAIA TIDE CLUB",
@@ -661,7 +686,7 @@ def build_materials():
         "flame_o": ("M_Bchfx_FlameOrange", (1.0, 0.36, 0.05), 0.4, 0.0, 3.0),
         "flame_y": ("M_Bchfx_FlameYellow", (1.0, 0.72, 0.25), 0.4, 0.0, 4.0),
         "bottle_teal": ("M_Bchfx_BottleTeal", (0.02, 0.13, 0.10), 0.15, 0.0, 0.7),
-        "bottle_amber": ("M_Bchfx_BottleAmber", (0.30, 0.12, 0.02), 0.15, 0.0, 0.7),
+        "bottle_rose": ("M_Bchfx_BottleRose", (0.42, 0.09, 0.15), 0.15, 0.0, 0.8),
         "bottle_white": ("M_Bchfx_BottleWhite", (0.55, 0.54, 0.50), 0.2, 0.0, 0.4),
         "led_warm": ("M_Bchfx_LedWarm", (1.0, 0.62, 0.30), 0.5, 0.0, 6.0),
         "boardwalk": ("M_Bchfx_Boardwalk", (0.16, 0.17, 0.18), 0.7, 0.05, 0.0),
@@ -814,14 +839,14 @@ def side_table(f, lx, ly, with_bottle=True):
     f.put("table_top", MESH["disc"], MAT["white"], lx, ly, 54.0, sx=0.85, sy=0.85, sz=1.0)
     bump("side_tables")
     if with_bottle:
-        f.put("bottle_counter", MESH["bottle"], MAT["bottle_teal"], lx + 8.0, ly - 6.0, 61.5,
+        f.put("bottle_counter", MESH["bottle"], MAT["bottle_teal"], lx + 8.0, ly - 6.0, 60.9,
               dyaw=f.rng.uniform(0.0, 360.0), sx=0.9, sy=0.9, sz=0.9, shadow=False)
         bump("bottles")
 
 
 def umbrella(f, lx, ly, canopy_mat, canopy_key):
     """Deck umbrella at ground lz 0."""
-    f.put("umbrella_base", MESH["disc"], MAT["grey_base"], lx, ly, -1.0, sx=1.6, sy=1.6, sz=1.4)
+    f.put("umbrella_base", MESH["disc"], MAT["grey_base"], lx, ly, -1.0, sx=1.0, sy=1.0, sz=1.4)
     f.put("umbrella_pole", MESH["post"], MAT["white_paint"], lx, ly, -2.0, sx=1.3, sy=1.3, sz=2.35)
     f.put(canopy_key, MESH["canopy"], canopy_mat, lx, ly, 228.0, sx=1.15, sy=1.15, sz=1.0)
     f.put("umbrella_finial", MESH["bulb"], MAT["white_paint"], lx, ly, 272.0, sx=0.7, sy=0.7, sz=0.7, shadow=False)
@@ -837,7 +862,7 @@ def daybed(f, lx, ly, cushion_mat, cushion_key, pillow_mat, pillow_key):
     for a in (-80.0, -40.0, 0.0, 40.0, 80.0):
         f.put("bed_slat", MESH["slat"], MAT["white_paint"], lx + a, ly, 44.5, sx=1.0, sy=1.05, sz=1.0)
     f.put(cushion_key, MESH["cushion"], cushion_mat, lx, ly, 57.5, dyaw=90.0, sx=0.95, sy=1.0, sz=1.0)
-    f.put(pillow_key, MESH["cushionsq"], pillow_mat, lx - 58.0, ly, 79.0, dyaw=90.0, sx=0.9, sy=0.9, sz=0.9)
+    f.put(pillow_key, MESH["cushionsq"], pillow_mat, lx - 58.0, ly, 77.6, dyaw=90.0, sx=0.9, sy=0.9, sz=0.9)
     for b in (-45.0, 45.0):
         f.put("bed_headpost", MESH["fin"], MAT["black"], lx - 108.0, ly + b, 48.0, sx=1.2, sy=1.2, sz=100.0 / 110.0)
     f.put("bed_headboard", MESH["headboard"], MAT["grey_base"], lx - 100.0, ly, 75.0, sx=1.0, sy=1.0, sz=1.0)
@@ -856,9 +881,11 @@ def cabana(f, cx, cy, roof_mat, roof_key, curtain_mat, curtain_key, cushion_mat,
     for b in (-125.0, 125.0):
         f.put("cabana_beam_x", MESH["beam"], MAT["white_paint"], cx, cy + b, 258.0, dyaw=90.0, sx=1.4, sy=1.82, sz=1.4)
     f.put(roof_key, MESH["slab"], roof_mat, cx, cy, 270.0, sx=2.5, sy=3.1, sz=1.0)
-    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 105.0, cy, 141.0, sx=1.0, sy=0.86, sz=1.47)
+    # curtains hang from the beams down to the deck and stay inside the posts (the old 1.47
+    # curtain floated 31 cm up, and the 0.86/0.75 widths ran through the posts)
+    f.put(curtain_key, MESH["curtain"], curtain_mat, cx - 105.0, cy, 125.0, sx=1.0, sy=0.82, sz=1.68)
     for b in (-125.0, 125.0):
-        f.put(curtain_key, MESH["curtain"], curtain_mat, cx, cy + b, 141.0, dyaw=90.0, sx=1.0, sy=0.75, sz=1.47)
+        f.put(curtain_key, MESH["curtain"], curtain_mat, cx, cy + b, 125.0, dyaw=90.0, sx=1.0, sy=0.68, sz=1.68)
     f.put("cabana_lantern_wire", MESH["fin"], MAT["black"], cx + 105.0, cy, 233.0, sx=0.4, sy=0.4, sz=0.3, shadow=False)
     f.put("cabana_lantern", MESH["bulb"], MAT["bulb"], cx + 105.0, cy, 212.0, sx=1.3, sy=1.3, sz=1.3, shadow=False)
     daybed(f, cx + 15.0, cy, cushion_mat, cushion_key, pillow_mat, pillow_key)
@@ -949,11 +976,14 @@ def fire_pit_at(f, cx, cy):
     for i in range(9):
         phi = 2.0 * math.pi * i / 9.0
         lx, ly = cx + 85.0 * math.cos(phi), cy + 85.0 * math.sin(phi)
-        s = f.rng.uniform(0.9, 1.2)
-        f.put("fire_stone", MESH["stone"], MAT["stone"], lx, ly, 14.0,
-              dyaw=math.degrees(phi) + 90.0, sx=s, sy=s, sz=s * f.rng.uniform(0.85, 1.1))
+        # 46-59 cm ring blocks: a 9-stone ring at radius 85 has 59 cm between centres, and the old
+        # 76-101 cm blocks ran through each other. Each one rests on the rug (top 3), not above it.
+        s = f.rng.uniform(0.55, 0.7)
+        sg = s * f.rng.uniform(0.85, 1.1)
+        f.put("fire_stone", MESH["stone"], MAT["stone"], lx, ly, 3.0 + 16.0 * sg,
+              dyaw=math.degrees(phi) + 90.0, sx=s, sy=s, sz=sg)
         bump("fire_stones")
-    f.put("fire_bowl", MESH["bowl"], MAT["black"], cx, cy, 6.0, sx=1.15, sy=1.15, sz=1.1)
+    f.put("fire_bowl", MESH["bowl"], MAT["black"], cx, cy, 3.0, sx=1.15, sy=1.15, sz=1.1)
     f.put("fire_coal", MESH["disc"], MAT["coal"], cx, cy, 24.0, sx=0.85, sy=0.85, sz=1.0, shadow=False)
     for ang in (20.0, 80.0, 140.0):
         r = math.radians(ang)
@@ -990,8 +1020,8 @@ def lifeguard_at(f, cx, cy):
     f.put("guard_roof", MESH["slab"], MAT["canvas_white"], cx, cy, 313.0, sx=1.3, sy=1.3, sz=1.0)
     f.put("guard_board", MESH["board"], MAT["white_paint"], cx + 72.0, cy + 128.0, 148.0, sx=1.0, sy=1.0, sz=1.0)
     f.put("guard_board_stripe", MESH["slab"], MAT["pillow_coral"], cx + 77.0, cy + 128.0, 190.0, sx=0.05, sy=0.5, sz=2.2, shadow=False)
-    f.put("guard_sign", MESH["signpanel"], MAT["dark_panel"], cx + 60.0, cy, 205.0, sx=1.0, sy=0.22, sz=0.8)
-    add_text(f, "guard_sign_text", "LIFEGUARD", cx + 66.0, cy, 205.0, 24.0)
+    f.put("guard_sign", MESH["signpanel"], MAT["dark_panel"], cx + 47.0, cy, 205.0, sx=1.0, sy=0.22, sz=0.8)
+    add_text(f, "guard_sign_text", "LIFEGUARD", cx + 53.0, cy, 205.0, 24.0)
     bump("lifeguards")
     add_light(f, "light_lifeguard", cx, cy, 260.0, 50.0, 800.0)
 
@@ -1004,19 +1034,24 @@ def back_bar_at(f, lx, cy, length, shelves=3):
     for sgn in (-1.0, 1.0):
         f.put("backbar_upright", MESH["fin"], MAT["black"], lx - 8.0, cy + sgn * (length / 2 - 20.0), 160.0,
               sx=1.4, sy=1.4, sz=290.0 / 110.0)
-    mats = [(MAT["bottle_teal"], "bottle_teal_b"), (MAT["bottle_amber"], "bottle_amber_b"),
+    mats = [(MAT["bottle_teal"], "bottle_teal_b"), (MAT["bottle_rose"], "bottle_rose_b"),
             (MAT["bottle_white"], "bottle_white_b")]
     for si in range(shelves):
         sz_ = 150.0 + si * 45.0
         f.put("backbar_shelf", MESH["slab"], MAT["steel"], lx - 3.0, cy, sz_, sx=0.3, sy=length / 100.0, sz=0.4)
+        # warm LED strip behind the bottles: the glass backing reads lit, not like a dark panel
+        f.put("backbar_led", MESH["slab"], MAT["led_warm"], lx - 9.0, cy, sz_ + 1.5,
+              sx=0.05, sy=length / 100.0, sz=0.12, shadow=False)
+        bump("backbar_leds")
         for i, ly0 in enumerate(range(int(-length / 2 + 45.0), int(length / 2 - 40.0), 52)):
             bm, bk = mats[(i + si) % 3]
-            f.put(bk, MESH["bottle"], bm, lx - 3.0, cy + float(ly0) + (si % 2) * 17.0, sz_ + 1.2,
+            # bottle base 0.3 cm into the shelf top (it used to sit exactly on it, coplanar)
+            f.put(bk, MESH["bottle"], bm, lx - 3.0, cy + float(ly0) + (si % 2) * 17.0, sz_ + 0.9,
                   dyaw=f.rng.uniform(0.0, 360.0), sx=0.95, sy=0.95, sz=f.rng.uniform(0.9, 1.12), shadow=False)
             bump("bottles")
 
 
-def dry_stool(f, lx, ly, seat_key="cushion_teal", seat_mat=None):
+def dry_stool(f, lx, ly, seat_key="stool_seat_teal", seat_mat=None):
     f.put("stool_base", MESH["disc"], MAT["black"], lx, ly, -1.0, sx=1.05, sy=1.05, sz=1.0)
     f.put("stool_post", MESH["post"], MAT["steel"], lx, ly, 4.0, sx=1.2, sy=1.2, sz=0.66)
     f.put(seat_key, MESH["disc"], seat_mat or MAT["cushion_teal"], lx, ly, 70.0, sx=1.0, sy=1.0, sz=1.0)
@@ -1026,7 +1061,7 @@ def dry_stool(f, lx, ly, seat_key="cushion_teal", seat_mat=None):
 # ------------------------------------------------------------------ club construction
 def build_terrace(f, plan):
     """Plinth core (around the pool hole), pavers, boardwalk, borders, pool basin/coping/water/steps."""
-    Tlo = plan["base"]              # local lz of plinth bottom (world baseB - T, negative)
+    Tlo = plan["base"] - f.oz       # local lz of plinth bottom (plan["base"] is the world z, deck top is f.oz)
     core_top = -6.0
     core_thick = core_top - Tlo
 
@@ -1043,21 +1078,29 @@ def build_terrace(f, plan):
     put_box(f, "plinth_band", MAT["stone"], DECK_LX1 + 2.0, 0.0, -44.0, 24.0, 2 * HALF_W, 22.0, mesh="slab")
     bump("plinth_bands")
 
-    # pavers: 280 cm tiles on a 300 cm grid, top at deck 0, skipping the boardwalk zone and
-    # every tile overlapping the pool hole with its coping ring (lx -1740..-620, ly -1310..1310)
+    # pavers: 300 cm tiles on a 300 cm grid (their chamfered edges make the joint), top at deck 0,
+    # skipping the boardwalk zone and every tile overlapping the pool hole with its coping ring
     for lx_c in range(-2160, 200, 300):
         for ly_c in range(-2860, 3000, 300):
-            tx0, tx1, ty0, ty1 = lx_c - 140.0, lx_c + 140.0, ly_c - 140.0, ly_c + 140.0
+            tx0, tx1, ty0, ty1 = lx_c - 150.0, lx_c + 150.0, ly_c - 150.0, ly_c + 150.0
             if tx1 <= BOARDWALK_LX1 + 20.0:
                 continue
             if tx0 < POOL_LX1 + 60.0 and tx1 > POOL_LX0 - 60.0 and ty0 < POOL_LY + 60.0 and ty1 > -POOL_LY - 60.0:
                 continue
-            put_box(f, "paver", MAT["pave"], float(lx_c), float(ly_c), 0.0, 280.0, 280.0, 6.0,
+            # full 300 tiles on the 300 grid: the chamfered edges form a V joint. The old 280 left a 20 cm
+            # trench of bare core between every tile.
+            put_box(f, "paver", MAT["pave"], float(lx_c), float(ly_c), 0.0, 300.0, 300.0, 6.0,
                     mesh="paver", shadow=False)
             bump("pavers")
-    # dark stone band in front of the pool coping, filling the paver gap there flush with the deck
-    put_box(f, "pool_front_band", MAT["stone_dark"], -560.0, 0.0, 0.0, 120.0, 2620.0, 6.0, mesh="slab")
+    # dark stone band in front of the pool coping: top 0.5 cm under the paver deck so the two never
+    # z-fight (the old band was flush at the same height); it shows as a joint slot at the deck edge
+    put_box(f, "pool_front_band", MAT["stone_dark"], -560.0, 0.0, -0.5, 120.0, 3040.0, 5.5, mesh="slab")
     bump("pool_front_bands")
+    # stone apron filling the bare plinth ring between the pool coping and the pavers (the 300 grid
+    # drops a whole tile row, leaving a 2.6 m strip 6 cm below the deck round both pool sides)
+    for sgn in (-1.0, 1.0):
+        put_box(f, "pool_apron", MAT["stone"], -1172.0, sgn * 1370.0, 0.0, 1104.0, 240.0, 6.0, mesh="slab")
+    bump("pool_aprons", 2)
 
     # grey boardwalk planks along the shore at the back (top flush with the pavers)
     lx = DECK_LX0 + 17.0
@@ -1065,15 +1108,18 @@ def build_terrace(f, plan):
         put_box(f, "plank", MAT["boardwalk"], lx, 0.0, 0.0, 30.0, 6000.0, 6.0, mesh="plank")
         bump("boardwalk_planks")
         lx += 34.0
+    # joint strip between the last plank (-1724) and the first paver (-1710): the bare core slot
+    put_box(f, "boardwalk_joint", MAT["boardwalk"], -1717.0, 0.0, -0.5, 14.0, 6000.0, 5.5, mesh="slab")
 
     # stone borders (butt-jointed at the corners, never overlapping: front band lx -60..320 with a gap
-    # at the beach steps, side bands lx -2220..-60, back band lx -2300..-2220 with a gap at the back steps)
+    # at the beach steps, side bands lx -2220..-60 butting the pavers, back band lx -2300..-2220 with a
+    # gap at the back steps). 10 thick so their bottoms sit on the core top (-6), not 2 cm over it.
     for (ly0, ly1) in ((-HALF_W, -185.0), (185.0, HALF_W)):
-        put_box(f, "border_front", MAT["stone"], 130.0, (ly0 + ly1) / 2.0, 4.0, 380.0, ly1 - ly0, 8.0, mesh="slab")
+        put_box(f, "border_front", MAT["stone"], 130.0, (ly0 + ly1) / 2.0, 4.0, 380.0, ly1 - ly0, 10.0, mesh="slab")
     for sgn in (-1.0, 1.0):
-        put_box(f, "border_side", MAT["stone"], -1140.0, sgn * 3040.0, 4.0, 2160.0, 80.0, 8.0, mesh="slab")
+        put_box(f, "border_side", MAT["stone"], -1140.0, sgn * 3035.0, 4.0, 2160.0, 90.0, 10.0, mesh="slab")
     for (ly0, ly1) in ((-HALF_W, -205.0), (205.0, HALF_W)):
-        put_box(f, "border_back", MAT["stone"], -2260.0, (ly0 + ly1) / 2.0, 4.0, 80.0, ly1 - ly0, 8.0, mesh="slab")
+        put_box(f, "border_back", MAT["stone"], -2260.0, (ly0 + ly1) / 2.0, 4.0, 80.0, ly1 - ly0, 10.0, mesh="slab")
     bump("border_pieces", 6)
 
     # pool basin: tiled floor, lining walls, open water, segmented coping, entry steps
@@ -1087,7 +1133,7 @@ def build_terrace(f, plan):
     for sgn in (-1.0, 1.0):
         put_box(f, "pool_wall", MAT["pool_tile"], (POOL_LX0 + POOL_LX1) / 2.0, sgn * (POOL_LY - 6.0), wall_top,
                 POOL_LX1 - POOL_LX0, 12.0, wall_h, mesh="core")
-    bump("pool_walls", 5)
+    bump("pool_walls", 4)
     put_box(f, "pool_water", MAT["water"], (POOL_LX0 + POOL_LX1) / 2.0, 0.0, -18.0,
             (POOL_LX1 - POOL_LX0) - 24.0, 2 * POOL_LY - 24.0, 8.0, mesh="slab", shadow=False)
     bump("pool_water")
@@ -1115,9 +1161,12 @@ def build_terrace(f, plan):
         bump("pool_steps")
     add_light(f, "light_pool", (POOL_LX0 + POOL_LX1) / 2.0, 0.0, 120.0, 35.0, 1300.0, color=(190, 225, 255))
 
-    # back steps up to the land, only where the ground behind is a little over the deck
+    # back steps up to the land, only where the ground behind is a little over the deck and the
+    # strip behind the deck is clear (the clearance check in club_clear)
     zb = f.z_at(-2450, 0)
-    if zb is not None:
+    if not plan.get("back_steps_ok", True):
+        bump("back_steps_skipped_blocked")
+    elif zb is not None:
         rel = zb - f.oz
         if 15.0 < rel < 130.0:
             tops = [35.0, 70.0, min(rel + 4.0, 105.0)]
@@ -1269,7 +1318,7 @@ def build_swimup_bar(f, plan):
         f.put("pool_stool_seat", MESH["disc"], MAT["cushion_teal"], -1520.0, float(ly), -19.0, sx=1.1, sy=1.1, sz=1.0)
         bump("pool_stools")
     for ly in (-220.0, 0.0, 220.0):
-        f.put("bottle_counter", MESH["bottle"], MAT["bottle_amber"], -1780.0, ly, 108.0, sx=0.85, sy=0.85, sz=0.85, shadow=False)
+        f.put("bottle_counter", MESH["bottle"], MAT["bottle_rose"], -1780.0, ly, 108.0, sx=0.85, sy=0.85, sz=0.85, shadow=False)
         bump("bottles")
     bump("swimup_bars")
     back_bar_at(f, -2040.0, 0.0, 1800.0, shelves=3)
@@ -1288,8 +1337,10 @@ def build_tiki_bar(f, plan):
         put_box(f, "tiki_fin", MAT["black"], -1874.0, float(ly), 92.0, 12.0, 9.0, 92.0, mesh="slab")
         bump("tiki_fins")
     put_box(f, "tiki_led", MAT["led_warm"], -1852.0, cy, 100.0, 4.0, 700.0, 4.0, mesh="slab", shadow=False)
+    # stools 35 cm off the counter front (they stood 130 cm away, out of reach of the bar)
     for ly in (2120.0, 2260.0, 2400.0, 2540.0):
-        dry_stool(f, -1750.0, ly)
+        dry_stool(f, -1815.0, ly)
+    log("moved the four tiki stools 65 cm toward the counter (they stood 130 cm off the bar front)")
     back_bar_at(f, -2180.0, cy, 640.0, shelves=2)
     for lx in (-2150.0, -1720.0):
         for ly in (2050.0, 2650.0):
@@ -1297,7 +1348,7 @@ def build_tiki_bar(f, plan):
     for lx in (-2150.0, -1720.0):
         f.put("tiki_beam_y", MESH["beam"], MAT["black"], lx, cy, 272.0, sx=1.3, sy=6.9, sz=1.3)
     for ly in (2050.0, 2650.0):
-        f.put("tiki_beam_x", MESH["beam"], MAT["black"], -1935.0, ly, 272.0, dyaw=90.0, sx=1.3, sy=4.6, sz=1.3)
+        f.put("tiki_beam_x", MESH["beam"], MAT["black"], -1935.0, ly, 273.0, dyaw=90.0, sx=1.3, sy=4.6, sz=1.3)
     for ly in range(2100, 2601, 80):
         f.put("tiki_slat", MESH["beam"], MAT["deck_edge"], -1935.0, float(ly), 283.0, dyaw=90.0, sx=0.8, sy=5.1, sz=0.8)
         bump("tiki_slats")
@@ -1472,6 +1523,11 @@ def frame_xy(ox, oy, yaw_deg, lx, ly):
     return (ox + math.cos(r) * lx - math.sin(r) * ly, oy + math.sin(r) * lx + math.cos(r) * ly)
 
 
+def ground(clear, x, y):
+    """Traced ground at x, y from a trace top just over the coast heights (RULES.md checklist 3), never from the sky."""
+    return clear.ground(x, y, TRACE_TOP)
+
+
 def waterline_lx(profile):
     """profile: [(lx, z)] toward the water; lx where z crosses WZ+35 going down, or None."""
     lvl = WZ + 35.0
@@ -1494,7 +1550,7 @@ def evaluate_candidate(clear, theta_deg, r0, house_pts):
         for lx in range(-2600, 1801, 200):
             # centreline point at local lx: radius rad - lx along the spoke
             rr = rad - lx
-            prof.append((float(lx), clear.ground(rr * ca, rr * sa)))
+            prof.append((float(lx), ground(clear, rr * ca, rr * sa)))
         return prof
 
     prof = centreline(r0)
@@ -1541,7 +1597,7 @@ def evaluate_candidate(clear, theta_deg, r0, house_pts):
         if (lx, ly) in samples:
             continue
         x, y = frame_xy(ox, oy, yaw, float(lx), float(ly))
-        samples[(lx, ly)] = clear.ground(x, y)
+        samples[(lx, ly)] = ground(clear, x, y)
 
     deck_zs = [samples[(lx, ly)] for lx in deck_lxs for ly in deck_lys]
     if any(z is None for z in deck_zs):
@@ -1651,6 +1707,8 @@ def find_candidates(clear, house_pts):
         zs = []
         r = 12000.0
         while r <= 108000.0:
+            # the whole-ring terrain profile (12-108 km out): a classification scan, not a floor trace, so it
+            # keeps the full-height trace that sees the distant mountain ridges
             zs.append(clear.ground(r * ca, r * sa))
             r += 1500.0
         def dry(z):
@@ -1706,6 +1764,10 @@ def club_clear(clear, plan):
             if not tile_clear(clear, plan, lx0, lx1, ly0, ly1, base, T + 700.0, f"{what} deck"):
                 return False
     samples = plan["samples"]
+    # the back steps run 28..168 cm behind the deck (lx -2328..-2468): give them their own clear tile,
+    # but a blocked strip only drops the steps (a small detail), never the whole club
+    plan["back_steps_ok"] = tile_clear(clear, plan, -2500.0, -2300.0, -250.0, 250.0, base, T + 200.0,
+                                      f"{what} back steps")
     for lx0, lx1 in ((275.0, 900.0), (900.0, 1450.0)):
         for ly0, ly1 in ((-3100.0, -1550.0), (-1550.0, 0.0), (0.0, 1550.0), (1550.0, 3100.0)):
             zs = [z for (lx, ly), z in samples.items()
