@@ -411,8 +411,8 @@ def picket_fence(b, f, lx, ly, length, yaw=0.0, gate=True):
         if seglen < 60.0:
             continue
         mid = (s0 + s1) / 2.0
-        ff.box("fence_rail", "white", mid, 0.0, 34.0, 40.0, seglen, 4.0, 6.0)
-        ff.box("fence_rail", "white", mid, 0.0, 72.0, 78.0, seglen, 4.0, 6.0)
+        ff.box("fence_rail", "white", mid, 0.0, 34.0, 40.0, seglen, 4.0)
+        ff.box("fence_rail", "white", mid, 0.0, 72.0, 78.0, seglen, 4.0)
         n = max(1, int(seglen / 14.0))
         for i in range(n + 1):
             px = s0 + seglen * i / n
@@ -719,32 +719,47 @@ def water_shapes():
     return shapes
 
 
-def clear_of_water(shapes, cx, cy, w, d, yaw):
-    """True when the turned w x d footprint lies wholly outside every water shape. Ellipses are exact (the
-    ellipse test is convex, so it peaks at a footprint corner); boxes use the footprint's box in their frame,
-    which errs on the safe side (a maybe-overlap counts as one)."""
+def footprint_points(cx, cy, w, d, yaw, step=20.0):
+    """The turned footprint's centre, corners and a point every `step` cm along each edge, in world coordinates."""
+    r = math.radians(yaw)
+    cr, sr = math.cos(r), math.sin(r)
+    hx, hy = w / 2.0, d / 2.0
+    local = [(0.0, 0.0)]
+    for (ax, ay), (bx, by) in (((-hx, -hy), (hx, -hy)), ((hx, -hy), (hx, hy)),
+                              ((hx, hy), (-hx, hy)), ((-hx, hy), (-hx, -hy))):
+        n = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) / step)))
+        for i in range(n + 1):
+            t = i / float(n)
+            local.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+    return [(cx + cr * lx - sr * ly, cy + sr * lx + cr * ly) for lx, ly in local]
+
+
+def clear_of_water(shapes, cx, cy, w, d, yaw, step=20.0):
+    """True when the turned w x d footprint lies wholly outside every water shape.
+
+    The whole outline is tested, not just its corners and centre: an ellipse can cut across an edge while
+    every corner and the centre stay outside it (fix 167: lagoon 860 x 660, footprint 480 x 420 at
+    (1060, 0) yaw 90 - the edge at x 850 is inside the lagoon at y 0). So the footprint edge is sampled
+    every `step` cm (the ellipse test is exact at every sampled point), and a shape centre inside the
+    footprint is tested exactly too, for a shape too small to hit a sample. Boxes use the footprint's box
+    in their frame, which errs on the safe side (a maybe-overlap counts as one)."""
     r = math.radians(yaw)
     hx, hy = w / 2.0, d / 2.0
     cr, sr = math.cos(r), math.sin(r)
-    corners = [(hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy)]
+    pts_world = footprint_points(cx, cy, w, d, yaw, step)
     for sx, sy, syaw, rx, ry, kind in shapes:
         a = math.radians(syaw)
         ca, sa = math.cos(a), math.sin(a)
         dx, dy = cx - sx, cy - sy
-        clx, cly = ca * dx + sa * dy, -sa * dx + ca * dy
-        fx, fy = cr * dx + sr * dy, -sr * dx + cr * dy
-        pts = []
-        for px, py in corners:
-            wx = cr * px - sr * py
-            wy = sr * px + cr * py
-            pts.append((ca * (dx + wx) + sa * (dy + wy), -sa * (dx + wx) + ca * (dy + wy)))
+        pts = [(ca * (x - sx) + sa * (y - sy), -sa * (x - sx) + ca * (y - sy)) for x, y in pts_world]
         if kind == "ellipse":
-            if (abs(fx) < hx and abs(fy) < hy) or \
+            lx, ly = cr * dx + sr * dy, -sr * dx + cr * dy      # the shape centre in the footprint's frame
+            if (abs(lx) <= hx and abs(ly) <= hy) or \
                     any((px / rx) ** 2 + (py / ry) ** 2 < 1.0 for px, py in pts):
                 return False
         else:
-            xs = [clx] + [p[0] for p in pts]
-            ys = [cly] + [p[1] for p in pts]
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
             if min(xs) < rx and -rx < max(xs) and min(ys) < ry and -ry < max(ys):
                 return False
     return True
@@ -764,7 +779,7 @@ def dress_pools(b, clear, anchors, rng, water=()):
             ang = rng.uniform(0.0, 360.0)
             rad = rng.uniform(750.0, 1500.0)
             px, py = ax + math.cos(math.radians(ang)) * rad, ay + math.sin(math.radians(ang)) * rad
-            z = flat_spot(clear, px, py, 480.0, 420.0, ang + 90.0, 320.0,
+            z = flat_spot(clear, px, py, 480.0, 420.0, ang + 180.0, 320.0,
                           "pool loungers", max_step=50.0, water=water)
             if z is None:
                 continue
