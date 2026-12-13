@@ -322,8 +322,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 401 | `par_glamping` | Luxury glamping on the far coast: safari tents on decks, fire pits, hammocks, a lantern-lit bar tent, a path down to the beach | `pglx_` | `City/Paradise/Glamping` |  | open |
 | 402 | `par_neon_arcades` | Neon-lit covered arcades over pedestrian lanes in the Neon District (`bayx_east_towers.py`): new freestanding canopies with neon signs (invented names), bar kiosks and lounge seating underneath | `pnax_` | `City/Paradise/NeonArcades` |  | open |
 | 403 | `par_splash_pads` | Splash pads in ring 2 and ring 3 parks: ground jets, water arches, shade sails, a cafe kiosk, benches | `pspdx_` | `City/Paradise/SplashPads` |  | open |
-| 404 | `par_beach_volleyball` | Beach volleyball courts on the wider beaches: nets, court lines, small bleachers, a beach bar beside each set of courts | `pbvx_` | `City/Paradise/BeachVolleyball` |  | open |
-| 405 | `par_lawn_games` | Lawn game gardens in ring 2: bocce courts, giant chess, croquet lawn, a pergola bar, lounge chairs | `pbcx_` | `City/Paradise/LawnGames` |  | open |
+| 404 | `par_beach_volleyball` | Beach volleyball courts on the wider beaches: nets, court lines, small bleachers, a beach bar beside each set of courts | `pbvx_` | `City/Paradise/BeachVolleyball` |  | done |
+| 405 | `par_lawn_games` | Lawn game gardens in ring 2: bocce courts, giant chess, croquet lawn, a pergola bar, lounge chairs | `pbcx_` | `City/Paradise/LawnGames` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
