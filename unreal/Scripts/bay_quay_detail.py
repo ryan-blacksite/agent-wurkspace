@@ -4,6 +4,15 @@ Job bay_quay_detail (unreal/Jobs/SWARM.md, label prefix quayx_, folder Bay/QuayD
 office swarm" (the job list in SWARM.md has the per-job brief).
 Replaces the plain cylinders bay_shore_bollards (8) and bay_shore_piles (32) that tower_city_bay.py made.
 
+Photoreal pass (pass_bay_quay_detail, Wave 2 layer 3): same spots, same labels, same folder. The profiles are
+rebuilt for close-up photos: bollards get an anchor flange with bolt heads, stepped tapered drums, a cast collar
+and head ring, and a domed mushroom head; piles get a tide-mark band with a drip edge, a cap with a bolt, and a
+dark waler beam tying each pier's pile row together under the deck; ladders get tube rails that rise above the
+deck as grab risers with capped tops, thicker rungs, tie bars back to the deck edge, and an under-deck bracket
+with fasteners. All stacked parts overlap ~0.5 cm so no two faces sit coplanar. Materials are still the reused
+/Game/Bay/M_Bay_Steel (galvanised grey) and /Game/Bay/M_Bay_Trim (near-black paint): no browns, no people,
+no new materials, nothing glass to light on a quay.
+
 Run in the live editor (no save step here; Bridget saves):
     py "Scripts/bay_quay_detail.py"
 Log: bay_quay_detail.txt next to this script.
@@ -14,20 +23,38 @@ them writes their instance transforms (x, y, z, scale) to bay_quay_detail_source
 them. Once they are gone, the rebuild reads that file instead. It raises QUAY_SOURCE_MISSING only if both the old actors
 and the file are missing. It touches nothing else.
 
+Every group is checked with city_clear.Clearance(allow_water=True) before it is built (the piles, walers and
+ladders stand in bay water, which would otherwise read as protected); anything blocked is skipped and logged.
+Margin is 0 and each check box is the part's own footprint: this is a rebuild in place, so the historic spots
+win ties — the bollards have always stood ~25 cm from the west railing, the piles rise 5 cm past the pier
+railings (but stop 25 cm under the deck, so they never touch them), and the ladder brackets cross the railing
+line below deck level exactly as the originals did. The checks only catch gross intrusions (e.g. a pontoon
+through a pile). Nothing is claimed: the joints (waler into piles, bracket into deck) are designed
+intersections, so claiming would make later checks fail against this run's own pieces. Nothing was moved:
+placements match the source transforms exactly.
+
 Layout (Unreal cm, z up; deck top z -3700, water z -3750, west coping top z -3678):
-- Bollards: one per old spot on the west quay coping: plinth, neck, mushroom head, dark paint (M_Bay_Trim).
-- Piles: one per old spot under the piers: steel shaft (M_Bay_Steel), dark wet band around the waterline, a cap just
-  under the deck.
-- Ladders: two per pier side, two steel rails hanging off the deck edge down into the water, with four rungs and a
-  steel bracket tucked under the deck. Tower's pier deck: x 6500 .. 6500+length, pier y centres 1700 and -4300.
-- Materials: reused from tower_city_bay.py (/Game/Bay/M_Bay_Steel, /Game/Bay/M_Bay_Trim). Nothing new is made.
+- Bollards: one per old spot on the west quay coping: anchor flange, bolts, stepped drums, collar, neck, head
+  ring, lip and dome, dark paint (M_Bay_Trim) with steel bolt heads (M_Bay_Steel).
+- Piles: one per old spot under the piers: steel shaft (M_Bay_Steel) run 2 cm up into the deck so it never sits
+  coplanar with the deck underside, dark wet band around the waterline with a drip edge, and a cap with a bolt.
+- Walers: one dark beam per pier pile row tying the piles together just under the deck (new in this pass).
+- Ladders: two per pier side, tube rails off the deck edge down into the water with four rungs, tie bars and a
+  steel bracket tucked under the deck, plus grab risers with capped tops above the deck (new in this pass).
+  Tower's pier deck: x 6500 .. 6500+length, pier y centres 1700 and -4300.
 - Repeated parts are instanced: one InstancedStaticMeshComponent actor per part and material.
 """
 import json
 import os
+import sys
 import traceback
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import city_clear as CC  # noqa: E402
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 P = "quayx_"
@@ -45,6 +72,7 @@ COPING = DECK + 22.0            # top of the west quay coping, where the bollard
 PIER_X0 = 6500.0                # piers start at the promenade edge (tower_city_bay.shore)
 PIERS = ((1700.0, 4200.0), (-4300.0, 3400.0))     # (y centre, length) of the two piers
 LADDER_RUNGS = (DECK - 28.0, DECK - 50.0, DECK - 72.0, DECK - 90.0)
+MARGIN = 0.0                    # rebuild in place: each check box is the part's own footprint (see run())
 
 L = []
 touched = []
@@ -166,7 +194,52 @@ class Batch:
         return k, n
 
 
+def build_bollard(bt, x, y, trim, steel):
+    """Cast-iron mushroom bollard on the coping: flange, bolts, stepped drums, collar, neck, ring, lip, dome."""
+    bt.cyl("bollard_flange", x, y, COPING - 1.0, COPING + 2.0, 18.0, trim)
+    for dx in (-11.0, 11.0):
+        for dy in (-11.0, 11.0):
+            bt.cyl("bollard_bolt", x + dx, y + dy, COPING + 1.5, COPING + 4.5, 1.5, steel)
+    bt.cyl("bollard_drum_lo", x, y, COPING + 1.5, COPING + 6.0, 13.5, trim)
+    bt.cyl("bollard_drum_hi", x, y, COPING + 5.5, COPING + 9.5, 10.5, trim)
+    bt.cyl("bollard_collar", x, y, COPING + 9.0, COPING + 11.0, 8.0, trim)
+    bt.cyl("bollard_neck", x, y, COPING + 10.0, COPING + 24.0, 6.5, trim)
+    bt.cyl("bollard_ring", x, y, COPING + 22.5, COPING + 24.5, 8.5, trim)
+    bt.cyl("bollard_lip", x, y, COPING + 24.0, COPING + 26.0, 12.5, trim)
+    bt.ell("bollard_dome", x, y, COPING + 26.0, 12.5, 12.5, 6.5, trim)
+    bt.cyl("bollard_button", x, y, COPING + 31.5, COPING + 33.0, 3.5, trim)
+
+
+def build_pile(bt, x, y, base, top, r, steel, trim):
+    """Steel pile: shaft run 2 cm into the deck, wet band with a drip edge, cap with a bolt."""
+    bt.cyl("pile", x, y, base, top + 2.0, r, steel)
+    bt.cyl("pile_band", x, y, WZ - 25.0, WZ + 30.0, r + 0.8, trim)
+    bt.cyl("pile_edge", x, y, WZ + 29.5, WZ + 33.0, r + 1.2, trim)
+    bt.cyl("pile_cap", x, y, top - 12.5, top + 0.5, r + 5.0, trim)
+    bt.cyl("pile_bolt", x, y, top - 2.0, top + 2.5, 2.0, steel)
+
+
+def build_ladder(bt, xl, y_r, py, s, steel):
+    """Steel quay ladder: full-height tube rails doubling as grab risers, rungs, face plate, under-deck bracket."""
+    for dx in (-22.0, 22.0):
+        bt.cyl("ladder_rail", xl + dx, y_r, LADDER_RUNGS[-1] - 5.0, DECK + 95.0, 2.5, steel)
+        bt.ell("ladder_cap", xl + dx, y_r, DECK + 95.0, 2.5, 2.5, 2.5, steel)
+    for zr in LADDER_RUNGS:
+        # rung: a 44 cm cylinder lying along x (pitch 90) between the two rails
+        bt.add("ladder_rung", CYL, [steel], xform(xl, y_r, zr, 0.0, 2.0 / 50, 2.0 / 50, 0.44, pitch=90.0))
+    # face plate straddling the deck edge face, with a stub back to each rail: the above-deck mount
+    # (box() centres its inputs, so the s = -1.0 ordering needs no special-casing)
+    bt.box("ladder_faceplate", xl - 22.0, xl + 22.0, py + s * 197.0, py + s * 203.0, DECK - 25.0, DECK - 2.0, steel)
+    for dx in (-22.0, 22.0):
+        bt.box("ladder_stub", xl + dx - 2.5, xl + dx + 2.5, py + s * 200.0, y_r, DECK - 14.0, DECK - 10.0, steel)
+    bt.box("ladder_bracket", xl - 22.0, xl + 22.0, py + s * 190.0, y_r, DECK - 14.0, DECK - 4.0, steel)
+    for dx in (-15.0, 15.0):
+        bt.cyl("ladder_bolt", xl + dx, y_r - 4.0, DECK - 14.5, DECK - 11.0, 1.5, steel)
+
+
 def run():
+    del L[:]
+    del touched[:]
     actors = list(ea.get_all_level_actors())
     mine = [a for a in actors if a.get_actor_label().startswith(P)]
     src_b, src_p = find(actors, SRC_BOLLARD), find(actors, SRC_PILE)
@@ -196,39 +269,77 @@ def run():
     L.append(f"removed {len(mine)} earlier {P}* actors" +
              (f", {SRC_BOLLARD}, {SRC_PILE}" if src_b is not None else ""))
 
+    # Piles, walers and ladders stand in bay water, so the water rectangles must not count as blocking.
+    clear = CC.Clearance(own_prefix=P, log=L.append, allow_water=True)
+
     bt = Batch()
+    n_bol = skip_bol = 0
     for t in bollards:
         x, y = t["x"], t["y"]
-        bt.cyl("bollard_plinth", x, y, COPING - 1.0, COPING + 4.0, 14.0, trim)
-        bt.cyl("bollard_neck", x, y, COPING + 4.0, COPING + 16.0, 6.5, trim)
-        bt.ell("bollard_head", x, y, COPING + 17.0, 12.0, 12.0, 7.0, trim)
+        if not clear.is_clear(x - 18.5, x + 18.5, y - 18.5, y + 18.5, COPING - 2.0, COPING + 36.0,
+                              margin=MARGIN, what=f"bollard at {x:.0f},{y:.0f}"):
+            skip_bol += 1
+            continue
+        build_bollard(bt, x, y, trim, steel)
+        n_bol += 1
 
+    n_pile = skip_pile = 0
+    rows = {}  # pier pile rows for the walers: (py, side) -> [x, ...]
     for t in piles:
         x, y = t["x"], t["y"]
         base = t["z"] - 50.0 * t["sz"]
         top = t["z"] + 50.0 * t["sz"]
         r = 50.0 * t["sx"]
-        bt.cyl("pile", x, y, base, top, r, steel)
-        bt.cyl("pile_band", x, y, WZ - 40.0, WZ + 30.0, r + 0.8, trim)
-        bt.cyl("pile_cap", x, y, top - 12.5, top + 0.5, r + 5.0, trim)
+        if not clear.is_clear(x - r - 1.0, x + r + 1.0, y - r - 1.0, y + r + 1.0, base - 5.0, top + 3.0,
+                              margin=MARGIN, what=f"pile at {x:.0f},{y:.0f}"):
+            skip_pile += 1
+            continue
+        build_pile(bt, x, y, base, top, r, steel, trim)
+        n_pile += 1
+        for py, _ln in PIERS:
+            for s, yy in ((1.0, py + 190.0), (-1.0, py - 190.0)):
+                if abs(y - yy) < 1.0:
+                    rows.setdefault((py, s), []).append(x)
 
-    ladders = 0
+    n_wal = skip_wal = 0
+    for (py, s), xs in sorted(rows.items()):
+        yy = py + s * 190.0
+        x0, x1 = min(xs) - 15.0, max(xs) + 15.0
+        if not clear.is_clear(x0, x1, yy - 12.5, yy + 12.5, -3760.0, -3715.0,
+                              margin=MARGIN, what=f"waler y {yy:.0f}"):
+            skip_wal += 1
+            continue
+        bt.box("waler", x0, x1, yy - 12.0, yy + 12.0, -3755.0, -3722.0, trim)
+        n_wal += 1
+
+    n_lad = skip_lad = 0
     for py, ln in PIERS:
         for s in (1.0, -1.0):
             y_r = py + s * 222.0            # rails stand 22 cm off the deck edge (deck edge at py +/- 200)
             for fx in (0.30, 0.72):
                 xl = PIER_X0 + ln * fx
-                ladders += 1
-                for dx in (-22.0, 22.0):
-                    bt.cyl("ladder_rail", xl + dx, y_r, LADDER_RUNGS[-1], DECK - 12.0, 2.2, steel)
-                bt.box("ladder_bracket", xl - 22.0, xl + 22.0, py + s * 190.0, y_r, DECK - 14.0, DECK - 4.0, steel)
-                for zr in LADDER_RUNGS:
-                    # rung: a 44 cm cylinder lying along x (pitch 90) between the two rails
-                    bt.add("ladder_rung", CYL, [steel], xform(xl, y_r, zr, 0.0, 1.8 / 50, 1.8 / 50, 0.44, pitch=90.0))
+                # two boxes: the submerged rails/bracket (railing posts stand on the deck above, so they
+                # never touch it) and the grab risers (27 cm outboard of the railing line, so they miss it)
+                below_ok = clear.is_clear(xl - 25.0, xl + 25.0, min(py + s * 190.0, y_r) - 2.0,
+                                          max(py + s * 190.0, y_r) + 2.0, DECK - 100.0, DECK - 2.0,
+                                          margin=MARGIN, what=f"ladder base at {xl:.0f},{y_r:.0f}")
+                above_ok = clear.is_clear(xl - 25.0, xl + 25.0, y_r - 6.0, y_r + 6.0, DECK - 24.0,
+                                          DECK + 100.0, margin=MARGIN, what=f"ladder risers at {xl:.0f},{y_r:.0f}")
+                if not (below_ok and above_ok):
+                    skip_lad += 1
+                    continue
+                build_ladder(bt, xl, y_r, py, s, steel)
+                n_lad += 1
 
     k, n = bt.flush()
-    L.append(f"built {n} instances in {k} instanced actors: {len(bollards)} bollards, {len(piles)} piles, "
-             f"{ladders} ladders")
+    L.append(f"built {n} instances in {k} instanced actors: {n_bol} bollards, {n_pile} piles, "
+             f"{n_wal} walers, {n_lad} ladders")
+    for skipped, name in ((skip_bol, "bollards"), (skip_pile, "piles"),
+                          (skip_wal, "walers"), (skip_lad, "ladders")):
+        if skipped:
+            L.append(f"skipped {skipped} {name} (blocked; see skip lines above)")
+    L.append("moves: none (every rebuild keeps its source-transform spot; walers, grab risers, bolts, "
+             "collars and bands are additions to those spots)")
     L.append(f"actors touched this run: {len(touched)}")
 
 
