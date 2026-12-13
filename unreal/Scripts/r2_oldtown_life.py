@@ -225,6 +225,18 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def seg(self, label, mk, p0, p1, r):
+        """A z-up cylinder mesh stretched from world point p0 to world point p1 (fix 166: festoon
+        wires are world-space segments, never Frame.box centre/size args)."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1e-6 or r < 0.2:
+            return
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
+        yaw = math.degrees(math.atan2(dy, dx))
+        self._put(label, CYL, mk, xform((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
+                                        yaw, pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -644,14 +656,12 @@ def festoon(b, clear, f, x0, y0, wz0, x1, y1, wz1, sag=60.0, step=250.0, what="b
         return False
     if not clear.is_clear(bx0, bx1, by0, by1, min(zs) - 10.0, max(zs) + 10.0, margin=0.0, what=what):
         return False
-    for a, c in zip(pts, pts[1:]):
-        dx, dy, dz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
-        hl = math.hypot(dx, dy)
-        if hl < 0.5:
-            continue
-        f.box("fst_wire", "wire", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0 - f.oz,
-              math.hypot(hl, dz), 1.0, 1.0, yaw=math.degrees(math.atan2(dy, dx)),
-              pitch=-math.degrees(math.atan2(dz, hl)))
+    # Fix 166: each wire span is a world-space cylinder between its bulb points (Batch.seg).
+    # The old code passed centre/size args to Frame.box (which takes bottom/top heights then
+    # width/depth, in the frame's local z), so spans came out as metre-long rods at the wrong height.
+    wpts = [f.world(px, py) + (pz,) for px, py, pz in pts]
+    for a, c in zip(wpts, wpts[1:]):
+        b.seg("fst_wire", "wire", a, c, 0.8)
     for i, p in enumerate(pts[1:-1]):
         f.cyl("fst_holder", "black", p[0], p[1], p[2] - 2.7 - f.oz, p[2] - f.oz, 1.6)
         f.ell("fst_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 9.0 - f.oz, 4.0, 4.0, 5.5)
