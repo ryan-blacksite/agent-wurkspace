@@ -260,13 +260,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 339 | `fix_rw_keepout` | River Walk keep-out: no trees or palms in the river channel, walkways or inlet, and nothing on Bay Drive where the road bridge lands | `rwkx_` | `none (script fixes)` |  | done |
 | 340 | `fix_city_shops_towers` | city_shops builds no cafes on B-N1 or B-S1: those lots are city_enterable's walk-in towers | `cafx_` | `City/Shops` |  | done |
 | 341 | `rerun_rw_fixes` | PC: after 339 and 340 merge, re-run the fixed tree and palm scripts, city_shops, rw_banks (road bridge), city_enterable, then rw_water_falls (job 201) | `none` | `none` | 339, 340, 342-347 | queued (PC) |
-| 342 | `fix_kp_bay_trees_detail` | Bay shore palms and trees: skip every spot inside the River Walk keep-out (hand in `fix_bay_trees_detail.py`) | `kp342x_` | `none (script fix)` | 339 | open |
-| 343 | `fix_kp_street_life` | Street-life trees and shrubs: skip every spot inside the River Walk keep-out (hand in `fix_street_life.py`) | `kp343x_` | `none (script fix)` | 339 | open |
+| 342 | `fix_kp_bay_trees_detail` | Bay shore palms and trees: skip every spot inside the River Walk keep-out (hand in `fix_bay_trees_detail.py`) | `kp342x_` | `none (script fix)` | 339 | done |
+| 343 | `fix_kp_street_life` | Street-life trees and shrubs: skip every spot inside the River Walk keep-out (hand in `fix_street_life.py`) | `kp343x_` | `none (script fix)` | 339 | done |
 | 344 | `fix_kp_cl_palms` | Cleanup palms: skip every spot inside the River Walk keep-out (hand in `fix_cl_palms.py`) | `kp344x_` | `none (script fix)` | 339 | done |
 | 345 | `fix_kp_cl_bay_drive` | Bay Drive cleanup planting: skip every spot inside the River Walk keep-out (not needed: cl_bay_drive.py lays the road, no planting, and its road must butt the bridge with no gap; the hand-in was not moved over) | `kp345x_` | `none (script fix)` | 339 | done |
 | 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | open |
 | 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | open |
-| 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | open |
+| 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -397,7 +397,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | done |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
-| 190 | `ring3_roads_r` | FIRST, 191-198 wait on it (the 06:54 claim was never handed in): Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | open (re-issued Dec 13) |
+| 190 | `ring3_roads_r` | FIRST, 191-198 wait on it (the 06:54 claim was never handed in): Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | done |
 | 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | done |
 | 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | done |
 | 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | done (#432) |
