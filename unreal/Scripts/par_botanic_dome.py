@@ -45,6 +45,20 @@ the bayfront park lawn. A district with no room logs that and the search moves o
   tables with chairs, festoon lights). Warm and cool point lights (no shadows),
   invented names only, no people, no real brands.
 
+Photoreal pass (job 428, pass_par_botanic_dome, same prefix and folder, no new
+footprints: every piece stays where the base script put it except the moves
+logged below): planters rebuilt as four stone walls with visible soil and a cap
+rim (was a solid block hiding its soil); bed-ring segments and flower beds skip
+a 9-degree arc round each palm planter (they ran through the planters); the
+falls walk now meets the loop south-east of the mound (it ran buried inside the
+falls rock) and the loop gap moved 180 -> 206 degrees to meet it; the north
+bridge steps moved 100 cm south to butt the deck (a 50 cm gap); table 2 moved
+70 cm south so its chair clears a canopy post; koi lowered 5 cm fully under the
+water surface; dome glass narrowed to butt-jointed panels; the pylon glow band
+raised onto the base top (it was buried inside the base); tree root flares, soil
+edging and a warm cove strip on the dome base ring. No actor hidden, nothing
+moved past the claimed 72 m square, still safe to re-run (destroys only pbdx_*).
+
 Run in the live editor (PC session only):
     py "Scripts/par_botanic_dome.py"
 Log: par_botanic_dome.txt next to this script. Safe to re-run: it destroys every
@@ -425,9 +439,10 @@ def keepout(x, y):
 
 # ------------------------------------------------------------------ small parts
 def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="trunk"):
-    """A tropical tree: a tapering trunk, four limbs, and a layered crown of
-    overlapping leaf masses (the merged outskirts-park recipe)."""
+    """A tropical tree: a tapering trunk with a root flare, four limbs, and a
+    layered crown of overlapping leaf masses (the merged outskirts-park recipe)."""
     r0 = 13.0 + h / 110.0
+    f.cyl("tree_root", bark, lx, ly, z0 - 20.0, z0 + 30.0, r0 * 1.6)
     f.cyl("tree_trunk", bark, lx, ly, z0 - 20.0, z0 + h * 0.34, r0)
     f.cyl("tree_trunk", bark, lx, ly, z0 + h * 0.34 - 2.0, z0 + h * 0.55, r0 * 0.72)
     for k in range(4):
@@ -448,12 +463,20 @@ def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="trunk"):
 
 
 def palm_planter(f, rng, lx, ly, z0, uplight=True):
-    """A square stone planter with soil and a palm, shrubs at its corners."""
+    """A square stone planter: four walls with a cap rim, soil set 6 cm down so
+    it reads from above, a palm, shrubs at its corners."""
     s = 280.0
-    f.box("planter_wall", "stone", lx, ly, z0 - 2.0, z0 + 58.0, s, s)
-    f.box("planter_soil", "soil", lx, ly, z0 + 52.0, z0 + 56.0, s - 24.0, s - 24.0)
+    t = 24.0
+    for q in (-1.0, 1.0):
+        f.box("planter_wall", "stone", lx, q * (s / 2.0 - t / 2.0), z0 - 2.0, z0 + 58.0, s - 2.0 * t, t)
+        f.box("planter_wall", "stone", q * (s / 2.0 - t / 2.0), ly, z0 - 2.0, z0 + 58.0, t, s)
+        f.box("planter_cap", "stone_white", lx, q * (s / 2.0 - t / 2.0),
+              z0 + 58.0, z0 + 64.0, s - 2.0 * t - 8.0, t + 8.0)
+        f.box("planter_cap", "stone_white", q * (s / 2.0 - t / 2.0), ly,
+              z0 + 58.0, z0 + 64.0, t + 8.0, s + 8.0)
+    f.box("planter_soil", "soil", lx, ly, z0 + 44.0, z0 + 52.0, s - 2.0 * t, s - 2.0 * t)
     x, y = f.world(lx, ly)
-    f.b.mesh("palm", "palm", x, y, f.oz + z0 + 56.0, rng.uniform(0.0, 360.0), rng.uniform(0.9, 1.05))
+    f.b.mesh("palm", "palm", x, y, f.oz + z0 + 52.0, rng.uniform(0.0, 360.0), rng.uniform(0.9, 1.05))
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             f.ell("planter_shrub", "shrub", lx + sx * (s / 2.0 - 40.0), ly + sy * (s / 2.0 - 40.0),
@@ -512,7 +535,7 @@ def bottles(f, rng, ly0, ly1, z, lx, n=6):
 
 
 # ------------------------------------------------------------------ the dome shell
-def ring_beam(b, fz, cx, cy, r, z, w=24.0, h=30.0, tag="dome_beam"):
+def ring_beam(b, fz, cx, cy, r, z, w=24.0, h=30.0, tag="dome_beam", mk="dark_metal"):
     """A flat polygonal ring of butt-jointed steel boxes round (cx, cy): each segment
     is sized to the inner-edge butt length 2*(r-w/2)*tan(pi/n), so neighbours meet
     edge to edge with no overlap and no shared faces."""
@@ -522,7 +545,7 @@ def ring_beam(b, fz, cx, cy, r, z, w=24.0, h=30.0, tag="dome_beam"):
         a = (k + 0.5) * 360.0 / n
         x = cx + math.cos(math.radians(a)) * r
         y = cy + math.sin(math.radians(a)) * r
-        b.box(tag, "dark_metal", x, y, fz + z, seg, w, h, yaw=a + 90.0)
+        b.box(tag, mk, x, y, fz + z, seg, w, h, yaw=a + 90.0)
     bump("ring beam segments", n)
 
 
@@ -533,8 +556,9 @@ def build_shell(b, cx, cy, pz):
     for k in range(N_TIER + 1):
         phi = math.radians(90.0 * k / N_TIER)
         rings.append((R_DOME * math.cos(phi), pz + R_DOME * math.sin(phi)))
-    # base ring beam on the floor
+    # base ring beam on the floor, with a warm cove strip proud of its outer face
     ring_beam(b, 0.0, cx, cy, R_DOME + 14.0, pz + 15.0, tag="dome_base")
+    ring_beam(b, 0.0, cx, cy, R_DOME + 30.0, pz + 5.0, w=6.0, h=8.0, tag="dome_cove", mk="glow_warm")
     # ribs and ring beams
     for m in range(N_MER):
         a = m * 360.0 / N_MER
@@ -552,7 +576,9 @@ def build_shell(b, cx, cy, pz):
         rk, zk = rings[k]
         ring_beam(b, 0.0, cx, cy, rk + 14.0, zk, tag="dome_beam")
     bump("ribs", N_MER * N_TIER)
-    # glass panels, one per tier per bay, pushed 6 cm out past the ribs' inner face
+    # glass panels, one per tier per bay, pushed 6 cm out past the ribs' inner
+    # face; panel width is the bay chord plus 2 cm so neighbours butt (the ribs
+    # cover the seams) instead of overlapping
     for t in range(1, N_TIER + 1):
         r0, z0 = rings[t - 1]
         r1, z1 = rings[t]
@@ -561,7 +587,7 @@ def build_shell(b, cx, cy, pz):
         run = r0 - r1
         dz = z1 - z0
         slant = math.hypot(run, dz) + 10.0
-        width = 2.0 * rm * math.sin(math.pi / N_MER) + 10.0
+        width = 2.0 * rm * math.sin(math.pi / N_MER) + 2.0
         for m in range(N_MER):
             a = (m + 0.5) * 360.0 / N_MER
             ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
@@ -654,15 +680,15 @@ def build_lagoon(b, f, rng):
         lf.box("lagoon_rim", "stone", 0.0, 0.0, 0.0, 70.0, seg, 70.0)
         lf.box("lagoon_cap", "stone_white", 0.0, 0.0, 70.0, 76.0, seg, 82.0)
     bump("lagoon rim segments", n)
-    # koi: small bright fish just under the surface (water top +0.5 rule keeps
-    # the lilies proud; the koi sit 6 cm under it, seen through the water)
+    # koi: small bright fish fully under the surface (water top is 55, koi tops
+    # 52, so no backs breach; lilies sit proud on the +0.5 rule)
     for i in range(9):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(0.15, 0.7)
         x = cx + math.cos(a) * rx * rr
         y = cy + math.sin(a) * ry * rr
         mk = ("koi_orange", "koi_white", "koi_black")[i % 3]
-        f.ell("koi", mk, x, y, 49.0, 26.0, 10.0, 8.0, yaw=rng.uniform(0.0, 360.0))
+        f.ell("koi", mk, x, y, 44.0, 26.0, 10.0, 8.0, yaw=rng.uniform(0.0, 360.0))
     bump("koi", 9)
     for i in range(5):
         a = rng.uniform(0.0, 360.0)
@@ -751,7 +777,8 @@ def build_bar(b, f, rng):
         bf.boxc("bar_canopy_slat", "fabric_cream", 0.0, ly, 302.5, 720.0, 86.0, 5.0)
     bump("bar canopies")
     # two tables with chairs, clear of the counter, stools and canopy posts
-    for tx, ty in ((1450.0, -50.0), (800.0, -350.0)):
+    # (table 2 sits 70 cm south of the base spot so its chair clears a post)
+    for tx, ty in ((1450.0, -50.0), (800.0, -420.0)):
         tf = f.sub(tx, ty, 0.0)
         tf.cyl("table_base", "black", 0.0, 0.0, 0.0, 6.0, 30.0)
         tf.cyl("table_post", "steel", 0.0, 0.0, 6.0, 70.0, 3.5)
@@ -779,7 +806,9 @@ def build_bar(b, f, rng):
 def build_walks(b, f):
     """A paver loop walk with spur paths to the portal, the bar and the falls.
     Spurs sit 0.5 cm sunk (tops 5.5) so spur/loop crossings never share a face,
-    and the loop leaves gaps where the spurs meet it."""
+    and the loop leaves gaps where the spurs meet it. The falls spur runs
+    south-east of the mound to a viewing spot off its south face (the mound
+    rock fills its old line)."""
     # loop: 40 butt-jointed segments on a 1750 cm radius (tangential frame: sx
     # along the walk, sy across it)
     r, w, n = 1750.0, 200.0, 40
@@ -787,7 +816,7 @@ def build_walks(b, f):
     kept = 0
     for k in range(n):
         a = (k + 0.5) * 360.0 / n
-        if min(abs((a - c + 180.0) % 360.0 - 180.0) for c in (0.0, 180.0, 270.0)) < 6.0:
+        if min(abs((a - c + 180.0) % 360.0 - 180.0) for c in (0.0, 206.0, 270.0)) < 6.0:
             continue  # gap where a spur meets the loop
         ra = math.radians(a)
         x, y = math.cos(ra) * r, math.sin(ra) * r
@@ -798,12 +827,13 @@ def build_walks(b, f):
     # spurs: entrance, bar, falls (axis-aligned boxes, tops 5.5 under the loop's 6)
     for (x0, x1, y0, y1) in ((-150.0, 150.0, -2200.0, -1650.0),
                              (600.0, 1700.0, -150.0, 150.0),
-                             (-1500.0, -1100.0, -150.0, 150.0)):
+                             (-1700.0, -1350.0, -850.0, -650.0)):
         f.box("walk_paver", "pave", (x0 + x1) / 2.0, (y0 + y1) / 2.0, -0.5, 5.5,
               x1 - x0, y1 - y0)
     bump("walk spurs", 3)
-    # steps down from each bridge end (deck top 90) to the terrace floor
-    for sy, ey in ((-1.0, -700.0), (1.0, 800.0)):
+    # steps down from each bridge end (deck top 90) to the terrace floor; each
+    # upper step tucks 50 cm under the deck end
+    for sy, ey in ((-1.0, -700.0), (1.0, 700.0)):
         f.box("bridge_step", "stone_white", -450.0, ey + sy * 45.0, 30.0, 60.0, 150.0, 90.0)
         f.box("bridge_step", "stone_white", -450.0, ey + sy * 135.0, 0.0, 30.0, 150.0, 90.0)
     bump("bridge steps", 4)
@@ -836,7 +866,7 @@ def build_portal(b, f):
     # pylon sign and bollards out on the terrace, clear of the walk line
     f.box("pylon_base", "stone", 500.0, -3160.0, -24.0, 90.0, 64.0, 700.0)
     f.box("pylon_panel", "black", 518.0, -3160.0, 90.0, 168.0, 8.0, 620.0)
-    f.box("pylon_glowband", "glow_warm", 518.0, -3160.0, 80.0, 90.0, 12.0, 628.0)
+    f.box("pylon_glowband", "glow_warm", 518.0, -3160.0, 90.0, 98.0, 12.0, 628.0)
     f.text("pylon_name", DOME_NAME, 523.0, -3160.0, 129.0, 30.0, (255, 244, 224), yaw=180.0)
     f.box("pylon_cap", "stone_white", 500.0, -3160.0, 168.0, 180.0, 80.0, 720.0)
     for bx, by in ((200.0, -3160.0), (800.0, -3160.0)):
@@ -845,7 +875,18 @@ def build_portal(b, f):
 
 
 def build_planting(b, f, rng):
-    """The interior bed ring, tropical trees, palm planters and lagoon-side beds."""
+    """The interior bed ring, tropical trees, palm planters and lagoon-side beds.
+    The ring leaves gaps at the entrance walk and round each palm planter (a
+    planter stands in each gap, so no bed runs through one)."""
+    # planter angles (dome-local degrees): the four diagonal bed-ring planters
+    # plus the two portal planters, whose beds would otherwise cross them
+    planter_angles = (45.0, 135.0, 225.0, 315.0,
+                      math.degrees(math.atan2(-2500.0, 700.0)) % 360.0,
+                      math.degrees(math.atan2(-2500.0, -700.0)) % 360.0)
+
+    def near_planter(a, tol=9.0):
+        return min(abs((a - c + 180.0) % 360.0 - 180.0) for c in planter_angles) < tol
+
     # bed ring: soil beds with shrubs between the dome and the rim (tangential
     # frame: sx along the ring, sy across it; 65 cm gaps read as bed divisions)
     placed_beds = 0
@@ -854,6 +895,8 @@ def build_planting(b, f, rng):
         a = (k + 0.5) * 360.0 / n
         if abs((a - 270.0 + 180.0) % 360.0 - 180.0) < 12.0:
             continue  # gap where the entrance walk crosses the ring
+        if near_planter(a):
+            continue  # a palm planter stands here instead of a bed
         ra = math.radians(a)
         x, y = math.cos(ra) * 2675.0, math.sin(ra) * 2675.0
         lf = f.sub(x, y, a + 90.0)
@@ -865,6 +908,8 @@ def build_planting(b, f, rng):
         a = k * 15.0 + rng.uniform(-4.0, 4.0)
         if abs((a - 270.0 + 180.0) % 360.0 - 180.0) < 12.0:
             continue
+        if near_planter(a):
+            continue  # a palm planter stands here instead of flowers
         ra = math.radians(a)
         shrub_bed(f, rng, math.cos(ra) * 2675.0, math.sin(ra) * 2675.0, 12.0, r=90.0)
     # five tropical trees on hand-picked clear spots (jittered, spacing-checked)
@@ -879,13 +924,18 @@ def build_planting(b, f, rng):
             log(f"  tree at ({jx:.0f}, {jy:.0f}) skipped: too close to another tree")
             continue
         f.box("tree_soil", "soil", jx, jy, 0.0, 10.0, 260.0, 260.0)
+        for ex, ey, sx, sy in ((0.0, 130.0, 250.0, 10.0), (0.0, -130.0, 250.0, 10.0),
+                               (130.0, 0.0, 10.0, 270.0), (-130.0, 0.0, 10.0, 270.0)):
+            f.box("tree_edge", "stone", jx + ex, jy + ey, 0.0, 14.0, sx, sy)
+        bump("tree edgings", 4)
         tree(f, rng, jx, jy, 10.0, h, leaf=rng.choice(("leaf", "leaf2")))
         placed.append((jx, jy))
     log(f"  trees placed: {len(placed)}/5")
-    # palm planters: two flanking the portal on the terrace, four out in the bed ring
+    # palm planters: two flanking the portal on the terrace, four out in the bed
+    # ring (each ring planter grounds on the terrace in its bed gap, not on soil)
     for px, py, pz in ((700.0, -2500.0, 2.0), (-700.0, -2500.0, 2.0),
-                       (1891.0, 1891.0, 12.0), (-1891.0, 1891.0, 12.0),
-                       (1891.0, -1891.0, 12.0), (-1891.0, -1891.0, 12.0)):
+                       (1891.0, 1891.0, 2.0), (-1891.0, 1891.0, 2.0),
+                       (1891.0, -1891.0, 2.0), (-1891.0, -1891.0, 2.0)):
         if not spot_free(px, py, r=200.0):
             log(f"  planter at ({px:.0f}, {py:.0f}) skipped: no clear spot")
             continue
