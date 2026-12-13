@@ -26,6 +26,22 @@ can actually go on). all the ridiculous amenities of the top societies in the wo
 Same add-only rule: keep every built apartment, townhome and mansion and add the amenities round and on top of them
 (jobs 290-299, "Apartment amenities" below). Slides people can actually ride are the PC's ride system, job 290.
 
+**Dec 13, Ryan: parking has to be wise, not random.** His words: "One thing I am noticing is random parking structures
+way away from anything that would need it. No parking downtown though. Parking has to be wise, not random... Oh, don't
+worry, up on the hill 3 miles away is a parking structure." So parking goes only where people go (downtown, the River
+Walk, the Strip and arena, the conference centre, the shopping streets, the stadium, the Neon District, the resort),
+sized to it and mostly hidden: underground entrances, garages wrapped with shopfronts, rooftop lounges or gardens on
+top, valet drop-offs at hotels and clubs. No standalone garage in a district with nothing to serve, out in the hills
+or on empty land. A district script's `parking` use becomes a hangout plaza unless the district is a hub. Jobs 300-317.
+
+**Dec 13, Ryan: beaches.** "Get some nice beaches with all kinds of nice beach side pools with bars in the pools and
+seating area's and gazebos and cabanas and that nice shit on the beaches." Several beach clubs along the coast, not
+one: jobs 318-323.
+
+**Dec 13, Ryan: mansions on the ship channel.** "On the mountains that the ships enter the city through, have some
+houses along the side that are like 4 story tall mansions like you see along the river at Parker Damn. The bougie
+ones!" Job 324.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
@@ -92,11 +108,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | on main (seam fix PR #284); runs in its wave |
 | 201 | `rw_water_falls` | River Walk FIRST: the water and the 20 ft falls as a script (inlet sheet, lower river, plunge pool, glassy lip, falling sheet, mist, foam, granite faces) | `rwf_` | `City/RiverWalk/Falls` | | open |
 | 202 | `pass_rw_lounges` | River Walk: photoreal pass on rw_lounges.py (job 56): lounges, pubs, coffee shops and shops | `rwl_` | `City/RiverWalk/Lounges` | | open |
-| 203 | `pass_rw_life` | River Walk: photoreal pass on rw_life.py (job 58): patios, string lights, boats, light on the water | `rwx_` | `City/RiverWalk/Life` | | open |
+| 203 | `pass_rw_life` | River Walk: photoreal pass on rw_life.py (job 58): patios, string lights, boats, light on the water | `rwx_` | `City/RiverWalk/Life` | | done (#437) |
 | 204 | `pass_rw_island` | River Walk: photoreal pass on rw_island.py (job 57): island shops, plaza, fountain, The Halo | `rwi_` | `City/RiverWalk/Island` | | open |
-| 205 | `pass_rw_streets` | River Walk: photoreal pass on rw_streets.py (job 59): the promenade along the top, railings, lamps, signs | `rws_` | `City/RiverWalk/Streets` | | open |
+| 205 | `pass_rw_streets` | River Walk: photoreal pass on rw_streets.py (job 59): the promenade along the top, railings, lamps, signs | `rws_` | `City/RiverWalk/Streets` | | done (#438) |
 | 206 | `pass_rw_banks` | River Walk: photoreal pass on rw_banks.py (job 55): walls, walkways, stairs, bridges, the overlook | `rwb_` | `City/RiverWalk/Banks` | | open |
-| 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | open |
+| 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | done (#436, moved over r3_market.py) |
 | 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | open |
 | 209 | `cl_dt_south_grass` | Cleanup: Downtown south edge street: grass fills the road under cars and a bus (PC Claude session only: landscape) | `cl209x_` | `City/Cleanup/Downtown` | | queued (PC) |
 | 210 | `cl_dt_ds_grass` | Cleanup: Downtown: streets round D-S2/D-S3 under grass; D-S3 on grass (PC Claude session only: landscape) | `cl210x_` | `City/Cleanup/Downtown` | | queued (PC) |
@@ -189,6 +205,31 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 297 | `amen_uptown` | Apartment amenities (add-only): Uptown luxury towers: rooftop infinity pools with glass edges, sky lounges, a rooftop helipad club | `amupx_` | `City/Amenities/Uptown` | 35, 237 (PC order) | open |
 | 298 | `amen_downtown` | Apartment amenities (add-only): Downtown residential and real buildings (bldk_, entx_, hqk_ copies): rooftop pools, sky gardens, roof cabanas | `amdtx_` | `City/Amenities/Downtown` | 23, 265 (PC order) | open |
 | 299 | `amen_waterpark` | Apartment amenities (add-only): A public water park by the Lagoon Resort: a big wave pool with a beach, a lazy river, six or more slide towers, kids' splash zone | `amwpx_` | `City/Amenities/Waterpark` | 198 (PC order) | open |
+| 300 | `parking_audit` | Parking audit (PC Claude session only): list every parking structure and what it serves; after 301-317 run, remove any garage still standing away from demand | `pkaux_` | `City/Parking/Audit` | 301-316 merged and re-run | queued (PC) |
+| 301 | `park_city_parking` | Parking fix on city_parking.py (base: main): hide the garage; see Parking | `pkgx_` | `City/Parking` |  | open |
+| 302 | `park_out_north` | Parking fix on out_north.py (base: main): hide the garage; see Parking | `onorx_` | `City/Outskirts/North` |  | open |
+| 303 | `park_out_south` | Parking fix on out_south.py (base: main): hide the garage; see Parking | `osoux_` | `City/Outskirts/South` |  | open |
+| 304 | `park_r2_sports` | Parking fix on r2_sports.py (base: main): hide the garage; see Parking | `sptx_` | `City/Ring2/Sports` |  | open |
+| 305 | `park_r3_fashion` | Parking fix on r3_fashion.py (base: main): hide the garage; see Parking | `fshx_` | `City/Ring3/Fashion` |  | open |
+| 306 | `park_bayx_east_towers` | Parking fix on bayx_east_towers.py (base: main): hide the garage; see Parking | `bxet_` | `Bay/East/Towers` |  | open |
+| 307 | `park_out_northwest` | Parking fix on out_northwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `onwx_` | `City/Outskirts/Northwest` |  | open |
+| 308 | `park_out_southwest` | Parking fix on out_southwest.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `oswx_` | `City/Outskirts/Southwest` |  | open |
+| 309 | `park_out_west` | Parking fix on out_west.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `owesx_` | `City/Outskirts/West` |  | open |
+| 310 | `park_r2_oldtown` | Parking fix on r2_oldtown.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `otwx_` | `City/Ring2/OldTown` |  | open |
+| 311 | `park_r2_gardens` | Parking fix on r2_gardens.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `gdnx_` | `City/Ring2/Gardens` |  | open |
+| 312 | `park_r2_wellness` | Parking fix on r2_wellness.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `wlnx_` | `City/Ring2/Wellness` |  | open |
+| 313 | `park_r2_techpark` | Parking fix on r2_techpark.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `tchx_` | `City/Ring2/TechPark` |  | open |
+| 314 | `park_r3_market` | Parking fix on r3_market.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `mktx_` | `City/Ring3/Market` |  | open |
+| 315 | `park_r3_cinema` | Parking fix on r3_cinema.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `cinx_` | `City/Ring3/Cinema` |  | open |
+| 316 | `park_r3_music` | Parking fix on r3_music.py (base: main): replace the standalone garage with a hangout plaza; see Parking | `musx_` | `City/Ring3/Music` |  | open |
+| 317 | `parking_downtown` | Downtown parking, hidden: underground garage entrances on side streets, two or three shop-wrapped podium garages with rooftop lounges or gardens, valet drop-offs at hotels, clubs and towers | `pkdx_` | `City/Parking/Downtown` | 301 | open |
+| 318 | `beach_bayfront` | Beach clubs (add-only) on the bay's west and south shore by the bayfront park and promenade: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchbx_` | `City/Beaches/Bayfront` | 10, 13, 271 (PC order) | open |
+| 319 | `beach_north_pad` | Beach clubs (add-only) on the north pad's shore (the Marina pad): sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchnx_` | `City/Beaches/NorthPad` | 226 (PC order) | open |
+| 320 | `beach_east_pad` | Beach clubs (add-only) on the east pad's shore round the Neon District: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchex_` | `City/Beaches/EastPad` | 228 (PC order) | open |
+| 321 | `beach_far_coast` | Beach clubs (add-only) on the far coast across the water, between the coast villages: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchfx_` | `City/Beaches/FarCoast` | 51 (PC order) | open |
+| 322 | `beach_channel` | Beach clubs (add-only) on the coves where the hills run down into the north-east sea channel (city_ocean.py): sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchcx_` | `City/Beaches/Channel` | 324 (PC order) | open |
+| 323 | `beach_resort` | Beach clubs (add-only) on the Lagoon Resort's sand edges and the sea shore beyond it: sand beaches, beachside pools with swim-up bars, cabanas, gazebos, daybeds, fire pits, boardwalk bars | `bchrx_` | `City/Beaches/Resort` | 198, 299 (PC order) | open |
+| 324 | `channel_mansions` | Hillside mansions on both slopes of the ship channel (Parker Strip look): four-storey glass houses stepped into the slope, terraces, infinity pools, docks, lifts down to the water | `chmx_` | `City/ChannelMansions` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -329,7 +370,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of set streets, a rooftop cinema, cafe rows | `cinx_` | `City/Ring3/Cinema` | 190 (PC order) | done (#431) |
 | 198 | `r3_resort` | The Lagoon Resort: a huge lagoon pool with sand edges, resort hotels, cabana rows, a beach club, villas | `rsrx_` | `City/Ring3/Resort` | 190 (PC order) | open |
 | 199 | `fix_pass_r2_sports` | Fix on r2_sports.py (base: main): see Fix jobs | `sptx_` | `City/Ring2/Sports` |  | done (#422) |
-| 200 | `fix_r3_fashion` | Fix on r3_fashion.py (base: main): see Fix jobs | `fshx_` | `City/Ring3/Fashion` |  | open |
+| 200 | `fix_r3_fashion` | Fix on r3_fashion.py (base: main): see Fix jobs | `fshx_` | `City/Ring3/Fashion` |  | done (#435) |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -687,6 +728,59 @@ real brands, logs, self-review passes, no final pass. On top of that:
 - **297 `amen_uptown`** (`amen_uptown.py`): Uptown luxury towers: rooftop infinity pools with glass edges, sky lounges, a rooftop helipad club.
 - **298 `amen_downtown`** (`amen_downtown.py`): Downtown residential and real buildings (bldk_, entx_, hqk_ copies): rooftop pools, sky gardens, roof cabanas.
 - **299 `amen_waterpark`** (`amen_waterpark.py`): A public water park by the Lagoon Resort: a big wave pool with a beach, a lazy river, six or more slide towers, kids' splash zone.
+
+### Parking, beaches and channel mansions (300-324, Dec 13)
+
+**Parking (300-317).** Ryan's parking rule is at the top of this file. The parking fix jobs 301-316 each change one
+script's standalone garage, same prefix and folder, base: main, nothing else changed:
+- **301 `park_city_parking`** (`city_parking.py`): **Keep it, hidden:** Drop the growth-block garages (the hill garages). Keep the core and midrise ones downtown, hidden: shopfronts on the street faces, a rooftop lounge or garden on the top deck.
+- **302 `park_out_north`** (`out_north.py`): **Keep it, hidden:** Uptown is a shopping hub: keep one garage, hidden (shop-wrapped street faces, rooftop garden), entrance off a side street.
+- **303 `park_out_south`** (`out_south.py`): **Keep it, hidden:** The Strip is a hub (hotels, arena): keep its garage, hidden (wrapped with shops and a marquee face, rooftop pool club or lounge).
+- **304 `park_r2_sports`** (`r2_sports.py`): **Keep it, hidden:** The stadium is a hub: keep one garage beside it, hidden (wrapped, rooftop sports lounge).
+- **305 `park_r3_fashion`** (`r3_fashion.py`): **Keep it, hidden:** Fashion Row is a shopping hub: keep one garage, hidden (boutique-wrapped faces, rooftop terrace).
+- **306 `park_bayx_east_towers`** (`bayx_east_towers.py`): **Keep it, hidden:** The Neon District is a nightlife hub: keep its garage, hidden (wrapped with club fronts, rooftop lounge).
+- **307 `park_out_northwest`** (`out_northwest.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **308 `park_out_southwest`** (`out_southwest.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **309 `park_out_west`** (`out_west.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **310 `park_r2_oldtown`** (`r2_oldtown.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **311 `park_r2_gardens`** (`r2_gardens.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **312 `park_r2_wellness`** (`r2_wellness.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage. Also drop the parking-lot dressing in r2_wellness_life.py for that block (same job, both scripts).
+- **313 `park_r2_techpark`** (`r2_techpark.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **314 `park_r3_market`** (`r3_market.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **315 `park_r3_cinema`** (`r3_cinema.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage. Base on main after fix 263.
+- **316 `park_r3_music`** (`r3_music.py`): **Replace it:** the `parking` block gets a hangout plaza (the script's park builder plus seating clusters, a cafe or bar kiosk, shade and lights, utopia rule), no garage.
+- **300 `parking_audit` (PC Claude session only):** list every parking structure in the level (any label with garage,
+  parking or deck, whatever the prefix) and what draws people within 400 m of it, into `CLEANUP_NOTES.md`. After
+  301-317 are merged and re-run, remove any garage still standing more than 400 m from a hub. Note which script made
+  each one, so a stray garage that no script owns gets removed too.
+- **317 `parking_downtown` (`parking_downtown.py`):** underground garage entrances on downtown side streets (a ramp
+  down to a lit portal with a "P" sign, barrier arms, a short lit tunnel mouth; never in the Paseo, a crossing or a
+  bus stop), two or three garages on blocks with room, wrapped with lit shopfronts on every street face and with a
+  rooftop lounge or garden on the top deck, and valet drop-off lay-bys with a canopy at the hotels, clubs and towers.
+  Additions only, `Clearance`, never on Ryan's tower block.
+
+**Beaches (318-323).** Each job builds 3 to 6 beach clubs along its stretch of shore, never on top of another job's
+beach (job 271 included; use `Clearance`). Every rule of the hangout layer holds. A beach club is: a wide sand beach
+that slopes into the water at the shore (a sand surface on the ground or over the seawall edge, wet sand darker at
+the waterline, never floating over open water), beachside pools with swim-up bars and stools in the water, lounge
+seating areas, gazebos, curtained cabanas, daybeds and umbrellas in rows, palms, fire pits, and a boardwalk with bars.
+Pools follow the water rules of the apartment amenities (290-299).
+- **318 `beach_bayfront`** (`beach_bayfront.py`): the bay's west and south shore by the bayfront park and promenade.
+- **319 `beach_north_pad`** (`beach_north_pad.py`): the north pad's shore (the Marina pad).
+- **320 `beach_east_pad`** (`beach_east_pad.py`): the east pad's shore round the Neon District.
+- **321 `beach_far_coast`** (`beach_far_coast.py`): the far coast across the water, between the coast villages.
+- **322 `beach_channel`** (`beach_channel.py`): the coves where the hills run down into the north-east sea channel (city_ocean.py).
+- **323 `beach_resort`** (`beach_resort.py`): the Lagoon Resort's sand edges and the sea shore beyond it.
+
+**324 `channel_mansions` (`channel_mansions.py`).** Ships come in through the north-east sea channel that
+`city_ocean.py` cut (heading `HC` 40 degrees, half width `HW` plus falloff `HF`, from `R0` to `R1`). On both slopes of
+that channel, facing the water, build 10 to 16 mansions in the style of the river houses on the Parker Strip below
+Parker Dam, the bougie ones: about four storeys stepped into the slope (each storey set back up the hill), white and
+stone walls, full glass walls facing the water, big terraces and balconies with glass rails, infinity pools, a private
+dock at the water with a boat and a boat lift, an inclined lift or stairs down to the dock, a switchback driveway up to
+a road along the ridge, and warm lights for night. Use real terrain heights: sample `clear.ground()` at every corner of
+each storey and build foundation walls down to the lowest ground, so nothing floats or is buried. Skip spots with no
+ground or too steep for three tiers, and log them. Additions only, prefix `chmx_`, no people, no real brands.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
