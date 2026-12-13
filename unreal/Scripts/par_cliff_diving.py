@@ -14,9 +14,37 @@ photoreal bar, cross-check by another AI family)."
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang out like
 clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
-What it builds (label prefix pcdx_, folder City/Paradise/CliffDiving; engine shapes and existing materials only, no new
-assets): one cliff-diving cove on the bay coast where the hills drop into deep water:
-- a natural rock lip of layered stone round the cove, from below the waterline up to the cliff edge;
+Photoreal pass (job 441, `pass_par_cliff_diving`, edits this script in place, same prefix `pcdx_` and
+folder): keeps every placement of job 396 unless plainly wrong, and fixes the pieces that would not
+pass for a photo up close: the rock lip is now stacked real SM_Wallx_Stone riprap stones (tilted,
+deterministic per stone) instead of columns of smooth ellipsoids; planter shrubs are the real
+SM_ext_shrub mesh instead of smooth blobs, and the palm turns with each planter; festoon bulbs are
+spheres hanging on the wire (the old cubes floated 2.5 cm under it) on footed poles; the back-bar
+posts and glow strip now touch the back panel, the shelves carry under-shelf strips and necked
+bottles in bottle glass instead of glowing cylinders, and the counter gets a foot rail; the sofa
+back cushions recline the right way (pitch sign, SWARM fix 152) and the telescope points up at the
+sea with a mount head, eyepiece and objective rim instead of down at the deck; the pergola strip,
+shower head, flag ball and sign lettering now touch what they mount on (text 1 cm off its wall);
+the front glass rail moves from 60 cm in from the deck edge to 20 cm (matching the side rails, so
+no unguarded ledge stands outside it) and meets the side rails at the corners; the terrace
+foundations butt into a closed ring instead of overlapping at the corners, and the pavers, platform
+tops and grip strips no longer sit coplanar on their slabs; ladder brackets that floated in mid-air
+are replaced by tie rods into the platform tips/cliff and foot discs where a ladder stands on a
+platform, the ladder landing gets diagonal braces, and the platform braces are re-pitched to slope
+up from the cliff to the slab underside (job 396 had the pitch sign backwards, leaving their outer
+ends floating under the tips) and anchored above the platform below so they never pierce it.
+Placements moved (logged at the calls): the
+front rail line (above), the side table into the gap between the two loungers it serves, and the
+sign light out of the pylon volume to in front of its face. The pylon is also widened (150->280 cm)
+so its name fits its face. No browns, no people, invented name unchanged. There is no sofa, lounger,
+ladder or jump-platform mesh in Content (checked), so those pieces keep their assembled construction,
+tightened as above.
+
+What it builds (label prefix pcdx_, folder City/Paradise/CliffDiving; engine shapes and existing
+materials and meshes only, no new assets): one cliff-diving cove on the bay coast where the hills drop
+into deep water:
+- a natural rock lip of stacked real riprap stones round the cove, from below the waterline up to
+  the cliff edge (kept low in the middle, under the lowest platform);
 - a stone bar terrace on the rock ledge at the top of the cliff: paver deck, a bar under a pergola (counter, stools,
   back bar with lit bottles), a fire-table lounge with facing sofas, a dining set, two loungers, planters with palms
   and shrubs, festoon lights, a telescope, a shower, a dive flag, a lit invented-name pylon ("KATERVA COVE"), glass
@@ -48,6 +76,7 @@ Rules this script keeps:
 Run in the live editor (PC session only):
     py "Scripts/par_cliff_diving.py"
 Log: par_cliff_diving.txt next to this script.
+Model: Muse Ember 1.1 Free (job 396 original by SubQ Savant; job 441 photoreal pass)
 """
 import math
 import os
@@ -110,6 +139,7 @@ MATS = {
     "darkstone": ["/Game/City/RealBuildings/M_RB_DarkStone"],
     "concrete": ["/Game/City/Plazas/M_PLZ_Concrete"],
     "glass": ["/Game/City/Storefronts/M_SF_Glass"],
+    "bottle": ["/Game/City/Storefronts/M_SF_Bottle"],
     "warm": ["/Game/City/Shops/M_SHOP_WarmGlass"],
     "roofglass": ["/Game/City/Rooftops/M_Roof_Glass"],
     "blackmetal": ["/Game/City/Storefronts/M_SF_BlackMetal"],
@@ -118,16 +148,15 @@ MATS = {
     "brass": ["/Game/City/Storefronts/M_SF_BrassGold"],
     "cream": ["/Game/City/StreetLife/M_Lifex_UmbCream"],
     "navy": ["/Game/City/StreetLife/M_Lifex_UmbNavy"],
-    "leaf": ["/Game/City/StreetLife/M_Lifex_Leaf"],
-    "leafb": ["/Game/City/StreetLife/M_Lifex_LeafA"],
     "soil": ["/Game/City/StreetLife/M_Lifex_Soil"],
     "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
-    "sign": ["/Game/City/RealBuildings/M_RBT_PavilionGlow"],
 }
 
 PALM = "/Game/Exterior/Props/SM_ext_palm"
+SHRUB = "/Game/Exterior/Props/SM_ext_shrub"   # ~1 m strap-leaf shrub, pivot at the soil
+STONES = ["/Game/Bay/SeawallDetail/SM_Wallx_Stone%d" % i for i in range(6)]  # real riprap stones, ~1 m, centred (6-7 are slabs)
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 M = {}
@@ -166,10 +195,10 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    for path in (PALM, TEXT_MAT):
+    for path in (PALM, SHRUB, TEXT_MAT) + tuple(STONES):
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required asset missing: {path}")
-    log(f"materials: {len(M)} existing assets loaded, none created; palm and text material present")
+    log(f"materials: {len(M)} existing assets loaded, none created; palm, shrub, stones and text material present")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -216,7 +245,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "bulb", "sign", "warm")
+NO_SHADOW = ("glow", "bulb", "warm")
 
 
 class Batch:
@@ -360,10 +389,22 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, zc, intensity, radius, rgb)
 
-    def palm(self, label, lx, ly, z, s=0.9):
+    def palm(self, label, lx, ly, z, s=0.9, yaw=0.0):
         x, y = self.world(lx, ly)
-        self.b._put(label, PALM, None, xform(x, y, z, self.yaw, 0.0, 0.0, s, s, s))
+        self.b._put(label, PALM, None, xform(x, y, z, self.yaw + yaw, 0.0, 0.0, s, s, s))
         bump("palms")
+
+    def shrub(self, label, lx, ly, z, s=0.75):
+        """One real SM_ext_shrub at the soil (lx, ly, z); yaw is deterministic per planter spot."""
+        x, y = self.world(lx, ly)
+        yaw = float((int(lx * 7) + int(ly * 13)) % 360)
+        self.b._put(label, SHRUB, None, xform(x, y, z, self.yaw + yaw, 0.0, 0.0, s, s, s))
+        bump("shrubs")
+
+    def rock(self, label, mesh, mk, lx, ly, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        """One real SM_Wallx_Stone riprap stone, centred on (lx, ly, zc), gently tilted."""
+        x, y = self.world(lx, ly)
+        self.b._put(label, mesh, mk, xform(x, y, zc, self.yaw + yaw, pitch, roll, sx, sy, sz))
 
     def sub(self, lx, ly, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -500,21 +541,23 @@ def evaluate(clear, cand):
 
 # ------------------------------------------------------------------ shared builders (from par_cliff_bars)
 def glass_rail_x(f, tag, lx0, lx1, ly, ztop, step=200.0):
-    """A frameless glass balustrade along local x at (ly): posts, a steel shoe and a glass panel."""
+    """A frameless glass balustrade along local x at (ly): posts flush with the glass top, a steel
+    shoe and a glass panel."""
     n = max(1, int(round((lx1 - lx0) / step)))
     for i in range(n + 1):
         lx = lx0 + (lx1 - lx0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 108.0, 8.0, 8.0)
+        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 105.0, 8.0, 8.0)
     f.box(f"{tag}_shoe", "steel", (lx0 + lx1) / 2.0, ly, ztop, ztop + 12.0, abs(lx1 - lx0), 10.0)
     f.box(f"{tag}_glass", "roofglass", (lx0 + lx1) / 2.0, ly, ztop + 12.0, ztop + 105.0, abs(lx1 - lx0), 4.0)
 
 
 def glass_rail_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
-    """A frameless glass balustrade along local y at (lx): posts, a steel shoe and a glass panel."""
+    """A frameless glass balustrade along local y at (lx): posts flush with the glass top, a steel
+    shoe and a glass panel."""
     n = max(1, int(round((ly1 - ly0) / step)))
     for i in range(n + 1):
         ly = ly0 + (ly1 - ly0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 108.0, 8.0, 8.0)
+        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 105.0, 8.0, 8.0)
     f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, ztop, ztop + 12.0, 10.0, abs(ly1 - ly0))
     f.box(f"{tag}_glass", "roofglass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 105.0, 4.0, abs(ly1 - ly0))
 
@@ -541,7 +584,7 @@ def pergola(f, tag, cx, cy, w, d, ztop):
     while x <= cx + w / 2.0:
         f.box(f"{tag}_slat", "darkmetal", x + 4.5, cy, ztop + 296.0, ztop + 304.0, 9.0, d + 20.0)
         x += 42.0
-    f.box(f"{tag}_strip", "bulb", cx + w / 2.0, cy, ztop + 272.0, ztop + 279.0, 6.0, d - 40.0)
+    f.box(f"{tag}_strip", "bulb", cx + w / 2.0, cy, ztop + 273.0, ztop + 280.0, 6.0, d - 40.0)
 
 
 def sofa(f, tag, lx, ly, ztop, yaw=0.0):
@@ -552,8 +595,11 @@ def sofa(f, tag, lx, ly, ztop, yaw=0.0):
     g.box(f"{tag}_arm_l", "blackmetal", 0.0, 101.0, ztop + 38.0, ztop + 62.0, 80.0, 12.0)
     g.box(f"{tag}_arm_r", "blackmetal", 0.0, -101.0, ztop + 38.0, ztop + 62.0, 80.0, 12.0)
     g.box(f"{tag}_seat", "cream", 2.0, 0.0, ztop + 38.0, ztop + 54.0, 70.0, 196.0)
-    g.box(f"{tag}_cush_l", "cream", -26.0, 50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=-10.0)
-    g.box(f"{tag}_cush_r", "cream", -26.0, -50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=-10.0)
+    # Back cushions recline: positive pitch tips the top of the slab toward -lx (the back panel),
+    # so the top rests on it instead of leaning forward over the seat (SWARM fix 152: positive
+    # pitch raises local +x, which tips +z toward -x).
+    g.box(f"{tag}_cush_l", "cream", -26.0, 50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=10.0)
+    g.box(f"{tag}_cush_r", "cream", -26.0, -50.0, ztop + 42.0, ztop + 78.0, 12.0, 88.0, pitch=10.0)
     g.box(f"{tag}_pillow", "navy", -20.0, 60.0, ztop + 54.0, ztop + 86.0, 16.0, 34.0, yaw=18.0)
 
 
@@ -587,6 +633,8 @@ def lounger(f, tag, lx, ly, ztop, yaw=0.0):
         for sy in (-26.0, 26.0):
             g.box(f"{tag}_leg", "blackmetal", sx, sy, ztop, ztop + 21.0, 6.0, 6.0)
     g.box(f"{tag}_rest", "cream", -72.0, 0.0, ztop + 44.0, ztop + 80.0, 60.0, 70.0, pitch=-28.0)
+    # Hinge rod where the raised rest meets the bed (pitch -28 raises the -lx end into the rest).
+    g.rod(f"{tag}_hinge", "blackmetal", -42.0, 0.0, ztop + 46.0, 70.0, 3.0, roll=90.0)
 
 
 def side_table(f, tag, lx, ly, ztop):
@@ -596,33 +644,40 @@ def side_table(f, tag, lx, ly, ztop):
 
 
 def planter_shrub(f, tag, lx, ly, ztop, big=False):
-    """A stone planter with soil and an irregular multi-cluster shrub (no single smooth ball)."""
+    """A stone planter with soil and one real SM_ext_shrub (the old four smooth ellipsoid blobs
+    read as balls up close; the real mesh has strap leaves with gaps)."""
     r = 85.0 if big else 58.0
     f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 55.0, r)
     f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 50.0, ztop + 56.0, r - 8.0)
-    f.ell(f"{tag}_bush_a", "leaf", lx, ly, ztop + 102.0, r * 0.72, r * 0.72, 46.0)
-    f.ell(f"{tag}_bush_b", "leafb", lx + r * 0.42, ly - r * 0.3, ztop + 84.0, r * 0.46, r * 0.46, 32.0)
-    f.ell(f"{tag}_bush_c", "leaf", lx - r * 0.38, ly + r * 0.34, ztop + 88.0, r * 0.42, r * 0.42, 30.0)
-    f.ell(f"{tag}_bush_d", "leafb", lx + r * 0.1, ly + r * 0.44, ztop + 112.0, r * 0.34, r * 0.34, 26.0)
+    f.shrub(f"{tag}_shrub", lx, ly, ztop + 52.0, 1.02 if big else 0.78)
 
 
 def palm_planter(f, tag, lx, ly, ztop):
     f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 62.0, 95.0)
     f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 57.0, ztop + 63.0, 87.0)
-    f.palm(tag + "_palm", lx, ly, ztop + 58.0, 0.9)
+    f.palm(tag + "_palm", lx, ly, ztop + 58.0, 0.9, yaw=float((int(lx * 3) + int(ly * 7)) % 360))
 
 
 def telescope(f, tag, lx, ly, ztop):
+    """A coin telescope: foot, post, a mount head the tube pivots in, eyepiece at the low
+    (landward) end and an objective rim at the high (seaward) end. Pitch -32 lays the tube axis
+    along (sin32, cos32) in (lx, z): the +z end rises toward +lx (pitch +32 would tip the
+    objective down to the deck and float the eyepiece off the post line)."""
     f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 8.0, 24.0)
     f.cyl(f"{tag}_post", "blackmetal", lx, ly, ztop + 8.0, ztop + 142.0, 4.0)
-    f.rod(f"{tag}_tube", "brass", lx, ly, ztop + 140.0, 70.0, 9.0, pitch=32.0)
+    f.box(f"{tag}_head", "blackmetal", lx, ly, ztop + 142.0, ztop + 154.0, 14.0, 14.0)
+    s32, c32 = math.sin(math.radians(32.0)), math.cos(math.radians(32.0))
+    f.rod(f"{tag}_tube", "brass", lx, ly, ztop + 150.0, 70.0, 9.0, pitch=-32.0)
+    f.rod(f"{tag}_eye", "blackmetal", lx - 40.0 * s32, ly, ztop + 150.0 - 40.0 * c32, 12.0, 3.5, pitch=-32.0)
+    f.rod(f"{tag}_rim", "blackmetal", lx + 37.0 * s32, ly, ztop + 150.0 + 37.0 * c32, 5.0, 10.5, pitch=-32.0)
 
 
 def festoon(f, tag, corners, ztop):
     """Dark poles at corners with sagging lit wires between consecutive pairs (a closed loop)."""
     for (lx, ly) in corners:
+        f.cyl(f"{tag}_polefoot", "blackmetal", lx, ly, ztop, ztop + 5.0, 11.0)
         f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 300.0, 4.5)
-        f.box(f"{tag}_cap", "bulb", lx, ly, ztop + 300.0, ztop + 308.0, 10.0, 10.0)
+        f.ell(f"{tag}_cap", "bulb", lx, ly, ztop + 304.0, 6.0, 6.0, 6.0)
     for k in range(len(corners)):
         p0, p1 = corners[k], corners[(k + 1) % len(corners)]
         span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -636,9 +691,15 @@ def festoon(f, tag, corners, ztop):
                 mx, my, mz = (prev[0] + p[0]) / 2.0, (prev[1] + p[1]) / 2.0, (prev[2] + p[2]) / 2.0
                 ln = math.hypot(p[0] - prev[0], p[1] - prev[1])
                 ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
-                f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang)
+                # Pitch the segment along the sag (negative dz toward +x local = pitch atan2(dz, ln),
+                # positive pitch raises +x): horizontal boxes stepped down the parabola left a
+                # vertical gap at every joint on the steep ends of each span.
+                f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang,
+                      pitch=math.degrees(math.atan2(p[2] - prev[2], ln)))
             if 0 < i < n and i % 2 == 0:
-                f.box(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                # A globe bulb hanging on the wire: its top meets the wire underside (the old
+                # cube sat 2.5 cm clear under the wire, floating).
+                f.ell(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 7.5, 4.0, 4.0, 6.0)
             prev = p
 
 
@@ -659,22 +720,27 @@ def shower(f, tag, lx, ly, ztop):
     """A beach shower: steel riser, brass head and a small drain grate."""
     f.cyl(f"{tag}_pole", "steel", lx, ly, ztop, ztop + 220.0, 4.0)
     f.rod(f"{tag}_arm", "steel", lx, ly, ztop + 215.0, 60.0, 3.0, pitch=90.0)
-    f.cyl(f"{tag}_head", "brass", lx + 30.0, ly, ztop + 205.0, ztop + 212.0, 12.0)
-    f.box(f"{tag}_grate", "darkmetal", lx, ly, ztop + 0.5, ztop + 1.5, 60.0, 60.0)
+    # Rain head centred on the arm axis (its top half embeds the arm end; it was tangent to it).
+    f.cyl(f"{tag}_head", "brass", lx + 30.0, ly, ztop + 210.0, ztop + 217.0, 12.0)
+    f.box(f"{tag}_grate", "darkmetal", lx, ly, ztop - 0.5, ztop + 1.5, 60.0, 60.0)
 
 
 def flagpole(f, tag, lx, ly, ztop):
     f.cyl(f"{tag}_pole", "steel", lx, ly, ztop, ztop + 600.0, 5.0)
-    f.cyl(f"{tag}_ball", "brass", lx, ly, ztop + 600.0, ztop + 612.0, 8.0)
+    f.ell(f"{tag}_ball", "brass", lx, ly, ztop + 606.0, 8.0, 8.0, 8.0)
     f.box(f"{tag}_flag", "navy", lx, ly - 90.0, ztop + 470.0, ztop + 570.0, 4.0, 170.0)
 
 
 def sign_pylon(f, tag, name, lx, ly, ztop):
-    """A stone pylon with a lit invented name facing the water (+lx)."""
-    f.box(f"{tag}_pylon", "stone", lx, ly, ztop, ztop + 330.0, 90.0, 150.0)
-    f.box(f"{tag}_cap", "limestone", lx, ly, ztop + 330.0, ztop + 342.0, 104.0, 164.0)
-    f.box(f"{tag}_glow", "glow", lx + 46.0, ly, ztop + 300.0, ztop + 308.0, 6.0, 120.0)
-    f.text(f"{tag}_text", name, lx + 50.0, ly, ztop + 200.0, 30.0, (255, 214, 160))
+    """A stone pylon with a lit invented name on both broad faces. The pylon is 280 cm wide along
+    the shore (was 150, too narrow for the name at readable size, so the lettering spilled past
+    the stone); each text sits 1 cm off its face instead of floating 5 cm."""
+    f.box(f"{tag}_pylon", "stone", lx, ly, ztop, ztop + 330.0, 90.0, 280.0)
+    f.box(f"{tag}_cap", "limestone", lx, ly, ztop + 330.0, ztop + 342.0, 104.0, 296.0)
+    f.box(f"{tag}_glow", "glow", lx + 46.5, ly, ztop + 300.0, ztop + 308.0, 3.0, 240.0)
+    f.box(f"{tag}_glow_b", "glow", lx - 46.5, ly, ztop + 300.0, ztop + 308.0, 3.0, 240.0)
+    f.text(f"{tag}_text", name, lx + 46.0, ly, ztop + 200.0, 26.0, (255, 214, 160))
+    f.text(f"{tag}_text_b", name, lx - 46.0, ly, ztop + 200.0, 26.0, (255, 214, 160), yaw=180.0)
 
 
 def build_bar(f, tag, deck):
@@ -683,34 +749,46 @@ def build_bar(f, tag, deck):
     pergola(f, tag + "_pg", cx, cy, 380.0, 900.0, deck)
     f.box(f"{tag}_counter", "blackmetal", -830.0, cy, deck, deck + 104.0, 90.0, 560.0)
     f.box(f"{tag}_ctop", "stonelight", -830.0, cy, deck + 104.0, deck + 112.0, 104.0, 576.0)
-    f.box(f"{tag}_cstrip", "bulb", -783.0, cy, deck + 20.0, deck + 26.0, 6.0, 480.0)
+    # Counter LED strip flush on the front face (face at -785; it was proud by 5 cm like a trim bar).
+    f.box(f"{tag}_cstrip", "bulb", -783.5, cy, deck + 20.0, deck + 26.0, 3.0, 480.0)
+    # Foot rail on brackets off the counter front, for the stools.
+    f.rod(f"{tag}_footrail", "steel", -758.0, cy, deck + 30.0, 560.0, 3.0, roll=90.0)
     for ly in (-160.0, 100.0, 360.0):
+        f.rod(f"{tag}_footrail_br", "steel", -772.0, ly, deck + 30.0, 30.0, 2.5, pitch=90.0)
         f.cyl(f"{tag}_stool_seat", "cream", -710.0, ly, deck + 72.0, deck + 80.0, 21.0)
         f.cyl(f"{tag}_stool_post", "blackmetal", -710.0, ly, deck + 8.0, deck + 72.0, 3.5)
         f.cyl(f"{tag}_stool_foot", "blackmetal", -710.0, ly, deck, deck + 8.0, 20.0)
-    f.box(f"{tag}_bb_post_l", "blackmetal", -1080.0, cy + 200.0, deck, deck + 230.0, 12.0, 12.0)
-    f.box(f"{tag}_bb_post_r", "blackmetal", -1080.0, cy - 200.0, deck, deck + 230.0, 12.0, 12.0)
+    # Back bar against the back parapet side: posts on the back panel face (they floated 6 cm in
+    # front of it), three lit shelves with necked bottles in bottle glass, under-shelf strips.
+    f.box(f"{tag}_bb_post_l", "blackmetal", -1086.0, cy + 200.0, deck, deck + 230.0, 12.0, 12.0)
+    f.box(f"{tag}_bb_post_r", "blackmetal", -1086.0, cy - 200.0, deck, deck + 230.0, 12.0, 12.0)
     f.box(f"{tag}_bb_back", "darkstone", -1096.0, cy, deck, deck + 230.0, 8.0, 424.0)
     for z in (deck + 70.0, deck + 120.0, deck + 170.0):
         f.box(f"{tag}_bb_shelf", "stonelight", -1072.0, cy, z, z + 5.0, 40.0, 360.0)
+        f.box(f"{tag}_bb_strip", "glow", -1056.0, cy, z - 3.0, z, 8.0, 360.0)
         for j in range(7):
-            mk = ("bulb", "warm", "glass")[j % 3]
+            mk = ("bottle", "warm", "glass")[j % 3]
             f.cyl(f"{tag}_bottle", mk, -1072.0, cy - 150.0 + j * 50.0, z + 5.0, z + 32.0, 5.0)
-    f.box(f"{tag}_bb_glow", "glow", -1072.0, cy, deck + 218.0, deck + 224.0, 8.0, 424.0)
+            f.cyl(f"{tag}_bneck", mk, -1072.0, cy - 150.0 + j * 50.0, z + 32.0, z + 40.0, 1.8)
+    # Top glow strip on the back panel face, ends embedding into the posts.
+    f.box(f"{tag}_bb_glow", "glow", -1088.0, cy, deck + 218.0, deck + 224.0, 8.0, 412.0)
 
 
 def build_terrace(f, tag, plan):
     """Foundations, paver deck, rails, parapet, bar and lounge furniture, lights."""
     deck, zlo = plan["deck"], plan["zlo"]
-    # Foundation walls: the front rises from the water (it is the cliff-side quay), the back and sides
-    # step into the traced slope. Tops sit 5 cm under the deck.
+    # Foundation walls butted into a closed ring (front/back span the side walls, sides butt
+    # between their inner faces at lx -1140..-60): no overlapping corner volumes, and the side
+    # walls' outer faces sit flush with the slab edge. The front rises from the water (it is the
+    # cliff-side quay), the back steps into the traced slope. Tops sit 5 cm under the deck.
     f.box(f"{tag}_found_front", "darkstone", -30.0, 0.0, WATER_Z - 50.0, deck - 5.0, 60.0, 2 * TERR_LY + 400.0)
-    f.box(f"{tag}_found_back", "stone", TERR_LX0 + 20.0, 0.0, zlo, deck - 5.0, 60.0, 2 * TERR_LY)
+    f.box(f"{tag}_found_back", "stone", TERR_LX0 + 30.0, 0.0, zlo, deck - 5.0, 60.0, 2 * TERR_LY)
     for s in (1.0, -1.0):
-        f.box(f"{tag}_found_side", "stone", (TERR_LX0 + TERR_LX1) / 2.0, s * TERR_LY, WATER_Z - 50.0, deck - 5.0,
-              TERR_LX1 - TERR_LX0, 60.0)
-    # Slab (top 5 cm under the deck) and paver field (5 cm thick, 2 cm joints showing the slab).
-    f.box(f"{tag}_slab", "concrete", (TERR_LX0 + TERR_LX1) / 2.0, 0.0, deck - 35.0, deck - 5.0,
+        f.box(f"{tag}_found_side", "stone", -600.0, s * (TERR_LY - 30.0), WATER_Z - 50.0, deck - 5.0,
+              1080.0, 60.0)
+    # Slab (top 5.5 cm under the deck, so its top face is not coplanar with the paver undersides)
+    # and paver field (5 cm thick, 2 cm joints showing the slab).
+    f.box(f"{tag}_slab", "concrete", (TERR_LX0 + TERR_LX1) / 2.0, 0.0, deck - 35.0, deck - 5.5,
           TERR_LX1 - TERR_LX0, 2 * TERR_LY)
     nx = max(1, int(round((TERR_LX1 - TERR_LX0) / 202.0)))
     ny = max(1, int(round(2 * TERR_LY / 202.0)))
@@ -720,12 +798,15 @@ def build_terrace(f, tag, plan):
                    -TERR_LY + (j + 0.5) * 2 * TERR_LY / ny, deck - 2.5,
                    (TERR_LX1 - TERR_LX0) / nx - 2.0, 2 * TERR_LY / ny - 2.0, 5.0)
     # Back parapet, glass rails over the water (a gap at the ladder landing), and side rails on the
-    # water half. Side runs stop short of the front rail so no two panels share a plane.
+    # water half. Photoreal pass move: the front rail line moves from lx -60 (TERR_LX1 - 60) to
+    # lx -20, matching the side rails' 20 cm inset, so no 60 cm ledge stands outside the guardrail
+    # along the diving-cliff edge. Runs meet at the corners: front glass ends at ly +-1274 and
+    # side glass ends at lx -26, 4 cm from the crossing panel, with no duplicated corner post.
     parapet_y(f, tag + "_par", TERR_LX0 + 70.0, -TERR_LY + 30.0, TERR_LY - 30.0, deck)
-    glass_rail_y(f, tag + "_rail_fl", TERR_LX1 - 60.0, -TERR_LY + 30.0, -20.0, deck)
-    glass_rail_y(f, tag + "_rail_fr", TERR_LX1 - 60.0, 200.0, TERR_LY - 30.0, deck)
+    glass_rail_y(f, tag + "_rail_fl", TERR_LX1 - 20.0, -TERR_LY + 26.0, -20.0, deck)
+    glass_rail_y(f, tag + "_rail_fr", TERR_LX1 - 20.0, 200.0, TERR_LY - 26.0, deck)
     for s in (1.0, -1.0):
-        glass_rail_x(f, tag + "_rail_s", -700.0, TERR_LX1 - 80.0, s * (TERR_LY - 20.0), deck)
+        glass_rail_x(f, tag + "_rail_s", -700.0, TERR_LX1 - 26.0, s * (TERR_LY - 20.0), deck)
     # Bar, fire lounge, dining, loungers, planting, lights.
     build_bar(f, tag, deck)
     fire_table(f, tag + "_fire", -450.0, 700.0, deck)
@@ -735,7 +816,10 @@ def build_terrace(f, tag, plan):
     dining_set(f, tag + "_dine", -650.0, -850.0, deck)
     lounger(f, tag + "_lg_a", -350.0, -700.0, deck, yaw=90.0)
     lounger(f, tag + "_lg_b", -350.0, -450.0, deck, yaw=90.0)
-    side_table(f, tag + "_stab", -180.0, -560.0, deck)
+    # Photoreal pass move: the side table moves from (-180, -560), 1.7 m seaward of the lounger
+    # pair, into the gap between them at (-350, -575), within reach of both beds (their gap is
+    # ly -608..-542 and the table is 44 cm across).
+    side_table(f, tag + "_stab", -350.0, -575.0, deck)
     palm_planter(f, tag + "_palm", -1000.0, -1080.0, deck)
     planter_shrub(f, tag + "_shrub_l", -1000.0, 1150.0, deck)
     planter_shrub(f, tag + "_shrub_r", -350.0, 1150.0, deck, big=True)
@@ -745,46 +829,78 @@ def build_terrace(f, tag, plan):
     sign_pylon(f, tag + "_sign", NAME, -120.0, 800.0, deck)
     festoon(f, tag + "_fest", [(-350.0, -1150.0), (-350.0, 1150.0), (-850.0, 1150.0), (-850.0, -1150.0)], deck)
     f.box(f"{tag}_landing", "steel", 70.0, 100.0, deck - 3.0, deck + 1.0, 140.0, 160.0)
+    # Diagonal braces under the landing plate, from the cliff face (lx 0, deck-179) up to its
+    # underside (lx 120, deck-5). Rod pitch is negative: pitch p maps the cylinder's +z axis to
+    # (-sin p, cos p) in (lx, z), so -atan2(dx, dz) aims +z along the brace (as the telescope).
+    for ly_b in (40.0, 160.0):
+        f.rod(f"{tag}_landbrace", "steel", 60.0, ly_b, deck - 92.0, math.hypot(120.0, 175.0), 4.0,
+              pitch=-math.degrees(math.atan2(120.0, 175.0)))
     f.light(f"{tag}_bar_light", -920.0, 100.0, deck + 260.0, 1800.0, 2600.0)
     f.light(f"{tag}_lounge_light", -450.0, 700.0, deck + 260.0, 1200.0, 2200.0)
     f.light(f"{tag}_fire_light", -450.0, 700.0, deck + 130.0, 900.0, 1600.0, (255, 170, 90))
-    f.light(f"{tag}_sign_light", -120.0, 800.0, deck + 340.0, 700.0, 1400.0)
+    # Photoreal pass move: the sign light was inside the pylon volume at its cap; it now stands
+    # 75 cm in front of the pylon face at sign height.
+    f.light(f"{tag}_sign_light", 0.0, 800.0, deck + 220.0, 700.0, 1400.0)
 
 
 def build_rocks(f, tag, plan):
-    """A natural rock lip round the cove: stacked irregular stone from under the waterline to the cliff
-    edge, kept low in the middle so it never meets the jump platforms."""
+    """A natural rock lip round the cove: stacked real SM_Wallx_Stone riprap stones (the job 396
+    smooth ellipsoid columns read as bubble stacks up close) from under the waterline to the cliff
+    edge, kept low in the middle so no stone ever meets a jump platform. Each column keeps the
+    old layout and top envelope (lowered 40 cm to absorb the stones' faceted variation): the
+    nominal top is the cap the top stone's top sits on, so stone tops stay at least ~90 cm under
+    the lowest slab in the middle band and at least ~30 cm under the deck slab at the sides."""
     deck, zlow = plan["deck"], plan["zlow"]
     span = 2.0 * (TERR_LY + 450.0)
     ncol = 26
+    nstones = 0
     for i in range(ncol):
         ly = -span / 2.0 + i * span / (ncol - 1)
-        # Full height only past the jump-platform width (a rock's y radius reaches ~180); the middle
+        # Full height only past the jump-platform width (a stone's y reach is ~190); the middle
         # band stays under the lowest platform so no rock ever meets a slab.
         t = min(1.0, max(0.0, (abs(ly) - 550.0) / 300.0))
-        top = (zlow - 130.0) * (1.0 - t) + (deck - 40.0) * t
-        z = WATER_Z - 250.0
+        top = (zlow - 170.0) * (1.0 - t) + (deck - 70.0) * t
+        zc = WATER_Z - 220.0
+        prev = None
         k = 0
-        while z < top - 30.0:
-            h = min(90.0 + 60.0 * (((i * 13 + k * 29) % 5) / 4.0), top - z)
-            rx = 110.0 + 50.0 * (((i * 7 + k * 11) % 4) / 3.0)
-            ry = 120.0 + 60.0 * (((i * 17 + k * 3) % 4) / 3.0)
-            lx = 80.0 + 70.0 * (((i * 5 + k * 19) % 3) / 2.0)
-            mk = "darkstone" if z < WATER_Z + 250.0 else ("stone", "limestone", "darkstone")[(i + k) % 3]
-            f.ell(f"{tag}_rock", mk, lx, ly, z + h / 2.0, rx, ry, h)
-            z += h * 1.4
+        while True:
+            ss = 2.2 + 0.75 * (((i * 13 + k * 29) % 5) / 4.0)          # 2.2..2.95 (stones ~220..295 cm)
+            fa = 0.92 + 0.04 * ((i * 7 + k * 11) % 5)                  # per-axis 0.92..1.08, as out_seawall
+            fb = 0.92 + 0.04 * ((i * 17 + k * 3) % 5)
+            fc = 0.92 + 0.04 * ((i * 23 + k * 7) % 5)
+            half_h = 44.0 * ss * fc                                     # nominal half height of the stone
+            zplace = min(zc, top - half_h)
+            if prev is not None and zplace < prev:
+                zplace = prev                                           # cap moved down: keep stacking upward
+            yaw = float((i * 37 + k * 53) % 360)
+            pitch = float((i * 41 + k * 31) % 25 - 12)
+            roll = float((i * 53 + k * 17) % 25 - 12)
+            mk = "darkstone" if zplace < WATER_Z + 250.0 else ("stone", "limestone", "darkstone")[(i + k) % 3]
+            lx = 80.0 + 70.0 * (((i * 5 + k * 19) % 3) / 2.0)           # same face jitter as job 396
+            f.rock(f"{tag}_rock", STONES[(i * 3 + k * 7) % len(STONES)], mk, lx, ly, zplace,
+                   ss * fa, ss * fb, ss * fc, yaw=yaw, pitch=pitch, roll=roll)
+            nstones += 1
+            if zplace >= top - half_h - 1.0:
+                break
+            prev = zplace
+            zc = zplace + 54.0 * ss                                     # ~62% of nominal stone height: solid overlap
             k += 1
         bump("rock_columns")
+    bump("cliff_stones", nstones)
 
 
-def jump_platform(f, tag, tip, ztop):
+def jump_platform(f, tag, tip, ztop, below=None):
     """One cantilevered jump platform: slab, stone top, grip strips, edge trim, side rails, under-beams
-    and a diagonal brace into the cliff."""
+    and a diagonal brace into the cliff. `below` is the top z of the platform underneath (None for
+    the lowest): the brace anchors at least 60 cm above it, so the brace never pierces the slab
+    below (the tips step outward going down, and a brace anchored 320 cm under its slab would
+    cross the platform beneath on its way up)."""
     w = PLAT_HALF_W
     f.box(f"{tag}_slab", "concrete", tip / 2.0, 0.0, ztop - 30.0, ztop - 5.0, tip, 2 * w)
-    f.box(f"{tag}_top", "stonelight", (tip - 10.0) / 2.0, 0.0, ztop - 5.0, ztop, tip - 10.0, 2 * w - 10.0)
+    # Stone top sunk 0.5 cm into the slab, so the two top faces are not coplanar.
+    f.box(f"{tag}_top", "stonelight", (tip - 10.0) / 2.0, 0.0, ztop - 5.5, ztop, tip - 10.0, 2 * w - 10.0)
     for k in range(3):
-        f.box(f"{tag}_grip", "darkmetal", tip - 50.0 - k * 26.0, 0.0, ztop, ztop + 1.0, 8.0, 2 * w - 40.0)
+        f.box(f"{tag}_grip", "darkmetal", tip - 50.0 - k * 26.0, 0.0, ztop - 0.5, ztop + 1.5, 8.0, 2 * w - 40.0)
     f.box(f"{tag}_lip", "steel", tip + 4.0, 0.0, ztop - 10.0, ztop + 2.0, 8.0, 2 * w + 16.0)
     for s in (1.0, -1.0):
         ly = s * (w - 5.0)
@@ -792,31 +908,40 @@ def jump_platform(f, tag, tip, ztop):
         for i in range(n + 1):
             lx = 20.0 + (tip - 40.0) * i / n
             f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 100.0, 6.0, 6.0)
-        f.box(f"{tag}_rail", "steel", tip / 2.0, ly, ztop + 100.0, ztop + 106.0, tip - 20.0, 6.0)
+        f.box(f"{tag}_rail", "steel", tip / 2.0, ly, ztop + 100.0, ztop + 106.0, tip - 44.0, 6.0)
         f.box(f"{tag}_beam", "steel", tip / 2.0, s * 110.0, ztop - 40.0, ztop - 30.0, tip, 10.0)
-        # Diagonal brace from the cliff wall under the slab out to its underside.
-        z_anchor = max(WATER_Z + 80.0, ztop - 320.0)
+        # Diagonal brace from low on the cliff wall up to the slab underside. Photoreal pass fix:
+        # job 396 pitched this +atan2(dx, dz), but pitch p maps a rod's +z axis to (-sin p, cos p)
+        # in (lx, z), so the brace ran from high at the cliff down to a floating end under the tip;
+        # -atan2(dx, dz) aims +z along (dx, dz) from the anchor to the underside.
+        z_anchor = max(WATER_Z + 80.0, ztop - 320.0, (below + 60.0) if below is not None else WATER_Z)
         dx = (tip - 120.0) - (-40.0)
         dz = ztop - 35.0 - z_anchor
         if dx > 40.0 and dz > 10.0:
             f.rod(f"{tag}_brace", "steel", (-40.0 + tip - 120.0) / 2.0, s * 110.0,
                   (z_anchor + ztop - 35.0) / 2.0, math.hypot(dx, dz), 5.0,
-                  pitch=math.degrees(math.atan2(dx, dz)))
+                  pitch=-math.degrees(math.atan2(dx, dz)))
     bump("platforms")
 
 
-def ladder(f, tag, lx, ly0, ly1, z0, z1):
-    """A steel ladder: two rails, rungs every 30 cm and two standoff brackets."""
+def ladder(f, tag, lx, ly0, ly1, z0, z1, tie_lx=None, tie_z=None, feet=False):
+    """A steel ladder: two rails and rungs every 30 cm. Photoreal pass: the old standoff brackets
+    pointed at nothing (the ladders stand off the platform tips in open air, and the top ladder's
+    brackets stopped 36 cm short of the cliff), so they are gone. Instead each ladder gets tie
+    rods from its rails into the platform tip or cliff face it serves (tie_lx/tie_z), and foot
+    discs where its bottom stands on a platform (feet)."""
     for ly in (ly0, ly1):
         f.cyl(f"{tag}_rail", "steel", lx, ly, z0, z1, 3.5)
+        if feet:
+            f.cyl(f"{tag}_foot", "steel", lx, ly, z0, z0 + 5.0, 7.0)
+        if tie_lx is not None:
+            f.rod(f"{tag}_tie", "steel", (lx + tie_lx) / 2.0, ly, tie_z, abs(lx - tie_lx) + 6.0, 2.5, pitch=90.0)
     z = z0 + 25.0
     n = 0
     while z < z1 - 25.0:
         f.rod(f"{tag}_rung", "steel", lx, (ly0 + ly1) / 2.0, z, ly1 - ly0, 2.5, roll=90.0)
         z += 30.0
         n += 1
-    for zb in (z0 + 60.0, z1 - 80.0):
-        f.box(f"{tag}_bracket", "steel", lx - 12.0, (ly0 + ly1) / 2.0, zb, zb + 8.0, 24.0, 8.0)
     bump("ladder_rungs", n)
 
 
@@ -825,16 +950,21 @@ def build_dive(f, tag, plan):
     the water up to the terrace."""
     zhigh, zmid, zlow = plan["zhigh"], plan["zmid"], plan["zlow"]
     tip_h, tip_m, tip_l = PLAT_TIPS
-    jump_platform(f, tag + "_hi", tip_h, zhigh)
-    jump_platform(f, tag + "_mid", tip_m, zmid)
+    jump_platform(f, tag + "_hi", tip_h, zhigh, below=zmid)
+    jump_platform(f, tag + "_mid", tip_m, zmid, below=zlow)
     jump_platform(f, tag + "_lo", tip_l, zlow)
-    ladder(f, tag + "_lad_water", tip_l + 20.0, 60.0, 140.0, WATER_Z - 80.0, zlow + 110.0)
-    ladder(f, tag + "_lad_lm", tip_m + 20.0, 60.0, 140.0, zlow, zmid + 110.0)
-    ladder(f, tag + "_lad_mh", tip_h + 20.0, 60.0, 140.0, zmid, zhigh + 110.0)
-    ladder(f, tag + "_lad_ht", 60.0, 60.0, 140.0, zhigh, plan["deck"] + 110.0)
+    ladder(f, tag + "_lad_water", tip_l + 20.0, 60.0, 140.0, WATER_Z - 80.0, zlow + 110.0,
+           tie_lx=tip_l, tie_z=zlow)
+    ladder(f, tag + "_lad_lm", tip_m + 20.0, 60.0, 140.0, zlow, zmid + 110.0,
+           tie_lx=tip_m, tie_z=zmid, feet=True)
+    ladder(f, tag + "_lad_mh", tip_h + 20.0, 60.0, 140.0, zmid, zhigh + 110.0,
+           tie_lx=tip_h, tie_z=zhigh, feet=True)
+    ladder(f, tag + "_lad_ht", 60.0, 60.0, 140.0, zhigh, plan["deck"] + 110.0,
+           tie_lx=0.0, tie_z=plan["deck"] - 40.0, feet=True)
     # Small height plaques painted on the cliff beside the ladders, like a real dive spot.
+    # 1 cm off the cliff face (lx 0) instead of floating 8 cm in front of it.
     for nm, z in (("lo", zlow), ("mid", zmid), ("hi", zhigh)):
-        f.text(f"{tag}_h_{nm}", f"{(z - WATER_Z) / 100.0:.0f} M", 8.0, -260.0, z + 50.0, 14.0, (255, 255, 255))
+        f.text(f"{tag}_h_{nm}", f"{(z - WATER_Z) / 100.0:.0f} M", 1.0, -260.0, z + 50.0, 14.0, (255, 255, 255))
     # Warm marker lights on the platform noses, no shadows.
     f.light(f"{tag}_lo_light", tip_l - 60.0, 0.0, zlow + 180.0, 500.0, 1200.0)
     f.light(f"{tag}_hi_light", tip_h - 60.0, 0.0, zhigh + 180.0, 500.0, 1200.0)
