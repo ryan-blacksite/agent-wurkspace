@@ -1,4 +1,28 @@
-"""r3_music: Music Row, ring 3 west far-south (job 196 of the office swarm).
+"""r3_music: the music district (job 196; fix job 208 applied, PR #451).
+
+Fix notes kept below for the record.
+
+SWARM.md job table, row 208, word for word:
+"| 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | open |"
+
+SWARM.md, "208 fix_r3_music", word for word:
+"**208 fix_r3_music.** (a) The live rows, jazz club, record row and lofts build depth on local x and width on
+local y, but `find_lot`, `plinth` and `claim_site` get them the other way round, so row ends hang off their
+plinths unchecked; keep all of them in the building's own axes. (b) `upper_windows` puts a solid black-metal box
+over every pane; build the frame from perimeter bars so lit windows show."
+
+What this pass changes (nothing else):
+(a) build_live_row, build_jazz_club, build_record_row and build_lofts build their depth along local x and their
+    width along local y, but called find_lot(width, depth), so the sampled lot, the plinth and the site claim
+    were turned 90 degrees from the building and the row ends hung off the plinth unchecked. Each now calls
+    find_lot(depth, width), and plinth/claim_site read that same site, so all of them stay in the building's own
+    axes.
+(b) upper_windows drew one solid black-metal frame box over every pane. The frame is now four perimeter bars
+    (bottom, top and two sides) that butt the pane edges, so the lit pane shows.
+
+The original job's docstring follows unchanged:
+
+r3_music: Music Row, ring 3 west far-south (job 196 of the office swarm).
 
 SWARM.md job table, row 196, word for word:
 "| 196 | `r3_music` | Music Row: a concert hall with a glass foyer, live music bar rows with marquees,
@@ -688,7 +712,13 @@ def upper_windows(f, rng, ux, u0, u1, z0, floors, fh, bay=230.0, lit_ratio=0.34)
             ww = min(150.0, bay - 80.0)
             wh = fh - 130.0
             f.box("win_pane", mk, ux + 1.0, u, z + 65.0, z + 65.0 + wh, 2.0, ww)
-            f.box("win_frame", "black_metal", ux + 3.0, u, z + 60.0, z + 70.0 + wh, 6.0, ww + 10.0)
+            # Perimeter frame, not a solid panel over the pane: bottom and top bars butt the pane's
+            # edges and the side bars sit just outside it, so the lit window shows through.
+            f.box("win_frame", "black_metal", ux + 3.0, u, z + 60.0, z + 65.0, 6.0, ww + 10.0)
+            f.box("win_frame", "black_metal", ux + 3.0, u, z + 65.0 + wh, z + 70.0 + wh, 6.0, ww + 10.0)
+            for sx in (-1.0, 1.0):
+                f.box("win_frame", "black_metal", ux + 3.0, u + sx * (ww / 2.0 + 2.5), z + 65.0,
+                      z + 65.0 + wh, 6.0, 5.0)
             f.box("win_sill", "white", ux + 6.0, u, z + 48.0, z + 62.0, 12.0, ww + 24.0)
     bump("upper windows", floors * n)
 
@@ -772,7 +802,9 @@ def build_concert_hall(b, clear, rng, bx0, bx1, by0, by1, what):
 def build_live_row(b, clear, rng, bx0, bx1, by0, by1, what):
     w, d, h = 5600.0, 2600.0, 1550.0
     cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
-    s = find_lot(clear, [(cx, cy)], w, d, h, 0.0, what)
+    # Depth runs along local x, width along local y: find_lot samples world x/y, so pass (depth, width)
+    # and the lot, plinth and site claim all stay in the building's own axes.
+    s = find_lot(clear, [(cx, cy)], d, w, h, 0.0, what)
     if s is None:
         return False
     f = site_frame(b, s)
@@ -830,7 +862,8 @@ def build_live_row(b, clear, rng, bx0, bx1, by0, by1, what):
 def build_jazz_club(b, clear, rng, bx0, bx1, by0, by1, what):
     w, d, h = 3400.0, 2600.0, 950.0
     cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
-    s = find_lot(clear, [(cx, cy)], w, d, h, 0.0, what)
+    # Depth along local x, width along local y: give find_lot (depth, width) so lot, plinth and claim match.
+    s = find_lot(clear, [(cx, cy)], d, w, h, 0.0, what)
     if s is None:
         return False
     f = site_frame(b, s)
@@ -877,7 +910,8 @@ def build_jazz_club(b, clear, rng, bx0, bx1, by0, by1, what):
 def build_record_row(b, clear, rng, bx0, bx1, by0, by1, what):
     w, d, h = 4800.0, 2400.0, 950.0
     cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
-    s = find_lot(clear, [(cx, cy)], w, d, h, 0.0, what)
+    # Depth along local x, width along local y: give find_lot (depth, width) so lot, plinth and claim match.
+    s = find_lot(clear, [(cx, cy)], d, w, h, 0.0, what)
     if s is None:
         return False
     f = site_frame(b, s)
@@ -940,7 +974,8 @@ def build_record_row(b, clear, rng, bx0, bx1, by0, by1, what):
 def build_lofts(b, clear, rng, bx0, bx1, by0, by1, what):
     w, d, h = 4200.0, 2800.0, 3050.0
     cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
-    s = find_lot(clear, [(cx, cy)], w, d, h, 0.0, what)
+    # Depth along local x, width along local y: give find_lot (depth, width) so lot, plinth and claim match.
+    s = find_lot(clear, [(cx, cy)], d, w, h, 0.0, what)
     if s is None:
         return False
     f = site_frame(b, s)

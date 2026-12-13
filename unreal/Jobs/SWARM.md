@@ -109,34 +109,34 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 201 | `rw_water_falls` | River Walk FIRST: the water and the 20 ft falls as a script (inlet sheet, lower river, plunge pool, glassy lip, falling sheet, mist, foam, granite faces) | `rwf_` | `City/RiverWalk/Falls` | | open |
 | 202 | `pass_rw_lounges` | River Walk: photoreal pass on rw_lounges.py (job 56): lounges, pubs, coffee shops and shops | `rwl_` | `City/RiverWalk/Lounges` | | open |
 | 203 | `pass_rw_life` | River Walk: photoreal pass on rw_life.py (job 58): patios, string lights, boats, light on the water | `rwx_` | `City/RiverWalk/Life` | | done (#437) |
-| 204 | `pass_rw_island` | River Walk: photoreal pass on rw_island.py (job 57): island shops, plaza, fountain, The Halo | `rwi_` | `City/RiverWalk/Island` | | open |
+| 204 | `pass_rw_island` | River Walk: photoreal pass on rw_island.py (job 57): island shops, plaza, fountain, The Halo | `rwi_` | `City/RiverWalk/Island` | | done |
 | 205 | `pass_rw_streets` | River Walk: photoreal pass on rw_streets.py (job 59): the promenade along the top, railings, lamps, signs | `rws_` | `City/RiverWalk/Streets` | | done (#438) |
 | 206 | `pass_rw_banks` | River Walk: photoreal pass on rw_banks.py (job 55): walls, walkways, stairs, bridges, the overlook | `rwb_` | `City/RiverWalk/Banks` | | open |
 | 207 | `fix_r3_market` | Fix on r3_market.py (base: main): see Fix jobs | `mktx_` | `City/Ring3/Market` |  | done (#436, moved over r3_market.py) |
-| 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | open |
+| 208 | `fix_r3_music` | Fix on r3_music.py (base: main): see Fix jobs | `musx_` | `City/Ring3/Music` |  | done |
 | 209 | `cl_dt_south_grass` | Cleanup: Downtown south edge street: grass fills the road under cars and a bus (PC Claude session only: landscape) | `cl209x_` | `City/Cleanup/Downtown` | | queued (PC) |
 | 210 | `cl_dt_ds_grass` | Cleanup: Downtown: streets round D-S2/D-S3 under grass; D-S3 on grass (PC Claude session only: landscape) | `cl210x_` | `City/Cleanup/Downtown` | | queued (PC) |
 | 211 | `cl_dt_dn_dirt` | Cleanup: Downtown: streets round D-N1/D-N2 under dirt (PC Claude session only: landscape) | `cl211x_` | `City/Cleanup/Downtown` | | queued (PC) |
-| 212 | `cl_dt_dn2_boxes` | Cleanup: Downtown D-N2: about 30 plain grey placeholder boxes to replace or remove | `cl212x_` | `City/Cleanup/Downtown` | | open |
-| 213 | `cl_dt_axis_end` | Cleanup: Downtown: carry the Axis boulevard to the west edge road, no cars off the road | `cl213x_` | `City/Cleanup/Downtown` | | open |
-| 214 | `cl_dt_dead_ends` | Cleanup: Downtown: two streets end at a bare hill; finish each with a junction or turning place | `cl214x_` | `City/Cleanup/Downtown` | | open |
-| 215 | `cl_dt_debug_text` | Cleanup: City-wide: hide the floating debug label text (XWXX_TEXT_...) and stop the script that makes it | `cl215x_` | `City/Cleanup/Labels` | | open |
-| 216 | `cl_dt_boxy_cars` | Cleanup: City-wide: photoreal cars (rounded bodies, glass, wheels, paint); no box trucks | `cl216x_` | `City/Cleanup/Cars` | | open |
-| 217 | `cl_dt_ball_bushes` | Cleanup: Downtown: replace smooth ball bushes and pill hedges with leafy planting | `cl217x_` | `City/Cleanup/Planting` | | open |
-| 218 | `cl_dt_lane_posts` | Cleanup: Downtown avenue A: move the two dark posts out of the traffic lanes | `cl218x_` | `City/Cleanup/Downtown` | | open |
+| 212 | `cl_dt_dn2_boxes` | Cleanup: Downtown D-N2: about 30 plain grey placeholder boxes to replace or remove | `cl212x_` | `City/Cleanup/Downtown` | | done |
+| 213 | `cl_dt_axis_end` | Cleanup: Downtown: carry the Axis boulevard to the west edge road, no cars off the road | `cl213x_` | `City/Cleanup/Downtown` | | done |
+| 214 | `cl_dt_dead_ends` | Cleanup: Downtown: two streets end at a bare hill; finish each with a junction or turning place | `cl214x_` | `City/Cleanup/Downtown` | | done |
+| 215 | `cl_dt_debug_text` | Cleanup: City-wide: hide the floating debug label text (XWXX_TEXT_...) and stop the script that makes it | `cl215x_` | `City/Cleanup/Labels` | | done |
+| 216 | `cl_dt_boxy_cars` | Cleanup: City-wide: photoreal cars (rounded bodies, glass, wheels, paint); no box trucks | `cl216x_` | `City/Cleanup/Cars` | | done |
+| 217 | `cl_dt_ball_bushes` | Cleanup: Downtown: replace smooth ball bushes and pill hedges with leafy planting | `cl217x_` | `City/Cleanup/Planting` | | done |
+| 218 | `cl_dt_lane_posts` | Cleanup: Downtown avenue A: move the two dark posts out of the traffic lanes | `cl218x_` | `City/Cleanup/Downtown` | | done |
 | 219 | `cl_dt_bare_plazas` | Cleanup: Downtown: dress the bare plazas on B-S2, B-S3 and A-N3 | `cl219x_` | `City/Cleanup/Plazas` | | open |
-| 220 | `cl_dt_flat_windows` | Cleanup: Downtown A-N3 tower and D-S3: real glass windows with varied rooms | `cl220x_` | `City/Cleanup/Windows` | | open |
-| 221 | `cl_dt_pale_roads` | Cleanup: Downtown: dark worn asphalt, no pale blotches at junctions | `cl221x_` | `City/Cleanup/Roads` | | open |
+| 220 | `cl_dt_flat_windows` | Cleanup: Downtown A-N3 tower and D-S3: real glass windows with varied rooms | `cl220x_` | `City/Cleanup/Windows` | | done |
+| 221 | `cl_dt_pale_roads` | Cleanup: Downtown: dark worn asphalt, no pale blotches at junctions | `cl221x_` | `City/Cleanup/Roads` | | done |
 | 222 | `cl_dt_big_bricks` | Cleanup: Downtown A-N1 corner wall: bricks at real size | `cl222x_` | `City/Cleanup/Downtown` | | open |
 | 223 | `cl_bay_float_houses` | Cleanup: Bay: houses and a cul-de-sac float over water; put them on land or a pier | `cl223x_` | `City/Cleanup/Bay` | | open |
 | 224 | `cl_bay_grey_boxes` | Cleanup: Bay houses: grey boxes become real garages or sheds | `cl224x_` | `City/Cleanup/Bay` | | open |
 | 225 | `cl_bay_dirt_houses` | Cleanup: Houses east of the Neon pad: gardens, and roads that join a street | `cl225x_` | `City/Cleanup/Bay` | | open |
 | 226 | `cl_np_dirt_shore` | Cleanup: North pad: seawall, rocks or beach where bare dirt meets the water | `cl226x_` | `City/Cleanup/NorthPad` | | open |
 | 227 | `cl_np_empty_shops` | Cleanup: North pad shops: lit fittings, stock and readable signs | `cl227x_` | `City/Cleanup/NorthPad` | | open |
-| 228 | `cl_ep_dirt_hill` | Cleanup: Neon pad: a finished back edge, retaining wall and planting on the hill behind | `cl228x_` | `City/Cleanup/EastPad` | | open |
+| 228 | `cl_ep_dirt_hill` | Cleanup: Neon pad: a finished back edge, retaining wall and planting on the hill behind | `cl228x_` | `City/Cleanup/EastPad` | | done |
 | 229 | `cl_ep_flat_towers` | Cleanup: Neon pad towers: glass, frames, balconies, no white walls with black squares | `cl229x_` | `City/Cleanup/EastPad` | | open |
 | 230 | `cl_ep_sw_street` | Cleanup: Neon pad: south-west street joins a road or ends in a turning place | `cl230x_` | `City/Cleanup/EastPad` | | open |
-| 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | open |
+| 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | done |
 | 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | open |
 | 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | open |
 | 234 | `cl_park_tree_spacing` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | | open |
@@ -357,12 +357,12 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | done (#405) |
 | 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | done (#418) |
 | 186 | `pass_r2_pockets` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` |  | open |
-| 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | open |
+| 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | done |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
 | 190 | `ring3_roads` | Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | open |
-| 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | open |
-| 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | open |
+| 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | done |
+| 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | done |
 | 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | done (#432) |
 | 194 | `r3_fashion` | Fashion Row: glass flagship stores, boutique rows with lit windows, a design hotel, rooftop terraces | `fshx_` | `City/Ring3/Fashion` | 190 (PC order) | done (#420) |
 | 195 | `r3_market` | The Night Market: covered market halls, a food hall, lantern-lit street food lanes, market lofts | `mktx_` | `City/Ring3/Market` | 190 (PC order) | done (#423) |
