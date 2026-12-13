@@ -304,9 +304,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 383 | `par_cliff_bars` | Cliff-edge bars where the hills drop to the bay or the ship channel: stepped glass-rail terraces, fire tables, a bar, lounge seating | `pcbx_` | `City/Paradise/CliffBars` |  | done |
 | 384 | `par_mini_golf` | Two or three tropical mini-golf courses with waterfalls, rock caves, palms, and a bar at the clubhouse | `pmgx_` | `City/Paradise/MiniGolf` |  | done |
 | 385 | `par_night_markets` | Night market lanes on plazas and pedestrian streets (never on roads): stalls, lantern strings overhead, long shared tables, a stage | `pnmx_` | `City/Paradise/NightMarkets` |  | done |
-| 386 | `par_aquarium` | A glass-walled aquarium on the bay front: big tanks, a walk-through glass tunnel, a jellyfish hall, and a rooftop bar over the water | `paqx_` | `City/Paradise/Aquarium` |  | open |
+| 386 | `par_aquarium` | A glass-walled aquarium on the bay front: big tanks, a walk-through glass tunnel, a jellyfish hall, and a rooftop bar over the water | `paqx_` | `City/Paradise/Aquarium` |  | done |
 | 387 | `par_ice_rink` | An open-air ice rink plaza in ring 2: lit rink with rails, a glass lodge bar, fire pits, benches, string lights | `pirx_` | `City/Paradise/IceRink` |  | done |
-| 388 | `par_go_karts` | A go-kart track at the edge of ring 3: curbed track with barriers, a pit lane, a grandstand, and a clubhouse bar overlooking it | `pgkx_` | `City/Paradise/GoKarts` |  | open |
+| 388 | `par_go_karts` | A go-kart track at the edge of ring 3: curbed track with barriers, a pit lane, a grandstand, and a clubhouse bar overlooking it | `pgkx_` | `City/Paradise/GoKarts` |  | done |
 | 389 | `par_lighthouse` | A lighthouse on a point where the bay meets the open sea, with a bar terrace at its base and a lounge in the lantern room | `plhx_` | `City/Paradise/Lighthouse` |  | done |
 | 390 | `par_art_walks` | Art walks along pedestrian paths in old town and ring 2 pockets: freestanding mural walls, sculptures, lit benches, small gallery kiosks | `pawx_` | `City/Paradise/ArtWalks` |  | done |
 | 391 | `par_rooftop_gardens` | Downtown rooftop gardens on 4 to 6 roofs: glass greenhouses, pergolas, raised beds, a garden bar, lounge chairs | `prgx_` | `City/Paradise/RooftopGardens` |  | done |
