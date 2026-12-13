@@ -50,6 +50,35 @@ What each place builds (all meshes generated here, instanced one actor per part 
 Run in the live editor (PC session only, after job 192 r3_campus):
     py "Scripts/hang_campus.py"
 Log: hang_campus.txt next to this script.
+
+Photoreal pass (pass_hang_campus, Dec 13, by a different model family from the author; same prefix, folder and
+venues). Bugs fixed:
+- The rooftop cafe could never be built: the roof check compared the roof height with clear.ground() at the same
+  point, which returns the roof itself, so every candidate failed "15 m over the street ground". It now compares
+  with the block's street level (sampled round the block line), and the flatness probes sit on the venue
+  footprint instead of its half-diagonal.
+- Dorm lounge: the bar and back-bar were turned 90 deg but offset as if they were not, so the two filled the same
+  space and one stool stood inside the counter. They now face each other like the student bar's, spread along the
+  counter, and the sign turns with them. The coffee table sat inside the fire pit; it is now between the pit and
+  the east sofa.
+- Planter rows: shrub offsets came from the spacing between planter centres, not from the planter length, so two
+  of every three shrubs floated beside their planter. Each row is now tiled by planters of exactly its segment
+  length and the shrubs stand on the soil. The quad court's west row also ran through the back bar; it starts
+  past it now.
+- Quad court: the bar stools stood inside the counter; they now line its front.
+- Dining umbrellas: one stood through the planter row and another grazed a chair; each is 212 cm from its table
+  centre, on the chair-free side.
+- The umbrella canopy was a one-sided cone (invisible from below); it is a closed shell now, with ribs.
+- Name signs floated in the air; each panel now stands on two posts. On the rooftop, the sign passed through the
+  two festoon poles - the poles move out clear of it (logged).
+- Festoon poles at a 210 cm inset stood inside the quad and rooftop bar tops and in the dorm bar; they are 40 cm
+  inside the deck border now.
+- The rooftop planter boxes with their palms stood inside a dining table; the two boxes now sit on the deck's
+  east and west centreline.
+- The rooftop palm sat 2 cm inside its planter's soil; it now stands on it.
+Look: a grout base under the deck pavers, warm LED under the bar top and each back-bar shelf, a lit cap on the
+glass rails, candles on the dining tables, a lantern on the side tables, seat cushions on the sofas, name
+lettering sized to its panel (it used to run off both ends), and the fire pit's coals reach the rim.
 """
 import math
 import os
@@ -404,6 +433,15 @@ class MD:
             self.t.append((c, rim[j], rim[(j + 1) % n], ("dir", (0.0, 0.0, up))))
         return self
 
+    def ring(self, cx, cy, z, ro, ri, n=24, up=-1.0):
+        for j in range(n):
+            a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
+            c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+            self.quad([(cx + ri * c0, cy + ri * s0, z), (cx + ro * c0, cy + ro * s0, z),
+                       (cx + ro * c1, cy + ro * s1, z), (cx + ri * c1, cy + ri * s1, z)],
+                      ("dir", (0.0, 0.0, up)))
+        return self
+
     def tube(self, cx, cy, z0, z1, ro, ri, n=24):
         self.lathe(cx, cy, [(z0, ro), (z1, ro)], n, top=False)
         self.lathe(cx, cy, [(z0, ri), (z1, ri)], n, top=False, inner=True)
@@ -494,7 +532,11 @@ def m_sofa():
     for sy in (-51.5, 51.5):
         fabric.box(-28, 38, sy - 48, sy + 48, 36, 51, 3.0)
         fabric.add(tilted_box(14, 92, 42), (-23, sy, 60), pitch=-12.0)
-    return [("sofa_frame", frame, "black_metal"), ("sofa_steel", steel, "steel"), ("sofa_fabric", fabric, "fabric")]
+    cushion = MD()
+    for sy in (-51.5, 51.5):
+        cushion.add(tilted_box(12, 44, 36), (-18, sy, 64), pitch=-18.0)
+    return [("sofa_frame", frame, "black_metal"), ("sofa_steel", steel, "steel"),
+            ("sofa_fabric", fabric, "fabric"), ("sofa_cushion", cushion, "fabric_white")]
 
 
 def m_lounge_chair():
@@ -573,8 +615,9 @@ def m_bar_counter(ln):
         y += 18.0
     fins.box(38, 44, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)
     top = MD().box(-46, 46, -ln / 2 - 6, ln / 2 + 6, 104, 111, 1.5)
+    led = MD().box(43.5, 45.5, -ln / 2 + 12, ln / 2 - 12, 100, 102, 0.4)
     return [(f"bar_body{int(ln)}", body, "black_metal"), (f"bar_fins{int(ln)}", fins, "steel"),
-            (f"bar_top{int(ln)}", top, "stone")]
+            (f"bar_top{int(ln)}", top, "stone"), (f"bar_led{int(ln)}", led, "glow")]
 
 
 def m_back_bar(ln):
@@ -584,11 +627,13 @@ def m_back_bar(ln):
     frame.box(-20, -16, -ln / 2, ln / 2, 0, 212, 0.8)
     frame.box(-20, 20, -ln / 2, ln / 2, 206, 214, 1.2)
     shelves = MD()
+    shelf_led = MD()
     for z in (58, 108, 158):
         shelves.box(-16, 17, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.6)
+        shelf_led.box(14.5, 16.5, -ln / 2 + 12, ln / 2 - 12, z - 1.6, z - 0.4, 0.3)
     strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 196, 199, 0.5)
     return [(f"back_frame{int(ln)}", frame, "black_metal"), (f"back_shelf{int(ln)}", shelves, "dark_stone"),
-            (f"back_strip{int(ln)}", strip, "glow")]
+            (f"back_strip{int(ln)}", strip, "glow"), (f"back_shelf_led{int(ln)}", shelf_led, "glow")]
 
 
 def m_bottle():
@@ -619,9 +664,18 @@ def m_pergola(span_y, span_x):
 def m_umbrella():
     base = MD().cyl(0.0, 0.0, 0, 10, 27, 24)
     pole = MD().cyl(0.0, 0.0, 8, 240, 3.2, 12)
-    canopy = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
-    canopy.cyl(0.0, 0.0, 258, 270, 2.2, 8)
-    return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"), ("umb_canopy", canopy, "fabric_white")]
+    outer = MD().lathe(0.0, 0.0, [(230.0, 176.0), (242.0, 122.0), (252.0, 62.0), (260.0, 10.0)], 12, top=True)
+    inner = MD().lathe(0.0, 0.0, [(230.0, 170.0), (241.0, 118.0), (251.0, 60.0), (259.0, 8.0)], 12,
+                       top=False, inner=True)
+    rim = MD().ring(0.0, 0.0, 230.0, 176.0, 170.0, 12, up=-1.0)
+    ribs = MD()
+    for k in range(8):
+        a = math.radians(k * 45.0)
+        ribs.bar((0.0, 0.0, 256.0), (168.0 * math.cos(a), 168.0 * math.sin(a), 231.0), 1.4)
+    finial = MD().cyl(0.0, 0.0, 258, 270, 2.2, 8)
+    return [("umb_base", base, "dark_stone"), ("umb_pole", pole, "steel"),
+            ("umb_canopy", outer, "fabric_white"), ("umb_liner", inner, "fabric_white"),
+            ("umb_rim", rim, "fabric_white"), ("umb_rib", ribs, "steel"), ("umb_finial", finial, "brass")]
 
 
 def m_planter_long(ln=240):
@@ -632,8 +686,9 @@ def m_planter_long(ln=240):
     cope.box(-ln / 2 - 3, -ln / 2 + 3, -27, 27, 52, 58, 0.8)
     cope.box(ln / 2 - 3, ln / 2 + 3, -27, 27, 52, 58, 0.8)
     soil = MD().box(-ln / 2 + 4, ln / 2 - 4, -23, 23, 48, 54, 0.5)
-    return [("planter_stone", stone, "stone_mid"), ("planter_cope", cope, "stone"),
-            ("planter_soil", soil, "soil")]
+    return [(f"planter_stone{int(round(ln))}", stone, "stone_mid"),
+            (f"planter_cope{int(round(ln))}", cope, "stone"),
+            (f"planter_soil{int(round(ln))}", soil, "soil")]
 
 
 def m_planter_box(s=95):
@@ -650,12 +705,12 @@ def m_planter_box(s=95):
 def m_fire_pit():
     bowl = MD().lathe(0.0, 0.0, [(0.0, 32.0), (8.0, 36.0), (30.0, 52.0), (40.0, 58.0)], 28, top=False, bottom=True)
     rim = MD().tube(0.0, 0.0, 38, 44, 62, 55, 28)
-    coals = MD().cyl(0.0, 0.0, 18, 34, 54, 24)
+    coals = MD().cyl(0.0, 0.0, 18, 38, 54, 24)
     logs = MD()
     for a in (15.0, 75.0, 135.0):
         r = math.radians(a)
         logs.bar((-34 * math.cos(r), -34 * math.sin(r), 36.0), (34 * math.cos(r), 34 * math.sin(r), 38.0), 9.0)
-    flame = MD().lathe(0.0, 0.0, [(34.0, 24.0), (46.0, 15.0), (62.0, 7.0), (78.0, 1.5)], 16, top=False)
+    flame = MD().lathe(0.0, 0.0, [(38.0, 24.0), (46.0, 15.0), (62.0, 7.0), (78.0, 1.5)], 16, top=False)
     return [("fire_bowl", bowl, "black_metal"), ("fire_rim", rim, "brass"), ("fire_coal", coals, "coal"),
             ("fire_logs", logs, "dark_stone"), ("fire_flame", flame, "flame")]
 
@@ -694,22 +749,45 @@ def m_bulb():
     return [("bulb", bulb, "glow")]
 
 
+def m_candle():
+    cup = MD().lathe(0.0, 0.0, [(0.0, 7.0), (3.0, 7.5), (9.0, 6.0)], 12, top=True)
+    flame = MD().lathe(0.0, 0.0, [(9.0, 3.4), (13.0, 2.6), (17.0, 1.2), (20.0, 0.3)], 10, top=True)
+    return [("candle_cup", cup, "brass"), ("candle_flame", flame, "flame")]
+
+
+def m_lantern():
+    cage = MD()
+    cage.cyl(0.0, 0.0, 0, 4, 12, 16)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        cage.bar((10 * math.cos(a), 10 * math.sin(a), 3.0), (10 * math.cos(a), 10 * math.sin(a), 26.0), 1.2)
+    cage.cyl(0.0, 0.0, 26, 29, 4, 12)
+    cage.cyl(0.0, 0.0, 29, 31, 9, 12)
+    top = MD().lathe(0.0, 0.0, [(29.0, 14.0), (33.0, 10.0), (37.0, 3.0)], 12, top=True)
+    core = MD().lathe(0.0, 0.0, [(4.0, 7.0), (8.0, 8.5), (20.0, 8.5), (25.0, 6.0)], 12, top=True)
+    return [("lantern_cage", cage, "brass"), ("lantern_top", top, "brass"), ("lantern_glow", core, "glow")]
+
+
 def m_deck(w, d):
+    bw = 22.0
+    base = MD().box(-w / 2, w / 2, -d / 2, d / 2, 0, 2, 0.5)
     pave = MD()
-    nx = max(1, int(round(w / 110.0)))
-    ny = max(1, int(round(d / 110.0)))
-    pw, pd = w / nx, d / ny
+    ix0, ix1, iy0, iy1 = -w / 2 + bw, w / 2 - bw, -d / 2 + bw, d / 2 - bw
+    nx = max(1, int(round((ix1 - ix0) / 110.0)))
+    ny = max(1, int(round((iy1 - iy0) / 110.0)))
+    pw, pd = (ix1 - ix0) / nx, (iy1 - iy0) / ny
     for i in range(nx):
         for j in range(ny):
-            x0, y0 = -w / 2 + i * pw, -d / 2 + j * pd
-            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 0, 5, 0.4)
+            x0, y0 = ix0 + i * pw, iy0 + j * pd
+            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 2, 5, 0.4)
     border = MD()
-    bw = 22.0
     border.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 0, 6, 0.5)
     border.box(-w / 2, w / 2, d / 2 - bw, d / 2, 0, 6, 0.5)
     border.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 0, 6, 0.5)
     border.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 0, 6, 0.5)
-    return [(f"deck_pave{int(w)}x{int(d)}", pave, "stone"), (f"deck_bord{int(w)}x{int(d)}", border, "dark_stone")]
+    return [(f"deck_base{int(w)}x{int(d)}", base, "dark_stone"),
+            (f"deck_pave{int(w)}x{int(d)}", pave, "stone"),
+            (f"deck_bord{int(w)}x{int(d)}", border, "dark_stone")]
 
 
 def m_rail(w, d):
@@ -725,6 +803,7 @@ def m_rail(w, d):
         sides.append((p0, p1, pts))
     posts, shoe, top_rail = MD(), MD(), MD()
     glass = MD()
+    led = MD()
     placed_posts = set()
     for p0, p1, pts in sides:
         allpts = pts + [p1]
@@ -740,15 +819,18 @@ def m_rail(w, d):
                 shoe.box(x0, x1, a[1] - 4, a[1] + 4, 0, 13, 0.5)
                 top_rail.box(x0, x1, a[1] - 4.5, a[1] + 4.5, 106, 113, 0.8)
                 glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 13, 106, 0.3)
+                led.box(x0, x1, a[1] - 1.2, a[1] + 1.2, 113, 114.2, 0.3)
             else:
                 y0, y1 = min(a[1], b[1]) + 4, max(a[1], b[1]) - 4
                 shoe.box(a[0] - 4, a[0] + 4, y0, y1, 0, 13, 0.5)
                 top_rail.box(a[0] - 4.5, a[0] + 4.5, y0, y1, 106, 113, 0.8)
                 glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 13, 106, 0.3)
+                led.box(a[0] - 1.2, a[0] + 1.2, y0, y1, 113, 114.2, 0.3)
     for (qx, qy) in corners:
         top_rail.box(qx - 4, qx + 4, qy - 4, qy + 4, 106, 113, 0.8)
     return [(f"rail_post{int(w)}x{int(d)}", posts, "black_metal"), (f"rail_glass{int(w)}x{int(d)}", glass, "glass"),
-            (f"rail_shoe{int(w)}x{int(d)}", shoe, "black_metal"), (f"rail_top{int(w)}x{int(d)}", top_rail, "steel")]
+            (f"rail_shoe{int(w)}x{int(d)}", shoe, "black_metal"), (f"rail_top{int(w)}x{int(d)}", top_rail, "steel"),
+            (f"rail_led{int(w)}x{int(d)}", led, "glow")]
 
 
 PARTS = {}
@@ -761,6 +843,7 @@ def build_pieces():
         "stool": m_stool(), "umbrella": m_umbrella(), "planter_long": m_planter_long(),
         "planter_box": m_planter_box(), "fire_pit": m_fire_pit(), "long_table": m_long_table(),
         "bench": m_bench(), "festoon_pole": m_festoon_pole(), "bulb": m_bulb(),
+        "candle": m_candle(), "lantern": m_lantern(),
     }
     for ln in (400.0, 600.0, 800.0):
         specs[f"bar{int(ln)}"] = m_bar_counter(ln)
@@ -823,8 +906,33 @@ def bottles_on_shelf(b, cx, cy, z, yaw, ln, shelf_z, rng):
         ly = -ln / 2 + 40 + (ln - 80) * (i + 0.5) / n + rng.uniform(-6, 6)
         wx, wy = local(cx, cy, yaw, 2, ly)
         mk = BOTTLE_MATS[rng.randrange(3)]
-        b.mesh("bottle", sm, MAT[mk], wx, wy, z + shelf_z + 4, yaw, rng.uniform(0.9, 1.1), no_shadow=True)
+        # the colour is part of the part key: one ISM actor per bottle colour, not all bottles in the first colour
+        b.mesh(mk, sm, MAT[mk], wx, wy, z + shelf_z + 4, yaw, rng.uniform(0.9, 1.1), no_shadow=True)
     count("bottle_row", n)
+
+
+def planter_piece(ln):
+    """PARTS key for a planter of this length, so a planter row is tiled exactly (shrubs stay on the soil)."""
+    key = f"planter_long{int(round(ln))}"
+    if key not in PARTS:
+        PARTS[key] = [(k, mesh_of(k, md), mk) for k, md, mk in m_planter_long(ln)]
+    return key
+
+
+def sign_posts(b, cx, cy, z_deck, lx, ly, yaw, ln, z_panel_bottom):
+    """Two posts under a name-sign panel, from the deck up into it (the panel used to float)."""
+    h = z_panel_bottom + 4.0 - z_deck
+    if h <= 10.0:
+        return
+    key = f"signpost{int(ln)}x{int(round(h))}"
+    if key not in PARTS:
+        md = MD()
+        for oy in (-(ln / 2.0 - 40.0), ln / 2.0 - 40.0):
+            md.box(-3.0, 3.0, oy - 3.0, oy + 3.0, 0.0, h, 0.6)
+        PARTS[key] = [(key, mesh_of(key, md), "black_metal")]
+    for k, sm, mk in PARTS[key]:
+        b.mesh(k, sm, MAT[mk], cx + lx, cy + ly, z_deck, yaw, 1.0)
+    count("sign_post_rig")
 
 
 # ------------------------------------------------------------------ lights and text
@@ -849,7 +957,10 @@ def point_light(label, x, y, z, cd, radius, temp=2700.0):
         log(f"light {label} not made: {e}")
 
 
-def spawn_text(label, text, x, y, z, yaw, size):
+def spawn_text(label, text, x, y, z, yaw, size, max_w=None):
+    if max_w:
+        # keep the lettering on its panel: TextRender's average glyph is ~0.58 of the world size wide
+        size = min(size, max_w / (0.58 * max(1, len(text))))
     try:
         a = ea.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z),
                                       unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
@@ -894,16 +1005,23 @@ def put(b, piece, cx, cy, z, lx, ly, yaw=0.0):
 
 def planter_row(b, cx, cy, z, lx0, ly0, lx1, ly1, n, rng):
     dx, dy = lx1 - lx0, ly1 - ly0
+    seg = math.hypot(dx, dy) / n
+    yaw = 0.0 if abs(dx) >= abs(dy) else 90.0
+    piece = planter_piece(seg)
     for i in range(n):
         t = (i + 0.5) / n
         x, y = lx0 + dx * t, ly0 + dy * t
-        yaw = 0.0 if abs(dy) < 1 else 90.0
-        put(b, "planter_long", cx, cy, z, x, y, yaw)
-        ln = math.hypot(dx, dy) / n
+        put(b, piece, cx, cy, z, x, y, yaw)
         for k in range(3):
-            off = -ln / 2 + 40 + (ln - 80) * (k + 0.5) / 3
+            off = -seg / 2 + 40 + (seg - 80) * (k + 0.5) / 3
             wx, wy = local(cx + x, cy + y, yaw, off, 0)
             place_shrub(b, wx, wy, z + 54, rng.uniform(0.48, 0.60))
+
+
+def light_corners(w, d, inset=40.0):
+    """Festoon pole spots just inside the deck border (the 210 cm inset poles stood in the bar tops)."""
+    return [(-w / 2 + inset, d / 2 - inset), (w / 2 - inset, d / 2 - inset),
+            (w / 2 - inset, -d / 2 + inset), (-w / 2 + inset, -d / 2 + inset)]
 
 
 def string_lights(b, cx, cy, zroof, corners, idx):
@@ -946,7 +1064,8 @@ def build_student_bar(b, cx, cy, zground, w, d, idx, name):
     put(b, "pergola900x360", cx, cy, z, -60, -d / 2 + 205, 0.0)
     sign_y = -d / 2 + 397
     put(b, "sign420", cx, cy, z + 248, -60, sign_y, 90.0)
-    spawn_text(f"sign{idx}", name, cx - 60, cy + sign_y + 6, z + 264, 90.0, 52.0)
+    spawn_text(f"sign{idx}", name, cx - 60, cy + sign_y + 6, z + 264, 90.0, 52.0, 380.0)
+    sign_posts(b, cx, cy, z, -60, sign_y, 90.0, 420.0, z + 216)
     point_light(f"bar{idx}", cx - 60, cy + bar_y + 40, z + 245, 90.0, 850.0, 2700.0)
     fx, fy = -80, d * 0.10
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
@@ -954,16 +1073,17 @@ def build_student_bar(b, cx, cy, zground, w, d, idx, name):
     put(b, "lounge_chair", cx, cy, z, fx - 235, fy - 110, 45.0)
     put(b, "lounge_chair", cx, cy, z, fx - 235, fy + 110, -45.0)
     put(b, "side_table", cx, cy, z, fx + 240, fy + 170, 0.0)
+    put(b, "lantern", cx, cy, z + 57, fx + 240, fy + 170, 0.0)
     point_light(f"fire{idx}", cx + fx, cy + fy, z + 110, 65.0, 700.0, 2200.0)
     for (tx_, ty_) in ((w / 2 - 330, -d * 0.16), (w / 2 - 330, d * 0.30)):
         put(b, "dining_table", cx, cy, z, tx_, ty_, 0.0)
+        put(b, "candle", cx, cy, z + 78, tx_, ty_, 0.0)
         for a in (40.0, 140.0, 220.0, 320.0):
             chx, chy = local(0.0, 0.0, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
             put(b, "dining_chair", cx, cy, z, tx_ + chx, ty_ + chy, a + 180.0)
-        put(b, "umbrella", cx, cy, z, tx_ - 150, ty_ + 150, 0.0)
+        put(b, "umbrella", cx, cy, z, tx_ - 212, ty_, 0.0)
     planter_row(b, cx, cy, z, -w / 2 + 330, d / 2 - 105, w / 2 - 330, d / 2 - 105, 2, rng)
-    string_lights(b, cx, cy, zground, [(-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210),
-                                       (w / 2 - 210, -d / 2 + 210), (-w / 2 + 210, -d / 2 + 210)], 100 + idx)
+    string_lights(b, cx, cy, zground, light_corners(w, d), 100 + idx)
 
 
 def build_quad_court(b, cx, cy, zground, w, d, idx, name):
@@ -974,21 +1094,23 @@ def build_quad_court(b, cx, cy, zground, w, d, idx, name):
     count("deck")
     for sx in (-w / 4, w / 4):
         put(b, "long_table", cx, cy, z, sx, 0, 0.0)
+        put(b, "candle", cx, cy, z + 79, sx, 0, 0.0)
         put(b, "umbrella", cx, cy, z, sx, -260, 0.0)
         put(b, "umbrella", cx, cy, z, sx, 260, 0.0)
     put(b, "bar400", cx, cy, z, -w / 2 + 260, -d / 2 + 220, 0.0)
     put(b, "backbar400", cx, cy, z, -w / 2 + 115, -d / 2 + 220, 0.0)
     for i in range(3):
-        put(b, "stool", cx, cy, z, -w / 2 + 385, -d / 2 + 90 + i * 130, 180.0)
+        put(b, "stool", cx, cy, z, -w / 2 + 350, -d / 2 + 90 + i * 130, 180.0)
     for sz_ in (62, 112, 162):
         bottles_on_shelf(b, cx - w / 2 + 115, cy - d / 2 + 220, z, 0.0, 400.0, sz_, rng)
     put(b, "sign420", cx, cy, z + 248, -w / 2 + 190, -d / 2 + 220, 0.0)
-    spawn_text(f"sign{idx}", name, cx - w / 2 + 196, cy - d / 2 + 220, z + 264, 0.0, 48.0)
+    spawn_text(f"sign{idx}", name, cx - w / 2 + 196, cy - d / 2 + 220, z + 264, 0.0, 48.0, 380.0)
+    sign_posts(b, cx, cy, z, -w / 2 + 190, -d / 2 + 220, 0.0, 420.0, z + 216)
     point_light(f"kiosk{idx}", cx - w / 2 + 260, cy - d / 2 + 220, z + 230, 70.0, 750.0, 2700.0)
     planter_row(b, cx, cy, z, -w / 2 + 200, d / 2 - 105, w / 2 - 200, d / 2 - 105, 2, rng)
-    planter_row(b, cx, cy, z, -w / 2 + 105, -d / 2 + 200, -w / 2 + 105, d / 2 - 200, 2, rng)
-    string_lights(b, cx, cy, zground, [(-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210),
-                                       (w / 2 - 210, -d / 2 + 210), (-w / 2 + 210, -d / 2 + 210)], 200 + idx)
+    # the west row starts past the back bar (it used to run through it)
+    planter_row(b, cx, cy, z, -w / 2 + 105, -d / 2 + 430, -w / 2 + 105, d / 2 - 200, 2, rng)
+    string_lights(b, cx, cy, zground, light_corners(w, d), 200 + idx)
 
 
 def build_dorm_lounge(b, cx, cy, zground, w, d, idx, name):
@@ -1002,18 +1124,19 @@ def build_dorm_lounge(b, cx, cy, zground, w, d, idx, name):
     put(b, "sofa", cx, cy, z, -250, 0, 0.0)
     put(b, "lounge_chair", cx, cy, z, 0, -230, 90.0)
     put(b, "lounge_chair", cx, cy, z, 0, 230, -90.0)
-    put(b, "coffee_table", cx, cy, z, 0, 0, 0.0)
+    put(b, "coffee_table", cx, cy, z, 140, 0, 0.0)
     put(b, "side_table", cx, cy, z, 250, 170, 0.0)
+    put(b, "lantern", cx, cy, z + 57, 250, 170, 0.0)
     point_light(f"fire{idx}", cx, cy, z + 110, 65.0, 700.0, 2200.0)
     put(b, "bar400", cx, cy, z, -w / 2 + 260, -d / 2 + 220, 90.0)
-    put(b, "backbar400", cx, cy, z, -w / 2 + 115, -d / 2 + 220, 90.0)
+    put(b, "backbar400", cx, cy, z, -w / 2 + 260, -d / 2 + 73, 90.0)
     for i in range(3):
-        put(b, "stool", cx, cy, z, -w / 2 + 385, -d / 2 + 90 + i * 130, -90.0)
-    put(b, "sign420", cx, cy, z + 248, -w / 2 + 190, -d / 2 + 220, 90.0)
-    spawn_text(f"sign{idx}", name, cx - w / 2 + 190, cy - d / 2 + 226, z + 264, 90.0, 44.0)
+        put(b, "stool", cx, cy, z, -w / 2 + 130 + i * 130, -d / 2 + 325, -90.0)
+    put(b, "sign420", cx, cy, z + 248, -w / 2 + 260, -d / 2 + 382, 90.0)
+    spawn_text(f"sign{idx}", name, cx - w / 2 + 260, cy - d / 2 + 388, z + 264, 90.0, 44.0, 380.0)
+    sign_posts(b, cx, cy, z, -w / 2 + 260, -d / 2 + 382, 90.0, 420.0, z + 216)
     planter_row(b, cx, cy, z, -w / 2 + 200, d / 2 - 105, w / 2 - 200, d / 2 - 105, 2, rng)
-    string_lights(b, cx, cy, zground, [(-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210),
-                                       (w / 2 - 210, -d / 2 + 210), (-w / 2 + 210, -d / 2 + 210)], 300 + idx)
+    string_lights(b, cx, cy, zground, light_corners(w, d), 300 + idx)
 
 
 def build_rooftop_cafe(b, cx, cy, zroof, w, d, idx, name):
@@ -1031,10 +1154,12 @@ def build_rooftop_cafe(b, cx, cy, zroof, w, d, idx, name):
         put(b, "stool", cx, cy, z, -w / 2 + 340, -d * 0.20 - 130 + i * 130, 180.0)
     for sz_ in (62, 112, 162):
         bottles_on_shelf(b, cx - w / 2 + 70, cy - d * 0.20, z, 0.0, 400.0, sz_, rng)
-    for oy in (-170, 170):
+    for oy in (-260, 260):
         put(b, "festoon_pole", cx, cy, z, -w / 2 + 140, -d * 0.20 + oy, 0.0)
     put(b, "sign420", cx, cy, z + 252, -w / 2 + 140, -d * 0.20, 0.0)
-    spawn_text(f"sign{idx}", name, cx - w / 2 + 146, cy - d * 0.20, z + 268, 0.0, 48.0)
+    spawn_text(f"sign{idx}", name, cx - w / 2 + 146, cy - d * 0.20, z + 268, 0.0, 48.0, 380.0)
+    sign_posts(b, cx, cy, z, -w / 2 + 140, -d * 0.20, 0.0, 420.0, z + 220)
+    log("  rooftop sign: festoon poles moved from y +-170 to +-260 (they passed through the sign panel)")
     point_light(f"bar{idx}", cx - w / 2 + 300, cy - d * 0.20, z + 210, 70.0, 750.0, 2700.0)
     fx, fy = w * 0.12, d * 0.14
     put(b, "fire_pit", cx, cy, z, fx, fy, 0.0)
@@ -1044,16 +1169,16 @@ def build_rooftop_cafe(b, cx, cy, zroof, w, d, idx, name):
     point_light(f"fire{idx}", cx + fx, cy + fy, z + 110, 65.0, 700.0, 2200.0)
     for (tx_, ty_) in ((w / 2 - 360, d * 0.28), (w * 0.02, -d / 2 + 380)):
         put(b, "dining_table", cx, cy, z, tx_, ty_, 0.0)
+        put(b, "candle", cx, cy, z + 78, tx_, ty_, 0.0)
         for a in (40.0, 140.0, 220.0, 320.0):
             chx, chy = local(0.0, 0.0, 0.0, 108 * math.cos(math.radians(a)), 108 * math.sin(math.radians(a)))
             put(b, "dining_chair", cx, cy, z, tx_ + chx, ty_ + chy, a + 180.0)
-        put(b, "umbrella", cx, cy, z, tx_ - 150, ty_ + 150, 0.0)
-    for py_ in (d / 2 - 260, -d / 2 + 260):
-        put(b, "planter_box", cx, cy, z, w / 2 - 330, py_, 0.0)
-        place_palm(b, cx + w / 2 - 330, cy + py_, z + 52, 0.55)
+        put(b, "umbrella", cx, cy, z, tx_ - 212, ty_, 0.0)
+    for px_ in (-(w / 2 - 330), w / 2 - 330):
+        put(b, "planter_box", cx, cy, z, px_, 0.0, 0.0)
+        place_palm(b, cx + px_, cy, z + 54, 0.55)
     planter_row(b, cx, cy, z, -w / 2 + 330, d / 2 - 105, w / 2 - 330, d / 2 - 105, 2, rng)
-    string_lights(b, cx, cy, zroof, [(-w / 2 + 210, d / 2 - 210), (w / 2 - 210, d / 2 - 210),
-                                     (w / 2 - 210, -d / 2 + 210), (-w / 2 + 210, -d / 2 + 210)], 400 + idx)
+    string_lights(b, cx, cy, zroof, light_corners(w, d), 400 + idx)
 
 
 # ------------------------------------------------------------------ ground + roofs
@@ -1127,12 +1252,29 @@ def try_ground_venue(clear, b, cx, cy, w, d, kind, idx, name, zcap=None):
     return True
 
 
+def street_level(clear, rect):
+    """Ground at the block line (street/walk), not on the roofs inside it: the lowest perimeter sample."""
+    x0, x1, y0, y1 = rect
+    zs = []
+    for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+        for (x, y) in ((x0 + (x1 - x0) * t, y0), (x0 + (x1 - x0) * t, y1),
+                      (x0, y0 + (y1 - y0) * t), (x1, y0 + (y1 - y0) * t)):
+            g = clear.ground(x, y)
+            if g is not None:
+                zs.append(g)
+    return min(zs) if zs else None
+
+
 def find_library_roof(clear, blocks):
     cands = []
     for bl in blocks:
         try:
             x0, x1, y0, y1 = OP.block(bl)
         except Exception:  # noqa: BLE001
+            continue
+        g = street_level(clear, (x0, x1, y0, y1))
+        if g is None:
+            log(f"block {bl}: no street ground traced, no roof from it")
             continue
         nx = max(1, int((x1 - x0 - 2 * INSET) / ROOF_STEP))
         ny = max(1, int((y1 - y0 - 2 * INSET) / ROOF_STEP))
@@ -1143,8 +1285,7 @@ def find_library_roof(clear, blocks):
                 z, who = trace_top(clear, x, y)
                 if z is None or not who.startswith("cmpx_"):
                     continue
-                g = clear.ground(x, y)
-                if g is None or z < g + ROOF_MIN_UP:
+                if z < g + ROOF_MIN_UP:
                     continue
                 good = 0
                 lib = "lib_" in who
@@ -1166,10 +1307,8 @@ def try_roof_venue(clear, b, x, y, z, w, d, idx, name):
     if not clear.is_clear(x0, x1, y0, y1, z + 1.0, z + 700.0, margin=ROOF_MARGIN,
                           what=f"rooftop {name} at ({x:.0f},{y:.0f},{z:.0f})"):
         return False
-    for k in range(12):
-        rr = math.hypot(w, d) / 2.0 if k < 8 else math.hypot(w, d) / 4.0
-        a = math.radians(k * 45.0 if k < 8 else (k - 8) * 90.0 + 45.0)
-        zn, who = trace_top(clear, x + rr * math.cos(a), y + rr * math.sin(a))
+    for (dx, dy) in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)):
+        zn, who = trace_top(clear, x + dx * w / 2.0, y + dy * d / 2.0)
         if zn is None or abs(zn - z) > FLAT_TOL or not who.startswith("cmpx_"):
             log(f"skip rooftop {name}: roof not flat under venue edge")
             return False
@@ -1267,12 +1406,20 @@ def run():
             log(f"block {bl}: no clear ground venue fit")
             continue
 
-    # 3) if the rooftop still missing, retry on the best roof with a smaller deck
-    if not roof_made and made < MAX_VENUES and roofs:
-        (is_lib, z, x, y, who) = roofs[0]
-        if try_roof_venue(clear, b, x, y, z, 1400.0, 1200.0, made, next_name()):
-            made += 1
-            log(f"  fallback rooftop on {who}")
+    # 3) if the rooftop still missing, retry the smaller deck on each roof candidate
+    if not roof_made and made < MAX_VENUES:
+        for (is_lib, z, x, y, who) in roofs:
+            if made >= MAX_VENUES:
+                break
+            if try_roof_venue(clear, b, x, y, z, 1400.0, 1200.0, made, next_name()):
+                made += 1
+                log(f"  fallback rooftop on {who}")
+                break
+
+    log("photoreal pass moves: dorm bar/back-bar/stools/sign re-oriented and the coffee table moved out of the "
+        "fire pit; planter rows tiled by segment length (the quad west row starts past the back bar); quad "
+        "stools in front of the counter; umbrellas 212 cm from their table centres; festoon poles 40 cm in from "
+        "the deck border; rooftop sign poles moved from y +-170 to +-260; rooftop palms on their soil")
 
     b.flush()
     log("placed: " + (", ".join(f"{k} {v}" for k, v in sorted(placed.items())) or "nothing"))
