@@ -1,4 +1,4 @@
-"""fix_rw_keepout (job 339 of the office swarm).
+"""rw_keepout: the River Walk keep-out helper and audit (job 339 of the office swarm; renamed from fix_rw_keepout by Bridget).
 
 Ryan's request (SWARM.md row 339, word for word): "River Walk keep-out: no trees or
 palms in the river channel, walkways or inlet, and nothing on Bay Drive where the road
@@ -29,8 +29,8 @@ Instead this script is the single-script, additions-only enforcement of the same
 - It defines `rw_keepout(x, y)` / `rw_keepout_why(x, y)` here, from the same constants
   those scripts use (`district_plan.INLET/FALLS_Y/RING/LOOP_C/OUTER_PLOTS/ISLAND_PLOTS`
   and `rw_banks.ROAD_X/ROAD_Y`, cited not imported: importing `rw_banks.py` would run
-  its whole build on import). Owner scripts can later `import fix_rw_keepout` and call
-  `fix_rw_keepout.rw_keepout(x, y)` with no side effects (the audit below only runs as
+  its whole build on import). Owner scripts `import rw_keepout as RWK` and call
+  `RWK.rw_keepout(x, y)` with no side effects (the audit below only runs as
   `__main__`).
 - When run, it audits the level: every visible vegetation instance (tree/palm/shrub,
   whatever its prefix) and every actor standing in the road-bridge box is tested
@@ -44,8 +44,8 @@ bridge box on road_bay_drive (x 5800..11200, y -12200..-10000 with the 3 m margi
 Label prefix `rwkx_`, no level folder (row 339: `none (script fixes)`).
 
 Run in the live editor (PC session only):
-    py "Scripts/fix_rw_keepout.py"
-Log: fix_rw_keepout.txt next to this script.
+    py "Scripts/rw_keepout.py"
+Log: rw_keepout.txt next to this script.
 """
 
 import math
