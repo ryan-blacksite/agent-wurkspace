@@ -287,6 +287,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 366 | `amen_oldtown` | Apartment amenities (add-only): Old Town apartments: courtyard pools with tiled edges, rooftop terraces with plunge pools and pergolas | `amolx_` | `City/Amenities/OldTown` | 113 (PC order) | done |
 | 367 | `amen_techpark` | Apartment amenities (add-only): Tech Park apartments: sky gardens and rooftop infinity pools on the towers, a resident wave pool with a beach | `amtpx_` | `City/Amenities/TechPark` | 116 (PC order) | done |
 | 368 | `amen_wellness` | Apartment amenities (add-only): Wellness District residences: terraced thermal pools, a hot-spring grotto, cliff-edge infinity pools, cabanas | `amspx_` | `City/Amenities/Wellness` | 118 (PC order) | done |
+| 369 | `par_sky_pools` | Glass-bottom sky pools spanning between two downtown towers, two or three of them, with sky decks, loungers and a bar at each end | `pskx_` | `City/Paradise/SkyPools` |  | open |
+| 370 | `par_tropical_trails` | Hawaii-style jungle garden trails in the big parks: waterfalls into koi ponds, stone paths, tiki-lit bridges, a hidden garden bar | `ptrx_` | `City/Paradise/Trails` |  | open |
+| 371 | `par_island_clubs` | Two or three small islands in the bay with day clubs: sand, palms, pools, cabanas, a pier for boats; boats moored at each | `pisx_` | `City/Paradise/Islands` |  | open |
+| 372 | `par_party_barges` | Floating bars and party barges moored in the bay and marina: lit decks, lounge seating, a dance floor, string lights | `pbgx_` | `City/Paradise/Barges` |  | open |
+| 373 | `par_hilltop_lookouts` | Athens-style lookout terraces on the coast hills: white stone terraces with rooftop-style bars, pergolas and views of the city | `phlx_` | `City/Paradise/Lookouts` |  | open |
+| 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | open |
+| 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1904,6 +1911,16 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Paradise hangouts (369-375, Dec 13): add-only
+More of Ryan's utopia rule ("Dubai + Vegas + Miami + bougie Chicago + Rodeo Drive + Hawaii paradise ... loaded with places
+to hang out"), in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before every
+piece, stand on `clear.ground(x, y)` (on the water's surface for 371-372), invented names, no people, no real brands,
+no browns on furniture. Never build on Ryan's tower or inside another job's footprint; skip and log instead. 369 goes on
+roofs found the way `city_rooftops.py` finds them, never on Ryan's tower. 371-372 keep clear of shipping lanes, the
+port piers and the marina berths; 371's islands are new land pieces in the bay, kept off the River Walk inlet and keep-
+out (`rw_keepout.py`). 375 reads the avenues from `outskirts_plan.py`. Every RULES.md pass holds (bug pass, cleanup pass,
+photoreal bar, cross-check by another AI family).
+
 ### Ring 3 life (349-359, Dec 13): add-only
 Layer 2 for ring 3, the same way Ring 2 life (143-150) was done: what stands on and between the buildings 190-198 put up,
 loaded with places to hang out (Ryan's utopia rule). Read that district's script first (`r3_lakeside.py` etc.) and
