@@ -39,6 +39,10 @@ towx_ tower that stood on these blocks is replaced by design, so towx_ labels ne
 skips that tower (logged). Plaza surfacing under 40 cm is ground, not an obstacle, per city_clear.
 No people, no real brands, no new lights that cast shadows (emissive only; the kit's own interior lights are kept).
 
+Fix (job 159, fix_city_hq_kit, Dec 13): the roof railing follows the final tier's chamfered roof outline instead of a
+plain rectangle. The bronze tower's roof corners are cut 250 cm, so the rectangle's corner posts stood past the slab
+in mid-air; the railing now has a diagonal run across each chamfer, with the posts and both rails on the slab.
+
 Removes: only actors labelled hqk_*. Safe to re-run. Never saves anything.
 Run in the live editor:   py "Scripts/city_hq_kit.py"
 Log: city_hq_kit.txt next to this script.
@@ -204,36 +208,45 @@ def detail_lobby_cove(t):
                   collide=False, shadow=False)
 
 
+def roof_outline(ft, inset):
+    """The final tier's roof edge inset by `inset`, following the chamfered corners: a closed polygon of (u, v)
+    points in the tower frame (4 points for a square tier, 8 when the corners are chamfered). The diagonal runs are
+    offset perpendicular to the chamfer, so every vertex stands on the roof slab."""
+    u0, u1 = ft.u0 + inset, ft.u1 - inset
+    v0, v1 = ft.v0 + inset, ft.v1 - inset
+    g = inset * (math.sqrt(2.0) - 1.0)          # how far an inset diagonal meets the inset side from the corner
+    if ft.c < inset - g:                        # square, or a chamfer the inset swallows whole
+        return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    return [(ft.u0 + ft.c + g, v0), (ft.u1 - ft.c - g, v0),
+            (u1, ft.v0 + ft.c + g), (u1, ft.v1 - ft.c - g),
+            (ft.u1 - ft.c - g, v1), (ft.u0 + ft.c + g, v1),
+            (u0, ft.v1 - ft.c - g), (u0, ft.v0 + ft.c + g)]
+
+
 def detail_roof_trim(t):
-    """Chrome guard railing round the final-tier roof (posts through both rails, tops above the top rail so no two
-    faces are coplanar) and, except on the lantern variant, two exhaust cowls standing on the lift overrun.
+    """Chrome guard railing along the final-tier roof outline (posts through both rails, tops above the top rail so no
+    two faces are coplanar) and, except on the lantern variant, two exhaust cowls standing on the lift overrun.
     Returns (posts, rails, cowls)."""
     pt, m = t.pt, t.m
     ft = t.final_tier()
     inset = 55.0 if t.spec["top"] == "lantern" else 70.0
-    u0, u1 = ft.u0 + inset, ft.u1 - inset
-    v0, v1 = ft.v0 + inset, ft.v1 - inset
     FR = t.FR
     posts = rails = cowls = 0
-    sides = [(u0, v0, u1, v0), (u1, v0, u1, v1), (u1, v1, u0, v1), (u0, v1, u0, v0)]
-    for (au, av, bu, bv) in sides:
-        length = abs(bu - au) + abs(bv - av)
-        k = max(1, int(round(length / 150.0)))
-        for i in range(k):                       # span posts; corners are added once below
-            u = au + (bu - au) * i / k
-            v = av + (bv - av) * i / k
+    outline = roof_outline(ft, inset)
+    for k, p in enumerate(outline):
+        q = outline[(k + 1) % len(outline)]
+        du, dv = q[0] - p[0], q[1] - p[1]
+        length = math.hypot(du, dv)
+        n = max(1, int(round(length / 150.0)))
+        for i in range(n):                       # one post per span start: a corner is the next run's start, added once
+            u, v = p[0] + du * i / n, p[1] + dv * i / n
             pt.box("railpost", m["chrome"], u - 3, u + 3, v - 3, v + 3, FR, FR + 110.0)
             posts += 1
-        if au == bu:
-            pt.box("rail", m["chrome"], au - 4, au + 4, min(av, bv), max(av, bv), FR + 96.0, FR + 104.0)
-            pt.box("rail", m["chrome"], au - 2.5, au + 2.5, min(av, bv), max(av, bv), FR + 52.0, FR + 56.0)
-        else:
-            pt.box("rail", m["chrome"], min(au, bu), max(au, bu), av - 4, av + 4, FR + 96.0, FR + 104.0)
-            pt.box("rail", m["chrome"], min(au, bu), max(au, bu), av - 2.5, av + 2.5, FR + 52.0, FR + 56.0)
+        mx, my = pt.wxy((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0)
+        yaw = pt.wdir_yaw(du, dv)
+        pt.rbox("rail", m["chrome"], mx, my, FR + 96.0, FR + 104.0, length, 8.0, yaw)
+        pt.rbox("rail", m["chrome"], mx, my, FR + 52.0, FR + 56.0, length, 4.0, yaw)
         rails += 2
-    for (cu, cv) in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
-        pt.box("railpost", m["chrome"], cu - 3, cu + 3, cv - 3, cv + 3, FR, FR + 110.0)
-        posts += 1
     if t.spec["top"] != "lantern":
         lu0, lu1, lv0, lv1 = t.lift
         uc, vc = (lu0 + lu1) / 2.0, (lv0 + lv1) / 2.0
