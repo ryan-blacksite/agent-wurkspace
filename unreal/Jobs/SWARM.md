@@ -152,7 +152,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 231 | `cl_bay_drive` | Cleanup: Bay Drive: asphalt, kerbs and lane lines under the cars | `cl231x_` | `City/Cleanup/Bayfront` | | done |
 | 232 | `cl_rw_edge` | Cleanup: River Walk: clean kerbed paving edge, no grass on the ring walk | `cl232x_` | `City/Cleanup/RiverWalk` | | done |
 | 233 | `cl_rw_blank_paving` | Cleanup: River Walk: fill the blank paving east of the ring | `cl233x_` | `City/Cleanup/RiverWalk` | | done |
-| 234 | `cl_park_tree_spacing_r` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 234 | `cl_park_tree_spacing_r` | Cleanup: Bayfront park: space the trees so crowns stand clear | `cl234x_` | `City/Cleanup/Bayfront` |  | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 235 | `cl_palms` | Cleanup: Harbor palms: full fronds and rough bark | `cl235x_` | `City/Cleanup/Planting` | | done |
 | 236 | `cl_bay_water` | Cleanup: Bay water: smooth waves and reflections, no repeating streaks | `cl236x_` | `City/Cleanup/Water` | | done |
 | 237 | `cl_up_streets` | Cleanup: Uptown: streets between all blocks | `cl237x_` | `City/Cleanup/Uptown` | | held: re-check after the grade (#376) and the PC re-runs |
@@ -179,7 +179,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 258 | `cl_hill_triangles` | Cleanup: Hills: smooth slopes, no giant flat faces (PC Claude session only: landscape) | `cl258x_` | `City/Cleanup/Land` | | queued (PC) |
 | 259 | `cl_hill_dirt` | Cleanup: Brown hills: grass, scrub, trees and rock (PC Claude session only: landscape) | `cl259x_` | `City/Cleanup/Land` | | queued (PC) |
 | 260 | `cl_hill_yellow` | Cleanup: Southern hills: grass, plants and rocks (PC Claude session only: landscape) | `cl260x_` | `City/Cleanup/Land` | | queued (PC) |
-| 261 | `cl_boulders_r` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 261 | `cl_boulders_r` | Cleanup: Hills: textured boulders set into the ground | `cl261x_` | `City/Cleanup/Land` |  | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
 | 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | done |
 | 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | done |
 | 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | done |
