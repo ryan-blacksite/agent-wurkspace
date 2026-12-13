@@ -1,4 +1,17 @@
-"""Job 88 `strip_life`: street life on the Strip's boulevard (the south district's night out).
+"""Job 124 `fix_strip_life`: review fixes on job 88 `strip_life.py` (base: main, same prefix `stl_`).
+
+SWARM.md fix list, word for word:
+"(a) taxis, the limo loop and travel lanes face the wrong way. We drive on the right as `street_traffic.py`
+does: +x traffic on the +y (north) half of the street. (b) palm checks and claims cover only 200 x 200 cm;
+cover the frond reach (fronds 300-380 cm plus lean)."
+
+What changes, and nothing else:
+- (a) eastbound (+x, yaw 0) cars, taxis and limos now run on the north half (LANE_E/PARK_N), westbound
+  (yaw 180) on the south half (LANE_W/PARK_S); the limo row test now treats S5 as the south side
+  (ROWS_OUT S5 is south of the boulevard, S4 north of it), and each row's marquee stands on its own
+  side's sidewalk (S4 north, S5 south; the old test had them swapped).
+- (b) palm clearance/claim boxes grow from 200 cm to PALM_BOX 900 cm squares, covering the 300-380 cm
+  fronds plus lean (~430 cm worst case); the grade check stays on the 200 cm trunk base.
 
 SWARM.md job table, row 88, word for word:
 "The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms"
@@ -129,7 +142,13 @@ BLVD_X0, BLVD_X1 = -88000.0, -7500.0                            # inside the wes
 KERB_S, KERB_N = BLVD_Y0 + 500.0, BLVD_Y1 - 500.0               # kerb faces: -49000, -47000
 WALK_S, WALK_N = (BLVD_Y0 + KERB_S) / 2.0, (KERB_N + BLVD_Y1) / 2.0   # sidewalk centre lines
 PARK_S, PARK_N = KERB_S + 145.0, KERB_N - 145.0                 # parked-car centres (145 cm off the kerb face)
-LANE_E, LANE_W = -48300.0, -47700.0                             # travel-lane centres (heading +x / -x)
+# Fix 124(a): drive on the right as street_traffic.py does (DRIVE_RIGHT: +y is to the right of +x),
+# so +x (eastbound) traffic keeps to the +y (north) half. LANE_E is the eastbound lane on the north
+# half, LANE_W the westbound lane on the south half; parked rows use the same yaw as their side.
+LANE_E, LANE_W = -47700.0, -48300.0                             # travel-lane centres (heading +x / -x)
+PALM_BOX = 900.0          # fix 124(b): clearance/claim square for a palm (fronds reach 300-380 cm plus lean,
+                          # ~430 cm worst case, so a 900 cm box covers the crown; the grade check stays on the
+                          # 200 cm trunk base, which is the part that must stand flat)
 JX_KEEP = 1500.0        # nothing within this of an avenue's edge (intersections stay clear)
 XING_KEEP = 1000.0      # no sidewalk piece within this of an avenue's edge (crossings stay clear)
 GRADE_CAR = 60.0        # most ground rise under a car footprint, or it is skipped
@@ -553,7 +572,7 @@ def run():
         z0 = site_heights(_clear, x, y, 200.0, 200.0, 0.0, GRADE_WALK, f"palm at {x:.0f}")
         if z0 is None:
             continue
-        x0, x1, y0, y1 = rect_bounds(x, y, 200.0, 200.0, 0.0)
+        x0, x1, y0, y1 = rect_bounds(x, y, PALM_BOX, PALM_BOX, 0.0)
         if not _clear.is_clear(x0, x1, y0, y1, z0 - 40.0, z0 + 1100.0, margin=30.0, what=f"palm at {x:.0f}"):
             continue
         _clear.claim(x0, x1, y0, y1, z0 - 40.0, z0 + 1100.0)
@@ -578,7 +597,9 @@ def run():
         if near_avenue(mx, edges, wide=False):
             log(f"skip marquee on {block}: block centre in a crossing")
             continue
-        y = KERB_S - 100.0 if row == "S4" else KERB_N + 100.0
+        # Fix 124(a): S4 blocks are north of the boulevard (ROWS_OUT S4 -46500..-37500) and S5 south
+        # of it (S5 -58500..-49500), so each row's marquee stands on its own side's sidewalk.
+        y = KERB_N + 100.0 if row == "S4" else KERB_S - 100.0
         z0 = site_heights(_clear, mx, y, 760.0, 190.0, 0.0, GRADE_WALK, f"marquee on {block}")
         if z0 is None:
             continue
@@ -588,7 +609,7 @@ def run():
                 zc = site_heights(_clear, mx + sx, y, 200.0, 200.0, 0.0, GRADE_WALK, f"marquee palm on {block}")
                 if zc is None:
                     continue
-                gx0, gx1, gy0, gy1 = rect_bounds(mx + sx, y, 200.0, 200.0, 0.0)
+                gx0, gx1, gy0, gy1 = rect_bounds(mx + sx, y, PALM_BOX, PALM_BOX, 0.0)
                 if not _clear.is_clear(gx0, gx1, gy0, gy1, zc - 40.0, zc + 1100.0, margin=30.0,
                                        what=f"marquee palm on {block}"):
                     continue
@@ -622,7 +643,7 @@ def run():
         if not near_avenue(x, edges, wide=True):
             south = (k % 2 == 0)
             y = PARK_S if south else PARK_N
-            yaw = 0.0 if south else 180.0
+            yaw = 180.0 if south else 0.0  # fix 124(a): drive on the right: +x on the north half
             car_spots += 1
             z0 = site_heights(_clear, x, y, 600.0, 300.0, yaw, GRADE_CAR, f"taxi at {x:.0f}")
             if z0 is not None and car(batch, x, y, z0, yaw, paints_taxi[k % len(paints_taxi)], taxi=True):
@@ -647,9 +668,9 @@ def run():
         lx = min(max((bx0 + bx1) / 2.0 + 1200.0, BLVD_X0 + 500.0), BLVD_X1 - 500.0)
         if near_avenue(lx, edges, wide=True):
             continue
-        south = (row == "S4")
+        south = (row == "S5")  # fix 124(a): S5 blocks are south of the boulevard, S4 north of it
         y = PARK_S if south else PARK_N
-        yaw = 0.0 if south else 180.0
+        yaw = 180.0 if south else 0.0  # drive on the right: +x on the north half, -x on the south half
         z0 = site_heights(_clear, lx, y, 860.0, 300.0, yaw, GRADE_CAR, f"limo on {block}")
         if z0 is None:
             continue
@@ -662,7 +683,7 @@ def run():
         if near_avenue(lx, edges, wide=True):
             continue
         east = (i % 2 == 0)
-        y = LANE_E if east else LANE_W
+        y = LANE_E if east else LANE_W  # fix 124(a): eastbound (+x) runs on the north half (LANE_E)
         yaw = 0.0 if east else 180.0
         z0 = site_heights(_clear, lx, y, 600.0, 300.0, yaw, GRADE_CAR, f"lane car {i}")
         if z0 is None:
