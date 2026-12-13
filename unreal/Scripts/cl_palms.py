@@ -105,7 +105,7 @@ MARGIN = 30.0
 
 
 def in_rects(x, y):
-    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in RECTS)
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, x1, y0, y1 in RECTS)
 
 
 def in_forbidden(x, y):
