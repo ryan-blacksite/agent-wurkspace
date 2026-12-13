@@ -172,8 +172,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 251 | `cl_hill_empty` | Cleanup: Hillside: build the blocks on graded land | `cl251x_` | `City/Cleanup/Hillside` | | held: re-check after the grade (#376) and the PC re-runs |
 | 252 | `cl_sports_boxes` | Cleanup: Sports Quarter F-S8/G-S8: real sports buildings instead of seven cubes | `cl252x_` | `City/Cleanup/Sports` | | open |
 | 253 | `cl_gardens_paths` | Cleanup: Garden District H-S1/H-S2: level ground, whole paths | `cl253x_` | `City/Cleanup/Gardens` | | held: re-check after the grade (#376) and the PC re-runs |
-| 254 | `cl_gardens_white_box` | Cleanup: Garden District H-S4: windows, doors and detail on the white box | `cl254x_` | `City/Cleanup/Gardens` | | open |
-| 255 | `cl_techpark_lots` | Cleanup: Tech Park: office and lab buildings on whole paving | `cl255x_` | `City/Cleanup/TechPark` | | open |
+| 254 | `cl_gardens_white_box` | Cleanup: Garden District H-S4: windows, doors and detail on the white box | `cl254x_` | `City/Cleanup/Gardens` | | done |
+| 255 | `cl_techpark_lots` | Cleanup: Tech Park: office and lab buildings on whole paving | `cl255x_` | `City/Cleanup/TechPark` | | done |
 | 256 | `cl_blue_void` | Cleanup: Outskirts: land or sea to the horizon, ground under every block (PC Claude session only: landscape) | `cl256x_` | `City/Cleanup/Land` | | queued (PC) |
 | 257 | `cl_land_gap` | Cleanup: Outskirts: join the two land pieces at x -100000, y -3000 (PC Claude session only: landscape) | `cl257x_` | `City/Cleanup/Land` | | queued (PC) |
 | 258 | `cl_hill_triangles` | Cleanup: Hills: smooth slopes, no giant flat faces (PC Claude session only: landscape) | `cl258x_` | `City/Cleanup/Land` | | queued (PC) |
@@ -183,7 +183,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 262 | `cl_garden_flank` | Cleanup: Hilltop gardens flank: planted slope or retaining wall, no bare stripes | `cl262x_` | `City/Cleanup/Land` | | done |
 | 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | done |
 | 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | done |
-| 265 | `hang_rooftops` | Hangout layer (add-only): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars on the downtown tower and real-building roofs | `hrtx_` | `City/Hangout/Downtown` | 33 (PC order) | open |
+| 265 | `hang_rooftops` | Hangout layer (add-only): Downtown rooftop bars: Athens-style view terraces, lounges, pool decks and cocktail bars on the downtown tower and real-building roofs | `hrtx_` | `City/Hangout/Downtown` | 33 (PC order) | done |
 | 266 | `hang_business` | Hangout layer (add-only): Business District street life: cafe patios, wine bars, lounge terraces with fire pits, seating clusters in the plazas | `hbzx_` | `City/Hangout/Business` | 219 (PC order) | open |
 | 267 | `hang_riverwalk` | Hangout layer (add-only): River Walk: waterside bars and lounges on the walkways, a floating deck bar, an island plaza lounge, bank-top terraces | `hrwx_` | `City/Hangout/RiverWalk` | 56, 57, 58 (PC order) | open |
 | 268 | `hang_strip` | Hangout layer (add-only): The Strip nightlife (Vegas): club entries with rope lines, neon bar fronts, rooftop pool clubs on the hotels, lounge patios | `hstx_` | `City/Hangout/Strip` | 36, 241 (PC order) | open |
