@@ -14,6 +14,31 @@ and keep clear of every earlier paradise and hangout job's pieces (read their pr
 RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check by another AI family). No final
 pass."
 
+Photoreal pass (job 598, Dec 13), edited in place: same prefix, folder and placements. What changed:
+- Materials and thickness: real construction layers instead of single slabs - a granite base course and a
+  projecting stone coping on the median kerbs; a recessed entry with a stone step, brass threshold and a
+  layered fascia with brass beads and a projecting cornice on the shopfronts; a granite plinth and a
+  two-step cap on the boulevard signs.
+- Lit glass: a warm ceiling cove, recessed downlight lenses, under-shelf light strips and a brass-drop
+  chandelier inside each boutique; the entry is recessed behind its own frame with a threshold plate, kick
+  plate, hinges and pull; glass domes over the pedestal items.
+- No browns: the shop, valet and boulevard lettering moved from brown to warm champagne (255, 232, 190 /
+  255, 220, 170 / 255, 220, 176). Every material is still an existing project asset (no new assets).
+- Bugs fixed: the boulevard signs were blocked at their starting spot by the first east shopfront's
+  claim, so each sign now scans along its run for the nearest flat, clear spot and logs where it lands;
+  the shop roof, roof cap, plinth, apron and awning overhung the box checked with city_clear by up to
+  30 cm and are trimmed to it; the valet canopy glow edge poked 3 cm past its claim; the awning valance
+  ran through its poles.
+- Clearance: the flower trough's claim now covers its rim (the rim was 4 cm wider than the checked box),
+  and the median crown box uses the palm mesh's own bounds (height and crown radius read when it loads)
+  instead of a guessed radius.
+- Detail added: a striped awning with a brass front bar and a scalloped hem; a panelled back wall with a
+  chair rail and brass reveals; a brass-edged rug; a counter with a register, foot rail, vase and flowers;
+  a valet podium with a framed sign, bell and rail; an umbrella with ribs and a scalloped hem; a canopy
+  fascia band, corner sleeves and downlights; a stone tree surround, a fuller flower ring and a
+  brass-bezelled uplight in every median bed.
+Nothing moved except the boulevard signs, which may shift along the pavement to a clear spot (logged).
+
 Which boulevard, and why not job 68's Halcyon Boulevard: Halcyon (the cross street y 34500..37500) already
 has job 68's topiary-and-hedge median, palms, lanterns and cafe terraces, and upl_ put its median palm
 beds on Uptown's other cross streets (job 87, deliberately not the boulevard). The B-C avenue (x
@@ -35,7 +60,7 @@ assets, no people, no real brands, nothing hidden, nothing removed except its ow
   pavement grade): black mullions, a framed glass door with a brass pull, cream-stone back wall with two
   steel display shelves of boxed luxury goods, two display pedestals and a display table on a red rug,
   a sales counter,
-  ceiling downlights and one warm point light inside, a striped-look cream/sage/navy awning on brass
+  ceiling downlights and one warm point light inside, a striped cream/sage/navy awning on brass
   poles over a stone apron, and the boutique's invented name lit on the fascia. At most two per pavement
   side per run (12 in all), each with at least 18 m of clear pavement to the next.
 - Valet stands on the pavement beside a shopfront (one per pavement side per run at most): black podium
@@ -44,8 +69,9 @@ assets, no people, no real brands, nothing hidden, nothing removed except its ow
 - Flower planters on the pavement furniture strip between job 34's trees: carved stone troughs with soil,
   white and gold flowers and leaves (at most four per pavement side per run).
 - A palm-lined median: stone-edged beds (2.1 m wide) on the carriageway centre line every 12 m, each with
-  a royal palm (SM_ext_palm, the mesh jobs 68/87 use), a flower ring, a trunk grate and an in-grade
-  uplight lens (a shadowless spot up the trunk every second palm). Beds stop 13 m short of every junction.
+  a royal palm (SM_ext_palm, the mesh jobs 68/87 use), a flower ring, a stone tree surround and an
+  in-grade uplight lens (a shadowless spot up the trunk every second palm). Beds stop 13 m short of every
+  junction.
 - Two "BOULEVARD MERIDIAN" stone signs on the east pavement at the boulevard's south and north ends.
 Every footprint is checked with `city_clear.Clearance` before anything is built there and claimed after
 (`Site.street_clear`: `Clearance.blocked_by` with job 68/87's street-slab exception - a pitched job-34
@@ -111,6 +137,9 @@ MATS = {
     "glow": ["/Game/City/Signage/M_SGN_GlowWarm", LX + "M_Lifex_BulbWarm"],
     "bulb": [LX + "M_Lifex_BulbWarm", "/Game/City/Signage/M_SGN_GlowWarm"],
     "warmstrip": [SF + "M_SF_WarmStrip", LX + "M_Lifex_BulbWarm"],
+    "warmdisc": [SFM + "MI_SF_WarmDisc", LX + "M_Lifex_BulbWarm"],
+    "shelfglow": [LX + "M_Lifex_ShelfGlow", SF + "M_SF_WarmStrip"],
+    "ceiling": [SFM + "MI_SF_Ceiling", SFM + "MI_SF_PaleStone"],
     "uplight": [LX + "M_Lifex_UplightLens", LX + "M_Lifex_BulbWarm"],
     "carpet": [LX + "M_Lifex_AwningRed", "/Game/City/RealBuildings/M_RBT_Awning2"],
 }
@@ -151,8 +180,9 @@ MED_HALF = 105.0        # median bed half width (2.1 m beds)
 MED_LEN = 1000.0        # median bed length
 MED_PITCH = 1200.0      # one palm bed every 12 m
 MED_SPREAD = 60.0       # max carriageway fall under a bed (its kerb skirt reaches below the lowest point)
-PALM_H0 = 950.0         # SM_ext_palm height at scale 1 (jobs 68/87)
-PALM_R0 = 230.0         # its crown radius at scale 1
+PALM_H0 = 950.0         # SM_ext_palm height at scale 1 (read from its bounds when it loads)
+PALM_R0 = 230.0         # its crown radius at scale 1 (same)
+PALM_SIZE = [PALM_H0, PALM_R0]
 SIGN_C = 1370.0         # boulevard sign centre on the east pavement (260 wide: 1240..1500, on the pavement)
 SIGN_SPREAD = 20.0
 MAX_LIGHTS = 40         # real point lights (one per shopfront at most); the rest is emissive
@@ -198,6 +228,15 @@ def load_materials():
     PALM_MESH[0] = unreal.load_asset(PALM)
     if PALM_MESH[0] is None:
         log(f"palm mesh {PALM} not in the project; median palms use the built stand-in")
+    else:
+        try:
+            bb = PALM_MESH[0].get_bounding_box()
+            # sanely clamped: a bad pivot or an oversized bound must not cost the whole median
+            PALM_SIZE[0] = min(max(bb.max.z - bb.min.z, 100.0), 3000.0)
+            PALM_SIZE[1] = min(max(abs(bb.min.x), abs(bb.max.x), abs(bb.min.y), abs(bb.max.y), 50.0), 800.0)
+            log(f"palm mesh: {PALM_SIZE[0]:.0f} cm tall, {PALM_SIZE[1]:.0f} cm crown radius at scale 1")
+        except Exception as e:  # noqa: BLE001
+            log(f"  palm bounds not read ({e}); assuming {PALM_SIZE[0]:.0f} tall, {PALM_SIZE[1]:.0f} crown")
     log(f"materials: {len(M)} existing assets loaded, none created")
 
 
@@ -245,7 +284,7 @@ def ism_actor(label, mesh, mats, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("bulb", "uplight", "glow", "warmstrip", "glass", "lens")
+NO_SHADOW = ("bulb", "uplight", "glow", "warmstrip", "warmdisc", "glass", "lens")
 
 
 class Batch:
@@ -414,9 +453,14 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.box(label, mk, x, y, self.oz + zc, sx, sy, sz, self.yaw + yaw, pitch, roll)
 
-    def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None):
+    def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None, pitch=0.0, roll=0.0):
         x, y = self.world(lx, ly)
-        self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, 0.0, 0.0, ry)
+        self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, pitch, roll, ry)
+
+    def rod(self, label, mk, lx, ly, zc, length, r, pitch=0.0, roll=0.0):
+        """A cylinder of a given length along a local axis (pitch 90 = local x, roll 90 = local y)."""
+        x, y = self.world(lx, ly)
+        self.b.cyl(label, mk, x, y, self.oz + zc, length, r, self.yaw, pitch, roll)
 
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -498,26 +542,35 @@ class Site:
             zs.append(g)
         return zs
 
-    def street_clear(self, x0, x1, y0, y1, z0, z1, what):
+    def street_clear(self, x0, x1, y0, y1, z0, z1, what, quiet=False):
         """city_clear gate for a piece standing on job 34's street: `Clearance.blocked_by` (margin 10),
         with job 68/87's street-slab exception - a sidewalk or carriageway slab whose box tops out within
         SURF_TOL of the piece's foot is the surface it stands on (on a grade its pitched instance box
         stands taller than SURFACE_H and would otherwise block its own furniture). Anything else in the
-        box blocks. False spots are skipped and logged."""
+        box blocks. False spots are skipped and logged; with quiet, the caller does the counting and
+        logging (a scan for a spot) and nothing is written."""
         q = (min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1))
         why = self.C.blocked_by(q[0], q[1], q[2], q[3], q[4], q[5], margin=10.0)
         if why is None:
             return True
-        if not str(why).startswith(STREET_LABELS):
+        bad = why
+        surface_only = False
+        if str(why).startswith(STREET_LABELS):
+            for i in self.C._hits(q, 10.0):
+                b, who = self.C.boxes[i]
+                if b is not None and str(who).startswith(STREET_LABELS) and b[5] <= q[4] + SURF_TOL:
+                    continue
+                bad = who
+                break
+            else:
+                bad = None
+                surface_only = True
+        if quiet:
+            return bad is None
+        if bad is not None:
             self.C.skipped += 1
-            log(f"skip {what}: blocked by {why}")
-            return False
-        for i in self.C._hits(q, 10.0):
-            b, who = self.C.boxes[i]
-            if b is not None and str(who).startswith(STREET_LABELS) and b[5] <= q[4] + SURF_TOL:
-                continue
-            self.C.skipped += 1
-            log(f"skip {what}: blocked by {who} (job 34 street surface left out of the check)")
+            log(f"skip {what}: blocked by {bad}"
+                + ("" if not surface_only else " (job 34 street surface left out of the check)"))
             return False
         log(f"  {what}: only job 34 street slab(s) in the box ({why}); accepted on the traced surface")
         return True
@@ -545,46 +598,110 @@ def build_module(B, fn, what):
 # ------------------------------------------------------------------ parts (all in a Frame, z from the frame)
 def shopfront(f, name, awning_mk, rng):
     """One glass shopfront pavilion on the pavement back strip: lx toward the street, ly along it.
-    Plinth and front apron are sunk 30 cm so the pitched pavement never leaves a gap under them."""
-    f.box("shop_plinth", "stone", 0.0, 0.0, -30.0, 10.0, 200.0, 1040.0)
+    Plinth and front apron are sunk 30 cm so the pitched pavement never leaves a gap under them.
+
+    Photoreal pass (598): a stone entry step and brass threshold, a recessed entry with its own frame,
+    kick plate, hinges and pull, a layered fascia with brass beads and a projecting cornice, a panelled
+    back wall with a chair rail, a lit ceiling cove with recessed downlights, lit shelves, a brass-drop
+    chandelier, a brass-edged rug and glass domes on the pedestal items."""
+    f.box("shop_plinth", "stone", 0.0, 0.0, -30.0, 10.0, 200.0, 1000.0)
     f.box("shop_floor", "paving", 0.0, 0.0, 10.0, 16.0, 170.0, 1000.0)
-    f.box("shop_apron", "stone", 135.0, 0.0, -30.0, 8.0, 70.0, 1040.0)
+    f.box("shop_apron", "stone", 135.0, 0.0, -30.0, 8.0, 70.0, 1000.0)
+    f.box("shop_step", "stone", 100.5, 0.0, 8.0, 16.0, 31.0, 260.0)
+    f.box("shop_threshold", "brass", 80.0, 0.0, 16.0, 16.8, 10.0, 244.0)
     f.box("shop_back", "stone", -80.0, 0.0, 16.0, 330.0, 10.0, 1000.0)
     for sy in (-1.0, 1.0):
-        f.box("shop_sideglass", "glass", 0.0, sy * 497.0, 16.0, 330.0, 160.0, 6.0)
-        f.box("shop_post", "black", 0.0, sy * 497.0, 16.0, 330.0, 12.0, 12.0)
-    f.box("shop_frontglass", "glass", 82.0, 0.0, 16.0, 330.0, 5.0, 980.0)
-    for ly in (-500.0, -250.0, -125.0, 125.0, 250.0, 500.0):
+        f.box("shop_sideglass", "glass", 0.0, sy * 493.0, 16.0, 330.0, 160.0, 6.0)
+        f.box("shop_post", "black", 0.0, sy * 494.0, 16.0, 330.0, 12.0, 12.0)
+    # front: two display panes either side of a recessed entry bay
+    for sy in (-1.0, 1.0):
+        f.box("shop_frontglass", "glass", 82.0, sy * 310.0, 16.0, 330.0, 5.0, 360.0)
+        f.box("shop_sill", "black", 82.0, sy * 310.0, 16.0, 30.0, 14.0, 360.0)
+        f.box("shop_transom", "black", 82.0, sy * 310.0, 210.0, 218.0, 8.0, 360.0)
+    f.box("shop_toprail", "black", 82.0, 0.0, 306.0, 330.0, 14.0, 1000.0)
+    for ly in (-494.0, -250.0, 250.0, 494.0):
         f.box("shop_post", "black", 82.0, ly, 16.0, 330.0, 12.0, 12.0)
-    for ly in (-500.0, -250.0, 0.0, 250.0, 500.0):
+    for ly in (-494.0, -250.0, 0.0, 250.0, 494.0):
         f.box("shop_post", "black", -80.0, ly, 16.0, 330.0, 12.0, 12.0)
-    for lx in (82.0, -80.0):
-        f.box("shop_sill", "black", lx, 0.0, 16.0, 30.0, 14.0, 1000.0)
-        f.box("shop_toprail", "black", lx, 0.0, 306.0, 330.0, 14.0, 1000.0)
-    f.box("shop_transom", "black", 82.0, 0.0, 210.0, 218.0, 8.0, 980.0)
-    # glass door in the middle bay: head rail, brass threshold, pull handle on two mounts (proud of the glass)
-    f.box("door_head", "black", 82.0, 0.0, 250.0, 258.0, 10.0, 250.0)
-    f.box("door_sill", "brass", 82.0, 0.0, 16.0, 19.0, 16.0, 250.0)
+    # recessed entry: jambs and head, door glass and transom, stiles, kick plate, hinges, pull
+    for sy in (-1.0, 1.0):
+        f.box("shop_jamb", "black", 76.0, sy * 130.0, 16.0, 330.0, 18.0, 10.0)
+    f.box("shop_doorhead", "black", 76.0, 0.0, 250.0, 258.0, 18.0, 250.0)
+    f.box("shop_doorglass", "glass", 70.0, 0.0, 16.0, 250.0, 5.0, 250.0)
+    f.box("shop_transomglass", "glass", 70.0, 0.0, 258.0, 330.0, 5.0, 250.0)
+    for sy in (-1.0, 1.0):
+        f.box("door_stile", "black", 70.0, sy * 116.0, 16.0, 250.0, 7.0, 8.0)
+    for z0 in (16.0, 242.0):
+        f.box("door_rail", "black", 70.0, 0.0, z0, z0 + 8.0, 7.0, 240.0)
+    f.box("door_kick", "brass", 73.0, 0.0, 24.0, 40.0, 1.0, 224.0)
+    for z0 in (56.0, 196.0):
+        f.box("door_hinge", "brass", 71.5, -119.0, z0, z0 + 14.0, 2.0, 3.0)
     for z0 in (98.0, 172.0):
-        f.box("door_pull_mount", "black", 89.0, 95.0, z0, z0 + 5.0, 10.0, 3.0)
-    f.cyl("door_pull", "brass", 94.0, 95.0, 90.0, 190.0, 1.6)
-    # roof, fascia sign panel and the name 2 cm proud of its face
-    f.box("shop_roof", "black", 0.0, 0.0, 330.0, 352.0, 195.0, 1060.0)
-    f.box("shop_roofcap", "stone", 0.0, 0.0, 352.0, 358.0, 185.0, 1020.0)
+        f.box("door_pull_mount", "black", 75.0, 95.0, z0, z0 + 5.0, 8.0, 3.0)
+    f.cyl("door_pull", "brass", 79.0, 95.0, 90.0, 190.0, 1.6)
+    f.box("shop_mat", "black", 68.0, 0.0, 16.0, 17.2, 32.0, 200.0)
+    # roof, layered fascia with brass beads, projecting cornice, lit name
+    f.box("shop_roof", "black", 0.0, 0.0, 330.0, 352.0, 195.0, 1000.0)
+    f.box("shop_roofcap", "stone", 0.0, 0.0, 352.0, 358.0, 185.0, 990.0)
     f.box("shop_signpanel", "glow", 99.0, 0.0, 324.0, 356.0, 6.0, 880.0)
-    f.text("shop_sign", name, 104.0, 0.0, 340.0, 34.0, (48, 34, 16))
-    # awning on two brass poles standing on the stone apron, valance on its outer edge
-    f.boxc("shop_awning", awning_mk, 120.0, 0.0, 309.0, 88.0, 1010.0, 3.0, pitch=-12.0)
-    f.box("shop_valance", awning_mk, 163.0, 0.0, 286.0, 300.0, 2.5, 1010.0)
+    f.box("shop_signbead_b", "brass", 99.0, 0.0, 322.0, 324.0, 5.0, 884.0)
+    f.box("shop_signbead_t", "brass", 99.0, 0.0, 356.0, 358.0, 5.0, 884.0)
+    for sy in (-1.0, 1.0):
+        f.box("shop_signbead_s", "brass", 99.0, sy * 442.0, 322.0, 358.0, 5.0, 4.0)
+    f.box("shop_cornice", "stone", 0.0, 0.0, 358.0, 364.0, 200.0, 996.0)
+    f.text("shop_sign", name, 104.0, 0.0, 340.0, 34.0, (255, 232, 190))
+    # striped awning on two brass poles, with a brass front bar and a scalloped hem
+    for i in range(8):
+        f.boxc("shop_awning", awning_mk if i % 2 else "cream", 125.0, -437.5 + 125.0 * i, 308.5, 80.0,
+               125.0, 3.0, pitch=-12.0)
+    f.rod("awn_frontbar", "brass", 163.5, 0.0, 297.0, 1000.0, 1.2, roll=90.0)
+    f.box("shop_valance", awning_mk, 166.0, 0.0, 286.0, 300.0, 2.5, 1000.0)
+    for i in range(12):
+        f.ell("awn_scallop", "cream", 166.0, -440.0 + 80.0 * i, 283.0, 1.4, 40.0, 7.0)
     for ly in (-460.0, 460.0):
         f.cyl("awn_base", "black", 160.0, ly, 8.0, 12.0, 10.0)
         f.cyl("awn_pole", "brass", 160.0, ly, 8.0, 300.0, 2.5)
-    # interior: red rug, sales counter, two stocked shelves on the back wall, pedestals, downlights
-    f.box("shop_rug", "carpet", 5.0, 0.0, 16.0, 19.0, 110.0, 760.0)
+    # interior: brass-edged rug, counter with register and rail, chandelier, ceiling cove, lit shelves
+    f.box("shop_rug", "carpet", 0.0, 0.0, 16.0, 19.0, 90.0, 720.0)
+    for sy in (-1.0, 1.0):
+        f.box("rug_border", "brass", 0.0, sy * 363.0, 16.0, 19.5, 102.0, 6.0)
+    for sx in (-1.0, 1.0):
+        f.box("rug_border", "brass", sx * 48.0, 0.0, 16.0, 19.5, 6.0, 720.0)
     f.box("shop_counter", "black", -20.0, 430.0, 16.0, 104.0, 100.0, 90.0)
+    f.box("counter_base", "brass", -20.0, 430.0, 16.0, 20.0, 104.0, 94.0)
     f.box("shop_countertop", "stone_top", -20.0, 430.0, 104.0, 110.0, 110.0, 102.0)
+    for ly in (-40.0, 40.0):
+        f.box("counter_rail_mount", "brass", 35.0, 430.0 + ly, 18.0, 22.0, 10.0, 3.0)
+    f.rod("counter_rail", "brass", 40.0, 430.0, 20.0, 80.0, 1.4, roll=90.0)
+    f.box("register", "black", -40.0, 430.0, 110.0, 140.0, 26.0, 30.0)
+    f.box("register_screen", "glow", -26.5, 430.0, 120.0, 132.0, 1.0, 18.0)
+    f.cyl("vase", "glass", -10.0, 390.0, 110.0, 140.0, 6.0)
+    for k in range(5):
+        a = math.radians(72.0 * k)
+        f.ell("vase_flower", "flower_w" if k % 2 else "flower_g", -10.0 + 5.0 * math.cos(a),
+              390.0 + 5.0 * math.sin(a), 146.0, 5.0, 5.0, 6.0)
+    # ceiling panel and cove, recessed downlights, a brass-drop chandelier
+    f.box("shop_ceiling", "ceiling", -14.5, 0.0, 320.0, 324.0, 109.0, 976.0)
+    f.box("cove_glow", "warmstrip", 43.0, 0.0, 320.0, 324.0, 6.0, 980.0)
+    f.box("cove_glow", "warmstrip", -72.0, 0.0, 320.0, 324.0, 6.0, 980.0)
+    for ly in (-330.0, -110.0, 110.0, 330.0):
+        f.cyl("down_housing", "black", -15.0, ly, 316.0, 320.0, 8.0)
+        f.cyl("down_lens", "warmdisc", -15.0, ly, 315.0, 316.0, 6.0)
+    f.cyl("chand_stem", "brass", -10.0, 0.0, 270.0, 320.0, 1.5)
+    for k in range(8):
+        a = 45.0 * k
+        cx = -10.0 + 34.0 * math.cos(math.radians(a))
+        cy = 34.0 * math.sin(math.radians(a))
+        f.box("chand_arm", "brass", (-10.0 + cx) / 2.0, cy / 2.0, 269.0, 271.0, 34.0, 2.0, yaw=a)
+        f.ell("chand_drop", "glass", cx, cy, 260.0, 3.0, 3.0, 9.0)
+    # back wall: baseboard, chair rail, brass reveals; shelves with under-shelf light and goods
+    f.box("wall_base", "black", -74.0, 0.0, 16.0, 24.0, 3.0, 1000.0)
+    f.box("wall_rail", "brass", -74.0, 0.0, 108.0, 112.0, 3.0, 1000.0)
+    for i in range(9):
+        f.box("wall_reveal", "brass", -74.0, -440.0 + 110.0 * i, 24.0, 320.0, 2.0, 3.0)
     for z0 in (118.0, 196.0):
         f.box("shelf", "steel", -62.0, 0.0, z0, z0 + 6.0, 26.0, 820.0)
+        f.box("shelf_glow", "shelfglow", -60.0, 0.0, z0 - 3.0, z0, 18.0, 800.0)
         for ly in (-350.0, -120.0, 120.0, 350.0):
             f.box("shelf_bracket", "black", -62.0, ly, z0 - 10.0, z0, 26.0, 4.0)
         cur = -390.0
@@ -600,33 +717,58 @@ def shopfront(f, name, awning_mk, rng):
         f.box("pedestal_top", "brass", 10.0, ly, 96.0, 100.0, 48.0, 48.0)
         f.box("pedestal_item", "cream", 10.0, ly, 100.0, 126.0, 30.0, 30.0)
         f.box("pedestal_item2", "navy", 10.0, ly, 126.0, 142.0, 20.0, 20.0, yaw=18.0)
+        f.ell("pedestal_cloche", "glass", 10.0, ly, 122.0, 20.0, 20.0, 22.0)
     f.box("display_table", "black", -40.0, 0.0, 16.0, 78.0, 60.0, 200.0)
     f.box("display_top", "stone_top", -40.0, 0.0, 78.0, 84.0, 66.0, 212.0)
     for ly, mk in ((-60.0, "sage"), (0.0, "cream"), (60.0, "navy")):
         f.box("display_goods", mk, -40.0, ly, 84.0, 104.0, 36.0, 44.0)
-    for ly in (-300.0, 0.0, 300.0):
-        f.cyl("shop_downlight", "glow", 0.0, ly, 322.0, 330.0, 7.0)
     f.light("shop", 20.0, 0.0, 280.0, 500.0, 650.0)
     bump("shopfronts")
 
 
 def valet_stand(f):
     """A valet podium with umbrella under a flat canopy on four brass posts (no carpet, no car: both
-    would leave the pavement)."""
-    f.box("valet_body", "black", 0.0, 0.0, 0.0, 108.0, 60.0, 95.0)
+    would leave the pavement).
+
+    Photoreal pass (598): a panelled podium with a brass foot rail, a bell and a brass-framed lit sign;
+    an umbrella with ribs and a scalloped hem; a canopy with a brass fascia band, corner sleeves,
+    downlights and its own warm light."""
+    f.box("valet_plinth", "black", 0.0, 0.0, -25.0, 6.0, 70.0, 105.0)
+    f.box("valet_body", "black", 0.0, 0.0, 6.0, 108.0, 60.0, 95.0)
     f.box("valet_top", "stone_top", 0.0, 0.0, 108.0, 114.0, 72.0, 107.0)
-    f.box("valet_glow", "glow", 32.0, 0.0, 55.0, 95.0, 3.0, 70.0)
-    f.text("valet_sign", "VALET", 36.0, 0.0, 75.0, 18.0, (48, 34, 16))
+    for ly in (-44.0, 44.0):
+        f.box("valet_panel", "brass", 30.5, ly, 12.0, 100.0, 1.0, 2.0)
+    f.box("valet_glow", "glow", 32.0, 0.0, 60.0, 96.0, 3.0, 64.0)
+    f.box("valet_glowframe", "brass", 33.5, 0.0, 58.0, 60.0, 1.0, 68.0)
+    f.box("valet_glowframe", "brass", 33.5, 0.0, 96.0, 98.0, 1.0, 68.0)
+    for ly in (-33.0, 33.0):
+        f.box("valet_glowframe", "brass", 33.5, ly, 58.0, 98.0, 1.0, 2.0)
+    f.text("valet_sign", "VALET", 36.0, 0.0, 79.0, 18.0, (255, 220, 170))
+    for ly in (-30.0, 30.0):
+        f.box("valet_rail_mount", "brass", 35.0, ly, 7.0, 9.0, 10.0, 2.0)
+    f.rod("valet_rail", "brass", 40.0, 0.0, 8.0, 60.0, 1.2, roll=90.0)
+    f.ell("valet_bell", "brass", 10.0, 0.0, 118.0, 8.0, 8.0, 5.0)
     f.cyl("valet_umbpole", "black", -18.0, 0.0, 114.0, 245.0, 2.2)
+    f.cyl("valet_umbcollar", "brass", -18.0, 0.0, 244.0, 248.0, 3.0)
     f.boxc("valet_umb", "cream", -18.0, 0.0, 232.0, 170.0, 200.0, 2.5, pitch=-13.0)
+    for k in range(5):
+        f.boxc("valet_umbrib", "brass", -18.0, -80.0 + 40.0 * k, 229.0, 168.0, 1.4, 1.4, pitch=-13.0)
+    for k in range(7):
+        f.ell("valet_umbshell", "cream", 67.0, -90.0 + 30.0 * k, 212.0, 1.2, 15.0, 5.0)
     f.cyl("valet_finial", "brass", -18.0, 0.0, 245.0, 258.0, 3.5)
     for lx in (-100.0, 100.0):
         for ly in (-155.0, 155.0):
-            f.cyl("valet_postbase", "black", lx, ly, 0.0, 4.0, 11.0)
-            f.cyl("valet_post", "brass", lx, ly, 0.0, 316.0, 5.0)
-    f.box("valet_canopy", "black", 0.0, 0.0, 316.0, 338.0, 230.0, 360.0)
-    f.box("valet_soffit", "bulb", 0.0, 0.0, 312.0, 316.0, 200.0, 320.0)
-    f.box("valet_edge", "glow", 116.0, 0.0, 314.0, 330.0, 4.0, 360.0)
+            f.cyl("valet_postbase", "black", lx, ly, -25.0, 4.0, 11.0)
+            f.cyl("valet_post", "brass", lx, ly, 4.0, 316.0, 5.0)
+            f.box("valet_bracket", "brass", lx, ly, 300.0, 316.0, 5.0, 5.0)
+    f.box("valet_canopy", "black", 0.0, 0.0, 316.0, 332.0, 220.0, 360.0)
+    f.box("valet_band", "brass", 0.0, 0.0, 332.0, 334.0, 220.0, 360.0)
+    f.box("valet_cap", "black", 0.0, 0.0, 334.0, 338.0, 212.0, 352.0)
+    f.box("valet_soffit", "bulb", 0.0, 0.0, 312.0, 316.0, 190.0, 320.0)
+    for ly in (-100.0, 0.0, 100.0):
+        f.cyl("valet_down", "warmdisc", 0.0, ly, 310.0, 312.0, 7.0)
+    f.box("valet_edge", "glow", 111.0, 0.0, 314.0, 330.0, 2.0, 360.0)
+    f.light("valet", 0.0, 0.0, 300.0, 260.0, 500.0)
     bump("valet stands")
 
 
@@ -658,33 +800,49 @@ def median_palm(f, scale, yaw):
     if PALM_MESH[0] is not None:
         f.mesh("med_palm", None, PALM, 0.0, 0.0, 13.0, yaw=yaw, s=scale)
         return
-    crown_z = 13.0 + 900.0 * scale
+    crown_z = 13.0 + PALM_SIZE[0] * scale
+    fl = max(60.0, 2.0 * (PALM_SIZE[1] - 150.0)) * scale
     f.cyl("palm_trunk", "bark", 0.0, 0.0, 13.0, crown_z - 40.0, 17.0 * scale)
     for j in range(11):
         a = j * (360.0 / 11.0) + (yaw % 21.0)
         cx = 150.0 * scale * math.cos(math.radians(a))
         cy = 150.0 * scale * math.sin(math.radians(a))
-        f.boxc("palm_frond", "leaf", cx, cy, crown_z - 30.0 * scale, 330.0 * scale, 34.0, 3.0, yaw=a, pitch=-22.0)
+        f.boxc("palm_frond", "leaf", cx, cy, crown_z - 30.0 * scale, fl, 34.0, 3.0, yaw=a, pitch=-22.0)
     f.ell("palm_crown", "leaf", 0.0, 0.0, crown_z, 42.0 * scale, 42.0 * scale, 32.0 * scale)
 
 
 def median_bed(f, skirt, scale, yaw, idx):
     """A stone-edged median bed: kerb skirt from below the lowest carriageway sample to 15 cm over the
-    highest, soil inside it, a palm, a flower ring and an uplight at the palm's foot."""
+    highest, soil inside it, a palm, a flower ring and an uplight at the palm's foot.
+
+    Photoreal pass (598): a granite base course, a projecting stone coping, a stone tree surround,
+    a fuller flower ring with leaves and a brass-bezelled uplight."""
     for lx in (-97.0, 97.0):
-        f.box("med_kerb", "kerb", lx, 0.0, skirt, 15.0, 16.0, MED_LEN)
+        s = 1.0 if lx > 0 else -1.0
+        f.box("med_base", "granite", lx - s * 3.0, 0.0, skirt, -6.0, 22.0, MED_LEN)
+        f.box("med_kerb", "kerb", lx, 0.0, -6.0, 15.0, 16.0, MED_LEN)
+        f.box("med_coping", "stone", lx - s * 2.0, 0.0, 15.0, 18.0, 20.0, MED_LEN)
     for ly in (-492.0, 492.0):
-        f.box("med_kerb", "kerb", 0.0, ly, skirt, 15.0, 178.0, 16.0)
+        s = 1.0 if ly > 0 else -1.0
+        f.box("med_base", "granite", 0.0, ly - s * 3.0, skirt, -6.0, 166.0, 22.0)
+        f.box("med_kerb", "kerb", 0.0, ly, -6.0, 15.0, 178.0, 16.0)
+        f.box("med_coping", "stone", 0.0, ly - s * 2.0, 15.0, 18.0, 170.0, 20.0)
     f.box("med_soil", "soil", 0.0, 0.0, skirt + 3.0, 13.0, 178.0, 968.0)
-    f.cyl("med_grate", "black", 0.0, 0.0, 13.0, 16.0, 28.0)
+    for lx in (-40.0, 40.0):
+        f.box("med_grateframe", "stone", lx, 0.0, 13.0, 17.0, 20.0, 100.0)
+    for ly in (-40.0, 40.0):
+        f.box("med_grateframe", "stone", 0.0, ly, 13.0, 17.0, 60.0, 20.0)
+    f.cyl("med_gratecollar", "black", 0.0, 0.0, 13.0, 14.0, 24.0)
     median_palm(f, scale, yaw)
-    for k in range(8):
-        a = math.radians(45.0 * k)
-        f.ell("med_leaf", "leaf", 52.0 * math.cos(a), 52.0 * math.sin(a), 20.0, 15.0, 15.0, 9.0)
+    for k in range(12):
+        a = math.radians(30.0 * k)
+        rr = 52.0 + 4.0 * (k % 3)
+        f.ell("med_leaf", "leaf", rr * math.cos(a), rr * math.sin(a), 18.0, 14.0, 14.0, 8.0)
         f.ell("med_flower", "flower_w" if k % 2 == 0 else "flower_g",
-              68.0 * math.cos(a + 0.35), 68.0 * math.sin(a + 0.35), 23.0, 10.0, 10.0, 8.0)
-    f.cyl("med_uplight_rim", "black", 70.0, -260.0, 13.0, 15.0, 8.0)
-    f.cyl("med_uplight_lens", "uplight", 70.0, -260.0, 15.0, 17.0, 5.5)
+              (rr + 12.0) * math.cos(a + 0.2), (rr + 12.0) * math.sin(a + 0.2), 22.0, 8.0, 8.0, 7.0)
+    f.cyl("med_uplight_rim", "black", 70.0, -260.0, 13.0, 15.0, 9.0)
+    f.cyl("med_uplight_bezel", "brass", 70.0, -260.0, 15.0, 16.5, 8.0)
+    f.cyl("med_uplight_lens", "uplight", 70.0, -260.0, 16.5, 18.0, 5.5)
     if idx % 2 == 0:
         f.spot("medpalm", 70.0, -260.0, 22.0, 180.0, 1300.0, cone=18.0)
     bump("median beds")
@@ -692,11 +850,15 @@ def median_bed(f, skirt, scale, yaw, idx):
 
 
 def name_sign(f):
-    """A stone boulevard sign monolith; the frame's +lx is the way it faces, text 2.5 cm proud."""
-    f.box("blvd_sign_stone", "stone", 0.0, 0.0, -25.0, 104.0, 45.0, 260.0)
-    f.box("blvd_sign_cap", "stone", 0.0, 0.0, 104.0, 112.0, 55.0, 260.0)
-    f.box("blvd_sign_trim", "brass", 24.0, 0.0, 98.0, 104.0, 3.0, 240.0)
-    f.text("blvd_sign", BLVD_NAME, 25.0, 0.0, 58.0, 15.0, (72, 60, 38))
+    """A stone boulevard sign monolith; the frame's +lx is the way it faces, text 2.5 cm proud.
+
+    Photoreal pass (598): a granite plinth, a stepped cap, a brass band and a larger champagne name."""
+    f.box("blvd_sign_base", "granite", 0.0, 0.0, -30.0, 4.0, 55.0, 260.0)
+    f.box("blvd_sign_stone", "stone", 0.0, 0.0, 4.0, 96.0, 42.0, 250.0)
+    f.box("blvd_sign_band", "brass", 21.5, 0.0, 88.0, 91.0, 2.0, 232.0)
+    f.box("blvd_sign_cap", "stone", 0.0, 0.0, 96.0, 104.0, 48.0, 260.0)
+    f.box("blvd_sign_cap2", "stone", 0.0, 0.0, 104.0, 110.0, 38.0, 244.0)
+    f.text("blvd_sign", BLVD_NAME, 24.0, 0.0, 52.0, 18.0, (255, 220, 176))
     bump("boulevard signs")
 
 
@@ -832,7 +994,7 @@ def dress_sidewalk(S, B, acx, run, sg, state):
             y += 200.0
             continue
         oz = max(zs)
-        px0, px1 = sorted((acx + sg * (PLANTER_C - 35.0), acx + sg * (PLANTER_C + 35.0)))
+        px0, px1 = sorted((acx + sg * (PLANTER_C - 40.0), acx + sg * (PLANTER_C + 40.0)))
         if not S.street_clear(px0, px1, y - 127.0, y + 127.0, oz + 2.0, oz + 75.0,
                               f"flower planter ({side} pavement y {y:.0f})"):
             y += 200.0
@@ -867,8 +1029,8 @@ def dress_median(S, B, acx, run, state):
             continue
         oz = max(zs)
         skirt = (min(zs) - oz) - 5.0
-        crown_r = PALM_R0 * scale
-        crown_top = oz + PALM_H0 * scale + 60.0
+        crown_r = PALM_SIZE[1] * scale
+        crown_top = oz + PALM_SIZE[0] * scale + 60.0
         what = f"median palm bed y {y:.0f}"
         if not (S.street_clear(acx - MED_HALF, acx + MED_HALF, y - MED_LEN / 2.0, y + MED_LEN / 2.0,
                                oz + 2.0, oz + 65.0, what + " bed") and
@@ -890,24 +1052,39 @@ def dress_median(S, B, acx, run, state):
 
 
 def dress_signs(S, B, acx, runs):
-    """The two boulevard name signs on the east pavement's back strip, facing arriving traffic at the
-    south end and leaving traffic at the north end."""
-    spots = [(runs[0][0] + 250.0, 270.0, "south"), (runs[-1][1] - 250.0, 90.0, "north")]
-    for cy, yaw, which in spots:
-        pts = [(acx + SIGN_C + d, cy + dy) for d in (-90.0, 90.0) for dy in (-110.0, 0.0, 110.0)]
-        zs = S.tops(pts, WALK_LABELS)
-        if zs is None or max(zs) - min(zs) > SIGN_SPREAD:
-            log(f"skip boulevard sign ({which} end y {cy:.0f}): no flat job-34 sidewalk there")
-            continue
-        oz = max(zs)
-        x0, x1 = acx + SIGN_C - 130.0, acx + SIGN_C + 130.0
-        if not S.street_clear(x0, x1, cy - 138.0, cy + 138.0, oz + 2.0, oz + 122.0,
-                              f"boulevard sign ({which} end y {cy:.0f})"):
-            continue
-        if build_module(B, lambda sub, cyv=cy, ozv=oz, yw=yaw: name_sign(Frame(sub, acx + SIGN_C, cyv, ozv, yw)),
-                        "boulevard sign"):
-            S.claim(x0, x1, cy - 138.0, cy + 138.0, oz + 2.0, oz + 122.0)
-            log(f"boulevard sign at the {which} end (y {cy:.0f})")
+    """The two boulevard name signs on the east pavement's back strip, facing traffic at each end.
+
+    Photoreal pass (598): the run end is tried first, but the first east shopfront claims the same
+    pavement box there, so each sign steps inward in 250 cm steps to the nearest flat, clear spot and
+    logs where it lands. Nothing else moves."""
+    x0, x1 = acx + SIGN_C - 130.0, acx + SIGN_C + 130.0
+    for (rlo, rhi), step, yaw, which in ((runs[0], 250.0, 270.0, "south"),
+                                        (runs[-1], -250.0, 90.0, "north")):
+        edge = rlo if step > 0 else rhi
+        placed = False
+        tried = 0
+        for i in range(24):
+            cy = edge + step * (i + 1)
+            if not (rlo + 140.0 <= cy <= rhi - 140.0):
+                break
+            tried += 1
+            pts = [(acx + SIGN_C + d, cy + dy) for d in (-90.0, 90.0) for dy in (-110.0, 0.0, 110.0)]
+            zs = S.tops(pts, WALK_LABELS)
+            if zs is None or max(zs) - min(zs) > SIGN_SPREAD:
+                continue
+            oz = max(zs)
+            if not S.street_clear(x0, x1, cy - 60.0, cy + 60.0, oz + 2.0, oz + 122.0,
+                                  f"boulevard sign ({which} end y {cy:.0f})", quiet=True):
+                continue
+            if build_module(B, lambda sub, cyv=cy, ozv=oz, yw=yaw: name_sign(Frame(sub, acx + SIGN_C, cyv, ozv, yw)),
+                            "boulevard sign"):
+                S.claim(x0, x1, cy - 60.0, cy + 60.0, oz + 2.0, oz + 122.0)
+                moved = "" if i == 0 else f", stepped {abs(cy - edge):.0f} cm in from the run end"
+                log(f"boulevard sign at the {which} end (y {cy:.0f}{moved})")
+                placed = True
+                break
+        if not placed:
+            log(f"no flat, clear spot for the {which} boulevard sign ({tried} spots tried)")
 
 
 # ------------------------------------------------------------------ run
