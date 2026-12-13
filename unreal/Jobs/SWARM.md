@@ -796,7 +796,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 875 | `par_lily_pond_bistros` | Lily pond bistros in the parks: bistro terraces on the edge of lily ponds with little bridges and lanterns | `plpbx_` | `City/Paradise/LilyPondBistros` |  | done |
 | 876 | `par_sunset_catamarans` | Sunset catamaran docks: a dock with moored party catamarans, a ticket kiosk and a waiting lounge | `pscmx_` | `City/Paradise/CatamaranDocks` |  | done |
 | 877 | `par_rain_gardens_spas` | Rain garden spas: a glass spa pavilion with a rain wall, warm pools, a quiet garden and loungers | `prgsx_` | `City/Paradise/RainGardenSpas` |  | done |
-| 878 | `par_rooftop_hammock_decks` | Rooftop hammock decks on the resort towers: rows of hammocks under shade frames, a smoothie bar, sea views | `prhdx_` | `City/Paradise/RooftopHammocks` |  | open |
+| 878 | `par_rooftop_hammock_decks` | Rooftop hammock decks on the resort towers: rows of hammocks under shade frames, a smoothie bar, sea views | `prhdx_` | `City/Paradise/RooftopHammocks` |  | done |
 | 879 | `par_pier_supper_clubs` | Pier supper clubs: a long glass dining room at the end of a pier with a terrace and a small stage | `ppscx_` | `City/Paradise/PierSupperClubs` |  | done |
 | 880 | `par_moonlight_mazes` | Moonlight hedge mazes with lit paths: tall hedges, glowing path lights, a fountain court in the centre with a bar | `pmlmx_` | `City/Paradise/MoonlightMazes` |  | done |
 | 881 | `pass_par_jazz_rooftops` | Photoreal pass on par_jazz_rooftops.py (job 835) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `pjrfx_` | `City/Paradise/RooftopJazz` |  | open |
@@ -825,7 +825,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 904 | `par_pool_bars_sunken` | Sunken pool bars: a bar sunk into the middle of a resort pool with stools in the water and loungers around (rideable: swimmable) | `ppsbx_` | `City/Paradise/SunkenPoolBars` |  | done |
 | 905 | `par_trampoline_parks` | Outdoor trampoline parks by the beach: big trampoline fields with nets, a foam pit, a snack bar (rideable: usable) | `ptrpx_` | `City/Paradise/TrampolineParks` |  | done |
 | 906 | `par_rooftop_lounge_gardens_west` | West rooftop lounges with gardens: planted roofs with cabanas, a bar and sunset views over the water | `prlwx_` | `City/Paradise/WestRooftopLounges` |  | done |
-| 907 | `par_marina_yacht_bars` | Yacht club bars on the marina: a white clubhouse with a terrace bar, flags and a dock lounge | `pmybx_` | `City/Paradise/YachtBars` |  | open |
+| 907 | `par_marina_yacht_bars` | Yacht club bars on the marina: a white clubhouse with a terrace bar, flags and a dock lounge | `pmybx_` | `City/Paradise/YachtBars` |  | done |
 | 908 | `par_hillside_villas_pools` | Hillside villas with infinity pools on the channel slopes: white villas each with a pool deck and garden | `phvpx_` | `City/Paradise/HillsideVillas` |  | done |
 | 909 | `par_light_tunnel_walks` | Light tunnel walks in the parks: arched tunnels of soft lights over a garden path with benches and a cafe | `pltwx_` | `City/Paradise/LightTunnels` |  | open |
 | 910 | `par_beach_pavilion_restaurants` | Beach pavilion restaurants: open pavilions on the sand with long tables, a grill bar and lanterns | `pbprx_` | `City/Paradise/BeachPavilions` |  | open |
