@@ -71,6 +71,20 @@ under it is None (it used to be built at a guessed height over nothing), and whe
 above its deck (it used to be clamped to -10 cm and buried under the terrain). Its deck height still comes
 from the highest ground under it + Z_STEP, a step below the wing terrace.
 
+Photoreal pass (job 174, pass_r2_hillside, Dec 13): edits this script in place (same prefix hilx_, same
+folder). Nothing is moved except two signs, both logged at run time: the tasting-pavilion letters floated
+26 cm off the east glass at a skewed yaw (now 8 cm proud of that glass, facing +x, sized to fit the posts)
+and the hotel forecourt sign faced away from the lobby approach (now faces it, yaw 270). No brown material
+is loaded any more: bench_wood now resolves to brushed steel and light metal, deck to path granite and stone
+(pergola beams/rails use black_metal and the lookout floor uses granite directly), and the unused bronze key
+is gone. Detail is added on top of every building where it stands: a stone canopy with a lit cove over each
+villa's glass front, a lit ceiling disc and radial roof ribs on the lookout drum, dark fins between the hotel
+window columns, a lit pelmet on the hotel lobby glass, a full guard rail round the hotel rooftop bar, glass
+mullions and a lit ceiling in the tasting pavilion, and a coping-stone ring on the park fountain. The hotel
+inter-wing retaining walls now sit centred in their 200 cm platform gaps (they left a 170 cm open trench) and
+the villa inter-terrace walls close their slots. No people, and no new shadow-casting lights (emissive meshes
+only; the existing point lights are unchanged).
+
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_hillside.py"
 Log: r2_hillside.txt next to this script.
@@ -110,8 +124,7 @@ MATS = {
     "window_dim": ["/Game/City/Storefronts/M_SF_DimCurtain", "/Game/City/Storefronts/M_SF_DimBlinds"],
     "black": ["/Game/City/Storefronts/M_SF_Black", "/Game/City/Rooftops/M_Roof_Black"],
     "black_metal": ["/Game/City/Storefronts/M_SF_BlackMetal", "/Game/City/Storefronts/M_SF_Black"],
-    "bronze": ["/Game/City/Storefronts/M_SF_Bronze", "/Game/City/Storefronts/M_SF_BlackMetal"],
-    "deck": ["/Game/City/Storefronts/M_SF_Deck", "/Game/City/StreetLife/M_Lifex_Teak"],
+    "deck": ["/Game/City/RealBuildings/M_RB_PathGranite", "/Game/City/Plazas/M_PLZ_Stone"],
     "roof": ["/Game/City/Storefronts/M_SF_Roof", "/Game/City/Rooftops/M_Roof_Grey"],
     "lawn": ["/Game/City/RealBuildings/M_RBT_Lawn", "/Game/City/Plazas/M_PLZ_Soil"],
     "soil": ["/Game/City/Plazas/M_PLZ_Soil", "/Game/City/Plazas/M_PLZ_Concrete"],
@@ -124,7 +137,7 @@ MATS = {
     "water": ["/Game/City/Plazas/M_PLZ_Water", "/Game/City/Rooftops/M_Roof_Glass"],
     "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow", "/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm", "/Game/City/StreetLife/M_Lifex_LampGlow"],
-    "bench_wood": ["/Game/City/StreetLife/M_Lifex_BenchWood", "/Game/City/StreetLife/M_Lifex_Teak"],
+    "bench_wood": ["/Game/City/StreetLife/M_Lifex_BrushedSteel", "/Game/City/RealBuildings/M_RB_LightMetal"],
     "sign_glow": ["/Game/City/RealBuildings/M_RBT_PavilionGlow", "/Game/City/StreetLife/M_Lifex_BulbWarm"],
     "wire": ["/Game/City/StreetLife/M_Lifex_Wire", "/Game/City/Storefronts/M_SF_BlackMetal"],
 }
@@ -453,13 +466,13 @@ def terrace_platform(f, s, top, mk="limestone", cap="plinth_cap"):
     f.box("terrace_cap", cap, 0.0, 0.0, top - 6.0, top + 0.5, w + 8.0, d + 8.0)
 
 
-def retaining_wall(f, lx, length, z_bot, z_top, yaw=0.0):
+def retaining_wall(f, lx, length, z_bot, z_top, yaw=0.0, th=60.0):
     """A stone retaining wall face along local x at local y = lx, centred on the wall line: the caller passes
-    the wall line via a sub-frame. Built proud with a cap course."""
+    the wall line via a sub-frame. Built proud with a cap course. th covers wide platform gaps (hotel wings)."""
     if z_top - z_bot < 20.0:
         return
-    f.box("retaining", "plinth", 0.0, lx, z_bot, z_top - 8.0, length, 60.0, yaw=yaw)
-    f.box("retaining_cap", "plinth_cap", 0.0, lx, z_top - 8.0, z_top, length + 12.0, 76.0, yaw=yaw)
+    f.box("retaining", "plinth", 0.0, lx, z_bot, z_top - 8.0, length, th, yaw=yaw)
+    f.box("retaining_cap", "plinth_cap", 0.0, lx, z_top - 8.0, z_top, length + 12.0, th + 16.0, yaw=yaw)
 
 
 def steps_between(f, clear, lx, width, y0, y1, z0, z1, what="steps"):
@@ -584,15 +597,16 @@ def glass_rail(f, lx, ly, length, z0, h=110.0, yaw=0.0):
 
 
 def pergola(f, lx, ly, z0, w, d, h=260.0, yaw=0.0):
+    # pergola: dark-metal frame (no browns on the hillside: beams match the posts)
     g = f.sub(lx, ly, yaw)
     for sx in (-w / 2.0 + 15.0, w / 2.0 - 15.0):
         for sy in (-d / 2.0 + 15.0, d / 2.0 - 15.0):
             g.box("pergola_post", "black_metal", sx, sy, z0, z0 + h, 14.0, 14.0)
     for k in range(max(2, int(w / 120.0) + 1)):
         px = -w / 2.0 + k * (w / max(1, int(w / 120.0)))
-        g.box("pergola_beam", "deck", px, 0.0, z0 + h, z0 + h + 16.0, 12.0, d)
-    g.box("pergola_rail", "deck", 0.0, -d / 2.0 + 8.0, z0 + h, z0 + h + 16.0, w, 12.0)
-    g.box("pergola_rail", "deck", 0.0, d / 2.0 - 8.0, z0 + h, z0 + h + 16.0, w, 12.0)
+        g.box("pergola_beam", "black_metal", px, 0.0, z0 + h, z0 + h + 16.0, 12.0, d)
+    g.box("pergola_rail", "black_metal", 0.0, -d / 2.0 + 8.0, z0 + h, z0 + h + 16.0, w, 12.0)
+    g.box("pergola_rail", "black_metal", 0.0, d / 2.0 - 8.0, z0 + h, z0 + h + 16.0, w, 12.0)
     bump("pergolas")
 
 
@@ -687,10 +701,10 @@ def build_villa(b, clear, rng, cx, cy, yaw, name, w=1700.0, h=700.0):
     for top, dy, dd in ((0.0, 1000.0, 800.0), (t1, 50.0, 900.0), (t2, -900.0, 900.0)):
         g = f.sub(0.0, dy)
         terrace_platform(g, {"w": w, "d": dd, "mn": s["mn"], "mx": s["mx"], "base": s["base"]}, top)
-    # retaining faces between terraces
+    # retaining faces between terraces, thick enough to close the platform gaps (no open slots)
     for ly, zt, zb in ((550.0, 0.0, t1), (-425.0, t1, t2)):
         g = f.sub(0.0, ly)
-        retaining_wall(g, 0.0, w + 2 * RIM, zb - 6.0, zt)
+        retaining_wall(g, 0.0, w + 2 * RIM, zb - 6.0, zt, th=140.0)
     # living level: white body, glass front (+x), side fins, flat roof with fascia
     f.box("villa_body", "render", 0.0, 1000.0, 0.0, h - 60.0, w - 400.0, 800.0)
     f.box("villa_plinth_face", "limestone", 0.0, 1000.0, -50.0, 0.5, w - 360.0, 840.0)
@@ -704,6 +718,10 @@ def build_villa(b, clear, rng, cx, cy, yaw, name, w=1700.0, h=700.0):
               60.0, 60.0)
     f.box("villa_roof", "roof", 0.0, 1000.0, h - 60.0, h - 20.0, w - 200.0, 1000.0)
     f.box("villa_fascia", "black_metal", 0.0, 1000.0, h - 90.0, h - 60.0, w - 180.0, 1020.0)
+    # photoreal: a stone canopy over the glass front with a lit cove under it (facade depth, dusk read)
+    face = (w - 400.0) / 2.0
+    f.box("villa_canopy", "limestone", face + 60.0, 1000.0, h - 130.0, h - 114.0, 150.0, 900.0)
+    f.box("villa_cove", "sign_glow", face + 62.0, 1000.0, h - 134.0, h - 130.0, 140.0, 880.0)
     # side windows, proud of the body faces so nothing is coplanar
     for k in range(5):
         ly = 1000.0 - 320.0 + k * 160.0
@@ -782,7 +800,7 @@ def build_lookout(b, clear, rng, block, name):
           r * 2.0 + 300.0)
     f.cyl("lookout_disc", "granite", 0.0, 0.0, -9.0, 12.0, r + 150.0)
     f.cyl("lookout_disc_trim", "limestone", 0.0, 0.0, 12.0, 25.0, r + 160.0, ry=r + 160.0)
-    f.cyl("lookout_floor", "deck", 0.0, 0.0, 25.0, 34.0, r - 40.0)
+    f.cyl("lookout_floor", "granite", 0.0, 0.0, 25.0, 34.0, r - 40.0)
     # glass drum: posts + glass + head ring + round roof with overhang
     drum_r, wall_h = r - 500.0, 340.0
     n = 18
@@ -797,6 +815,13 @@ def build_lookout(b, clear, rng, block, name):
         f.box("lookout_glass", "glass", px, py, 34.0, 34.0 + wall_h, seg, 5.0, yaw=a + 90.0)
     f.cyl("lookout_head", "black_metal", 0.0, 0.0, 34.0 + wall_h, 34.0 + wall_h + 22.0, drum_r + 30.0)
     f.cyl("lookout_roof", "roof", 0.0, 0.0, 34.0 + wall_h + 22.0, 34.0 + wall_h + 70.0, drum_r + 260.0)
+    # photoreal: a lit ceiling under the roof overhang, and radial ribs on the roof so it is not a plain disc
+    f.cyl("lookout_ceiling", "sign_glow", 0.0, 0.0, 34.0 + wall_h + 16.0, 34.0 + wall_h + 21.0, drum_r - 10.0)
+    for k in range(18):
+        a = k * 20.0 + 10.0
+        px, py = rel(0.0, 0.0, a, drum_r + 140.0, 0.0)
+        f.box("lookout_rib", "black_metal", px, py, 34.0 + wall_h + 70.0, 34.0 + wall_h + 82.0, 260.0, 10.0,
+              yaw=-a)
     f.cyl("lookout_crown", "glow", 0.0, 0.0, 34.0 + wall_h + 70.0, 34.0 + wall_h + 86.0, drum_r - 200.0)
     # bar counter + glowing back shelf in the middle
     f.box("bar_counter", "bench_wood", -260.0, 0.0, 34.0, 34.0 + 110.0, 520.0, 90.0)
@@ -888,16 +913,21 @@ def build_hotel(b, clear, rng, block, name):
                 ly = -410.0 + k * 75.0
                 mk = "window_lit" if rng.random() < 0.5 else "window_dim"
                 g.box("hotel_win", mk, (w - 600.0) / 2.0 + 6.0, ly, z0 + 30.0, z0 + 180.0, 2.0, 52.0)
+        for k in range(11):                      # photoreal: dark fins between the window columns (facade depth)
+            g.box("hotel_fin", "black_metal", (w - 600.0) / 2.0 + 2.0, -372.5 + k * 75.0,
+                  top + 360.0, top + hh - 160.0, 20.0, 12.0)
         g.box("hotel_roof", "roof", 0.0, 0.0, top + hh, top + hh + 40.0, w - 400.0, 1100.0)
         g.box("hotel_fascia", "black_metal", 0.0, 0.0, top + hh - 30.0, top + hh, w - 380.0, 1120.0)
-        if i < 2:                                # retaining face to the next wing down
-            g2 = f.sub(0.0, dy - 550.0)
-            retaining_wall(g2, 0.0, w + 2 * RIM, top - step - 6.0, top)
+        if i < 2:                                # retaining face to the next wing down, centred in the
+            g2 = f.sub(0.0, dy - 650.0)          # 200 cm platform gap so no open trench shows; 220 thick to butt
+            retaining_wall(g2, 0.0, w + 2 * RIM, top - step - 6.0, top, th=220.0)  # into both platforms
     # lobby glass + canopy on the top wing's street face (seated on the platform, no float)
     g = f.sub(0.0, 1300.0)
     g.box("lobby_glass", "shop_glass", (w - 600.0) / 2.0, 0.0, 0.0, 380.0, 10.0, 800.0)
     g.box("lobby_canopy", "black_metal", (w - 600.0) / 2.0 + 200.0, 0.0, 380.0, 410.0, 500.0, 900.0)
     g.box("lobby_soffit", "glow", (w - 600.0) / 2.0 + 200.0, 0.0, 372.0, 380.0, 480.0, 880.0)
+    # photoreal: a lit pelmet bar on the lobby glass, under the canopy (proud of the glass, clear of it)
+    g.box("lobby_cove", "sign_glow", (w - 600.0) / 2.0 + 14.0, 0.0, 360.0, 368.0, 8.0, 780.0)
     for sy in (-350.0, 350.0):
         g.box("lobby_post", "black_metal", (w - 600.0) / 2.0 + 400.0, sy, 0.0, 380.0, 14.0, 14.0)
     # Forecourt terrace in front of the lobby (see the probe above claim_site): building starts here,
@@ -912,7 +942,10 @@ def build_hotel(b, clear, rng, block, name):
         pool(g, -800.0, 0.0, top_fc + 0.5, 900.0, 600.0)
         pergola(g, 800.0, 0.0, top_fc, 700.0, 600.0)
         glass_rail(g, 1740.0, 0.0, 600.0, top_fc, yaw=90.0)
-        sign_board(g, name, 1000.0, 0.0, 200.0, yaw=90.0, zb=top_fc, size=60.0)
+        # photoreal move (logged): the forecourt sign faced +y, away from guests coming from the lobby;
+        # it now faces -y toward the lobby approach.
+        sign_board(g, name, 1000.0, 0.0, 200.0, yaw=270.0, zb=top_fc, size=60.0)
+        log(f"hotel {name} forecourt sign faces the lobby approach (photoreal move)")
         for k in range(2):
             bench(g, -200.0 + k * 500.0, 280.0, top_fc, 0.0)
             lamp_post(g, -200.0 + k * 500.0, 320.0, top_fc)
@@ -923,6 +956,10 @@ def build_hotel(b, clear, rng, block, name):
     top_hh = 380.0 + 4 * 340.0
     pergola(g, 0.0, 0.0, top_hh + 40.0, 1400.0, 900.0)
     glass_rail(g, (w - 400.0) / 2.0 - 40.0, 0.0, 1100.0, top_hh + 40.0, yaw=90.0)
+    # photoreal: close the other three roof edges so the bar terrace reads as a guarded roof, not one rail
+    glass_rail(g, -((w - 400.0) / 2.0 - 40.0), 0.0, 1100.0, top_hh + 40.0, yaw=90.0)
+    glass_rail(g, 0.0, 510.0, w - 400.0 - 80.0, top_hh + 40.0)
+    glass_rail(g, 0.0, -510.0, w - 400.0 - 80.0, top_hh + 40.0)
     for k in range(4):
         g.cyl("roof_table", "black_metal", -500.0 + k * 330.0, 0.0, top_hh + 40.0, top_hh + 112.0, 8.0)
         g.cyl("roof_top", "bench_wood", -500.0 + k * 330.0, 0.0, top_hh + 112.0, top_hh + 120.0, 55.0)
@@ -976,8 +1013,16 @@ def build_vineyard(b, clear, rng, block):
         for py in (-380.0, 380.0):
             g.box("taste_post", "black_metal", px, py, t0 + 60.0, t0 + 380.0, 16.0, 16.0)
     g.box("taste_roof", "roof", 0.0, 0.0, t0 + 380.0, t0 + 420.0, 1300.0, 1000.0)
+    # photoreal: mullions on the long glass walls (proud of the glass) and a lit ceiling under the roof
+    for px in (-250.0, 0.0, 250.0):
+        for py in (-380.0, 380.0):
+            g.box("taste_mullion", "black_metal", px, py, t0 + 60.0, t0 + 380.0, 12.0, 14.0)
+    g.box("taste_ceil", "sign_glow", 0.0, 0.0, t0 + 368.0, t0 + 374.0, 980.0, 740.0)
     g.box("taste_counter", "bench_wood", 0.0, -150.0, t0 + 60.0, t0 + 170.0, 600.0, 80.0)
-    g.text(f"sign_taste_{block}", PAVILION_NAMES[0], 560.0, 0.0, t0 + 300.0, 90.0, (255, 214, 150), yaw=70.0)
+    # photoreal move (logged): the tasting-room letters floated 26 cm off the east glass at a skewed yaw;
+    # they now sit 8 cm proud of that glass, facing +x, sized to fit between the corner posts.
+    g.text(f"sign_taste_{block}", PAVILION_NAMES[0], 542.0, 0.0, t0 + 300.0, 60.0, (255, 214, 150), yaw=0.0)
+    log(f"vineyard {block} sign seated on the east glass (photoreal move)")
     g.light(f"taste_glow_{block}", 0.0, 0.0, t0 + 340.0, 90.0, 1800.0)
     bump("vineyards")
     log(f"block {block} (vineyard_terrace): {rows - 1} vine terraces + tasting pavilion")
@@ -1019,6 +1064,11 @@ def build_park(b, clear, rng, block):
     g = f.sub(-1100.0, 1250.0)
     g.cyl("fountain_basin", "limestone", 0.0, 0.0, 8.0, 90.0, 480.0)
     g.cyl("fountain_water", "water", 0.0, 0.0, 90.0, 98.0, 420.0)
+    # photoreal: a ring of butted granite coping stones on the basin rim (real joints, not a plain edge)
+    for k in range(16):
+        a = k * 22.5
+        px, py = rel(0.0, 0.0, a, 450.0, 0.0)
+        g.box("fountain_coping", "granite", px, py, 90.0, 110.0, 170.0, 56.0, yaw=a + 90.0)
     g.cyl("fountain_core", "limestone", 0.0, 0.0, 8.0, 150.0, 60.0)
     g.cone("fountain_jet", "water", 0.0, 0.0, 150.0, 260.0, 90.0)
     # viewpoint terrace with glass rail on the bay side (+x), benches, lamps, trees
