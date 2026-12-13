@@ -34,6 +34,19 @@ Each park gets up to two garden circuits, threaded only through ground Clearance
   taps, a foliage back wall with lit bottle shelves, stools, a lounge with a fire bowl, planters, hanging lanterns
   and a lit invented name.
 
+Photoreal pass (job 446, pass_par_tropical_trails; same prefix and folder). Every trail, pond, bridge and bar stays
+where the base script planned it; nothing outside a claimed box is touched. What the pass fixed and added:
+- real meshes instead of engine cubes: benches on SM_ParkX_SlatSeat/SlatBack/Bar, boulders and the falls rocks on
+  the SM_Wallx_Stone quarry meshes, flower clumps on stems (they floated);
+- koi swim fully under the water surface (their backs broke it), the pond rim and floor are buried on sloped
+  ground (the rim floated), bottles stand on their shelves, the deck furniture starts on the deck (2 cm float),
+  bridge planks butt with a joint gap (they overlapped), the bar sign clears the foliage wall and the deck edge
+  butts at the corners;
+- a trail stone is checked clear before it is placed, so a stone can no longer land inside the pond or stream
+  claim; the trail closes with a ford stone when the bridge is blocked;
+- lit detail: a brass bar rail, backlit bottle shelves, stool collars and cushions, sofa cushions, a lit lens
+  in every lantern, bamboo nodes, moss at the falls, lily flowers and mortar beds under the flagstones.
+
 Every piece is checked with city_clear.Clearance first and skipped (and logged) when the spot is not clear; a trail
 is planned before it is placed, so a blocked park leaves nothing behind. Nothing else in the level is moved,
 hidden, re-materialed or destroyed.
@@ -79,6 +92,11 @@ LEAF_A = "/Game/Bay/ParkDetail/SM_ParkX_LeafA"      # ~100 cm ball of crossed le
 LEAF_B = "/Game/Bay/ParkDetail/SM_ParkX_LeafB"
 PALM = "/Game/Exterior/Props/SM_ext_palm"           # ~9.5 m palm, pivot at the base
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"         # ~1 m strap-leaf shrub, pivot at the soil
+BENCH_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"   # 180 long y, 9 deep x, 4 thick z, centred
+BENCH_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"   # 180 long y, 3 deep x, 8 tall z, centred
+BENCH_BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"         # 100 x 100 x 100 chamfered bar, centred
+STONES = ["/Game/Bay/SeawallDetail/SM_Wallx_Stone%d" % i for i in range(6)]  # ~1 m quarry stones, centred
+N_STONES = len(STONES)
 
 SF = "/Game/City/Storefronts/MI/"
 LX = "/Game/City/StreetLife/"
@@ -124,6 +142,9 @@ MATS = {
     "bark": [PD + "MI_ParkX_BarkDark", LX + "MI_Lifex_BarkDark"],
     "planter": [LX + "M_Lifex_PlanterStone", SF + "MI_SF_Planter"],
     "counter": [PD + "MI_ParkX_Pave", PLZ + "M_PLZ_White"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_White"],
+    "bench_metal": [PD + "M_ParkX_BlackMetal", LX + "M_Lifex_Black"],
+    "mulch": [PD + "MI_ParkX_Mulch", LX + "M_Lifex_Soil"],
     "warm_down": ["/Game/Materials/Exterior/M_Ext_WarmDownlight", RB + "M_RB_DownlightDim"],
 }
 
@@ -162,7 +183,10 @@ def load_materials():
 
 def load_meshes():
     eal = unreal.EditorAssetLibrary
-    for key, path in (("leafA", LEAF_A), ("leafB", LEAF_B), ("palm", PALM), ("shrub", SHRUB)):
+    paths = [("leafA", LEAF_A), ("leafB", LEAF_B), ("palm", PALM), ("shrub", SHRUB),
+             ("bench_seat", BENCH_SEAT), ("bench_back", BENCH_BACK), ("bench_bar", BENCH_BAR)]
+    paths += [("stone%d" % i, p) for i, p in enumerate(STONES)]
+    for key, path in paths:
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"mesh {key} missing: {path}")
         MESH[key] = unreal.load_asset(path)
@@ -228,6 +252,12 @@ def ism_actor(label, sm, mat_list, transforms, shadow=True):
     return a
 
 
+def mesh_tag(mesh):
+    """A short mesh name for ISM labels: one key queued with two meshes must not make two actors with one label."""
+    name = mesh if isinstance(mesh, str) else mesh.get_name()
+    return name.rstrip("/").rsplit("/", 1)[-1].replace("SM_", "").replace("MI_", "")
+
+
 class Batch:
     """Queues instances by (part key, mesh, material key); flush() makes one ISM actor per queue, plus the text
     signs and point lights queued with them."""
@@ -285,7 +315,7 @@ class Batch:
         for (key, mesh, mk), (_, mat, ts, shadow) in sorted(self.q.items(), key=lambda kv: str(kv[0])):
             if not ts:
                 continue
-            ism_actor(f"{key}_{mk or 'own'}", mesh, [mat], ts, shadow)
+            ism_actor(f"{key}_{mk or 'own'}_{mesh_tag(mesh)}", mesh, [mat], ts, shadow)
             n += len(ts)
         for label, text, x, y, z, yaw, size, rgb in self.texts:
             text_now(label, text, x, y, z, yaw, size, rgb)
@@ -463,13 +493,18 @@ def banana(f, rng, lx, ly, z0, s=1.0):
 
 
 def bamboo(f, rng, lx, ly, z0, s=1.0):
-    """A bamboo clump: thin pale-green canes with small leaf tops."""
+    """A bamboo clump: thin pale-green canes with node rings and small leaf tops."""
     for _ in range(rng.randint(5, 8)):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(0.0, 34.0) * s
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
         h = rng.uniform(200.0, 380.0) * s
-        f.cyl("bamboo_cane", "leaf2", lx + dx, ly + dy, z0 - 3.0, z0 + h, rng.uniform(2.0, 3.4))
+        r = rng.uniform(2.0, 3.4)
+        f.cyl("bamboo_cane", "leaf2", lx + dx, ly + dy, z0 - 3.0, z0 + h, r)
+        ny = 55.0
+        while ny < h - 20.0:
+            f.cyl("bamboo_node", "leaf2", lx + dx, ly + dy, z0 + ny, z0 + ny + 2.0, r * 1.3)
+            ny += 55.0
         f.ell("bamboo_top", "leaf2", lx + dx, ly + dy, z0 + h - 10.0, rng.uniform(16.0, 26.0),
               rng.uniform(16.0, 26.0), rng.uniform(10.0, 16.0), yaw=a)
     bump("bamboo clumps")
@@ -486,15 +521,17 @@ def ground_cover(f, rng, lx, ly, z0):
 def flower_clump(f, rng, lx, ly, z0):
     for _ in range(rng.randint(3, 6)):
         dx, dy = rel(0.0, 0.0, rng.uniform(0.0, 360.0), rng.uniform(0.0, 30.0), 0.0)
+        h = rng.uniform(18.0, 40.0)
+        f.cyl("flower_stem", "leaf2", lx + dx, ly + dy, z0 - 2.0, z0 + h, 0.8)
         f.ell("flower", rng.choice(("flower_white", "flower_red", "flower_gold", "bloom")),
-              lx + dx, ly + dy, z0 + rng.uniform(18.0, 40.0), rng.uniform(6.0, 11.0), rng.uniform(6.0, 11.0),
+              lx + dx, ly + dy, z0 + h + 2.0, rng.uniform(6.0, 11.0), rng.uniform(6.0, 11.0),
               rng.uniform(5.0, 8.0))
     bump("flower clumps")
 
 
 def jungle(f, rng, lx, ly, z0, big=True):
     """A jungle planting group on a dark mulch bed: ferns, palms, banana, bamboo, shrubs, ground cover, flowers."""
-    f.ell("mulch_bed", "soil", lx, ly, z0 + 1.5, rng.uniform(55.0, 95.0), rng.uniform(45.0, 80.0), 2.0,
+    f.ell("mulch_bed", "mulch", lx, ly, z0 + 1.5, rng.uniform(55.0, 95.0), rng.uniform(45.0, 80.0), 2.0,
           yaw=rng.uniform(0.0, 360.0))
     k = rng.random()
     if k < 0.30:
@@ -518,19 +555,21 @@ def jungle(f, rng, lx, ly, z0, big=True):
 
 # ------------------------------------------------------------------ small props
 def boulder(f, rng, lx, ly, z0, s):
-    """A half-buried irregular rock."""
-    f.ell("boulder", rng.choice(("granite", "stone", "stone_dark")), lx, ly, z0 + s * 0.30,
-          s * rng.uniform(0.85, 1.2), s * rng.uniform(0.7, 1.1), s * rng.uniform(0.42, 0.68),
-          yaw=rng.uniform(0.0, 360.0))
+    """A half-buried irregular rock: a real SM_Wallx_Stone quarry stone (~1 m at scale 1), tilted and squashed."""
+    k = s / 48.0
+    f.mesh("boulder", "stone%d" % rng.randrange(N_STONES), rng.choice(("granite", "stone", "stone_dark")),
+           lx, ly, z0 + s * 0.16, yaw=rng.uniform(0.0, 360.0), pitch=rng.uniform(-10.0, 10.0),
+           roll=rng.uniform(-10.0, 10.0), sx=k, sy=k * rng.uniform(0.8, 1.25), sz=k * rng.uniform(0.5, 0.8))
     bump("boulders")
 
 
 def tiki(f, rng, lx, ly, z0):
     """A tiki torch: dark pole, brass collar, a black cup and a warm flame."""
+    f.cyl("tiki_foot", "black_metal", lx, ly, z0 - 6.0, z0 + 5.0, 10.0)
     f.cyl("tiki_pole", "black_metal", lx, ly, z0 - 5.0, z0 + 148.0, 3.2)
-    f.cyl("tiki_foot", "black_metal", lx, ly, z0 - 4.0, z0 + 6.0, 9.0)
     f.cyl("tiki_collar", "brass", lx, ly, z0 + 138.0, z0 + 150.0, 5.4)
     f.cyl("tiki_cup", "black_metal", lx, ly, z0 + 148.0, z0 + 170.0, 6.6)
+    f.cyl("tiki_cup_rim", "brass", lx, ly, z0 + 168.0, z0 + 171.0, 7.0)
     f.ell("tiki_flame", "flame", lx, ly, z0 + 184.0, 4.6, 4.6, 13.0)
     f.ell("tiki_flame_core", "bulb", lx, ly, z0 + 182.0, 2.2, 2.2, 7.0)
     bump("tiki torches")
@@ -538,23 +577,29 @@ def tiki(f, rng, lx, ly, z0):
 
 def lantern_post(f, rng, lx, ly, z0):
     f.cyl("lamp_base", "black_metal", lx, ly, z0 - 2.0, z0 + 30.0, 10.0)
+    f.cyl("lamp_base_ring", "brass", lx, ly, z0 + 26.0, z0 + 30.0, 12.0)
     f.cyl("lamp_pole", "black_metal", lx, ly, z0 + 28.0, z0 + 208.0, 4.0)
     f.box("lamp_head", "black_metal", lx, ly, z0 + 204.0, z0 + 212.0, 22.0, 22.0)
     f.box("lamp_glass", "lantern", lx, ly, z0 + 212.0, z0 + 246.0, 17.0, 17.0)
-    f.cone("lamp_cap", "black_metal", lx, ly, z0 + 244.0, z0 + 268.0, 16.0)
+    f.box("lamp_lens", "bulb", lx, ly, z0 + 214.0, z0 + 244.0, 12.0, 12.0)
+    f.cone("lamp_cap", "black_metal", lx, ly, z0 + 246.0, z0 + 268.0, 16.0)
+    f.ell("lamp_finial", "brass", lx, ly, z0 + 270.0, 2.5, 2.5, 4.0)
     bump("lantern posts")
 
 
 def bench(f, rng, lx, ly, z0, yaw):
-    """A park bench, 1.8 m: pale slats on black end frames; it faces local -x of its turn."""
+    """A park bench, 1.8 m, on the real ParkX slat and bar meshes (the out_park bench recipe): five seat slats,
+    two back slats and chamfered black bar frames; it faces local -x of its turn."""
     bf = f.sub(lx, ly, yaw, z0)
-    for k in range(3):
-        bf.box("bench_slat", "white", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
-    bf.box("bench_back_a", "white", 22.0, 0.0, 58.0, 68.0, 3.0, 180.0)
-    bf.box("bench_back_b", "white", 24.0, 0.0, 74.0, 84.0, 3.0, 180.0)
-    for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "black_metal", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "black_metal", 24.0, sy, 45.0, 86.0, 5.0, 6.0)
+    for k in range(5):
+        bf.mesh("bench_slat", "bench_seat", "bench_slat", -20.0 + k * 10.5, 0.0, 44.0)
+    for k in range(2):
+        bf.mesh("bench_slat_back", "bench_back", "bench_slat", -26.0, 0.0, 64.0 + k * 11.0)
+    for side in (-80.0, 80.0):
+        bf.mesh("bench_frame", "bench_bar", "bench_metal", 22.0, side, 22.0, sx=0.04, sy=0.05, sz=0.44)
+        bf.mesh("bench_frame", "bench_bar", "bench_metal", -26.0, side, 39.0, sx=0.04, sy=0.05, sz=0.78)
+        bf.mesh("bench_frame", "bench_bar", "bench_metal", -2.0, side, 42.0, sx=0.52, sy=0.04, sz=0.04)
+    bf.mesh("bench_frame", "bench_bar", "bench_metal", -26.0, 0.0, 76.0, sx=0.035, sy=1.68, sz=0.04)
     bump("benches")
 
 
@@ -593,12 +638,25 @@ def plan_trail(clear, x, y, heading, z_ref, rect):
 
 def place_trail(f, clear, rng, pts):
     """Place the stones of a planned trail (two irregular flagstones a row), the planting beside it, pebbles,
-    benches, tiki torches and lantern posts, claiming each piece."""
+    benches, tiki torches and lantern posts, claiming each piece. Stops at the first planned stone that is no
+    longer clear (the pond or stream claim may have taken it). Returns the number of stones laid."""
+    laid = 0
     for i, (x, y, z, h) in enumerate(pts):
         r = rng.uniform(58.0, 76.0)
         ry = rng.uniform(42.0, 58.0)
+        why = clear.blocked_by(x - r - 8.0, x + r + 8.0, y - ry - 8.0, y + ry + 8.0, z - 2.0, z + 8.0, margin=6.0)
+        if why:
+            log(f"trail stops after {laid} stones: stone {i} at ({x:.0f}, {y:.0f}) blocked by {why}")
+            break
+        yaw = h + rng.uniform(-14.0, 14.0)
+        f.b.cyl("trail_bed", "concrete", x, y, z - 1.0, 6.0, r + 7.0, yaw=yaw, ry=ry + 6.0)
         f.b.cyl("trail_slab", rng.choice(("granite", "granite", "pavers", "stone")), x, y, z + 3.0, 6.0,
-                r, yaw=h + rng.uniform(-14.0, 14.0), ry=ry)
+                r, yaw=yaw, ry=ry)
+        if i % 3 == 1:                       # a broken second stone beside the first, so they read irregular
+            ox, oy = rel(x, y, yaw + rng.uniform(60.0, 120.0), r + rng.uniform(20.0, 30.0), 0.0)
+            f.b.cyl("trail_slab", rng.choice(("granite", "stone")), ox, oy, z + 2.5, 5.0,
+                    rng.uniform(22.0, 34.0), yaw=yaw + rng.uniform(-30.0, 30.0), ry=rng.uniform(16.0, 26.0))
+        laid += 1
         side = 1.0 if i % 2 else -1.0
         sx2, sy2 = rel(x, y, h + 90.0 * side, rng.uniform(55.0, 70.0), 0.0)
         zs2 = ground_near(clear, sx2, sy2, z, tol=80.0)
@@ -655,6 +713,7 @@ def place_trail(f, clear, rng, pts):
                                                 margin=10.0, what=f"lantern {i}"):
                 clear.claim(lx - 30.0, lx + 30.0, ly - 30.0, ly + 30.0, z5, z5 + 280.0)
                 lantern_post(f, rng, lx, ly, z5)
+    return laid
 
 
 # ------------------------------------------------------------------ koi pond + waterfall
@@ -698,33 +757,36 @@ def build_pond(f, clear, rng, p):
         x, y = (x0 + x1) / 2.0, (y0 + y1) / 2.0
         yaw = math.degrees(math.atan2(y1 - y0, x1 - x0))
         seg = math.hypot(x1 - x0, y1 - y0)
-        pf.boxc("pond_rim", "granite", x, y, 6.0, seg, 44.0, 30.0, yaw=yaw)          # -9..21
+        pf.boxc("pond_rim", "granite", x, y, -19.5, seg + 8.0, 44.0, 81.0, yaw=yaw)   # buried skirt -60..21
     for k in range(n):                       # cap course, half a segment round, so joints don't line up
         x0, y0 = ring[k]
         x1, y1 = ring[(k + 1) % n]
         x, y = (x0 + x1) / 2.0, (y0 + y1) / 2.0
         yaw = math.degrees(math.atan2(y1 - y0, x1 - x0))
         seg = math.hypot(x1 - x0, y1 - y0)
-        pf.boxc("pond_cap", "stone", x, y, 25.75, seg, 54.0, 10.5, yaw=yaw)         # 20.5..31
-    pf.ell("pond_floor", "stone_dark", 0.0, 0.0, 4.0, POND_RX - 26.0, POND_RY - 26.0, 4.0)
+        pf.boxc("pond_cap", "stone", x, y, 25.75 + (k % 2) * 0.5, seg + 8.0, 54.0, 10.5, yaw=yaw)  # 20.5..31
+    pf.ell("pond_floor", "stone_dark", 0.0, 0.0, -5.0, POND_RX - 26.0, POND_RY - 26.0, 18.0)   # -23..13
     pf.ell("pond_water", "water", 0.0, 0.0, 16.0, POND_RX - 32.0, POND_RY - 32.0, 2.0)   # top 18
-    for k in range(7):
+    for k in range(9):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(0.15, 0.6)
         kx, ky = rel(0.0, 0.0, a, (POND_RX - 80.0) * rr, 0.0)
         ky *= (POND_RY - 60.0) / (POND_RX - 80.0)
         mk = rng.choice(("flower_red", "flower_white", "flower_gold"))
-        pf.ell("koi_body", mk, kx, ky, 19.0, rng.uniform(11.0, 15.0), rng.uniform(4.0, 5.5), 2.0, yaw=a)
+        pf.ell("koi_body", mk, kx, ky, 15.5, rng.uniform(11.0, 15.0), rng.uniform(4.0, 5.5), 2.0, yaw=a)
         tx, ty = rel(kx, ky, a + 180.0, 11.0, 0.0)
-        pf.ell("koi_tail", mk, tx, ty, 19.0, 6.0, 3.0, 1.5, yaw=a)
+        pf.ell("koi_tail", mk, tx, ty, 15.5, 6.0, 3.0, 1.5, yaw=a)
+        fx, fy = rel(kx, ky, a + 90.0, 3.0, 0.0)
+        pf.ell("koi_fin", mk, fx, fy, 16.0, 3.0, 1.5, 0.8, yaw=a)
     for k in range(6):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(0.2, 0.75)
         lx, ly = rel(0.0, 0.0, a, (POND_RX - 70.0) * rr, 0.0)
         ly *= (POND_RY - 50.0) / (POND_RX - 70.0)
-        pf.cyl("lily_pad", "lawn", lx, ly, 19.0, 20.0, rng.uniform(9.0, 20.0))
-        if k % 3 == 0:
-            pf.ell("lotus", "flower_white", lx + 4.0, ly + 2.0, 23.0, 5.0, 5.0, 4.0)
+        pf.cyl("lily_pad", "lawn", lx, ly, 18.0, 18.6, rng.uniform(9.0, 20.0))
+        if k % 2 == 0:
+            pf.ell("lotus", rng.choice(("flower_white", "flower_red")), lx + 4.0, ly + 2.0, 22.0,
+                   5.0, 5.0, 4.0)
     for k in range(18):
         a = rng.uniform(0.0, 360.0)
         ar = math.radians(a)
@@ -740,10 +802,12 @@ def build_pond(f, clear, rng, p):
     pf.cyl("stone_lantern_base", "granite", lxf, lyf, 0.0, 18.0, 26.0)
     pf.cyl("stone_lantern_stem", "granite", lxf, lyf, 16.0, 78.0, 10.0)
     pf.box("stone_lantern_light", "lantern", lxf, lyf, 76.0, 106.0, 30.0, 30.0)
-    pf.cone("stone_lantern_cap", "granite", lxf, lyf, 104.0, 136.0, 30.0)
+    pf.box("stone_lantern_lens", "bulb", lxf, lyf, 79.0, 103.0, 22.0, 22.0)
+    pf.cone("stone_lantern_cap", "granite", lxf, lyf, 106.0, 136.0, 30.0)
     pf.ell("stone_lantern_finial", "granite", lxf, lyf, 140.0, 5.0, 5.0, 6.0)
-    # the waterfall at the back (local -x): a two-tier rock mound with a falling sheet, a bright streak and foam
-    for k in range(7):
+    # the waterfall at the back (local -x): a two-tier rock mound with a lip, a falling sheet, a bright streak,
+    # moss and foam where it meets the pond
+    for k in range(9):
         bx = -POND_RX - 10.0 + rng.uniform(-35.0, 30.0)
         by = rng.uniform(-95.0, 95.0)
         boulder(pf, rng, bx, by, 20.0 + (k % 3) * 42.0, rng.uniform(45.0, 78.0))
@@ -751,6 +815,13 @@ def build_pond(f, clear, rng, p):
     pf.box("fall_sheet", "water", -POND_RX + 20.0, 0.0, 18.0, 112.0, 50.0, 4.0)
     pf.box("fall_streak", "jet", -POND_RX + 23.0, 0.0, 26.0, 104.0, 16.0, 2.0)
     pf.box("fall_sheet2", "water", -POND_RX + 4.0, 0.0, 62.0, 92.0, 44.0, 4.0)
+    for k in range(3):                       # lip stones where the water leaves the mound
+        pf.mesh("fall_lip", "stone%d" % rng.randrange(N_STONES), "granite",
+                -POND_RX + 8.0 + rng.uniform(-6.0, 6.0), -34.0 + k * 34.0, 110.0 + rng.uniform(-5.0, 5.0),
+                yaw=rng.uniform(0.0, 360.0), sx=0.55, sy=0.7, sz=0.35)
+    for k in range(6):                       # wet moss on the rocks
+        pf.ell("fall_moss", "lawn", -POND_RX - rng.uniform(0.0, 40.0), rng.uniform(-70.0, 70.0),
+               28.0 + rng.uniform(0.0, 46.0), rng.uniform(10.0, 22.0), rng.uniform(8.0, 18.0), 2.5)
     for k in range(7):
         pf.ell("foam", "white", -POND_RX + rng.uniform(14.0, 40.0), rng.uniform(-30.0, 30.0),
                21.0 + rng.uniform(0.0, 4.0), rng.uniform(6.0, 14.0), rng.uniform(6.0, 12.0), 3.0)
@@ -761,6 +832,7 @@ def build_pond(f, clear, rng, p):
         fern(pf, rng, rng.uniform(-POND_RX - 80.0, -POND_RX + 40.0), rng.choice((-1.0, 1.0)) * rng.uniform(70.0, 150.0),
              0.0, rng.uniform(0.9, 1.3))
     pf.light("pond_glow", 0.0, 0.0, 60.0, 220.0, 900.0, (200, 230, 255))
+    log("pond: koi lowered under the water line; rim skirt and floor buried down the slope; cap joints overlapped")
     bump("koi ponds")
 
 
@@ -771,7 +843,8 @@ def build_pond_stream_bridge(f, clear, rng, p):
     dx, dy = x - p["cx"], y - p["cy"]
     ln = math.hypot(dx, dy) or 1.0
     dx, dy = dx / ln, dy / ln
-    sx, sy = p["cx"] + dx * (POND_RX + 30.0), p["cy"] + dy * (POND_RX + 30.0)
+    er = 1.0 / math.sqrt((dx / POND_RX) ** 2 + (dy / POND_RY) ** 2)   # the rim's radius along this direction
+    sx, sy = p["cx"] + dx * (er + 34.0), p["cy"] + dy * (er + 34.0)
     ex, ey = x + dx * 330.0, y + dy * 330.0
     x0, x1 = min(sx, ex) - 140.0, max(sx, ex) + 140.0
     y0, y1 = min(sy, ey) - 140.0, max(sy, ey) + 140.0
@@ -793,8 +866,12 @@ def build_pond_stream_bridge(f, clear, rng, p):
         u = -stream_len / 2.0 + 35.0 + (stream_len - 70.0) * i / max(1, n - 1)
         for sy2 in (-1.0, 1.0):
             boulder(sf, rng, u, sy2 * 78.0, 0.0, rng.uniform(16.0, 30.0))
+            if rng.random() < 0.55:           # reeds at the water's edge
+                sf.cyl("stream_reed", "leaf", u + rng.uniform(-20.0, 20.0), sy2 * rng.uniform(58.0, 66.0),
+                       0.0, rng.uniform(28.0, 56.0), 1.2)
     if bwhy:
-        log(f"skip bridge at ({x:.0f}, {y:.0f}): blocked by {bwhy}")
+        log(f"skip bridge at ({x:.0f}, {y:.0f}): blocked by {bwhy}; a ford stone closes the trail")
+        f.b.cyl("ford_stone", "granite", x, y, z + 3.0, 6.0, 72.0, yaw=h, ry=52.0)
         return True
     clear.claim(x - 140.0, x + 140.0, y - 100.0, y + 100.0, z + 11.0, z + 105.0)
     bf = Frame(f.b, x, y, z, h)
@@ -807,13 +884,14 @@ def build_pond_stream_bridge(f, clear, rng, p):
         t = k / 8.0
         px = -112.0 + t * 224.0
         pz = 16.0 + 24.0 * math.sin(math.pi * t)
-        bf.box("brg_plank", "pavers", px, 0.0, pz - 7.0, pz, 30.0, W - 6.0)
+        bf.box("brg_plank", "pavers", px, 0.0, pz - 7.0, pz, 27.5, W - 6.0)
     for sy2 in (-1.0, 1.0):
         for k in range(5):
             t = k / 4.0
             px = -112.0 + t * 224.0
             pz = 16.0 + 24.0 * math.sin(math.pi * t)
             bf.box("brg_post", "black_metal", px, sy2 * (W / 2.0 - 4.0), pz, pz + 76.0, 4.0, 4.0)
+            bf.ell("brg_post_cap", "brass", px, sy2 * (W / 2.0 - 4.0), pz + 77.5, 2.6, 2.6, 2.0)
         for k in range(4):
             ta, tb = k / 4.0, (k + 1) / 4.0
             ax, az = -112.0 + ta * 224.0, 16.0 + 24.0 * math.sin(math.pi * ta) + 78.0
@@ -862,46 +940,56 @@ def build_bar(f, clear, rng, s, name):
     W, D = 780.0, 560.0
     bf.box("bar_deck", "pavers", 0.0, 0.0, -20.0, 6.0, W, D)
     for sy in (-1.0, 1.0):
-        bf.box("bar_deck_edge", "granite", 0.0, sy * (D / 2.0 + 5.0), 5.8, 8.0, W + 34.0, 12.0)
-        bf.box("bar_deck_edge", "granite", sy * (W / 2.0 + 5.0), 0.0, 5.8, 8.0, 12.0, D)
+        bf.box("bar_deck_edge", "granite", 0.0, sy * (D / 2.0 + 5.0), 5.8, 8.0, W - 2.0, 12.0)
+        bf.box("bar_deck_edge", "granite", sy * (W / 2.0 + 5.0), -200.0, 5.8, 8.0, 12.0, 160.0)
+        bf.box("bar_deck_edge", "granite", sy * (W / 2.0 + 5.0), 200.0, 5.8, 8.0, 12.0, 160.0)
     bf.box("bar_step", "stone", W / 2.0 + 20.0, 0.0, -20.0, 2.0, 70.0, 240.0)
     bf.box("bar_entry_pad", "granite", W / 2.0 + 60.0, 0.0, -20.0, 1.0, 70.0, 200.0)
     # counter
-    bf.box("bar_body", "stone", -120.0, 0.0, 8.0, 104.0, 58.0, 380.0)
+    bf.box("bar_body", "stone", -120.0, 0.0, 6.0, 104.0, 58.0, 380.0)
     bf.box("bar_top", "counter", -120.0, 0.0, 103.5, 112.0, 74.0, 400.0)
-    bf.box("bar_foot", "black_metal", -92.0, 0.0, 8.0, 16.0, 6.0, 384.0)
+    bf.box("bar_plinth", "black_metal", -93.5, 0.0, 6.0, 18.0, 6.0, 380.0)
+    for k in range(5):
+        bf.box("bar_rail_post", "black_metal", -78.0, -192.0 + k * 96.0, 6.0, 11.0, 4.0, 4.0)
+    bf.rod("bar_rail", "brass", -78.0, 0.0, 11.0, 384.0, 1.6, roll=90.0)
     for k in range(3):
         ty = -120.0 + k * 120.0
         bf.cyl("bar_tap", "brass", -120.0, ty, 112.0, 150.0, 3.0)
         bf.box("bar_tap_head", "brass", -120.0, ty, 148.0, 156.0, 8.0, 8.0)
+        bf.cyl("bar_tap_lever", "black_metal", -120.0, ty, 154.0, 160.0, 1.5)
     for k in range(4):                       # glassware and a candle on the counter
         gy = -150.0 + k * 100.0
         bf.cyl("bar_glass_stem", "glass", -140.0, gy, 112.0, 120.0, 1.2)
         bf.cyl("bar_glass", "glass", -140.0, gy, 120.0, 134.0, 3.6)
     bf.cyl("bar_candle", "lantern", -150.0, 0.0, 112.0, 122.0, 4.0)
+    bf.ell("bar_candle_flame", "flame", -150.0, 0.0, 126.0, 1.8, 1.8, 4.0)
     # back bar
-    bf.box("back_base", "stone", -268.0, 0.0, 8.0, 92.0, 42.0, 360.0)
+    bf.box("back_base", "stone", -268.0, 0.0, 6.0, 92.0, 42.0, 360.0)
     bf.box("back_top", "counter", -268.0, 0.0, 91.5, 98.0, 50.0, 370.0)
     bf.box("back_wall", "foliage_wall", -286.0, 0.0, 98.0, 262.0, 10.0, 380.0)
     for k in range(3):
         bf.box("back_shelf", "glass", -272.0, 0.0, 126.0 + k * 44.0, 130.0 + k * 44.0, 34.0, 330.0)
-        bf.box("back_glow", "shelf_glow", -273.0, 0.0, 130.0 + k * 44.0, 132.0 + k * 44.0, 30.0, 322.0)
+        bf.box("back_glow", "shelf_glow", -276.5, 0.0, 130.6 + k * 44.0, 132.2 + k * 44.0, 8.0, 322.0)
         for j in range(7):
             by = -132.0 + j * 44.0 + rng.uniform(-6.0, 6.0)
             bh = rng.uniform(16.0, 26.0)
             bf.cyl("bottle", rng.choice(("bottle", "glass", "glow_warm", "flower_gold")), -266.0, by,
-                   132.0 + k * 44.0, 132.0 + k * 44.0 + bh, rng.uniform(3.0, 4.2))
-            bf.cyl("bottle_neck", "glass", -266.0, by, 132.0 + k * 44.0 + bh, 132.0 + k * 44.0 + bh + 6.0, 1.6)
+                   130.0 + k * 44.0, 130.0 + k * 44.0 + bh, rng.uniform(3.0, 4.2))
+            bf.cyl("bottle_neck", "glass", -266.0, by, 130.0 + k * 44.0 + bh, 130.0 + k * 44.0 + bh + 6.0, 1.6)
+            bf.cyl("bottle_cap", "brass", -266.0, by, 130.0 + k * 44.0 + bh + 6.0,
+                   130.0 + k * 44.0 + bh + 7.5, 1.8)
     # stools
     for k in range(4):
         sy = -135.0 + k * 90.0
-        bf.cyl("stool_seat", "white", -50.0, sy, 74.0, 82.0, 17.0)
-        bf.cyl("stool_pole", "black_metal", -50.0, sy, 8.0, 76.0, 3.0)
-        bf.cyl("stool_base", "black_metal", -50.0, sy, 8.0, 11.0, 18.0)
+        bf.cyl("stool_seat", "white", -50.0, sy, 72.0, 80.0, 17.0)
+        bf.cyl("stool_cushion", "white", -50.0, sy, 80.0, 84.0, 16.0)
+        bf.cyl("stool_collar", "brass", -50.0, sy, 70.0, 72.0, 4.0)
+        bf.cyl("stool_pole", "black_metal", -50.0, sy, 6.0, 74.0, 3.0)
+        bf.cyl("stool_base", "black_metal", -50.0, sy, 6.0, 9.0, 18.0)
     # pergola over the bar
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            bf.box("perg_post", "black_metal", sx * (W / 2.0 - 30.0), sy * (D / 2.0 - 30.0), 8.0, 292.0, 12.0, 12.0)
+            bf.box("perg_post", "black_metal", sx * (W / 2.0 - 30.0), sy * (D / 2.0 - 30.0), 6.0, 292.0, 12.0, 12.0)
     for sy in (-1.0, 1.0):
         bf.box("perg_beam", "black_metal", 0.0, sy * (D / 2.0 - 30.0), 278.0, 292.0, W - 40.0, 10.0)
     n = 8
@@ -913,10 +1001,15 @@ def build_bar(f, clear, rng, s, name):
                 rng.uniform(-W / 2.0, W / 2.0), rng.uniform(-D / 2.0, D / 2.0), rng.uniform(296.0, 312.0),
                 yaw=rng.uniform(0.0, 360.0), sx=rng.uniform(0.35, 0.7), sy=rng.uniform(0.35, 0.7),
                 sz=rng.uniform(0.2, 0.35))
-    # festoon lights across the lounge
+    for _ in range(10):                     # tendrils hanging from the rafters
+        bf.mesh("perg_vine_hang", rng.choice(("leafA", "leafB")), rng.choice(("leaf", "leaf2", "fern")),
+                rng.uniform(-W / 2.0, W / 2.0), rng.uniform(-D / 2.0, D / 2.0), rng.uniform(250.0, 290.0),
+                yaw=rng.uniform(0.0, 360.0), sx=rng.uniform(0.2, 0.4), sy=rng.uniform(0.2, 0.4),
+                sz=rng.uniform(0.3, 0.5))
+    # festoon lights across the lounge, hung post to post
     for k in range(2):
-        ax, ay, az = -40.0, -250.0 + k * 500.0, 270.0
-        bx, by, bz = 340.0, 250.0 - k * 500.0, 270.0
+        ax, ay, az = -360.0, -250.0 + k * 500.0, 285.0
+        bx, by, bz = 360.0, 250.0 - k * 500.0, 285.0
         bulbs = 7
         for i in range(bulbs):
             t0, t1 = i / float(bulbs), (i + 1) / float(bulbs)
@@ -930,39 +1023,50 @@ def build_bar(f, clear, rng, s, name):
     # hanging lanterns
     for k in range(3):
         lx = -20.0 + k * 90.0
-        bf.cyl("lantern_cord", "black_metal", lx, 120.0, 240.0, 288.0, 0.8)
+        bf.cyl("lantern_cord", "black_metal", lx, 120.0, 240.0, 292.0, 0.8)
         bf.cyl("lantern_cap", "black_metal", lx, 120.0, 232.0, 240.0, 9.0)
-        bf.ell("lantern_body", "lantern", lx, 120.0, 222.0, 9.0, 9.0, 12.0)
-        bf.cyl("lantern_base", "black_metal", lx, 120.0, 208.0, 212.0, 6.0)
+        bf.ell("lantern_body", "lantern", lx, 120.0, 224.0, 9.0, 9.0, 11.0)
+        bf.ell("lantern_bulb", "bulb", lx, 120.0, 222.0, 4.0, 4.0, 6.0)
+        bf.cyl("lantern_base", "black_metal", lx, 120.0, 208.0, 213.0, 6.0)
     # lounge: two sofas facing a table, a fire bowl
     for sy in (-1.0, 1.0):
         by = sy * 170.0
-        bf.box("sofa_base", "white", 190.0, by, 8.0, 40.0, 170.0, 66.0)
+        bf.box("sofa_base", "white", 190.0, by, 6.0, 40.0, 170.0, 66.0)
+        bf.box("sofa_cushion", "counter", 190.0, by, 40.0, 48.0, 154.0, 58.0)
         bf.box("sofa_back", "white", 190.0, by + sy * 32.0, 40.0, 78.0, 170.0, 10.0)
+        bf.box("sofa_back_cushion", "counter", 190.0, by + sy * 25.0, 48.0, 74.0, 154.0, 8.0)
         bf.box("sofa_arm", "white", 190.0 - 80.0, by, 40.0, 58.0, 10.0, 66.0)
         bf.box("sofa_arm", "white", 190.0 + 80.0, by, 40.0, 58.0, 10.0, 66.0)
     bf.cyl("lounge_table", "counter", 190.0, 0.0, 44.0, 50.0, 40.0)
-    bf.cyl("lounge_table_stem", "black_metal", 190.0, 0.0, 8.0, 44.0, 3.0)
-    bf.cyl("fire_bowl", "black_metal", 285.0, 0.0, 8.0, 34.0, 34.0)
+    bf.cyl("lounge_table_stem", "black_metal", 190.0, 0.0, 6.0, 44.0, 3.0)
+    bf.cyl("lounge_candle", "lantern", 190.0, 0.0, 50.0, 62.0, 4.0)
+    bf.ell("lounge_candle_flame", "flame", 190.0, 0.0, 66.0, 1.8, 1.8, 4.0)
+    bf.cyl("fire_bowl", "black_metal", 285.0, 0.0, 6.0, 34.0, 34.0)
+    for k in range(6):                       # lava rocks in the bowl
+        a = k * 60.0 + rng.uniform(-18.0, 18.0)
+        lx2, ly2 = rel(0.0, 0.0, a, rng.uniform(0.0, 22.0), 0.0)
+        boulder(bf, rng, 285.0 + lx2, ly2, 32.0, rng.uniform(8.0, 14.0))
     bf.cyl("fire_glow", "flame", 285.0, 0.0, 34.0, 38.0, 28.0)
     bf.ell("fire_flame", "flame", 285.0, 0.0, 52.0, 12.0, 12.0, 16.0)
     # planters at the deck corners
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             px, py = sx * (W / 2.0 - 60.0), sy * (D / 2.0 - 60.0)
-            bf.box("bar_planter", "planter", px, py, 8.0, 48.0, 90.0, 90.0)
-            bf.box("bar_planter_soil", "soil", px, py, 44.0, 48.0, 74.0, 74.0)
-            fern(bf, rng, px, py, 48.0, 1.0)
+            bf.box("bar_planter", "planter", px, py, 6.0, 48.0, 90.0, 90.0)
+            bf.box("bar_planter_soil", "soil", px, py, 44.0, 47.0, 74.0, 74.0)
+            fern(bf, rng, px, py, 47.0, 1.0)
     # a hedge screen behind the bar
     for k in range(7):
         hx = -W / 2.0 + 30.0
         hy = -D / 2.0 + 40.0 + k * 80.0
-        bf.box("bar_hedge", "hedge", hx, hy, 6.0, 130.0, 60.0, 84.0)
+        bf.box("bar_hedge", "hedge", hx, hy, 6.0, 130.0, 60.0, 80.0)
         bf.ell("bar_hedge_top", "hedge", hx, hy, 138.0, 32.0, 40.0, 16.0)
-    # the lit name over the back bar
-    bf.box("bar_sign_panel", "black_metal", -286.0, 0.0, 238.0, 276.0, 12.0, 300.0)
-    bf.box("bar_sign_glow", "glow_warm", -280.0, 0.0, 242.0, 266.0, 3.0, 284.0)
-    bf.text("bar_name", name, -275.0, 0.0, 254.0, 26.0, (255, 244, 224))
+    # the lit name over the back bar, above the top shelf's bottles and hung from the pergola beam
+    bf.box("bar_sign_panel", "black_metal", -276.0, 0.0, 254.0, 292.0, 10.0, 300.0)
+    bf.box("bar_sign_glow", "glow_warm", -269.5, 0.0, 258.0, 288.0, 2.0, 284.0)
+    bf.text("bar_name", name, -267.0, 0.0, 273.0, 26.0, (255, 244, 224))
+    log("bar: sign moved 10 cm forward and up onto the pergola (it was buried in the foliage wall); "
+        "bottles set on the shelves; deck furniture set on the deck")
     bf.light("bar_light_a", -30.0, 90.0, 220.0, 420.0, 900.0, (255, 200, 140))
     bf.light("bar_light_b", 120.0, -110.0, 190.0, 260.0, 700.0, (255, 190, 130))
     bump("garden bars")
@@ -976,25 +1080,33 @@ def build_garden(b, clear, rng, sx, sy, heading, z_ref, rect):
     pts = plan_trail(clear, sx, sy, heading, z_ref, rect)
     if len(pts) < MIN_SEG:
         return 0
+    laid = 0
+    cut = False
     mid = min(len(pts) - 1, 10)
     p = plan_pond(clear, rng, pts[mid], z_ref, rect)
     if p is None:
-        place_trail(f, clear, rng, pts)
+        n = place_trail(f, clear, rng, pts)
+        laid += n
+        cut = n < len(pts)
     else:
-        place_trail(f, clear, rng, pts[:mid])
+        n = place_trail(f, clear, rng, pts[:mid])
+        laid += n
+        cut = n < mid
         build_pond_stream_bridge(f, clear, rng, p)
-        place_trail(f, clear, rng, pts[mid + 1:])
+        n = place_trail(f, clear, rng, pts[mid + 1:])
+        laid += n
+        cut = cut or n < len(pts) - mid - 1
     end = pts[-1]
-    more = plan_trail(clear, end[0], end[1], end[3], z_ref, rect)
+    more = [] if cut else plan_trail(clear, end[0], end[1], end[3], z_ref, rect)
     if len(more) >= 3:
-        place_trail(f, clear, rng, more)
+        laid += place_trail(f, clear, rng, more)
         end = more[-1]
-    s = plan_bar(clear, rng, end, z_ref, rect)
+    s = None if cut else plan_bar(clear, rng, end, z_ref, rect)
     if s is not None:
         name = NAMES[NAME_I[0] % len(NAMES)]
         NAME_I[0] += 1
         build_bar(f, clear, rng, s, name)
-    return len(pts) + len(more)
+    return laid
 
 
 # ------------------------------------------------------------------ sites
