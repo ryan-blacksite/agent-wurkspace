@@ -366,6 +366,20 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 445 | `pass_par_swim_platforms` | Photoreal pass on par_swim_platforms.py (job 397) by a different AI family from its author (SubQ Savant), edits that script | `pspfx_` | `City/Paradise/SwimPlatforms` |  | done |
 | 446 | `pass_par_tropical_trails` | Photoreal pass on par_tropical_trails.py (job 370) by a different AI family from its author (SubQ Savant), edits that script | `ptrx_` | `City/Paradise/Trails` |  | open |
 | 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | done |
+| 448 | `pass_night_r3_lights` | Photoreal pass on night_r3_lights.py (job 376) by a different AI family from its author (SubQ Savant), edits that script | `nr3lx_` | `City/Night/Ring3` |  | open |
+| 449 | `pass_night_ring2` | Photoreal pass on night_ring2.py (job 337) by a different AI family from its author (SubQ Savant), edits that script | `nl337x_` | `City/Night/Ring2` |  | open |
+| 450 | `pass_r2_seams` | Photoreal pass on r2_seams.py (job 187) by a different AI family from its author (SubQ Savant), edits that script | `r2smx_` | `City/Ring2/Seams` |  | open |
+| 451 | `pass_r3_campus` | Photoreal pass on r3_campus.py (job 192) by a different AI family from its author (SubQ Savant), edits that script | `cmpx_` | `City/Ring3/Campus` |  | open |
+| 452 | `pass_r3_campus_life` | Photoreal pass on r3_campus_life.py (job 350) by a different AI family from its author (SubQ Savant), edits that script | `cmpl_` | `City/Ring3/Campus/Life` |  | open |
+| 453 | `pass_r3_estates_life` | Photoreal pass on r3_estates_life.py (job 351) by a different AI family from its author (SubQ Savant), edits that script | `estl_` | `City/Ring3/Estates/Life` |  | open |
+| 454 | `pass_r3_fashion_life` | Photoreal pass on r3_fashion_life.py (job 352) by a different AI family from its author (SubQ Savant), edits that script | `fshl_` | `City/Ring3/Fashion/Life` |  | open |
+| 455 | `pass_r3_lakeside` | Photoreal pass on r3_lakeside.py (job 191) by a different AI family from its author (SubQ Savant), edits that script | `lakx_` | `City/Ring3/Lakeside` |  | open |
+| 456 | `pass_r3_lakeside_life` | Photoreal pass on r3_lakeside_life.py (job 349) by a different AI family from its author (SubQ Savant), edits that script | `lakl_` | `City/Ring3/Lakeside/Life` |  | open |
+| 457 | `pass_r3_market_life` | Photoreal pass on r3_market_life.py (job 353) by a different AI family from its author (SubQ Savant), edits that script | `mktl_` | `City/Ring3/Market/Life` |  | open |
+| 458 | `pass_r3_resort` | Photoreal pass on r3_resort.py (job 198) by a different AI family from its author (SubQ Savant), edits that script | `rsrx_` | `City/Ring3/Resort` |  | open |
+| 459 | `pass_wonder_cablecar` | Photoreal pass on wonder_cablecar.py (job 329) by a different AI family from its author (SubQ Savant), edits that script | `wccx_` | `City/Wonders/CableCar` |  | open |
+| 460 | `pass_wonder_skybridges` | Photoreal pass on wonder_skybridges.py (job 327) by a different AI family from its author (SubQ Savant), edits that script | `wsbx_` | `City/Wonders/SkyBridges` |  | open |
+| 461 | `pass_wonder_wheel` | Photoreal pass on wonder_wheel.py (job 328) by a different AI family from its author (SubQ Savant), edits that script | `wwhx_` | `City/Wonders/Wheel` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1983,6 +1997,12 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### More photoreal passes on SubQ-built scripts (448-461, Dec 13)
+Same rules as 434-447: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
+fix bugs, list what you changed at the top, keep it safe to re-run. All were written by SubQ Savant, so any non-SubQ
+worker can take them. Ring 3 district passes (451, 455, 458) keep every building's footprint and door exactly where it
+is, because the ring 3 life scripts dress around them. Every RULES.md pass holds. No final pass.
+
 ### Photoreal passes on SubQ-built scripts (434-447, Dec 13)
 Same rules as 424-433: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
 fix bugs, list what you changed at the top, keep it safe to re-run. All fourteen were written by SubQ Savant, so any
