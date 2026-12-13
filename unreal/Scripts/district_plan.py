@@ -112,6 +112,18 @@ DISTRICTS = {
                "jobs": [29, 45, 46, 47], "centre": (2500.0, 32000.0)},
     "neighborhoods": {"name": "The neighborhoods", "where": "southwest district (outskirts_plan 'southwest')",
                       "jobs": [39], "centre": (-72000.0, -60000.0)},
+    # ring 2 (Dec 13): outskirts_plan.DISTRICTS_RING2
+    "oldtown": {"name": "Old Town", "where": "ring 2 south (A-D x S7-S8)", "jobs": [113], "centre": (-30000.0, -85500.0)},
+    "sports": {"name": "The Sports Quarter", "where": "ring 2 southwest (E-I x S7-S8)", "jobs": [114],
+               "centre": (-84000.0, -85500.0)},
+    "gardens": {"name": "The Garden District", "where": "ring 2 west, south half (H-I x S1-S6)", "jobs": [115],
+                "centre": (-103330.0, -36000.0)},
+    "techpark": {"name": "Tech Park", "where": "ring 2 west, north half (H-I x N1-N5)", "jobs": [116],
+                 "centre": (-103330.0, 30000.0)},
+    "hillside": {"name": "Hillside", "where": "ring 2 northwest (E-I x N6-N7)", "jobs": [117],
+                 "centre": (-84000.0, 72000.0)},
+    "wellness": {"name": "The Wellness Quarter", "where": "ring 2 north (A-D x N6-N7)", "jobs": [118],
+                 "centre": (-30000.0, 72000.0)},
 }
 
 # What fills a themed district's blocks, in place of outskirts_plan.MIX: the fraction of its blocks for each use.
@@ -126,6 +138,19 @@ THEMES = {
               "arena": 0.0, "theater": 0.0},       # arena and theatre are jobs 64 and 65 on their own blocks
     "northwest": {"midrise_apartments": 0.55, "shops": 0.20, "park": 0.15, "parking": 0.10},
     "neighborhoods": {"townhomes": 0.35, "resort_apartments": 0.35, "shops": 0.10, "park": 0.15, "parking": 0.05},
+    # ring 2 (Dec 13, jobs 113-118), outskirts_plan.DISTRICTS_RING2
+    "oldtown": {"square": 0.15, "wine_bar_row": 0.25, "bistro_court": 0.20, "boutique_hotel": 0.15, "clock_tower": 0.05,
+                "park": 0.10, "parking": 0.10},
+    "sports": {"stadium": 0.20, "sports_bar_row": 0.20, "rec_center": 0.15, "practice_fields": 0.15,
+               "aquatic_center": 0.10, "park": 0.10, "parking": 0.10},
+    "gardens": {"conservatory": 0.10, "garden_restaurant": 0.20, "botanical_park": 0.25, "terrace_apartments": 0.25,
+                "flower_market": 0.10, "parking": 0.10},
+    "techpark": {"glass_campus": 0.35, "lab_block": 0.20, "rooftop_bar": 0.10, "food_hall": 0.10, "park": 0.15,
+                 "parking": 0.10},
+    "hillside": {"villa_terrace": 0.50, "lookout_lounge": 0.10, "hill_hotel": 0.10, "vineyard_terrace": 0.15,
+                 "park": 0.15},
+    "wellness": {"thermal_baths": 0.15, "spa_hotel": 0.20, "yoga_pavilion": 0.10, "garden_cafe_row": 0.20,
+                 "wellness_court": 0.15, "park": 0.15, "parking": 0.05},
 }
 # The Neon District (Ryan, Dec 12: "a city across the bay"): the old east pad, rebuilt. Job 42 lays its streets and
 # writes the blocks to bayx_east_blocks.json; 43, 44 and 69-71 build on those blocks, not on outskirts blocks.
@@ -178,6 +203,8 @@ def theme_blocks(district):
     import outskirts_plan as OP
     if district == "neon":
         raise ValueError("The Neon District is the east pad across the bay now: build on bayx_east_blocks.json")
-    key = {"uptown": "north", "northwest": "northwest", "arts": "west", "strip": "south", "neighborhoods": "southwest"}[district]
+    key = {"uptown": "north", "northwest": "northwest", "arts": "west", "strip": "south", "neighborhoods": "southwest",
+           "oldtown": "oldtown", "sports": "sports", "gardens": "gardens", "techpark": "techpark",
+           "hillside": "hillside", "wellness": "wellness"}[district]
     keep = set(STRIP_ARENA_BLOCKS + [STRIP_THEATER_BLOCK])
     return [b for b in OP.district_blocks(key) if b not in keep]

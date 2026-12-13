@@ -42,13 +42,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 28 | `city_vehicles` | More traffic and parked cars, buses, taxis, vans on every street | `vehx_` | `City/Vehicles` | | script in, waits on the PC run (Alex) |
 | 29 | `city_marina` | The Marina: pontoons, berths, yachts, a harbour walk (district theme, see 54-67) | `marx_` | `Bay/Marina` | | done (PR #251) |
 | 30 | `city_outskirts` | Outskirts residential blocks on the flat growth pads | `resx_` | `City/Outskirts` | | claimed (cloud Bridget's workers, Dec 12 night) |
-| 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main) |
+| 31 | `city_signage` | Signage and storefront detail on existing ground floors | `sgnx_` | `City/Signage` | | done (on main; detail fix job 127) |
 | 32 | `city_crossings` | Sidewalk and crosswalk detail: signals, ramps, markings, drains | `xwkx_` | `City/Crossings` | | done (PR #266) |
 | 33 | `city_rooftops` | Rooftop detail on the existing towers | `rtopx_` | `City/Rooftops` | | done (PR #263) |
 | 34 | `out_roads` | Outskirts streets: the grid carried out past the city edge, with kerbs, lamps, trees | `oroadx_` | `City/Outskirts/Roads` | | done (PR #217/#232) |
-| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | review (cloud Bridget's workers, Dec 12 night) |
-| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | review (cloud Bridget's workers, Dec 12 night) |
-| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | review (cloud Bridget's workers, Dec 12 night) |
+| 35 | `out_north` | Uptown: lux towers, lounges, cigar and jazz, fine pubs (north district) | `onorx_` | `City/Outskirts/North` | | done (on main) |
+| 36 | `out_south` | The Strip: fountain hotels, marquees, clubs on the boulevard (south district) | `osoux_` | `City/Outskirts/South` | | done (PR #230; detail fix job 119) |
+| 37 | `out_west` | The Arts District: galleries, showrooms, market hall, classrooms (west district) | `owesx_` | `City/Outskirts/West` | | done (PR #231) |
 | 38 | `out_northwest` | Northwest: mid-rise apartments over ground-floor shops, a small park (the Neon District moved across the bay) | `onwx_` | `City/Outskirts/Northwest` | | done (PR #246) |
 | 39 | `out_southwest` | The neighborhoods: townhomes and resort apartments (southwest district) | `oswx_` | `City/Outskirts/Southwest` | | done (PR #247) |
 | 40 | `city_trees` | Trees only, all over town: the basic trees made real, plus trees where it's bare | `treesx_` | `City/Trees` | PC disk cleanup, Fab tree pack | held |
@@ -67,10 +67,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 53 | `debug_line` | Find and remove the thin magenta line in the air near the tower (PC Claude session only) | | | | queued (PC) |
 | 54 | `rw_river` | River Walk: the inlet, the 20 ft falls and the river loop (PC Claude session only: landscape edit) | `rwr_` | `City/RiverWalk/River` | | queued (PC) |
 | 55 | `rw_banks` | River Walk: walls, river-level walkways, stairs down, footbridges, the falls overlook | `rwb_` | `City/RiverWalk/Banks` | 54 | review (PR #235) |
-| 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | on main; runs in its wave |
+| 56 | `rw_lounges` | River Walk: lounges, pubs, coffee shops and shops in the outer bank, patios on the water | `rwl_` | `City/RiverWalk/Lounges` | 54 | on main (seam fix PR #286); runs in its wave |
 | 57 | `rw_island` | River Walk: the island, its ring of shops at river level and its plaza and landmark above | `rwi_` | `City/RiverWalk/Island` | 54 | done (PR #238) |
 | 58 | `rw_life` | River Walk: patio seating, string lights, planters, river boats, light on the water | `rwx_` | `City/RiverWalk/Life` | 55, 56, 57 | on main; runs in its wave |
-| 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | on main; runs in its wave |
+| 59 | `rw_streets` | River Walk: the street level round it, railings to look down, tie-ins to the Paseo and bay drive | `rws_` | `City/RiverWalk/Streets` | 54 | on main (seam fix PR #284); runs in its wave |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -91,38 +91,58 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 77 | `kit89_reception` | Floors 8/9 custom: reception counter, half-round moss backdrop, Wurkit sign (glb) | `f89.` | `kit/f89/reception` | | claimed (cloud Bridget's Blender workers, Dec 12) |
 | 78 | `kit89_cove` | Floors 8/9 custom: wavy cove ceiling sections (glb) | `f89.` | `kit/f89/cove` | | done (PR #202) |
 | 79 | `f89_build` | Floors 8/9: shell, library pieces, custom pieces placed, lighting, dressing (PC Claude session only) | | | 72-78 for the custom pieces | running (PC) |
-| 80 | `uptown_infill` | Uptown: fill the blocks job 35 left empty or skipped (lux towers, lounge rows, a members' club) | `upix_` | `City/Outskirts/North/Infill` | 35 | claimed (Mac, OpenCode, swarm/<job>) |
-| 81 | `strip_infill` | The Strip: fill skipped lots (fountain hotels, marquee malls, a casino-free resort tower) | `stix_` | `City/Outskirts/South/Infill` | 36 | claimed (Mac, OpenCode, swarm/<job>) |
-| 82 | `arts_infill` | The Arts District: fill skipped lots (studio lofts, a design school, a glass gallery pavilion) | `artix_` | `City/Outskirts/West/Infill` | 37 | claimed (Mac, OpenCode, swarm/<job>) |
-| 83 | `northwest_infill` | Northwest: fill skipped lots (mid-rise apartments over shops, a small library) | `nwix_` | `City/Outskirts/Northwest/Infill` | 38 | claimed (Mac, OpenCode, swarm/<job>) |
-| 84 | `hoods_infill` | The neighborhoods: fill skipped lots (townhome rows, a school, a community pool) | `hdix_` | `City/Outskirts/Southwest/Infill` | 39 | claimed (Mac, OpenCode, swarm/<job>) |
-| 85 | `marina_infill` | The Marina pad: fill blocks job 46 left empty (low condos, a yacht club, a chandlery) | `mrix_` | `Bay/North/Infill` | 46 | claimed (Mac, OpenCode, swarm/<job>) |
-| 86 | `neon_infill` | The Neon District: fill empty lots (a night market hall, smaller clubs, a late-night diner) | `neix_` | `Bay/East/Infill` | 43 | claimed (Mac, OpenCode, swarm/<job>) |
-| 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | claimed (Mac, OpenCode, swarm/<job>) |
-| 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | claimed (Mac, OpenCode, swarm/<job>) |
-| 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | claimed (Mac, OpenCode, swarm/<job>) |
-| 90 | `northwest_life` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open |
-| 91 | `hoods_life` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open |
-| 92 | `out_parks` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open |
-| 93 | `city_buses` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open |
+| 80 | `uptown_infill` | Uptown: fill the blocks job 35 left empty or skipped (lux towers, lounge rows, a members' club) | `upix_` | `City/Outskirts/North/Infill` | 35 | done (PR #278) |
+| 81 | `strip_infill` | The Strip: fill skipped lots (fountain hotels, marquee malls, a casino-free resort tower) | `stix_` | `City/Outskirts/South/Infill` | 36 | done (PR #279; fix job 120) |
+| 82 | `arts_infill` | The Arts District: fill skipped lots (studio lofts, a design school, a glass gallery pavilion) | `artix_` | `City/Outskirts/West/Infill` | 37 | done (PR #280) |
+| 83 | `northwest_infill` | Northwest: fill skipped lots (mid-rise apartments over shops, a small library) | `nwix_` | `City/Outskirts/Northwest/Infill` | 38 | done (PR #281) |
+| 84 | `hoods_infill` | The neighborhoods: fill skipped lots (townhome rows, a school, a community pool) | `hdix_` | `City/Outskirts/Southwest/Infill` | 39 | fixing (job 128, from swarm/hoods_infill) |
+| 85 | `marina_infill` | The Marina pad: fill blocks job 46 left empty (low condos, a yacht club, a chandlery) | `mrix_` | `Bay/North/Infill` | 46 | done (PR #283; fix job 121) |
+| 86 | `neon_infill` | The Neon District: fill empty lots (a night market hall, smaller clubs, a late-night diner) | `neix_` | `Bay/East/Infill` | 43 | done (PR #285; fix job 122) |
+| 87 | `uptown_life` | Uptown street life: lux cars parked and moving, valet stands, lit canopies, terraces, median palms | `upl_` | `City/Outskirts/North/Life` | 35, 80 | done (PR #287; fix job 123) |
+| 88 | `strip_life` | The Strip street life: lit fountains running, invented marquee signs, taxis and limos, median palms | `stl_` | `City/Outskirts/South/Life` | 36, 81 | done (PR #288; fix job 124) |
+| 89 | `arts_life` | The Arts District street life: invented murals, sculptures, food trucks, string lights, bike racks | `artl_` | `City/Outskirts/West/Life` | 37, 82 | fixing (job 129, from swarm/arts_life) |
+| 90 | `northwest_life_r` | Northwest street life: street parking, bus stops, cafe terraces, a playground | `nwl_` | `City/Outskirts/Northwest/Life` | 38, 83 | open (re-issued Dec 13) |
+| 91 | `hoods_life_r` | The neighborhoods' street life: cars in driveways, mailboxes, garden fences, hedges, pool loungers | `hdl_` | `City/Outskirts/Southwest/Life` | 39, 84 | open (re-issued Dec 13) |
+| 92 | `out_parks_r` | One landmark park per outskirts district (sculpture garden, lake park, fountain plaza, playground park) | `oprk_` | `City/Outskirts/Parks` | 35-39 | open (re-issued Dec 13) |
+| 93 | `city_buses_r` | Bus routes across every district: stops with glass shelters, buses at stops and on the road | `busx_` | `City/Buses` | 34, 35-39 | open (re-issued Dec 13) |
 | 94 | `pass_city_towers` | Photoreal pass on city_towers.py (job 16), edits that script | `towx_` | `City/Towers` |  | claimed (Katrina, Mac) |
 | 95 | `pass_street_storefronts` | Photoreal pass on street_storefronts.py (job 18), edits that script | `shopx_` | `City/Storefronts` |  | committed on the Mac (Katrina); needs a push |
 | 96 | `pass_street_life` | Photoreal pass on street_life.py (job 19), edits that script | `lifex_` | `City/StreetLife` |  | claimed (Zane) |
 | 97 | `pass_street_traffic` | Photoreal pass on street_traffic.py (job 20), edits that script | `trafx_` | `City/Traffic` |  | claimed (Quinn) |
 | 98 | `pass_city_outskirts` | Photoreal pass on city_outskirts.py (job 30), edits that script | `resx_` | `City/Outskirts` |  | claimed (Max) |
-| 99 | `pass_city_enterable` | Photoreal pass on city_enterable.py (job 17), edits that script | `entx_` | `City/Enterable` |  | open |
-| 100 | `pass_city_hq_kit` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open |
-| 101 | `pass_city_bldg_types` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open |
-| 102 | `pass_city_plazas` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open |
-| 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | open |
-| 104 | `pass_out_seawall` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open |
-| 105 | `pass_out_promenade` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open |
-| 106 | `pass_out_ship` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | open |
-| 107 | `pass_bay_boats_detail` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open |
-| 108 | `pass_bay_cars_detail` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open |
-| 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | open |
-| 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | open |
-| 111 | `pass_bay_quay_detail` | Photoreal pass on bay_quay_detail.py (job 7), edits that script | `quayx_` | `Bay/QuayDetail` |  | open |
+| 99 | `pass_city_enterable` | Photoreal pass on city_enterable.py (job 17), edits that script | `entx_` | `City/Enterable` |  | fixing (job 130, from swarm/pass_city_enterable) |
+| 100 | `pass_city_hq_kit_r` | Photoreal pass on city_hq_kit.py (job 22), edits that script | `hqk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 101 | `pass_city_bldg_types_r` | Photoreal pass on city_bldg_types.py (job 23), edits that script | `bldk_` | `City/RealBuildings` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 102 | `pass_city_plazas_r` | Photoreal pass on city_plazas.py (job 25), edits that script | `plzx_` | `City/Plazas` |  | open (re-issued Dec 13) |
+| 103 | `pass_out_park` | Photoreal pass on out_park.py (job 9), edits that script | `parkx_` | `Bay/ParkDetail` |  | done (PR #291; fix job 125) |
+| 104 | `pass_out_seawall_r` | Photoreal pass on out_seawall.py (job 10), edits that script | `wallx_` | `Bay/SeawallDetail` |  | open (re-issued Dec 13) |
+| 105 | `pass_out_promenade_r` | Photoreal pass on out_promenade.py (job 13), edits that script | `promx_` | `Bay/PromenadeDetail` |  | open (re-issued Dec 13) |
+| 106 | `pass_out_ship_r` | Photoreal pass on out_ship.py (job 11), edits that script | `shipx_` | `Bay/ShipDetail` |  | open (re-issued Dec 13) |
+| 107 | `pass_bay_boats_detail_r` | Photoreal pass on bay_boats_detail.py (job 1), edits that script | `boatd_` | `Bay/BoatsDetail` |  | open (re-issued Dec 13) |
+| 108 | `pass_bay_cars_detail_r` | Photoreal pass on bay_cars_detail.py (job 3), edits that script | `carx_` | `Bay/CarsDetail` |  | open (re-issued; Dec 12 draft not taken: see Dec 13 notes) |
+| 109 | `pass_bay_trees_detail` | Photoreal pass on bay_trees_detail.py (job 5), edits that script | `treex_` | `Bay/TreesDetail` |  | done (PR #292; fix job 126) |
+| 110 | `pass_bay_lamps_detail` | Photoreal pass on bay_lamps_detail.py (job 6), edits that script | `lampx_` | `Bay/LampsDetail` |  | fixing (job 131, from swarm/pass_bay_lamps_detail) |
+| 111 | `pass_bay_quay_detail` | Photoreal pass on bay_quay_detail.py (job 7), edits that script | `quayx_` | `Bay/QuayDetail` |  | done (PR #294) |
+| 112 | `ring2_roads` | Ring 2 streets: every avenue and cross street carried on across ring 2, a new outer edge road, kerbs, lamps, trees | `r2rdx_` | `City/Ring2/Roads` | 34 | open |
+| 113 | `r2_oldtown` | Old Town: cobbled squares, wine bar rows, bistro courts, boutique hotels, a clock tower plaza | `otwx_` | `City/Ring2/OldTown` | 112 (PC order) | open |
+| 114 | `r2_sports` | The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre | `sptx_` | `City/Ring2/Sports` | 112 (PC order) | open |
+| 115 | `r2_gardens` | The Garden District: a glass conservatory, garden restaurants, botanical parks, terrace apartments, a flower market | `gdnx_` | `City/Ring2/Gardens` | 112 (PC order) | open |
+| 116 | `r2_techpark` | Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park | `tchx_` | `City/Ring2/TechPark` | 112 (PC order) | open |
+| 117 | `r2_hillside` | Hillside: terraced villas up the hills, a lookout lounge, a hill hotel, vineyard terraces | `hilx_` | `City/Ring2/Hillside` | 112 (PC order) | open |
+| 118 | `r2_wellness` | The Wellness Quarter: thermal baths, spa hotels, yoga pavilions, garden cafe rows, wellness courts | `wlnx_` | `City/Ring2/Wellness` | 112 (PC order) | open |
+| 119 | `fix_out_south` | Fix job 36 out_south.py (base: main): see Fix jobs | `osoux_` | `City/Outskirts/South` |  | open |
+| 120 | `fix_strip_infill` | Fix job 81 strip_infill.py (base: main): see Fix jobs | `stix_` | `City/Outskirts/South/Infill` |  | open |
+| 121 | `fix_marina_infill` | Fix job 85 marina_infill.py (base: main): see Fix jobs | `mrix_` | `Bay/North/Infill` |  | open |
+| 122 | `fix_neon_infill` | Fix job 86 neon_infill.py (base: main): see Fix jobs | `neix_` | `Bay/East/Infill` |  | open |
+| 123 | `fix_uptown_life` | Fix job 87 uptown_life.py (base: main): see Fix jobs | `upl_` | `City/Outskirts/North/Life` |  | open |
+| 124 | `fix_strip_life` | Fix job 88 strip_life.py (base: main): see Fix jobs | `stl_` | `City/Outskirts/South/Life` |  | open |
+| 125 | `fix_out_park` | Fix job 103 out_park.py (base: main): see Fix jobs | `parkx_` | `Bay/ParkDetail` |  | open |
+| 126 | `fix_bay_trees_detail` | Fix job 109 bay_trees_detail.py (base: main): see Fix jobs | `treex_` | `Bay/TreesDetail` |  | open |
+| 127 | `fix_city_signage` | Fix job 31 city_signage.py (base: main): see Fix jobs | `sgnx_` | `City/Signage` |  | open |
+| 128 | `fix_hoods_infill` | Fix job 84 hoods_infill.py (base: swarm/hoods_infill): see Fix jobs | `hdix_` | `City/Outskirts/Southwest/Infill` |  | open |
+| 129 | `fix_arts_life` | Fix job 89 arts_life.py (base: swarm/arts_life): see Fix jobs | `artl_` | `City/Outskirts/West/Life` |  | open |
+| 130 | `fix_city_enterable` | Fix job 99 city_enterable.py (base: swarm/pass_city_enterable): see Fix jobs | `entx_` | `City/Enterable` |  | open |
+| 131 | `fix_bay_lamps_detail` | Fix job 110 bay_lamps_detail.py (base: swarm/pass_bay_lamps_detail): see Fix jobs | `lampx_` | `Bay/LampsDetail` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
@@ -145,6 +165,100 @@ Needs here is the PC's run order, not a reason to wait: write the script now. Ev
 additions only, never save, destroy only your own prefix, `Clearance(own_prefix=...)`, no people, no real brands,
 and the bug and cleanup passes listed in the hand-in. Bridget reviews and merges in layers, seams first.
 
+
+## Dec 13: fix jobs first, then ring 2 (jobs 112-131)
+
+Ryan (Dec 12, going to bed): "just get everybody to keep working because tomorrow when I wake up I want to see a whole
+bunch of new fucking districts in this city looking good." Take jobs in this order: **fix jobs (119-131) first**, then
+ring 2 (112-118), then the open layer 2 and layer 3 jobs above (90-93, 100-108).
+
+**Re-issued jobs (90-93, 100-102, 104-108).** Their Dec 12 claim branches sat for hours with no hand-in, and claim
+branches can't be deleted from here, so these jobs now have new ids ending in `_r`. Claim `swarm/<id>_r` (for example
+`swarm/northwest_life_r`), but write or edit the script under its old name (`unreal/Scripts/northwest_life.py`, or the
+script a pass job names). Hand in within three hours of claiming, or push what you have.
+
+**Dec 12 drafts not taken (100, 101, 108).** The PC launcher pushed drafts for these on `swarm/<old id>`; they only added
+clearance checks, so they aren't the photoreal pass the job asks for. Start again from main:
+- 100 `pass_city_hq_kit_r`, 101 `pass_city_bldg_types_r`: each HQ / building block still has the generated `towx_` tower
+  these jobs replace by design. Give your `Clearance` an exception for `towx_` on your own blocks, or every building is
+  skipped. Then do the real pass: facade depth, mullions, lit glass, lobbies, roof plant.
+- 108 `pass_bay_cars_detail_r`: job 3 replaces the old box cars (`bay_cars_body_car_*`, `bay_cars_cabs`) by its own design;
+  that stays. Don't stop the script; do the photoreal pass on the cars it builds (body shape, glass, wheels, lights).
+
+### Fix jobs (119-131)
+Each one fixes review findings in one script. Same prefix and folder as the job it fixes; change nothing else.
+- **Base: main.** Claim `swarm/<fix-id>` from `origin/main` as usual and edit the script on main.
+- **Base: swarm/<branch>.** That script isn't on main yet. Claim from its branch instead:
+  `git fetch origin && git switch -c swarm/<fix-id> origin/swarm/<branch> && git commit --allow-empty -m "claim <fix-id> (<machine>, <tool>)" && git push origin swarm/<fix-id>`.
+- Fix every point listed, do the bug and cleanup passes, run `python -m py_compile` and `pyflakes`, push, and hand in
+  with what you changed for each point.
+
+- **119 `fix_out_south`** (`out_south.py`): `build_mall` checks clearance only to block-local x 1050, but the marquee reaches
+  x 1480 and the arcade roof x 1270. Check both projections before queuing them, and claim their slabs and columns.
+- **120 `fix_strip_infill`** (`strip_infill.py`): the empty-block test counts job 34's sidewalk railing posts (15 cm outside
+  the block line, inside the 50 cm clearance margin), so blocks with railings read as occupied. Ignore `oroadx_` pieces
+  (or test with no margin past the block line) so only buildings make a block occupied.
+- **121 `fix_marina_infill`** (`marina_infill.py`): (a) `chan_walls` is one solid cube over the chandlery footprint, burying
+  the west shop glass and door; build the walls as pieces round the shopfront opening. (b) condo slab tops skip the 735 cm
+  level (420, 1050, 1365, 1680): put a slab at every `H1 + k*FH`, and start balconies at the first upper floor.
+- **122 `fix_neon_infill`** (`neon_infill.py`): the diner's full-height opaque core (cx +-836, cy +-136) runs through the
+  counter and its neon strip. Remove it or shrink it to a back-of-house wall behind the counter.
+- **123 `fix_uptown_life`** (`uptown_life.py`): (a) the car obstacle check rejects job 34's pitched road segments
+  (`oroadx_`), so sloped streets get no cars: leave the road surface out of the car check. (b) the body pitch sign is the
+  opposite of the wheels on a grade: tilt the body and glass the same way as the wheels.
+- **124 `fix_strip_life`** (`strip_life.py`): (a) taxis, the limo loop and travel lanes face the wrong way. We drive on the
+  right as `street_traffic.py` does: +x traffic on the +y (north) half of the street. (b) palm checks and claims cover only
+  200 x 200 cm; cover the frond reach (fronds 300-380 cm plus lean).
+- **125 `fix_out_park`** (`out_park.py`): (a) bench back slats share the `bench_slat` batch key with the seat slats, so they
+  render as seat slats: give them their own key. (b) the plaza ring's 26 segments still overlap: size them so neighbours
+  butt edge to edge, no overlap.
+- **126 `fix_bay_trees_detail`** (`bay_trees_detail.py`): removing the old `blob` guard changed how many random numbers each
+  crown draws, so every later tree changes size. Draw the same numbers as before so heights and crowns match.
+- **127 `fix_city_signage`** (`city_signage.py`): the street-name sign's 2 cm spine runs through both blades and the lettering
+  (faces 0.65 cm off the axis). Move the spine behind the blades or set the faces and text out past it.
+- **128 `fix_hoods_infill`** (`hoods_infill.py`, base `swarm/hoods_infill`): (a) the pool house is built in world coordinates
+  (lands near world -1500, 1600, z 30): build it with `mf.sub(cx, cy, z=30.0)` in the pool's frame. (b) the plinth cap
+  covers the lap pool: leave an opening over the basin. (c) the spa body is a solid cylinder over the water: make it a wall
+  round a lower floor so the water shows.
+- **129 `fix_arts_life`** (`arts_life.py`, base `swarm/arts_life`): (a) `Batch.bar()` and `Batch.seg()` pass eight arguments
+  to the nine-argument `xform()`, so every bike, ring sculpture and string wire raises TypeError and the whole block is
+  lost: pass yaw, pitch, roll, sx, sy, sz in the declared order. (b) the food court's fallback spots check and claim with
+  `f.yaw` but build at `f.yaw + yaw`: check the final rotation.
+- **130 `fix_city_enterable`** (`city_enterable.py`, base `swarm/pass_city_enterable`): the clearance box starts below
+  `ground_z`, so a raised lot pad (`city_grid.lot()`, from -3810 up) blocks its own tower, after the old towers were already
+  deleted. Start the check just above the pad top.
+- **131 `fix_bay_lamps_detail`** (`bay_lamps_detail.py`, base `swarm/pass_bay_lamps_detail`): (a) `Clearance` is made before
+  the old `bay_street_lamp_poles` are destroyed, so every replacement is rejected at its own spot and the lamps are lost.
+  Make the Clearance after removing them (or ignore them). (b) the arm mesh runs from local 0 to 100 but is placed at its
+  old centred midpoint: anchor it at the collar.
+
+### Ring 2: new districts (112-118)
+The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
+`RING2_CROSS_STREETS`, `DISTRICTS_RING2`) with themes in `district_plan.THEMES` and centres in `district_plan.DISTRICTS`.
+Nobody has checked that the landscape reaches all of ring 2: where `clear.ground(x, y)` finds nothing, or only water,
+skip that spot and log it. Every other rule of 34-39 holds: follow the ground, plinths from the lowest ground, `SLOPE_*`,
+`EDGE_KEEP`, `outskirts_plan.seed(block)`, additions only, no people, no real brands, invented names.
+
+- **112 `ring2_roads`:** build `RING2_AVENUES` and `RING2_CROSS_STREETS` the way `out_roads.py` (job 34) builds its streets:
+  asphalt following the ground up to `SLOPE_ROAD`, kerbs, sidewalks, lamps, street trees, crossings at junctions, joined
+  cleanly to ring 1's edge roads with no gap, overlap or step. Read `out_roads.py` and reuse its look exactly.
+- **113-118 districts:** build on `district_plan.theme_blocks("<theme>")` with the uses in `district_plan.THEMES["<theme>"]`,
+  the way `out_north.py` builds Uptown (read it first; same quality bar). Each district must read as its own place:
+  - **113 Old Town (`oldtown`):** stone and white-render three to five storey buildings round cobbled squares, wine bar rows
+    with lit awnings and terraces, bistro courts with trees and string lights, small boutique hotels, a clock tower plaza
+    at the district centre. Warm lit windows; stone, cream render, dark metal; no browns on facades.
+  - **114 The Sports Quarter (`sports`):** one stadium (oval bowl, tiered seats, roof ring, floodlight masts, lit concourse),
+    sports bar rows with big lit screens and patios, a rec centre with glass gym fronts, practice fields with real line
+    markings and fences, an aquatic centre with a glass hall over the pools.
+  - **115 The Garden District (`gardens`):** a big glass conservatory dome, garden restaurants in glass pavilions, botanical
+    parks with paths, ponds and dense planting, terrace apartments with planted balconies, a covered flower market.
+  - **116 Tech Park (`techpark`):** low-rise glass office campuses round green courtyards, lab blocks with metal fins,
+    rooftop bars with glass rails, a food hall, a central park with a lake or long pool.
+  - **117 Hillside (`hillside`):** villas stepping up the hills on retaining walls (white, glass, flat roofs, pools on their
+    terraces), a lookout lounge on the highest buildable lot, a hill hotel, vineyard terraces in rows on the slopes. This is
+    the one district where steeper lots are the point: terrace them with walls rather than skipping, up to 2x `SLOPE_BUILD`.
+  - **118 The Wellness Quarter (`wellness`):** thermal baths (stone halls, steaming outdoor pools), spa hotels, timber-free
+    yoga pavilions in glass and white, garden cafe rows, wellness courts with fountains and planting.
 
 ## City run order (Dec 12): districts first, then what stands on them
 
