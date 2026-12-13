@@ -39,6 +39,13 @@ Rules this script keeps:
 - Roof venues (the hangout rule's 12 m x 12 m flat free roof, 15 m up): the district has none that passes; the
   run probes the highest roof and logs why, and every place instead has a glass-rail view edge.
 
+Photoreal pass (pass_hang_hillside, same prefix and folder, no placement changes except the sign
+lettering noted below): turned-venue planter shrubs now offset in the venue's world frame (they sat
+beside the planter, floating, on north/south/west edges); pool water starts 0.5 cm over the floor
+instead of coplanar with it; the pool liner stops 1 cm under the wall top; the cap ring overlaps 1 cm
+into the plinth instead of meeting it face to face; sign posts run 4 cm into the panel; bottles sit on
+the shelf tops; sign lettering moved to the panel's optical centre (+16 cm, still on the panel).
+
 Run in the live editor (PC session only, after job 117 and 251):
     py "Scripts/hang_hillside.py"
 Log: hang_hillside.txt next to this script.
@@ -834,15 +841,15 @@ def m_pool_inf(w=950, d=520):
     walls.box(w / 2 - t, w / 2, -d / 2 + t, d / 2 - t, 0, 30, 1.5)      # east wall: 4 cm under the water top
     inner = MD()
     it = 3.0
-    inner.box(-w / 2 + t, w / 2 - t, -d / 2 + t, -d / 2 + t + it, 0, 42, 0.3)
-    inner.box(-w / 2 + t, w / 2 - t, d / 2 - t - it, d / 2 - t, 0, 42, 0.3)
-    inner.box(-w / 2 + t, -w / 2 + t + it, -d / 2 + t, d / 2 - t, 0, 42, 0.3)
+    inner.box(-w / 2 + t, w / 2 - t, -d / 2 + t, -d / 2 + t + it, 0, 41.0, 0.3)
+    inner.box(-w / 2 + t, w / 2 - t, d / 2 - t - it, d / 2 - t, 0, 41.0, 0.3)
+    inner.box(-w / 2 + t, -w / 2 + t + it, -d / 2 + t, d / 2 - t, 0, 41.0, 0.3)
     coping = MD()
     cw = 40.0
     coping.box(-w / 2 - 6, w / 2 + 6, -d / 2 - 6, -d / 2 - 6 + cw, 42, 49, 1.2)
     coping.box(-w / 2 - 6, w / 2 + 6, d / 2 + 6 - cw, d / 2 + 6, 42, 49, 1.2)
     coping.box(-w / 2 - 6, -w / 2 - 6 + cw, -d / 2 + cw, d / 2 - cw, 42, 49, 1.2)
-    water = MD().box(-w / 2 + t + it, w / 2 - 8, -d / 2 + t + it, d / 2 - t - it, 4, 34, 0.5)
+    water = MD().box(-w / 2 + t + it, w / 2 - 8, -d / 2 + t + it, d / 2 - t - it, 4.5, 34, 0.5)
     floor = MD().box(-w / 2 + t + it, w / 2 - t, -d / 2 + t + it, d / 2 - t - it, 0, 4, 0.3)
     weir = MD().box(w / 2 - 8, w / 2 + 2, -d / 2 - 6, d / 2 + 6, 26, 31, 0.8)
     lit = MD().box(w / 2 + 2, w / 2 + 6, -d / 2 + 10, d / 2 - 10, 27, 29, 0.4)
@@ -891,6 +898,7 @@ def place(b, piece, x, y, z, yaw=0.0, s=1.0):
 
 
 BOTTLE_MATS = ("bulb", "leaf", "glass")
+BOTTLE_BASE_LIFT = 0.1    # bottles sit on the shelf top, not 0.5 cm above it
 
 
 def bottles(v, lx, ly, piece_yaw, ln, shelf_top, rng):
@@ -903,8 +911,8 @@ def bottles(v, lx, ly, piece_yaw, ln, shelf_top, rng):
         lyy = -ln / 2 + 40 + (ln - 80) * (i + 0.5) / n + rng.uniform(-6, 6)
         bx, by = rel(wx, wy, wyaw, 2.0, lyy)
         mk = BOTTLE_MATS[rng.randrange(3)]
-        v.b.mesh("bottle", sm, M[mk], bx, by, v.z0 + shelf_top + 0.5, wyaw, rng.uniform(0.9, 1.1),
-                 no_shadow=True)
+        v.b.mesh("bottle", sm, M[mk], bx, by, v.z0 + shelf_top + BOTTLE_BASE_LIFT, wyaw,
+                 rng.uniform(0.9, 1.1), no_shadow=True)
         bump("bottle")
 
 
@@ -993,12 +1001,13 @@ class Venue:
         half = panel_ln / 2.0 - 40.0
         for oy in (-half, half):
             px, py = rel(lx, ly, face_yaw, 0.0, oy)
-            self.box("sign_post", "dark_metal", px, py, self.z0, zc - 32.0, 12.0, 12.0)
+            self.box("sign_post", "dark_metal", px, py, self.z0, zc - 28.0, 12.0, 12.0)
         self.put(f"sign{int(panel_ln)}", lx, ly, face_yaw, z=zc)
         wx, wy = self.world(lx, ly)
         fyaw = self.yaw + face_yaw
         fx, fy = math.cos(math.radians(fyaw)), math.sin(math.radians(fyaw))
-        spawn_text(f"sign_{self.kind}_{self.idx}", text, wx + fx * 8.0, wy + fy * 8.0, zc, fyaw, size)
+        spawn_text(f"sign_{self.kind}_{self.idx}", text, wx + fx * 8.0, wy + fy * 8.0, zc + 16.0, fyaw,
+                   size)
 
     def palm(self, lx, ly, z, s=0.55):
         x, y = self.world(lx, ly)
@@ -1060,13 +1069,13 @@ def build_shell(v, gap_side=1, gap_off=0.0):
     v.box("plinth", "stone", 0.0, 0.0, v.mn - PLINTH_BELOW, v.base - 6.0, 2 * hx, 2 * hy)
     # cap ring, outside the deck: four strips, butted
     ox, oy = hx + 8.0, hy + 8.0
-    v.box("plinth_cap_n", "granite", 0.0, (v.wid / 2.0 + oy) / 2.0, v.base - 6.0, v.base + 0.5,
+    v.box("plinth_cap_n", "granite", 0.0, (v.wid / 2.0 + oy) / 2.0, v.base - 7.0, v.base + 0.5,
           2 * ox, oy - v.wid / 2.0)
-    v.box("plinth_cap_s", "granite", 0.0, -(v.wid / 2.0 + oy) / 2.0, v.base - 6.0, v.base + 0.5,
+    v.box("plinth_cap_s", "granite", 0.0, -(v.wid / 2.0 + oy) / 2.0, v.base - 7.0, v.base + 0.5,
           2 * ox, oy - v.wid / 2.0)
-    v.box("plinth_cap_e", "granite", (v.dep / 2.0 + ox) / 2.0, 0.0, v.base - 6.0, v.base + 0.5,
+    v.box("plinth_cap_e", "granite", (v.dep / 2.0 + ox) / 2.0, 0.0, v.base - 7.0, v.base + 0.5,
           ox - v.dep / 2.0, v.wid)
-    v.box("plinth_cap_w", "granite", -(v.dep / 2.0 + ox) / 2.0, 0.0, v.base - 6.0, v.base + 0.5,
+    v.box("plinth_cap_w", "granite", -(v.dep / 2.0 + ox) / 2.0, 0.0, v.base - 7.0, v.base + 0.5,
           ox - v.dep / 2.0, v.wid)
     # piers on every face of the retaining wall
     for side in range(4):
@@ -1108,7 +1117,7 @@ def planter_row(v, lx0, ly0, lx1, ly1, n):
         for k in range(3):
             off = -ln / 2 + 40 + (ln - 80) * (k + 0.5) / 3
             wx, wy = v.world(x, y)
-            sx, sy = rel(wx, wy, yaw, off, 0.0)
+            sx, sy = rel(wx, wy, v.yaw + yaw, off, 0.0)
             if SHRUB_OK[0]:
                 v.b.mesh("shrub", SHRUB_MESH[0], None, sx, sy, v.z0 + 54.0, 0.0,
                          v.rng.uniform(0.42, 0.55))
