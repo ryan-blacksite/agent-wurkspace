@@ -334,6 +334,14 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 413 | `par_olive_terraces` | Athens-style hillside terrace restaurants: whitewashed walls, blue accents, olive trees, stepped dining terraces with views over the bay | `potx_` | `City/Paradise/OliveTerraces` |  | done |
 | 414 | `par_bandshells` | Park bandshells for live music: curved shell stages, lawn seating with blankets and low chairs, two bars, festoon lights | `pbsx_` | `City/Paradise/Bandshells` |  | done |
 | 415 | `par_hammock_groves` | Hammock groves under palms near the beaches and lagoons: hammocks strung between trees, a smoothie bar, lanterns, sand paths | `phgx_` | `City/Paradise/HammockGroves` |  | done |
+| 416 | `audit_overlaps` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) that overlap another job's pieces, and write `unreal/Jobs/AUDIT_OVERLAPS.md` | `audovx_` | `none (read-only)` |  | open |
+| 417 | `audit_ground` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) floating above or sunk into the ground, and write `unreal/Jobs/AUDIT_GROUND.md` | `audgrx_` | `none (read-only)` |  | open |
+| 418 | `par_muscle_beach` | Outdoor beach gyms on the wider beaches: rings, pull-up rigs, a lifting platform, a juice bar, shade sails | `pmbx_` | `City/Paradise/MuscleBeach` |  | open |
+| 419 | `par_pickleball` | Pickleball courts in ring 2 and ring 3: three or four lit courts, a clubhouse bar with a terrace, bleachers | `pplx_` | `City/Paradise/Pickleball` |  | open |
+| 420 | `par_climbing_parks` | Outdoor climbing and bouldering parks: sculpted climbing walls, soft-fall ground, a cafe deck, lights | `pclx_` | `City/Paradise/ClimbingParks` |  | open |
+| 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | open |
+| 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | open |
+| 423 | `par_waterfall_bars` | Bars tucked beside man-made waterfalls in the big parks: rock falls into a pool, a bar deck behind a glass rail, lanterns | `pwbx_` | `City/Paradise/WaterfallBars` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1951,6 +1959,24 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Audits and more hangouts (416-423, Dec 13)
+**416-417 are read-only audits.** They make no actors and change nothing in the level: no spawn, no destroy, no move, no
+material change, no save. Read the prefix column of every SWARM.md row from 265 to 423 at run time (parse the table,
+don't hard-code), so new jobs are covered. 416: for each actor with one of those prefixes, compare its bounds with the
+actors of every other prefix (skip landscape, water surfaces, roads and kerbs) and list each overlap deeper than 10 cm:
+both labels, both job ids, where, and how deep. Group by job, worst first. 417: for each such actor, trace down from the
+centre and four corners and list it when its bottom sits more than 20 cm above the ground or more than 50 cm below it
+(skip pools, ponds and anything on water). Both write only their own `.md` file under `unreal/Jobs/` and their own log.
+The PC runs them after the hangout scripts; I turn the reports into fix jobs.
+
+**418-423** follow the hangout rules: additions only, your own prefix and folder, `city_clear.Clearance` before every
+piece, stand on `clear.ground(x, y)`, skip and log where that finds nothing usable. Invented names, no people, no real
+brands, no browns on furniture, never Ryan's tower, never inside another job's footprint. 418 sits on sand only and
+never cuts a beach built by 318-323. 419, 420 and 422 read blocks from `outskirts_plan.py` and stay off asphalt. 421
+keeps clear of the lookouts (373), cliff bars (383), hot springs (395) and olive terraces (413). 423 goes in the big
+parks, clear of the trails (370), the dome (380), the canopy walks (381) and the tea gardens (410). Every RULES.md pass
+holds (bug pass, cleanup pass, photoreal bar, cross-check by another AI family).
+
 ### Island evenings (406-415, Dec 13): add-only
 Still Ryan's utopia rule, in new places only. Additions only, your own prefix and folder, `city_clear.Clearance` before
 every piece, stand on `clear.ground(x, y)`, and where that finds nothing usable, skip the spot and log it. Invented
