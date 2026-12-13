@@ -51,7 +51,15 @@ Where the roofs are (nothing guessed):
 Run in the live editor (PC session only, after job 195 r3_market):
     py "Scripts/amen_market_r.py"
 Log: amen_market_r.txt next to this script.
-Model: Muse Spark 1.3
+Model: Muse Spark 1.3 (job 362 original); photoreal pass job 489 by Muse Spark 1.3 Contributor.
+
+Photoreal pass 489 keeps every venue where and what it is (same prefix, same folder, same
+footprints, no new pieces): (1) the hot-tub-terrace siting now reads the food-lane stalls'
+real instance positions instead of their batch actors' origins, so "over the food lanes" means
+the lanes, not the world origin (r3_market.py instances every stall part, one ISM actor per part
+spawned at 0,0,0); the runtime log names the chosen cluster either way. (2) roof checks now
+require the exact host slab label, so a venue can never straddle two neighbouring slabs that
+share a height. No browns, no people, no engine cubes; py_compile and pyflakes clean.
 """
 import math
 import os
@@ -1251,7 +1259,9 @@ def roof_class(label):
 
 
 def host_match(who, cluster):
-    return roof_class(who) == "slab" and who[:5] == cluster["label"][:5]
+    # The exact host slab actor (not just the mktx_ prefix), so a venue never straddles two
+    # neighbouring slabs that share a height.
+    return roof_class(who) == "slab" and who == cluster["label"]
 
 
 def scan_roofs(clear, blocks):
@@ -1372,15 +1382,30 @@ def try_roof_venue(clear, cluster, w, d, tries=40):
 
 
 def lane_activity():
-    """World positions of the market's food-lane stall pieces (mktx_ stall actors): the hot tub terrace
-    goes on the roof nearest to them, so it sits over the food lanes."""
+    """World positions of the market's food-lane stall pieces (mktx_ stall actors), read from their
+    instance transforms the way bay_cars_detail.py reads its cars: r3_market.py instances every stall
+    part (one ISM actor per part, spawned at the origin), so the batch actors' own locations are all
+    (0, 0) and would site the hot tub terrace by distance to the world origin instead of the lanes.
+    Non-instanced stall actors fall back to their component bounds, as rw_banks.py does."""
     pts = []
     for a in ea.get_all_level_actors():
         label = a.get_actor_label()
         if label.startswith("mktx_") and "stall" in label:
             try:
-                v = a.get_actor_location()
-                pts.append((v.x, v.y))
+                comps = a.get_components_by_class(unreal.StaticMeshComponent)
+            except Exception:  # noqa: BLE001
+                continue
+            ism = [c for c in comps if isinstance(c, unreal.InstancedStaticMeshComponent)]
+            try:
+                if ism:
+                    for c in ism:
+                        for i in range(c.get_instance_count()):
+                            t = c.get_instance_transform(i, True).translation
+                            pts.append((t.x, t.y))
+                else:
+                    for c in comps:
+                        o = unreal.SystemLibrary.get_component_bounds(c)[0]
+                        pts.append((o.x, o.y))
             except Exception:  # noqa: BLE001
                 continue
     return pts
