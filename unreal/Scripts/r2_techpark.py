@@ -1,4 +1,13 @@
-"""r2_techpark: Tech Park, the west-north district of ring 2 (job 116 of the office swarm).
+"""fix_r2_techpark: fix review findings in r2_techpark.py (job 116), base branch main (fix job 137 of the office
+swarm).
+
+SWARM.md fix job 137, word for word:
+"fix_r2_techpark (r2_techpark.py): the terrace hedges ignore their 90 degree turn and run across the pool and
+footbridge, past the +-1700 cm terrace: turn them along the side borders and keep them inside the checked terrace."
+
+What this script is: the full r2_techpark.py build (label prefix tchx_, folder City/Ring2/TechPark; engine shapes
+and existing materials only) with exactly that fix, and nothing else changed. Same run contract: destroys only
+tchx_* actors at the start, checks every spot with city_clear.Clearance, additions only.
 
 SWARM.md job table, row 116, word for word:
 "Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park"
@@ -54,6 +63,14 @@ Rules this script keeps:
 Run in the live editor (PC session only, after job 112 ring2_roads):
     py "Scripts/r2_techpark.py"
 Log: r2_techpark.txt next to this script.
+
+Fixes vs r2_techpark.py on main (reviewed against the base):
+- terrace hedges (tech_park_block): the border loop unpacked a 90 degree turn (`ya`) and never used it, so hedge()
+  built each 3200 cm run along local x from a centre at x +-1520. It crossed the reflecting pool (x +-400) and the
+  footbridge (x +-600), and ran out to x +-3120, past the 3400 x 4600 cm terrace. Each run now builds in a sub-frame
+  turned by `ya` at the border (f.sub(lx, ly, ya, 2.0)), so it runs along y: length 3200 (y +-1600, kerb +-1603)
+  inside the terrace depth (y +-2300), width 70 (x 1481..1559), clear of the pool and coping (x +-425), the
+  footbridge (x +-600), the border shrubs (x +-1380, out to 1435) and the corner lamps (y +-2200).
 """
 import math
 import os
@@ -1409,9 +1426,10 @@ def tech_park_block(b, clear, rng, block, name):
     pf.text("pav_sign", "The Pavilion", 366.0, 0.0, 330.0, 18.0, (255, 235, 205))
     pf.light("pav_light", 200.0, 0.0, 300.0, 300.0, 800.0)
     bump("pavilions")
-    # planted borders on the terrace
+    # planted borders on the terrace: the 90 degree turn runs them along the side borders, so each 32 m hedge
+    # stays inside the terrace (x +-1700, y +-2300) instead of crossing the pool and the footbridge
     for lx, ly, ln, ya in ((-TW / 2.0 + 180.0, 0.0, 3200.0, 90.0), (TW / 2.0 - 180.0, 0.0, 3200.0, 90.0)):
-        hedge(f, rng, lx, ly, 2.0, ln, 70.0, 85.0)
+        hedge(f.sub(lx, ly, ya, 2.0), rng, 0.0, 0.0, 0.0, ln, 70.0, 85.0)
     for i in range(6):
         y = -1800.0 + i * 720.0
         for sx in (-1.0, 1.0):

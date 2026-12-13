@@ -1,4 +1,24 @@
-"""r2_gardens: The Garden District, ring 2 west of the city (job 115 of the office swarm).
+"""fix_r2_gardens: fix job 138, the review findings in r2_gardens.py (Garden District, job 115). Base: main.
+
+SWARM.md, fix job 138, word for word:
+"138 `fix_r2_gardens` (`r2_gardens.py`): (a) heaters, herb boxes and the parterre fountain add `f.oz` to a world
+height from `spot_ok()`, so they sink a whole site height: subtract `f.oz` or use a ground-level frame. (b) apartment
+slabs swap `dt` and `wt`: pass `dt + 70` as x and `wt + 70` as y. (c) towers have no roof slab under the roof garden:
+add a roof deck at `top` with the top tier's footprint."
+
+What changed in this copy (same prefix gdnx_, same folder City/Ring2/Gardens, additions only):
+- (a) the terrace heaters, the herb boxes with their herbs, and the parterre fountain now subtract f.oz from the
+  world ground height spot_ok() returns, so they stand on the ground instead of a whole plinth height low.
+- (b) the apartment tier slabs pass dt + 70 as x and wt + 70 as y.
+- (c) the apartments get a roof deck slab at `top` over the top tier's footprint, under the roof garden.
+- Found in the same bug pass, same root cause (in build_apartments dt is the x extent, wt the y extent): the
+  planted terrace ring radius, the roof pergola's width and depth, and the roof planter ring used wt where x is
+  meant; they use dt on x now. In potting_house, the glass faces and the door sat at D/2 on the x faces of a
+  W x D base; they sit on W/2 / D/2 now.
+
+Everything below is r2_gardens.py's own docstring, kept word for word except the run line.
+
+r2_gardens: The Garden District, ring 2 west of the city (job 115 of the office swarm).
 
 SWARM.md job table, row 115, word for word:
 "The Garden District: a glass conservatory, garden restaurants, botanical parks, terrace apartments, a flower market"
@@ -1280,7 +1300,7 @@ def parterre(b, clear, rng, block, f):
             garden_tree(hf, rng, 0.0, 0.0, 20.0, rng.uniform(500.0, 700.0), kind=rng.choice(("round", "bloom")))
     zf = spot_ok(clear, f, 2200.0, 0.0, 350.0, 350.0, 60.0, f"parterre fountain {block}")
     if zf is not None:
-        fountain(f, 2200.0, 0.0, zf)
+        fountain(f, 2200.0, 0.0, zf - f.oz)      # spot_ok gives a world z; the frame adds f.oz back
     for sy in (-1.0, 1.0):
         z = spot_ok(clear, f, 1500.0, sy * 600.0, 100.0, 110.0, 120.0, f"parterre bench {block}")
         if z is not None:
@@ -1344,11 +1364,13 @@ def build_restaurant(b, clear, rng, block, name):
         for sx in (800.0, 1500.0):
             z = spot_ok(clear, f, sx, sy * 1350.0, 25.0, 25.0, 220.0, f"heater {block}")
             if z is not None:
+                z -= f.oz                        # spot_ok gives a world z; the frame adds f.oz back
                 f.cyl("heater_pole", "dark_metal", sx, sy * 1350.0, z, z + 200.0, 3.0)
                 f.cyl("heater_top", "glow_warm", sx, sy * 1350.0, z + 190.0, z + 220.0, 22.0)
     for sy in (-1.0, 1.0):                       # herb boxes flanking the entrance
         z = spot_ok(clear, f, 700.0, sy * 900.0, 60.0, 60.0, 90.0, f"herb box {block}")
         if z is not None:
+            z -= f.oz                            # spot_ok gives a world z; the frame adds f.oz back
             f.box("herb_box", "planter", 700.0, sy * 900.0, z - 2.0, z + 45.0, 110.0, 110.0)
             for k in range(5):
                 f.ell("herb", "box_leaf", 700.0 + rng.uniform(-35.0, 35.0), sy * 900.0 + rng.uniform(-35.0, 35.0),
@@ -1428,8 +1450,8 @@ def potting_house(b, clear, rng, f, lx, ly, block):
     base, mn = site
     pf = Frame(b, *f.world(lx, ly), base, f.yaw)
     pf.box("pot_base", "stone_white", 0.0, 0.0, mn - 30.0 - base, 90.0, W, D)
-    for face_yaw, fx, fy2, L in ((0.0, D / 2, 0.0, W), (180.0, -D / 2, 0.0, W), (90.0, 0.0, W / 2, D),
-                                 (-90.0, 0.0, -W / 2, D)):
+    for face_yaw, fx, fy2, L in ((0.0, W / 2, 0.0, D), (180.0, -W / 2, 0.0, D), (90.0, 0.0, D / 2, W),
+                                 (-90.0, 0.0, -D / 2, W)):
         ff = pf.sub(fx, fy2, face_yaw)
         glass_wall(ff, -L / 2.0 + 20.0, L / 2.0 - 20.0, 90.0, 330.0, bay=150.0, transom=120.0)
     pitch = math.degrees(math.atan2(140.0, D / 2))
@@ -1438,7 +1460,7 @@ def potting_house(b, clear, rng, f, lx, ly, block):
         pf.boxc("pot_roof", "glass_house", 0.0, syp * D / 4.0, 400.0, W + 60.0, slope, 3.0,
                 roll=(pitch if syp < 0 else 180.0 - pitch))
     pf.box("pot_ridge", "mullion_light", 0.0, 0.0, 468.0, 476.0, W + 60.0, 8.0)
-    pf.box("pot_door", "window_dark", D / 2 + 3.0, 0.0, 90.0, 300.0, 4.0, 120.0)
+    pf.box("pot_door", "window_dark", W / 2 + 7.0, 0.0, 90.0, 300.0, 4.0, 120.0)   # in the frame, not coplanar with the panes
     pf.box("pot_shelf", "stone_white", -150.0, 0.0, 100.0, 108.0, 400.0, 60.0)
     for k in range(5):
         pf.cyl("pot", "planter", -150.0 + rng.uniform(-160.0, 160.0), 0.0, 108.0, 130.0, 12.0)
@@ -1545,7 +1567,7 @@ def build_apartments(b, clear, rng, block, name):
         z0 = lobby + t * 3 * fh
         z1 = z0 + 3 * fh
         wt, dt = W - 2 * inset * t, D - 2 * inset * t
-        f.box("apt_slab", "stone_white", 0.0, 0.0, z0 - 18.0, z0, wt + 70.0, dt + 70.0)
+        f.box("apt_slab", "stone_white", 0.0, 0.0, z0 - 18.0, z0, dt + 70.0, wt + 70.0)
         for face_yaw, fx, fy2, L in ((0.0, dt / 2, 0.0, wt), (180.0, -dt / 2, 0.0, wt),
                                      (90.0, 0.0, wt / 2, dt), (-90.0, 0.0, -wt / 2, dt)):
             ff2 = f.sub(fx, fy2, face_yaw)
@@ -1557,7 +1579,7 @@ def build_apartments(b, clear, rng, block, name):
                 f.box("apt_pier", "stone_white", sx * (dt / 2.0 - 18.0), sy * (wt / 2.0 - 18.0), z0, z1, 55.0, 55.0)
         if t:                                   # the planted terrace on the slab ring (not the balcony face)
             for side_yaw in (90.0, 180.0, -90.0):
-                rad = wt / 2.0 if side_yaw in (0.0, 180.0) else dt / 2.0
+                rad = dt / 2.0 if side_yaw in (0.0, 180.0) else wt / 2.0
                 wl = wt if side_yaw in (0.0, 180.0) else dt
                 lx, ly = rel(0.0, 0.0, side_yaw, rad + 35.0, 0.0)
                 hedge_run(f, rng, lx, ly, z0, wl - 400.0, width=60.0, height=65.0, yaw=side_yaw + 90.0)
@@ -1577,13 +1599,14 @@ def build_apartments(b, clear, rng, block, name):
     # the roof garden
     top = H
     wt, dt = W - 2 * inset * (stacks - 1), D - 2 * inset * (stacks - 1)
+    f.box("apt_roof_deck", "stone_white", 0.0, 0.0, top - 18.0, top, dt + 70.0, wt + 70.0)   # deck under the roof garden
     for sy in (-1.0, 1.0):
         f.box("roof_parapet", "stone_white", 0.0, sy * (wt / 2.0 - 10.0), top, top + 60.0, dt, 20.0)
         f.box("roof_parapet", "stone_white", sy * (dt / 2.0 - 10.0), 0.0, top, top + 60.0, 20.0, wt)
-    pergola(f, rng, 0.0, 0.0, top + 2.0, wt - 800.0, dt - 800.0, h=280.0)
+    pergola(f, rng, 0.0, 0.0, top, dt - 800.0, wt - 800.0, h=280.0)
     for k in range(6):
-        a = k * 60.0
-        px, py = rel(0.0, 0.0, a, wt / 2.0 - 300.0, 0.0)
+        a = math.radians(k * 60.0)
+        px, py = math.cos(a) * (dt / 2.0 - 300.0), math.sin(a) * (wt / 2.0 - 300.0)
         z = top
         f.box("roof_planter", "planter", px, py, z, z + 70.0, 160.0, 160.0)
         garden_tree(f, rng, px, py, z + 70.0, rng.uniform(400.0, 600.0), kind="bloom", grate=False)
