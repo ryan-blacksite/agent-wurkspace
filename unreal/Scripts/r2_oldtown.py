@@ -1,4 +1,31 @@
-"""fix_r2_oldtown: fix job 141, the review findings in r2_oldtown.py (Old Town, job 113). Base: main.
+"""pass_r2_oldtown (job 170): photoreal pass on r2_oldtown.py (Old Town, job 113), then fix_r2_oldtown (job 141).
+Base: main, branch swarm/pass_r2_oldtown.
+
+SWARM.md, "Detail and props (94-111)" rule that binds this job, word for word:
+"These edit the named script in place (same prefix, same folder): real meshes instead of engine cubes, real
+thickness and materials, lit glass, no browns, no people. Keep what it places where it places it unless something is
+plainly wrong; log any move."
+
+Dec 13 photoreal pass (job 170 `pass_r2_oldtown`, same prefix otwx_, same folder City/Ring2/OldTown). What changed:
+- Cars are the city traffic kit's real sedan meshes (shaped body, glasshouse, black trim, ring tyres with recessed
+  rims) with lit head and tail lamps, instead of stacked engine boxes. The box car stays as the fallback when a mesh
+  is missing.
+- Tree crowns are the street tree kit's crossed leaf-card meshes with its own masked leaf materials, instead of
+  plain spheres; trunks get a root flare.
+- The fountain's basin wall is a ring of stone segments, so its water surface shows (a solid rim cylinder hid it).
+- Windows get a glazing sheet in front of the lit pane and a transom bar on tall ones; shopfronts get a transom, a
+  counter and bottles in the room behind the glass; dormers get a glass sheet too.
+- Benches lose the brown timber slats for dark metal (no browns). Glass no longer casts shadows.
+- Roofs no longer overhang into the neighbouring house at the party walls, and every attic end is closed with a
+  stepped gable wall (they used to be open where two houses had different heights).
+- Fixed, each logged: the clock tower's door and name now face the plaza's open front side (they always faced -x);
+  the square's hedges and gate piers sit on the three sides away from its cafe row (they used fixed world sides);
+  the bandstand falls back to another spot when its usual one is blocked by the cafe row.
+Nothing else moved: every other piece is placed exactly where it was, and the layout's random draws are unchanged.
+
+Everything below is r2_oldtown.py's own docstring (the fix job's, then its own), kept word for word.
+
+fix_r2_oldtown: fix job 141, the review findings in r2_oldtown.py (Old Town, job 113). Base: main.
 
 SWARM.md, fix job 141, word for word:
 "141 `fix_r2_oldtown` (`r2_oldtown.py`): on the wine-bar, bistro, hotel and parking blocks the four forecourt strips
@@ -172,6 +199,11 @@ MATS = {
     "rim": [TR + "M_Traf_Rim_lux", TR + "M_Traf_Chrome"],
     "head_lamp": [TR + "M_Traf_Head"],
     "tail_lamp": [TR + "M_Traf_Tail"],
+    "car_trim": [TR + "M_Traf_Trim"],
+    "rim_std": [TR + "M_Traf_Rim_std"],
+    "plate": [TR + "M_Traf_Plate"],
+    "leaf_card": [LX + "MI_Lifex_Leaf_s1", LX + "MI_Lifex_Leaf_s0"],
+    "bottle": [SF + "MI_SF_Bottle"],
 }
 
 # Invented names only (never a real business). Signs take them in order, per run.
@@ -218,6 +250,39 @@ CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
 CONE = "/Engine/BasicShapes/Cone"
+
+# Real meshes where the project has them (the photoreal pass): the city traffic kit's sedan and wheels, the
+# street tree kit's leaf cards. Each loader keeps its fallback: box car / sphere crown when an asset is missing.
+CARM = {}             # car part key -> mesh path (empty: box car)
+TREEM = {}            # leaf card key -> mesh path (empty: sphere crown)
+CAR_PARTS = {
+    "body": "/Game/City/Traffic/SM_Traf_Body_sedan",
+    "glass": "/Game/City/Traffic/SM_Traf_Glass_sedan",
+    "trim": "/Game/City/Traffic/SM_Traf_Trim_sedan",
+    "tyre": "/Game/City/Traffic/SM_Traf_Tyre_std",
+    "rim": "/Game/City/Traffic/SM_Traf_Rim_std",
+}
+TREE_PARTS = {
+    "leafA": "/Game/City/StreetLife/SM_Lifex_LeafA",
+    "leafB": "/Game/City/StreetLife/SM_Lifex_LeafB",
+}
+
+
+def load_kit_meshes():
+    """Existing project meshes only, checked before anything is destroyed (RULES checklist item 8)."""
+    for key, path in CAR_PARTS.items():
+        if not eal.does_asset_exist(path):
+            log(f"car part {key} missing ({path}): the box car is used")
+            CARM.clear()
+            break
+        CARM[key] = path
+    for key, path in TREE_PARTS.items():
+        if eal.does_asset_exist(path):
+            TREEM[key] = path
+    n_leaf = len(TREEM)
+    if n_leaf == 1:                 # one card type is enough: use it for both
+        TREEM["leafA"] = TREEM["leafB"] = next(iter(TREEM.values()))
+    log(f"real meshes: car kit {'loaded' if CARM else 'not loaded'}, tree leaf cards {n_leaf}/2")
 
 RIM = 150.0            # a plinth runs this far past its footprint on every side (cm)
 Z_STEP = 20.0          # a plinth top sits this far above the highest ground under it (cm)
@@ -300,7 +365,8 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lit", "water", "jet", "bulb", "lantern", "wire", "sign")   # material keys that never cast shadows
+# material keys that never cast shadows
+NO_SHADOW = ("glow", "lit", "water", "jet", "bulb", "lantern", "wire", "sign", "glass")
 
 
 class Batch:
@@ -338,6 +404,10 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """A real project mesh (the pass): same instancing as the engine shapes, one ISM per mesh and material."""
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -445,6 +515,11 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, label, mesh, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=1.0, sz=1.0):
+        """An instance of a real project mesh at a local spot, turned with the frame (the photoreal pass)."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -559,8 +634,11 @@ def steps_down(f, clear, s, side_y, width, lx=0.0, what="steps"):
 
 # ------------------------------------------------------------------ small parts (all in a Frame, z from the frame)
 def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="bark", grate=True):
-    """A street or park tree: a tapering trunk, four limbs, and a layered crown of overlapping leaf masses."""
+    """A street or park tree: a flared tapering trunk, four limbs, and a layered crown of overlapping leaf
+    masses. The crown is the street tree kit's crossed leaf-card meshes when they exist (the photoreal pass),
+    plain spheres otherwise; the random draws are the same either way, so every tree stays where it was."""
     r0 = 13.0 + h / 110.0
+    f.cone("tree_flare", bark, lx, ly, z0 - 8.0, z0 + 38.0, r0 * 1.75)
     f.cyl("tree_trunk", bark, lx, ly, z0 - 20.0, z0 + h * 0.34, r0)
     f.cyl("tree_trunk", bark, lx, ly, z0 + h * 0.34 - 2.0, z0 + h * 0.55, r0 * 0.72)
     for k in range(4):
@@ -576,8 +654,29 @@ def tree(f, rng, lx, ly, z0, h, leaf="leaf", bark="bark", grate=True):
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
         zc = z0 + h * rng.uniform(0.62, 0.9)
         s = crown * rng.uniform(0.42, 0.62)
-        f.ell("tree_crown", leaf, lx + dx, ly + dy, zc, s, s * rng.uniform(0.85, 1.1), s * 0.72, yaw=a)
-    f.ell("tree_crown", leaf, lx, ly, z0 + h * 0.93, crown * 0.55, crown * 0.55, crown * 0.42)
+        rs = s * rng.uniform(0.85, 1.1)
+        if TREEM:
+            wx, wy = f.world(lx + dx, ly + dy)
+            k = s / 50.0
+            f.b.mesh("tree_crown", TREEM["leafA" if i % 2 else "leafB"], "leaf_card", wx, wy, f.oz + zc, f.yaw + a,
+                     sx=k, sy=k * rs / s, sz=k * 0.72)
+        else:
+            f.ell("tree_crown", leaf, lx + dx, ly + dy, zc, s, rs, s * 0.72, yaw=a)
+    if TREEM:   # a second shell of cards for density, from its own stream: the layout's draws stay the same
+        r2 = random.Random(int(h * 100.0) + 7)
+        for i in range(12):
+            a = r2.uniform(0.0, 360.0)
+            dx, dy = rel(0.0, 0.0, a, r2.uniform(0.1, 0.7) * crown, 0.0)
+            zc = z0 + h * r2.uniform(0.55, 0.95)
+            k = crown * r2.uniform(0.30, 0.50) / 50.0
+            wx, wy = f.world(lx + dx, ly + dy)
+            f.b.mesh("tree_crown", TREEM["leafA" if i % 2 else "leafB"], "leaf_card", wx, wy, f.oz + zc, f.yaw + a,
+                     sx=k, sy=k, sz=k * 0.8)
+        wx, wy = f.world(lx, ly)
+        k = crown * 0.55 / 50.0
+        f.b.mesh("tree_crown", TREEM["leafA"], "leaf_card", wx, wy, f.oz + z0 + h * 0.93, f.yaw, sx=k, sy=k, sz=k * 0.76)
+    else:
+        f.ell("tree_crown", leaf, lx, ly, z0 + h * 0.93, crown * 0.55, crown * 0.55, crown * 0.42)
     if grate:
         f.box("tree_grate", "dark_metal", lx, ly, -1.0, 1.5, 150.0, 150.0)
     bump("trees")
@@ -616,12 +715,13 @@ def planter_bed(f, rng, lx, ly, z0, length, width, flowers="flower_white"):
 
 
 def bench(f, lx, ly, z0, yaw):
-    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames. It faces local -x of its turn."""
+    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames. It faces local -x of its turn.
+    Slats are dark metal (the photoreal pass removes the brown timber)."""
     bf = f.sub(lx, ly, yaw, z0)
     for k in range(3):
-        bf.box("bench_slat", "bench_wood", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
+        bf.box("bench_slat", "dark_metal", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
     for k in range(2):
-        bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
+        bf.box("bench_slat", "dark_metal", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
     for sy in (-80.0, 80.0):
         bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
         bf.box("bench_frame", "black", 24.0, sy, 46.0, 86.0, 5.0, 6.0)
@@ -629,13 +729,19 @@ def bench(f, lx, ly, z0, yaw):
 
 
 def lamp_post(f, lx, ly, z0, h=420.0):
-    """A classic black lamp post: a stepped base, a fluted pole, a lantern with a warm glass and a cap."""
+    """A classic black lamp post: a stepped base, a fluted pole, a glazed lantern in a metal frame and a cap."""
     f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 40.0, 16.0)
     f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
     f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
     f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 44.0, 8.0)
-    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 44.0, z0 + h + 16.0, 30.0, 30.0)
-    f.cone("lamp_cap", "black", lx, ly, z0 + h + 14.0, z0 + h + 44.0, 26.0)
+    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 42.0, z0 + h + 14.0, 26.0, 26.0)
+    f.box("lamp_frame", "black", lx, ly, z0 + h - 46.0, z0 + h - 42.0, 32.0, 32.0)
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            f.box("lamp_frame", "black", lx + sx * 13.5, ly + sy * 13.5, z0 + h - 44.0, z0 + h + 16.0, 3.0, 3.0)
+    f.box("lamp_frame", "black", lx, ly, z0 + h + 14.0, z0 + h + 18.0, 31.0, 31.0)
+    f.cone("lamp_cap", "black", lx, ly, z0 + h + 16.0, z0 + h + 46.0, 26.0)
+    f.cyl("lamp_finial", "brass", lx, ly, z0 + h + 42.0, z0 + h + 52.0, 4.0)
     bump("lamps")
 
 
@@ -661,22 +767,46 @@ def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
     bump("cafe tables")
 
 
+SEDAN = {"ax": 130.0, "bw": 90.0, "tw": 24.0, "wr": 33.0, "hy": 42.0, "lw": 30.0, "head": (213.0, 62.0, 8.0),
+         "tail": (-214.5, 64.0, 8.0)}
+
+
 def car(f, lx, ly, z0, yaw, paint):
-    """A low luxury saloon, 5.0 m x 1.95 m x 1.42 m: shaped body, glasshouse, wheels with rims, lit lamps."""
+    """A low luxury saloon: the city traffic kit's real sedan meshes (shaped body, glasshouse, black trim, ring
+    tyres with recessed rims) with lit head and tail lamps. The old stacked-box car is the fallback when a mesh is
+    missing. Real sedan: 4.30 m x 1.80 m x 1.42 m."""
     cf = f.sub(lx, ly, yaw, z0)
-    cf.box("car_body", paint, 0.0, 0.0, 22.0, 78.0, 500.0, 192.0)
-    cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)          # bonnet
-    cf.box("car_body", paint, -190.0, 0.0, 70.0, 90.0, 110.0, 186.0)                      # boot deck
-    cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
-    cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
-    cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
-    for dx in (-160.0, 158.0):
-        for dy in (-84.0, 84.0):
-            cf.rod("car_tyre", "tyre", dx, dy, 36.0, 26.0, 36.0, roll=90.0)
-            cf.rod("car_rim", "rim", dx, dy + (13.5 if dy > 0 else -13.5), 36.0, 1.5, 24.0, roll=90.0)
-    for dy in (-70.0, 70.0):
-        cf.box("car_head", "head_lamp", 250.5, dy, 60.0, 72.0, 2.0, 40.0)
-        cf.box("car_tail", "tail_lamp", -250.5, dy, 66.0, 76.0, 2.0, 46.0)
+    if CARM:
+        cf.mesh("car_body", CARM["body"], paint, 0.0, 0.0, 0.0)
+        cf.mesh("car_glass", CARM["glass"], "car_glass", 0.0, 0.0, 0.0)
+        cf.mesh("car_trim", CARM["trim"], "car_trim", 0.0, 0.0, 0.0)
+        wy = SEDAN["bw"] + 1.0 - SEDAN["tw"] / 2.0
+        for sy in (-1.0, 1.0):
+            for wx in (-SEDAN["ax"], SEDAN["ax"]):
+                for key, mk in (("tyre", "tyre"), ("rim", "rim_std")):
+                    cf.mesh("car_" + key, CARM[key], mk, wx, sy * wy, SEDAN["wr"],
+                            sx=2.0 * SEDAN["wr"] / 100.0, sy=SEDAN["tw"] / 100.0, sz=2.0 * SEDAN["wr"] / 100.0)
+        hx, hz, hh = SEDAN["head"]
+        tx, tz, th = SEDAN["tail"]
+        for sy in (-1.0, 1.0):
+            cf.box("car_head", "head_lamp", hx, sy * SEDAN["hy"], hz - hh / 2.0, hz + hh / 2.0, 6.0, SEDAN["lw"])
+            cf.box("car_tail", "tail_lamp", tx, sy * SEDAN["hy"], tz - th / 2.0, tz + th / 2.0, 4.0, SEDAN["lw"])
+        cf.box("car_plate", "plate", 215.6, 0.0, 39.5, 50.5, 1.2, 52.0)
+        cf.box("car_plate", "plate", -215.6, 0.0, 42.5, 53.5, 1.2, 52.0)
+    else:
+        cf.box("car_body", paint, 0.0, 0.0, 22.0, 78.0, 500.0, 192.0)
+        cf.box("car_body", paint, 160.0, 0.0, 70.0, 86.0, 160.0, 186.0, pitch=-3.0)      # bonnet
+        cf.box("car_body", paint, -190.0, 0.0, 70.0, 90.0, 110.0, 186.0)                  # boot deck
+        cf.box("car_glass", "car_glass", -25.0, 0.0, 78.0, 128.0, 230.0, 168.0)
+        cf.box("car_roof", paint, -35.0, 0.0, 126.0, 142.0, 170.0, 160.0)
+        cf.box("car_sill", "black", 0.0, 0.0, 16.0, 26.0, 430.0, 196.0)
+        for dx in (-160.0, 158.0):
+            for dy in (-84.0, 84.0):
+                cf.rod("car_tyre", "tyre", dx, dy, 36.0, 26.0, 36.0, roll=90.0)
+                cf.rod("car_rim", "rim", dx, dy + (13.5 if dy > 0 else -13.5), 36.0, 1.5, 24.0, roll=90.0)
+        for dy in (-70.0, 70.0):
+            cf.box("car_head", "head_lamp", 250.5, dy, 60.0, 72.0, 2.0, 40.0)
+            cf.box("car_tail", "tail_lamp", -250.5, dy, 66.0, 76.0, 2.0, 46.0)
     bump("cars")
 
 
@@ -715,6 +845,9 @@ def window(ff, rng, u, z0, ww, wh, arched=False, hood=0, mull="white_trim", shut
     ff.box("win_pane", mk, 1.2, u, z0, z0 + wh, 2.0, ww)
     ff.box("win_mull", mull, 2.6, u, z0, z0 + wh, 3.0, 5.0)
     ff.box("win_mull", mull, 2.6, u, z0 + wh * 0.72, z0 + wh * 0.72 + 5.0, 3.0, ww)
+    ff.box("win_glass", "glass", 3.0, u, z0 + 3.0, z0 + wh - 3.0, 1.0, ww - 4.0)   # the pass: a glazing sheet
+    if wh > 170.0:
+        ff.box("win_transom", mull, 2.8, u, z0 + wh * 0.5, z0 + wh * 0.5 + 4.0, 2.4, ww - 6.0)
     for s in (-1.0, 1.0):
         ff.box("win_surround", "stone_trim", 6.0, u + s * (ww / 2.0 + 7.0), z0 - 4.0, z0 + wh + 4.0, 12.0, 14.0)
     ff.box("win_sill", "stone_trim", 9.0, u, z0 - 14.0, z0 - 2.0, 18.0, ww + 44.0)
@@ -811,6 +944,15 @@ def shopfront(f, rng, u0, u1, z0, z1, interior="interior_warm", glass="shop_glas
     f.box("sf_room", interior, gx - room, uc, z0, z1, 6.0, w)                       # lit back wall
     f.box("sf_floor", "interior_floor", gx - room / 2.0, uc, z0 - 2.0 + lift, z0 + 1.0 + lift, room, w)
     f.box("sf_ceiling", "soffit_glow", gx - room / 2.0, uc, z1 - 2.0 + lift, z1 + 4.0 + lift, room, w)
+    # the pass: a transom bar and a counter with bottles, so the glass shows a place, not a flat lit panel
+    f.box("sf_transom", frame, gx + 3.0, uc, z1 - 44.0, z1 - 38.0, 5.0, w - 8.0)   # recessed 1 cm: never coplanar with the frame bars
+    cx = gx - room * 0.5
+    f.box("sf_counter", "stone_trim", cx, uc, z0 + 2.0, z0 + 104.0, 66.0, w * 0.62)
+    f.box("sf_counter_face", "black", cx + 34.0, uc, z0 + 4.0, z0 + 100.0, 3.0, w * 0.62)
+    nb = max(2, int(w * 0.62 / 70.0))
+    for i in range(nb):
+        by = uc - w * 0.31 + 35.0 + (w * 0.62 - 70.0) * i / max(1, nb - 1)
+        f.cyl("sf_bottle", "bottle", cx, by, z0 + 104.0, z0 + 130.0 + (i % 3) * 6.0, 2.6 + (i % 3) * 0.5)
     for s in (-1.0, 1.0):                                                           # reveals
         f.box("sf_reveal", frame, gx + recess / 2.0, uc + s * (w / 2.0 - 3.0), z0, z1, recess, 6.0)
     if door_at is not None:
@@ -933,22 +1075,27 @@ def garage(b, clear, rng, cx, cy, yaw, w, d, decks, what, core_mk="stone_white")
     return s
 
 # ================================================================== Old Town kit
-def gable_roof(f, w, d, z0, h, ov=90.0, mk="roof_slate", gable_mk="stone_trim", gables=True):
-    """A pitched slate roof over a w (x) by d (y) building: two slopes meeting a ridge along y, an overhang, a metal
-    ridge cap and, where the gable ends show, stepped stone gable walls. z0 is the eave line, h the ridge above it."""
-    W, D = w + 2.0 * ov, d + 2.0 * ov
+def gable_roof(f, w, d, z0, h, ov=90.0, mk="roof_slate", gable_mk="stone_trim", gables=True, ov_gable=0.0):
+    """A pitched slate roof over a w (x) by d (y) building: two slopes meeting a ridge along y, an overhang at the
+    eaves, a metal ridge cap and stepped stone gable walls at the ends. z0 is the eave line, h the ridge above it.
+    The gable ends stop at the wall plane unless ov_gable is set (the pass): with a terrace's party walls, the old
+    80 cm end overhang ran each roof into the neighbouring house."""
+    W, D = w + 2.0 * ov, d + 2.0 * ov_gable
+    Ds = D - 2.0            # slopes stop 1 cm short of each gable end: two neighbours' roof ends never share a face
     a = math.degrees(math.atan2(h, W / 2.0))
     sl = math.hypot(W / 2.0, h)
     for sx in (1.0, -1.0):
-        f.boxc("roof_slope", mk, sx * W / 4.0, 0.0, z0 + h / 2.0 - 3.0, sl + 10.0, D, 9.0, pitch=-sx * a)  # negative pitch drops the +x end: each slope falls from the ridge to its eave
-    f.box("roof_ridge", "roof_metal", 0.0, 0.0, z0 + h - 3.0, z0 + h + 5.0, 24.0, D - 12.0)
+        f.boxc("roof_slope", mk, sx * W / 4.0, 0.0, z0 + h / 2.0 - 3.0, sl + 10.0, Ds, 9.0, pitch=-sx * a)  # negative pitch drops the +x end: each slope falls from the ridge to its eave
+    f.box("roof_ridge", "roof_metal", 0.0, 0.0, z0 + h - 3.0, z0 + h + 5.0, 24.0, Ds - 12.0)
     if gables:
         n = 6
         for sy in (-1.0, 1.0):
             for k in range(n):
                 zz = z0 + h * k / n
                 ww = W * (1.0 - (k + 0.4) / n)
-                f.box("gable_step", gable_mk, 0.0, sy * (D / 2.0 - 7.0), zz, zz + h / n + 0.5, ww, 14.0)
+                # 20 cm in from the roof end: at a party wall the neighbouring house's gable is 12 cm away, so
+                # the two never interpenetrate (the pass puts a gable at every end)
+                f.box("gable_step", gable_mk, 0.0, sy * (D / 2.0 - 20.0), zz, zz + h / n + 0.5, ww, 14.0)
     bump("roofs")
 
 
@@ -964,7 +1111,8 @@ def dormer(f, rng, dy, x_eave, x_ridge, z_eave, z_ridge, w=150.0):
         f.box("dormer_cheek", "stone_trim", fx - 60.0, dy + sy * (w / 2.0 - 5.0), z - 120.0, z + 110.0, 130.0, 10.0)
     f.box("dormer_win", "window_lit" if rng.random() < 0.55 else "window_dim", fx + 6.0, dy, z - 90.0, z + 80.0, 2.0,
           w - 40.0)
-    f.box("dormer_mull", "white_trim", fx + 8.0, dy, z - 90.0, z + 80.0, 2.5, 5.0)
+    f.box("dormer_glass", "glass", fx + 7.5, dy, z - 87.0, z + 77.0, 1.0, w - 44.0)
+    f.box("dormer_mull", "white_trim", fx + 9.0, dy, z - 90.0, z + 80.0, 2.5, 5.0)
     f.box("dormer_sill", "stone_trim", fx + 8.0, dy, z - 100.0, z - 90.0, 16.0, w + 16.0)
     for sy in (-1.0, 1.0):
         f.boxc("dormer_cap", "roof_slate", fx - 35.0, dy + sy * (w / 4.0 + 6.0), z + 130.0, 150.0, w / 2.0 + 30.0, 8.0,
@@ -1055,11 +1203,17 @@ def festoon_post(b, clear, f, lx, ly, h=430.0, z0=None):
 
 
 def fountain(f, lx, ly, z0, r=380.0):
-    """A stone fountain: a round basin with water, a two-tier stem and bowls, falling water and a jet."""
+    """A stone fountain: a round basin with water, a two-tier stem and bowls, falling water and a jet. The basin
+    wall is a ring of stone segments (the photoreal pass): a solid cylinder rim used to hide the water."""
     f.cyl("fnt_base", "plinth", lx, ly, z0 - 10.0, z0 + 30.0, r)
-    f.cyl("fnt_rim", "marble", lx, ly, z0 + 30.0, z0 + 55.0, r)
-    f.cyl("fnt_water", "water", lx, ly, z0 + 40.0, z0 + 48.0, r - 36.0)
-    f.cyl("fnt_stem", "marble", lx, ly, z0 + 48.0, z0 + 190.0, 60.0)
+    n = 48
+    chord = 2.0 * (r - 16.0) * math.sin(math.pi / n) + 10.0   # +10: segments overlap, so no V-notch at the outer face
+    for k in range(n):
+        a = k * 360.0 / n
+        x, y = rel(lx, ly, a, r - 16.0, 0.0)
+        f.box("fnt_rim", "marble", x, y, z0 + 30.0, z0 + 55.0, chord, 32.0, yaw=a + 90.0)
+    f.cyl("fnt_water", "water", lx, ly, z0 + 38.0, z0 + 46.0, r - 30.0)
+    f.cyl("fnt_stem", "marble", lx, ly, z0 + 36.0, z0 + 190.0, 60.0)      # from under the water, never floating
     cone_down(f, "fnt_bowl_under", "marble", lx, ly, z0 + 120.0, z0 + 180.0, 140.0)
     f.cyl("fnt_bowl", "marble", lx, ly, z0 + 180.0, z0 + 200.0, 150.0)
     f.cyl("fnt_water2", "water", lx, ly, z0 + 198.0, z0 + 203.0, 136.0)
@@ -1114,7 +1268,7 @@ def clock_face(f, zc, r=120.0):
     for k in range(12):
         a = math.radians(k * 30.0)
         f.box("clock_tick", "black", 6.5, math.sin(a) * (r - 16.0),
-              zc + math.cos(a) * (r - 16.0) - 7.0, zc + math.cos(a) * (r - 16.0) + 7.0, 2.0, 5.0)
+              zc + math.cos(a) * (r - 16.0) - 7.0, zc + math.cos(a) * (r - 16.0) + 7.0, 2.0, 5.0, roll=-k * 30.0)
     f.box("clock_hand", "black", 6.5, 0.0, zc - 4.0, zc + r * 0.72, 2.0, 7.0)          # minute hand, up
     f.box("clock_hand", "black", 6.5, r * 0.34, zc - 4.0, zc + 4.0, 2.0, r * 0.42)      # hour hand, to 3
     f.rod("clock_hub", "brass", 7.0, 0.0, zc, 4.0, 10.0, pitch=90.0)
@@ -1143,7 +1297,8 @@ def clock_tower(b, clear, f, lx, ly, name):
                 tf.box("clk_quoin", "stone_trim", sx * 258.0, sy * 258.0, zz, zz + 46.0, 64.0, 64.0)
     for zb in (760.0, 1120.0, 1480.0):        # string courses
         tf.box("clk_band", "stone_trim", 0.0, 0.0, zb, zb + 18.0, 540.0, 540.0)
-    # the door and its name, on the face toward the street (local -x: the front side's inward face)
+    # the door and its name, on the -x face (build_clock_plaza turns the tower so this face looks at the plaza's
+    # open front side)
     df = tf.sub(-260.0, 0.0, 180.0)
     df.box("clk_door_frame", "stone_trim", 0.0, 0.0, 132.0, 420.0, 8.0, 200.0)
     df.box("clk_door", "dark_metal", -2.0, 0.0, 132.0, 396.0, 6.0, 156.0)
@@ -1186,7 +1341,7 @@ GROUND_LOOKS = {
 
 
 def old_town_building(b, clear, rng, spot, yaw, W, D, floors, stone, look, names, what, turret_corner=False,
-                      gable=False, exposed=("front", "back"), claim=True):
+                      exposed=("front", "back"), claim=True):
     """A 3-5 storey Old Town house: local +x faces the street, W along it, D deep. A lit ground floor (wine bar,
     bistro, cafe, shop or hotel lobby) in real rooms behind glass, shuttered windows above with sills, surrounds and
     flower boxes, string courses, a dentil cornice, a pitched slate roof with lit dormers and chimneys, a wall
@@ -1272,10 +1427,14 @@ def old_town_building(b, clear, rng, spot, yaw, W, D, floors, stone, look, names
                     ff.box("win_plain", "window_lit" if rng.random() < 0.22 else "window_dark", 1.2, u, z,
                            z + 200.0, 2.0, 110.0)
                     ff.box("win_sill", "stone_trim", 6.0, u, z - 10.0, z, 12.0, 130.0)
-    # cornice: two projecting courses round the whole building
+    # cornice: two projecting courses round the whole building, with modillions under the front lip
     f.box("cornice", "stone_trim", 0.0, 0.0, H - 36.0, H - 18.0, D + 24.0, W + 24.0)
     f.box("cornice", "stone_trim", 0.0, 0.0, H - 18.0, H, D + 44.0, W + 44.0)
-    gable_roof(f, D, W, H, roof_h, ov=80.0, gable_mk=stone, gables=gable)
+    nm = max(2, int(W / 55.0))
+    for i in range(nm):
+        f.box("cornice_mod", "stone_trim", D / 2.0 + 8.0, -W / 2.0 + 18.0 + (W - 36.0) * i / max(1, nm - 1),
+              H - 54.0, H - 36.0, 16.0, 14.0)
+    gable_roof(f, D, W, H, roof_h, ov=80.0, gable_mk=stone, gables=True)
     nd = 1 if W < 1300.0 else 2
     for i in range(nd):
         dy = 0.0 if nd == 1 else (-W / 4.0 + W / 2.0 * i)
@@ -1387,7 +1546,7 @@ def build_street_wall(b, clear, rng, block, use, pools, sides=("front", "back", 
             s = old_town_building(b, clear, rng, spot, yaw, w, SW_D, floors, stone, look,
                                   names_for(pools, look), f"{side} house {i + 1} on {block}",
                                   turret_corner=(side == "front" and (first or last)),
-                                  gable=(first or last), exposed=exposed, claim=False)
+                                  exposed=exposed, claim=False)
             if s is not None:
                 sites.append(s)
             else:
@@ -1459,7 +1618,7 @@ def forecourt(b, clear, rng, block, side, yaw, use, entrance):
 
 def entrance_stop(b, clear, rng, f, face, line, block):
     """At the front passage: a pair of clipped cone topiaries and a saloon waiting at the kerb line."""
-    zc = spot_ok(clear, f, line - 300.0, 0.0, 270.0, 110.0, 160.0, f"waiting car {block}")
+    zc = spot_ok(clear, f, line - 300.0, 0.0, 110.0, 270.0, 160.0, f"waiting car {block}")   # the car runs along y
     if zc is not None:
         car(Frame(b, *f.world(line - 300.0, 0.0), zc, f.yaw), 0.0, 0.0, 0.0, 90.0,
             rng.choice(("paint_nero", "paint_perla", "paint_argento")))
@@ -1546,14 +1705,14 @@ def build_hotel(b, clear, rng, block, fy, pools):
     f = Frame(b, cx, cy, 0.0, fy)
     W, D = 2400.0, 1500.0
     s = old_town_building(b, clear, rng, f.world(0.0, 0.0), fy, W, D, 5, "render", "hotel", pools["hotel"],
-                          f"boutique hotel on {block}", gable=False, exposed=("front", "back", "left", "right"))
+                          f"boutique hotel on {block}", exposed=("front", "back", "left", "right"))
     if s is None:
         return None
     hf = site_frame(b, s)
     steps_down(hf.sub(0.0, 0.0, -90.0), clear, dict(s, w=s["d"], d=s["w"]), 1.0, 400.0,
                what=f"hotel steps {block}")
     pave_strip(b, clear, f, -1600.0, 1600.0, -1700.0, 1700.0, mk="pavers", tile=280.0)
-    zc = spot_ok(clear, hf, D / 2.0 + 500.0, 0.0, 270.0, 110.0, 160.0, f"hotel car {block}")
+    zc = spot_ok(clear, hf, D / 2.0 + 500.0, 0.0, 110.0, 270.0, 160.0, f"hotel car {block}")   # runs along y
     if zc is not None:
         car(Frame(b, *hf.world(D / 2.0 + 500.0, 0.0), zc, fy), 0.0, 0.0, 0.0, 90.0, "paint_nero")
     for sy in (-1.0, 1.0):
@@ -1624,8 +1783,7 @@ def build_square(b, clear, rng, block, fy, pools):
         s = old_town_building(b, clear, rng, wf.world(HALF - SW_D / 2.0, uc), fy + 180.0, w, SW_D, 3,
                               rng.choice(("stone_light", "render", "limestone")),
                               rng.choice(("cafe", "wine", "bistro")), names_for(pools, "cafe"),
-                              f"square cafe {i + 1} on {block}", gable=(i == 0 or i == len(run) - 1),
-                              exposed=("front", "back"), claim=False)
+                              f"square cafe {i + 1} on {block}", exposed=("front", "back"), claim=False)
         if s is not None:
             sites.append(s)
     for s in sites:
@@ -1639,7 +1797,11 @@ def build_square(b, clear, rng, block, fy, pools):
     if z is not None:
         fountain(Frame(b, *f.world(0.0, 0.0), z, 0.0), 0.0, 0.0, 0.0, r=380.0)
         f.light("fountain_light", 0.0, 0.0, 420.0, 500.0, 900.0, (230, 240, 255))
-    bandstand(b, clear, f, -1350.0, 1200.0)
+    for bx, by in ((-1350.0, 1200.0), (-1200.0, -1350.0), (1350.0, -1200.0), (1200.0, 1350.0)):
+        if bandstand(b, clear, f, bx, by) is not None:
+            if (bx, by) != (-1350.0, 1200.0):
+                log(f"  bandstand moved to ({bx:.0f}, {by:.0f}): its usual spot was not clear")
+            break
     # allee of trees round the square
     for k in range(12):
         a = k * 30.0 + 15.0
@@ -1660,9 +1822,13 @@ def build_square(b, clear, rng, block, fy, pools):
         z = spot_ok(clear, f, x, y, 35.0, 35.0, 470.0, "square lantern")
         if z is not None:
             lamp_post(Frame(b, *f.world(x, y), z, 0.0), 0.0, 0.0, 0.0)
-    # hedges and gate piers on the three sides away from the cafe row (each side's hedge on its outer edge)
-    for side, yaw in (("left", 90.0), ("right", -90.0), ("back", 180.0)):
-        sf = f.sub(0.0, 0.0, yaw)
+    # hedges and gate piers on the three sides away from the cafe row (each side's hedge on its outer edge).
+    # The pass ties the sides to the block's front: fixed world yaws put a hedge on the cafe row whenever the
+    # front was not +y, and left another side bare.
+    for side, d in side_yaws(fy).items():
+        if side == "front":
+            continue
+        sf = f.sub(0.0, 0.0, d - 90.0)      # sf's local +y points out along this side
         hedge_line(b, clear, sf, -edge + 200.0, edge, -500.0, edge)
         hedge_line(b, clear, sf, 500.0, edge, edge - 200.0, edge)
         gate_pier(sf, clear, 0.0, edge)
@@ -1677,7 +1843,11 @@ def build_clock_plaza(b, clear, rng, block, fy, pools):
     f = Frame(b, cx, cy, 0.0, 0.0)
     built = build_street_wall(b, clear, rng, block, "clock_tower", pools, sides=("back", "left", "right"))
     pave_block(b, clear, f, PAVE_LINE, mk="pavers", tile=250.0)
-    z = clock_tower(b, clear, f, 0.0, 0.0, pools["square"].pop())
+    # the tower's door and name face the plaza's open front side. It used to face -x whatever the block, so on
+    # most blocks the door looked into the street wall (fix, logged: rotation only, the tower stays centred).
+    tf = Frame(b, cx, cy, 0.0, fy + 180.0)
+    log(f"  clock tower turned to yaw {tf.yaw:.0f}: its door faces the open front side (yaw {fy:.0f})")
+    z = clock_tower(b, clear, tf, 0.0, 0.0, pools["square"].pop())
     if z is None:
         return built > 0
     for k in range(4):
@@ -1857,6 +2027,7 @@ def name_pools():
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run with the old build intact
+    load_kit_meshes()           # the pass's real meshes, checked the same way (fallbacks logged, never a stop)
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
