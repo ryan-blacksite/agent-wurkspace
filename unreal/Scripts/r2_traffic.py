@@ -13,6 +13,9 @@ silvers, greys, blacks and dark blues; no browns, nothing loud. No new meshes, n
 How it stays safe (additions only, CITY build-out rules):
 - Destroys only r2tr_* actors at the start, touches nothing else, hides nothing.
 - Every car is checked with city_clear.Clearance (own prefix r2tr_): the footprint box must be clear first.
+- Fix 154: ring2_roads' supporting r2rdx_asph_* fill boxes are left out of that
+  clearance check (they are the road the car stands on, metres deep on graded
+  streets), while every real obstacle is still checked.
 - Every car must stand on job 112's asphalt: the ground under its centre and four corners is traced, and each
   reading must hit an r2rdx_asph_*, r2rdx_paint_*, r2rdx_manhole or r2rdx_drain actor (job 112's carriageway and
   its markings, never a sidewalk, kerb, landscape or another car). Readings that disagree by more than 15 cm
@@ -343,6 +346,33 @@ def span(link, pad):
 
 ROAD_OK = ("r2rdx_asph", "r2rdx_paint", "r2rdx_manhole", "r2rdx_drain")
 
+# Fix 154: on graded ring 2 streets the asphalt sits on deep fill boxes
+# (ring2_roads' pbox() runs r2rdx_asph_* from the asphalt top down to the
+# ground, metres deep on a grade). A car stands 4 cm above the road top, but
+# at the uphill end of its footprint the pitched fill's obstacle box reaches
+# past that 4 cm gap, so Clearance rejects the car against its own road.
+# The road the car stands on must not count as an obstacle: drop those boxes
+# from the scan and keep checking everything real (kerbs are thin surfaces,
+# lamps, trees, buildings still block).
+ROAD_FILL_PREFIXES = ("r2rdx_asph",)
+
+
+def drop_road_fill():
+    """Null out ring2_roads' supporting asphalt-fill boxes in this run's
+    Clearance scan so cars on graded streets are not rejected by their own
+    road. Returns how many boxes were dropped."""
+    n = 0
+    for i, (box, who) in enumerate(CLEAR.boxes):
+        if box is not None and who.startswith(ROAD_FILL_PREFIXES):
+            CLEAR.boxes[i] = (None, who)
+            CLEAR.refs[i] = None
+            n += 1
+    if n:
+        for path in list(CLEAR.by_comp):
+            kept = [i for i in CLEAR.by_comp[path] if CLEAR.boxes[i][0] is not None]
+            CLEAR.by_comp[path] = kept
+    return n
+
 
 def surface(x, y):
     """Ground height and the label of what is under (x, y), from a short trace just round the ground point."""
@@ -472,6 +502,7 @@ def main():
     global CLEAR, IGNORE
     log("destroyed %d old %s* actors" % (destroy_prefix(PREFIX), PREFIX))
     CLEAR = CC.Clearance(own_prefix=PREFIX, log=log)
+    log("left %d ring 2 asphalt-fill boxes out of the car check (fix 154)" % drop_road_fill())
     IGNORE = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
               if a.get_actor_label().startswith(PREFIX)]
     load_assets()
