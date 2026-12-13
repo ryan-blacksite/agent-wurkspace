@@ -49,6 +49,18 @@ it never moves, hides or edits another job's actor; no people, no real brands, i
 no browns; point lights cast no shadows; materials are reused from the bay and street-life kits and
 only a few flat ones are made in /Game/City/Paradise/WaterTaxis.
 
+Photoreal pass (pass_par_water_taxis, Dec 13): same five stops on the same water, same
+footprints. Only the plainly-wrong bits were fixed or moved (logged at run time): the
+taxi hull instances used the bay call order on this script's own xform, so every hull
+came out pitched 11 deg, 34 cm wide and 11 m tall (added the missing pitch argument);
+the side lights were swapped against the ship's convention (red back to +y, as
+out_ship.py); the boarding grab now stands at the boat's middle, at the steps; fender
+lines tie back to the deck edge instead of ending in the air; the berth meter face sits
+proud of its post. Photoreal upgrades, same centrelines: round stainless tube rails on
+the dock and the boat bows instead of square bars, a perimeter nosing on the boat sole
+instead of a solid cap over it, a dark kick under the kiosk counter, and a life-ring
+cabinet hung on each end rail.
+
 Run in the live editor (PC session only):  py "Scripts/par_water_taxis.py"
 Log: par_water_taxis.txt next to this script. Never saves. Safe to re-run: destroys every pwtx_*
 actor first, then rebuilds.
@@ -257,6 +269,18 @@ class Frame:
         self.box(key, mat, (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, (a[2] + b[2]) / 2.0,
                  ln, w, h, yaw, pitch)
 
+    def tube(self, key, mat, a, b, r):
+        """A round tube from local point a to b (each (lx, ly, lz)): rails read as real
+        stainless tube instead of square bars. Pitch 90 lays it along local x (amen_campus)."""
+        dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 0.5 or r < 0.5:
+            return
+        yaw = math.degrees(math.atan2(dy, dx))
+        pitch = math.degrees(math.atan2(math.hypot(dx, dy), dz))
+        x, y = self.w((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        self.b.cyl(key, mat, x, y, self.oz + (a[2] + b[2]) / 2.0, ln, r, self.yaw + yaw, pitch)
+
     def text(self, label, words, lx, ly, lz, normal_deg, size, color):
         x, y = self.w(lx, ly)
         TEXT_Q.append((label, words, x, y, self.oz + lz, self.yaw + normal_deg, size, color))
@@ -434,7 +458,10 @@ def build_boat(b, M, G, tag, x, y, yaw, length, number):
     z_keel = WZ - Hh * Z_WL / 100.0
     zd = z_keel + Hh                       # deck line at the level stern deck
     hx, hy = to_world(x, y, yaw, -length / 2.0, 0.0)
-    ht = xform(hx, hy, z_keel, yaw, length / 100.0, B / 33.0, Hh / 100.0)
+    # this script's xform takes (x, y, z, yaw, pitch, sx, sy, sz): pitch first, unlike
+    # bay_boats_detail's (x, y, z, yaw, sx, sy, sz), so the copied call pitched the hull
+    # 11 deg and scaled it to a tall fin. The explicit 0.0 pitch keeps the hull level.
+    ht = xform(hx, hy, z_keel, yaw, 0.0, length / 100.0, B / 33.0, Hh / 100.0)
     b.mesh("taxi_hull_bottom", G["hull_bottom"], M["antifoul"], ht)
     b.mesh("taxi_hull_stripe", G["hull_stripe"], M["navy"], ht)
     b.mesh("taxi_hull_top", G["hull_top"], M["white"], ht)
@@ -443,10 +470,13 @@ def build_boat(b, M, G, tag, x, y, yaw, length, number):
     g = Frame(b, x, y, 0.0, yaw)            # boat local: lx from the stern, ly across, z absolute
     lx_at = lambda t: -length / 2.0 + t * length
 
-    # grey composite sole over the level aft deck, 1.2 cm proud of the white deck
+    # grey composite sole over the level aft deck, 1.2 cm proud of the white deck, with
+    # a dark perimeter nosing (four strips, 0.8 cm proud of the sole) instead of a cap
     g.slab("boat_sole", M["concrete"], lx_at(0.04), lx_at(0.27), -0.42 * B, 0.42 * B, zd - 2.0, zd + 1.2)
-    g.box("boat_sole_edge", M["edge"], (lx_at(0.04) + lx_at(0.27)) / 2.0, 0.0, zd + 0.6,
-          lx_at(0.27) - lx_at(0.04), 0.86 * B, 2.8)
+    _sx0, _sx1, _sw = lx_at(0.04), lx_at(0.27), 0.43 * B
+    for (_ax, _bx, _ay, _by) in ((_sx0, _sx0 + 6.0, -_sw, _sw), (_sx1 - 6.0, _sx1, -_sw, _sw),
+                                (_sx0, _sx1, -_sw, -_sw + 6.0), (_sx0, _sx1, _sw - 6.0, _sw)):
+        g.slab("boat_sole_edge", M["edge"], _ax, _bx, _ay, _by, zd - 2.0, zd + 2.0)
 
     # console with a raked screen, a dash and a throttle
     cz = deck_z(0.42, length)
@@ -493,7 +523,7 @@ def build_boat(b, M, G, tag, x, y, yaw, length, number):
         feet.append((lx_at(1.0), 0.0, deck_z(1.0, length)))
         for (lx0, ly0, z0), (lx1, ly1, z1) in zip(feet, feet[1:]):
             for h in (62.0, 32.0):
-                g.rod("boat_rail", M["stainless"], (lx0, ly0, z0 + h), (lx1, ly1, z1 + h), 2.2)
+                g.tube("boat_rail", M["stainless"], (lx0, ly0, z0 + h), (lx1, ly1, z1 + h), 1.1)
 
     # cleats, fenders on the dock side, nav lights, a stern flag
     for t in (0.10, 0.36):
@@ -506,15 +536,15 @@ def build_boat(b, M, G, tag, x, y, yaw, length, number):
         z = deck_z(t, length)
         g.cyl("boat_fender", M["white"], lx, ly, z - 42.0, z + 2.0, 11.0)
         g.cyl("boat_fender_line", M["edge"], lx, ly, z + 2.0, z + 10.0, 1.2)
-    g.box("nav_port", M["navred"], lx_at(0.52), -0.95 * half_beam(0.52, B), deck_z(0.52, length) + 8.0, 6.0, 5.0, 4.0)
-    g.box("nav_starboard", M["navgreen"], lx_at(0.52), 0.95 * half_beam(0.52, B),
+    g.box("nav_port", M["navred"], lx_at(0.52), 0.95 * half_beam(0.52, B), deck_z(0.52, length) + 8.0, 6.0, 5.0, 4.0)
+    g.box("nav_starboard", M["navgreen"], lx_at(0.52), -0.95 * half_beam(0.52, B),
           deck_z(0.52, length) + 8.0, 6.0, 5.0, 4.0)
     g.box("nav_stern", M["bulb"], lx_at(0.015), 0.0, zd + 20.0, 4.0, 4.0, 4.0)
     g.cyl("flag_pole", M["stainless"], lx_at(0.03), 0.0, zd, zd + 110.0, 1.4)
     g.box("flag", M["navy"], lx_at(0.03) - 14.0, 0.0, zd + 96.0, 24.0, 1.0, 16.0)
 
-    # a grab post where passengers board from the dock side
-    g.cyl("board_grab", M["stainless"], lx_at(0.21), -0.78 * half_beam(0.21, B), zd, zd + 95.0, 1.8)
+    # a grab post at the boat's middle, where the boarding steps land on the dock side
+    g.cyl("board_grab", M["stainless"], lx_at(0.5), -0.78 * half_beam(0.5, B), zd, zd + 95.0, 1.8)
 
     g.text(f"{tag}_bow", f"{number:02d}", lx_at(0.72), -0.78 * half_beam(0.72, B),
            deck_z(0.72, length) + 40.0, -90.0, 9.0, WHITE_TEXT)
@@ -535,7 +565,7 @@ def rail_run(f, M, a, b, z0, step=140.0, skip_first=False):
         f.box("rail_post", M["steel"], lx, ly, z0 + 50.0, 4.0, 4.0, 100.0)
         f.cyl("rail_base", M["steel"], lx, ly, z0, z0 + 2.0, 7.0)
     for h in (100.0, 55.0):
-        f.rod("rail", M["steel"], (a[0], a[1], z0 + h), (b[0], b[1], z0 + h), 3.0)
+        f.tube("rail", M["steel"], (a[0], a[1], z0 + h), (b[0], b[1], z0 + h), 1.5)
     count("rail_runs")
 
 
@@ -557,16 +587,17 @@ def cleat(f, M, lx, ly, side):
     count("cleats")
 
 
-def fender(f, M, lx, ly):
+def fender(f, M, lx, ly, side):
+    """A hanging fender outboard of the deck edge, its line tied back to the deck edge."""
     f.cyl("dock_fender", M["white"], lx, ly, -35.0, 3.0, 12.0)
-    f.cyl("dock_fender_rope", M["edge"], lx, ly, 3.0, 10.0, 1.2)
+    f.tube("dock_fender_rope", M["edge"], (lx, ly, 3.0), (lx, ly - side * 15.0, 2.0), 1.2)
 
 
 def power_pedestal(f, M, lx, ly):
     """A berth power pedestal: dark post, white cap, a small lit meter face."""
     f.cyl("ped_post", M["edge"], lx, ly, 0.0, 92.0, 6.0)
     f.cyl("ped_cap", M["white"], lx, ly, 92.0, 100.0, 9.0)
-    f.box("ped_face", M["screen"], lx + 5.6, ly, 66.0, 1.0, 10.0, 16.0)
+    f.box("ped_face", M["screen"], lx + 6.4, ly, 66.0, 1.0, 10.0, 16.0)
     f.box("ped_socket", M["steel"], lx - 2.0, ly, 24.0, 4.0, 8.0, 10.0)
     count("pedestals")
 
@@ -577,6 +608,17 @@ def litter_bin(f, M, lx, ly):
     f.cyl("bin_lid", M["edge"], lx, ly, 62.0, 68.0, 21.0)
     f.box("bin_mouth", M["black"], lx, ly, 66.0, 22.0, 16.0, 5.0)
     count("bins")
+
+
+def life_ring_cabinet(f, M, lx, ly):
+    """A white life-ring cabinet with a red lid hung between the end-rail posts, its
+    red mark facing outboard, a strap tying it to the top rail."""
+    f.box("life_cabinet", M["white"], lx, ly, 62.0, 14.0, 44.0, 56.0)
+    f.box("life_cabinet_lid", M["navred"], lx, ly, 92.0, 16.0, 46.0, 6.0)
+    out = -7.5 if lx < 0.0 else 7.5
+    f.box("life_cabinet_mark", M["navred"], lx + out, ly, 62.0, 1.0, 20.0, 20.0)
+    f.box("life_cabinet_strap", M["edge"], lx, ly, 96.0, 6.0, 6.0, 8.0)
+    count("life_cabinets")
 
 
 def mooring_line(f, M, px, py, pz, ex, ey):
@@ -635,8 +677,9 @@ def kiosk(f, M, tag):
     f.slab("kiosk_cove", M["led"], x0 - 32.0, x1 + 32.0, y1 + 30.0, y1 + 32.0, 225.0, 228.0)
     f.slab("kiosk_cove", M["led"], x0 - 32.0, x0 - 30.0, y0 - 32.0, y1 + 32.0, 225.0, 228.0)
     f.slab("kiosk_cove", M["led"], x1 + 30.0, x1 + 32.0, y0 - 32.0, y1 + 32.0, 225.0, 228.0)
-    # interior: counter along -y, white top, a screen, a shelf, a bench on +y
+    # interior: counter along -y, a dark kick at its base, a white top, a screen, a shelf, a bench on +y
     f.box("kiosk_counter", M["edge"], cx, y0 + 34.0, 55.0, 300.0, 56.0, 102.0)
+    f.box("kiosk_counter_kick", M["black"], cx, y0 + 34.0, 9.0, 304.0, 60.0, 10.0)
     f.box("kiosk_counter_top", M["white"], cx, y0 + 34.0, 107.0, 312.0, 64.0, 5.0)
     f.box("kiosk_screen_frame", M["edge"], cx - 60.0, y0 + 46.0, 138.0, 76.0, 2.6, 48.0, pitch=-8.0)
     f.box("kiosk_screen", M["screen"], cx - 60.0, y0 + 47.6, 138.0, 70.0, 2.0, 42.0, pitch=-8.0)
@@ -786,13 +829,16 @@ def build_dock(f, M, G, tag, name):
     # cleats and fenders along the open boarding edges (the -y edge is the working side)
     for lx in CLEATS_S:
         cleat(f, M, lx, -W2 + 16.0, -1.0)
-        fender(f, M, lx + 40.0, -W2 - 15.0)
+        fender(f, M, lx + 40.0, -W2 - 15.0, -1.0)
     for lx in CLEATS_N:
         cleat(f, M, lx, W2 - 16.0, 1.0)
-        fender(f, M, lx + 40.0, W2 + 15.0)
+        fender(f, M, lx + 40.0, W2 + 15.0, 1.0)
     for lx in (BERTH[0], BERTH[1]):
         board_steps(f, M, lx, -1.0)
     board_steps(f, M, 0.0, 1.0)
+    # a life-ring cabinet hung mid-run on each end rail, clear of the corner posts
+    life_ring_cabinet(f, M, -L2 + 30.0, 0.0)
+    life_ring_cabinet(f, M, L2 - 30.0, 0.0)
     # kiosk, canopy, pylon, lamps, planters
     kiosk(f, M, tag)
     canopy(f, M)
