@@ -45,6 +45,12 @@ wire raised TypeError and its whole block was lost: both now pass yaw, pitch, ro
 declared order. (b) food_court checked and claimed its pad with f.yaw but built it at f.yaw + yaw, so
 the fallback spots reserved the wrong rectangle: the pad check now runs in a frame at the spot with the
 final rotation, so the ground samples and the claimed box match what is built.
+
+Fix job 152 (base main, Dec 13): (a) Batch.bar() negated the pitch, so every sloped bar sloped the
+wrong way (positive pitch raises local +x): the negation is dropped in bar() only; seg() keeps its own
+convention. (b) mural_wall and bike_rack checked a box along x in the caller's frame while the piece
+runs along y in its own frame, so the yaw=0 fallbacks reserved the wrong rectangle: both now check and
+claim the box from the final frame (final yaw) and the real footprint.
 """
 import math
 import os
@@ -261,14 +267,14 @@ class Batch:
                                         pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0))
 
     def bar(self, label, mk, p0, p1, w, h=None):
-        """A straight square-section bar from world point p0 to p1."""
+        """A straight square-section bar from world point p0 to p1 (positive pitch raises local +x)."""
         h = w if h is None else h
         dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
         ln = math.sqrt(dx * dx + dy * dy + dz * dz)
         if ln < 0.5 or min(w, h) < 0.5:
             return
         yaw = math.degrees(math.atan2(dy, dx))
-        pitch = -math.degrees(math.atan2(dz, math.hypot(dx, dy)))
+        pitch = math.degrees(math.atan2(dz, math.hypot(dx, dy)))
         self._put(label, CUBE, mk, xform((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2, yaw,
                                           pitch, 0.0, ln / 100.0, w / 100.0, h / 100.0))
 
@@ -474,10 +480,17 @@ def mural_wall(b, clear, f, lx, ly, yaw, arts, title, block):
     """A freestanding double-sided mural wall: stone base, black frame, invented canvas panels on both faces
     (offset, never coplanar), a cap slab, uplight lenses and a title plaque, with shrub beds at both ends."""
     w = 200.0 * len(arts) + 60.0
-    z = spot_ok(clear, f, lx, ly, w / 2.0 + 230.0, 120.0, 420.0, f"mural wall {block}")
+    fyaw = f.yaw + yaw                       # the wall builds turned yaw, so the check uses the final yaw
+    cx, cy = f.world(lx, ly)
+    z = clear.ground(cx, cy)
     if z is None:
         return False
-    mf = Frame(b, *f.world(lx, ly), z, f.yaw + yaw)
+    x0, x1, y0, y1 = rect_bounds(cx, cy, 240.0, w + 460.0, fyaw)   # real footprint: 120 half-depth
+    if not clear.is_clear(x0, x1, y0, y1, z - 10.0, z + 420.0, margin=10.0,   # along x, w/2+230 half-length along y
+                           what=f"mural wall {block}"):
+        return False
+    clear.claim(x0, x1, y0, y1, z - 10.0, z + 420.0)
+    mf = Frame(b, cx, cy, z, fyaw)
     mf.box("mural_base", "pale", 0.0, 0.0, -14.0, 46.0, 120.0, w + 40.0)
     for sx in (-1.0, 1.0):                       # end posts
         mf.box("mural_post", "black", 0.0, sx * (w / 2.0 - 15.0), 46.0, 350.0, 60.0, 30.0)
@@ -566,10 +579,17 @@ def bike_rack(b, clear, f, lx, ly, yaw, paints, block):
     """A black steel staple row for five bikes on a stone strip, with three painted bikes in it."""
     n, gap = 5, 95.0
     w = n * gap + 60.0
-    z = spot_ok(clear, f, lx, ly, w / 2.0 + 60.0, 130.0, 130.0, f"bike rack {block}")
+    fyaw = f.yaw + yaw                       # the rack builds turned yaw, so the check uses the final yaw
+    cx, cy = f.world(lx, ly)
+    z = clear.ground(cx, cy)
     if z is None:
         return False
-    rf = Frame(b, *f.world(lx, ly), z, f.yaw + yaw)
+    x0, x1, y0, y1 = rect_bounds(cx, cy, 260.0, w + 120.0, fyaw)   # real footprint: 130 half-depth
+    if not clear.is_clear(x0, x1, y0, y1, z - 10.0, z + 130.0, margin=10.0,   # along x, w/2+60 half-length along y
+                           what=f"bike rack {block}"):
+        return False
+    clear.claim(x0, x1, y0, y1, z - 10.0, z + 130.0)
+    rf = Frame(b, cx, cy, z, fyaw)
     rf.box("rack_pad", "pavers", 0.0, 0.0, -12.0, 2.0, 130.0, w)
     for i in range(n):
         y = -(n - 1) * gap / 2.0 + i * gap
