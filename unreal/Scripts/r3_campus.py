@@ -53,6 +53,16 @@ Rules this script keeps:
 - A block whose builder fails is logged with its traceback and its partial pieces are dropped.
 - Repeated parts are instanced (one InstancedMeshComponent actor per part, mesh and material).
 
+Photoreal pass (job 451, Dec 13): edits r3_campus.py in place (prefix cmpx_, folder City/Ring3/Campus).
+No footprint, door, plinth or claim moved: every building stands where it stood, so r3_campus_life.py still
+dresses round it. What changed: deeper window mullions/sills/heads (win_band), parapet cap courses, HVAC lid
+plates, canopy downlight dots, brass entry lanterns on the lecture/library/theatre fronts, centre handrails on
+wide steps, under-marquee bulbs plus an explicit claim for the theatre marquee overhang, the library roof
+shrunk inside the glass (its edge was coplanar with the glass skin and flickered), the pond water lifted off
+its basin, reading-room glass mullions/head/sill, dorm balcony side glass, beer-garden bar foot rail, back-bar shelves with bottles, table edge bands and pier
+menu boards, garage screen posts and deck edge glow, a brass trim ring on the quad disc, and sign light bars. No
+new PointLights; night glow reads through emissive materials. No browns added, no people, no real brands.
+
 Run in the live editor (PC session only, after job 190 ring3_roads):
     py "Scripts/r3_campus.py"
 Log: r3_campus.txt next to this script.
@@ -505,6 +515,15 @@ def steps_down(f, clear, s, side_y, width, lx=0.0, what="steps"):
     for sx in (-1.0, 1.0):                    # cheek walls
         f.box("step_cheek", "plinth", lx + sx * (width / 2.0 + 20.0), edge + sgn * run / 2.0, gz - s["base"] - 30.0,
               8.0, 40.0, run)
+    if width >= 900.0:                         # stepped handrails that follow the flight down
+        for ox in (-width / 4.0, width / 4.0):
+            for t in range(n):
+                ly = edge + sgn * (34.0 * t + 17.0)
+                f.box("step_rail_post", "black", lx + ox, ly, gz - s["base"] - 30.0, -rise * (t + 1) + 103.0,
+                      6.0, 6.0)
+                if t < n - 1:
+                    f.box("step_rail", "black", lx + ox, ly + sgn * 17.0, -rise * (t + 2) + 95.0,
+                          -rise * (t + 1) + 103.0, 6.0, 40.0)
     clear.claim(x0, x1, y0, y1, gz - 30.0, s["base"])
     bump("step flights")
     return n
@@ -792,11 +811,11 @@ def win_band(ff, rng, u0, u1, z0, z1, bay=180.0, mull="mullion", lit=0.35, sill=
         mk = "window_lit" if r < lit else ("window_dim" if r < lit + 0.3 else "window_dark")
         ff.box("win_pane", mk, 1.2, u, z0, z1, 2.0, bw - 10.0)
     for k in range(n + 1):
-        ff.box("win_mull", mull, 2.6, u0 + bw * k, z0, z1, 3.0, 6.0)
+        ff.box("win_mull", mull, 3.5, u0 + bw * k, z0, z1, 6.0, 6.0)
     if sill:
-        ff.box("win_sill", "stone_trim", 5.0, (u0 + u1) / 2.0, z0 - 10.0, z0, 11.0, u1 - u0 + 14.0)
+        ff.box("win_sill", "stone_trim", 6.0, (u0 + u1) / 2.0, z0 - 10.0, z0, 16.0, u1 - u0 + 14.0)
     if head:
-        ff.box("win_head", "stone_trim", 5.0, (u0 + u1) / 2.0, z1, z1 + 10.0, 11.0, u1 - u0 + 14.0)
+        ff.box("win_head", "stone_trim", 6.0, (u0 + u1) / 2.0, z1, z1 + 10.0, 16.0, u1 - u0 + 14.0)
 
 
 def louver_band(ff, u0, u1, z0, z1, n=0):
@@ -809,11 +828,16 @@ def louver_band(ff, u0, u1, z0, z1, n=0):
 
 
 def parapet(f, w, d, z, h=60.0, mk="stone_trim"):
-    """A parapet ring on a w (x) by d (y) roof at z: two full-width strips and two that butt between them."""
+    """A parapet ring on a w (x) by d (y) roof at z: two full-width strips and two that butt between them, with
+    a proud cap course on top."""
     for sx in (-1.0, 1.0):
         f.box("parapet", mk, sx * (w / 2.0 - 10.0), 0.0, z, z + h, 20.0, d + 20.0)
     for sy in (-1.0, 1.0):
         f.box("parapet", mk, 0.0, sy * (d / 2.0 - 10.0), z, z + h, w - 20.0, 20.0)
+    for sx in (-1.0, 1.0):
+        f.box("parapet_cap", mk, sx * (w / 2.0 - 10.0), 0.0, z + h, z + h + 7.0, 28.0, d + 28.0)
+    for sy in (-1.0, 1.0):
+        f.box("parapet_cap", mk, 0.0, sy * (d / 2.0 - 10.0), z + h, z + h + 7.0, w - 28.0, 28.0)
 
 
 def roof_plant(f, rng, w, d, z, n=3):
@@ -824,6 +848,7 @@ def roof_plant(f, rng, w, d, z, n=3):
         ly = rng.uniform(-d * 0.16, d * 0.16)
         sx, sy, sz = rng.uniform(120.0, 220.0), rng.uniform(90.0, 160.0), rng.uniform(60.0, 110.0)
         f.box("hvac", "steel", lx, ly, z + 12.0, z + 12.0 + sz, sx, sy)
+        f.box("hvac_lid", "roof_metal", lx, ly, z + 12.0 + sz, z + 16.0 + sz, sx + 10.0, sy + 10.0)
         f.box("hvac_grille", "grille", lx, ly + sy / 2.0, z + 22.0, z + 12.0 + sz - 8.0, sx - 20.0, 3.0)
     for k in range(2):
         f.cyl("roof_pipe", "steel", -w * 0.3 + k * 60.0, d * 0.25, z, z + 70.0, 6.0)
@@ -841,6 +866,19 @@ def canopy(f, lx, ly, z, depth, width, posts=True, edge="brass", yaw=0.0, soffit
         cf.box("canopy_fascia", edge, sx * (width / 2.0 + 2.0), -depth / 2.0, z - 4.0, z + 26.0, 4.0, depth)
         if posts:
             cf.cyl("canopy_post", edge, sx * (width / 2.0 - 25.0), -depth + 25.0, post_z0 - 5.0, z, 6.0)
+    n = max(1, int(round(width / 300.0)))
+    for i in range(n):
+        u = -width / 2.0 + width * (i + 0.5) / n
+        cf.box("canopy_downlight", soffit, u, -depth / 2.0, z - 4.0, z - 1.5, 14.0, 14.0)
+
+
+def entry_lantern(ff, u, zc):
+    """One brass wall lantern with warm glass on a facade face, centred at (u, zc). No light actor: the glass
+    reads lit at night through its emissive material."""
+    ff.box("entry_lantern_back", "dark_metal", 1.5, u, zc - 26.0, zc + 26.0, 3.0, 20.0)
+    ff.box("entry_lantern_glass", "lantern", 4.5, u, zc - 20.0, zc + 20.0, 5.0, 14.0)
+    ff.box("entry_lantern_cap", "dark_metal", 4.5, u, zc + 20.0, zc + 26.0, 7.0, 18.0)
+    ff.box("entry_lantern_base", "dark_metal", 4.5, u, zc - 26.0, zc - 20.0, 7.0, 18.0)
 
 
 def glass_doors(ff, u, z0, z1, w=220.0, mk="glass", frame="brass"):
@@ -883,6 +921,8 @@ def lecture_hall(b, clear, rng, f0, name):
         ff.box("lec_mull", "mullion", 4.0, -lw / 2.0 + lw * k / 6.0, 0.0, 780.0, 4.0, 10.0)
     ff.box("lec_transom", "mullion", 4.0, 0.0, 386.0, 394.0, 4.0, lw)
     glass_doors(ff, 0.0, 0.0, 760.0, w=260.0)
+    for s in (-1.0, 1.0):                        # lanterns on the portico pier faces
+        entry_lantern(f.sub(D / 2.0 - 100.0, s * 1275.0, 0.0), 0.0, 420.0)
     for k in range(6):
         u = -1250.0 + k * 500.0
         f.cyl("lec_col", "marble", D / 2.0 + 360.0, u, 0.0, 1000.0, 38.0)
@@ -890,6 +930,9 @@ def lecture_hall(b, clear, rng, f0, name):
         f.cyl("lec_col_cap", "plinth_cap", D / 2.0 + 360.0, u, 956.0, 1000.0, 48.0)
     f.box("lec_entab", "stone_trim", D / 2.0 + 120.0, 0.0, 1000.0, 1120.0, 520.0, 2900.0)
     f.box("lec_canopy", "stone_white", D / 2.0 + 260.0, 0.0, 1120.0, 1160.0, 760.0, 3000.0)
+    for k in range(5):
+        f.box("lec_canopy_downlight", "soffit_glow", D / 2.0 + 260.0, -1200.0 + k * 600.0, 1114.0, 1119.0, 16.0,
+              16.0)
     f.box("lec_fascia", "black_marble", D / 2.0 + 505.0, 0.0, 1030.0, 1120.0, 30.0, 2760.0)
     f.text("lec_name", name, D / 2.0 + 525.0, 0.0, 1075.0, 26.0, (240, 232, 214))
     # the curved lecture theatre drum on the roof
@@ -963,18 +1006,24 @@ def library(b, clear, rng, f0, name):
     rf = f.sub(D / 2.0, -750.0, 0.0)
     rf.box("lib_read_floor", "stone_trim", -250.0, 0.0, 1060.0, 1100.0, 500.0, 1000.0)
     rf.box("lib_read_glass", "glass", 0.0, 0.0, 1100.0, 1560.0, 3.0, 960.0)
+    for k in range(7):
+        rf.box("lib_read_mull", "mullion", 2.0, -480.0 + k * 160.0, 1100.0, 1560.0, 5.0, 8.0)
+    rf.box("lib_read_head", "stone_trim", -2.0, 0.0, 1560.0, 1572.0, 9.0, 990.0)
+    rf.box("lib_read_sill", "stone_trim", -2.0, 0.0, 1088.0, 1100.0, 9.0, 990.0)
     rf.box("lib_read_side", "glass", -250.0, 480.0, 1100.0, 1560.0, 500.0, 3.0)
     rf.box("lib_read_side", "glass", -250.0, -480.0, 1100.0, 1560.0, 500.0, 3.0)
     rf.box("lib_read_glow", "soffit_glow", -250.0, 0.0, 1096.0, 1100.0, 480.0, 920.0)
     rf.box("lib_read_roof", "stone_trim", -270.0, 0.0, 1560.0, 1600.0, 520.0, 1040.0)
     ff = f.sub(D / 2.0, 0.0, 0.0)
     glass_doors(ff, 0.0, 0.0, 640.0, w=280.0)
+    entry_lantern(ff, 600.0, 450.0)
+    entry_lantern(ff, -600.0, 450.0)
     ff.box("lib_door_glow", "int_lobby", -170.0, 0.0, 0.0, 640.0, 4.0, 320.0)
     canopy(ff, 0.0, 0.0, 660.0, 300.0, 900.0, posts=True, edge="brass", yaw=90.0)
     f.light("lib_light", D / 2.0 + 150.0, 0.0, 550.0, 320.0, 900.0, (255, 226, 184))
     ff.text("lib_name", name, 12.0, 900.0, 500.0, 17.0, (245, 238, 220))
     parapet(f, GD, GW, H - 160.0)
-    f.box("lib_roof", "concrete", 0.0, 0.0, H - 170.0, H - 160.0, GD, GW)
+    f.box("lib_roof", "concrete", 0.0, 0.0, H - 170.0, H - 160.0, GD - 24.0, GW - 24.0)
     for k in range(4):                                              # roof terrace planters and benches
         x, y = rel(0.0, 0.0, k * 90.0 + 45.0, GD / 2.0 - 350.0, 0.0)
         f.box("lib_terrace_planter", "planter", x, y, H - 160.0, H - 90.0, 160.0, 160.0)
@@ -1027,6 +1076,10 @@ def student_theater(b, clear, rng, f0, name):
     ff.text("thr_name", name, 384.0, 0.0, 970.0, 22.0, (255, 236, 200))
     for k in range(15):
         ff.ell("thr_bulb", "bulb_warm", 362.0, -1400.0 + k * 200.0, 925.0, 8.0, 8.0, 8.0)
+    for k in range(14):
+        ff.ell("thr_bulb_under", "bulb_warm", 180.0, -1300.0 + k * 200.0, 850.0, 7.0, 7.0, 7.0)
+    entry_lantern(ff, 1550.0, 420.0)
+    entry_lantern(ff, -1550.0, 420.0)
     f.light("thr_light", D / 2.0 + 250.0, 0.0, 700.0, 380.0, 1000.0, (255, 222, 176))
     # the hall roof's parapet round its free edge, and the fly tower's own
     f.box("thr_parapet", "stone_trim", D / 2.0 - 10.0, 0.0, H, H + 50.0, 20.0, W + 20.0)
@@ -1041,6 +1094,9 @@ def student_theater(b, clear, rng, f0, name):
     hf = f.sub(700.0, 0.0)
     roof_plant(hf, rng, 1400.0, W * 0.4, H, n=2)
     claim_site(clear, s, 20.0)
+    mx0, my0 = rel(s["cx"], s["cy"], s["yaw"], D / 2.0 - 10.0, -1450.0)   # the marquee cantilevers past the
+    mx1, my1 = rel(s["cx"], s["cy"], s["yaw"], D / 2.0 + 390.0, 1450.0)   # site box: claim its strip too
+    clear.claim(min(mx0, mx1), max(mx0, mx1), min(my0, my1), max(my0, my1), s["base"] + 840.0, s["base"] + 1030.0)
     steps_down(f.sub(0.0, 0.0, -90.0), clear, dict(s, w=s["d"], d=s["w"]), 1.0, 1200.0, what=f"theatre steps {name}")
     log(f"  theatre {name}: hall {H:.0f}, tower {TH:.0f} cm, ground {s['mn']:.0f}..{s['mx']:.0f}")
     return s
@@ -1078,6 +1134,8 @@ def dorm_wing(f, rng, lx, ly, w, d, floors, faces, balconies=False, entrance=Fal
                     if abs(u) < length / 2.0 - 120.0:
                         ff.box("dorm_balc", "stone_trim", 50.0, u, z0 - 10.0, z0 + 2.0, 100.0, 240.0)
                         ff.box("dorm_balc_glass", "glass", 92.0, u, z0 + 2.0, z0 + 72.0, 3.0, 230.0)
+                        for s in (-1.0, 1.0):
+                            ff.box("dorm_balc_side", "glass", 50.0, u + s * 117.0, z0 + 2.0, z0 + 72.0, 96.0, 3.0)
                         ff.box("dorm_balc_rail", "black", 94.0, u, z0 + 72.0, z0 + 76.0, 5.0, 234.0)
     if entrance:
         ef = f.sub(lx + w / 2.0, ly, 0.0)
@@ -1148,6 +1206,18 @@ def beer_garden(b, clear, rng, f0, name):
         ff.box("beer_glass", "shop_glass", 2.0, 0.0, 60.0, 330.0, 3.0, gw)
         ff.box("beer_glow", "int_lobby", -235.0, 0.0, 60.0, 326.0, 4.0, gw)
         ff.box("beer_counter", "marble", -160.0, 0.0, 90.0, 110.0, 80.0, gw - 80.0)
+        ff.box("beer_footrail", "brass", -113.0, 0.0, 28.0, 34.0, 6.0, gw - 120.0)
+        for by in (-400.0, 0.0, 400.0):
+            ff.box("beer_rail_bracket", "brass", -116.0, by, 28.0, 34.0, 8.0, 4.0)
+        ff.box("beer_shelf", "marble", -226.0, 0.0, 150.0, 158.0, 24.0, gw - 160.0)
+        ff.box("beer_shelf", "marble", -226.0, 0.0, 230.0, 238.0, 24.0, gw - 160.0)
+        for k in range(12):
+            ff.box("beer_bottle", "bulb_amber" if k % 2 else "glass", -226.0, -495.0 + k * 90.0, 158.0, 190.0,
+                   10.0, 10.0)
+        for s in (-1.0, 1.0):
+            pf.box("beer_menu", "black", pw / 2.0 + 4.0, s * (gw / 2.0 + 105.0), 120.0, 260.0, 4.0, 160.0)
+            pf.text("beer_menu_text", "TAP LIST", pw / 2.0 + 8.0, s * (gw / 2.0 + 105.0), 190.0, 11.0,
+                    (255, 236, 200))
         for k in range(4):
             ff.box("beer_mull", "mullion", 4.0, -gw / 2.0 + gw * k / 3.0, 60.0, 330.0, 4.0, 8.0)
         pf.box("beer_roof", "roof_metal", 0.0, 0.0, 380.0, 404.0, pw + 120.0, pd + 120.0)
@@ -1163,6 +1233,7 @@ def beer_garden(b, clear, rng, f0, name):
                 continue
             tf = Frame(b, *f.world(lx, ly), z, f.yaw + 90.0)
             tf.box("beer_table_top", "table_top", 0.0, 0.0, 72.0, 78.0, 700.0, 140.0)
+            tf.box("beer_table_edge", "steel", 0.0, 0.0, 64.0, 72.0, 706.0, 146.0)
             tf.box("beer_table_frame", "black", 0.0, 0.0, 0.0, 72.0, 620.0, 60.0)
             for s in (-1.0, 1.0):
                 tf.box("beer_bench", "chair", 0.0, s * 120.0, 42.0, 48.0, 700.0, 38.0)
@@ -1221,6 +1292,11 @@ def campus_garage(b, clear, rng, f0, name):
             for sx in (-1.0, 1.0):
                 f.box("gar_screen", "grille", sx * (D / 2.0 - 4.0), 0.0, z + 30.0, z + 140.0, 8.0, W)
                 f.box("gar_screen", "grille", 0.0, sx * (W / 2.0 - 4.0), z + 30.0, z + 140.0, D, 8.0)
+                for i in range(-2, 3):
+                    f.box("gar_post", "dark_metal", sx * (D / 2.0 - 4.0), i * 430.0, z + 30.0, z + 140.0, 12.0, 12.0)
+                    f.box("gar_post", "dark_metal", i * 430.0, sx * (W / 2.0 - 4.0), z + 30.0, z + 140.0, 12.0, 12.0)
+                f.box("gar_deck_glow", "soffit_glow", sx * (D / 2.0 + 1.0), 0.0, z + 118.0, z + 126.0, 6.0, W - 200.0)
+                f.box("gar_deck_glow", "soffit_glow", 0.0, sx * (W / 2.0 + 1.0), z + 118.0, z + 126.0, D - 200.0, 6.0)
                 f.box("gar_rail", "concrete", sx * (D / 2.0 - 10.0), 0.0, z + 140.0, z + 150.0, 20.0, W)
                 f.box("gar_rail", "concrete", 0.0, sx * (W / 2.0 - 10.0), z + 140.0, z + 150.0, D, 20.0)
     for k in range(decks):
@@ -1255,6 +1331,7 @@ def campus_sign(b, clear, f, lx, ly, name):
     sf.box("sign_base", "plinth", 0.0, 0.0, -10.0, 30.0, 120.0, 340.0)
     sf.box("sign_stone", "stone_white", 0.0, 0.0, 30.0, 270.0, 80.0, 280.0)
     sf.box("sign_cap", "black_marble", 0.0, 0.0, 270.0, 282.0, 96.0, 300.0)
+    sf.box("sign_light", "soffit_glow", 41.0, 0.0, 44.0, 50.0, 4.0, 240.0)
     sf.text("sign_text", name, 42.0, 0.0, 160.0, 12.0, (240, 232, 210))
     bump("campus signs")
 
@@ -1273,10 +1350,11 @@ def quad_plaza(b, clear, rng, f0, name, park=False):
     zc = clear.ground(*f.world(0.0, 0.0))
     zs = [clear.ground(*f.world(x, y)) for x, y in ((600, 0), (-600, 0), (0, 600), (0, -600))]
     if zc is not None and all(z is not None for z in zs) and max(zs + [zc]) - min(zs + [zc]) < 45.0:
+        f.cyl("quad_trim", "brass", 0.0, 0.0, zc - 8.0, zc - 2.0, 638.0)
         f.cyl("quad_disc", "pavers_band", 0.0, 0.0, zc - 6.0, zc + 3.0, 620.0)
         if park:
             f.cyl("pond_basin", "plinth_cap", 0.0, 0.0, zc + 3.0, zc + 10.0, 470.0)
-            f.cyl("pond_water", "water", 0.0, 0.0, zc + 10.0, zc + 11.0, 430.0)
+            f.cyl("pond_water", "water", 0.0, 0.0, zc + 11.0, zc + 12.5, 430.0)
         else:
             fountain(f, 0.0, 0.0, zc + 3.0, r=280.0)
             f.light("quad_light", 0.0, 0.0, 330.0, 380.0, 900.0, (230, 240, 255))
