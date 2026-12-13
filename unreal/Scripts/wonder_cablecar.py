@@ -342,12 +342,30 @@ def load_assets():
 
 
 # ------------------------------------------------------------------ planning
-def find_tower(nom, along, perp, clear):
+def plaza_ok(p, q):
+    """True when the plan segment p-q stays out of Ryan's tower and plaza (city_clear.PROTECTED)."""
+    r = getattr(CC, "PROTECTED", {}).get("tower_and_plaza")
+    if r is None:
+        return True
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    if abs(dx) < 1e-6:
+        return not (r[0] - 150 < p[0] < r[1] + 150 and min(p[1], q[1]) < r[3] and max(p[1], q[1]) > r[2])
+    for xx in (r[0], r[1]):
+        if min(p[0], q[0]) <= xx <= max(p[0], q[0]):
+            y = p[1] + dy * (xx - p[0]) / dx
+            if r[2] - 150 < y < r[3] + 150:
+                return False
+    return True
+
+
+def find_tower(nom, along, perp, clear, guard=None):
     """A clear tower base near the nominal spot: (x, y, ground) or None. Searches along and across the line."""
     for da in (0, 400, -400, 800, -800, 1200, -1200, 1600, -1600, 2000, -2000, 2500, -2500):
         for dp in (0, 250, -250, 500, -500, 750, -750, 1000, -1000, 1300, -1300):
             x = nom[0] + along[0] * da + perp[0] * dp
             y = nom[1] + along[1] * da + perp[1] * dp
+            if guard is not None and not guard((x, y)):
+                continue
             g = clear.ground(x, y)
             if g is None:
                 continue
@@ -1079,7 +1097,10 @@ def run():
         prev = TOWER_NOM[i - 1] if i > 0 else ST_A
         nxt = TOWER_NOM[i + 1] if i + 1 < len(TOWER_NOM) else ST_B
         d = unit(prev, nxt)
-        t = find_tower(nom, d, left(d), clear)
+        guard = (lambda c: plaza_ok(ST_A, c)) if i == 0 else None
+        t = find_tower(nom, d, left(d), clear, guard)
+        if t is None and guard is not None:
+            t = find_tower(nom, d, left(d), clear)      # the plaza line is impossible here: build anyway
         if t is None:
             log(f"tower {i + 1} at ({nom[0]:.0f}, {nom[1]:.0f}): no clear base, skipped")
             continue
@@ -1094,7 +1115,8 @@ def run():
     # ---- stations
     yaw_a = math.degrees(math.atan2(towers[0][1] - ST_A[1], towers[0][0] - ST_A[0]))
     yaw_b = math.degrees(math.atan2(towers[-1][1] - ST_B[1], towers[-1][0] - ST_B[0]))
-    sa = find_station(SITES_A, yaw_a, clear, "bayfront")
+    sites_a = [s for s in SITES_A if plaza_ok(s, (towers[0][0], towers[0][1]))] or SITES_A
+    sa = find_station(sites_a, yaw_a, clear, "bayfront")
     if sa is None:
         log("bayfront station: no clear site, nothing built")
         return
