@@ -294,11 +294,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 373 | `par_hilltop_lookouts` | Athens-style lookout terraces on the coast hills: white stone terraces with rooftop-style bars, pergolas and views of the city | `phlx_` | `City/Paradise/Lookouts` |  | done |
 | 374 | `par_food_truck_parks` | Food truck parks in ring 2 and ring 3: trucks, shared tables, string lights, a small stage, lawn games | `pftx_` | `City/Paradise/FoodTrucks` |  | done |
 | 375 | `par_gateway_arches` | A lit landmark gateway arch or sign where each main avenue enters a district, with the district's invented name | `pgax_` | `City/Paradise/Gateways` |  | done |
-| 376 | `night_r3_lights` | Night light for all of ring 3: path and street lamps along walks, warm glow on bar and cafe fronts, string lights over patios, soft uplights on each district's landmark buildings | `nr3lx_` | `City/Night/Ring3` | 191-198 (PC order) | open |
+| 376 | `night_r3_lights` | Night light for all of ring 3: path and street lamps along walks, warm glow on bar and cafe fronts, string lights over patios, soft uplights on each district's landmark buildings | `nr3lx_` | `City/Night/Ring3` | 191-198 (PC order) | done |
 | 377 | `hang_r3_rooftops` | Athens-style rooftop lounges on 6 to 10 ring 3 buildings with the best views: glass rails, daybeds, a bar, planters, shade sails | `hr3rx_` | `City/Hangouts/Ring3Rooftops` | 191-198 (PC order) | open |
 | 378 | `par_ziplines` | Two or three ziplines from the coast hills down toward the beaches or the bay front: launch towers with a lounge bar at the top, landing decks with a beach bar | `pzlx_` | `City/Paradise/Ziplines` |  | done |
-| 379 | `par_skate_bowls` | Skate and BMX bowl plazas in ring 2 and ring 3: concrete bowls and rails, a cafe with a terrace, bleachers, string lights | `pskbx_` | `City/Paradise/SkateBowls` |  | open |
-| 380 | `par_botanic_dome` | A big glass botanic dome in one of the large parks: tropical trees, a waterfall into a koi lagoon, walkways, and a bar under the canopy | `pbdx_` | `City/Paradise/BotanicDome` |  | open |
+| 379 | `par_skate_bowls` | Skate and BMX bowl plazas in ring 2 and ring 3: concrete bowls and rails, a cafe with a terrace, bleachers, string lights | `pskbx_` | `City/Paradise/SkateBowls` |  | done |
+| 380 | `par_botanic_dome` | A big glass botanic dome in one of the large parks: tropical trees, a waterfall into a koi lagoon, walkways, and a bar under the canopy | `pbdx_` | `City/Paradise/BotanicDome` |  | done |
 | 381 | `par_canopy_walks` | Treetop canopy walkways through the big parks and wooded hills: rope-rail bridges between platforms, one platform with a small bar, lanterns | `pcwx_` | `City/Paradise/CanopyWalks` |  | done |
 | 382 | `par_rooftop_cinemas` | Open-air rooftop cinemas on 3 or 4 ring 2 and ring 3 roofs: a big screen, rows of loungers and beanbags, a snack bar, low warm light | `prcx_` | `City/Paradise/RooftopCinemas` |  | done |
 | 383 | `par_cliff_bars` | Cliff-edge bars where the hills drop to the bay or the ship channel: stepped glass-rail terraces, fire tables, a bar, lounge seating | `pcbx_` | `City/Paradise/CliffBars` |  | done |
@@ -440,7 +440,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 183 | `pass_r2_techpark_life` | Photoreal pass on r2_techpark_life.py (job 146), edits that script | `tcpl_` | `City/Ring2/TechPark/Life` |  | done (#413) |
 | 184 | `pass_r2_wellness_life` | Photoreal pass on r2_wellness_life.py (job 148), edits that script | `wlnl_` | `City/Ring2/Wellness/Life` |  | done (#405) |
 | 185 | `pass_r2_traffic` | Photoreal pass on r2_traffic.py (job 149), edits that script | `r2tr_` | `City/Ring2/Traffic` |  | done (#418) |
-| 186 | `pass_r2_pockets_r` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` | | open (re-issued Dec 13 12:50 UTC: the earlier claim never handed in) |
+| 186 | `pass_r2_pockets_r` | Photoreal pass on r2_pockets.py (job 150), edits that script | `r2pk_` | `City/Ring2/Pockets` | | done |
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | done |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
