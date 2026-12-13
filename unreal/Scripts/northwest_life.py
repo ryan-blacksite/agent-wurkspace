@@ -882,8 +882,11 @@ def bus_stops(B, clear, S, M, blocks, J, rng):
                    qy < j[3] + JUNCTION_PAD and j[2] - JUNCTION_PAD < qy for j in J):
                 log("skip bus stop on %s: too close to a junction" % block)
                 continue
-            wts = [S.walk(qx + dx, qy + dy) for dx, dy in ((0.0, 0.0), (200.0, 0.0), (-200.0, 0.0))] \
-                if is_avenue else [S.walk(qx + dx, qy + dy) for dx, dy in ((0.0, 0.0), (0.0, 200.0), (0.0, -200.0))]
+            # Sample ALONG the sidewalk, parallel to the kerb (the shelter's long axis too): on an avenue face the
+            # walk runs along y, on a cross-street face along x. Sampling across it puts one probe 5 cm from the
+            # block line, off the walk, and every stop is skipped.
+            steps = ((0.0, 200.0), (0.0, -200.0)) if is_avenue else ((200.0, 0.0), (-200.0, 0.0))
+            wts = [S.walk(qx + dx, qy + dy) for dx, dy in ((0.0, 0.0),) + steps]
             if None in wts or max(wts) - min(wts) > 40.0:
                 log("skip bus stop on %s: no level sidewalk at %.0f,%.0f" % (block, qx, qy))
                 continue
