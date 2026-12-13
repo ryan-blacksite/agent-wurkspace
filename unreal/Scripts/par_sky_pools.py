@@ -1,8 +1,17 @@
 """par_sky_pools: glass-bottom sky pools spanning between two downtown towers (job 369 of the swarm).
+Photoreal pass (job 424): same prefix pskx_, same folder City/Paradise/SkyPools, edits this script in place.
 
 SWARM.md job 369, word for word:
 "Glass-bottom sky pools spanning between two downtown towers, two or three of them, with sky decks, loungers
 and a bar at each end"
+
+SWARM.md job 424 (this pass), word for word:
+"Photoreal pass on par_sky_pools.py (job 369) by a different AI family from its author, edits that script"
+
+The pass rule that binds this job (SWARM.md, "Detail and props (94-111)"):
+"These edit the named script in place (same prefix, same folder): real meshes instead of engine cubes, real
+thickness and materials, lit glass, no browns, no people. Keep what it places where it places it unless something is
+plainly wrong; log any move."
 
 Where (SWARM.md, "Paradise hangouts (369-375, Dec 13): add-only"):
 "369 goes on roofs found the way city_rooftops.py finds them, never on Ryan's tower."
@@ -33,6 +42,24 @@ What it builds (prefix pskx_, folder City/Paradise/SkyPools, materials and meshe
 - Additions only. Destroys only its own pskx_ actors at the start (re-running is safe). Removes: nothing.
 - Instanced: one actor per part across the whole city, so the counts in the log are pieces, not actors.
 
+Dec 13 photoreal pass (job 424). What changed:
+- No engine primitives left: every `b.box` engine cube (the pool glass, water, coping, edge beams and LED strips,
+  the plinth, the sky lobby and the stairs) is now a real generated mesh with a real profile and thickness,
+  extruded by transform (a coping is a 14 x 10 cm chamfered section, the glass a 3 cm sheet, a floor band a
+  6 cm ring). The pools, decks and bars stay exactly where they were.
+- Glass is lit and layered: the sky lobby is a 3 cm glass skin over a dark core, with a warm glow band under every
+  floor band, a lit vertical seam and a lit door reveal, so the shaft reads as stacked lit floors; the pool keeps
+  its teal LED line inside the walls and its warm uplights under the glass floor.
+- The sky lobby's glass no longer ends in the same plane as the deck's underside (it stopped 6 cm short, so the
+  two faces cannot flicker), and the plinth's lit reveal sits 9 cm below the deck underside.
+- The stairs are a real staircase: equal risers from the deck down to the roof (the old treads ran at a fixed
+  25 cm rise and the last step down to the roof was up to 43 cm high). Same place, same width.
+- The loungers' backrests were tilted the wrong way (hinged 12 cm above the mattress and sloping down into it);
+  they now hinge on the mattress and rise at the head, with the cushion on the raised back.
+- The pool-side balustrade had no posts where it meets the pool; it has them now.
+- The spine truss's last diagonal ran up to 80 cm past the pool end into thin air under the deck; it is cut at the
+  end panel now.
+
 Run in the live editor (PC session only):
     py "Scripts/par_sky_pools.py"
 Log: par_sky_pools.txt next to this script.
@@ -61,7 +88,6 @@ P = "pskx_"
 FOLDER = "City/Paradise/SkyPools"
 ASSETS = "/Game/City/Paradise/SkyPools"
 
-CUBE = "/Engine/BasicShapes/Cube"
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
 
@@ -539,10 +565,6 @@ class Batch:
         ent = self.q.setdefault((key, sm, no_shadow), (mat, []))
         ent[1].append(xform(x, y, z, yaw, sx, sy, sz))
 
-    def box(self, key, mat, x, y, z, yaw, sx, sy, sz, no_shadow=False):
-        """A scaled engine cube (slabs, glass, water): one instance of the unit cube."""
-        self.mesh(key, CUBE, mat, x, y, z, yaw, sx / 100.0, sy / 100.0, sz / 100.0, no_shadow=no_shadow)
-
     def flush(self):
         n = 0
         for (key, sm, no_shadow), (mat, ts) in self.q.items():
@@ -617,14 +639,17 @@ def m_rail(gap=True, tag=""):
             for i in range(n):
                 ax, bx = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
                 glass.box(min(ax, bx) + 5.0, max(ax, bx) - 5.0, y0 - 0.6, y0 + 0.6, 8.0, 102.0, 0.4)
+            steel.box(min(x0, x1), max(x0, x1), y0 - 3.0, y0 + 3.0, 0.0, 8.0, 0.4)
             steel.box(min(x0, x1), max(x0, x1), y0 - 2.5, y0 + 2.5, RAIL_H - 5.0, RAIL_H, 0.5)
         else:                        # run along y
             for i in range(n):
                 ay, by = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
                 glass.box(x0 - 0.6, x0 + 0.6, min(ay, by) + 5.0, max(ay, by) - 5.0, 8.0, 102.0, 0.4)
+            steel.box(x0 - 3.0, x0 + 3.0, min(y0, y1), max(y0, y1), 0.0, 8.0, 0.4)
             steel.box(x0 - 2.5, x0 + 2.5, min(y0, y1), max(y0, y1), RAIL_H - 5.0, RAIL_H, 0.5)
     for (px, py) in ((-DECK_L / 2, -DECK_W / 2), (-DECK_L / 2, DECK_W / 2),
-                     (DECK_L / 2, -DECK_W / 2), (DECK_L / 2, DECK_W / 2)):
+                     (DECK_L / 2, -DECK_W / 2), (DECK_L / 2, DECK_W / 2),
+                     (DECK_L / 2, -POOL_W / 2 - 10.0), (DECK_L / 2, POOL_W / 2 + 10.0)):
         steel.box(px - 2.2, px + 2.2, py - 2.2, py + 2.2, 0.0, RAIL_H, 0.5)
     return [(f"rail_steel{tag}", steel, "steel"), (f"rail_glass{tag}", glass, "glass")]
 
@@ -677,7 +702,8 @@ def m_stool():
 
 
 def m_lounger():
-    """Chaise lounger: white frame deck on four legs, a mattress with a raised head section and a pillow."""
+    """Chaise lounger: white frame deck on four legs, a mattress, a backrest raised at the head end and a
+    cushion on it."""
     frame = MD()
     frame.box(-92, 92, -32, 32, 22, 30, 1.2)
     for sx in (-78.0, 78.0):
@@ -685,9 +711,11 @@ def m_lounger():
             frame.box(sx - 4, sx + 4, sy - 4, sy + 4, 0, 22, 0.6)
     fabric = MD()
     fabric.box(-90, 90, -29, 29, 30, 39, 2.5)
-    head = MD().box(-58, 0, -27, 27, 0, 9, 2.0)
-    fabric.add(head, (-66, 0, 51), pitch=-32.0)
-    fabric.box(-88, -62, -17, 17, 39, 47, 2.5)
+    # backrest hinged on the mattress at x -30 and rising toward the head end (-x), cushion on top of it
+    back = MD().box(-58, 0, -27, 27, 0, 8, 2.0)
+    cush = MD().box(-52, -6, -16, 16, 8, 15, 1.5)
+    fabric.add(back, (-30, 0, 39), pitch=32.0)
+    fabric.add(cush, (-30, 0, 39), pitch=32.0)
     return [("lounge_frame", frame, "steel"), ("lounge_fabric", fabric, "fabric")]
 
 
@@ -763,11 +791,104 @@ def m_spine(length):
         x = 100.0
         while x <= length - 100.0:
             md.bar((x, sy * 300.0, zb), (x, sy * 340.0, zt), 4.0)
-            md.bar((x, sy * 300.0, zb), (x + 180.0, sy * 340.0, zt), 3.0)
+            xe = min(x + 180.0, length - 60.0)     # never run a diagonal past the pool end
+            if xe - x > 30.0:
+                md.bar((x, sy * 300.0, zb), (xe, sy * 340.0, zt), 3.0)
             x += 360.0
     for x in (80.0, length - 80.0):
         md.bar((x, -300.0, zb), (x, 300.0, zb), 6.0)
     return [("spine", md, "dark")]
+
+
+# ------------------------------------------------------------------ the pass's meshes
+# Real profiles instead of engine cubes: each mesh is the section of a piece, extruded by
+# the instance transform (scale along the run only, so every thickness stays real).
+def _ring(md, ox, oy, t, z0, z1, e):
+    """Four walls forming a rectangular ring of half extents ox x oy, t thick, z0..z1."""
+    md.box(-ox, ox, -oy, -oy + t, z0, z1, e)
+    md.box(-ox, ox, oy - t, oy, z0, z1, e)
+    md.box(-ox, -ox + t, -oy + t, oy - t, z0, z1, e)
+    md.box(ox - t, ox, -oy + t, oy - t, z0, z1, e)
+    return md
+
+
+def m_pane():
+    """Glass sheet 100 long, 3 cm thick, 100 tall: scaled along its run and height only."""
+    return MD().box(-50, 50, -1.5, 1.5, -50, 50, 0.25)
+
+
+def m_glass_slab():
+    """Horizontal glass sheet 100 x 100, 3 cm thick: scaled in plan only."""
+    return MD().box(-50, 50, -50, 50, -1.5, 1.5, 0.25)
+
+
+def m_clad_box():
+    """Plain 100 cm box (cladding volumes, water): scaled to size, no chamfer to distort."""
+    return MD().box(-50, 50, -50, 50, -50, 50, 0.0)
+
+
+def m_coping():
+    """Pool coping section 100 long: 14 cm wide, 10 cm thick, chamfered edges."""
+    return MD().box(-50, 50, -7, 7, -5, 5, 1.2)
+
+
+def m_edge_beam():
+    """Pool edge beam section 100 long: the 14 x 21.5 cm steel fascia the coping sits on."""
+    return MD().box(-50, 50, -7, 7, -10.75, 10.75, 0.8)
+
+
+def m_led():
+    """LED strip section 100 long: 2 x 3 cm light line."""
+    return MD().box(-50, 50, -1, 1, -1.5, 1.5, 0.2)
+
+
+def m_plinth_glass():
+    return _ring(MD(), 610, 660, 4, 0, 70, 0.3)
+
+
+def m_plinth_glow():
+    return _ring(MD(), 605, 655, 4, 0, 5, 0.2)
+
+
+def m_plinth_cap():
+    """White stone cap slab over the plinth core, 12 x 13 m, 6 cm thick."""
+    return MD().box(-600, 600, -650, 650, 0, 6, 0.6)
+
+
+def m_lobby_glass():
+    """Sky-lobby glass ring, 100 tall: 3 cm sheet, scaled in height only."""
+    return _ring(MD(), 615, 640, 3, -50, 50, 0.2)
+
+
+def m_lobby_band():
+    return _ring(MD(), 620, 645, 6, 0, 12, 0.3)
+
+
+def m_lobby_glow():
+    return _ring(MD(), 619, 644, 3, 0, 2, 0.1)
+
+
+def m_mullion():
+    """Curtain-wall mullion 100 tall: 10 x 8 cm section, scaled in height only."""
+    return MD().box(-5, 5, -4, 4, -50, 50, 0.3)
+
+
+def m_canopy():
+    """Lift-door canopy: 30 x 240 cm, 8 cm thick."""
+    return MD().box(-15, 15, -120, 120, -4, 4, 0.8)
+
+
+def m_tread():
+    """Stair tread 26 x 240 cm, 100 tall: scaled in height only."""
+    return MD().box(-13, 13, -120, 120, -50, 50, 0.6)
+
+
+def m_cheek():
+    """Stair cheek wall 26 x 14 cm, 100 tall: scaled in height only."""
+    return MD().box(-13, 13, -7, 7, -50, 50, 0.5)
+
+
+PM = {}
 
 
 def build_meshes():
@@ -780,6 +901,14 @@ def build_meshes():
                          ("ladder", m_ladder()), ("puck", m_puck()), ("sign", m_sign()), ("bottle", m_bottle())):
         out[piece] = [(k, mesh_asset("SM_Pskx_" + "".join(w.capitalize() for w in k.split("_")), md), mk)
                       for k, md, mk in parts]
+    for key, md in (("pane", m_pane()), ("glass_slab", m_glass_slab()), ("clad_box", m_clad_box()),
+                    ("coping", m_coping()), ("edge_beam", m_edge_beam()), ("led", m_led()),
+                    ("plinth_glass", m_plinth_glass()),
+                    ("plinth_glow", m_plinth_glow()), ("plinth_cap", m_plinth_cap()),
+                    ("lobby_glass", m_lobby_glass()), ("lobby_band", m_lobby_band()),
+                    ("lobby_glow", m_lobby_glow()), ("mullion", m_mullion()), ("canopy", m_canopy()),
+                    ("tread", m_tread()), ("cheek", m_cheek())):
+        PM[key] = mesh_asset("SM_Pskx_" + "".join(w.capitalize() for w in key.split("_")), md)
     log("meshes: " + ", ".join(sorted(MESHES)))
     return out
 
@@ -992,11 +1121,11 @@ def corridor_ok(clear, A, B, ax, ay, bx, by, pool_z):
 
 
 def stair_run(pool_z, z_roof):
-    """Length of the stair down the back edge for a deck this far above its roof (none for a sky lobby)."""
+    """Length of the stair run for a deck this far above its roof (none for a sky lobby)."""
     h = pool_z + SLAB_BOT - z_roof
     if h > LOBBY_H or h <= TREAD_RISE + 5.0:
         return 0.0
-    n = int(math.ceil(h / TREAD_RISE))
+    n = int(math.ceil((pool_z - z_roof) / TREAD_RISE))
     return (n - 1) * TREAD_RUN
 
 
@@ -1055,73 +1184,97 @@ BAR_NAMES = ["HALO", "AZURE", "SKYLINE", "CLOUD NINE", "GLASS HOUSE", "ALTITUDE"
 
 
 def build_plinth(b, cx, cy, z_roof, pool_z, yaw):
-    """Under a deck: a low clad plinth with a glass band and lit reveal, or a glazed sky-lobby tower with
-    mullions, floor bands, a lit seam and a lift door when the roofs are many metres apart."""
+    """Under a deck: a clad plinth with a glass band and a lit reveal, or a glazed sky-lobby tower with
+    mullions, floor bands, lit bands and a lift door when the roofs are many metres apart."""
     h = pool_z + SLAB_BOT - z_roof
-    if h <= 8.0:
+    if h <= 2.0:
         return
-    if h <= LOBBY_H:
-        b.box("plinth_core", MAT["dark"], cx, cy, z_roof + h / 2.0, yaw, DECK_L - 120.0, DECK_W - 120.0, h)
-        bh = max(8.0, min(90.0, h - 30.0))
-        b.box("plinth_glass", MAT["glass"], cx, cy, z_roof + h * 0.52, yaw, DECK_L - 80.0, DECK_W - 80.0, bh,
-              no_shadow=True)
-        b.box("plinth_glow", MAT["glow"], cx, cy, z_roof + h - 5.0, yaw, DECK_L - 56.0, DECK_W - 56.0, 5.0,
-              no_shadow=True)
+    if h < 20.0:                        # too low for a band: a plain clad block with a shadow gap under the deck
+        b.mesh("plinth_low", PM["clad_box"], MAT["dark"], cx, cy, z_roof + (h - 1.0) / 2.0, yaw,
+               11.8, 12.8, (h - 1.0) / 100.0)
         count("plinth")
         return
-    # sky lobby: a glass shaft with a solid core, floor bands, vertical mullions and a lit seam
-    b.box("lobby_core", MAT["dark"], cx, cy, z_roof + h / 2.0, yaw, DECK_L - 180.0, DECK_W - 180.0, h)
-    b.box("lobby_glass", MAT["glass"], cx, cy, z_roof + h / 2.0 + 6.0, yaw, DECK_L - 70.0, DECK_W - 70.0, h - 12.0,
-          no_shadow=True)
-    zb = z_roof + 400.0
-    while zb < z_roof + h - 100.0:
-        b.box("lobby_band", MAT["steel"], cx, cy, zb, yaw, DECK_L - 64.0, DECK_W - 64.0, 12.0)
+    if h <= LOBBY_H:
+        b.mesh("plinth_kick", PM["clad_box"], MAT["dark"], cx, cy, z_roof + 6.0, yaw, 11.8, 12.8, 0.12)
+        ch = max(1.0, h - 20.0)
+        b.mesh("plinth_core", PM["clad_box"], MAT["dark"], cx, cy, z_roof + 12.0 + ch / 2.0, yaw,
+               11.8, 12.8, ch / 100.0)
+        bh = max(8.0, min(70.0, h - 30.0))
+        bz = min(max(12.0, (h - bh) / 2.0), h - bh - 2.0)
+        b.mesh("plinth_glass", PM["plinth_glass"], MAT["glass"], cx, cy, z_roof + bz, yaw, 1.0, 1.0, bh / 70.0,
+               no_shadow=True)
+        b.mesh("plinth_glow", PM["plinth_glow"], MAT["glow"], cx, cy, z_roof + h - 14.0, yaw, no_shadow=True)
+        b.mesh("plinth_cap", PM["plinth_cap"], MAT["stone"], cx, cy, z_roof + h - 8.0, yaw)
+        count("plinth")
+        return
+    # sky lobby: a 3 cm glass skin over a solid core, floor bands with lit bands, vertical mullions and a lit seam
+    hg = h - 12.0
+    b.mesh("lobby_core", PM["clad_box"], MAT["dark"], cx, cy, z_roof + hg / 2.0, yaw, 11.8, 12.2, hg / 100.0)
+    b.mesh("lobby_glass", PM["lobby_glass"], MAT["glass"], cx, cy, z_roof + h / 2.0, yaw, 1.0, 1.0, hg / 100.0,
+           no_shadow=True)
+    zb = 200.0
+    while zb < h - 80.0:
+        b.mesh("lobby_band", PM["lobby_band"], MAT["steel"], cx, cy, z_roof + zb, yaw)
+        b.mesh("lobby_glowband", PM["lobby_glow"], MAT["glow"], cx, cy, z_roof + zb - 2.5, yaw, no_shadow=True)
         zb += 400.0
-    mw, md_ = (DECK_L - 70.0) / 2.0, (DECK_W - 70.0) / 2.0
-    ly = -md_ + 120.0
-    while ly < md_ - 100.0:
+    mz = z_roof + h / 2.0
+    sz = (h - 20.0) / 100.0
+    ly = -630.0
+    while ly <= 630.0:
         for sx in (-1.0, 1.0):
-            wx, wy = local(cx, cy, yaw, sx * mw, ly)
-            b.box("lobby_mullion", MAT["steel"], wx, wy, z_roof + h / 2.0, yaw, 8.0, 6.0, h - 20.0)
+            wx, wy = local(cx, cy, yaw, sx * 617.0, ly)
+            b.mesh("lobby_mullion", PM["mullion"], MAT["steel"], wx, wy, mz, yaw, 1.0, 1.0, sz)
         ly += 150.0
-    lx = -mw + 120.0
-    while lx < mw - 100.0:
+    lx = -605.0
+    while lx <= 605.0:
         for sy in (-1.0, 1.0):
-            wx, wy = local(cx, cy, yaw, lx, sy * md_)
-            b.box("lobby_mullion", MAT["steel"], wx, wy, z_roof + h / 2.0, yaw, 6.0, 8.0, h - 20.0)
+            wx, wy = local(cx, cy, yaw, lx, sy * 642.0)
+            b.mesh("lobby_mullion", PM["mullion"], MAT["steel"], wx, wy, mz, yaw, 1.0, 1.0, sz)
         lx += 150.0
-    wx, wy = local(cx, cy, yaw, -mw - 2.0, -md_ + 100.0)
-    b.box("lobby_seam", MAT["glow"], wx, wy, z_roof + h / 2.0, yaw, 3.0, 10.0, h - 30.0, no_shadow=True)
+    wx, wy = local(cx, cy, yaw, -617.0, -540.0)
+    b.mesh("lobby_seam", PM["mullion"], MAT["glow"], wx, wy, z_roof + 6.0 + (h - 30.0) / 2.0, yaw,
+           0.6, 1.0, (h - 30.0) / 100.0, no_shadow=True)
     # lift door and its canopy on the face away from the pool
-    dx, dy = local(cx, cy, yaw, -mw - 1.0, 0.0)
-    b.box("lobby_door", MAT["glass"], dx, dy, z_roof + 115.0, yaw, 2.0, 160.0, 220.0, no_shadow=True)
+    dx, dy = local(cx, cy, yaw, -616.0, 0.0)
+    b.mesh("lobby_door", PM["pane"], MAT["glass"], dx, dy, z_roof + 115.0, yaw + 90.0, 1.6, 1.0, 2.2,
+           no_shadow=True)
     for jy in (-88.0, 88.0):
         jx, jy2 = local(dx, dy, yaw, 0.0, jy)
-        b.box("lobby_frame", MAT["steel"], jx, jy2, z_roof + 115.0, yaw, 4.0, 8.0, 236.0)
-    b.box("lobby_frame", MAT["steel"], dx, dy, z_roof + 232.0, yaw, 4.0, 184.0, 8.0)
-    b.box("lobby_canopy", MAT["dark"], dx - 40.0, dy, z_roof + 250.0, yaw, 80.0, 240.0, 8.0)
-    b.box("lobby_glow", MAT["glow"], dx - 6.0, dy, z_roof + 238.0, yaw, 4.0, 150.0, 4.0, no_shadow=True)
+        b.mesh("lobby_frame", PM["mullion"], MAT["steel"], jx, jy2, z_roof + 118.0, yaw, 1.0, 1.0, 2.36)
+    b.mesh("lobby_frame", PM["mullion"], MAT["steel"], dx, dy, z_roof + 232.0, yaw + 90.0, 1.84, 1.0, 0.08)
+    b.mesh("lobby_canopy", PM["canopy"], MAT["dark"], dx - 15.0, dy, z_roof + 250.0, yaw)
+    b.mesh("lobby_glow", PM["led"], MAT["glow"], dx - 1.0, dy, z_roof + 238.0, yaw + 90.0, 1.5, 1.0, 1.0,
+           no_shadow=True)
     count("sky_lobby")
+
+
+def build_stair(b, cx, cy, z_roof, pool_z, yaw, run):
+    """Stone stair with equal risers from the deck down to the roof, with a cheek wall either side.
+    The old treads ran at a fixed 25 cm rise and stopped one tread short, so the last step down to the roof
+    was up to 43 cm; the run and the tread count now come from the real rise."""
+    if run <= 1.0:
+        return
+    rise_total = pool_z - z_roof           # deck top down to the roof
+    n = max(1, int(math.ceil(rise_total / TREAD_RISE)))
+    rise = rise_total / n
+    for k in range(1, n):
+        wx, wy = local(cx, cy, yaw, -DECK_L / 2 - TREAD_RUN * k + TREAD_RUN / 2.0, STAIR_Y)
+        top = pool_z - k * rise
+        b.mesh("tread", PM["tread"], MAT["stone"], wx, wy, (z_roof + top) / 2.0, yaw, 1.0, 1.0,
+               (top - z_roof) / 100.0)
+        for sy in (-1.0, 1.0):
+            chx, chy = local(cx, cy, yaw, -DECK_L / 2 - TREAD_RUN * k + TREAD_RUN / 2.0,
+                             STAIR_Y + sy * (STAIR_HALF + 7.0))
+            b.mesh("cheek", PM["cheek"], MAT["stone"], chx, chy, (z_roof + top + 90.0) / 2.0, yaw, 1.0, 1.0,
+                   (top + 90.0 - z_roof) / 100.0)
+        count("stair_tread")
 
 
 def build_deck(b, cx, cy, z_roof, pool_z, yaw, run, idx):
     """The sky deck at one end: plinth or sky lobby to the roof, stair, deck slab, balustrade, bar, loungers,
     parasols, planters, lights and the bar's name."""
-    h = pool_z + SLAB_BOT - z_roof
     build_plinth(b, cx, cy, z_roof, pool_z, yaw)
-    if run > 1.0:
-        n = int(math.ceil(h / TREAD_RISE))
-        for k in range(1, n):
-            wx, wy = local(cx, cy, yaw, -DECK_L / 2 - TREAD_RUN * k + TREAD_RUN / 2.0, STAIR_Y)
-            top = pool_z - k * TREAD_RISE
-            b.box("tread", MAT["stone"], wx, wy, (z_roof + top) / 2.0, yaw, TREAD_RUN, STAIR_HALF * 2.0,
-                  top - z_roof)
-            for sy in (-1.0, 1.0):
-                chx, chy = local(cx, cy, yaw, -DECK_L / 2 - TREAD_RUN * k + TREAD_RUN / 2.0,
-                                 STAIR_Y + sy * (STAIR_HALF + 7.0))
-                b.box("stair_cheek", MAT["stone"], chx, chy, (z_roof + top + 90.0) / 2.0, yaw, TREAD_RUN, 14.0,
-                      top + 90.0 - z_roof)
-            count("stair_tread")
+    build_stair(b, cx, cy, z_roof, pool_z, yaw, run)
     put(b, "deck", cx, cy, pool_z, yaw)
     put(b, "rail" if run > 0.0 else "rail_closed", cx, cy, pool_z, yaw)
     count("deck")
@@ -1182,23 +1335,25 @@ def build_pool(b, ex, ey, length, pool_z, yaw):
     def ctr(lx, ly, lz):
         return ex + c * lx - s * ly, ey + s * lx + c * ly, pool_z + lz
 
-    # glass: side walls, end walls, floor; water 0.5 cm above the floor
+    # glass: side walls, end walls, floor; water 0.5 cm above the floor (real 3 cm panes, extruded by transform)
     for sy in (-1.0, 1.0):
-        b.box("pool_glass_wall", MAT["poolglass"], *ctr(length / 2.0, sy * 348.5, -68.75), yaw,
-              length, 3.0, 118.5, no_shadow=True)
+        b.mesh("pool_glass_wall", PM["pane"], MAT["poolglass"], *ctr(length / 2.0, sy * 348.5, -68.75), yaw,
+               length / 100.0, 1.0, 1.185, no_shadow=True)
     for lx in (1.5, length - 1.5):
-        b.box("pool_glass_end", MAT["poolglass"], *ctr(lx, 0.0, -68.75), yaw, 3.0, POOL_W - 8.0, 118.5,
-              no_shadow=True)
-    b.box("pool_glass_floor", MAT["poolglass"], *ctr(length / 2.0, 0.0, -129.5), yaw, length - 4.0, 692.0, 3.0,
-          no_shadow=True)
-    b.box("pool_water", MAT["water"], *ctr(length / 2.0, 0.0, -69.75), yaw, length - 32.0, 684.0, 115.5,
-          no_shadow=True)
+        b.mesh("pool_glass_end", PM["pane"], MAT["poolglass"], *ctr(lx, 0.0, -68.75), yaw + 90.0,
+               6.92, 1.0, 1.185, no_shadow=True)
+    b.mesh("pool_glass_floor", PM["glass_slab"], MAT["poolglass"], *ctr(length / 2.0, 0.0, -129.5), yaw,
+           (length - 4.0) / 100.0, 6.92, 1.0, no_shadow=True)
+    b.mesh("pool_water", PM["clad_box"], MAT["water"], *ctr(length / 2.0, 0.0, -69.75), yaw,
+           (length - 32.0) / 100.0, 6.84, 1.155, no_shadow=True)
     # coping on the edge beams
     for sy in (-1.0, 1.0):
-        b.box("pool_coping", MAT["stone"], *ctr(length / 2.0, sy * 357.0, -4.5), yaw, length, 14.0, 10.0)
-        b.box("pool_edge_beam", MAT["dark"], *ctr(length / 2.0, sy * 357.0, -20.25), yaw, length, 14.0, 21.5)
+        b.mesh("pool_coping", PM["coping"], MAT["stone"], *ctr(length / 2.0, sy * 357.0, -4.5), yaw,
+               length / 100.0, 1.0, 1.0)
+        b.mesh("pool_edge_beam", PM["edge_beam"], MAT["dark"], *ctr(length / 2.0, sy * 357.0, -20.25), yaw,
+               length / 100.0, 1.0, 1.0)
     for lx in (7.0, length - 7.0):
-        b.box("pool_coping_end", MAT["stone"], *ctr(lx, 0.0, -4.5), yaw, 14.0, POOL_W, 10.0)
+        b.mesh("pool_coping_end", PM["coping"], MAT["stone"], *ctr(lx, 0.0, -4.5), yaw + 90.0, 7.0, 1.0, 1.0)
     # cross beams under the glass floor
     lx = 120.0
     while lx <= length - 120.0:
@@ -1207,8 +1362,8 @@ def build_pool(b, ex, ey, length, pool_z, yaw):
         lx += 250.0
     # LED strips inside the walls, warm pucks under the floor
     for sy in (-1.0, 1.0):
-        b.box("pool_led", MAT["glow_teal"], *ctr(length / 2.0, sy * 344.0, -120.5), yaw, length - 20.0, 2.0, 3.0,
-              no_shadow=True)
+        b.mesh("pool_led", PM["led"], MAT["glow_teal"], *ctr(length / 2.0, sy * 345.0, -120.75), yaw,
+               (length - 20.0) / 100.0, 1.0, 1.0, no_shadow=True)
     for lx in (250.0, length / 2.0, length - 250.0):
         for ly in (-150.0, 150.0):
             b.mesh("puck", MESHES["SM_Pskx_Puck"], MAT["glow"], *ctr(lx, ly, -150.0), yaw, no_shadow=True)
@@ -1288,10 +1443,9 @@ def plan_pools(clear, clusters):
         boxes.append(("pool span", pp + (pool_z - 210.0, pool_z + 12.0), MARGIN))
         blocked = False
         for (what, box, margin) in boxes:
-            why = clear.blocked_by(box[0], box[1], box[2], box[3], box[4], box[5], margin=margin)
-            if why is not None:
+            if not clear.is_clear(box[0], box[1], box[2], box[3], box[4], box[5], margin=margin,
+                                  what=f"pair {A['label']} / {B['label']}: {what}"):
                 SKIPPED[0] += 1
-                log(f"skip pair {A['label']} / {B['label']}: {what} blocked by {why}")
                 blocked = True
                 break
         if blocked:
