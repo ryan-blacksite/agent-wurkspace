@@ -435,7 +435,7 @@ def place_lounger_pair(b, clear, px, py, yaw, what):
         log(f"skip {what}: no ground")
         return False
     hx = hy = 200.0
-    why = clear.blocked_by(px - hx, px + hx, py - hy, py + hy, gz - 10.0, gz + 170.0)
+    why = clear.blocked_by(px - hx, px + hx, py - hy, py + hy, gz + 5.0, gz + 170.0)
     if why:
         log(f"skip {what}: blocked by {why}")
         return False
@@ -446,7 +446,7 @@ def place_lounger_pair(b, clear, px, py, yaw, what):
     f.cyl("side_table_stem", "dark_metal", -120.0, 0.0, 0.0, 52.0, 3.0)
     f.cyl("side_table_foot", "dark_metal", -120.0, 0.0, -1.0, 2.0, 20.0)
     f.rod("table_towel", "mat_cream", -120.0, 0.0, 62.0, 40.0, 8.0, roll=90.0)
-    clear.claim(px - hx, px + hx, py - hy, py + hy, gz - 10.0, gz + 170.0)
+    clear.claim(px - hx, px + hx, py - hy, py + hy, gz + 5.0, gz + 170.0)
     bump("lounger pairs")
     return True
 
@@ -456,12 +456,12 @@ def place_vent(b, clear, px, py, what):
     if gz is None:
         log(f"skip {what}: no ground")
         return False
-    why = clear.blocked_by(px - 150.0, px + 150.0, py - 150.0, py + 150.0, gz - 10.0, gz + 520.0)
+    why = clear.blocked_by(px - 150.0, px + 150.0, py - 150.0, py + 150.0, gz + 5.0, gz + 520.0)
     if why:
         log(f"skip {what}: blocked by {why}")
         return False
     steam_vent(Frame(b, px, py, gz), 0.0, 0.0, 0.0)
-    clear.claim(px - 150.0, px + 150.0, py - 150.0, py + 150.0, gz - 10.0, gz + 520.0)
+    clear.claim(px - 150.0, px + 150.0, py - 150.0, py + 150.0, gz + 5.0, gz + 520.0)
     return True
 
 
@@ -470,12 +470,12 @@ def place_lantern(b, clear, px, py, what, h=260.0):
     if gz is None:
         log(f"skip {what}: no ground")
         return False
-    why = clear.blocked_by(px - 70.0, px + 70.0, py - 70.0, py + 70.0, gz - 10.0, gz + h + 60.0)
+    why = clear.blocked_by(px - 70.0, px + 70.0, py - 70.0, py + 70.0, gz + 5.0, gz + h + 60.0)
     if why:
         log(f"skip {what}: blocked by {why}")
         return False
     lantern(Frame(b, px, py, gz), 0.0, 0.0, 0.0, h)
-    clear.claim(px - 70.0, px + 70.0, py - 70.0, py + 70.0, gz - 10.0, gz + h + 60.0)
+    clear.claim(px - 70.0, px + 70.0, py - 70.0, py + 70.0, gz + 5.0, gz + h + 60.0)
     return True
 
 
@@ -485,12 +485,12 @@ def place_bench(b, clear, px, py, yaw, what):
         log(f"skip {what}: no ground")
         return False
     along, across = (150.0, 90.0) if yaw % 180 == 0 else (90.0, 150.0)
-    why = clear.blocked_by(px - along, px + along, py - across, py + across, gz - 10.0, gz + 120.0)
+    why = clear.blocked_by(px - along, px + along, py - across, py + across, gz + 5.0, gz + 120.0)
     if why:
         log(f"skip {what}: blocked by {why}")
         return False
     quiet_bench(Frame(b, px, py, gz), 0.0, 0.0, 0.0, yaw)
-    clear.claim(px - along, px + along, py - across, py + across, gz - 10.0, gz + 120.0)
+    clear.claim(px - along, px + along, py - across, py + across, gz + 5.0, gz + 120.0)
     return True
 
 
@@ -500,12 +500,12 @@ def place_reeds(b, clear, rng, px, py, yaw, what, w=260.0, d=120.0):
         log(f"skip {what}: no ground")
         return False
     along, across = (w / 2.0 + 40.0, d / 2.0 + 40.0) if yaw % 180 == 0 else (d / 2.0 + 40.0, w / 2.0 + 40.0)
-    why = clear.blocked_by(px - along, px + along, py - across, py + across, gz - 10.0, gz + 260.0)
+    why = clear.blocked_by(px - along, px + along, py - across, py + across, gz + 5.0, gz + 260.0)
     if why:
         log(f"skip {what}: blocked by {why}")
         return False
     reed_bed(Frame(b, px, py, gz), rng, 0.0, 0.0, 0.0, yaw, w, d)
-    clear.claim(px - along, px + along, py - across, py + across, gz - 10.0, gz + 260.0)
+    clear.claim(px - along, px + along, py - across, py + across, gz + 5.0, gz + 260.0)
     return True
 
 
