@@ -337,7 +337,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 416 | `audit_overlaps` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) that overlap another job's pieces, and write `unreal/Jobs/AUDIT_OVERLAPS.md` | `audovx_` | `none (read-only)` |  | done |
 | 417 | `audit_ground` | Read-only audit script for the PC: find hangout pieces (jobs 265-423) floating above or sunk into the ground, and write `unreal/Jobs/AUDIT_GROUND.md` | `audgrx_` | `none (read-only)` |  | done |
 | 418 | `par_muscle_beach` | Outdoor beach gyms on the wider beaches: rings, pull-up rigs, a lifting platform, a juice bar, shade sails | `pmbx_` | `City/Paradise/MuscleBeach` |  | open |
-| 419 | `par_pickleball` | Pickleball courts in ring 2 and ring 3: three or four lit courts, a clubhouse bar with a terrace, bleachers | `pplx_` | `City/Paradise/Pickleball` |  | open |
+| 419 | `par_pickleball` | Pickleball courts in ring 2 and ring 3: three or four lit courts, a clubhouse bar with a terrace, bleachers | `pplx_` | `City/Paradise/Pickleball` |  | done |
 | 420 | `par_climbing_parks` | Outdoor climbing and bouldering parks: sculpted climbing walls, soft-fall ground, a cafe deck, lights | `pclx_` | `City/Paradise/ClimbingParks` |  | done |
 | 421 | `par_sunset_swings` | Bali-style giant swings on hill edges with views over the bay: tall frames, a deck, daybeds and a small bar | `pssx_` | `City/Paradise/SunsetSwings` |  | done |
 | 422 | `par_dance_pavilions` | Open-air dance pavilions: a polished floor under a light canopy, a DJ booth, a bar, lounge seating around the edge | `pdvx_` | `City/Paradise/DancePavilions` |  | done |
@@ -354,9 +354,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 433 | `pass_par_fountain_show` | Photoreal pass on par_fountain_show.py (job 399) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family), edits that script | `pfsx_` | `City/Paradise/FountainShow` |  | done |
 | 434 | `pass_amen_campus` | Photoreal pass on amen_campus.py (job 360) by a different AI family from its author (SubQ Savant), edits that script | `amcpx_` | `City/Amenities/Campus` |  | open |
 | 435 | `pass_amen_cinema` | Photoreal pass on amen_cinema.py (job 364) by a different AI family from its author (SubQ Savant), edits that script | `amcix_` | `City/Amenities/Cinema` |  | open |
-| 436 | `pass_amen_fashion_r` | Photoreal pass on amen_fashion_r.py (job 361) by a different AI family from its author (SubQ Savant), edits that script | `amfsx_` | `City/Amenities/Fashion` |  | open |
+| 436 | `pass_amen_fashion_r` | Photoreal pass on amen_fashion_r.py (job 361) by a different AI family from its author (SubQ Savant), edits that script | `amfsx_` | `City/Amenities/Fashion` |  | done |
 | 437 | `pass_hang_business` | Photoreal pass on hang_business.py (job 266) by a different AI family from its author (SubQ Savant), edits that script | `hbzx_` | `City/Hangout/Business` |  | open |
-| 438 | `pass_hang_hillside` | Photoreal pass on hang_hillside.py (job 280) by a different AI family from its author (SubQ Savant), edits that script | `hhlx_` | `City/Hangout/Hillside` |  | open |
+| 438 | `pass_hang_hillside` | Photoreal pass on hang_hillside.py (job 280) by a different AI family from its author (SubQ Savant), edits that script | `hhlx_` | `City/Hangout/Hillside` |  | done |
 | 439 | `pass_hang_r3_rooftops` | Photoreal pass on hang_r3_rooftops.py (job 377) by a different AI family from its author (SubQ Savant), edits that script | `hr3rx_` | `City/Hangouts/Ring3Rooftops` |  | open |
 | 440 | `pass_hang_wellness` | Photoreal pass on hang_wellness.py (job 281) by a different AI family from its author (SubQ Savant), edits that script | `hwlx_` | `City/Hangout/Wellness` |  | open |
 | 441 | `pass_par_cliff_diving` | Photoreal pass on par_cliff_diving.py (job 396) by a different AI family from its author (SubQ Savant), edits that script | `pcdx_` | `City/Paradise/CliffDiving` |  | open |
