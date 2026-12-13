@@ -17,16 +17,32 @@ photoreal bar, cross-check by another AI family)."
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang out like
 clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
-What it builds (label prefix potx_, folder City/Paradise/OliveTerraces; engine shapes and existing materials
-only, no new assets): up to 4 hillside terrace restaurants, each a whitewashed pavilion at the back of three
-stepped dining terraces that descend toward the bay. The pavilion has thick white walls built as pieces round its
-openings, a colonnade front with warm glass side bays and an open serving hatch, a blue plaster fascia and roof
-trim, blue side doors with steel handles, a serving counter, lit shelves, pendants, a flat roof with parapet and
-planted roof boxes, and a vine pergola over the front apron. The middle tier carries two long communal tables
-with benches and two round dining tables; the front tier carries two parasol round tables, a telescope, benches
-and festoon lights; every tier has place settings, blue-cushioned chairs, white side parapets with blue caps,
-blue tile trim on the white riser walls, central stairs between tiers, and potted olive trees at the pavilion
-sides and tier corners. The lit name sign sits on the pavilion fascia facing the terraces and the bay.
+What it builds (label prefix potx_, folder City/Paradise/OliveTerraces; existing materials, existing kit meshes
+and engine shapes only, no new assets): up to 4 hillside terrace restaurants, each a whitewashed pavilion at the
+back of three stepped dining terraces that descend toward the bay. The pavilion has thick white walls built as
+pieces round its openings, a colonnade front with warm glass side bays and an open serving hatch, a blue plaster
+fascia and roof trim, blue side doors with steel handles, a serving counter, lit shelves, pendants, a flat roof
+with parapet and planted roof boxes, and a vine pergola over the front apron. The middle tier carries two long
+communal tables with benches and two round dining tables; the front tier carries two parasol round tables, a
+telescope, benches and festoon lights; every tier has place settings, blue-cushioned chairs, white side parapets
+with blue caps, blue tile trim on the white riser walls, central stairs between tiers, and potted olive trees at
+the pavilion sides and tier corners. The lit name sign sits on the pavilion fascia facing the terraces and the
+bay.
+
+Photoreal pass (job 530, pass_par_olive_terraces): the terraces are rebuilt with the project's real kit meshes
+where they exist and honest, properly thick pieces everywhere else, in the same footprint and the same places:
+- Olive trees are the lathe-turned SM_Lifex_RoundPlanter pot (a soil disc just under its rim), the tapered
+  SM_Lifex_Trunk and SM_Lifex_LeafA/LeafB leaf-card crowns sized from their own bounds, instead of a plain
+  cylinder pot, a stick trunk and smooth sphere blobs. Planter shrubs and the pergola vines use the same cards.
+- Benches are SM_ParkX_SlatSeat/SlatBack composite slats on SM_ParkX_Bar black steel legs, not boxes.
+- Parasols are a real cone canopy with a hanging valance, eight under-canopy ribs and a finial, not a squashed
+  sphere dome; tables get wine glasses and a candle.
+- The pavilion side-bay glass is warm (lit), the front glass rail gets a steel cap, and the pavilion gets a
+  framed menu board by the entrance.
+- Fixed: side-window panes sat half a centimetre inside the pavilion wall (z-fighting); the stair cheeks poked
+  through the deck above; the front lintel ran into the side walls; the back-door handle overlapped its door.
+Every mesh above is an existing asset on main; if one is missing the pass logs it and falls back to the engine
+shape it replaces, so the terraces still build.
 
 Where (found at run time, nothing guessed in advance):
 - Ship-channel slopes: both sides of the north-east sea channel city_ocean.py cut (heading HC 40 deg, cut half
@@ -125,9 +141,25 @@ MATS = {
     "soil": ["/Game/City/StreetLife/M_Lifex_Soil"],
     "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
+    "benchslat": ["/Game/Bay/ParkDetail/M_ParkX_BenchSlat"],
+    "benchmetal": ["/Game/Bay/ParkDetail/M_ParkX_BlackMetal"],
 }
 
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Photoreal pass: existing kit meshes, optional. A missing one is logged and the engine shape it
+# replaces is used, so the terraces still build.
+REAL = {
+    "round_planter": "/Game/City/StreetLife/SM_Lifex_RoundPlanter",   # foot z 0, rim top z 50, r 61
+    "trunk": "/Game/City/StreetLife/SM_Lifex_Trunk",                  # z -50..50, r 50 at the foot
+    "leaf_a": "/Game/City/StreetLife/SM_Lifex_LeafA",                 # crossed leaf-card cluster
+    "leaf_b": "/Game/City/StreetLife/SM_Lifex_LeafB",
+    "bench_seat": "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat",           # 180 cm along its own y
+    "bench_back": "/Game/Bay/ParkDetail/SM_ParkX_SlatBack",
+    "bench_bar": "/Game/Bay/ParkDetail/SM_ParkX_Bar",
+}
+MESH_PATHS = {}     # key -> asset path, for the REAL keys that are present
+MESH_BOUNDS = {}    # leaf key -> ((sx, sy, sz), (cx, cy, cz)) at scale 1
 
 M = {}
 LOG = []
@@ -139,6 +171,7 @@ mel = unreal.MaterialEditingLibrary
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
 SPHERE = "/Engine/BasicShapes/Sphere"
+CONE = "/Engine/BasicShapes/Cone"
 
 
 def log(msg):
@@ -166,7 +199,26 @@ def load_materials():
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required asset missing: {TEXT_MAT}")
-    log(f"materials: {len(M)} existing assets loaded, none created; text material present")
+    for key, path in REAL.items():
+        if eal.does_asset_exist(path) and unreal.load_asset(path) is not None:
+            MESH_PATHS[key] = path
+        else:
+            log(f"pass mesh {key} ({path}) is missing: the engine-shape fallback is used")
+    for key in ("leaf_a", "leaf_b"):     # leaf clusters are sized from their own bounds, not guessed
+        path = MESH_PATHS.get(key)
+        sm = unreal.load_asset(path) if path is not None else None
+        if sm is None:
+            continue
+        try:
+            bb = sm.get_bounding_box()
+            MESH_BOUNDS[key] = ((bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z),
+                                ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0,
+                                 (bb.max.z + bb.min.z) / 2.0))
+        except Exception as e:  # noqa: BLE001
+            MESH_BOUNDS.pop(key, None)
+            log(f"mesh {key}: bounds not read ({e}); the ellipsoid foliage fallback is used")
+    log(f"materials: {len(M)} existing assets loaded, none created; text material present; "
+        f"{len(MESH_PATHS)} of {len(REAL)} pass meshes loaded")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -182,6 +234,9 @@ _flagged = set()
 def ism_actor(label, mesh, mat, transforms, shadow=True):
     """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
     sm = unreal.load_asset(mesh)
+    if sm is None:
+        log(f"mesh {mesh} did not load: {label} skipped")
+        return None
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below still leaves a potx_ actor to clean up next run
     a.set_folder_path(FOLDER)
@@ -213,7 +268,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("bulb", "warm")
+NO_SHADOW = ("bulb", "warm", "glass")
 
 
 class Batch:
@@ -245,6 +300,21 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def cone(self, label, mk, x, y, zc, r, h, yaw=0.0, pitch=0.0, roll=0.0):
+        """The engine cone: base radius r at zc - h/2, apex at zc + h/2."""
+        if h < 0.5 or r < 0.3:
+            return
+        self._put(label, CONE, mk, xform(x, y, zc, yaw, pitch, roll, r / 50.0, r / 50.0, h / 100.0))
+
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """An instance of an existing project mesh at (x, y, z), turned yaw. sx is uniform unless
+        sy/sz override it; mk overrides the mesh's stand-in material."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -349,6 +419,21 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, zc, rx, ry, rz, self.yaw + yaw)
 
+    def cone(self, label, mk, lx, ly, z0, z1, r, yaw=0.0):
+        """A cone with its base radius r at z0 and its apex at z1."""
+        x, y = self.world(lx, ly)
+        self.b.cone(label, mk, x, y, (z0 + z1) / 2.0, r, z1 - z0, self.yaw + yaw)
+
+    def mesh(self, label, key, lx, ly, zc, yaw=0.0, sx=1.0, sy=None, sz=None, mk=None):
+        """An instance of the real kit mesh `key` at (lx, ly, zc), turned yaw. False when the mesh
+        is not in the project, so the caller can fall back to its engine shape."""
+        path = MESH_PATHS.get(key)
+        if path is None:
+            return False
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, path, mk, x, y, zc, self.yaw + yaw, 0.0, 0.0, sx, sy, sz)
+        return True
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, zc, self.yaw + yaw, size, rgb)
@@ -360,6 +445,25 @@ class Frame:
     def sub(self, lx, ly, yaw=0.0):
         x, y = self.world(lx, ly)
         return Frame(self.b, x, y, self.yaw + yaw)
+
+
+def leaf_mass(f, label, mk, lx, ly, z, rx, ry, rz, yaw=0.0, key="leaf_a"):
+    """A mass of foliage: the real SM_Lifex leaf-card cluster scaled to the ellipsoid it replaces,
+    over a smaller matte core, when its bounds read; otherwise the ellipsoid itself. Same centre
+    and size either way."""
+    mb = MESH_BOUNDS.get(key)
+    if mb:
+        size, centre = mb
+        if min(size) > 1.0:
+            sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+            r = math.radians(yaw)
+            ox, oy = centre[0] * sx, centre[1] * sy
+            f.mesh(label, key, lx - (math.cos(r) * ox - math.sin(r) * oy),
+                   ly - (math.sin(r) * ox + math.cos(r) * oy), z - centre[2] * sz,
+                   yaw, sx, sy=sy, sz=sz, mk=mk)
+            f.ell(label + "_core", mk, lx, ly, z, rx * 0.52, ry * 0.52, rz * 0.52, yaw)
+            return
+    f.ell(label, mk, lx, ly, z, rx, ry, rz, yaw)
 
 
 # ------------------------------------------------------------------ site search
@@ -468,13 +572,15 @@ def evaluate(clear, cand):
 
 # ------------------------------------------------------------------ small builders
 def glass_rail_along_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
-    """A frameless glass balustrade along local y at (lx): posts, a steel shoe and a glass panel."""
+    """A frameless glass balustrade along local y at (lx): posts, a steel shoe, a glass panel and
+    a steel cap rail."""
     n = max(1, int(round((ly1 - ly0) / step)))
     for i in range(n + 1):
         ly = ly0 + (ly1 - ly0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 108.0, 8.0, 8.0)
+        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 105.0, 8.0, 8.0)
     f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, ztop, ztop + 12.0, 10.0, abs(ly1 - ly0))
     f.box(f"{tag}_glass", "roofglass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 105.0, 4.0, abs(ly1 - ly0))
+    f.box(f"{tag}_cap", "steel", lx, (ly0 + ly1) / 2.0, ztop + 105.0, ztop + 112.0, 12.0, abs(ly1 - ly0))
 
 
 def stairs(f, tag, boundary, z_hi, z_lo):
@@ -488,26 +594,47 @@ def stairs(f, tag, boundary, z_hi, z_lo):
         lx = boundary + (i + 0.5) * run
         f.box(f"{tag}_tread", "stonelight", lx, 0.0, z_lo, top, run, 332.0)
         for s in (1.0, -1.0):
-            f.box(f"{tag}_cheek", "stone", lx, s * 172.0, z_lo, top + 42.0, run, 12.0)
+            # the cheek follows the steps but never pokes through the deck above it
+            f.box(f"{tag}_cheek", "stone", lx, s * 172.0, z_lo, min(top + 42.0, z_hi - 6.0), run, 12.0)
+    # a slim steel handrail on each cheek, following the flight's slope
+    dx, dz = n * run - 20.0, z_lo - z_hi
+    ln = math.hypot(dx, dz)
+    pitch = math.degrees(math.atan2(dx, dz))
+    for s in (1.0, -1.0):
+        f.rod(f"{tag}_hrrail", "steel", boundary + 20.0 + dx / 2.0, s * 172.0,
+              (z_hi + z_lo) / 2.0 + 70.0, ln, 2.0, pitch=pitch)
+        f.cyl(f"{tag}_hrpost", "steel", boundary + 20.0, s * 172.0, z_hi - riser, z_hi + 70.0, 2.0)
+        f.cyl(f"{tag}_hrpost", "steel", boundary + n * run, s * 172.0, z_lo + riser, z_lo + 70.0, 2.0)
 
 
 def olive_tree(f, tag, lx, ly, z0, seed, planter_r=95.0, h=400.0):
-    """A potted olive: round stone planter, short gnarled trunk with two leaning limbs, loose silvery crown."""
+    """A potted olive: lathe-turned stone planter when the kit mesh loads, a gnarled trunk with two
+    leaning limbs, and a loose silvery crown of real leaf cards (ellipsoids where a mesh is missing)."""
     rng = random.Random(seed)
-    f.cyl(f"{tag}_pot", "planter", lx, ly, z0, z0 + 55.0, planter_r)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, z0 + 50.0, z0 + 58.0, planter_r - 8.0)
-    gz = z0 + 58.0
-    f.cyl(f"{tag}_trunk", "bark", lx, ly, gz - 10.0, gz + h * 0.38, 15.0)
-    f.rod(f"{tag}_limb_a", "bark", lx + 20.0, ly, gz + h * 0.38 + 28.0, 120.0, 8.0, pitch=38.0)
-    f.rod(f"{tag}_limb_b", "bark", lx, ly - 20.0, gz + h * 0.38 + 28.0, 120.0, 8.0, roll=-38.0)
+    if "round_planter" in MESH_PATHS:        # foot z 0, rim top z 50, r 61 at scale 1
+        s = planter_r / 61.0
+        rim = 50.0 * s
+        f.mesh(f"{tag}_pot", "round_planter", lx, ly, z0, rng.uniform(0.0, 360.0), s, mk="planter")
+        f.cyl(f"{tag}_soil", "soil", lx, ly, z0 + rim - 8.0, z0 + rim - 2.0, planter_r - 10.0)
+        gz = z0 + rim - 2.0
+    else:
+        f.cyl(f"{tag}_pot", "planter", lx, ly, z0, z0 + 55.0, planter_r)
+        f.cyl(f"{tag}_soil", "soil", lx, ly, z0 + 50.0, z0 + 58.0, planter_r - 8.0)
+        gz = z0 + 58.0
+    trunk_h = h * 0.38
+    if not f.mesh(f"{tag}_trunk", "trunk", lx, ly, gz + trunk_h / 2.0, rng.uniform(0.0, 360.0),
+                  15.0 / 50.0, sy=15.0 / 50.0, sz=trunk_h / 100.0, mk="bark"):
+        f.cyl(f"{tag}_trunk", "bark", lx, ly, gz - 10.0, gz + trunk_h, 15.0)
+    f.rod(f"{tag}_limb_a", "bark", lx + 20.0, ly, gz + trunk_h + 28.0, 120.0, 8.0, pitch=38.0)
+    f.rod(f"{tag}_limb_b", "bark", lx, ly - 20.0, gz + trunk_h + 28.0, 120.0, 8.0, roll=-38.0)
     for i in range(6):
         a = rng.uniform(0.0, 360.0)
         rr = rng.uniform(15.0, 85.0)
         dx, dy = rel(0.0, 0.0, a, rr, 0.0)
         sc = rng.uniform(50.0, 90.0)
         mk = "leaf" if i % 2 == 0 else "leafb"
-        f.ell(f"{tag}_crown", mk, lx + dx, ly + dy, gz + h * rng.uniform(0.55, 0.82),
-              sc, sc * 0.9, sc * 0.55, yaw=a)
+        leaf_mass(f, f"{tag}_crown", mk, lx + dx, ly + dy, gz + h * rng.uniform(0.55, 0.82),
+                  sc, sc * 0.9, sc * 0.55, yaw=a, key="leaf_a" if i % 2 == 0 else "leaf_b")
     bump("olives")
 
 
@@ -515,34 +642,52 @@ def shrub_planter(f, tag, lx, ly, z0):
     """A rectangular stone planter with soil (3 cm proud of the rim) and a multi-cluster shrub."""
     f.box(f"{tag}_pot", "planter", lx, ly, z0, z0 + 55.0, 130.0, 320.0)
     f.box(f"{tag}_soil", "soil", lx, ly, z0 + 41.0, z0 + 58.0, 114.0, 304.0)
-    f.ell(f"{tag}_bush_a", "leaf", lx, ly - 80.0, z0 + 100.0, 62.0, 72.0, 42.0)
-    f.ell(f"{tag}_bush_b", "leafb", lx + 18.0, ly + 70.0, z0 + 92.0, 50.0, 58.0, 34.0)
-    f.ell(f"{tag}_bush_c", "leaf", lx - 14.0, ly + 10.0, z0 + 112.0, 44.0, 50.0, 30.0)
+    leaf_mass(f, f"{tag}_bush_a", "leaf", lx, ly - 80.0, z0 + 100.0, 62.0, 72.0, 42.0, key="leaf_a")
+    leaf_mass(f, f"{tag}_bush_b", "leafb", lx + 18.0, ly + 70.0, z0 + 92.0, 50.0, 58.0, 34.0, key="leaf_b")
+    leaf_mass(f, f"{tag}_bush_c", "leaf", lx - 14.0, ly + 10.0, z0 + 112.0, 44.0, 50.0, 30.0, key="leaf_a")
 
 
 def round_dining(f, tag, lx, ly, ztop, parasol=False, site_idx=0):
-    """A round stone table, four blue-backed chairs, place settings and an olive bowl; optional parasol."""
+    """A round stone table, four blue-backed chairs, place settings, wine glasses, a candle and an
+    olive bowl; optional parasol with a cone canopy, hanging valance and ribs."""
     f.cyl(f"{tag}_top", "stonelight", lx, ly, ztop + 70.0, ztop + 76.0, 58.0)
     f.cyl(f"{tag}_ped", "blackmetal", lx, ly, ztop, ztop + 70.0, 7.0)
     f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 30.0)
     for a in (0.0, 90.0, 180.0, 270.0):
         g = f.sub(lx, ly, a)
         # chair centred 105 cm out along the sub-frame's +lx, facing back to the table
-        g.box(f"{tag}_seat", "cream", 105.0, 0.0, ztop + 42.0, ztop + 50.0, 46.0, 46.0)
-        g.box(f"{tag}_backr", "blackmetal", 126.0, 0.0, ztop + 42.0, ztop + 96.0, 6.0, 46.0)
-        g.box(f"{tag}_backpad", "navy", 121.5, 0.0, ztop + 56.0, ztop + 88.0, 4.0, 38.0)
         for sx in (88.0, 122.0):
             for sy in (-17.0, 17.0):
-                g.box(f"{tag}_cleg", "blackmetal", sx, sy, ztop, ztop + 42.0, 4.0, 4.0)
+                g.cyl(f"{tag}_cleg", "blackmetal", sx, sy, ztop, ztop + 42.0, 2.0)
+        g.box(f"{tag}_seat", "cream", 105.0, 0.0, ztop + 42.0, ztop + 47.0, 44.0, 44.0)
+        g.box(f"{tag}_seatpad", "navy", 105.0, 0.0, ztop + 47.0, ztop + 50.0, 38.0, 38.0)
+        for sy in (-19.0, 19.0):
+            g.box(f"{tag}_backr", "blackmetal", 126.0, sy, ztop + 42.0, ztop + 98.0, 4.0, 4.0)
+        g.box(f"{tag}_backrail", "blackmetal", 126.0, 0.0, ztop + 94.0, ztop + 98.0, 4.0, 42.0)
+        g.box(f"{tag}_backpad", "navy", 122.5, 0.0, ztop + 56.0, ztop + 90.0, 3.0, 36.0)
     for (px, py) in ((38.0, 0.0), (-38.0, 0.0), (0.0, 38.0), (0.0, -38.0)):
         f.cyl(f"{tag}_plate", "white", lx + px, ly + py, ztop + 76.0, ztop + 78.5, 11.0)
+        gx, gy = lx + px * 1.45, ly + py * 1.45
+        f.cyl(f"{tag}_gstem", "glass", gx, gy, ztop + 76.0, ztop + 84.0, 1.0)
+        f.cyl(f"{tag}_gcup", "glass", gx, gy, ztop + 84.0, ztop + 92.0, 3.0)
     f.cyl(f"{tag}_bowl", "darkstone", lx, ly, ztop + 76.0, ztop + 83.0, 13.0)
     f.ell(f"{tag}_bowlleaf", "leafb", lx, ly, ztop + 88.0, 15.0, 15.0, 8.0)
+    f.cyl(f"{tag}_candle", "bulb", lx - 20.0, ly + 20.0, ztop + 76.0, ztop + 86.0, 3.5)
     if parasol:
         mk = "cream" if site_idx % 2 == 0 else "navy"
-        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 238.0, 3.5)
-        f.ell(f"{tag}_canopy", mk, lx, ly, ztop + 241.0, 190.0, 190.0, 26.0)
-        f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 264.0, ztop + 276.0, 4.0)
+        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 250.0, 3.5)
+        f.cone(f"{tag}_canopy", mk, lx, ly, ztop + 238.0, ztop + 262.0, 195.0)
+        for i in range(12):      # the hanging valance round the rim
+            a = i * 30.0 + 15.0
+            px, py = rel(0.0, 0.0, a, 190.0, 0.0)
+            f.box(f"{tag}_valance", mk, lx + px, ly + py, ztop + 224.0, ztop + 238.0, 4.0, 100.0,
+                  yaw=a)
+        for i in range(8):       # under-canopy ribs from the hub down to the rim
+            a = i * 45.0
+            px, py = rel(0.0, 0.0, a, 97.5, 0.0)
+            f.rod(f"{tag}_rib", "steel", lx + px, ly + py, ztop + 250.0, 196.5, 1.5,
+                  yaw=a, pitch=97.0)
+        f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 262.0, ztop + 274.0, 4.0)
     bump("round_tables")
 
 
@@ -566,13 +711,29 @@ def communal_table(f, tag, lx, ly, ztop):
 
 
 def bench(f, tag, lx, ly, ztop):
-    """A simple back bench facing +lx (the bay), for two people."""
-    f.box(f"{tag}_seat", "cream", lx, ly, ztop + 44.0, ztop + 52.0, 48.0, 300.0)
-    f.box(f"{tag}_pad", "navy", lx, ly, ztop + 52.0, ztop + 58.0, 42.0, 290.0)
-    f.box(f"{tag}_back", "blackmetal", lx - 22.0, ly, ztop + 52.0, ztop + 92.0, 5.0, 300.0)
-    f.box(f"{tag}_backpad", "navy", lx - 19.0, ly, ztop + 60.0, ztop + 86.0, 3.0, 280.0)
-    for sy in (-125.0, 125.0):
-        f.box(f"{tag}_leg", "blackmetal", lx, ly + sy, ztop, ztop + 44.0, 44.0, 8.0)
+    """A back bench facing +lx (the bay), for two people: real composite slats on a black steel
+    frame when the kit meshes load, otherwise pale stone slats on dark steel."""
+    if "bench_seat" in MESH_PATHS and "bench_back" in MESH_PATHS:
+        sy = 300.0 / 180.0       # the slat meshes are 180 cm along their own y
+        for k in range(5):
+            f.mesh(f"{tag}_seat", "bench_seat", lx + (k - 2.0) * 10.5, ly, ztop + 47.0, 0.0,
+                   sy=sy, mk="benchslat")
+        for k in range(2):
+            f.mesh(f"{tag}_back", "bench_back", lx - 26.0, ly, ztop + 65.0 + k * 11.0, 0.0,
+                   sy=sy, mk="benchslat")
+        if "bench_bar" in MESH_PATHS:
+            for sy2 in (-125.0, 125.0):
+                f.mesh(f"{tag}_leg", "bench_bar", lx, ly + sy2, ztop + 22.0, 0.0,
+                       sx=0.06, sy=0.05, sz=0.44, mk="benchmetal")
+                f.mesh(f"{tag}_post", "bench_bar", lx - 26.0, ly + sy2, ztop + 39.0, 0.0,
+                       sx=0.06, sy=0.05, sz=0.78, mk="benchmetal")
+    else:
+        f.box(f"{tag}_seat", "cream", lx, ly, ztop + 44.0, ztop + 52.0, 48.0, 300.0)
+        f.box(f"{tag}_pad", "navy", lx, ly, ztop + 52.0, ztop + 58.0, 42.0, 290.0)
+        f.box(f"{tag}_back", "blackmetal", lx - 22.0, ly, ztop + 52.0, ztop + 92.0, 5.0, 300.0)
+        f.box(f"{tag}_backpad", "navy", lx - 19.0, ly, ztop + 60.0, ztop + 86.0, 3.0, 280.0)
+        for sy in (-125.0, 125.0):
+            f.box(f"{tag}_leg", "blackmetal", lx, ly + sy, ztop, ztop + 44.0, 44.0, 8.0)
 
 
 def telescope(f, tag, lx, ly, ztop):
@@ -601,16 +762,16 @@ def festoon(f, tag, corners, ztop):
                 ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
                 f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang)
             if 0 < i < n and i % 2 == 0:
-                f.box(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                f.ell(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 6.0, 4.0, 4.0, 5.0)
             prev = p
 
 
 # ------------------------------------------------------------------ pavilion
 def side_window(f, tag, lx_c, side, za):
     """A warm-glass window on a pavilion side wall, framed with perimeter navy bars (never a solid slab)."""
-    ly_c = side * 822.0
+    ly_c = side * 822.5          # the wall face is at +/-820: the pane sits flush on it
     f.box(f"{tag}_pane", "warm", lx_c, ly_c, za + 90.0, za + 230.0, 140.0, 5.0)
-    o = side * 825.0
+    o = side * 828.0             # frame bars butt the pane's outer face (825), never inside it
     # horizontal bars between the verticals, verticals between the horizontals: butt joints, no overlaps
     f.box(f"{tag}_fbar_t", "navy", lx_c, o, za + 230.0, za + 238.0, 140.0, 6.0)
     f.box(f"{tag}_fbar_b", "navy", lx_c, o, za + 82.0, za + 90.0, 140.0, 6.0)
@@ -621,21 +782,23 @@ def side_window(f, tag, lx_c, side, za):
 def build_pavilion(f, tag, za, name):
     """The whitewashed restaurant pavilion on the back tier: walls round the openings, roof, interior."""
     # walls: back and sides as pieces; the front is a colonnade with an open serving hatch in the middle bay
-    f.box(f"{tag}_pav_back", "white", -1238.0, 0.0, za, za + 300.0, 24.0, 1640.0)
+    f.box(f"{tag}_pav_back", "white", -1238.0, 0.0, za, za + 302.0, 24.0, 1640.0)
     for s in (1.0, -1.0):
-        f.box(f"{tag}_pav_side", "white", -988.0, s * 808.0, za, za + 300.0, 476.0, 24.0)
+        f.box(f"{tag}_pav_side", "white", -988.0, s * 808.0, za, za + 302.0, 476.0, 24.0)
     for ly in (-410.0, 0.0, 410.0):
-        f.box(f"{tag}_pav_col", "white", -750.0, ly, za, za + 258.0, 28.0, 28.0)
-    f.box(f"{tag}_pav_lintel", "white", -750.0, 0.0, za + 258.0, za + 302.0, 32.0, 1640.0)
+        f.box(f"{tag}_pav_colbase", "stonelight", -750.0, ly, za, za + 12.0, 36.0, 36.0)
+        f.box(f"{tag}_pav_col", "white", -750.0, ly, za + 12.0, za + 258.0, 28.0, 28.0)
+    f.box(f"{tag}_pav_lintel", "white", -750.0, 0.0, za + 258.0, za + 302.0, 32.0, 1592.0)
     # blue fascia panel on the lintel face with the lit name facing the terraces (+lx)
     f.box(f"{tag}_pav_fascia", "blue", -730.0, 0.0, za + 258.0, za + 302.0, 8.0, 900.0)
-    f.text(f"{tag}_sign", name, -718.0, 0.0, za + 280.0, 36.0, (255, 230, 190))
-    # warm glass in the two side bays on low white walls, navy perimeter frames just proud of the glass
-    # (frame bars span the pane only, so they butt the pane edges and clear the columns and side walls)
+    f.box(f"{tag}_pav_signstrip", "bulb", -726.0, 0.0, za + 253.0, za + 257.0, 4.0, 880.0)
+    f.text(f"{tag}_sign", name, -725.0, 0.0, za + 280.0, 36.0, (255, 230, 190))
+    # warm (lit) glass in the two side bays on low white walls, navy perimeter frames just proud of the
+    # glass (frame bars span the pane only, so they butt the pane edges and clear the columns and side walls)
     for s in (1.0, -1.0):
         cy = s * 610.0
         f.box(f"{tag}_pav_lowwall", "white", -752.0, cy, za, za + 64.0, 14.0, 360.0)
-        f.box(f"{tag}_pav_glass", "roofglass", -752.0, cy, za + 64.0, za + 246.0, 5.0, 360.0)
+        f.box(f"{tag}_pav_glass", "warm", -752.0, cy, za + 64.0, za + 246.0, 5.0, 360.0)
         f.box(f"{tag}_pav_gf_t", "navy", -746.0, cy, za + 246.0, za + 254.0, 6.0, 360.0)
         f.box(f"{tag}_pav_gf_b", "navy", -746.0, cy, za + 56.0, za + 64.0, 6.0, 360.0)
         for ly in (cy - 180.0, cy + 180.0):
@@ -648,14 +811,17 @@ def build_pavilion(f, tag, za, name):
         f.box(f"{tag}_pav_rpar_s", "white", -987.0, s * 852.0, za + 330.0, za + 375.0, 534.0, 16.0)
     for ly in (-500.0, 0.0, 500.0):
         shrub_planter(f, f"{tag}_roofpl", -1000.0, ly, za + 330.0)
-    # blue doors on the side walls and the back wall, steel handles, side windows
+    # blue doors on the side walls and the back wall with navy frames, steel handles, side windows
     for s in (1.0, -1.0):
         f.box(f"{tag}_pav_door", "blue", -1000.0, s * 823.0, za, za + 210.0, 100.0, 6.0)
+        f.box(f"{tag}_pav_dframe_t", "navy", -1000.0, s * 826.0, za + 210.0, za + 218.0, 116.0, 6.0)
+        for sx in (-58.0, 58.0):
+            f.box(f"{tag}_pav_dframe_v", "navy", -1000.0 + sx, s * 826.0, za, za + 210.0, 6.0, 6.0)
         f.box(f"{tag}_pav_dhandle", "steel", -965.0, s * 829.0, za + 98.0, za + 106.0, 18.0, 6.0)
         side_window(f, f"{tag}_pav_win", -1150.0, s, za)
         side_window(f, f"{tag}_pav_win", -850.0, s, za)
     f.box(f"{tag}_pav_bdoor", "blue", -1254.0, 0.0, za, za + 215.0, 8.0, 110.0)
-    f.box(f"{tag}_pav_bhandle", "steel", -1260.0, 35.0, za + 100.0, za + 108.0, 6.0, 18.0)
+    f.box(f"{tag}_pav_bhandle", "steel", -1261.0, 35.0, za + 100.0, za + 108.0, 6.0, 18.0)
     # interior seen through the hatch: serving counter with jars, back shelves with bottles, pendants
     f.box(f"{tag}_counter", "blackmetal", -850.0, 0.0, za, za + 96.0, 60.0, 700.0)
     f.box(f"{tag}_ctop", "stonelight", -850.0, 0.0, za + 96.0, za + 104.0, 76.0, 716.0)
@@ -669,18 +835,25 @@ def build_pavilion(f, tag, za, name):
             f.cyl(f"{tag}_shelfjar", mk, -1208.0, -300.0 + j * 100.0, z + 6.0, z + 30.0, 9.0)
     for ly in (-260.0, 260.0):
         f.cyl(f"{tag}_pendrod", "blackmetal", -800.0, ly, za + 235.0, za + 302.0, 2.0)
-        f.box(f"{tag}_pendbulb", "bulb", -800.0, ly, za + 221.0, za + 235.0, 14.0, 14.0)
+        f.cone(f"{tag}_pendbulb", "bulb", -800.0, ly, za + 221.0, za + 235.0, 10.0)
     # bar stools at the counter on the apron
     for ly in (-200.0, 0.0, 200.0):
         f.cyl(f"{tag}_stool_seat", "cream", -700.0, ly, za + 72.0, za + 80.0, 21.0)
         f.cyl(f"{tag}_stool_post", "blackmetal", -700.0, ly, za + 8.0, za + 72.0, 3.5)
         f.cyl(f"{tag}_stool_foot", "blackmetal", -700.0, ly, za, za + 8.0, 20.0)
+    # a framed menu board on the apron, by the entrance and clear of the pergola posts
+    g = f.sub(-560.0, 860.0, 200.0)
+    for sx in (-34.0, 34.0):
+        g.box(f"{tag}_menu_post", "blackmetal", -4.5, sx, za, za + 95.0, 4.0, 4.0)
+    g.box(f"{tag}_menu_board", "blackmetal", 0.0, 0.0, za + 62.0, za + 152.0, 5.0, 86.0)
+    g.box(f"{tag}_menu_paper", "white", 3.0, 0.0, za + 68.0, za + 146.0, 1.0, 74.0)
+    g.text(f"{tag}_menu_text", "MENU", 4.0, 0.0, za + 108.0, 13.0, (40, 60, 90))
     # vine pergola over the front apron, carried from the lintel to two posts clear of the tables
     for s in (1.0, -1.0):
         f.box(f"{tag}_pgpost", "blackmetal", -500.0, s * 680.0, za, za + 252.0, 14.0, 14.0)
         f.box(f"{tag}_pgbeam", "blackmetal", -597.0, s * 680.0, za + 252.0, za + 268.0, 274.0, 12.0)
         for lx in (-680.0, -600.0, -520.0):
-            f.ell(f"{tag}_vine", "leaf", lx, s * 680.0, za + 236.0, 34.0, 48.0, 16.0)
+            leaf_mass(f, f"{tag}_vine", "leaf", lx, s * 680.0, za + 236.0, 34.0, 48.0, 16.0, key="leaf_a")
     x = -715.0
     while x <= -475.0:
         f.box(f"{tag}_pgslat", "darkmetal", x, 0.0, za + 268.0, za + 276.0, 10.0, 1400.0)
@@ -769,6 +942,7 @@ def build_restaurant(b, tag, plan, name, site_idx):
     olive_tree(f, tag + "_ol_front", 1150.0, -1080.0, zf, 413000 + site_idx * 100 + 6)
     festoon(f, tag + "_fest", [(550.0, -1000.0), (550.0, 1000.0), (950.0, 1000.0), (950.0, -1000.0)], zf)
     f.light(f"{tag}_pav_light", -800.0, 0.0, za + 240.0, 1800.0, 2600.0)
+    f.light(f"{tag}_mid_light", 0.0, 0.0, zm + 300.0, 1200.0, 2400.0)
     f.light(f"{tag}_front_light", 750.0, 0.0, zf + 300.0, 1500.0, 2800.0)
 
 
