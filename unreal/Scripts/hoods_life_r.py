@@ -369,9 +369,10 @@ def front_yaw(block):
     return 90.0 if dy > 0 else -90.0
 
 
-def flat_spot(clear, cx, cy, w, d, yaw, h, what, max_step=STEP_MAX):
-    """Ground z at (cx, cy) when a w x d footprint (turned yaw) is clear to height h and the ground
-    under its four corners varies by no more than max_step. Claims the box. Else None (logged)."""
+def flat_spot(clear, cx, cy, w, d, yaw, h, what, max_step=STEP_MAX, water=None):
+    """Ground z at (cx, cy) when a w x d footprint (turned yaw) is clear to height h, stays off every water
+    shape, and the ground under its four corners varies by no more than max_step. Claims the box.
+    Else None (logged)."""
     r = math.radians(yaw)
     hx, hy = w / 2.0, d / 2.0
     corners = [(hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy), (0.0, 0.0)]
@@ -386,6 +387,9 @@ def flat_spot(clear, cx, cy, w, d, yaw, h, what, max_step=STEP_MAX):
         zs.append(z)
     if max(zs) - min(zs) > max_step:
         log("skip %s: ground falls %.0f cm under it" % (what, max(zs) - min(zs)))
+        return None
+    if water and not clear_of_water(water, cx, cy, w, d, yaw):
+        log("skip %s: over water" % what)
         return None
     x0, x1, y0, y1 = rect_bounds(cx, cy, w, d, yaw)
     z = zs[4]
@@ -484,19 +488,25 @@ def build_car(B, rng, car, paint):
     hx, hz, hh = k["head"]
     tx, tz, th = k["tail"]
     gr = math.radians(car.get("grade", 0.0))
-    # head/tail lamps as small emissive boxes in the car frame (Batch.box takes the centre)
+    gd = car.get("grade", 0.0)
+    # head/tail lamps as small emissive boxes in the car frame (Batch.box takes the centre). They are turned and
+    # pitched with the body: at yaw 0 they stuck out sideways on north/south cars (fix 157, point 2).
     for ly in (-k["hy"], k["hy"]):
         x, y = rel(car["x"], car["y"], car["yaw"], hx, ly)
-        B.box("car_head", "car_head", x, y, car["z"] + lx_adjust(hx, gr) + hz, 6.0, k["lw"], hh)
+        B.box("car_head", "car_head", x, y, car["z"] + lx_adjust(hx, gr) + hz, 6.0, k["lw"], hh,
+              yaw=car["yaw"], pitch=gd)
         x, y = rel(car["x"], car["y"], car["yaw"], tx, ly)
-        B.box("car_tail", "car_tail", x, y, car["z"] + lx_adjust(tx, gr) + tz, 4.0, k["lw"], th)
+        B.box("car_tail", "car_tail", x, y, car["z"] + lx_adjust(tx, gr) + tz, 4.0, k["lw"], th,
+              yaw=car["yaw"], pitch=gd)
     zf, zr = k["plate"]
     half = k["len"] / 2.0
     if zf is not None:
         x, y = rel(car["x"], car["y"], car["yaw"], half + 0.6, 0.0)
-        B.box("car_plate", "car_plate", x, y, car["z"] + lx_adjust(half, gr) + zf, 1.2, 52.0, 11.0)
+        B.box("car_plate", "car_plate", x, y, car["z"] + lx_adjust(half, gr) + zf, 1.2, 52.0, 11.0,
+              yaw=car["yaw"], pitch=gd)
     x, y = rel(car["x"], car["y"], car["yaw"], -half - 0.6, 0.0)
-    B.box("car_plate", "car_plate", x, y, car["z"] + lx_adjust(-half, gr) + zr, 1.2, 52.0, 11.0)
+    B.box("car_plate", "car_plate", x, y, car["z"] + lx_adjust(-half, gr) + zr, 1.2, 52.0, 11.0,
+          yaw=car["yaw"], pitch=gd)
     bump("cars")
 
 
@@ -673,7 +683,74 @@ def pool_anchors():
     return anchors
 
 
-def dress_pools(b, clear, anchors, rng):
+def water_shapes():
+    """Footprints of the water jobs 39/84 built (lagoon, lap pool, spa, pond), found at run time:
+    (cx, cy, yaw, rx, ry, kind), kind 'ellipse' for round pieces and 'rect' for boxes.
+    Clearance.ground() stands on water like any other surface, so loungers must stay off these (fix 157, point 1)."""
+    shapes = []
+    labels = set()
+    for a in ea.get_all_level_actors():
+        try:
+            label = a.get_actor_label()
+        except Exception:  # noqa: BLE001
+            continue
+        if not label.startswith(("oswx_", "hdix_")) or "water" not in label.lower():
+            continue
+        for c in a.get_components_by_class(unreal.StaticMeshComponent):
+            if not c.is_visible():
+                continue
+            sm = c.static_mesh
+            kind = "ellipse" if sm is not None and "cylinder" in sm.get_name().lower() else "rect"
+            if isinstance(c, unreal.InstancedStaticMeshComponent):
+                for i in range(c.get_instance_count()):
+                    try:
+                        t = c.get_instance_transform(i, True)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    p, s = t.translation, t.scale3d
+                    shapes.append((p.x, p.y, (t.rotation.rotator() if hasattr(t.rotation, 'rotator') else t.rotation).yaw, abs(s.x) * 50.0, abs(s.y) * 50.0, kind))
+                    labels.add(label)
+            else:
+                o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
+                shapes.append((o.x, o.y, 0.0, e.x, e.y, "rect"))
+                labels.add(label)
+    shapes = [s for s in shapes if s[3] > 1.0 and s[4] > 1.0]
+    log("water shapes: %d found from %s" % (len(shapes), ", ".join(sorted(labels)) or "nothing"))
+    return shapes
+
+
+def clear_of_water(shapes, cx, cy, w, d, yaw):
+    """True when the turned w x d footprint lies wholly outside every water shape. Ellipses are exact (the
+    ellipse test is convex, so it peaks at a footprint corner); boxes use the footprint's box in their frame,
+    which errs on the safe side (a maybe-overlap counts as one)."""
+    r = math.radians(yaw)
+    hx, hy = w / 2.0, d / 2.0
+    cr, sr = math.cos(r), math.sin(r)
+    corners = [(hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy)]
+    for sx, sy, syaw, rx, ry, kind in shapes:
+        a = math.radians(syaw)
+        ca, sa = math.cos(a), math.sin(a)
+        dx, dy = cx - sx, cy - sy
+        clx, cly = ca * dx + sa * dy, -sa * dx + ca * dy
+        fx, fy = cr * dx + sr * dy, -sr * dx + cr * dy
+        pts = []
+        for px, py in corners:
+            wx = cr * px - sr * py
+            wy = sr * px + cr * py
+            pts.append((ca * (dx + wx) + sa * (dy + wy), -sa * (dx + wx) + ca * (dy + wy)))
+        if kind == "ellipse":
+            if (abs(fx) < hx and abs(fy) < hy) or \
+                    any((px / rx) ** 2 + (py / ry) ** 2 < 1.0 for px, py in pts):
+                return False
+        else:
+            xs = [clx] + [p[0] for p in pts]
+            ys = [cly] + [p[1] for p in pts]
+            if min(xs) < rx and -rx < max(xs) and min(ys) < ry and -ry < max(ys):
+                return False
+    return True
+
+
+def dress_pools(b, clear, anchors, rng, water=()):
     groups = 0
     for ax, ay, az in anchors:
         if groups >= 24:
@@ -688,7 +765,7 @@ def dress_pools(b, clear, anchors, rng):
             rad = rng.uniform(750.0, 1500.0)
             px, py = ax + math.cos(math.radians(ang)) * rad, ay + math.sin(math.radians(ang)) * rad
             z = flat_spot(clear, px, py, 480.0, 420.0, ang + 90.0, 320.0,
-                          "pool loungers", max_step=50.0)
+                          "pool loungers", max_step=50.0, water=water)
             if z is None:
                 continue
             ff = Frame(b, px, py, z, ang + 180.0)
@@ -748,9 +825,10 @@ def main():
 
         try:
             anchors = pool_anchors()
+            water = water_shapes()
             rng = random.Random(OP.seed("neighborhoods-life") + 91)
             bb = Batch()
-            groups = dress_pools(bb, clear, anchors, rng)
+            groups = dress_pools(bb, clear, anchors, rng, water)
             b.merge(bb)
             totals["lounger_pairs"] = groups
         except Exception as e:  # noqa: BLE001
