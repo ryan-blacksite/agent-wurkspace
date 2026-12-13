@@ -26,8 +26,9 @@ Ryan (Dec 13), the apartment rule at the top of SWARM.md: "Apartments can't be n
 fucking awesome to explore and have absurd amenities like lagunas/wave pools with beaches and water parks (that the
 user can actually go on). all the ridiculous amenities of the top societies in the world. And everything beautiful!"
 
-What it builds (label prefix amgdx_, folder City/Amenities/Gardens; engine shapes and existing materials only, no
-new assets; the part builders are reused from r2_gardens.py, the Garden District script, under this job's prefix):
+What it builds (label prefix amgdx_, folder City/Amenities/Gardens; engine shapes, existing project kit meshes
+and existing materials only, no new assets; the part builders are reused from r2_gardens.py, the Garden District
+script, under this job's prefix):
 - a garden lagoon on the first clear flat ground found in the Garden District blocks
   (district_plan.theme_blocks("gardens"), H-S1..H-S6 and I-S1..I-S6): a stone-rimmed basin built as perimeter
   strips round an open water surface (never water inside a solid deck), a sand beach stepping down into the water
@@ -60,10 +61,51 @@ Rules this script keeps:
   so streets, sidewalks and job 112's band pieces stay clear. Roof pieces stay on their own roof deck.
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
 
+PHOTOREAL PASS 486 (Dec 13) note, kept at the top of the script: same prefix amgdx_, same folder, same
+footprints and pool/slide placements, and no rng draw added or removed (the frond jitter, crown, cliff and
+foam draws are all still made in the same order), so every seeded piece keeps its spot. What the pass fixed
+and raised:
+- Datum bugs: the tree limbs pitched down away from the crown (now up into it); the slide platform glass
+  rails floated 4 cm above the platform (now seated on it, on steel posts); the flume supports stopped
+  short of the flume and their feet were buried under the deck (now seated on the deck or the basin floor,
+  under base plates); the waterfall cliff hung with its base 27 cm above the water (now on a stone
+  foundation down to the basin floor); the lagoon beach was thin shelves hanging in the basin (now one
+  solid bank down to the basin floor, wet strip at the waterline) and the water sheet ran under the sand
+  and stopped 5 cm short of the basin walls (now trimmed to the beach entry and flush with the walls);
+  the pool water stopped 12 cm short of its end walls (now flush) and its submerged bench floated 70 cm
+  off the west wall (moved flush against it, logged below); coping corner pieces overlapped with coplanar
+  tops (now butt-jointed); the roof string lights missed the pergola posts by 35 cm in x (now post to
+  post); the string-light wires ignored their frame's turn (now built with rod_between); the soil in
+  every planter, bed and tree pot was sealed inside a solid block (now hollow planters with a lip and
+  visible soil); the NE/SE/NW lagoon bollards stood inside the corner palm planters (moved clear of them,
+  logged below).
+- Real meshes instead of engine shapes, where the project kit has one (each loaded before anything is
+  destroyed, with the old built piece as fallback): palms are SM_ext_palm scaled from its own bounds,
+  bench slats are SM_ParkX_SlatSeat/SlatBack on a cast frame (the back slats get their own batch key),
+  lamp posts are the bay's SM_LampX base, foot, pole and collar under a framed lit-glass lantern, and
+  tree crowns, shrubs, hedge tops and topiary balls are SM_ParkX_LeafA/B leaf-card clusters scaled to
+  the sizes the ellipsoids had.
+- Real thickness and detail: hollow planters and beds with coping lips, a slide tower with X bracing,
+  column base plates and caps, stringers under the stairs and the flume as an entry seat on the platform,
+  a name board on the slide glass, glass-edge clamps and a stainless ladder on the roof pool, tiled
+  waterline bands and underwater uplights in both basins, a light tiled basin floor you can see under
+  the water (was black marble), lagoon plinth panel joints and a shadow reveal, cabana post pads, drip
+  fascia on all four sides, beams and inset curtains, a framed cafe chair and a cone umbrella with ribs
+  (was four overlapping slabs), loungers with rails, a pillow, a towel and wheels, sign totems with a
+  stone foot and head, pergola post foot plates, and a second tread up to the sky-terrace upper deck.
+- No browns, no people: the bench slat material is the pale ParkX composite (the old bench_wood key
+  pointed at brushed steel under a misleading name; it is gone), and nothing here is a person. The slide
+  centreline, its WurkRide marker and every pool stay exactly where job 293 put them.
+- Moves (placements kept unless noted): roof-pool submerged bench flush to the west wall; the three
+  lagoon corner bollards moved out of the palm planters to just inside their inner corners (the SW
+  bollard, which was clear, stays); the slide name text moved 8 cm out onto a new board on the platform
+  glass; the sky-terrace back hedge moved 10 cm north, clear of the pergola posts; planter soil levels
+  changed with the hollow planters, so the trees and palms in them were reseated on the new soil.
+
 Run in the live editor (PC session only, after jobs 115 and 253 in the PC run order):
     py "Scripts/amen_gardens.py"
-Log: amen_gardens.txt next to this script.
-Model: Muse Ember 1.1 Free
+Log: amen_gardens.txt next to this script. Safe to re-run (destroys only amgdx_* first).
+Model: Muse Ember 1.1 Free (job 293 author); photoreal pass 486 by Muse Ember 1.1 Free
 """
 import json
 import math
@@ -116,7 +158,9 @@ MATS = {
     "foam": [PLZ + "M_PLZ_White"],
     "sand": ["/Game/Bay/M_Bay_Sand", SF + "MI_SF_Sand"],
     "sand_wet": [PLZ + "M_PLZ_StoneDark", "/Game/Bay/M_Bay_Sand"],
-    "basin_tile": ["/Game/Materials/Exterior/M_Ext_BlackMarble", PLZ + "M_PLZ_StoneDark"],
+    # light basin tile: the floor and submerged steps read through the water (pass 486; was black marble)
+    "basin_tile": [SF + "MI_SF_PaleStone", PLZ + "M_PLZ_White"],
+    "tile_dark": [PLZ + "M_PLZ_StoneDark", SF + "MI_SF_BlackStone"],
     "slide_teal": [LX + "M_Lifex_AwningTeal"],
     "slide_white": [PLZ + "M_PLZ_White"],
     "curtain": [SF + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
@@ -133,11 +177,28 @@ MATS = {
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
     "flower_red": [LX + "M_Lifex_FlowerRed"],
     "flower_gold": [LX + "M_Lifex_FlowerGold"],
-    "bench_wood": [LX + "M_Lifex_BrushedSteel", RB + "M_RB_LightMetal"],
+    "slat": [PD + "M_ParkX_BenchSlat", SF + "MI_SF_PaleStone"],   # pale composite bench slats, no wood (pass 486)
+    "lamp_pole": ["/Game/Bay/M_Bay_LampPole", LX + "M_Lifex_Black"],
     "table_top": [SF + "MI_SF_PaleStone", PLZ + "M_PLZ_White"],
     "chair": [LX + "M_Lifex_Black", SF + "MI_SF_BlackMetal"],
     "glow_warm": [SG + "M_SGN_GlowWarm", SG + "M_SGN_GlowWhite"],
     "lantern": [LX + "M_Lifex_BulbWarm", RB + "M_RB_Lantern"],
+}
+
+# Real meshes from the project kit, when they load (each has its built fallback). Every path was
+# checked under unreal/Content on this branch. Palm and leaf-cluster sizes are read from their own
+# bounds in load_meshes, never guessed; the slats are 180 cm long along y, centred (out_park.py),
+# and the LampX pole is 800 tall over a base/foot/collar stack (bay_lamps_detail.py).
+MESH = {
+    "palm": "/Game/Exterior/Props/SM_ext_palm",
+    "bench_seat": PD + "SM_ParkX_SlatSeat",
+    "bench_back": PD + "SM_ParkX_SlatBack",
+    "leaf_a": PD + "SM_ParkX_LeafA",
+    "leaf_b": PD + "SM_ParkX_LeafB",
+    "lamp_base": "/Game/Bay/LampsDetail/SM_LampX_Base",
+    "lamp_foot": "/Game/Bay/LampsDetail/SM_LampX_Foot",
+    "lamp_pole": "/Game/Bay/LampsDetail/SM_LampX_Pole",
+    "lamp_collar": "/Game/Bay/LampsDetail/SM_LampX_Collar",
 }
 
 LAGOON_NAMES = ["The Fern Lagoon", "Parterre Lagoon", "The Glasshouse Lagoon"]
@@ -153,7 +214,9 @@ POOL_PLANT = 400.0     # keep rooftop pools 4 m clear of existing roof pieces (a
 LOG = []
 COUNT = {}
 SKIPPED = []
-M = {}
+M = {}            # material key -> loaded existing material (load_materials)
+MS = {}           # mesh key -> loaded existing static mesh (load_meshes), empty when it didn't load
+MB = {}           # mesh key -> (bounds size, bounds centre, bounds min) at scale 1, for palm/leaf scaling
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
 eal = unreal.EditorAssetLibrary
@@ -190,6 +253,30 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created")
 
 
+def load_meshes():
+    """Real project meshes when they exist (each has a built fallback). Loaded before anything is destroyed,
+    so a missing mesh only loses its upgrade, never the old build. Bounds are read here so the palm and the
+    leaf clusters scale from the mesh as built, not from a remembered number (other scripts disagree on
+    the palm's height: 470 in street_life.py, about 950 elsewhere)."""
+    for key, path in MESH.items():
+        if not eal.does_asset_exist(path):
+            log(f"mesh {key}: {path} missing, the built fallback is used")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"mesh {key}: {path} did not load, the built fallback is used")
+            continue
+        MS[key] = sm
+        try:
+            bb = sm.get_bounding_box()
+            size = (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z)
+            centre = ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0, (bb.max.z + bb.min.z) / 2.0)
+            MB[key] = (size, centre, (bb.min.x, bb.min.y, bb.min.z))
+        except Exception as e:  # noqa: BLE001
+            log(f"mesh {key}: bounds not read ({e}); it is placed unscaled-aware pieces only")
+    log(f"meshes: {len(MS)} of {len(MESH)} real kit meshes loaded ({', '.join(sorted(MS)) or 'none'})")
+
+
 # ------------------------------------------------------------------ transforms and instancing (r2_gardens kit, own prefix)
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -202,8 +289,9 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mat None keeps the mesh's own material slots (real kit meshes carry their own look)."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -215,11 +303,14 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
+    for m_ in comp.get_materials():                                  # Map Check: ISM use flagged on each base material
+        base = m_.get_base_material() if m_ is not None and hasattr(m_, "get_base_material") else None
+        if base is None or base.get_path_name() in _flagged:
+            continue
         _flagged.add(base.get_path_name())
         try:
             mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
@@ -232,14 +323,15 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen", "glass", "foam")
+NO_SHADOW = ("glow", "lit", "water", "jet", "lens", "neon", "screen", "glass", "foam", "lantern", "bulb")
 
 
 class Batch:
-    """Queues instances by (part label, mesh, material key), plus the text signs and lights that go with them."""
+    """Queues instances by (part label, mesh, material key), plus real kit meshes, the text signs and lights."""
 
     def __init__(self):
         self.q = {}
+        self.qm = {}
         self.texts = []
         self.lights = []
 
@@ -247,6 +339,15 @@ class Batch:
         if mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
+
+    def mesh(self, label, key, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None, mk=None):
+        """A real kit mesh from MS (no-op when it did not load: the caller builds the fallback then).
+        mk None keeps the mesh's own material slots; a material key overrides slot 0."""
+        if key not in MS:
+            return
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        self.qm.setdefault((label, key, mk), []).append(xform(x, y, z, yaw, pitch, roll, s, sy, sz))
 
     def box(self, label, mk, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
         if min(sx, sy, sz) < 0.5:
@@ -279,11 +380,13 @@ class Batch:
     def merge(self, other):
         for k, ts in other.q.items():
             self.q.setdefault(k, []).extend(ts)
+        for k, ts in other.qm.items():
+            self.qm.setdefault(k, []).extend(ts)
         self.texts += other.texts
         self.lights += other.lights
 
     def count(self):
-        return sum(len(ts) for ts in self.q.values())
+        return sum(len(ts) for ts in self.q.values()) + sum(len(ts) for ts in self.qm.values())
 
     def flush(self):
         n = 0
@@ -291,12 +394,17 @@ class Batch:
             shadow = not any(w in mk for w in NO_SHADOW)
             ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
             n += len(ts)
+        nm = 0
+        for (label, key, mk), ts in sorted(self.qm.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+            ism_actor(f"{label}_{key}_{mk}" if mk else f"{label}_{key}", MESH[key], M[mk] if mk else None, ts, True)
+            nm += len(ts)
         for t in self.texts:
             text_now(*t)
         for li in self.lights:
             light_now(*li)
-        log(f"instanced {n} pieces in {len(self.q)} actors; {len(self.texts)} signs; {len(self.lights)} lights")
-        self.q, self.texts, self.lights = {}, [], []
+        log(f"instanced {n} engine-shape pieces in {len(self.q)} actors, {nm} real-mesh pieces in "
+            f"{len(self.qm)} actors; {len(self.texts)} signs; {len(self.lights)} lights")
+        self.q, self.qm, self.texts, self.lights = {}, {}, [], []
 
 
 def text_now(label, text, x, y, z, yaw, size, rgb):
@@ -401,6 +509,47 @@ def rod_between(f, label, mk, p0, p1, r):
     yaw = math.degrees(math.atan2(dy, dx))
     pitch = math.degrees(math.atan2(math.hypot(dx, dy), dz))
     f.rod(label, mk, mx, my, mz, ln, r, yaw=yaw, pitch=pitch)
+
+
+LEAF_MESH = {"leaf": "leaf_a", "leaf2": "leaf_b", "box_leaf": "leaf_a", "hedge": "leaf_b"}
+
+
+def leaf_ell(f, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
+    """A foliage mass: the real SM_ParkX leaf-card cluster (LeafA/B) scaled to the ellipsoid the old
+    f.ell would have made, centred on the same point, when that mesh loaded and its bounds read;
+    otherwise the ellipsoid itself. The caller keeps its rng draws exactly as before."""
+    key = LEAF_MESH.get(mk)
+    if key is not None and key in MS and key in MB:
+        size, centre, _mn = MB[key]
+        if min(size) > 1.0:
+            sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+            wx, wy = f.world(lx, ly)
+            yt = f.yaw + yaw
+            r = math.radians(yt)
+            ox, oy = centre[0] * sx, centre[1] * sy
+            offx = math.cos(r) * ox - math.sin(r) * oy
+            offy = math.sin(r) * ox + math.cos(r) * oy
+            f.b.mesh(label, key, wx - offx, wy - offy, f.oz + zc - centre[2] * sz,
+                     yaw=yt, s=sx, sy=sy, sz=sz, mk=mk)
+            return
+    f.ell(label, mk, lx, ly, zc, rx, ry, rz, yaw=yaw)
+
+
+def hollow_box(f, lx, ly, z0, w, d, h, wall_mk="planter", lip_mk="plinth_cap"):
+    """A hollow planter or bed: four walls, a coping lip frame proud of them, and soil visible inside
+    the opening (the old solid block sealed its soil inside itself). Local x is w, local y is d."""
+    t = 14.0 if min(w, d) < 220.0 else 16.0
+    zw = z0 + h - 8.0
+    f.box("hollow_wall", wall_mk, lx, ly - (d / 2.0 - t / 2.0), z0, zw, w, t)
+    f.box("hollow_wall", wall_mk, lx, ly + (d / 2.0 - t / 2.0), z0, zw, w, t)
+    f.box("hollow_wall", wall_mk, lx - (w / 2.0 - t / 2.0), ly, z0, zw, t, d - 2.0 * t)
+    f.box("hollow_wall", wall_mk, lx + (w / 2.0 - t / 2.0), ly, z0, zw, t, d - 2.0 * t)
+    sw = t + 5.0                       # lip strip width: outer size w+10 by d+10, opening w-2t by d-2t
+    f.box("hollow_lip", lip_mk, lx, ly - (d - t + 5.0) / 2.0, zw, z0 + h, w + 10.0, sw)
+    f.box("hollow_lip", lip_mk, lx, ly + (d - t + 5.0) / 2.0, zw, z0 + h, w + 10.0, sw)
+    f.box("hollow_lip", lip_mk, lx - (w - t + 5.0) / 2.0, ly, zw, z0 + h, sw, d - 2.0 * t)
+    f.box("hollow_lip", lip_mk, lx + (w - t + 5.0) / 2.0, ly, zw, z0 + h, sw, d - 2.0 * t)
+    f.box("hollow_soil", "soil", lx, ly, z0 + h - 15.0, z0 + h - 8.0, w - 2.0 * t - 2.0, d - 2.0 * t - 2.0)
 
 
 # ------------------------------------------------------------------ ground, lots, roofs
@@ -508,14 +657,18 @@ def garden_tree(f, rng, lx, ly, z0, h, kind="round"):
         a = k * 72.0 + rng.uniform(-20.0, 20.0)
         ln = h * rng.uniform(0.24, 0.34)
         dx, dy = rel(0.0, 0.0, a, ln * 0.35, 0.0)
+        # pass 486: pitch was -50, so the limbs ran down away from the crown; positive pitch climbs into it
         f.rod("tree_limb", "bark", lx + dx, ly + dy, z0 + h * rng.uniform(0.42, 0.54), ln, r0 * 0.34,
-              yaw=a, pitch=-50.0 + rng.uniform(-10.0, 10.0))
+              yaw=a, pitch=50.0 + rng.uniform(-10.0, 10.0))
     if kind == "column":
         for i in range(15):
             zc = z0 + h * rng.uniform(0.45, 0.97)
             rr = h * 0.115 * rng.uniform(0.55, 1.0)
-            f.ell("tree_crown", rng.choice(("leaf", "leaf2")), lx + rng.uniform(-16.0, 16.0),
-                  ly + rng.uniform(-16.0, 16.0), zc, rr, rr, rr * 1.45, yaw=rng.uniform(0.0, 360.0))
+            mk = rng.choice(("leaf", "leaf2"))
+            ox = rng.uniform(-16.0, 16.0)
+            oy = rng.uniform(-16.0, 16.0)
+            cyaw = rng.uniform(0.0, 360.0)
+            leaf_ell(f, "tree_crown", mk, lx + ox, ly + oy, zc, rr, rr, rr * 1.45, yaw=cyaw)
     elif kind == "bloom":
         for i in range(16):
             a = rng.uniform(0.0, 360.0)
@@ -523,11 +676,11 @@ def garden_tree(f, rng, lx, ly, z0, h, kind="round"):
             dx, dy = rel(0.0, 0.0, a, rr, 0.0)
             zc = z0 + h * rng.uniform(0.58, 0.95)
             sc = h * 0.085 * rng.uniform(0.8, 1.3)
-            f.ell("tree_crown", "leaf2", lx + dx, ly + dy, zc, sc, sc, sc * 0.85, yaw=a)
+            leaf_ell(f, "tree_crown", "leaf2", lx + dx, ly + dy, zc, sc, sc, sc * 0.85, yaw=a)
             if i % 2 == 0:
                 f.ell("tree_bloom", rng.choice(("bloom", "flower_white")), lx + dx + rng.uniform(-10.0, 10.0),
                       ly + dy + rng.uniform(-10.0, 10.0), zc + sc * 0.6, sc * 0.6, sc * 0.5)
-        f.ell("tree_crown", "leaf2", lx, ly, z0 + h * 0.78, h * 0.11, h * 0.11, h * 0.09)
+        leaf_ell(f, "tree_crown", "leaf2", lx, ly, z0 + h * 0.78, h * 0.11, h * 0.11, h * 0.09)
     else:
         crown = h * 0.30
         for i in range(18):
@@ -537,14 +690,32 @@ def garden_tree(f, rng, lx, ly, z0, h, kind="round"):
             t = rng.uniform(0.55, 0.97)
             zc = z0 + h * t
             sc = crown * rng.uniform(0.30, 0.52) * (1.0 - 0.35 * t)
-            f.ell("tree_crown", rng.choice(("leaf", "leaf2")), lx + dx, ly + dy, zc,
-                  sc, sc * rng.uniform(0.85, 1.1), sc * 0.70, yaw=a)
-        f.ell("tree_crown", "leaf2", lx, ly, z0 + h * 0.82, crown * 0.45, crown * 0.45, crown * 0.35)
+            mk = rng.choice(("leaf", "leaf2"))
+            sy2 = sc * rng.uniform(0.85, 1.1)
+            leaf_ell(f, "tree_crown", mk, lx + dx, ly + dy, zc, sc, sy2, sc * 0.70, yaw=a)
+            for k2 in (1, 2):     # satellites from the same draws (no new rng): a layered crown, not balls
+                ox2, oy2 = rel(0.0, 0.0, a + 120.0 * k2, sc * 0.62, 0.0)
+                leaf_ell(f, "tree_crown", mk, lx + dx + ox2, ly + dy + oy2, zc - sc * (0.10 + 0.06 * k2),
+                         sc * 0.52, sy2 * 0.48, sc * 0.40, yaw=a + 40.0 * k2)
+        leaf_ell(f, "tree_crown", "leaf2", lx, ly, z0 + h * 0.82, crown * 0.45, crown * 0.45, crown * 0.35)
     bump("trees")
 
 
 def palm(f, rng, lx, ly, z0, h=470.0, lean=10.0, yaw=0.0):
-    """A palm in a planter: a leaning ringed trunk and a crown of long fronds."""
+    """A palm in a planter: the real SM_ext_palm mesh scaled from its own bounds when it loads (the
+    ringed-trunk ellipsoid-frond crown is the fallback). The eight frond-jitter draws are made either
+    way, in the same order, so every later rng piece keeps its seed (pass 486)."""
+    fr = [rng.uniform(-12.0, 12.0) for _ in range(8)]
+    if "palm" in MS and "palm" in MB:
+        size, _centre, mn = MB["palm"]
+        if size[2] > 1.0:
+            wx, wy = f.world(lx, ly)
+            s = h / size[2] * (1.0 + fr[0] / 300.0)
+            sz = s * (1.0 + lean / 300.0)
+            f.b.mesh("palm", "palm", wx, wy, f.oz + z0 - mn[2] * sz, yaw=f.yaw + yaw + fr[1],
+                     s=s, sy=s, sz=sz)
+            bump("palms")
+            return
     a = math.radians(yaw)
     top_x = lx + math.cos(a) * math.sin(math.radians(lean)) * h
     top_y = ly + math.sin(a) * math.sin(math.radians(lean)) * h
@@ -556,7 +727,7 @@ def palm(f, rng, lx, ly, z0, h=470.0, lean=10.0, yaw=0.0):
         yy = ly + (top_y - ly) * (0.25 + 0.2 * k)
         f.cyl("palm_ring", "bark", xx, yy, zz - 4.0, zz + 4.0, 16.5 - k)
     for k in range(8):
-        fa = yaw + k * 45.0 + rng.uniform(-12.0, 12.0)
+        fa = yaw + k * 45.0 + fr[k]
         dx, dy = rel(top_x, top_y, fa, 105.0, 0.0)
         f.ell("palm_frond", "leaf" if k % 2 else "leaf2", dx, dy, top_z + 26.0 - (k % 3) * 12.0,
               125.0, 27.0, 11.0, yaw=fa)
@@ -566,8 +737,13 @@ def palm(f, rng, lx, ly, z0, h=470.0, lean=10.0, yaw=0.0):
 
 def shrub_clump(f, rng, lx, ly, z0, s=40.0, mk="box_leaf"):
     for k in range(3):
-        f.ell("shrub", mk, lx + rng.uniform(-8.0, 8.0), ly + rng.uniform(-8.0, 8.0), z0 + s * 0.45,
-              s * rng.uniform(0.7, 1.0), s * rng.uniform(0.7, 1.0), s * 0.55)
+        ox = rng.uniform(-8.0, 8.0)
+        oy = rng.uniform(-8.0, 8.0)
+        urx = rng.uniform(0.7, 1.0)
+        ury = rng.uniform(0.7, 1.0)
+        leaf_ell(f, "shrub", mk, lx + ox, ly + oy, z0 + s * 0.45, s * urx, s * ury, s * 0.55)
+        leaf_ell(f, "shrub", mk, lx + ox * 2.2, ly + oy * 2.2, z0 + s * 0.38,
+                 s * urx * 0.62, s * ury * 0.62, s * 0.36)     # satellite from the same draws (no new rng)
     bump("shrubs")
 
 
@@ -577,18 +753,22 @@ def hedge_run(f, rng, lx, ly, z0, length, width=70.0, height=85.0, yaw=0.0):
     n = max(2, int(length / 60.0))
     for i in range(n):
         u = -length / 2.0 + 30.0 + (length - 60.0) * i / max(1, n - 1)
-        hf.ell("hedge_top", "hedge", u, rng.uniform(-3.0, 3.0), height, 32.0, width * 0.60, width * 0.32)
+        jy = rng.uniform(-3.0, 3.0)
+        leaf_ell(hf, "hedge_top", "hedge", u, jy, height, 32.0, width * 0.60, width * 0.32)
+        for sy in (-1.0, 1.0):     # side masses from the same draws, so the clipped box sides break up
+            leaf_ell(hf, "hedge_side", "hedge", u, jy + sy * width * 0.36, height * 0.55,
+                     28.0, 18.0, height * 0.30)
     bump("hedges")
 
 
 def flower_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     bf = f.sub(lx, ly, yaw, z0)
-    bf.box("bed_curb", "planter", 0.0, 0.0, -5.0, 40.0, length, width)
-    bf.box("bed_soil", "soil", 0.0, 0.0, 30.0, 39.0, length - 16.0, width - 16.0)   # a hair below the curb top
+    hollow_box(bf, 0.0, 0.0, -5.0, length, width, 45.0, wall_mk="planter")   # soil was sealed in a solid curb
     n = max(3, int(length / 55.0))
     for i in range(n):
         u = -length / 2.0 + 28.0 + (length - 56.0) * i / max(1, n - 1)
-        bf.ell("bed_shrub", "box_leaf", u, rng.uniform(-width * 0.2, width * 0.2), 60.0, 24.0, 22.0, 18.0)
+        jy = rng.uniform(-width * 0.2, width * 0.2)
+        leaf_ell(bf, "bed_shrub", "box_leaf", u, jy, 50.0, 24.0, 22.0, 18.0)
         for _ in range(3):
             bf.ell("bed_flower", rng.choice(("flower_white", "flower_red", "flower_gold", "bloom")),
                    u + rng.uniform(-16.0, 16.0), rng.uniform(-width * 0.28, width * 0.28),
@@ -598,54 +778,86 @@ def flower_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
 
 def topiary(f, lx, ly, z0, kind=0, size=1.0):
     s = 80.0 * size
-    f.box("planter_base", "planter", lx, ly, z0 - 2.0, z0 + 12.0, s + 16.0, s + 16.0)
-    f.box("planter_body", "planter", lx, ly, z0 + 12.0, z0 + 72.0 * size, s, s)
-    f.box("planter_lip", "planter", lx, ly, z0 + 72.0 * size, z0 + 82.0 * size, s + 12.0, s + 12.0)
-    f.box("planter_soil", "soil", lx, ly, z0 + 76.0 * size, z0 + 80.0 * size, s - 4.0, s - 4.0)
-    top = z0 + 80.0 * size
+    f.box("planter_base", "planter", lx, ly, z0 - 2.0, z0 + 10.0, s + 16.0, s + 16.0)
+    hollow_box(f, lx, ly, z0 + 10.0, s, s, 72.0 * size)   # soil was sealed inside the solid lip block
+    top = z0 + 10.0 + 72.0 * size - 8.0                   # the visible soil surface
     if kind == 0:
-        f.ell("topiary", "box_leaf", lx, ly, top + 48.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
+        leaf_ell(f, "topiary", "box_leaf", lx, ly, top + 48.0 * size, 50.0 * size, 50.0 * size, 50.0 * size)
     elif kind == 1:
         f.cone("topiary", "box_leaf", lx, ly, top - 5.0, top + 150.0 * size, 42.0 * size)
     else:
         f.cyl("topiary_stem", "bark", lx, ly, top - 5.0, top + 70.0 * size, 3.0)
-        f.ell("topiary", "box_leaf", lx, ly, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
-        f.ell("topiary", "box_leaf", lx, ly, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
+        leaf_ell(f, "topiary", "box_leaf", lx, ly, top + 40.0 * size, 34.0 * size, 34.0 * size, 34.0 * size)
+        leaf_ell(f, "topiary", "box_leaf", lx, ly, top + 115.0 * size, 26.0 * size, 26.0 * size, 26.0 * size)
     bump("topiaries")
 
 
 def planter_bed(f, rng, lx, ly, z0, length, width, flowers="flower_white"):
-    f.box("bed_wall", "planter", lx, ly, z0 - 2.0, z0 + 45.0, length, width)
-    f.box("bed_soil", "soil", lx, ly, z0 + 40.0, z0 + 44.0, length - 16.0, width - 16.0)
+    hollow_box(f, lx, ly, z0 - 2.0, length, width, 47.0)   # soil was sealed inside the solid bed wall
     n = max(2, int(length / 70.0))
     for i in range(n):
         x = lx - length / 2.0 + 35.0 + (length - 70.0) * i / max(1, n - 1)
-        f.ell("bed_shrub", "box_leaf", x, ly + rng.uniform(-8.0, 8.0), z0 + 72.0, 38.0, width * 0.36, 34.0)
+        jy = rng.uniform(-8.0, 8.0)
+        leaf_ell(f, "bed_shrub", "box_leaf", x, ly + jy, z0 + 72.0, 38.0, width * 0.36, 34.0)
         if i % 2 == 0:
-            f.ell("bed_flower", flowers, x + 18.0, ly - width * 0.32, z0 + 50.0, 14.0, 12.0, 8.0)
+            f.ell("bed_flower", flowers, x + 18.0, ly - width * 0.32, z0 + 45.0, 14.0, 12.0, 8.0)
     bump("planter beds")
 
 
 def bench(f, lx, ly, z0, yaw):
-    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames. It faces local -x of its turn."""
+    """A park bench, 1.8 m: three seat slats, two back slats, cast end frames. The real ParkX slat meshes
+    (chamfered, 180 long along the bench's local y, centred at their origin) when they load, box slats
+    otherwise; seat and back get their own batch keys (fix 125a). It faces local -x of its turn, so the
+    back slats stand at local +x on a rail behind them, not through them (pass 486)."""
     bf = f.sub(lx, ly, yaw, z0)
+    real = all(k in MS for k in ("bench_seat", "bench_back"))
     for k in range(3):
-        bf.box("bench_slat", "bench_wood", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
-    for k in range(2):
-        bf.box("bench_slat", "bench_wood", 22.0 + k * 2.0, 0.0, 58.0 + k * 16.0, 68.0 + k * 16.0, 3.0, 180.0)
+        xx = -18.0 + k * 14.0
+        if real:
+            bf.b.mesh("bench_seat", "bench_seat", *bf.world(xx, 0.0), bf.oz + 44.0, yaw=bf.yaw, mk="slat")
+        else:
+            bf.box("bench_seat", "slat", xx, 0.0, 42.0, 46.0, 11.0, 180.0)
+    for zz in (63.0, 79.0):
+        if real:
+            bf.b.mesh("bench_back", "bench_back", *bf.world(28.0, 0.0), bf.oz + zz, yaw=bf.yaw, mk="slat")
+        else:
+            bf.box("bench_back", "slat", 28.0, 0.0, zz - 5.0, zz + 5.0, 3.0, 180.0)
+    bf.box("bench_backrail", "black", 29.0, 0.0, 58.0, 84.0, 4.0, 168.0)
     for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "black", 24.0, sy, 45.0, 86.0, 5.0, 6.0)   # a cm into the seat, never floating
+        bf.box("bench_leg", "black", -14.0, sy, 0.0, 42.0, 8.0, 8.0)
+        bf.box("bench_leg", "black", 34.0, sy, 0.0, 86.0, 8.0, 6.0)
+        bf.box("bench_rail", "black", 0.0, sy, 38.0, 44.0, 68.0, 7.0)
     bump("benches")
 
 
 def lamp_post(f, lx, ly, z0, h=420.0):
-    f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 40.0, 16.0)
-    f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
-    f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
-    f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 44.0, 8.0)
-    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 44.0, z0 + h + 16.0, 30.0, 30.0)
-    f.cone("lamp_cap", "black", lx, ly, z0 + h + 14.0, z0 + h + 44.0, 26.0)
+    """A park lamp at the old height and centre: the bay's real tapered pole, base plate, foot and collar
+    (SM_LampX_*, 800-tall pole scaled to fit) under a framed lit-glass lantern with a warm core, a hipped
+    cap and a brass finial, when those meshes load; the cylinder pole and box lantern otherwise (pass 486)."""
+    top = z0 + h - 46.0
+    if all(k in MS for k in ("lamp_base", "lamp_foot", "lamp_pole", "lamp_collar")):
+        wx, wy = f.world(lx, ly)
+        f.b.mesh("lamp_base", "lamp_base", wx, wy, f.oz + z0 - 2.0, yaw=f.yaw, mk="lamp_pole")
+        f.b.mesh("lamp_foot", "lamp_foot", wx, wy, f.oz + z0 + 8.0, yaw=f.yaw, mk="lamp_pole")
+        f.b.mesh("lamp_pole", "lamp_pole", wx, wy, f.oz + z0 + 10.0, yaw=f.yaw,
+                 sz=max(0.05, (top - z0 - 10.0) / 800.0), mk="lamp_pole")
+        f.b.mesh("lamp_collar", "lamp_collar", wx, wy, f.oz + top - 16.0, yaw=f.yaw, mk="lamp_pole")
+    else:
+        f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 40.0, 16.0)
+        f.cyl("lamp_base", "black", lx, ly, z0 + 40.0, z0 + 60.0, 11.0)
+        f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, top, 6.0)
+        f.cyl("lamp_collar", "brass", lx, ly, top - 8.0, top, 8.0)
+    lz0, lz1 = z0 + h - 44.0, z0 + h + 16.0
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            f.box("lamp_frame", "black", lx + sx * 12.0, ly + sy * 12.0, lz0, lz1, 4.0, 4.0)   # corner posts
+    for zz in (lz0, lz1 - 4.0):
+        f.box("lamp_frame", "black", lx, ly, zz, zz + 4.0, 32.0, 32.0)                          # top/bottom bands
+    f.box("lamp_glass", "lantern", lx, ly, lz0 + 4.0, lz1 - 4.0, 24.0, 24.0)                     # lit glass
+    f.ell("lamp_bulb", "lantern", lx, ly, (lz0 + lz1) / 2.0, 5.0, 5.0, 9.0)                      # warm core
+    f.box("lamp_roof", "black", lx, ly, lz1, lz1 + 5.0, 36.0, 36.0)
+    f.cone("lamp_cap", "black", lx, ly, lz1 + 4.0, lz1 + 26.0, 24.0)
+    f.ell("lamp_finial", "brass", lx, ly, lz1 + 30.0, 6.0, 6.0, 6.0)
     bump("lamps")
 
 
@@ -659,22 +871,28 @@ def garden_bollard(f, lx, ly, z0):
 
 def bistro_set(f, rng, lx, ly, z0, umbrella=True, chairs=2):
     f.cyl("cafe_top", "table_top", lx, ly, z0 + 72.0, z0 + 75.0, 36.0)
-    f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 72.0, 3.0)
+    f.cyl("cafe_rim", "dark_metal", lx, ly, z0 + 69.0, z0 + 72.0, 37.0)
+    f.cyl("cafe_stem", "black", lx, ly, z0, z0 + 69.0, 3.0)
     f.cyl("cafe_foot", "black", lx, ly, z0 - 1.0, z0 + 2.0, 24.0)
     for k in range(chairs):
         a = k * 360.0 / chairs + rng.uniform(-10.0, 10.0)
-        cf = f.sub(*rel(lx, ly, a, 62.0, 0.0), yaw=a + 180.0, z=z0)   # each chair faces the table
-        cf.box("chair_seat", "chair", 0.0, 0.0, 44.0, 48.0, 42.0, 42.0)
-        cf.box("chair_back", "chair", -20.0, 0.0, 48.0, 88.0, 3.0, 40.0)
+        cf = f.sub(*rel(lx, ly, a, 62.0, 0.0), yaw=a + 180.0, z=z0)   # each chair faces the table (+x local)
         for dx, dy in ((-18.0, -18.0), (-18.0, 18.0), (18.0, -18.0), (18.0, 18.0)):
-            cf.box("chair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
+            cf.box("chair_leg", "black", dx, dy, 0.0, 40.0, 3.0, 3.0)
+            cf.box("chair_foot", "black", dx, dy, 0.0, 2.0, 6.0, 6.0)
+        cf.box("chair_frame", "chair", 0.0, 0.0, 40.0, 46.0, 44.0, 44.0)
+        cf.box("chair_pad", "cushion", 0.0, 0.0, 46.0, 52.0, 42.0, 42.0)
+        cf.box("chair_backframe", "chair", -21.0, 0.0, 48.0, 90.0, 3.0, 40.0)
+        cf.box("chair_backpad", "cushion", -18.5, 0.0, 54.0, 86.0, 3.0, 36.0)
     if umbrella:
-        f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 255.0, 2.5)
-        for k in range(4):
-            a = k * 90.0
-            cx, cy = rel(lx, ly, a, 70.0, 0.0)
-            f.boxc("umb_panel", "umbrella", cx, cy, z0 + 238.0, 150.0, 210.0, 2.0, yaw=a, pitch=-14.0)
-        f.cyl("umb_finial", "black", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
+        # one cone canopy with ribs under it (pass 486; was four overlapping pitched slabs)
+        f.cyl("umb_pole", "black", lx, ly, z0 + 75.0, z0 + 250.0, 2.5)
+        f.cone("umb_canopy", "umbrella", lx, ly, z0 + 225.0, z0 + 262.0, 145.0)
+        for k in range(8):
+            a = k * 45.0
+            ex, ey = rel(lx, ly, a, 138.0, 0.0)
+            rod_between(f, "umb_rib", "dark_metal", (lx, ly, z0 + 258.0), (ex, ey, z0 + 227.0), 1.2)
+        f.cyl("umb_finial", "black", lx, ly, z0 + 260.0, z0 + 274.0, 4.0)
     bump("cafe tables")
 
 
@@ -683,7 +901,8 @@ def pergola(f, rng, lx, ly, z0, w, d, h=300.0):
     pf = f.sub(lx, ly, 0.0, z0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            pf.box("perg_post", "white_metal", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, h, 12.0, 12.0)
+            pf.box("perg_postfoot", "dark_metal", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, 5.0, 22.0, 22.0)
+            pf.box("perg_post", "white_metal", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 5.0, h, 12.0, 12.0)
     for sy in (-1.0, 1.0):
         pf.box("perg_beam", "white_metal", 0.0, sy * (d / 2.0 - 8.0), h - 14.0, h, w, 10.0)
     n = max(3, int(w / 55.0))
@@ -693,8 +912,10 @@ def pergola(f, rng, lx, ly, z0, w, d, h=300.0):
     for i in range(7):     # climbing vines
         x = rng.uniform(-w / 2.0, w / 2.0)
         for k in range(4):
-            pf.ell("perg_vine", "box_leaf", x + rng.uniform(-6.0, 6.0), rng.uniform(-d / 2.0, d / 2.0),
-                   h + rng.uniform(0.0, 20.0), 16.0, 20.0, 10.0)
+            vx = rng.uniform(-6.0, 6.0)
+            vy = rng.uniform(-d / 2.0, d / 2.0)
+            vz = rng.uniform(0.0, 20.0)
+            leaf_ell(pf, "perg_vine", "box_leaf", x + vx, vy, h + vz, 16.0, 20.0, 10.0)
     bump("pergolas")
 
 
@@ -710,57 +931,71 @@ def string_lights(f, x0, y0, z0, x1, y1, z1, sag=60.0, bulbs=7):
     for i in range(bulbs):
         ax, ay, az = pts[i]
         bx, by, bz = pts[i + 1]
-        dx, dy, dz = bx - ax, by - ay, bz - az
-        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
-        if ln < 1.0:
-            continue
-        yaw = math.degrees(math.atan2(dy, dx))
-        pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
-        wx, wy = f.world((ax + bx) / 2.0, (ay + by) / 2.0)
-        f.b.cyl("string_wire", "black", wx, wy, f.oz + (az + bz) / 2.0, ln, 0.8, yaw, pitch, 0.0)
+        # rod_between, not a bare cyl: it adds the frame's own turn (pass 486; the old wire ignored f.yaw,
+        # so strings on turned roof frames ran the wrong way)
+        rod_between(f, "string_wire", "black", (ax, ay, az), (bx, by, bz), 0.8)
         if i:
             f.ell("string_bulb", "lantern", ax, ay, az - 4.0, 3.2, 3.2, 4.5)
     bump("string spans")
 
 
 def sign_totem(f, lx, ly, z0, name, yaw=0.0, face_yaw=0.0, panel_w=300.0):
-    """A slim dark sign totem with a lit name on its broad face. face_yaw is the way the lettering faces."""
+    """A slim dark sign totem on a stone foot with a stone head cap, and a lit name on its broad face.
+    face_yaw is the way the lettering faces (pass 486: foot, head, lettering 2 cm proud of the panel)."""
     tf = f.sub(lx, ly, yaw, z0)
+    tf.box("sign_foot", "plinth", 0.0, 0.0, 0.0, 24.0, 120.0, panel_w + 80.0)
     for sy in (-panel_w / 2.0 + 18.0, panel_w / 2.0 - 18.0):
-        tf.box("sign_post", "dark_metal", 0.0, sy, 0.0, 210.0, 10.0, 10.0)
+        tf.box("sign_post", "dark_metal", 0.0, sy, 24.0, 210.0, 10.0, 10.0)
     tf.box("sign_panel", "black_marble", 0.0, 0.0, 110.0, 200.0, 6.0, panel_w)
-    tf.text("sign_name", name.upper(), 8.0, 0.0, 155.0, 30.0, (255, 205, 150), yaw=face_yaw)
+    tf.box("sign_head", "plinth_cap", 0.0, 0.0, 200.0, 212.0, 12.0, panel_w + 24.0)
+    tf.text("sign_name", name.upper(), 5.0, 0.0, 155.0, 30.0, (255, 205, 150), yaw=face_yaw)
     bump("signs")
 
 
 def lounger(f, lx, ly, z0, yaw):
-    """A poolside lounger facing local +x: a low frame, a cushion deck and a raised backrest at the -x end."""
+    """A poolside lounger facing local +x: side rails on four legs, a frame and cushion deck, a raised
+    backrest at the -x end with a head pillow, a folded towel and a pair of wheels (pass 486)."""
     lf = f.sub(lx, ly, yaw, z0)
-    lf.box("lounger_frame", "white_metal", 0.0, 0.0, 20.0, 27.0, 195.0, 66.0)
-    lf.box("lounger_cushion", "cushion", 8.0, 0.0, 27.0, 36.0, 180.0, 58.0)
-    lf.boxc("lounger_back", "cushion", -108.0, 0.0, 66.0, 125.0, 58.0, 9.0, yaw=180.0, pitch=36.0)
     for dx in (-85.0, 85.0):
         for dy in (-26.0, 26.0):
             lf.box("lounger_leg", "dark_metal", dx, dy, 0.0, 20.0, 6.0, 6.0)
+    for dy in (-30.0, 30.0):
+        lf.box("lounger_rail", "dark_metal", 0.0, dy, 16.0, 22.0, 186.0, 5.0)
+    lf.box("lounger_frame", "white_metal", 0.0, 0.0, 20.0, 27.0, 195.0, 66.0)
+    lf.box("lounger_cushion", "cushion", 8.0, 0.0, 27.0, 36.0, 180.0, 58.0)
+    lf.boxc("lounger_back", "cushion", -108.0, 0.0, 66.0, 125.0, 58.0, 9.0, yaw=180.0, pitch=36.0)
+    lf.box("lounger_pillow", "stone_white", -78.0, 0.0, 36.0, 44.0, 26.0, 46.0)
+    lf.box("lounger_towel", "slide_white", 60.0, 0.0, 36.0, 42.0, 44.0, 40.0)
+    for dy in (-28.0, 28.0):
+        lf.rod("lounger_wheel", "black", -92.0, dy, 8.0, 7.0, 8.0, yaw=90.0, pitch=90.0)
     bump("loungers")
 
 
 def cabana(f, rng, lx, ly, z0, yaw):
-    """A curtained poolside cabana: four posts, a flat stone roof with a dark fascia, back and side curtains,
-    and a daybed inside facing local -x (the water side when yaw turns it that way)."""
+    """A curtained poolside cabana: four posts on stone pads, a flat stone roof with a dark drip fascia on
+    all four sides and beams under it, back and side curtains, and a daybed inside facing local -x (the
+    water side when yaw turns it that way). Pass 486: the curtains hung at x 138 / y +-117, straight
+    through the corner posts at x +-135 / y +-115; they now hang inside the posts (x 120, y +-104)."""
     cf = f.sub(lx, ly, yaw, z0)
     for dx in (-135.0, 135.0):
         for dy in (-115.0, 115.0):
-            cf.cyl("cabana_post", "white_metal", dx, dy, 0.0, 242.0, 6.0)
+            cf.box("cabana_pad", "plinth_cap", dx, dy, 0.0, 6.0, 26.0, 26.0)
+            cf.cyl("cabana_post", "white_metal", dx, dy, 4.0, 242.0, 6.0)
     cf.box("cabana_roof", "stone_white", 0.0, 0.0, 242.0, 258.0, 340.0, 300.0)
-    cf.box("cabana_fascia", "dark_metal", 0.0, -148.0, 232.0, 260.0, 340.0, 5.0)
-    cf.box("cabana_fascia", "dark_metal", 0.0, 148.0, 232.0, 260.0, 340.0, 5.0)
-    cf.box("cabana_curtain", "curtain", 138.0, 0.0, 118.0, 242.0, 4.0, 230.0)        # back curtain (+x)
-    cf.box("cabana_curtain", "curtain", -20.0, -117.0, 150.0, 242.0, 150.0, 4.0)     # side curtains, half open
-    cf.box("cabana_curtain", "curtain", -20.0, 117.0, 150.0, 242.0, 150.0, 4.0)
-    cf.box("cabana_bed", "white_trim", 10.0, 0.0, 8.0, 32.0, 210.0, 150.0)
+    for (fx, fy, sx, sy) in ((0.0, -149.0, 344.0, 6.0), (0.0, 149.0, 344.0, 6.0),
+                            (-169.0, 0.0, 6.0, 292.0), (169.0, 0.0, 6.0, 292.0)):   # end fascias butt the side ones
+        cf.box("cabana_fascia", "dark_metal", fx, fy, 232.0, 260.0, sx, sy)
+    cf.box("cabana_beam", "dark_metal", 0.0, -115.0, 230.0, 242.0, 270.0, 8.0)
+    cf.box("cabana_beam", "dark_metal", 0.0, 115.0, 230.0, 242.0, 270.0, 8.0)
+    cf.box("cabana_curtain", "curtain", 120.0, 0.0, 118.0, 242.0, 4.0, 220.0)        # back curtain (+x)
+    cf.box("cabana_curtain", "curtain", -20.0, -104.0, 150.0, 242.0, 150.0, 4.0)     # side curtains, half open
+    cf.box("cabana_curtain", "curtain", -20.0, 104.0, 150.0, 242.0, 150.0, 4.0)
+    cf.box("cabana_bed_base", "dark_metal", 10.0, 0.0, 6.0, 24.0, 190.0, 130.0)
+    cf.box("cabana_bed", "white_metal", 10.0, 0.0, 24.0, 32.0, 210.0, 150.0)
     cf.box("cabana_bed_pad", "cushion", 10.0, 0.0, 32.0, 44.0, 200.0, 140.0)
-    cf.box("cabana_pillow", "white_trim", -78.0, 0.0, 44.0, 56.0, 30.0, 110.0)
+    cf.box("cabana_pillow", "stone_white", -78.0, -35.0, 44.0, 56.0, 30.0, 50.0)
+    cf.box("cabana_pillow", "stone_white", -78.0, 35.0, 44.0, 56.0, 30.0, 50.0)
+    cf.box("cabana_throw", "slide_teal", 40.0, 0.0, 44.0, 46.0, 90.0, 138.0)
     bump("cabanas")
 
 
@@ -775,6 +1010,9 @@ def lifeguard(f, lx, ly, z0, yaw):
     lf.box("guard_back", "white_trim", -46.0, 0.0, 228.0, 268.0, 8.0, 100.0)
     for k in range(5):
         lf.box("guard_step", "stone_white", -70.0 - k * 30.0, 0.0, 150.0 - k * 36.0, 164.0 - k * 36.0, 30.0, 90.0)
+    for sy in (-45.0, 45.0):   # stringers under the treads, on legs at the foot (pass 486: treads hung in air)
+        rod_between(lf, "guard_stringer", "dark_metal", (-66.0, sy, 140.0), (-216.0, sy, 16.0), 4.0)
+        lf.cyl("guard_leg", "white_metal", -200.0, sy, 0.0, 26.0, 5.0)   # top meets the stringer at x -200
     lf.cyl("guard_pole", "dark_metal", 42.0, 38.0, 200.0, 330.0, 2.5)
     lf.cone("guard_umbra", "umbrella", 42.0, 38.0, 315.0, 352.0, 125.0)
     bump("lifeguard stands")
@@ -783,37 +1021,57 @@ def lifeguard(f, lx, ly, z0, yaw):
 def fire_pit(f, lx, ly, z0):
     f.cyl("fire_base", "plinth", lx, ly, z0 - 2.0, z0 + 16.0, 62.0)
     f.cyl("fire_bowl", "black_marble", lx, ly, z0 + 16.0, z0 + 44.0, 48.0)
+    f.cyl("fire_rim", "stone_dark", lx, ly, z0 + 40.0, z0 + 48.0, 52.0)
     f.ell("fire_glow", "glow_warm", lx, ly, z0 + 46.0, 30.0, 30.0, 9.0)
     bump("fire pits")
 
 
 # ------------------------------------------------------------------ the garden lagoon
 
-def build_slide(f, rng, tx, ty):
+def build_slide(f, rng, tx, ty, basin=None):
     """The lagoon slide: a steel tower on the south deck, stairs up its east side, and a bright teal flume
-    curving east and north down into the water. Returns the ride centreline points in f's local space."""
+    curving east and north down into the water. basin=(bcx, bw, bd) in f's local space says where a flume
+    support lands on the basin floor rather than the deck. Returns the ride centreline points."""
     top = 640.0
     for dx in (-170.0, 170.0):
         for dy in (-170.0, 170.0):
             f.box("slide_column", "dark_metal", tx + dx, ty + dy, -18.0, top - 18.0, 18.0, 18.0)
+            f.box("slide_colbase", "plinth_cap", tx + dx, ty + dy, -2.0, 8.0, 42.0, 42.0)
+            f.box("slide_colcap", "dark_metal", tx + dx, ty + dy, top - 21.0, top - 15.0, 24.0, 24.0)
     for zz in (190.0, 380.0, 570.0):       # side rails tying the tower together
         f.box("slide_rail", "steel", tx, ty - 170.0, zz, zz + 10.0, 358.0, 8.0)
         f.box("slide_rail", "steel", tx, ty + 170.0, zz, zz + 10.0, 358.0, 8.0)
         f.box("slide_rail", "steel", tx - 170.0, ty, zz, zz + 10.0, 8.0, 358.0)
+    for (za, zb) in ((10.0, 180.0), (200.0, 370.0), (390.0, 560.0)):     # X bracing, south and north faces
+        for sy in (-170.0, 170.0):
+            rod_between(f, "slide_brace", "dark_metal", (tx - 170.0, ty + sy, za), (tx + 170.0, ty + sy, zb), 4.0)
+            rod_between(f, "slide_brace", "dark_metal", (tx - 170.0, ty + sy, zb), (tx + 170.0, ty + sy, za), 4.0)
     f.box("slide_platform", "stone_white", tx, ty, top - 18.0, top, 430.0, 430.0)
     f.box("slide_top", "pavers_light", tx, ty, top, top + 4.0, 400.0, 400.0)
-    # glass rails round the platform (the east side opens to the flume start and the stair head)
-    f.box("slide_glass", "rail_glass", tx - 212.0, ty, top + 4.0, top + 108.0, 6.0, 424.0)
-    f.box("slide_glass", "rail_glass", tx, ty - 212.0, top + 4.0, top + 108.0, 424.0, 6.0)
-    f.box("slide_glass", "rail_glass", tx, ty + 212.0, top + 4.0, top + 108.0, 424.0, 6.0)
+    f.box("slide_fascia", "dark_metal", tx, ty - 219.0, top - 18.0, top + 2.0, 434.0, 8.0)
+    f.box("slide_fascia", "dark_metal", tx, ty + 219.0, top - 18.0, top + 2.0, 434.0, 8.0)
+    f.box("slide_fascia", "dark_metal", tx - 219.0, ty, top - 18.0, top + 2.0, 8.0, 430.0)
+    # glass rails round the platform, seated on the platform top itself (pass 486: they floated 4 cm
+    # above it, over the stone border outside the paver inset); the east side opens to the stair head
+    f.box("slide_glass", "rail_glass", tx - 212.0, ty, top, top + 108.0, 6.0, 424.0)
+    f.box("slide_glass", "rail_glass", tx, ty - 212.0, top, top + 108.0, 424.0, 6.0)
+    f.box("slide_glass", "rail_glass", tx, ty + 212.0, top, top + 108.0, 424.0, 6.0)
     for sy in (-1.0, 1.0):
-        f.box("slide_glass", "rail_glass", tx + 212.0, ty + sy * 150.0, top + 4.0, top + 108.0, 6.0, 124.0)
-    # stairs up the east side, from the deck to the platform
+        f.box("slide_glass", "rail_glass", tx + 212.0, ty + sy * 150.0, top, top + 108.0, 6.0, 124.0)
+    for (gx, gy) in ((tx - 212.0, ty - 212.0), (tx - 212.0, ty + 212.0), (tx + 212.0, ty - 212.0),
+                     (tx + 212.0, ty + 212.0), (tx, ty - 212.0), (tx, ty + 212.0)):
+        f.cyl("slide_glasspost", "steel", gx, gy, top, top + 108.0, 4.0)
+    # the flume's entry seat on the platform, under its start (the start hung in the air before)
+    f.box("slide_entry", "stone_white", tx + 90.0, ty, top + 4.0, top + 20.0, 180.0, 96.0)
+    # stairs up the east side, from the deck to the platform, on two stringers under the treads
     n = 37
     rise = top / float(n)
     for k in range(n):
         zt = top - rise * (k + 1)
         f.box("slide_step", "stone_white", tx + 232.0 + k * 34.0, ty, zt - 14.0, zt, 36.0, 135.0)
+    for sy in (-72.0, 72.0):
+        rod_between(f, "slide_stringer", "dark_metal", (tx + 230.0, ty + sy, top - 45.0),
+                    (tx + 230.0 + n * 34.0, ty + sy, 0.0), 5.0)
     rod_between(f, "slide_hand", "steel", (tx + 215.0, ty - 72.0, top + 95.0), (tx + 215.0 + n * 34.0, ty - 72.0, 95.0), 4.0)
     rod_between(f, "slide_hand", "steel", (tx + 215.0, ty + 72.0, top + 95.0), (tx + 215.0 + n * 34.0, ty + 72.0, 95.0), 4.0)
     for k in range(6):
@@ -844,12 +1102,15 @@ def build_slide(f, rng, tx, ty):
             ly = my + py * sgn * 48.0 + ny * 17.0
             lz = mz + nz * 17.0
             f.boxc("slide_lip", "slide_white", lx, ly, lz, seg + 26.0, 10.0, 26.0, yaw=yaw, pitch=pitch)
-        if i in (1, 3, 5):                                          # supports down into the water/deck
-            f.cyl("slide_support", "dark_metal", x0, y0, -160.0, z0 - 16.0, 9.0)
-            f.cyl("slide_foot", "dark_metal", x0, y0, -164.0, -150.0, 26.0)
+        if i in (1, 3, 5):                                          # supports reaching the flume underside
+            in_basin = basin is not None and abs(x0 - basin[0]) < basin[1] / 2.0 and abs(y0) < basin[2] / 2.0
+            zb = -150.0 if in_basin else 0.0                       # basin floor, or the deck top it stands on
+            f.cyl("slide_support", "dark_metal", x0, y0, zb, z0 - 4.0, 9.0)
+            f.cyl("slide_foot", "dark_metal", x0, y0, zb - 2.0, zb + 10.0, 26.0)
     for (x, y, z) in path:
         ride.append((x, y, z + 12.0))
-    f.text("slide_name", "THE WATERFALL SLIDE", tx + 60.0, ty - 218.0, top + 62.0, 26.0, (255, 205, 150), yaw=-90.0)
+    f.box("slide_nameboard", "black_marble", tx + 60.0, ty - 216.0, top + 30.0, top + 94.0, 300.0, 4.0)
+    f.text("slide_name", "THE WATERFALL SLIDE", tx + 60.0, ty - 221.0, top + 62.0, 26.0, (255, 205, 150), yaw=-90.0)
     bump("slide towers")
     return ride
 
@@ -884,23 +1145,57 @@ def build_lagoon(clear, rng, spot, name, b):
     f.box("lagoon_basinwall", "stone_dark", bcx, bd / 2.0 + 10.0, -150.0, -18.0, bw + 40.0, 20.0)
     f.box("lagoon_basinwall", "stone_dark", bcx - bw / 2.0 - 10.0, 0.0, -150.0, -18.0, 20.0, bd + 40.0)
     f.box("lagoon_basinwall", "stone_dark", bcx + bw / 2.0 + 10.0, 0.0, -150.0, -18.0, 20.0, bd + 40.0)
-    # water, its top 45 cm below deck level so the beach steps read in it
-    f.box("lagoon_water", "water", bcx, 0.0, -48.0, -45.0, bw - 10.0, bd - 10.0)
-    # the sand beach: five strips stepping from the north deck edge down through the waterline, butt-jointed down
-    # the slope; the first strip is dark wet sand at the water's edge
+    # the sand beach: five strips stepping from the north deck edge down through the waterline, one solid
+    # bank from the basin floor up (pass 486: they were thin shelves hanging in the basin); the strip at
+    # the waterline is the dark wet sand
     for k in range(5):
         top_k = -18.0 - k * 30.0
         cy_k = bd / 2.0 - 62.0 - k * 124.0
-        mk = "sand_wet" if k == 0 else "sand"
-        f.box("lagoon_beach", mk, bcx, cy_k, top_k - 42.0, top_k, bw - 10.0, 124.0)
-    # proud stone coping round the water edge on the south, east and west sides (the north side is the beach entry)
+        mk = "sand_wet" if k == 1 else "sand"
+        f.box("lagoon_beach", mk, bcx, cy_k, -150.0, top_k, bw - 10.0, 124.0)
+    # water: a sheet in the open basin only, its north edge butting the beach entry strip so it never runs
+    # under the sand, its other edges flush with the basin walls (pass 486; was inset 5 cm all round)
+    wy0, wy1 = -bd / 2.0, bd / 2.0 - 124.0
+    f.box("lagoon_water", "water", bcx, (wy0 + wy1) / 2.0, -48.0, -45.0, bw, wy1 - wy0)
+    # a dark tile waterline band straddling the surface, round the walled sides (west: clear of the cliff)
+    f.box("lagoon_waterline", "tile_dark", bcx, -bd / 2.0 + 1.0, -52.0, -40.0, bw - 4.0, 2.0)
+    f.box("lagoon_waterline", "tile_dark", bcx + bw / 2.0 - 1.0, (wy0 + wy1) / 2.0, -52.0, -40.0, 2.0, wy1 - wy0 - 4.0)
+    for (ya, yb) in ((wy0, -825.0), (825.0, wy1)):            # cliff_w/2 = 825, set below
+        if yb - ya > 60.0:
+            f.box("lagoon_waterline", "tile_dark", bcx - bw / 2.0 + 1.0, (ya + yb) / 2.0, -52.0, -40.0, 2.0, yb - ya - 4.0)
+    # underwater uplights on the basin walls, just below the water line
+    for k in range(-2, 3):
+        f.box("lagoon_uplight", "glow_warm", bcx + k * bw / 5.0, -bd / 2.0 + 1.0, -66.0, -54.0, 14.0, 2.0)
+        f.box("lagoon_uplight", "glow_warm", bcx + bw / 2.0 - 1.0, (wy0 + wy1) / 2.0 + k * (wy1 - wy0) / 5.0,
+              -66.0, -54.0, 2.0, 14.0)
+    # proud stone coping round the water edge on the south, east and west sides (the north side is the
+    # beach entry), butt-jointed at the corners (pass 486: the corners overlapped with coplanar tops)
     f.box("lagoon_coping", "plinth_cap", bcx, -bd / 2.0 - 28.0, 0.0, 12.0, bw + 112.0, 56.0)
-    f.box("lagoon_coping", "plinth_cap", bcx - bw / 2.0 - 28.0, 0.0, 0.0, 12.0, 56.0, bd + 56.0)
-    f.box("lagoon_coping", "plinth_cap", bcx + bw / 2.0 + 28.0, 0.0, 0.0, 12.0, 56.0, bd + 56.0)
+    f.box("lagoon_coping", "plinth_cap", bcx - bw / 2.0 - 28.0, 0.0, 0.0, 12.0, 56.0, bd)
+    f.box("lagoon_coping", "plinth_cap", bcx + bw / 2.0 + 28.0, 0.0, 0.0, 12.0, 56.0, bd)
+    # outer edge: a dark shadow reveal round the plinth just under the deck slab, then vertical panel
+    # joints on the plinth faces so the tall base reads as cladding, not a solid block (pass 486)
+    for (bx_, by_, sx_, sy_) in ((0.0, py0 - 1.5, ow + 2 * RIM + 6.0, 4.0), (0.0, py1 + 1.5, ow + 2 * RIM + 6.0, 4.0),
+                                 (px0 - 1.5, 0.0, 4.0, od + 2 * RIM - 6.0), (px1 + 1.5, 0.0, 4.0, od + 2 * RIM - 6.0)):
+        f.box("lagoon_deckedging", "dark_metal", bx_, by_, -14.0, -4.0, sx_, sy_)
+    jz0 = max(base_below + 20.0, -1700.0)
+    nxj = int((ow + 2 * RIM) / 300.0)
+    for i in range(nxj + 1):
+        xx = px0 + 2.0 + i * (ow + 2 * RIM - 4.0) / nxj
+        for yy in (py0 - 1.0, py1 + 1.0):
+            f.box("lagoon_joint", "stone_dark", xx, yy, jz0, -20.0, 4.0, 3.0)
+    nyj = int((od + 2 * RIM) / 300.0)
+    for i in range(nyj + 1):
+        yy = py0 + 2.0 + i * (od + 2 * RIM - 4.0) / nyj
+        for xx in (px0 - 1.0, px1 + 1.0):
+            f.box("lagoon_joint", "stone_dark", xx, yy, jz0, -20.0, 3.0, 4.0)
     # the waterfall cliff at the west head of the basin
     cliff_x = bcx - bw / 2.0 + 230.0
     face_x = bcx - bw / 2.0 + 452.0
     cliff_w = 1650.0
+    # stone foundation under the cliff blocks, down to the basin floor (pass 486: the lowest course
+    # hung at z -18, 27 cm above the water with air under it); recessed from the block faces
+    f.box("lagoon_cliffbase", "stone_dark", cliff_x - 8.0, 0.0, -150.0, -16.0, 436.0, cliff_w)
     for row in range(6):
         z0 = -18.0 + row * 92.0
         z1 = z0 + 92.0
@@ -943,14 +1238,15 @@ def build_lagoon(clear, rng, spot, name, b):
         bistro_set(f, east_x, -od / 2.0 + 360.0, 0.0, umbrella=True, chairs=2)
     for (pxx, pyy) in ((ow / 2.0 - 330.0, od / 2.0 - 330.0), (ow / 2.0 - 330.0, -od / 2.0 + 330.0),
                        (-ow / 2.0 + 330.0, od / 2.0 - 330.0)):   # no palm SW: the slide tower stands there
-        f.box("lagoon_palmplanter", "planter", pxx, pyy, 0.0, 62.0, 240.0, 240.0)
-        f.box("lagoon_palmsoil", "soil", pxx, pyy, 54.0, 61.0, 210.0, 210.0)
-        palm(f, rng, pxx, pyy, 58.0, h=rng.uniform(440.0, 520.0), lean=rng.uniform(6.0, 14.0), yaw=rng.uniform(0.0, 360.0))
+        hollow_box(f, pxx, pyy, 0.0, 240.0, 240.0, 62.0)   # soil was sealed inside the solid planter block
+        palm(f, rng, pxx, pyy, 52.0, h=rng.uniform(440.0, 520.0), lean=rng.uniform(6.0, 14.0), yaw=rng.uniform(0.0, 360.0))
     planter_bed(f, rng, 500.0, -od / 2.0 + 275.0, 0.0, 1100.0, 150.0)     # south deck, east of the slide stairs
     if ow >= 4700.0:                                       # north deck, west of the loungers (room only when wide)
         flower_bed(f, rng, -1950.0, od / 2.0 - 300.0, 0.0, 900.0, 170.0)
-    for (bx_, by_) in ((ow / 2.0 - 220.0, od / 2.0 - 220.0), (ow / 2.0 - 220.0, -od / 2.0 + 220.0),
-                       (-ow / 2.0 + 220.0, od / 2.0 - 220.0), (-ow / 2.0 + 220.0, -od / 2.0 + 220.0)):
+    # pass 486: the NE/SE/NW bollards stood inside the corner palm planters (both were centred on the
+    # same corners); those three move just inside the planters' inner corners, the SW one was clear
+    for (bx_, by_) in ((ow / 2.0 - 560.0, od / 2.0 - 560.0), (ow / 2.0 - 560.0, -od / 2.0 + 560.0),
+                       (-ow / 2.0 + 560.0, od / 2.0 - 560.0), (-ow / 2.0 + 220.0, -od / 2.0 + 220.0)):
         garden_bollard(f, bx_, by_, 0.0)
     string_lights(f, east_x - 170.0, -cab_y, 256.0, east_x - 170.0, cab_y, 256.0, sag=70.0, bulbs=11)
     sign_totem(f, 1950.0, -od / 2.0 + 280.0, 0.0, name, yaw=0.0, face_yaw=0.0, panel_w=430.0)
@@ -958,7 +1254,7 @@ def build_lagoon(clear, rng, spot, name, b):
     f.light("lagoon_light", bcx, 0.0, 300.0, 600.0, 2000.0)
     bump("garden lagoons")
     # the slide tower on the south-west deck (centred on the 5.5 m south deck strip), flume curving into the water
-    ride_local = build_slide(f, rng, -ow / 2.0 + 480.0, -od / 2.0 + 275.0)
+    ride_local = build_slide(f, rng, -ow / 2.0 + 480.0, -od / 2.0 + 275.0, basin=(bcx, bw, bd))
     bump("lagoon pieces", b.count())
     return ride_local
 
@@ -980,16 +1276,17 @@ def build_sky_terrace(clear, rng, spot, name, b):
     uy = od / 2.0 - up_y / 2.0 - 120.0
     f.box("terrace_upper", "stone_white", 0.0, uy, 21.0, 111.0, up_x, up_y)
     f.box("terrace_upperdeck", "pavers", 0.0, uy, 111.0, 119.0, up_x - 30.0, up_y - 30.0)
-    f.box("terrace_step", "plinth_cap", 0.0, uy - up_y / 2.0 - 24.0, 21.0, 66.0, 900.0, 48.0)
+    # two treads up: lower deck 21 -> 44 -> 82 -> upper deck 119 (pass 486; was one 45 cm riser then 53)
+    f.box("terrace_step", "plinth_cap", 0.0, uy - up_y / 2.0 - 72.0, 21.0, 44.0, 900.0, 48.0)
+    f.box("terrace_step", "plinth_cap", 0.0, uy - up_y / 2.0 - 24.0, 21.0, 82.0, 900.0, 48.0)
     pergola(f, rng, 0.0, uy, 119.0, up_x - 260.0, up_y - 260.0, h=285.0)
-    hedge_run(f, rng, 0.0, uy + up_y / 2.0 - 90.0, 119.0, up_x - 300.0, width=70.0, height=80.0)
+    hedge_run(f, rng, 0.0, uy + up_y / 2.0 - 80.0, 119.0, up_x - 300.0, width=70.0, height=80.0)
     bench(f, -620.0, uy - 120.0, 119.0, 90.0)
     bench(f, 620.0, uy - 120.0, 119.0, 90.0)
     # lower deck: planter beds with trees, a bistro set, a fire pit lounge, lamps
     for sx in (-1.0, 1.0):
-        f.box("terrace_treepot", "planter", sx * (ow / 2.0 - 260.0), -od / 2.0 + 260.0, 21.0, 83.0, 240.0, 240.0)
-        f.box("terrace_treesoil", "soil", sx * (ow / 2.0 - 260.0), -od / 2.0 + 260.0, 75.0, 82.0, 210.0, 210.0)
-        garden_tree(f, rng, sx * (ow / 2.0 - 260.0), -od / 2.0 + 260.0, 80.0, rng.uniform(360.0, 460.0),
+        hollow_box(f, sx * (ow / 2.0 - 260.0), -od / 2.0 + 260.0, 21.0, 240.0, 240.0, 62.0)
+        garden_tree(f, rng, sx * (ow / 2.0 - 260.0), -od / 2.0 + 260.0, 73.0, rng.uniform(360.0, 460.0),
                     kind=rng.choice(("round", "bloom")))
         side_bed = f.sub(sx * (ow / 2.0 - 270.0), 60.0, 90.0, 21.0)   # turned: the long bed runs along y
         planter_bed(side_bed, rng, 0.0, 0.0, 0.0, 1500.0, 150.0)
@@ -1060,12 +1357,32 @@ def build_roof_pool_and_garden(clear, rng, deck, idx, b):
             pf.box("pool_wall", "stone_white", 0.0, sy * (POOL_L / 2.0 + 12.0), 0.0, 68.0, POOL_W + 48.0, 24.0)
             pf.box("pool_coping", "plinth_cap", 0.0, sy * (POOL_L / 2.0 + 12.0), 68.0, 76.0, POOL_W + 64.0, 40.0)
         pf.box("pool_wall", "stone_white", -POOL_W / 2.0 - 12.0, 0.0, 0.0, 68.0, 24.0, POOL_L + 48.0)
-        pf.box("pool_coping", "plinth_cap", -POOL_W / 2.0 - 12.0, 0.0, 68.0, 76.0, 40.0, POOL_L + 64.0)
-        pf.box("pool_curb", "stone_white", POOL_W / 2.0 + 9.0, 0.0, 0.0, 18.0, 18.0, POOL_L + 48.0)
+        # west coping butt-jointed between the side copings (pass 486: the corners overlapped, coplanar tops)
+        pf.box("pool_coping", "plinth_cap", -POOL_W / 2.0 - 12.0, 0.0, 68.0, 76.0, 40.0, POOL_L - 16.0)
+        # curb ends butt the side walls' inner faces (was flush with their outer faces: coplanar end faces)
+        pf.box("pool_curb", "stone_white", POOL_W / 2.0 + 9.0, 0.0, 0.0, 18.0, 18.0, POOL_L)
         pf.box("pool_glass", "rail_glass", POOL_W / 2.0 + 16.0, 0.0, 6.0, 64.0, 8.0, POOL_L - 20.0)
-        pf.box("pool_water", "water", 0.0, 0.0, 14.0, 56.0, POOL_W + 24.0, POOL_L - 24.0)
+        for gi in range(7):     # steel clamps over the glass edge, on the curb
+            gy = -POOL_L / 2.0 + 125.0 + gi * (POOL_L - 250.0) / 6.0
+            pf.box("pool_clamp", "steel", POOL_W / 2.0 + 16.0, gy, 56.0, 68.0, 14.0, 10.0)
+        # water flush with the west wall face, the glass face and both end walls (pass 486: it stopped
+        # 12 cm short of the end walls and overlapped the west wall)
+        pf.box("pool_water", "water", 6.0, 0.0, 14.0, 56.0, POOL_W + 12.0, POOL_L)
+        # dark tile waterline bands straddling the surface on the three walled sides, butt at the corners
+        pf.box("pool_waterline", "tile_dark", 0.0, -POOL_L / 2.0 + 1.0, 44.0, 62.0, POOL_W - 4.0, 2.0)
+        pf.box("pool_waterline", "tile_dark", 0.0, POOL_L / 2.0 - 1.0, 44.0, 62.0, POOL_W - 4.0, 2.0)
+        pf.box("pool_waterline", "tile_dark", -POOL_W / 2.0 + 1.0, 0.0, 44.0, 62.0, 2.0, POOL_L - 4.0)
         pf.box("pool_entrystep", "basin_tile", 0.0, -POOL_L / 2.0 + 180.0, 14.0, 58.0, POOL_W - 60.0, 330.0)
-        pf.box("pool_bench", "basin_tile", -POOL_W / 2.0 + 130.0, 0.0, 14.0, 44.0, 120.0, POOL_L - 500.0)
+        pf.box("pool_entrystep", "basin_tile", 0.0, -POOL_L / 2.0 + 405.0, 14.0, 38.0, POOL_W - 60.0, 120.0)
+        # submerged bench flush against the west wall (pass 486: it floated 70 cm off the wall)
+        pf.box("pool_bench", "basin_tile", -POOL_W / 2.0 + 60.0, 0.0, 14.0, 44.0, 120.0, POOL_L - 500.0)
+        # stainless ladder over the north coping: rails, rungs and grab bars back to the coping top
+        for sx_ in (-28.0, 28.0):
+            rod_between(pf, "pool_ladder", "steel", (sx_, POOL_L / 2.0 - 18.0, 14.0), (sx_, POOL_L / 2.0 - 18.0, 84.0), 2.5)
+            rod_between(pf, "pool_ladder", "steel", (sx_, POOL_L / 2.0 - 18.0, 84.0), (sx_, POOL_L / 2.0 + 20.0, 84.0), 2.5)
+            rod_between(pf, "pool_ladder", "steel", (sx_, POOL_L / 2.0 + 20.0, 84.0), (sx_, POOL_L / 2.0 + 20.0, 76.0), 2.5)
+        for lz in (30.0, 46.0, 62.0, 78.0):
+            rod_between(pf, "pool_rung", "steel", (-28.0, POOL_L / 2.0 - 18.0, lz), (28.0, POOL_L / 2.0 - 18.0, lz), 2.5)
         # loungers and side tables either side of the water, each checked clear before it is queued
         for sx in (-1.0, 1.0):
             for yy in (-480.0, 480.0):
@@ -1086,8 +1403,9 @@ def build_roof_pool_and_garden(clear, rng, deck, idx, b):
         sign_totem(pf, 0.0, -POOL_L / 2.0 - 300.0, 0.0, name, yaw=-90.0, face_yaw=0.0, panel_w=340.0)
         pf.light("pool_light", 0.0, 0.0, 250.0, 550.0, 1600.0)
         # string lights under the existing pergola beams, post to post at both ends (deck-frame coords minus
-        # the pool offset, since the strings are queued in the pool frame pf)
-        perg_w, perg_d = deck["w"] - 800.0, deck["d"] - 800.0
+        # the pool offset, since the strings are queued in the pool frame pf); the roof pergola is built
+        # dt-800 by wt-800 on a deck of dt+70 by wt+70, so its posts sit 870 inside the deck (pass 486)
+        perg_w, perg_d = deck["w"] - 870.0, deck["d"] - 870.0
         for sy in (-1.0, 1.0):
             string_lights(pf, -(perg_w / 2.0 - 8.0) - ox, sy * (perg_d / 2.0 - 8.0) - oy, 262.0,
                           (perg_w / 2.0 - 8.0) - ox, sy * (perg_d / 2.0 - 8.0) - oy, 262.0, sag=48.0, bulbs=9)
@@ -1164,6 +1482,7 @@ def write_ride(points_world, top, exit_pt, width=96.0):
 
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run with the old build intact
+    load_meshes()               # likewise: real kit meshes load (or fall back) before the old build comes down
     gone = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         ea.destroy_actor(a)
