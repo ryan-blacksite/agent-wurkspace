@@ -42,6 +42,13 @@ finial, cafe tables get a rim, collar and candle with an eight-panel umbrella an
 and bands, awnings get scalloped hems, cars get mirrors, grilles, plates and shut lines, garage ramps get guard rails,
 stadium stands get aisle stairs and armrests, and every plinth gets a shadow gap under its cap.
 
+Dec 13 fix pass (job 199 `fix_pass_r2_sports`, same prefix sptx_, same folder City/Ring2/Sports, edits this script
+in place). SWARM.md's finding, word for word: "The aquatic hall's new inner side-wall panes are offset along local y,
+which runs along the hall on the turned long walls, so they sit inside the outer glass. Offset them along local x,
+toward the hall, to leave a real double-glazing gap." The aquatic hall's long-wall inner panes now offset 7 cm along
+wf local x, toward the hall, so each stands clear of its outer pane with a real air gap instead of hiding inside it.
+Nothing else moves.
+
 The Sports Quarter it builds (job 114):
 
 SWARM.md job table, row 114, word for word:
@@ -1685,8 +1692,9 @@ def build_aquatic(b, clear, rng, block, name):
     for sy in (-1.0, 1.0):
         wf = f.sub(0.0, sy * HW, 90.0 if sy > 0 else -90.0)   # face +-y: the long wall closes the side, along the hall
         wf.box("aq_glass", "glass", 0.0, 0.0, 12.0, wall_h - 6.0, 4.0, L - 80.0)
-        # the inner pane sits 7 cm inside the outer one (wf local y is inward for both walls)
-        wf.box("aq_glass_in", "glass", 0.0, 7.0 if sy > 0 else -7.0, 12.0, wall_h - 6.0, 2.0, L - 80.0)
+        # wf local y runs along the hall, so the inner pane offsets along wf local x, toward the hall: inward is
+        # -x on both walls (wf is turned +-90 from the hall, so wf x is the hall's y), leaving a real air gap
+        wf.box("aq_glass_in", "glass", -7.0, 0.0, 12.0, wall_h - 6.0, 2.0, L - 80.0)
         x = -L / 2.0 + 40.0
         while x < L / 2.0 - 30.0:
             wf.box("aq_mullion", "mullion", 5.0, x, 8.0, wall_h, 8.0, 8.0)
