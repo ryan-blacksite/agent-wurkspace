@@ -29,6 +29,11 @@ through):
   outdoor work pods: a glass-and-steel one-person pod with a stone floor, a desk, a monitor, a task chair, a power
       bollard, a whiteboard, a planted roof with roof plant, an outside availability sign and a planter, one per block.
 
+Fix job 163 (`fix_r2_techpark_life`, Dec 13, edited in place): the scooter dock bay/edge markings are 0.6 cm thick (the
+0.4 cm paint was dropped by Batch.box, which skips anything under 0.5 cm); the bus shelter's ad assembly sits inside the
++y glass side wall instead of running through it; the shelter bin and the work pod's planter also moved clear of their
+glass side walls (same overlap, found on the bug pass). Nothing else was moved.
+
 Rules this script keeps:
 - Additions only. At the start it destroys only actors whose label starts with `tcpl_`, and nothing else. It never
   moves, rotates, rescales, re-materials, hides or edits any existing actor. Its "Removes" is nothing and its hide
@@ -621,9 +626,10 @@ def scooter_dock(b, clear, f, lx, ly, yaw, brand, block):
     sf = Frame(b, sx, sy, top, fyaw)
     sf.box("dock_pad", "pavers", 0.0, 0.0, base - top, 0.0, w, d)
     for s in (-1.0, 1.0):
-        sf.box("dock_edge", "paint_white", 0.0, s * (d / 2.0 - 8.0), 0.0, 0.4, w, 16.0)
+        # 0.6 cm, not 0.4: Batch.box drops anything under 0.5 cm, so 0.4 cm markings never appeared (fix job 163)
+        sf.box("dock_edge", "paint_white", 0.0, s * (d / 2.0 - 8.0), 0.0, 0.6, w, 16.0)
     for i in range(6):
-        sf.box("dock_bay", "paint_white", 0.0, -d / 2.0 + 60.0 + i * 100.0, 0.0, 0.4, w - 40.0, 3.0)
+        sf.box("dock_bay", "paint_white", 0.0, -d / 2.0 + 60.0 + i * 100.0, 0.0, 0.6, w - 40.0, 3.0)
     for i in range(5):
         scooter(sf, 0.0, -200.0 + i * 100.0, 0.0, ("white", "pale", "white")[i % 3])
     kf = sf.sub(0.0, 265.0)
@@ -686,16 +692,18 @@ def bus_shelter(b, clear, f, lx, ly, yaw, route, ad, block):
     sf.box("sh_route_panel", "glowwhite", -95.8, -230.0, 88.0, 212.0, 1.6, 50.0)
     sf.text("sh_route_text", route, -94.5, -230.0, 190.0, 10.0, (28, 34, 44), yaw=0.0)
     sf.text("sh_route_sub", "NEXT 4 MIN", -94.5, -230.0, 165.0, 7.5, (40, 46, 56), yaw=0.0)
-    # ad panel (double-sided) on a stone base
-    sf.box("sh_ad_base", "granite", 0.0, 260.0, 0.0, 12.0, 20.0, 116.0)
-    sf.box("sh_ad_frame", "black", 0.0, 260.0, 12.0, 224.0, 16.0, 110.0)
+    # ad panel (double-sided) on a stone base, kept inside the +y glass side wall (glass at y 290, base 116 deep)
+    ad_y = 225.0
+    sf.box("sh_ad_base", "granite", 0.0, ad_y, 0.0, 12.0, 20.0, 116.0)
+    sf.box("sh_ad_frame", "black", 0.0, ad_y, 12.0, 224.0, 16.0, 110.0)
     for s in (-1.0, 1.0):
-        sf.box("sh_ad_face", "glowwhite", s * 9.2, 260.0, 20.0, 220.0, 1.2, 100.0)
-        sf.box("sh_ad_color", "glowcool" if s > 0 else "glowwarm", s * 9.9, 260.0, 52.0, 210.0, 0.8, 92.0)
-        sf.text("sh_ad_text", ad, s * 10.4, 260.0, 178.0, 9.5, (245, 248, 250), yaw=0.0 if s > 0 else 180.0)
-        sf.text("sh_ad_sub", "MERIDIAN TECH PARK", s * 10.4, 260.0, 112.0, 6.5, (30, 36, 44),
+        sf.box("sh_ad_face", "glowwhite", s * 9.2, ad_y, 20.0, 220.0, 1.2, 100.0)
+        sf.box("sh_ad_color", "glowcool" if s > 0 else "glowwarm", s * 9.9, ad_y, 52.0, 210.0, 0.8, 92.0)
+        sf.text("sh_ad_text", ad, s * 10.4, ad_y, 178.0, 9.5, (245, 248, 250), yaw=0.0 if s > 0 else 180.0)
+        sf.text("sh_ad_sub", "MERIDIAN TECH PARK", s * 10.4, ad_y, 112.0, 6.5, (30, 36, 44),
                 yaw=0.0 if s > 0 else 180.0)
-    litter_bin(sf, 0.0, -275.0, 0.0)
+    # inside the -y glass side wall (y -290): a bin at -275 with its 32 cm body reached -307 through the glass
+    litter_bin(sf, 0.0, -250.0, 0.0)
     sf.light("sh_light", -20.0, 0.0, 250.0, 260.0, 900.0, (235, 230, 215))
     bump("bus shelters")
     return True
@@ -801,7 +809,8 @@ def work_pod(b, clear, f, lx, ly, yaw, name, block):
     pf.text("pod_sign_text", name, 163.0, 0.0, 258.0, 9.0, (28, 34, 44), yaw=0.0)
     pf.box("pod_sign_dot", "glowwarm", 161.0, 46.0, 246.0, 254.0, 1.0, 8.0)
     pf.box("pod_threshold", "granite", 160.0, 0.0, 0.0, 6.5, 20.0, 80.0)
-    planter_box(pf, 80.0, -140.0, 6.0, length=100.0, width=40.0, flowers="flower_white")
+    # inside the -y glass side wall (y -185): at ly -140 the 100 cm planter ran -190..-90 through the glass
+    planter_box(pf, 80.0, -120.0, 6.0, length=100.0, width=40.0, flowers="flower_white")
     pf.light("pod_light", 0.0, 0.0, 270.0, 220.0, 700.0, (240, 235, 220))
     bump("work pods")
     return True
