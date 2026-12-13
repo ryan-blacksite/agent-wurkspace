@@ -437,17 +437,18 @@ def in_block(block, x0, x1, y0, y1, keep=0.0):
     return x0 >= bx0 + keep and x1 <= bx1 - keep and y0 >= by0 + keep and y1 <= by1 - keep
 
 
-def find_lot(clear, block, spots, w, d, h, yaw, what, slope=None, margin=50.0, keep=0.0):
-    """The first of spots (x, y) where a w x d footprint (turned yaw), its plinth rim and its height are clear and
-    stand on ground that varies by no more than slope. None (logged) if none fits."""
+def find_lot(clear, block, spots, w, d, h, yaw, what, slope=None, margin=50.0, keep=0.0, apron=0.0):
+    """The first of spots (x, y) where a w x d footprint (turned yaw), its plinth rim (plus any apron, for parts
+    that reach past it) and its height are clear and stand on ground that varies by no more than slope. None
+    (logged) if none fits."""
     slope = OP.SLOPE_BUILD if slope is None else slope
     reasons = {}
     for cx, cy in spots:
-        x0, x1, y0, y1 = rect_bounds(cx, cy, w + 2 * RIM, d + 2 * RIM, yaw)
+        x0, x1, y0, y1 = rect_bounds(cx, cy, w + 2 * (RIM + apron), d + 2 * (RIM + apron), yaw)
         if not in_block(block, x0, x1, y0, y1, keep):
             reasons["outside the block"] = reasons.get("outside the block", 0) + 1
             continue
-        gs = sample_ground(clear, cx, cy, w + 2 * RIM, d + 2 * RIM, yaw)
+        gs = sample_ground(clear, cx, cy, w + 2 * (RIM + apron), d + 2 * (RIM + apron), yaw)
         if gs is None:
             why = "no ground"
         elif gs[1] - gs[0] > slope:
@@ -457,7 +458,8 @@ def find_lot(clear, block, spots, w, d, h, yaw, what, slope=None, margin=50.0, k
             base = mx + Z_STEP
             why = clear.blocked_by(x0, x1, y0, y1, mn - PLINTH_BELOW, base + h, margin=margin)
             if why is None:
-                return {"cx": cx, "cy": cy, "mn": mn, "mx": mx, "base": base, "w": w, "d": d, "h": h, "yaw": yaw}
+                return {"cx": cx, "cy": cy, "mn": mn, "mx": mx, "base": base, "w": w, "d": d, "h": h, "yaw": yaw,
+                        "apron": apron}
             why = f"blocked by {why}"
         reasons[why] = reasons.get(why, 0) + 1
     detail = "; ".join(f"{k} ({v} spots)" for k, v in sorted(reasons.items())) or "no spot"
@@ -466,7 +468,8 @@ def find_lot(clear, block, spots, w, d, h, yaw, what, slope=None, margin=50.0, k
 
 
 def claim_site(clear, s, margin=0.0):
-    x0, x1, y0, y1 = rect_bounds(s["cx"], s["cy"], s["w"] + 2 * (RIM + margin), s["d"] + 2 * (RIM + margin), s["yaw"])
+    x0, x1, y0, y1 = rect_bounds(s["cx"], s["cy"], s["w"] + 2 * (RIM + s["apron"] + margin),
+                                 s["d"] + 2 * (RIM + s["apron"] + margin), s["yaw"])
     clear.claim(x0, x1, y0, y1, s["mn"] - PLINTH_BELOW, s["base"] + s["h"])
 
 
@@ -538,15 +541,13 @@ def pave_block(b, clear, block):
             stack.extend(_quarters(ax0, ax1, ay0, ay1, depth))
             continue
         why = clear.blocked_by(ax0, ax1, ay0, ay1, mn - 40.0, mx + 25.0, margin=0.0)
-        if why is not None:
-            if split:
-                stack.extend(_quarters(ax0, ax1, ay0, ay1, depth))
-            else:
-                skipped += 1
+        if why is not None and split:
+            stack.extend(_quarters(ax0, ax1, ay0, ay1, depth))
             continue
+        # a small leaf that is partly blocked still gets its clear tiles: _lay_tiles checks each one
         n += _lay_tiles(b, clear, ax0, ax1, ay0, ay1, rx0, rx1, ry0, ry1)
     bump("paving tiles", n)
-    log(f"{block}: {n} paving tiles laid, {skipped} smallest cells left unpaved")
+    log(f"{block}: {n} paving tiles laid, {skipped} cells with no ground left unpaved")
 
 
 def _quarters(ax0, ax1, ay0, ay1, depth):
@@ -882,7 +883,12 @@ def build_shell(b, clear, group, index):
     if len(zs) < 10:
         log(f"skip shell over {label}: no ground round it ({len(zs)} samples)")
         return None
-    zmin, zmax = min(zs), max(zs)
+    zmed = sorted(zs)[len(zs) // 2]                    # a neighbour's roof can be a sample: keep the band round it
+    near = [z for z in zs if abs(z - zmed) <= 350.0]
+    if len(near) < 6:
+        log(f"skip shell over {label}: ground samples disagree ({min(zs):.0f}..{max(zs):.0f})")
+        return None
+    zmin, zmax = min(near), max(near)
     if zmax - zmin > 700.0:
         log(f"skip shell over {label}: ground varies {zmax - zmin:.0f} cm round it")
         return None
@@ -908,6 +914,12 @@ def build_shell(b, clear, group, index):
     why = blocked_except(clear, q, skips)
     if why is not None:
         log(f"skip shell over {label}: its entrance apron is blocked by {why}")
+        return None
+    # the roof deck and roof plant span the whole interior: nothing tall may stand between the wrapped boxes
+    q = (bx0, bx1, by0, by1, top - 45.0, top + 110.0)
+    why = blocked_except(clear, q, skips)
+    if why is not None:
+        log(f"skip shell over {label}: its roof is blocked by {why}")
         return None
     local = Batch()
     f = Frame(local, cx, cy, base, yaw)
@@ -1311,16 +1323,17 @@ def build_sprint(f, clear, rng, name):
     # long jump: runway along the pad's north side, board, then the sand pit at the east end
     f.box("jump_runway", "track", W / 2.0 - 1600.0, 400.0, 0.0, 1.0, 1440.0, 122.0)
     f.box("jump_board", "line_white", W / 2.0 - 880.0, 400.0, 1.0, 3.0, 20.0, 122.0)
-    f.box("jump_pit", "sand", W / 2.0 - 500.0, 400.0, -16.0, -2.0, 700.0, 290.0)
+    f.box("jump_pit", "sand", W / 2.0 - 500.0, 400.0, 0.0, 6.0, 700.0, 290.0)
     for s in (-1.0, 1.0):
-        f.box("jump_kerb", "plinth_cap", W / 2.0 - 500.0, 400.0 + s * 155.0, -16.0, 2.0, 740.0, 20.0)
+        f.box("jump_kerb", "plinth_cap", W / 2.0 - 500.0, 400.0 + s * 155.0, 0.0, 10.0, 740.0, 20.0)
+        f.box("jump_kerb", "plinth_cap", W / 2.0 - 500.0 + s * 370.0, 400.0, 0.0, 10.0, 20.0, 290.0)
     # start blocks and a timing mast
     for k in range(4):
         f.box("start_block", "dark_metal", -W / 2.0 + 320.0, -280.0 + 70.0 + k * 140.0, 0.0, 18.0, 30.0, 60.0,
               pitch=18.0)
     f.cyl("timing_mast", "steel", W / 2.0 - 80.0, -360.0, 0.0, 500.0, 6.0)
     f.box("timing_head", "dark_metal", W / 2.0 - 80.0, -360.0, 500.0, 540.0, 24.0, 80.0)
-    f.box("timing_face", "screen", W / 2.0 - 95.0, -360.0, 505.0, 535.0, 2.0, 60.0)
+    f.box("timing_face", "screen", W / 2.0 - 93.0, -360.0, 505.0, 535.0, 2.0, 60.0)
     pylon_sign(f, -W / 2.0 + 100.0, -D / 2.0 + 100.0, 0.0, name.upper(), "400 M STRAIGHT")
     bump("sprint straights")
 
@@ -1367,9 +1380,9 @@ def build_fountain(f, clear, rng, name):
     f.cyl("fount_basin", "granite", 0.0, 0.0, 8.0, 28.0, R - 40.0)
     f.cyl("fount_water", "water", 0.0, 0.0, 28.0, 31.0, R - 60.0)
     f.cyl("fount_stem", "stone_white", 0.0, 0.0, 28.0, 160.0, 60.0)
-    f.cyl("fount_bowl", "stone_white", 0.0, 0.0, 150.0, 180.0, 180.0, ry=180.0)
+    f.cyl("fount_bowl", "stone_white", 0.0, 0.0, 150.0, 170.0, 180.0, ry=180.0)
     ring_wall(f, "fount_bowl_lip", "stone_white", 175.0, 20.0, 170.0, 190.0, n=16)
-    f.cyl("fount_bowl_water", "water", 0.0, 0.0, 178.0, 180.0, 160.0)
+    f.cyl("fount_bowl_water", "water", 0.0, 0.0, 170.0, 172.0, 160.0)
     f.cyl("fount_finial", "brass", 0.0, 0.0, 180.0, 230.0, 12.0)
     for k in range(8):
         a = k * 45.0
@@ -1384,24 +1397,24 @@ def build_fountain(f, clear, rng, name):
 
 
 # ================================================================== facilities table and fitting
-# (key, w, d, clearance height, block keep, max slope, builder)
+# (key, w, d, clearance height, block keep, max slope, apron past the plinth, builder)
 FACILITIES = (
-    ("pavilion", 2200.0, 1500.0, 980.0, 1500.0, 300.0, None),
-    ("tennis", 3660.0, 1830.0, 1050.0, 500.0, 150.0, build_tennis),
-    ("basket", 3400.0, 2200.0, 1050.0, 500.0, 150.0, build_basket),
-    ("padel", 2000.0, 2300.0, 700.0, 500.0, 150.0, build_padel),
-    ("half_court", 1600.0, 1400.0, 500.0, 500.0, 150.0, build_half_court),
-    ("volley", 2400.0, 1500.0, 400.0, 500.0, 150.0, build_volley),
-    ("sprint", 6100.0, 1100.0, 600.0, 500.0, 150.0, build_sprint),
-    ("gym", 1400.0, 800.0, 300.0, 500.0, 150.0, build_gym),
-    ("fountain", 1400.0, 1400.0, 260.0, 500.0, 150.0, build_fountain),
+    ("pavilion", 2200.0, 1500.0, 980.0, 1500.0, 300.0, 220.0, None),
+    ("tennis", 3660.0, 1830.0, 1050.0, 500.0, 150.0, 0.0, build_tennis),
+    ("basket", 3400.0, 2200.0, 1050.0, 500.0, 150.0, 0.0, build_basket),
+    ("padel", 2000.0, 2300.0, 700.0, 500.0, 150.0, 0.0, build_padel),
+    ("half_court", 1600.0, 1400.0, 500.0, 500.0, 150.0, 0.0, build_half_court),
+    ("volley", 2400.0, 1500.0, 400.0, 500.0, 150.0, 0.0, build_volley),
+    ("sprint", 6100.0, 1100.0, 600.0, 500.0, 150.0, 0.0, build_sprint),
+    ("gym", 1400.0, 800.0, 300.0, 500.0, 150.0, 0.0, build_gym),
+    ("fountain", 1400.0, 1400.0, 260.0, 500.0, 150.0, 0.0, build_fountain),
 )
 MAX_PER_BLOCK = 5
 
 
 def build_facilities(b, clear, block, rng):
     built = 0
-    for key, w, d, h, keep, slope, builder in FACILITIES:
+    for key, w, d, h, keep, slope, apron, builder in FACILITIES:
         if built >= MAX_PER_BLOCK:
             break
         spots = block_spots(block, w, d, keep)[:40]
@@ -1409,7 +1422,7 @@ def build_facilities(b, clear, block, rng):
             log(f"skip {key} on {block}: the block has no room for a {w / 100:.0f} x {d / 100:.0f} m lot")
             continue
         yaw = district_yaw(block)
-        s = find_lot(clear, block, spots, w, d, h, yaw, f"{key} on {block}", slope=slope, keep=keep)
+        s = find_lot(clear, block, spots, w, d, h, yaw, f"{key} on {block}", slope=slope, keep=keep, apron=apron)
         if s is None:
             continue
         local = Batch()
@@ -1512,14 +1525,14 @@ def dress_block(b, clear, block, rng):
             f = Frame(b, wx, wy, 0.0, walk)
             kind = k % 6
             if kind == 0:
-                _dress_one(clear, f, "palm", 400.0, 400.0, 760.0,
+                _dress_one(clear, f, "palm", 450.0, 450.0, 820.0,
                            lambda ff: palm(ff, rng, 0.0, 0.0, 0.0, rng.uniform(520.0, 700.0)))
             elif kind == 1:
                 _dress_one(clear, f, "tree", 420.0, 420.0, 1150.0,
                            lambda ff: tree(ff, rng, 0.0, 0.0, 0.0, rng.uniform(850.0, 1050.0)))
             elif kind == 2:
                 _dress_one(clear, f, "bench", 100.0, 170.0, 120.0,
-                           lambda ff: bench(ff, 0.0, 0.0, 0.0, normal + 180.0))
+                           lambda ff: bench(ff, 0.0, 0.0, 0.0, normal + 180.0 - walk))
             elif kind == 3:
                 _dress_one(clear, f, "lamp", 40.0, 40.0, 500.0, lambda ff: lamp_post(ff, 0.0, 0.0, 0.0))
             elif kind == 4:
@@ -1542,7 +1555,7 @@ def dress_block(b, clear, block, rng):
             u += 620.0
     # a district gateway pylon on the edge facing the district centre
     dyaw = district_yaw(block)
-    for off in (0.0, -2600.0, 2600.0, -4300.0, 4300.0):
+    for off in (0.0, -2600.0, 2600.0, -4100.0, 4100.0):
         gx, gy = rel((x0 + x1) / 2.0, (y0 + y1) / 2.0, dyaw, 4500.0 - 650.0, off)
         f = Frame(b, gx, gy, 0.0, dyaw - 90.0)
         if _dress_one(clear, f, "district sign", 170.0, 70.0, 440.0, lambda ff: district_sign(ff)):
