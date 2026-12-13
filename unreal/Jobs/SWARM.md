@@ -20,6 +20,12 @@ move or swap a built building for this. The hangout layer is jobs 265-289 (see "
 build new lots (Ring 3 191, 192, 198 and the cleanup jobs that fill empty blocks) give a good share of their new lots
 to hangout places too.
 
+**Dec 13, Ryan: apartments have to be awesome.** His words: "Apartments can't be normal apartments... they have to be
+fucking awesome to explore and have absurd amenities like lagunas/wave pools with beaches and water parks (that the user
+can actually go on). all the ridiculous amenities of the top societies in the world. And everything beautiful! LFG"
+Same add-only rule: keep every built apartment, townhome and mansion and add the amenities round and on top of them
+(jobs 290-299, "Apartment amenities" below). Slides people can actually ride are the PC's ride system, job 290.
+
 Bridget keeps the Status column up to date on main. Statuses: `open`, `claimed`, `review` (script in, Bridget
 running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Kori), `done`.
 
@@ -173,6 +179,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 287 | `hang_music` | Hangout layer (add-only): Music Row: a rooftop jazz terrace, bar patios outside the live rows, an outdoor stage lawn | `hmux_` | `City/Hangout/Music` | 196, 208 (PC order) | open |
 | 288 | `hang_cinema` | Hangout layer (add-only): Cinema Quarter: a rooftop cocktail bar, cafe patios, an outdoor screening lawn with loungers | `hcnx_` | `City/Hangout/Cinema` | 197, 263 (PC order) | open |
 | 289 | `hang_resort` | Hangout layer (add-only): Lagoon Resort (Hawaii): a swim-up bar, beach club daybeds, tiki bars, sunset cabanas | `hrsx_` | `City/Hangout/Resort` | 198 (PC order) | open |
+| 290 | `amen_rides` | Apartment amenities (add-only): Rideable water slides, lazy rivers and wave pools: the ride system that lets the player go down any slide the amenity jobs build (PC Claude session only: needs a Blueprint and the player pawn) | `amrx_` | `City/Amenities/Rides` |  | queued (PC) |
+| 291 | `amen_northwest` | Apartment amenities (add-only): Northwest apartments: rooftop infinity pools and sky gardens on the midrises, a resident lagoon with a sand beach, a slide tower | `amnwx_` | `City/Amenities/Northwest` | 38, 246 (PC order) | open |
+| 292 | `amen_neighborhoods` | Apartment amenities (add-only): Neighborhoods resort apartments: a wave pool with a beach, a lazy river, a water park slide tower, cabanas; townhome roof decks with hot tubs | `amnbx_` | `City/Amenities/Neighborhoods` | 39, 248 (PC order) | open |
+| 293 | `amen_gardens` | Apartment amenities (add-only): Garden District terrace apartments: sky garden terraces, rooftop infinity pools, a garden lagoon with a waterfall | `amgdx_` | `City/Amenities/Gardens` | 115, 253 (PC order) | open |
+| 294 | `amen_hillside` | Apartment amenities (add-only): Hillside villas: cliff-edge infinity pools, a grotto pool under a waterfall, a slide down the slope into a splash pool | `amhlx_` | `City/Amenities/Hillside` | 117, 251 (PC order) | open |
+| 295 | `amen_estates` | Apartment amenities (add-only): The Estates: infinity and swim-up pools on the mansion lots, a private beach club lagoon with slides in the estate park | `amesx_` | `City/Amenities/Estates` | 193, 264 (PC order) | open |
+| 296 | `amen_lakeside` | Apartment amenities (add-only): Lakeside lofts: floating pool decks on the lake, a slide off the boathouse into the water, a lakeside beach | `amlkx_` | `City/Amenities/Lakeside` | 191 (PC order) | open |
+| 297 | `amen_uptown` | Apartment amenities (add-only): Uptown luxury towers: rooftop infinity pools with glass edges, sky lounges, a rooftop helipad club | `amupx_` | `City/Amenities/Uptown` | 35, 237 (PC order) | open |
+| 298 | `amen_downtown` | Apartment amenities (add-only): Downtown residential and real buildings (bldk_, entx_, hqk_ copies): rooftop pools, sky gardens, roof cabanas | `amdtx_` | `City/Amenities/Downtown` | 23, 265 (PC order) | open |
+| 299 | `amen_waterpark` | Apartment amenities (add-only): A public water park by the Lagoon Resort: a big wave pool with a beach, a lazy river, six or more slide towers, kids' splash zone | `amwpx_` | `City/Amenities/Waterpark` | 198 (PC order) | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -638,6 +654,39 @@ Rules for every hangout job:
 - **287 `hang_music`** (`hang_music.py`): Music Row: a rooftop jazz terrace, bar patios outside the live rows, an outdoor stage lawn.
 - **288 `hang_cinema`** (`hang_cinema.py`): Cinema Quarter: a rooftop cocktail bar, cafe patios, an outdoor screening lawn with loungers.
 - **289 `hang_resort`** (`hang_resort.py`): Lagoon Resort (Hawaii): a swim-up bar, beach club daybeds, tiki bars, sunset cabanas.
+
+### Apartment amenities (290-299, Dec 13): add-only
+
+Ryan's apartment rule (top of this file): over-the-top amenities people can explore and use, everything beautiful.
+Every rule of the hangout layer (265-289) holds here too: additions only, your own prefix, `Clearance`, no people, no
+real brands, logs, self-review passes, no final pass. On top of that:
+- **Water that reads as water:** the city's water material, tiled or stone pool edges, steps and ledges you can see
+  under the surface, sand beaches that slope into the water, wet-edge darkening. Never water hidden inside a solid deck
+  (see fix 264).
+- **The amenities of the richest places in the world:** lagoons and wave pools with beaches, slide towers, lazy rivers,
+  rooftop and cliff-edge infinity pools with glass edges, swim-up bars, sky gardens, cabanas, daybeds, fire pits,
+  palms, lifeguard stands, beach club lounges. Bright slide colours on steel towers with stairs to the top and a splash
+  pool at each exit.
+- **Rooftop pools:** only on flat free roofs at least 15 m x 15 m, found the way `city_rooftops.py` finds roofs, 4 m
+  from rooftop plant, cranes, helipads and hatches, never on Ryan's tower.
+- **Rides (for job 290):** for every slide or lazy river, write its centreline to `unreal/Content/Rides/<prefix><n>.json`
+  (points in cm along the middle of the water channel, tube or flume width, `top` and `exit` points), and put an actor
+  labelled `<prefix>ride_<n>` with the tag `WurkRide` at the top of the slide. The geometry is the worker's job; making
+  it rideable is the PC's.
+
+- **290 `amen_rides` (PC Claude session only):** the ride system. Walking into a `WurkRide` actor at a slide top
+  carries the player down the slide's centreline from its json at a believable speed (tilting on the bends) and drops
+  them into the splash pool; lazy rivers float the player along; wave pools push gently. The player can step off at
+  the exit. It must work for every json in `unreal/Content/Rides/`, so new slides become rideable with no extra code.
+- **291 `amen_northwest`** (`amen_northwest.py`): Northwest apartments: rooftop infinity pools and sky gardens on the midrises, a resident lagoon with a sand beach, a slide tower.
+- **292 `amen_neighborhoods`** (`amen_neighborhoods.py`): Neighborhoods resort apartments: a wave pool with a beach, a lazy river, a water park slide tower, cabanas; townhome roof decks with hot tubs.
+- **293 `amen_gardens`** (`amen_gardens.py`): Garden District terrace apartments: sky garden terraces, rooftop infinity pools, a garden lagoon with a waterfall.
+- **294 `amen_hillside`** (`amen_hillside.py`): Hillside villas: cliff-edge infinity pools, a grotto pool under a waterfall, a slide down the slope into a splash pool.
+- **295 `amen_estates`** (`amen_estates.py`): The Estates: infinity and swim-up pools on the mansion lots, a private beach club lagoon with slides in the estate park.
+- **296 `amen_lakeside`** (`amen_lakeside.py`): Lakeside lofts: floating pool decks on the lake, a slide off the boathouse into the water, a lakeside beach.
+- **297 `amen_uptown`** (`amen_uptown.py`): Uptown luxury towers: rooftop infinity pools with glass edges, sky lounges, a rooftop helipad club.
+- **298 `amen_downtown`** (`amen_downtown.py`): Downtown residential and real buildings (bldk_, entx_, hqk_ copies): rooftop pools, sky gardens, roof cabanas.
+- **299 `amen_waterpark`** (`amen_waterpark.py`): A public water park by the Lagoon Resort: a big wave pool with a beach, a lazy river, six or more slide towers, kids' splash zone.
 
 ### Ring 2: new districts (112-118)
 The city's second ring, laid out in `outskirts_plan.py` (`COLS_RING2`, `ROWS_RING2`, `RING2_AVENUES`,
