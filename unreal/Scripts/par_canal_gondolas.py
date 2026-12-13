@@ -16,7 +16,7 @@ so allow_water is on and the corridor rectangle below is what keeps the job insi
 - Eight painted gondolas, two in each stretch of canal between job 71's bridges (stretches split by the
   west mouth, the two planned mid-block footbridges, Lumen Avenue and the east mouth), one moored against
   each bank, bows alternating east/west. Each is a lofted double-ended hull built here the way
-  bay_boats_detail.py lofts its yachts (16 stations, upswept sheer and rocker, black deck, gold sheer rail),
+  bay_boats_detail.py lofts its yachts (30 stations, upswept sheer and rocker, black deck, gold sheer rail),
   with a cockpit coaming, passenger sofa and two armchairs, a raised gondolier platform aft, the steel
   ferro at the bow, a stern risso and oar, rope fenders on the bank side, a lit stern lantern and a warm
   point light. Hull colours rotate: oxblood, teal, navy, ivory, black, plum gloss.
@@ -29,11 +29,35 @@ so allow_water is on and the corridor rectangle below is what keeps the job insi
 - Two stone footbridges at job 71's planned mid-block spans (x 27400..28000 between blocks SW/NW and
   x 35800..36400 from the globe block NE to SE): stepped stone decks (four 22 cm rises to a flat crown)
   on corbelled arch slabs over the water, solid stone parapets with cap stones following the steps,
-  lantern globes on steel posts at the crown and a warm light under the arch, lit name signs on both
+  brass lantern posts with glass globes at the crown and a warm light under the arch, lit name signs on both
   faces ("WEST CANAL BRIDGE" / "EAST CANAL BRIDGE", invented names, no brands).
 - A cafe cluster at each landing on the promenade behind the steps (round table, two chairs facing their
   table, a market umbrella, a stone planter with a shrub), keeping at least 4 m of walking lane clear
   between the water's edge and the tables on the 10 m promenades.
+
+Photoreal pass (job 597, edits this script in place, same pcgx_ prefix and folder; every placement kept
+unless listed here):
+- the gondola hull is smoothed: 30 stations and a 13-point elliptical section (was 18 stations of 7
+  points), and both ends are closed with a fan cap to a pointed stem (they were open rings).
+- engine-cube furnishings give way to kit meshes and rounded parts: the cafe tables are the real
+  SM_Hrtx_DtableTop/DtablePed marble-top pedestal tables, the cafe chairs the real
+  SM_Hrtx_DchairFabric/DchairSteel dining chairs, the umbrellas the real SM_Hrtx_UmbBase/UmbPole/UmbCanopy
+  market umbrella, and the planters SM_Hrtx_PlanterStone/PlanterCope/PlanterSoil; the gondola cushions
+  are rounded ellipsoid pads with gold buttons, its coaming a brass-capped bullnose, its fenders
+  rope-wrapped, its lantern a brass-framed frosted-glass housing with a lit core.
+- every flat-colour material except the six hull paints is replaced by an existing textured kit material
+  from main (granite, pale and mid stone, marble, black marble, brass, gold, chrome, glass, velvet and
+  woven fabrics); the six hull paints stay gloss paint, no browns.
+- bug fixes: the landing treads were three nested boxes filling the same space (now three tiled treads
+  with cheek walls and a brass handrail); the bridge arch slabs poked into the deck slabs and the
+  abutments into the landings (every layer now butts with a 1 cm joint); the striped pole's colour bands
+  were solid cylinders inside the shaft (now the shaft is built as alternating painted segments); the
+  cafe planter was built 20 cm outside its checked and claimed box; the gondola deck winding check
+  flipped the hull as well as the deck (they are now checked and flipped separately).
+- moves (all logged at the call): the cafe clusters move 60 cm back from the water (centre ly 1560 ->
+  1620) so the real 3.5 m umbrella leaves 4.4 m of walking lane at the water's edge; the cafe planter
+  moves from the east side (lx +205) to the west side (lx -190) and the umbrella from the table centre to
+  lx +110, so the pole no longer runs through the table top and pedestal.
 
 Water gating, exactly as bayx_east_life.py's canal boats work: a gondola, its steps, its poles and each
 bridge are built only where open water is traced in the band (a short trace around the bay water level,
@@ -49,13 +73,13 @@ Rules kept: additions only; destroys only pcgx_* actors at the start, hides/move
 no people, no real brands, no browns (hull, trim and furniture colours are gloss paints, gold, black,
 steel and grey-green fabrics); point lights cast no shadows; repeated parts are instanced (one actor per
 part/material/mesh); new materials and the two gondola meshes live in /Game/City/Paradise/CanalGondolas,
-everything else is reused from the street-life, grid and storefront kits already on main.
+everything else is reused from the street-life, grid, hangout and storefront kits already on main.
 
 Run in the live editor (PC session only, after jobs 42 and 71):
     py "Scripts/par_canal_gondolas.py"
 Log: par_canal_gondolas.txt next to this script. Never saves. Safe to re-run: destroys every pcgx_*
 actor first, then rebuilds to the same result.
-Units are cm, z is up. Model: Muse Ember 1.1 Free.
+Units are cm, z is up. Model: Muse Ember 1.1 Free (job 554), SubQ Savant 1.4 Free (job 597 photoreal pass).
 """
 import json
 import math
@@ -216,9 +240,11 @@ class Batch:
     def flush(self):
         n = 0
         for (mk, mesh, shadow), ts in sorted(self.q.items(), key=lambda kv: (str(kv[0][0]), kv[0][1], kv[0][2])):
-            short = mesh.split("/")[-1].replace("SM_", "") if isinstance(mesh, str) else mesh.get_name()
+            short = mesh.split("/")[-1].split(".")[0].replace("SM_", "") if isinstance(mesh, str) \
+                else mesh.get_name()
             mname = self.mats[mk].get_name() if mk else "own"
-            for pre in ("M_Pcgx_", "M_Lifex_", "M_SF_", "MI_Grid_", "M_"):
+            for pre in ("M_Pcgx_", "M_Lifex_", "M_SF_", "MI_Grid_", "M_Hrtx_", "M_CEO_", "M_Lobby_",
+                        "M_Ext_", "M_"):
                 if mname.startswith(pre):
                     mname = mname[len(pre):]
                     break
@@ -258,6 +284,20 @@ def lseg(name, mat, boat, p0, p1, r, shadow=False):
     B.seg(name, mat, a, b, r, shadow)
 
 
+def lcyl(name, mat, boat, lx, ly, z0, z1, r, shadow=True):
+    """A vertical cylinder in a gondola's frame."""
+    x, y, yaw = boat
+    wx, wy = loc(x, y, yaw, lx, ly)
+    B.cyl(name, mat, wx, wy, z0, z1, r, shadow)
+
+
+def lsph(name, mat, boat, lx, ly, z, rx, ry, rz, shadow=True):
+    """A scaled sphere in a gondola's frame (cushions, fenders, buttons)."""
+    x, y, yaw = boat
+    wx, wy = loc(x, y, yaw, lx, ly)
+    B.sph(name, mat, wx, wy, z, rx, ry, rz, yaw=yaw, shadow=shadow)
+
+
 # ------------------------------------------------------------------ plan (job 42's json)
 def load_plan():
     global WALK_Z, BAND, BRIDGE_SPANS
@@ -282,30 +322,68 @@ def load_plan():
                         (27400.0, 28000.0), (35800.0, 36400.0)]
 
 
-# ------------------------------------------------------------------ materials
-NEW_MATS = {  # key: (asset name, linear rgb, roughness, metallic) -- all gloss paint / trim, no browns
-    "hull_red": ("M_Pcgx_HullRed", (0.30, 0.020, 0.030), 0.18, 0.0),
-    "hull_teal": ("M_Pcgx_HullTeal", (0.008, 0.150, 0.160), 0.18, 0.0),
-    "hull_navy": ("M_Pcgx_HullNavy", (0.015, 0.040, 0.140), 0.18, 0.0),
-    "hull_ivory": ("M_Pcgx_HullIvory", (0.720, 0.680, 0.590), 0.24, 0.0),
-    "hull_black": ("M_Pcgx_HullBlack", (0.014, 0.014, 0.016), 0.20, 0.0),
-    "hull_plum": ("M_Pcgx_HullPlum", (0.170, 0.030, 0.130), 0.18, 0.0),
-    "gold": ("M_Pcgx_Gold", (0.520, 0.360, 0.110), 0.30, 0.9),
-    "black": ("M_Pcgx_BlackTrim", (0.014, 0.014, 0.015), 0.42, 0.2),
-    "deckgrey": ("M_Pcgx_FloorGrey", (0.300, 0.310, 0.320), 0.50, 0.0),
-    "polewhite": ("M_Pcgx_PoleWhite", (0.800, 0.800, 0.780), 0.30, 0.0),
-    "rope": ("M_Pcgx_Rope", (0.180, 0.175, 0.160), 0.85, 0.0),
-    "fabric_cream": ("M_Pcgx_FabricCream", (0.660, 0.600, 0.490), 0.90, 0.0),
-    "fabric_teal": ("M_Pcgx_FabricTeal", (0.040, 0.240, 0.260), 0.90, 0.0),
-    "fabric_ox": ("M_Pcgx_FabricOxblood", (0.300, 0.050, 0.060), 0.90, 0.0),
-}
-REUSE_MATS = {  # all verified in unreal/Content/ on main
-    "steel": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
-    "black_life": "/Game/City/StreetLife/M_Lifex_Black",
-    "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
-    "granite": "/Game/City/Grid/MI_Grid_Granite",
+# ------------------------------------------------------------------ materials and reused meshes
+CAFE_MESHES = {  # the hangout kit's real furniture (pivots at the floor, centred, chairs face +x)
+    "table_top": "/Game/City/Hangout/Downtown/SM_Hrtx_DtableTop",
+    "table_ped": "/Game/City/Hangout/Downtown/SM_Hrtx_DtablePed",
+    "chair_fabric": "/Game/City/Hangout/Downtown/SM_Hrtx_DchairFabric",
+    "chair_steel": "/Game/City/Hangout/Downtown/SM_Hrtx_DchairSteel",
+    "umb_base": "/Game/City/Hangout/Downtown/SM_Hrtx_UmbBase",
+    "umb_pole": "/Game/City/Hangout/Downtown/SM_Hrtx_UmbPole",
+    "umb_canopy": "/Game/City/Hangout/Downtown/SM_Hrtx_UmbCanopy",
+    "planter": "/Game/City/Hangout/Downtown/SM_Hrtx_PlanterStone",
+    "planter_cope": "/Game/City/Hangout/Downtown/SM_Hrtx_PlanterCope",
+    "planter_soil": "/Game/City/Hangout/Downtown/SM_Hrtx_PlanterSoil",
 }
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
+TEXT_MATS = ("/Game/City/Storefronts/M_SF_TextNeon", "/Game/City/Storefronts/M_SF_Text")
+
+REUSE_MATS = {  # every path verified in unreal/Content/ on main
+    "black": "/Game/City/StreetLife/M_Lifex_Black",
+    "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
+    "granite": "/Game/City/Grid/MI_Grid_Granite",
+    "gold": "/Game/Materials/CEO/M_CEO_Gold",
+    "brass": "/Game/Materials/Lobby/M_Lobby_Brass",
+    "chrome": "/Game/Materials/CEO/M_CEO_Chrome",
+    "glass": "/Game/Materials/M_Glass",
+    "frost": "/Game/Materials/M_Glass_Frosted",
+    "marble": "/Game/Materials/Lobby/M_Lobby_FloorMarble",
+    "black_marble": "/Game/Materials/Exterior/M_Ext_BlackMarble",
+    "velvet": "/Game/Materials/CEO/M_CEO_VelvetGold",
+    "fabric_cream": "/Game/City/Hangout/Downtown/M_Hrtx_FabricLight",
+    "fabric_teal": "/Game/City/Hangout/Downtown/M_Hrtx_FabricSlate",
+    "fabric_ox": "/Game/Materials/CEO/M_CEO_Velvet",
+    "fabric_white": "/Game/City/Hangout/Downtown/M_Hrtx_FabricWhite",
+    "deckgrey": "/Game/City/Hangout/Downtown/M_Hrtx_StoneMid",
+    "polewhite": "/Game/City/Hangout/Downtown/M_Hrtx_White",
+    "rope": "/Game/City/Hangout/Downtown/M_Hrtx_FabricSlate",
+    "stone_pale": "/Game/City/Hangout/Downtown/M_Hrtx_StonePale",
+    "stone_mid": "/Game/City/Hangout/Downtown/M_Hrtx_StoneMid",
+    "dark_stone": "/Game/City/Hangout/Downtown/M_Hrtx_DarkStone",
+    "black_metal": "/Game/City/Hangout/Downtown/M_Hrtx_BlackMetal",
+    "hrtx_steel": "/Game/City/Hangout/Downtown/M_Hrtx_Steel",
+    "white": "/Game/City/Hangout/Downtown/M_Hrtx_White",
+    "soil": "/Game/City/Hangout/Downtown/M_Hrtx_Soil",
+}
+NEW_MATS = {  # key: (asset name, linear rgb, roughness, metallic) -- gloss hull paints only, no browns
+    "hull_red": ("M_Pcgx_HullOxblood", (0.300, 0.020, 0.030), 0.16, 0.0),
+    "hull_teal": ("M_Pcgx_HullTeal", (0.006, 0.140, 0.150), 0.16, 0.0),
+    "hull_navy": ("M_Pcgx_HullNavy", (0.012, 0.035, 0.130), 0.16, 0.0),
+    "hull_ivory": ("M_Pcgx_HullIvory", (0.760, 0.760, 0.720), 0.22, 0.0),
+    "hull_black": ("M_Pcgx_HullBlack", (0.012, 0.012, 0.014), 0.18, 0.0),
+    "hull_plum": ("M_Pcgx_HullPlum", (0.150, 0.025, 0.110), 0.16, 0.0),
+}
+ALL_PATHS = tuple(REUSE_MATS.values()) + tuple(CAFE_MESHES.values())
+
+
+def preflight():
+    """Every asset this job loads is checked before any of its old actors are destroyed."""
+    missing = sorted({p for p in ALL_PATHS if not unreal.EditorAssetLibrary.does_asset_exist(p)})
+    if missing:
+        raise RuntimeError("asset(s) missing on main, nothing destroyed: " + ", ".join(missing))
+    if not unreal.EditorAssetLibrary.does_asset_exist(SHRUB):
+        log(f"WARNING: shrub mesh missing ({SHRUB}); the planters stay bare")
+    log(f"preflight: {len(set(ALL_PATHS))} mesh/material paths present")
 
 
 def flat_material(name, rgb, rough, metal):
@@ -346,8 +424,8 @@ def make_materials():
 
 # ------------------------------------------------------------------ gondola hull meshes (bay_boats_detail's loft path)
 class Geo:
-    """Triangle soup: skin shares vertices (smooth), cover gets its own strips. Winding is settled by the
-    facing check in build_meshes(), exactly as bay_boats_detail.py does it for its deck."""
+    """Triangle soup: skin shares vertices (smooth), cover gets its own strips, caps fan to an apex.
+    Winding is settled by the checks in build_meshes(), as bay_boats_detail.py does it."""
 
     def __init__(self):
         self.v, self.t = [], []
@@ -372,6 +450,21 @@ class Geo:
             a, b, c, d = self.add(p0), self.add(s0), self.add(s1), self.add(p1)
             self.t.extend([(a, b, c), (a, c, d)])
 
+    def fan(self, ring, apex, outward=1):
+        """Close an end ring (gunwale -> keel -> gunwale) with a fan to an apex. outward +1 for the bow
+        (+x), -1 for the stern: wound to match the skin under the hull's starting flip."""
+        ai = self.add(apex)
+        idx = [self.add(p) for p in ring]
+        for j in range(len(idx) - 1):
+            if outward > 0:
+                self.t.append((idx[j], idx[j + 1], ai))
+            else:
+                self.t.append((idx[j], ai, idx[j + 1]))
+        if outward > 0:
+            self.t.append((idx[-1], idx[0], ai))
+        else:
+            self.t.append((idx[-1], ai, idx[0]))
+
 
 def _sheer(x):
     """Gunwale height above the keel at local x (-540 stern .. +540 bow): flat amidships, swept up at the ends."""
@@ -392,17 +485,24 @@ def _half(x):
     return max(1.5, 72.5 * math.cos((u ** 3) * 0.94 * math.pi / 2.0))
 
 
+def _section(x):
+    """Half an elliptical hull section at x: gunwale -> keel -> gunwale, 13 shared points. Near the
+    gunwale the side is steep; the bilge rounds off toward the keel."""
+    hb, sh, ke = _half(x), _sheer(x), _keel(x)
+    pts = []
+    n = 6
+    for i in range(n + 1):
+        a = (i / n) * math.pi / 2.0
+        pts.append((x, hb * math.cos(a), ke + (sh - ke) * (1.0 - math.sin(a) ** 1.15)))
+    for i in range(n - 1, -1, -1):
+        a = (i / n) * math.pi / 2.0
+        pts.append((x, -hb * math.cos(a), ke + (sh - ke) * (1.0 - math.sin(a) ** 1.15)))
+    return pts
+
+
 def gondola_rings():
-    xs = [-548.0, -540.0, -470.0, -400.0, -325.0, -250.0, -175.0, -100.0, -35.0,
-          35.0, 100.0, 175.0, 250.0, 325.0, 400.0, 470.0, 540.0, 548.0]
-    rings = []
-    for x in xs:
-        hb, sh, ke = _half(x), _sheer(x), _keel(x)
-        mid1 = ke + 0.18 * (sh - ke)
-        mid2 = ke + 0.55 * (sh - ke)
-        rings.append([(x, hb, sh), (x, hb * 0.93, mid2), (x, hb * 0.60, mid1), (x, 0.0, ke),
-                      (x, -hb * 0.60, mid1), (x, -hb * 0.93, mid2), (x, -hb, sh)])
-    return rings
+    xs = [-548.0, -540.0] + [-540.0 + 1080.0 * i / 27.0 for i in range(1, 27)] + [540.0, 548.0]
+    return [_section(x) for x in xs]
 
 
 def build_mesh(name, geo, flip):
@@ -450,30 +550,66 @@ def _facing_sign(mesh, tol):
     return 1 if s > 0 else -1
 
 
+def _tri_normal(geo, tri, flip):
+    a, b, c = tri
+    if flip:
+        b, c = c, b
+    p, q, r = geo.v[a], geo.v[b], geo.v[c]
+    u = (q[0] - p[0], q[1] - p[1], q[2] - p[2])
+    v = (r[0] - p[0], r[1] - p[1], r[2] - p[2])
+    return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+
+
+def _hull_check(geo, flip):
+    """Pure-Python winding check for the hull (no Unreal): the starboard side must face +y, the bow
+    cap +x and the stern cap -x when the flip is right. Returns (starboard y, bow x, stern x)."""
+    ny = nx = nsx = 0.0
+    for tri in geo.t:
+        n = _tri_normal(geo, tri, flip)
+        cy = sum(geo.v[i][1] for i in tri) / 3.0
+        cx = sum(geo.v[i][0] for i in tri) / 3.0
+        if cy > 40.0 and abs(cx) < 200.0:
+            ny += n[1]
+        if min(geo.v[i][0] for i in tri) > 545.0:
+            nx += n[0]
+        if max(geo.v[i][0] for i in tri) < -545.0:
+            nsx += n[0]
+    return ny, nx, nsx
+
+
 def build_meshes():
-    """The gondola hull (skin) and deck (cover) meshes, winding-checked against the engine cube, flipped and
-    rebuilt if they face down -- bay_boats_detail.py's recipe, under this job's own asset names. The skin and
-    the cover are wound opposite ways round (the skin runs stern to bow down one side and up the other, the
-    cover runs across), so their flip flags start opposite and always flip together."""
+    """The gondola hull (skin + end caps) and deck (cover) meshes. The hull's winding is checked in plain
+    Python (starboard side out, bow cap forward, stern cap aft); the deck's is checked against the engine
+    cube and only the deck is rebuilt when it faces down (the hull's flip is independent of it)."""
     rings = gondola_rings()
     hull_g, deck_g = Geo(), Geo()
     hull_g.skin(rings)
+    hull_g.fan(rings[0], (-554.0, 0.0, (_keel(-548.0) + _sheer(-548.0)) / 2.0), outward=-1)
+    hull_g.fan(rings[-1], (554.0, 0.0, (_keel(548.0) + _sheer(548.0)) / 2.0), outward=1)
     deck_g.deck(rings)
-    deck_flip, hull_flip = False, True
+    hull_flip, deck_flip = True, False
+    ny, nx, nsx = _hull_check(hull_g, hull_flip)
+    if ny < 0.0 or nx < 0.0 or nsx > 0.0:
+        hull_flip = not hull_flip
+        ny, nx, nsx = _hull_check(hull_g, hull_flip)
+        log("gondola hull wound inward: flipped (the cap and skin are authored together)")
+    ok = ny > 0.0 and nx > 0.0 and nsx < 0.0
+    log(f"gondola hull: {len(hull_g.v)} verts/{len(hull_g.t)} tris; starboard normal y {ny:+.0f}, "
+        f"bow cap x {nx:+.0f}, stern cap x {nsx:+.0f} ({'outward' if ok else 'WRONG WAY'})")
     built = {"hull": build_mesh("SM_Pcgx_GondolaHull", hull_g, hull_flip),
              "deck": build_mesh("SM_Pcgx_GondolaDeck", deck_g, deck_flip)}
     try:
         want = _facing_sign(unreal.load_asset(CUBE), 0.01)
         got = _facing_sign(built["deck"], 40.0)
         if got != want:
-            deck_flip, hull_flip = not deck_flip, not hull_flip
-            built = {"hull": build_mesh("SM_Pcgx_GondolaHull", hull_g, hull_flip),
-                     "deck": build_mesh("SM_Pcgx_GondolaDeck", deck_g, deck_flip)}
-            log("gondola deck faced down: rebuilt both meshes with the winding flipped")
-        log(f"gondola meshes: deck facing {'matches' if _facing_sign(built['deck'], 40.0) == want else 'DOES NOT MATCH'} "
-            f"the cube (hull {len(hull_g.v)} verts/{len(hull_g.t)} tris, deck {len(deck_g.v)} verts/{len(deck_g.t)} tris)")
+            deck_flip = not deck_flip
+            built["deck"] = build_mesh("SM_Pcgx_GondolaDeck", deck_g, deck_flip)
+            got = _facing_sign(built["deck"], 40.0)
+            log("gondola deck faced down: rebuilt the deck with the winding flipped (hull unchanged)")
+        log(f"gondola deck facing {'matches' if got == want else 'DOES NOT MATCH'} the cube "
+            f"(deck {len(deck_g.v)} verts/{len(deck_g.t)} tris)")
     except Exception:  # noqa: BLE001
-        log("gondola winding check skipped (mesh could not be read back), kept the starting flips:\n"
+        log("gondola deck winding check skipped (mesh could not be read back), kept the starting flip:\n"
             + traceback.format_exc())
     for k, sm in built.items():
         log(f"made {ASSETS}/SM_Pcgx_Gondola{'' if k == 'hull' else 'Deck'}: {sm.get_path_name()}")
@@ -535,104 +671,142 @@ def build_gondola(boat, bank, hull_key, fabric_key, meshes):
     B.mesh("gondola_hull", M[hull_key], meshes["hull"].get_path_name(), tf(x, y, keel, yaw))
     B.mesh("gondola_deck", M["black"], meshes["deck"].get_path_name(), tf(x, y, keel, yaw))
     deck_z = keel + 52.0                      # flat deck amidships (sheer is level there)
-    # gold sheer rails and black rub strakes following the hull line, both sides
-    for sgn in (1, -1):
-        rail = [(lx, sgn * (_half(lx) + 1.5), keel + _sheer(lx) + 2.5)
-                for lx in (-470, -380, -290, -200, -110, -20, 70, 160, 250, 340, 430, 500)]
-        for p0, p1 in zip(rail, rail[1:]):
-            lseg("sheer_rail", M["gold"], boat, p0, p1, 3.2)
-        # rub strake sits on the hull surface at 62% of the section height (width factor 0.94 there), so it
-        # hugs the hull from the flat middle out to the upswept ends instead of floating off them
-        rub = [(lx, sgn * (_half(lx) * 0.94 + 1.2), keel + _keel(lx) + 0.62 * (_sheer(lx) - _keel(lx)))
-               for lx in (-430, -300, -170, -40, 90, 220, 350, 460)]
-        for p0, p1 in zip(rub, rub[1:]):
-            lseg("rub_strake", M["black"], boat, p0, p1, 2.6)
-    # cockpit coaming (rim round the seating well) with a gold cap, and the light grey sole inside it
-    for sgn in (1, -1):
-        lbox("coaming", M["black"], boat, -10, sgn * 52, deck_z + 9, 510, 9, 18)
-        lbox("coaming_cap", M["gold"], boat, -10, sgn * 52, deck_z + 19.5, 514, 13, 3)
-    lbox("cockpit_front", M["black"], boat, 241, 0, deck_z + 9, 9, 112, 18)
-    lbox("cockpit_front_cap", M["gold"], boat, 241, 0, deck_z + 19.5, 13, 116, 3)
-    lbox("cockpit_back", M["black"], boat, -261, 0, deck_z + 9, 9, 112, 18)
-    lbox("cockpit_back_cap", M["gold"], boat, -261, 0, deck_z + 19.5, 13, 116, 3)
-    lbox("sole", M["deckgrey"], boat, -10, 0, deck_z + 1, 490, 92, 4)
     fab = M[fabric_key]
-    # passenger sofa aft of centre, facing the bow: base, seat cushion, backrest and arms, each piece
-    # seated on the one below (sole top is deck_z+3; base embedded 1 cm into it)
-    lbox("sofa_base", M["black"], boat, -170, 0, deck_z + 11, 110, 90, 20)
-    lbox("sofa_seat", fab, boat, -163, 0, deck_z + 24, 96, 84, 7)
-    lbox("sofa_back", fab, boat, -218, 0, deck_z + 44, 14, 84, 46, pitch=10.0)
+    # gunwale: a black bullnose all along the sheer with a gold inlay, plus the black rub strake
     for sgn in (1, -1):
-        lbox("sofa_arm", fab, boat, -170, sgn * 41, deck_z + 32, 104, 8, 22)
-    # two armchairs forward of the sofa, facing the bow, with a low flower box between them (Vegas trim)
+        rail = [(lx, sgn * _half(lx), keel + _sheer(lx) + 2.0) for lx in range(-540, 541, 30)]
+        for p0, p1 in zip(rail, rail[1:]):
+            lseg("gunwale_rail", M["black"], boat, p0, p1, 4.0)
+        inlay = [(lx, sgn * _half(lx), keel + _sheer(lx) + 5.4) for lx in range(-540, 541, 30)]
+        for p0, p1 in zip(inlay, inlay[1:]):
+            lseg("gunwale_inlay", M["gold"], boat, p0, p1, 1.2)
+        rub = [(lx, sgn * (_half(lx) * 0.94 + 1.2), keel + _keel(lx) + 0.62 * (_sheer(lx) - _keel(lx)))
+               for lx in range(-540, 541, 60)]
+        for p0, p1 in zip(rub, rub[1:]):
+            lseg("rub_strake", M["black"], boat, p0, p1, 3.0)
+    # foredeck gold centre stripe from the cockpit front to the bow
+    fore = [(lx, 0.0, keel + _sheer(lx) + 0.8) for lx in range(250, 541, 30)]
+    for p0, p1 in zip(fore, fore[1:]):
+        lseg("foredeck_stripe", M["gold"], boat, p0, p1, 1.0)
+    # cockpit coaming (rim round the seating well) with a brass bullnose top, and the sole inside it
     for sgn in (1, -1):
-        lbox("chair_base", M["black"], boat, 120, sgn * 23, deck_z + 11, 62, 42, 20)
-        lbox("chair_seat", fab, boat, 126, sgn * 23, deck_z + 24, 54, 38, 7)
-        lbox("chair_back", fab, boat, 92, sgn * 23, deck_z + 42, 13, 38, 42, pitch=10.0)
+        lbox("coaming", M["black"], boat, -10, sgn * 52, deck_z + 8, 510, 8, 16)
+        lseg("coaming_brass", M["brass"], boat, (-265, sgn * 52, deck_z + 17), (245, sgn * 52, deck_z + 17), 4.0)
+    lbox("cockpit_front", M["black"], boat, 241, 0, deck_z + 8, 8, 104, 16)
+    lseg("cockpit_front_brass", M["brass"], boat, (241, -52, deck_z + 17), (241, 52, deck_z + 17), 4.0)
+    lbox("cockpit_back", M["black"], boat, -261, 0, deck_z + 8, 8, 104, 16)
+    lseg("cockpit_back_brass", M["brass"], boat, (-261, -52, deck_z + 17), (-261, 52, deck_z + 17), 4.0)
+    lbox("sole", M["deckgrey"], boat, -10, 0, deck_z + 2, 490, 92, 4)
+    for k in range(-7, 8):                      # plank seams across the sole
+        lbox("sole_seam", M["black"], boat, -10 + k * 32, 0, deck_z + 4.25, 1.2, 90, 0.5, shadow=False)
+    # passenger sofa aft of centre, facing the bow: base, rounded cushion with buttons, backrest and arms
+    lbox("sofa_base", M["black"], boat, -170, 0, deck_z + 11, 108, 88, 20)
+    lsph("sofa_seat", fab, boat, -168, 0, deck_z + 27, 48, 36, 8)
+    for k in (-1, 0, 1):
+        lsph("sofa_button", M["gold"], boat, -168 + k * 30, 0, deck_z + 34.5, 2.0, 2.0, 1.2, shadow=False)
+    lbox("sofa_back", M["black"], boat, -216, 0, deck_z + 42, 12, 86, 40, pitch=10.0)
+    lbox("sofa_backpad", fab, boat, -211, 0, deck_z + 44, 8, 82, 36, pitch=10.0)
+    lseg("sofa_backroll", M["brass"], boat, (-208, -41, deck_z + 63), (-208, 41, deck_z + 63), 4.0)
+    for sgn in (1, -1):
+        lbox("sofa_arm_base", M["black"], boat, -170, sgn * 41, deck_z + 22, 104, 8, 12)
+        lseg("sofa_arm", M["brass"], boat, (-222, sgn * 41, deck_z + 30), (-118, sgn * 41, deck_z + 30), 3.5)
+    # two armchairs forward of the sofa, facing the bow, with a low brass flower box between them
+    for sgn in (1, -1):
+        lbox("chair_base", M["black"], boat, 120, sgn * 23, deck_z + 9, 58, 38, 16)
+        lsph("chair_seat", fab, boat, 122, sgn * 23, deck_z + 22, 27, 18, 6)
+        lbox("chair_back", M["black"], boat, 94, sgn * 23, deck_z + 38, 10, 36, 36, pitch=10.0)
+        lbox("chair_backpad", fab, boat, 99, sgn * 23, deck_z + 40, 6, 32, 30, pitch=10.0)
         for a in (1, -1):
-            lbox("chair_arm", fab, boat, 120, sgn * 23 + a * 19, deck_z + 30, 58, 8, 18)
-    lbox("flower_box", M["gold"], boat, 120, 0, deck_z + 29, 52, 10, 12)
-    for sgn in (1, -1):
-        wx, wy = loc(x, y, yaw, 120, sgn * 8)
-        B.sph("flower", fab, wx, wy, deck_z + 40, 9, 9, 7)
-    # gondolier's raised platform aft (clear of the cockpit back wall), the oar shipped on its forcola post
-    lbox("stern_platform", M["black"], boat, -350, 0, deck_z + 4, 150, 84, 9)
+            lseg("chair_arm", M["brass"], boat, (96, sgn * 23 + a * 17, deck_z + 28),
+                 (146, sgn * 23 + a * 17, deck_z + 28), 3.0)
+    lbox("flower_box", M["brass"], boat, 120, 0, deck_z + 10, 52, 8, 12)
+    lbox("flower_box_rim", M["gold"], boat, 120, 0, deck_z + 16.5, 56, 11, 2)
+    for k in range(3):
+        lsph("flower", (M["fabric_white"], M["hull_red"], M["velvet"])[k], boat, 106 + k * 14, 0,
+             deck_z + 21, 4.0, 4.0, 3.5, shadow=False)
+    # gondolier's raised platform aft (clear of the cockpit back wall), the oar shipped on its forcola
+    lbox("stern_platform", M["stone_mid"], boat, -350, 0, deck_z + 4, 150, 84, 8)
+    lbox("stern_platform_trim", M["brass"], boat, -424, 0, deck_z + 8.2, 2, 84, 2)
     lseg("oar", M["black"], boat, (-235, -18, deck_z + 34), (-455, -6, keel + 92), 3.0)
-    lbox("oar_blade", M["black"], boat, -478, -4, keel + 97, 62, 15, 4, pitch=-38.0)
-    lbox("forcola", M["steel"], boat, -315, -15, deck_z + 19, 10, 6, 34, pitch=-12.0)
+    lbox("oar_blade", M["black"], boat, -478, -4, keel + 97, 62, 13, 3.5, pitch=-38.0)
+    lcyl("forcola_post", M["hrtx_steel"], boat, -315, -15, deck_z + 8, deck_z + 28, 4.0)
+    lseg("forcola_fork", M["brass"], boat, (-315, -15, deck_z + 26), (-315, -23, deck_z + 40), 2.2)
+    lseg("forcola_fork", M["brass"], boat, (-315, -15, deck_z + 26), (-315, -7, deck_z + 40), 2.2)
     # the ferro: steel prow blade with six forward teeth, a rear tooth and the doge curl on top
-    lbox("ferro_blade", M["steel"], boat, 522, 0, keel + 92, 9, 4, 102, pitch=-7.0)
+    lbox("ferro_blade", M["chrome"], boat, 524, 0, keel + 92, 8, 3.5, 102, pitch=-7.0)
     for k in range(6):
-        lbox("ferro_tooth", M["steel"], boat, 540, 0, keel + 58 + 13 * k, 34, 3.5, 7)
-    lbox("ferro_rear_tooth", M["steel"], boat, 500, 0, keel + 128, 30, 3.5, 7)
-    wx, wy = loc(x, y, yaw, 536, 0)
-    B.sph("ferro_curl", M["steel"], wx, wy, keel + 152, 17, 4.5, 21, yaw=yaw)
+        lbox("ferro_tooth", M["chrome"], boat, 541, 0, keel + 58 + 13 * k, 32, 3.0, 6)
+    lbox("ferro_rear_tooth", M["chrome"], boat, 501, 0, keel + 128, 28, 3.0, 6)
+    wx, wy = loc(x, y, yaw, 537, 0)
+    B.sph("ferro_curl", M["chrome"], wx, wy, keel + 150, 16, 4.0, 20, yaw=yaw)
     # stern risso: the upswept tail curl
-    lbox("risso", M["steel"], boat, -528, 0, keel + 96, 9, 4, 60, pitch=14.0)
-    wx, wy = loc(x, y, yaw, -540, 0)
-    B.sph("risso_curl", M["steel"], wx, wy, keel + 130, 15, 4.5, 18, yaw=yaw)
-    # rope fenders hanging on the bank side (toward the landing) and the lit stern lantern. The local ly that
-    # points at the boat's own bank flips with the yaw (cos is +1 bow-east, -1 bow-west).
+    lbox("risso", M["chrome"], boat, -529, 0, keel + 96, 8, 3.5, 60, pitch=14.0)
+    wx, wy = loc(x, y, yaw, -541, 0)
+    B.sph("risso_curl", M["chrome"], wx, wy, keel + 130, 14, 4.0, 17, yaw=yaw)
+    # rope fenders hanging on the bank side (toward the landing), each a stack of wrapped coils
     to_bank = bank * math.cos(math.radians(yaw))
-    ly = to_bank * (_half(0) + 6)
-    for lx in (-190, 170):
-        lbox("fender", M["rope"], boat, lx, ly, keel + 26, 15, 12, 44)
+    ly = to_bank * (_half(0) + 7)
+    for lx in (-230, 230):
+        lseg("fender_hang", M["rope"], boat, (lx, ly, keel + _sheer(lx)), (lx, ly, keel + 44), 1.2)
+        for k, zz in enumerate((16.0, 27.0, 38.0)):
+            lsph("fender", M["rope"], boat, lx, ly, keel + zz, 6.0, 6.0, 6.0 if k else 5.0)
+    # lit stern lantern: brass post and cap, frosted glass housing, warm core
     lx, ly2 = -395, to_bank * 30
     wx, wy = loc(x, y, yaw, lx, ly2)
-    B.cyl("lantern_post", M["steel"], wx, wy, deck_z + 6, deck_z + 78, 2.4)
-    B.sph("lantern_globe", M["bulb"], wx, wy, deck_z + 84, 8, 8, 8, shadow=False)
-    LIGHT_Q.append((f"gondola_{int(x)}_{int(y)}", wx, wy, deck_z + 84, 45.0, 550.0))
+    zl = deck_z + 78.0
+    B.cyl("lantern_post", M["brass"], wx, wy, deck_z + 8, zl - 10, 2.4)
+    B.cyl("lantern_collar", M["gold"], wx, wy, zl - 10, zl - 4, 4.0)
+    B.cyl("lantern_glass", M["frost"], wx, wy, zl - 4, zl + 12, 6.0, shadow=False)
+    B.sph("lantern_core", M["bulb"], wx, wy, zl + 4, 3.0, 3.0, 5.0, shadow=False)
+    B.cone("lantern_cap", M["brass"], wx, wy, zl + 18, 8.0, 12.0, shadow=False)
+    B.sph("lantern_finial", M["gold"], wx, wy, zl + 26.5, 2.5, 2.5, 2.5, shadow=False)
+    LIGHT_Q.append((f"gondola_{int(x)}_{int(y)}", wx, wy, zl + 4, 45.0, 550.0))
     count("gondolas")
 
 
 def build_landing(cx, bank, wet_edge, prom_z):
-    """A stone landing stair at (cx, bank): three full-height treads from the promenade down into the water,
-    butting the bank face at the traced wet edge. Checked by the caller; pieces queued here."""
+    """A stone landing stair at (cx, bank): three tiled full-height treads from the promenade into the
+    water, cheek walls and a brass handrail. Checked by the caller; pieces queued here."""
     wz = WATER_Z
-    width = 340.0
-    # treads from the water out toward the bank: (depth into the water from the bank face, top z)
-    treads = [(118.0, wz + 7.0), (80.0, wz + 17.0), (40.0, prom_z - 1.5)]
+    width = 300.0
+    # (depth into the water from the bank face, top z), shallow to deep: each tread fills its own band
+    treads = [(40.0, prom_z - 1.5), (80.0, wz + 17.0), (118.0, wz + 7.0)]
+    prev = 1.0
     for depth, top in treads:
-        # centre of this tread along y: its outer edge sits 1 cm off the bank face
-        outer = wet_edge - bank * 1.0
+        outer = wet_edge - bank * prev
         inner = wet_edge - bank * depth
         cy = (outer + inner) / 2.0
-        B.boxb("landing_tread", M["granite"], cx, cy, wz - 55.0, top, width, abs(outer - inner), shadow=True)
+        B.boxb("landing_tread", M["granite"], cx, cy, wz - 55.0, top, width, abs(outer - inner))
         count("landing_treads")
-    # a brass-ring bollard on the top tread for the mooring line (own piece, on our own tread)
+        prev = depth
+    # cheek walls either side of the treads, with a brass handrail on top of them
+    for sgn in (1, -1):
+        sx = cx + sgn * 159.0
+        B.boxb("landing_cheek", M["stone_pale"], sx, wet_edge - bank * 59.5, wz - 55.0, prom_z + 8.0, 18.0, 117.0)
+        B.cyl("landing_post", M["brass"], sx, wet_edge - bank * 10.0, prom_z + 8.0, prom_z + 96.0, 3.5)
+        B.cyl("landing_post", M["brass"], sx, wet_edge - bank * 110.0, prom_z + 8.0, prom_z + 96.0, 3.5)
+        B.seg("landing_rail", M["brass"], (sx, wet_edge - bank * 10.0, prom_z + 96.0),
+              (sx, wet_edge - bank * 110.0, prom_z + 96.0), 3.0)
+    # brass-ring bollards on the top tread for the mooring line
     by = wet_edge - bank * 22.0
-    B.cyl("landing_bollard", M["gold"], cx - 120.0, by, prom_z - 1.5, prom_z + 26.0, 7.0)
-    B.cyl("landing_bollard", M["gold"], cx + 120.0, by, prom_z - 1.5, prom_z + 26.0, 7.0)
+    for sgn in (1, -1):
+        B.cyl("landing_bollard", M["brass"], cx + sgn * 110.0, by, prom_z - 1.5, prom_z + 22.0, 6.0)
+        B.sph("landing_bollard_cap", M["gold"], cx + sgn * 110.0, by, prom_z + 26.0, 8.0, 8.0, 5.0)
     count("landings")
 
 
 def build_pole(px, py, hull_key):
-    """One striped mooring pole (palina) in the water: white shaft, three colour bands, capped top."""
+    """One striped mooring pole (palina) in the water: a white shaft built as segments with three painted
+    bands (no cylinders inside each other), a brass collar and a gold finial."""
     wz = WATER_Z
-    B.cyl("pole", M["polewhite"], px, py, wz - 170.0, wz + 182.0, 9.0)
-    for dz in (38.0, 94.0, 150.0):
-        B.cyl("pole_band", M[hull_key], px, py, wz + dz, wz + dz + 24.0, 10.6, shadow=False)
-    B.cone("pole_cap", M[hull_key], px, py, wz + 196.0, 13.0, 28.0, shadow=False)
+    z = wz - 170.0
+    for b0, b1 in ((38.0, 62.0), (94.0, 118.0), (150.0, 174.0)):
+        B.cyl("pole", M["polewhite"], px, py, z, wz + b0, 9.0)
+        B.cyl("pole_band", M[hull_key], px, py, wz + b0, wz + b1, 9.3)
+        z = wz + b1
+    B.cyl("pole", M["polewhite"], px, py, z, wz + 180.0, 9.0)
+    B.cyl("pole_collar", M["brass"], px, py, wz + 180.0, wz + 188.0, 10.5)
+    B.sph("pole_finial", M["gold"], px, py, wz + 198.0, 10.0, 10.0, 10.0)
     count("poles")
 
 
@@ -640,7 +814,8 @@ def build_pole(px, py, hull_key):
 def build_bridge(clear, bx, name, sign_words):
     """A stepped stone footbridge at job 71's planned mid-block span centred on bx. Returns True when built.
     Deck: landing slabs at promenade level, four 22 cm rises a side to a flat crown 88 cm over the
-    promenade; corbelled arch slabs under the crown over the water; solid parapets with cap stones."""
+    promenade; corbelled arch slabs under the crown over the water (1 cm joint to the deck above);
+    solid parapets with cap stones, an arch ring on each face and lit glass lanterns at the crown."""
     prom = surface(bx, BAND[1] + 150.0, WALK_Z)
     prom_s = surface(bx, BAND[0] - 150.0, WALK_Z)
     if prom is None or prom_s is None:
@@ -654,40 +829,68 @@ def build_bridge(clear, bx, name, sign_words):
     rise, crown = 22.0, prom + 88.0
     half_w = 280.0
     x0, x1 = bx - half_w - 20.0, bx + half_w + 20.0
-    z_top = crown + 92.0 + 12.0 + 130.0       # parapet + cap + lantern clearance
+    z_top = crown + 240.0
     # check box is the built geometry (landings end at y +/-1252) plus a small margin: job 44/269 pieces
     # stand off the planned span, and a generous box would reject the bridge for furniture it never touches
     if not clear_ok(clear, x0, x1, -1280.0, 1280.0, wz - 70.0, z_top, 5.0, f"{name} bridge"):
         return False
-    stone = M["granite"]
-    # abutment masses on both banks, top 2 cm under the promenade so no faces are coplanar with it
+    stone, pale = M["granite"], M["stone_pale"]
+    # abutment masses under the landings, top 1 cm under the landing slabs (no poking through them),
+    # 500 wide so the parapets (inner face +/-256) never cut into them
     for sgn in (1, -1):
-        B.boxb("bridge_abutment", stone, bx, sgn * 850.0, wz - 60.0, prom - 2.0, 2 * half_w - 20.0, 800.0)
-    # corbelled arch slabs over the water (flat stepped slabs, 14 cm thick), springing from the abutments
-    for cy_, zz in ((0.0, wz + 80.0), (-320.0, wz + 62.0), (320.0, wz + 62.0),
-                    (-640.0, wz + 44.0), (640.0, wz + 44.0)):
-        B.boxb("bridge_arch", stone, bx, cy_, zz - 18.0, zz + 14.0, 2 * half_w - 30.0, 330.0)
+        B.boxb("bridge_abutment", stone, bx, sgn * 1125.0, wz - 60.0, prom - 26.0, 500.0, 250.0)
+    # corbelled arch slabs: each top 1 cm under the deck slab above, stepping down toward the banks
+    arch = [(0.0, 500.0, prom + 61.0),
+            (375.0, 250.0, prom + 39.0), (-375.0, 250.0, prom + 39.0),
+            (625.0, 250.0, prom + 17.0), (-625.0, 250.0, prom + 17.0),
+            (875.0, 250.0, prom - 5.0), (-875.0, 250.0, prom - 5.0)]
+    for cy_, sy_, top in arch:
+        B.boxb("bridge_arch", stone, bx, cy_, top - 30.0, top, 500.0, sy_)
+    # decorative arch ring on both faces, following the arch underside (short stones, 3 cm joints);
+    # it sits 4 cm into the 500-wide arch and butts the parapet's inner face at +/-256
+    ring = [(-1000.0, prom - 36.0), (-870.0, prom - 28.0), (-700.0, prom - 8.0), (-500.0, prom + 10.0),
+            (-250.0, prom + 26.0), (0.0, prom + 30.0), (250.0, prom + 26.0), (500.0, prom + 10.0),
+            (700.0, prom - 8.0), (870.0, prom - 28.0), (1000.0, prom - 36.0)]
+    for sx in (bx - half_w + 29.0, bx + half_w - 29.0):
+        for (ya, za), (yb, zb) in zip(ring, ring[1:]):
+            dy, dz = yb - ya, zb - za
+            ln = math.hypot(dy, dz)
+            if ln < 4.0:
+                continue
+            roll = math.degrees(math.atan2(dz, dy))
+            B.box("bridge_arch_ring", pale, sx, (ya + yb) / 2.0, (za + zb) / 2.0,
+                  10.0, ln - 3.0, 20.0, pitch=0.0, roll=roll, shadow=True)
+        B.box("bridge_keystone", pale, sx, 0.0, prom + 40.0, 10.0, 26.0, 34.0)
     # deck slabs: (centre y, width along y, top z). Landings sit 1 cm over the promenade top (clear of the
-    # coplanar-flicker rule), with the abutment top 2 cm under the promenade below them.
+    # coplanar-flicker rule), with the abutment top 1 cm under the landing slab below them.
     deck = [(-1125.0, 250.0, prom + 1.0), (1125.0, 250.0, prom + 1.0),
             (-875.0, 250.0, prom + rise), (875.0, 250.0, prom + rise),
             (-625.0, 250.0, prom + 2 * rise), (625.0, 250.0, prom + 2 * rise),
             (-375.0, 250.0, prom + 3 * rise), (375.0, 250.0, prom + 3 * rise),
             (0.0, 500.0, crown)]
     for cy_, sy_, top in deck:
-        B.boxb("bridge_deck", stone, bx, cy_, top - 26.0, top, 2 * half_w, sy_)
+        # the walkway deck fits between the parapets (they are the outer walls, no coplanar faces)
+        B.boxb("bridge_deck", stone, bx, cy_, top - 26.0, top, 2 * (half_w - 24.0), sy_)
         # parapet wall on each edge following this tread (dropped 40 cm below the tread top so it seals
         # against the arch slabs and abutments with no slit), and its cap stone
         for sx in (bx - half_w + 12.0, bx + half_w - 12.0):
             B.boxb("bridge_parapet", stone, sx, cy_, top - 40.0, top + 92.0, 24.0, sy_)
-            B.boxb("bridge_cap", M["black"], sx, cy_, top + 92.0, top + 102.0, 36.0, sy_ + 4.0)
-    # lanterns on the crown parapets and a warm light under the arch
+            B.boxb("bridge_cap", pale, sx, cy_, top + 92.0, top + 102.0, 36.0, sy_ + 4.0)
+    # lit glass lanterns on the crown parapets and a warm light under the arch
     for sx in (bx - half_w + 12.0, bx + half_w - 12.0):
-        B.cyl("bridge_lantern_post", M["steel"], sx, 0.0, crown + 102.0, crown + 212.0, 3.0)
-        B.sph("bridge_lantern_globe", M["bulb"], sx, 0.0, crown + 220.0, 11.0, 11.0, 11.0, shadow=False)
-    LIGHT_Q.append((f"{name}_arch", bx, 0.0, wz + 58.0, 55.0, 520.0))
-    TEXT_Q.append((f"sign_{name}_e", sign_words, bx + half_w + 3.0, 0.0, crown + 48.0, 0.0, 30.0, (170, 255, 240)))
-    TEXT_Q.append((f"sign_{name}_w", sign_words, bx - half_w - 3.0, 0.0, crown + 48.0, 180.0, 30.0, (170, 255, 240)))
+        B.cyl("bridge_lantern_post", M["brass"], sx, 0.0, crown + 102.0, crown + 190.0, 3.0)
+        B.cyl("bridge_lantern_glass", M["glass"], sx, 0.0, crown + 190.0, crown + 212.0, 8.0, shadow=False)
+        B.sph("bridge_lantern_core", M["bulb"], sx, 0.0, crown + 201.0, 5.0, 5.0, 6.0, shadow=False)
+        B.cone("bridge_lantern_cap", M["brass"], sx, 0.0, crown + 218.0, 11.0, 12.0, shadow=False)
+        B.sph("bridge_lantern_finial", M["gold"], sx, 0.0, crown + 227.0, 3.0, 3.0, 3.0, shadow=False)
+    LIGHT_Q.append((f"{name}_arch", bx, 0.0, wz + 45.0, 55.0, 520.0))
+    for sgn, face in ((1, "e"), (-1, "w")):
+        sx = bx + sgn * (half_w + 2.0)
+        B.boxb(f"sign_{name}_{face}_frame", M["brass"], sx, 0.0, crown + 16.0, crown + 80.0, 3.0, 340.0)
+        B.boxb(f"sign_{name}_{face}_plaque", M["black_marble"], sx + sgn * 2.0, 0.0, crown + 19.0, crown + 77.0,
+               2.0, 328.0)
+        TEXT_Q.append((f"sign_{name}_{face}", sign_words, sx + sgn * 4.5, 0.0, crown + 48.0,
+                       0.0 if sgn > 0 else 180.0, 30.0, (170, 255, 240)))
     clear.claim(x0, x1, -1280.0, 1280.0, wz - 70.0, z_top)
     count("bridges")
     log(f"  bridge {name}: built at x {bx:.0f}, crown z {crown:.0f} over promenade z {prom:.0f}")
@@ -696,9 +899,10 @@ def build_bridge(clear, bx, name, sign_words):
 
 # ------------------------------------------------------------------ cafe clusters
 def build_cafe(clear, cx, bank, idx):
-    """One cafe cluster on the promenade at a landing: round table, two chairs facing it, umbrella, planter.
-    Tries (0, +300, -300) along x for a clear footprint; keeps a 4 m walking lane at the water's edge."""
-    cy = bank * 1560.0
+    """One cafe cluster on the promenade at a landing: real dining table and two chairs facing it,
+    market umbrella beside the table, stone planter with a shrub. Tries (0, +300, -300) along x for a
+    clear footprint; keeps a 4.4 m walking lane at the water's edge."""
+    cy = bank * 1620.0
     prom = surface(cx, cy, WALK_Z)
     if prom is None:
         log(f"  cafe cluster {idx} at ({cx:.0f},{cy:.0f}) skipped: no promenade traced there")
@@ -708,37 +912,40 @@ def build_cafe(clear, cx, bank, idx):
         g = surface(x, cy, WALK_Z)
         if g is None or abs(g - prom) > 6.0:
             continue
-        if not clear_ok(clear, x - 260.0, x + 260.0, cy - 150.0, cy + 150.0, g - 2.0, g + 270.0, 20.0,
+        if not clear_ok(clear, x - 320.0, x + 300.0, cy - 190.0, cy + 190.0, g - 2.0, g + 272.0, 20.0,
                         f"cafe cluster {idx}"):
             continue
         gz = g
-        # round table: white top, steel stem, disc foot; two chairs facing each other across it
-        B.cyl("cafe_table_top", M["polewhite"], x, cy, gz + 72.0, gz + 76.0, 46.0)
-        B.cyl("cafe_table_stem", M["steel"], x, cy, gz + 6.0, gz + 72.0, 4.0)
-        B.cyl("cafe_table_foot", M["steel"], x, cy, gz - 1.0, gz + 6.0, 27.0)
-        for sgn in (1, -1):      # two cups on the table, standing on its top
-            B.cyl("cafe_cup", M["polewhite"], x + 16.0, cy + sgn * 18.0, gz + 76.0, gz + 84.0, 4.2, shadow=False)
         fab = (M["fabric_teal"], M["fabric_cream"], M["fabric_ox"])[idx % 3]
-        for sgn in (1, -1):
-            chair_y = cy + sgn * 105.0
-            face_yaw = -90.0 if sgn > 0 else 90.0      # chairs face the table (and each other)
-            boat = (x, chair_y, face_yaw)
-            lbox("cafe_chair_seat", M["black_life"], boat, 0, 0, gz + 44.5, 44, 42, 5)
-            lbox("cafe_chair_cushion", fab, boat, 2, 0, gz + 48, 40, 38, 4)
-            lbox("cafe_chair_back", M["black_life"], boat, -20, 0, gz + 76, 5, 42, 64)
-            lbox("cafe_chair_backpad", fab, boat, -16, 0, gz + 80, 4, 38, 42)
-            for a in (1, -1):
-                lbox("cafe_chair_leg", M["black_life"], boat, 0, a * 17, gz + 20, 40, 4, 42)
-        # market umbrella over the table and a stone planter with a shrub beside the cluster
-        B.cyl("cafe_umbrella_pole", M["steel"], x, cy, gz + 4.0, gz + 232.0, 2.4)
-        B.cone("cafe_umbrella", fab, x, cy, gz + 228.0, 155.0, 52.0)
-        B.sph("cafe_umbrella_tip", M["steel"], x, cy, gz + 260.0, 4.0, 4.0, 6.0, shadow=False)
-        px = x + 205.0
-        B.boxb("cafe_planter", M["granite"], px, cy, gz - 2.0, gz + 42.0, 140.0, 46.0)
-        B.boxb("cafe_planter_rim", M["black"], px, cy, gz + 42.0, gz + 48.0, 150.0, 56.0)
+        B.mesh("cafe_table_top", M["marble"], CAFE_MESHES["table_top"], tf(x, cy, gz))
+        B.mesh("cafe_table_ped", M["black_metal"], CAFE_MESHES["table_ped"], tf(x, cy, gz))
+        B.cyl("cafe_table_collar", M["black_metal"], x, cy, gz + 68.0, gz + 73.0, 12.0)
+        for sgn in (1, -1):          # two chairs facing the table across it
+            fy = cy + sgn * 105.0
+            face_yaw = -90.0 if sgn > 0 else 90.0
+            B.mesh("cafe_chair_fabric", fab, CAFE_MESHES["chair_fabric"], tf(x, fy, gz, face_yaw))
+            B.mesh("cafe_chair_steel", M["hrtx_steel"], CAFE_MESHES["chair_steel"], tf(x, fy, gz, face_yaw))
+        ux = x + 110.0               # umbrella beside the table: its pole never runs through the top
+        B.mesh("cafe_umb_base", M["dark_stone"], CAFE_MESHES["umb_base"], tf(ux, cy, gz))
+        B.mesh("cafe_umb_pole", M["hrtx_steel"], CAFE_MESHES["umb_pole"], tf(ux, cy, gz))
+        B.mesh("cafe_umb_canopy", (M["fabric_white"], M["fabric_teal"])[idx % 2],
+               CAFE_MESHES["umb_canopy"], tf(ux, cy, gz))
+        px = x - 190.0              # planter on the other side, inside the checked box
+        B.mesh("cafe_planter", M["stone_mid"], CAFE_MESHES["planter"], tf(px, cy, gz))
+        B.mesh("cafe_planter_cope", M["stone_pale"], CAFE_MESHES["planter_cope"], tf(px, cy, gz))
+        B.mesh("cafe_planter_soil", M["soil"], CAFE_MESHES["planter_soil"], tf(px, cy, gz))
         if unreal.load_asset(SHRUB) is not None:
-            B.mesh("cafe_shrub", None, SHRUB, tf(px, cy, gz + 44.0, (idx * 47.0) % 360.0, 0.0, 0.0, 0.62, 0.62, 0.62))
-        clear.claim(x - 260.0, x + 260.0, cy - 150.0, cy + 150.0, gz - 2.0, gz + 270.0)
+            B.mesh("cafe_shrub", None, SHRUB, tf(px, cy, gz + 52.0, (idx * 47.0) % 360.0, 0.0, 0.0,
+                                                0.45, 0.45, 0.45))
+        # table dressing: two plates, a brass vase with three flowers
+        for sgn in (1, -1):
+            B.cyl("cafe_plate", M["white"], x + 12.0, cy + sgn * 16.0, gz + 78.0, gz + 79.0, 9.0, shadow=False)
+        B.cyl("cafe_vase", M["brass"], x + 20.0, cy, gz + 78.0, gz + 94.0, 4.0, shadow=False)
+        for k in range(3):
+            B.sph("cafe_flower", (M["fabric_white"], M["hull_red"], M["velvet"])[k],
+                  x + 20.0 + 5.0 * math.cos(k * 2.1), cy + 5.0 * math.sin(k * 2.1), gz + 97.0,
+                  3.5, 3.5, 3.0, shadow=False)
+        clear.claim(x - 320.0, x + 300.0, cy - 190.0, cy + 190.0, gz - 2.0, gz + 272.0)
         count("cafe_clusters")
         if shift:
             log(f"  cafe cluster {idx} shifted {shift:+.0f} cm along the promenade for a clear spot")
@@ -783,8 +990,7 @@ def text_at(label, words, x, y, z, yaw, size, colour):
     except Exception as e:  # noqa: BLE001
         log(f"  text alignment not set for {label}: {e}")
     if _TEXT_MAT[0] is None:
-        _TEXT_MAT[0] = unreal.load_asset("/Game/City/Storefronts/M_SF_TextNeon") or \
-            unreal.load_asset("/Game/City/Storefronts/M_SF_Text")
+        _TEXT_MAT[0] = unreal.load_asset(TEXT_MATS[0]) or unreal.load_asset(TEXT_MATS[1])
         if _TEXT_MAT[0] is None:
             log("  text materials missing: bridge signs use the default text material")
     if _TEXT_MAT[0] is not None:
@@ -841,7 +1047,7 @@ def build_station(clear, meshes, st, idx):
         wy1 = min(s[1] for s in spans)
         if wy1 - wy0 < GB + 180.0:
             continue
-        cy = wy1 - (GB / 2.0 + 90.0) if bank > 0 else wy0 + (GB / 2.0 + 90.0)
+        cy = wy1 - (GB / 2.0 + 95.0) if bank > 0 else wy0 + (GB / 2.0 + 95.0)
         wet_edge = wy1 if bank > 0 else wy0
         r = (cx - hall - 60.0, cx + hall + 60.0, cy - GB / 2.0 - 40.0, cy + GB / 2.0 + 40.0)
         if not clear_ok(clear, r[0], r[1], r[2], r[3], keel, keel + 175.0, 10.0,
@@ -860,9 +1066,9 @@ def build_station(clear, meshes, st, idx):
         sx0, sx1 = cx - 170.0, cx + 170.0
         sy_in = wet_edge - bank * 118.0
         sy0, sy1 = min(sy_in, wet_edge), max(sy_in, wet_edge)
-        if clear_ok(clear, sx0, sx1, sy0, sy1, WATER_Z - 55.0, prom + 28.0, 0.0, f"landing {idx}"):
+        if clear_ok(clear, sx0, sx1, sy0, sy1, WATER_Z - 55.0, prom + 100.0, 0.0, f"landing {idx}"):
             build_landing(cx, bank, wet_edge, prom)
-            clear.claim(sx0, sx1, sy0, sy1, WATER_Z - 55.0, prom + 28.0)
+            clear.claim(sx0, sx1, sy0, sy1, WATER_Z - 55.0, prom + 100.0)
         # striped mooring poles between hull and bank, with ropes to the hull ends
         for end_sgn in (1, -1):
             px = cx + end_sgn * (hall + 25.0)
@@ -871,8 +1077,17 @@ def build_station(clear, meshes, st, idx):
                         5.0, f"mooring pole {idx}"):
                 build_pole(px, py, hull_key)
                 clear.claim(px - 14.0, px + 14.0, py - 14.0, py + 14.0, WATER_Z - 170.0, WATER_Z + 210.0)
-                end_pt = (cx + end_sgn * 430.0, cy + bank * 55.0, WATER_Z + 40.0)
-                B.seg("mooring_rope", M["rope"], (px, py, WATER_Z + 150.0), end_pt, 2.6)
+                # the rope lands on a brass cleat on the gunwale on this end of the hull
+                to_bank = bank * math.cos(math.radians(yaw))
+                lx = end_sgn * 420.0
+                ly = to_bank * (_half(lx) + 2.0)
+                ax, ay = loc(cx, cy, yaw, lx, ly)
+                az = WATER_Z - DRAFT + _sheer(lx) + 8.0
+                dx, dy = ax - px, ay - py
+                ln = math.hypot(dx, dy) or 1.0
+                p0 = (px + 8.0 * dx / ln, py + 8.0 * dy / ln, WATER_Z + 150.0)
+                B.seg("mooring_rope", M["rope"], p0, (ax, ay, az), 2.6)
+                B.sph("mooring_cleat", M["brass"], ax, ay, az, 4.0, 4.0, 2.5, shadow=False)
                 count("ropes")
         log(f"  gondola {idx}: {hull_key} at ({cx:.0f},{cy:.0f}) bank {'north' if bank > 0 else 'south'}, "
             f"bow {'east' if bow > 0 else 'west'}")
@@ -896,6 +1111,7 @@ def destroy_own():
 def run():
     global _IGNORE
     load_plan()
+    preflight()                 # every asset checked before any of this job's old actors is destroyed
     destroy_own()
     _IGNORE = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
     make_materials()
@@ -913,8 +1129,11 @@ def run():
     for i, st in enumerate(STATIONS, 1):
         if build_station(clear, meshes, st, i):
             n_gond += 1
+    log(f"moored {n_gond} of {len(STATIONS)} planned gondolas")
     for i, st in enumerate(STATIONS, 1):
         build_cafe(clear, st[0], st[1], i)
+    log("cafe clusters: centre 60 cm back from the water (ly 1560 -> 1620, the real 3.5 m umbrella needs the "
+        "lane); umbrella beside the table (lx +110) and planter west (lx -190), so no pole runs through the table")
     B.flush()
     for label, x, y, z, cd, radius in LIGHT_Q:
         try:
