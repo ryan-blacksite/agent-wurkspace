@@ -1,4 +1,34 @@
-"""r3_estates: The Estates, ring 3 northwest (job 193 of the office swarm).
+"""r3_estates: ring 3 district (job 193; fix job 264 applied, PR #474).
+
+Fix notes kept below for the record.
+
+SWARM.md job table, row 264, word for word:
+"| 264 | `fix_r3_estates` | Fix on r3_estates.py (base: main): see Fix jobs | `estx_` | `City/Ring3/Estates` |  | open |"
+
+SWARM.md, "**264 fix_r3_estates**", word for word:
+"(a) The full granite pool deck (z -130 to +2) and the coping enclose the water and steps, so pools render as stone slabs. Build deck and coping as perimeter strips with an open centre, allowing for the ground below. (b) The parasol panels' frame uses absolute z `z0 + 222` instead of `f.oz`, so on raised ground they float far above the pole; build that frame from `f.sub` or add `f.oz`. (c) Both entry wall strips cross the gate opening at `cx + 850` (the first runs to `cx + 1300`, the second starts at `cx + 400`), so the first walls off the gate and its claim skips the second. End each strip at the gate post on its own side to leave the 900 cm opening."
+
+What changed from r3_estates.py on main (same prefix estx_, same folder City/Ring3/Estates, nothing else built):
+(a) `mansion_pool`: the deck and the coping are now four perimeter strips each round an open basin (the deck
+hole is the length x width water rectangle, the coping is a 60 cm strip round the water edge). The deck
+strips run down to 60 cm below the lowest sampled ground, so they never float on a slope, and the water,
+basin floor and steps are lifted 18 cm: the surface now sits 12 cm above the highest sampled ground (14 cm
+below the coping top), so the terrain under the pool cannot slice across it the way it cut the old sunken
+surface at -6. (b) `lounger_set`: the parasol panels are built from `f.sub(px, py, yaw=a, z=z0 + 222.0)`, so
+the panel frame sits on the pole at whatever height the frame stands. (c) `build_gatehouse`: the west entry
+strip now ends at cx + 400 and the east strip starts at cx + 1300 (the sign on xa flips), leaving the
+900 cm opening between the gate piers, so neither strip walls off the gates and neither claim skips the
+other strip. The wall segments in both wall builders are also centred on their bays now (butted edge to
+edge) instead of on the strip ends, which overshot half a segment (~480 cm) into the opening and past the
+block corner into the street. Pass-1 fixes from the re-read: the country-club pergola posts stood at D/2 + 120, one pair
+inside the clubhouse glass behind the front - they now stand under the pergola beam at D/2 + 420; the club
+parking cars were spot-checked 560 x 260 the wrong way round for a frame turned SOUTH - now 260 x 560, the
+car's real footprint (width x length in the frame axes); the park name wall was built at absolute z -10..110
+from a z=0 frame, floating or buried with the terrain - it now stands on traced ground; the park fountain's
+rim was one solid cylinder over its water, hiding it the same way the pool deck did - it is now a
+24-segment stone ring round the open water.
+
+Base script (r3_estates, job 193), the parts that bind this job, word for word:
 
 SWARM.md job table, row 193, word for word:
 "| 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses on the entry streets | `estx_` | `City/Ring3/Estates` | 190 (PC order) | open |"
@@ -569,7 +599,7 @@ def lounger_set(f, rng, lx, ly, z0, yaw, umbrella="umbrella"):
         for k in range(4):
             a = k * 90.0 + rng.uniform(-6.0, 6.0)
             px, py = rel(lx, ly, a, 85.0, 0.0)
-            uf = Frame(f.b, *f.world(px, py), z0 + 222.0, f.yaw + a)
+            uf = f.sub(px, py, yaw=a, z=z0 + 222.0)   # frame-relative height: sits on the pole at any f.oz
             uf.box("umb_panel", umbrella, 0.0, 0.0, -1.0, 1.0, 150.0, 220.0, pitch=-14.0)
         f.cyl("umb_finial", "brass", lx, ly, z0 + 244.0, z0 + 258.0, 4.0)
     bump("loungers")
@@ -650,8 +680,13 @@ def hedge_run(b, clear, f, ax, ay, bx, by, h=95.0):
 
 
 def fountain(f, lx, ly, z0, r=340.0):
-    """A round stone fountain: a rim ring, water, a centre column and a top bowl."""
-    f.cyl("fount_rim", "stone", lx, ly, z0 - 4.0, z0 + 70.0, r)
+    """A round stone fountain: a segmented rim ring round open water, a centre column and a top bowl."""
+    n = 24
+    for k in range(n):                                   # stone segments round the basin, never a solid over the water
+        a = k * 360.0 / n
+        x, y = rel(lx, ly, a, r - 20.0, 0.0)
+        f.box("fount_rim", "stone", x, y, z0 - 4.0, z0 + 70.0, 40.0,
+              2.0 * math.pi * (r - 20.0) / n + 3.0, yaw=a)
     f.cyl("fount_water", "water", lx, ly, z0 + 8.0, z0 + 52.0, r - 40.0)
     f.cyl("fount_column", "stone", lx, ly, z0 + 50.0, z0 + 260.0, 34.0)
     f.cyl("fount_bowl", "stone_pale", lx, ly, z0 + 250.0, z0 + 300.0, 120.0)
@@ -823,8 +858,8 @@ def mansion_shell(b, clear, rng, s, yaw, W, D, name, what):
 
 
 def mansion_pool(b, clear, rng, f, lx, ly, yaw, length=1200.0, width=500.0):
-    """A stone-edged pool on ground sampled across its whole deck: coping, water 30 cm below it, steps down,
-    loungers and a parasol on the deck, a planter behind."""
+    """A stone-edged pool on ground sampled across its whole deck: perimeter deck and coping strips round an
+    open basin, water below the coping, steps down, loungers and a parasol on the deck, a planter behind."""
     pf = f.sub(lx, ly, yaw)
     wx, wy = pf.ox, pf.oy
     gs = sample_ground(clear, wx, wy, length + 700.0, width + 900.0, pf.yaw)
@@ -835,22 +870,32 @@ def mansion_pool(b, clear, rng, f, lx, ly, yaw, length=1200.0, width=500.0):
         log(f"skip pool: ground varies {gs[1] - gs[0]:.0f} cm across the deck")
         return None
     z = gs[1]
+    deck_z0 = min(-130.0, gs[0] - z - 60.0)      # deck strips run below the lowest sampled ground: never float
     x0, x1, y0, y1 = rect_bounds(wx, wy, length + 700.0, width + 900.0, pf.yaw)
-    if not clear.is_clear(x0, x1, y0, y1, z - 130.0, z + 120.0, margin=20.0, what="pool"):
+    if not clear.is_clear(x0, x1, y0, y1, z + deck_z0, z + 120.0, margin=20.0, what="pool"):
         return None
     df = Frame(b, wx, wy, z, pf.yaw)
-    df.box("deck", "granite", 0.0, 0.0, -130.0, 2.0, length + 700.0, width + 900.0)
-    df.box("pool_coping", "stone_pale", 0.0, 0.0, 0.0, 26.0, length + 120.0, width + 120.0)
-    df.box("pool_water", "water", 0.0, 0.0, -70.0, -6.0, length, width)
-    df.box("pool_floor", "concrete", 0.0, 0.0, -100.0, -68.0, length, width)
+    # deck as four perimeter strips round the open basin (a full slab buried the water and steps): the long
+    # strips take the corners, the end strips fill between them, so the length x width centre stays open
+    for sy in (-1.0, 1.0):
+        df.box("deck", "granite", 0.0, sy * (width / 2.0 + 225.0), deck_z0, 2.0, length + 700.0, 450.0)
+        df.box("deck", "granite", sy * (length / 2.0 + 175.0), 0.0, deck_z0, 2.0, 350.0, width)
+    # coping as four 60 cm strips round the water edge, lapped 2 cm into the deck strips below them
+    for sy in (-1.0, 1.0):
+        df.box("pool_coping", "stone_pale", 0.0, sy * (width / 2.0 + 30.0), 0.0, 26.0, length + 120.0, 60.0)
+        df.box("pool_coping", "stone_pale", sy * (length / 2.0 + 30.0), 0.0, 0.0, 26.0, 60.0, width)
+    # basin contents lifted 18 cm from the original sunken layout: the surface at +12 stands above the highest
+    # sampled ground (z), so the terrain under the pool cannot slice across it above the old -6 surface
+    df.box("pool_water", "water", 0.0, 0.0, -52.0, 12.0, length, width)
+    df.box("pool_floor", "concrete", 0.0, 0.0, -82.0, -50.0, length, width)
     for k in range(3):                                       # submerged steps at the -x end, staggered tops
-        df.box("pool_step", "stone_pale", -length / 2.0 + 60.0 + k * 55.0, 0.0, -95.0, -18.0 - k * 22.0,
+        df.box("pool_step", "stone_pale", -length / 2.0 + 60.0 + k * 55.0, 0.0, -77.0, 0.0 - k * 22.0,
                55.0, width - 120.0)
     for sx in (-1.0, 1.0):                                   # ladder rails at the +x end
         df.rod("pool_rail", "steel", length / 2.0 - 60.0, sx * 60.0, 60.0, 130.0, 3.0)
     lounger_set(df, rng, 0.0, width / 2.0 + 260.0, 2.0, 180.0)
     planter_bed(df, rng, 0.0, -width / 2.0 - 300.0, 2.0, length - 200.0, 130.0)
-    clear.claim(x0, x1, y0, y1, z - 130.0, z + 120.0)
+    clear.claim(x0, x1, y0, y1, z + deck_z0, z + 120.0)
     bump("pools")
     log(f"pool: {length:.0f} x {width:.0f} cm, steps, loungers, planter")
     return df
@@ -878,14 +923,14 @@ def estate_walls(b, clear, cx, cy, name, gate_x=0.0, gate_w=900.0):
             continue
         clear.claim(x0, x1, wy - 80.0, wy + 80.0, gs[0] - 40.0, gs[1] + 260.0)
         n = max(1, int(round(abs(x1 - x0) / 900.0)))
-        for i in range(n + 1):
-            wx = x0 + (x1 - x0) * i / n
-            z = clear.ground(wx, wy)
+        for i in range(n):                    # segments centred on their bays, butted edge to edge: the end
+            wx = x0 + (x1 - x0) * (i + 0.5) / n   # segments finish flush at the pier and the corner instead of
+            z = clear.ground(wx, wy)              # overshooting half a segment into the gate opening and street
             if z is None:
                 continue
             wf = Frame(b, wx, wy, z, 0.0)
-            wf.box("wall", "stone", 0.0, 0.0, -10.0, 190.0, abs(x1 - x0) / n + 60.0, 60.0)
-            wf.box("wall_coping", "granite", 0.0, 0.0, 188.0, 204.0, abs(x1 - x0) / n + 80.0, 80.0)
+            wf.box("wall", "stone", 0.0, 0.0, -10.0, 190.0, abs(x1 - x0) / n, 60.0)
+            wf.box("wall_coping", "granite", 0.0, 0.0, 188.0, 204.0, abs(x1 - x0) / n, 80.0)
         gate_pier_at(b, clear, cx - (gate_x + sx * (gate_w / 2.0 + 60.0)), wy, 0.0)
     # open iron gates: two dark leaves swung inward, just inside the wall line
     gz = clear.ground(cx - gate_x, wy + 200.0)
@@ -1033,9 +1078,15 @@ def build_park(b, clear, rng, block, name):
                          rng.uniform(1000.0, 1350.0), leaf=rng.choice(("leaf", "leaf2")))
             hedge_run(b, clear, f, qx * 1560.0, qy * 1560.0, qx * (edge - 300.0), qy * 1560.0)
             hedge_run(b, clear, f, qx * 1560.0, qy * 1560.0, qx * 1560.0, qy * (edge - 300.0))
-    # the name on a low stone wall by the park's north walk, facing into the park
-    f.box("park_sign_wall", "stone", 500.0, edge - 60.0, -10.0, 110.0, 600.0, 40.0)
-    f.text("park_sign", name.upper(), 500.0, edge - 85.0, 70.0, 12.0, (240, 235, 220), yaw=-90.0)
+    # the name on a low stone wall by the park's north walk, facing into the park (on traced ground, not z=0)
+    swx, swy = f.world(500.0, edge - 60.0)
+    sgz = clear.ground(swx, swy)
+    if sgz is None:
+        log(f"skip park sign {block}: no ground")
+    else:
+        sf2 = Frame(b, swx, swy, sgz, 0.0)
+        sf2.box("park_sign_wall", "stone", 0.0, 0.0, -10.0, 110.0, 600.0, 40.0)
+        sf2.text("park_sign", name.upper(), 0.0, -25.0, 70.0, 12.0, (240, 235, 220), yaw=-90.0)
     log(f"estate park on {block}: '{name}', fountain plaza, walks, lawns, allee, benches, lamps")
     bump("parks")
     return True
@@ -1070,7 +1121,7 @@ def build_club(b, clear, rng, block, name, green_name):
     f.box("club_terrace", "granite", 0.0, D / 2.0 + 420.0, -130.0, 2.0, W - 200.0, 800.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            f.cyl("perg_post", "dark_metal", sx * (W / 2.0 - 700.0), D / 2.0 + 120.0 + sy * 300.0, 0.0,
+            f.cyl("perg_post", "dark_metal", sx * (W / 2.0 - 700.0), D / 2.0 + 420.0 + sy * 300.0, 0.0,
                   342.0, 8.0)
     f.box("perg_beam", "dark_metal", 0.0, D / 2.0 + 420.0, 340.0, 360.0, W - 1300.0, 14.0)
     for k in range(9):
@@ -1086,7 +1137,7 @@ def build_club(b, clear, rng, block, name, green_name):
     # parking row south of the terrace: six cars nose-in facing the clubhouse (heads north)
     for k in range(6):
         lx = -1500.0 + k * 600.0
-        z = spot_ok(clear, bf, lx, 700.0, 560.0, 260.0, 220.0, f"club car {block}")
+        z = spot_ok(clear, bf, lx, 700.0, 260.0, 560.0, 220.0, f"club car {block}")   # width x length in frame axes
         if z is not None:
             car(Frame(b, *bf.world(lx, 700.0), z, SOUTH), 0.0, 0.0, 0.0, -90.0,
                 "paint_nero" if k % 2 else "paint_perla")
@@ -1146,7 +1197,7 @@ def build_gatehouse(b, clear, rng, block, lodge_names, mansion_name):
     edge = HALF + OP.EDGE_KEEP - LINE_KEEP
     wy = y0 + 400.0 + 65.0
     for sx in (-1.0, 1.0):
-        xa = cx + 850.0 - sx * 450.0
+        xa = cx + 850.0 + sx * 450.0       # end at this side's gate pier (cx + 400 west, cx + 1300 east): 900 cm opening
         xb = cx + sx * (edge - 65.0)
         xa, xb = sorted((xa, xb))
         gs = sample_ground(clear, (xa + xb) / 2.0, wy, abs(xb - xa), 160.0, 0.0, n=7)
@@ -1161,14 +1212,14 @@ def build_gatehouse(b, clear, rng, block, lodge_names, mansion_name):
             continue
         clear.claim(xa, xb, wy - 80.0, wy + 80.0, gs[0] - 40.0, gs[1] + 260.0)
         n = max(1, int(round(abs(xb - xa) / 900.0)))
-        for i in range(n + 1):
-            wx = xa + (xb - xa) * i / n
+        for i in range(n):                    # bay-centred butt segments (see estate_walls): flush at the pier,
+            wx = xa + (xb - xa) * (i + 0.5) / n   # so the 900 cm gate opening stays open between the piers
             z = clear.ground(wx, wy)
             if z is None:
                 continue
             wf = Frame(b, wx, wy, z, 0.0)
-            wf.box("wall", "stone", 0.0, 0.0, -10.0, 190.0, abs(xb - xa) / n + 60.0, 60.0)
-            wf.box("wall_coping", "granite", 0.0, 0.0, 188.0, 204.0, abs(xb - xa) / n + 80.0, 80.0)
+            wf.box("wall", "stone", 0.0, 0.0, -10.0, 190.0, abs(xb - xa) / n, 60.0)
+            wf.box("wall_coping", "granite", 0.0, 0.0, 188.0, 204.0, abs(xb - xa) / n, 80.0)
         gate_pier_at(b, clear, cx + 850.0 - sx * 510.0, wy, 0.0)
     gz = clear.ground(cx + 850.0, wy + 200.0)
     if gz is not None:

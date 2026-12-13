@@ -1,9 +1,28 @@
-"""r3_cinema: The Cinema Quarter, ring 3 south (job 197 of the office swarm).
+"""r3_cinema: ring 3 district (job 197; fix job 263 applied, PR #473).
 
-SWARM.md job table, row 197, word for word:
-"| 197 | `r3_cinema` | The Cinema Quarter: grand cinemas with marquees, a studio backlot of facade set streets
-| behind a gate, a rooftop cinema with a screen and loungers, cinema cafe rows, film lofts | `cinx_` |
-| `City/Ring3/Cinema` | 190 (PC order) | open |"
+Fix notes kept below for the record.
+
+SWARM.md job table, row 263, word for word:
+"| 263 | `fix_r3_cinema` | Fix on r3_cinema.py (base: main): see Fix jobs | `cinx_` | `City/Ring3/Cinema` |  | open |"
+
+SWARM.md, "**263 fix_r3_cinema**", word for word:
+"**263 fix_r3_cinema.** (a) The marquee claim overlaps the forecourt bounds, so the forecourt `is_clear()`
+rejects the cinema's own claim, and the forecourt claim then blocks its own blade sign and ticket booth:
+on a clear flat lot you get a marquee but no blade sign, booth or forecourt paving. Check all the
+overlapping parts first, then claim their combined footprint. (b) The rooftop cinema building's 110
+windows sit inside its 60 cm opaque walls (same y centres, 8 cm thick), so the five-storey facade looks
+blank. Split the walls round the window openings or move the window faces outside the wall surface."
+
+What this script is: r3_cinema.py from main with exactly those two fixes, nothing else changed.
+(a) `build_grand_cinema` checks the marquee band, the forecourt strip, the blade sign and the ticket
+booth with every `is_clear()` before any of them is claimed, builds the parts that pass (forecourt
+paving and lamps included, before the claim), and then claims their combined footprint once, so the
+cinema's own claim can no longer reject its own marquee, blade, booth or paving. (The booth's front
+glass, which only appears once this fix lets the booth build, is across the front of the booth now
+rather than a front-to-back fin through it.)
+(b) `build_rooftop` no longer runs a solid 60 cm front/back wall through its windows: each such wall is
+now a sill band, a header band and piers between the openings, with the 240 cm panes sitting in the
+openings in the plane of the wall, butted edge to edge by the masonry around them.
 
 SWARM.md, "Ring 3: new districts (190-198)", word for word (the parts that bind this job):
 "A third ring round ring 2, laid out in `outskirts_plan.py` (`COLS_RING3`, `ROWS_RING3`, `RING3_AVENUES`,
@@ -47,7 +66,8 @@ Rules this script keeps:
 - Repeated parts are instanced (one InstancedStaticMeshComponent actor per part, mesh and material).
 - No people, no real brands, invented names only, no browns on facades or furniture.
 
-Run in the live editor (PC session only, after job 190 ring3_roads):
+Run in the live editor (PC session only, after job 190 ring3_roads); Bridget moves this over
+`r3_cinema.py` at merge (the way earlier fix jobs were handed in as `fix_<name>.py` copies):
     py "Scripts/r3_cinema.py"
 Log: r3_cinema.txt next to this script.
 """
@@ -661,17 +681,45 @@ def build_grand_cinema(b, clear, rng, block, name):
         u = -fw / 2.0 + 500.0 + i * ((fw - 1000.0) / 3.0)
         ff = f.sub(u, -d / 2.0 + 60.0, 0.0)
         poster_case(ff, 0.0, 60.0)
-    # Marquee canopy over the sidewalk, but only where its own band checks clear (rotation-safe).
+    # Marquee, forecourt, blade sign and ticket booth (fix 263a): their check boxes overlap each other
+    # (the marquee band crosses the forecourt strip, the blade pole stands in the marquee, and the booth
+    # stands in both), so claiming any one of them first made the next part's is_clear() reject this
+    # cinema's own claim. Check every overlapping part first, queue the pieces that pass, and claim
+    # their combined footprint once at the end of the section. All boxes are rotation-safe and centred
+    # on the site (s["cx"], s["cy"]), not the block centre: the marquee, forecourt and booth are local
+    # -y bands turned by the site yaw, so they stay on the building even at a fallback spot.
     mw, md = fw - 200.0, 520.0
     my = -d / 2.0 - 200.0
-    mccx, mccy = rel(cx, cy, s["yaw"], 0.0, my)
-    mbx0, mbx1, mby0, mby1 = rect_bounds(mccx, mccy, mw + 200.0, md + 300.0, s["yaw"])
+    mwx, mwy = rel(s["cx"], s["cy"], s["yaw"], 0.0, my)
+    mbx0, mbx1, mby0, mby1 = rect_bounds(mwx, mwy, mw + 200.0, md + 300.0, s["yaw"])
+    scx, scy = rel(s["cx"], s["cy"], s["yaw"], 0.0, -d / 2.0 - 1140.0)
+    fx0, fx1, fy0, fy1 = rect_bounds(scx, scy, w + 2 * RIM, 2400.0, s["yaw"])
+    # Blade sign tower: stands past the plinth edge in the marquee band, so probe its ground and stand
+    # the pole on that. The blade is a wide panel parallel to the facade (text runs along it).
+    bx = mw / 2.0 - 160.0
+    wbx, wby = f.world(bx, my)
+    blz = clear.ground(wbx, wby)
+    # Rotation-aware box for the 900-long blade panel.
+    bbx0, bbx1, bby0, bby1 = rect_bounds(wbx, wby, 1000.0, 200.0, s["yaw"])
+    # Ticket booth in front of the lobby, stood on its own probed ground.
+    twx, twy = f.world(0.0, -d / 2.0 - 620.0)
+    gz0 = clear.ground(twx, twy)
+    tbx0, tbx1, tby0, tby1 = rect_bounds(twx, twy, 600.0, 600.0, s["yaw"])
+    # Every is_clear() for these four overlapping parts runs before any claim among them.
     marq_ok = clear.is_clear(mbx0, mbx1, mby0, mby1, s["base"], s["base"] + 1000.0, margin=50.0,
                              what=f"{block} marquee band")
-    if marq_ok:
-        clear.claim(mbx0, mbx1, mby0, mby1, s["base"], s["base"] + 1000.0)
-    else:
+    if not marq_ok:
         log(f"  {block}: marquee band blocked, hall only (no marquee)")
+    fore = clear.is_clear(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + 1000.0, margin=50.0,
+                          what=f"{block} cinema forecourt")
+    if not fore:
+        log(f"  {block}: forecourt blocked, hall only (no blade, booth or paving)")
+    blade_ok = (fore and blz is not None
+                and clear.is_clear(bbx0, bbx1, bby0, bby1, blz - 30.0,
+                                   s["base"] + 2600.0, margin=10.0, what=f"{block} blade sign"))
+    booth_ok = (fore and gz0 is not None
+                and clear.is_clear(tbx0, tbx1, tby0, tby1, gz0 - 30.0, gz0 + 500.0, margin=10.0,
+                                   what=f"{block} ticket booth"))
     if marq_ok:
         f.box("marq_slab", "dark_metal", 0.0, my, 560.0, 600.0, mw, md)
         f.box("marq_soffit", "glow_warm", 0.0, my, 556.0, 560.0, mw - 30.0, md - 30.0)
@@ -693,29 +741,8 @@ def build_grand_cinema(b, clear, rng, block, name):
                   roll=math.degrees(math.atan2(tie_dz, tie_dy)))
         marquee_bulbs(f, 0.0, my, 552.0, mw - 40.0, md - 40.0)
         f.light("marq_light", 0.0, my, 500.0, 900.0, 2600.0)
-    # The forecourt (blade, booth, paving) sits past the plinth: check its strip before placing any
-    # of it. Rotation-safe: the strip is the local -y band, turned by the site yaw.
-    scx, scy = rel(cx, cy, s["yaw"], 0.0, -d / 2.0 - 1140.0)
-    fx0, fx1, fy0, fy1 = rect_bounds(scx, scy, w + 2 * RIM, 2400.0, s["yaw"])
-    fore = clear.is_clear(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + 1000.0, margin=50.0,
-                          what=f"{block} cinema forecourt")
-    if fore:
-        clear.claim(fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + 1000.0)
-    else:
-        log(f"  {block}: forecourt blocked, hall only (no blade, booth or paving)")
-    # Vertical blade sign tower. It stands past the plinth edge, so probe its ground and stand the
-    # pole on that. The blade is a wide panel parallel to the facade (text runs along it); the pole
-    # passes through the marquee slab.
-    bx = mw / 2.0 - 160.0
-    wbx, wby = f.world(bx, my)
-    blz = clear.ground(wbx, wby)
-    # Rotation-aware box for the 900-long blade panel.
-    bbx0, bbx1, bby0, bby1 = rect_bounds(wbx, wby, 1000.0, 200.0, s["yaw"])
-    blade_ok = (fore and blz is not None
-                and clear.is_clear(bbx0, bbx1, bby0, bby1, blz - 30.0,
-                                   s["base"] + 2600.0, margin=10.0, what=f"{block} blade sign"))
     if blade_ok:
-        clear.claim(bbx0, bbx1, bby0, bby1, blz - 30.0, s["base"] + 2600.0)
+        # The pole passes through the marquee slab (where the marquee was built) at its corner.
         f.box("blade_pole", "dark_metal", bx, my, blz - f.oz, 2600.0, 60.0, 60.0)
         f.box("blade", "marquee_face", bx, my, 1500.0, 2500.0, 900.0, 90.0)
         f.text("blade_name", name, bx, my - 49.0, 2000.0, 95.0, (255, 214, 150), -90.0)
@@ -725,24 +752,19 @@ def build_grand_cinema(b, clear, rng, block, name):
         f.box("blade_cap", "neon", bx, my, 2500.0, 2560.0, 920.0, 110.0)
     else:
         log(f"  {block}: blade sign spot not clear, skipped")
-    # Ticket booth in front of the lobby, stood on its own probed ground.
-    if fore:
-        wbx0, wby0 = f.world(0.0, -d / 2.0 - 620.0)
-        gz0 = clear.ground(wbx0, wby0)
-        if gz0 is not None and clear.is_clear(wbx0 - 300.0, wbx0 + 300.0, wby0 - 300.0, wby0 + 300.0,
-                                              gz0 - 30.0, gz0 + 500.0, margin=10.0,
-                                              what=f"{block} ticket booth"):
-            clear.claim(wbx0 - 300.0, wbx0 + 300.0, wby0 - 300.0, wby0 + 300.0, gz0 - 30.0, gz0 + 500.0)
-            bf = f.sub(0.0, -d / 2.0 - 620.0, z=gz0 - f.oz)
-            bf.box("booth", "shop_stone", 0.0, 0.0, 0.0, 260.0, 300.0, 200.0)
-            bf.box("booth_glass", "shop_glass", 0.0, -102.0, 110.0, 240.0, 4.0, 260.0)
-            bf.box("booth_roof", "dark_metal", 0.0, 0.0, 260.0, 290.0, 340.0, 240.0)
-            bf.box("booth_sign", "neon", 0.0, -60.0, 290.0, 350.0, 200.0, 8.0)
-            bf.text("booth_txt", "TICKETS", 0.0, -66.0, 320.0, 42.0, (255, 240, 210), -90.0)
-            bump("ticket booths")
-        else:
-            log(f"  {block}: ticket booth spot not clear, skipped")
-    # Forecourt paving and lamps, only where the strip checked clear (tiles self-check anyway).
+    if booth_ok:
+        bf = f.sub(0.0, -d / 2.0 - 620.0, z=gz0 - f.oz)
+        bf.box("booth", "shop_stone", 0.0, 0.0, 0.0, 260.0, 300.0, 200.0)
+        bf.box("booth_glass", "shop_glass", 0.0, -102.0, 110.0, 240.0, 260.0, 4.0)
+        bf.box("booth_roof", "dark_metal", 0.0, 0.0, 260.0, 290.0, 340.0, 240.0)
+        bf.box("booth_sign", "neon", 0.0, -60.0, 290.0, 350.0, 200.0, 8.0)
+        bf.text("booth_txt", "TICKETS", 0.0, -66.0, 320.0, 42.0, (255, 240, 210), -90.0)
+        bump("ticket booths")
+    elif fore:
+        log(f"  {block}: ticket booth spot not clear, skipped")
+    # Forecourt paving and lamps, only where the strip checked clear (tiles self-check anyway). Both
+    # still run before the combined claim below, so the cinema's own claim cannot reject its own
+    # paving tiles or lamp spots; each lamp spot keeps its own spot_ok() claim.
     if fore:
         pave_tiles(b, clear, f, -w / 2.0 - 1400.0, w / 2.0 + 1400.0, -d / 2.0 - 2380.0, -d / 2.0 - 20.0)
         for sx in (-1.0, 1.0):
@@ -752,6 +774,21 @@ def build_grand_cinema(b, clear, rng, block, name):
                 z = spot_ok(clear, f, lx, ly, 60.0, 60.0, 480.0, f"{block} forecourt lamp")
                 if z is not None:
                     lamp_post(f, lx, ly, z - f.oz)
+    # Claim the combined footprint of the overlapping parts that were built, once, after every check
+    # above: the union of the marquee band, forecourt strip, blade sign and ticket booth boxes.
+    claimed = []
+    if marq_ok:
+        claimed.append((mbx0, mbx1, mby0, mby1, s["base"], s["base"] + 1000.0))
+    if fore:
+        claimed.append((fx0, fx1, fy0, fy1, s["mn"] - PLINTH_BELOW, s["base"] + 1000.0))
+    if blade_ok:
+        claimed.append((bbx0, bbx1, bby0, bby1, blz - 30.0, s["base"] + 2600.0))
+    if booth_ok:
+        claimed.append((tbx0, tbx1, tby0, tby1, gz0 - 30.0, gz0 + 500.0))
+    if claimed:
+        clear.claim(min(p[0] for p in claimed), max(p[1] for p in claimed),
+                    min(p[2] for p in claimed), max(p[3] for p in claimed),
+                    min(p[4] for p in claimed), max(p[5] for p in claimed))
     claim_site(clear, s, 20.0)
     bump("grand cinemas")
     log(f"  {block}: grand cinema {name}")
@@ -865,18 +902,38 @@ def build_rooftop(b, clear, rng, block, name):
     for k in range(decks):
         z0 = k * LOFT_FLOOR
         f.box("slab", "concrete", 0.0, 0.0, z0, z0 + 40.0, w, d)
+        # Window layout for this floor (fix 263b): the front/back walls are built round these openings
+        # themselves -- a sill band below the panes, a header band above them and piers between them,
+        # all in the same 60 cm wall plane -- instead of one solid wall through the panes, which hid
+        # every window inside opaque render. The panes keep their original centres and size and now
+        # sit in the openings, butted edge to edge by the masonry around them.
+        nw = max(2, int(w / 420.0))
+        win_w = 240.0
+        win_xs = [-w / 2.0 + 300.0 + (w - 600.0) * i / max(1, nw - 1) for i in range(nw)]
+        win_z0, win_z1 = z0 + 110.0, z0 + LOFT_FLOOR - 70.0
+        wall_z0, wall_z1 = z0 + 40.0, z0 + LOFT_FLOOR
         for sx in (-1.0, 1.0):
             f.box("wall", "render", sx * (w / 2.0 - 30.0), 0.0, z0 + 40.0, z0 + LOFT_FLOOR, 60.0, d)
-            f.box("wall", "render", 0.0, sx * (d / 2.0 - 30.0), z0 + 40.0, z0 + LOFT_FLOOR, w, 60.0)
         for side in (-1.0, 1.0):
-            nw = max(2, int(w / 420.0))
+            wy = side * (d / 2.0 - 30.0)
+            f.box("wall_sill", "render", 0.0, wy, wall_z0, win_z0, w, 60.0)
+            f.box("wall_head", "render", 0.0, wy, win_z1, wall_z1, w, 60.0)
+            pier_x0 = -w / 2.0
+            for u in win_xs:
+                pier_x1 = u - win_w / 2.0
+                if pier_x1 - pier_x0 > 0.5:
+                    f.box("wall_pier", "render", (pier_x0 + pier_x1) / 2.0, wy, win_z0, win_z1,
+                          pier_x1 - pier_x0, 60.0)
+                pier_x0 = u + win_w / 2.0
+            if w / 2.0 - pier_x0 > 0.5:
+                f.box("wall_pier", "render", (pier_x0 + w / 2.0) / 2.0, wy, win_z0, win_z1,
+                      w / 2.0 - pier_x0, 60.0)
             # Dark room backing behind the glass so gaps between windows read as interior, not void.
             f.box("wall_back", "int_dark", 0.0, side * (d / 2.0 - 150.0), z0 + 40.0, z0 + LOFT_FLOOR,
                   w - 200.0, 20.0)
-            for i in range(nw):
-                u = -w / 2.0 + 300.0 + (w - 600.0) * i / max(1, nw - 1)
+            for i, u in enumerate(win_xs):
                 f.box("loft_win", "window_lit" if (i + k) % 3 else "window_dim",
-                      u, side * (d / 2.0 - 30.0), z0 + 110.0, z0 + LOFT_FLOOR - 70.0, 240.0, 8.0)
+                      u, wy, win_z0, win_z1, win_w, 8.0)
                 if k > 0:
                     f.box("loft_rail", "dark_metal", u, side * (d / 2.0 + 40.0), z0 + 40.0, z0 + 150.0, 260.0, 6.0)
                     f.box("loft_deck", "concrete", u, side * (d / 2.0 + 70.0), z0 + 40.0, z0 + 60.0, 260.0, 140.0)
