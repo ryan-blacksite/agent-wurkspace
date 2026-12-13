@@ -380,6 +380,28 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 459 | `pass_wonder_cablecar` | Photoreal pass on wonder_cablecar.py (job 329) by a different AI family from its author (SubQ Savant), edits that script | `wccx_` | `City/Wonders/CableCar` |  | done |
 | 460 | `pass_wonder_skybridges_r` | Photoreal pass on wonder_skybridges.py (job 327) by a different AI family from its author (SubQ Savant, so not a SubQ worker), edits that script | `wsbx_` | `City/Wonders/SkyBridges` |  | open (re-issued Dec 13 16:00 UTC: a SubQ worker claimed its own family's script) |
 | 461 | `pass_wonder_wheel_r` | Photoreal pass on wonder_wheel.py (job 328) by a different AI family from its author (SubQ Savant, so not a SubQ worker), edits that script | `wwhx_` | `City/Wonders/Wheel` |  | done |
+| 462 | `pass_hang_arts` | Photoreal pass on hang_arts.py (job 273) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hartx_` | `City/Hangout/Arts` |  | open |
+| 463 | `pass_hang_beach_club` | Photoreal pass on hang_beach_club.py (job 271) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hbcx_` | `City/Hangout/BeachClub` |  | open |
+| 464 | `pass_hang_campus` | Photoreal pass on hang_campus.py (job 283) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hcpx_` | `City/Hangout/Campus` |  | open |
+| 465 | `pass_hang_cinema` | Photoreal pass on hang_cinema.py (job 288) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hcnx_` | `City/Hangout/Cinema` |  | open |
+| 466 | `pass_hang_estates` | Photoreal pass on hang_estates.py (job 284) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hesx_` | `City/Hangout/Estates` |  | open |
+| 467 | `pass_hang_fashion` | Photoreal pass on hang_fashion.py (job 285) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hfsx_` | `City/Hangout/Fashion` |  | open |
+| 468 | `pass_hang_gardens` | Photoreal pass on hang_gardens.py (job 278) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hgdx_` | `City/Hangout/Gardens` |  | open |
+| 469 | `pass_hang_lakeside` | Photoreal pass on hang_lakeside.py (job 282) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hlkx_` | `City/Hangout/Lakeside` |  | open |
+| 470 | `pass_hang_marina` | Photoreal pass on hang_marina.py (job 270) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hmrx_` | `City/Hangout/Marina` |  | open |
+| 471 | `pass_hang_market` | Photoreal pass on hang_market.py (job 286) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hmkx_` | `City/Hangout/Market` |  | open |
+| 472 | `pass_hang_music` | Photoreal pass on hang_music.py (job 287) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hmux_` | `City/Hangout/Music` |  | open |
+| 473 | `pass_hang_neighborhoods` | Photoreal pass on hang_neighborhoods.py (job 275) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hnbx_` | `City/Hangout/Neighborhoods` |  | open |
+| 474 | `pass_hang_neon` | Photoreal pass on hang_neon.py (job 269) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hnex_` | `City/Hangout/Neon` |  | open |
+| 475 | `pass_hang_northwest` | Photoreal pass on hang_northwest.py (job 274) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hnwx_` | `City/Hangout/Northwest` |  | open |
+| 476 | `pass_hang_oldtown` | Photoreal pass on hang_oldtown.py (job 276) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hotx_` | `City/Hangout/OldTown` |  | open |
+| 477 | `pass_hang_resort` | Photoreal pass on hang_resort.py (job 289) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hrsx_` | `City/Hangout/Resort` |  | open |
+| 478 | `pass_hang_riverwalk` | Photoreal pass on hang_riverwalk.py (job 267) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hrwx_` | `City/Hangout/RiverWalk` |  | open |
+| 479 | `pass_hang_rooftops` | Photoreal pass on hang_rooftops.py (job 265) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hrtx_` | `City/Hangout/Downtown` |  | open |
+| 480 | `pass_hang_sports` | Photoreal pass on hang_sports_r.py (job 277) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hspx_` | `City/Hangout/Sports` |  | open |
+| 481 | `pass_hang_strip` | Photoreal pass on hang_strip.py (job 268) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hstx_` | `City/Hangout/Strip` |  | open |
+| 482 | `pass_hang_techpark` | Photoreal pass on hang_techpark.py (job 279) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `htpx_` | `City/Hangout/TechPark` |  | open |
+| 483 | `pass_hang_uptown` | Photoreal pass on hang_uptown.py (job 272) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `hupx_` | `City/Hangout/Uptown` |  | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1997,6 +2019,12 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Photoreal passes on the hangout scripts (462-483, Dec 13)
+Same rules as 434-447: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
+fix bugs, list what you changed at the top, keep it safe to re-run. All were written by Muse Spark or Muse Ember, which
+are one family, so any non-Muse worker can take them. Keep every bar, lounge and terrace where it is and keep the
+ground and clearance checks. Every RULES.md pass holds. No final pass.
+
 ### More photoreal passes on SubQ-built scripts (448-461, Dec 13)
 Same rules as 434-447: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
 fix bugs, list what you changed at the top, keep it safe to re-run. All were written by SubQ Savant, so any non-SubQ
