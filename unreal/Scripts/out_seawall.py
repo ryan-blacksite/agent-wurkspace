@@ -4,13 +4,23 @@ folder Bay/SeawallDetail). Part of the outdoor quality pass (unreal/Jobs/SWARM.m
 Ryan (Dec 9): "there's still a lot of work to be done ... details are good in some places and absolute dog shit in other
 places. All you gotta do is look around."
 
+Dec 13 photoreal pass (job 104 `pass_out_seawall_r`, same prefix `wallx_`, same folder `Bay/SeawallDetail`, edits this
+script in place): every engine cube that read as a plain box is now a generated mesh with real thickness - the ashlar
+face blocks are chamfered quarry-faced stones (SM_Wallx_Block), the joints are a chamfered bar with their own dark lime
+mortar (M_Wallx_Mortar), the railing is a round tube (5 cm top, 2.8 cm mid and bottom) on turned posts with a collar, a
+chamfered base plate and two bolt heads, and the riprap core panels are chamfered slabs. The riprap and ashlar
+materials were reworked for close-ups: cool grey granite, no browns, a sharper wet band and green algae at the
+waterline. Nothing moves: every edge, stone, coping piece, post, rail and joint stays at the spot it had. The only
+profile change is the post's turned neck, which now finishes inside the top rail (logged). There is no glass on
+a seawall, so there is nothing to light. Only wallx_* actors are destroyed; bay_shore_rocks is left alone (it is the
+old rock beach, already removed by job 10's run) and the far-shore aprons bay_apron_* are hidden, not deleted.
+
 Run in the live editor (no save step here; Bridget saves):
     py "Scripts/out_seawall.py"
 Log: out_seawall.txt next to this script.
 
-Safe to re-run: it destroys every wallx_* actor first, then rebuilds. The old rock beach (bay_shore_rocks) is removed
-(on a re-run it is already gone, which is fine); the far-shore aprons (bay_apron_*) are hidden, not deleted. Nothing else
-is touched. Never saves.
+Safe to re-run: it destroys every wallx_* actor first, then rebuilds. The far-shore aprons (bay_apron_*) are hidden, not
+deleted. Nothing else is touched. Never saves.
 
 Where water meets land (all from tower_city_bay.py; water A = x >= 6500, y >= -9000, water B = x -2500..6500, y >= 6500,
 both at z -3750; boardwalk deck top z -3700; slab top z -3740):
@@ -34,22 +44,31 @@ Parts:
   each at most 2.05 times as long as its thinnest width, and placed with at most 1.2x uneven scale, so no stone is over
   2.5:1) as instanced actors, laid in a sloped band (two layers near the wall) down to the sea bed, with a core panel
   under them. One material, height driven so it follows the real water line: weathered grey granite (sRGB about 110-140
-  dry, fine speckle), a darker wet band up to about 40 cm above the water, green-brown algae right at the waterline.
+  dry, fine speckle), a darker wet band up to about 40 cm above the water, green algae right at the waterline.
 - Wall face: courses of dark ashlar blocks 3 cm proud of the wall (matches bay_wall_* grey), a dark wet band at the water.
 - Coping: pale stone blocks (MI_Bay_StoneWhite, as the bay_coping_* pieces), 40 cm wide, 22 cm tall, a 1.5 cm chamfer on
   the top edges, cut every 1.5-2 m with a 1.2 cm joint and a dark mortar strip sunk in it. Runs around the whole slab,
   also along an edge skipped for the landscape.
-- Railing (new edges only): satin black posts (on an 11 cm base plate, 1 cm into the coping) max 2 m apart and three
-  rails, the tower's own black metal (M_Ext_Black). Rails meet closed at the slab corners, one post per corner.
-New materials in /Game/Bay/SeawallDetail: M_Wallx_Riprap, M_Wallx_Ashlar (M_Wallx_Rail only if M_Ext_Black is missing).
-Meshes in the same folder: SM_Wallx_Stone0-7, SM_Wallx_Coping.
+- Railing (new edges only): satin black turned posts (chamfered round base plate with two bolt heads, 0.5 cm into the
+  coping) max 2 m apart and three round rails (5 cm top, 2.8 cm mid and bottom), the tower's own black metal
+  (M_Ext_Black). Rails meet closed at the slab corners, one post per corner.
+New materials in /Game/Bay/SeawallDetail: M_Wallx_Riprap, M_Wallx_Ashlar, M_Wallx_Mortar (M_Wallx_Rail only if
+M_Ext_Black is missing).
+Meshes in the same folder: SM_Wallx_Stone0-7, SM_Wallx_Coping, SM_Wallx_Block, SM_Wallx_Mortar, SM_Wallx_Core,
+SM_Wallx_Post, SM_Wallx_Plate, SM_Wallx_Bolt, SM_Wallx_Tube.
 """
 import math
 import os
 import random
+import sys
 import traceback
 
 import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import city_clear as CC  # noqa: E402
 
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -60,7 +79,6 @@ P = "wallx_"
 FOLDER = "Bay/SeawallDetail"
 GAME = "/Game/Bay/SeawallDetail"
 LOG = os.path.splitext(__file__)[0] + ".txt"
-CUBE = "/Engine/BasicShapes/Cube"
 L = []
 touched = []
 
@@ -304,6 +322,109 @@ def coping_geometry():
     return verts, tris
 
 
+def lathe(profile, sides=28):
+    """A solid of revolution around z: profile [(r, z)] bottom to top, shaded smooth around and across the profile
+    (a turned metal look); both ends are capped (keep r > 0 at the ends so no cap ring is degenerate)."""
+    verts, tris, rings = [], [], []
+    for r, z in profile:
+        ring = []
+        for i in range(sides):
+            a = 2.0 * math.pi * i / sides
+            ring.append(len(verts))
+            verts.append((r * math.cos(a), r * math.sin(a), z))
+        rings.append(ring)
+    for k in range(len(rings) - 1):
+        lo, hi = rings[k], rings[k + 1]
+        for i in range(sides):
+            j = (i + 1) % sides
+            tris.append((lo[i], lo[j], hi[j]))
+            tris.append((lo[i], hi[j], hi[i]))
+    for k, up in ((0, False), (len(rings) - 1, True)):
+        ring = rings[k]
+        c = len(verts)
+        verts.append((0.0, 0.0, profile[k][1]))
+        for i in range(sides):
+            j = (i + 1) % sides
+            tris.append((c, ring[i], ring[j]) if up else (c, ring[j], ring[i]))
+    return verts, tris
+
+
+def tube_geometry(r=2.5, length=100.0, sides=20):
+    """A capped round tube along y, centred: the railing rails. Scale y for length, x and z together for thickness."""
+    verts, tris = [], []
+    hy = length / 2.0
+    for i in range(sides):
+        a = 2.0 * math.pi * i / sides
+        x, z = r * math.cos(a), r * math.sin(a)
+        verts += [(x, -hy, z), (x, hy, z)]
+    for i in range(sides):
+        j = (i + 1) % sides
+        tris.append((i * 2, j * 2 + 1, j * 2))
+        tris.append((i * 2, i * 2 + 1, j * 2 + 1))
+    c = len(verts)
+    verts.append((0.0, -hy, 0.0))
+    for i in range(sides):
+        j = (i + 1) % sides
+        tris.append((c, i * 2, j * 2))
+    c = len(verts)
+    verts.append((0.0, hy, 0.0))
+    for i in range(sides):
+        j = (i + 1) % sides
+        tris.append((c, j * 2 + 1, i * 2 + 1))
+    return verts, tris
+
+
+def chamfer_box(hx, hy, hz, c):
+    """A box 2*hx x 2*hy x 2*hz with every edge chamfered by c (the stone, mortar and core slabs)."""
+    planes = [((1, 0, 0), hx), ((-1, 0, 0), hx), ((0, 1, 0), hy), ((0, -1, 0), hy), ((0, 0, 1), hz), ((0, 0, -1), hz)]
+    for ax in (1, -1):
+        for ay in (1, -1):
+            n = _norm((ax * 1.0, ay * 1.0, 0.0))
+            planes.append((n, _dot(n, (ax * (hx - c), ay * (hy - c), 0.0))))
+    for ax in (1, -1):
+        for az in (1, -1):
+            n = _norm((ax * 1.0, 0.0, az * 1.0))
+            planes.append((n, _dot(n, (ax * (hx - c), 0.0, az * (hz - c)))))
+    for ay in (1, -1):
+        for az in (1, -1):
+            n = _norm((0.0, ay * 1.0, az * 1.0))
+            planes.append((n, _dot(n, (0.0, ay * (hy - c), az * (hz - c)))))
+    verts, tris, _ = hull(planes)
+    return verts, tris
+
+
+def block_geometry():
+    """A quarry-faced ashlar block: 3 cm thick, 100 cm long, 24 cm tall, every edge chamfered 0.5 cm. Scaled in y only."""
+    return chamfer_box(1.5, 50.0, 12.0, 0.5)
+
+
+def mortar_geometry():
+    """A joint strip: 39 cm wide, 100 cm long, 20.2 cm tall, soft edges (the coping joint filler)."""
+    return chamfer_box(19.5, 50.0, 10.1, 0.8)
+
+
+def core_geometry():
+    """A riprap core panel: a 100 x 100 x 30 cm slab with soft edges (hidden under the stones)."""
+    return chamfer_box(50.0, 50.0, 15.0, 2.0)
+
+
+def post_geometry():
+    """A turned railing post, about 100 cm tall: base collar, gently tapered shaft, a collar and a neck under the top
+    rail. Its narrow top ring sits inside the 5 cm top tube at 101 cm (no coplanar faces)."""
+    return lathe([(4.0, 0.0), (4.0, 2.2), (3.4, 2.6), (2.7, 3.0), (2.5, 40.0), (2.6, 82.0), (3.1, 84.0), (3.1, 87.0),
+                  (2.5, 88.5), (2.4, 96.0), (2.0, 97.5), (1.8, 100.5)])
+
+
+def plate_geometry():
+    """A chamfered round base plate, r 6.5 cm, 1.2 cm tall."""
+    return lathe([(0.6, 0.0), (6.0, 0.0), (6.5, 0.35), (6.5, 0.85), (6.0, 1.2), (0.6, 1.2)])
+
+
+def bolt_geometry():
+    """A bolt head: a small chamfered disc, 1.2 cm tall."""
+    return lathe([(0.2, 0.0), (0.9, 0.0), (0.9, 0.7), (0.7, 1.2), (0.2, 1.2)], sides=12)
+
+
 # ------------------------------------------------------------------ materials
 _pos = [0]
 
@@ -394,14 +515,14 @@ n = saturate(n * 1.07);
 
 RIPRAP_CODE = NOISE.replace("SCALE", "0.032") + """
 // weathered granite: mid grey (sRGB about 110-140 dry), fine speckle, a dark wet band up to about 40 cm above the
-// water, green-brown algae right at the waterline, darker again under water
+// water, green algae right at the waterline, darker again under water
 float3 pg = WP * 0.45;
 float grain = frac(sin(dot(floor(pg), float3(12.9898, 78.233, 37.719))) * 43758.5453);
 float z = WP.z;
 float tone = lerp(0.80, 1.22, frac(R * 3.7 + 0.13));
 float warm = step(0.82, frac(R * 7.31));
 float3 g = float3(0.205, 0.203, 0.197) * tone;
-g = lerp(g, float3(0.235, 0.205, 0.175) * tone, warm * 0.7);
+g = lerp(g, float3(0.228, 0.226, 0.219) * tone, warm * 0.7);
 g *= (0.88 + 0.24 * n) * (0.94 + 0.12 * grain);
 float fleck = frac(sin(dot(floor(WP * 1.1), float3(31.7, 11.3, 57.1))) * 24634.63);
 g = lerp(g, g * 0.45, step(0.94, fleck));
@@ -412,7 +533,7 @@ float sub = 1.0 - smoothstep(-3758.0, -3748.0, zj);
 float alg = (1.0 - smoothstep(-3744.0, -3732.0, zj)) * (1.0 - 0.6 * sub) * smoothstep(0.3, 0.6, n + 0.15 * grain);
 float salt = smoothstep(-3714.0, -3706.0, zj) * (1.0 - smoothstep(-3700.0, -3690.0, zj)) * smoothstep(0.55, 0.8, n);
 float3 col = g * lerp(1.0, 0.55, wet) * lerp(1.0, 0.75, sub);
-col = lerp(col, float3(0.085, 0.09, 0.045), alg * 0.8);
+col = lerp(col, float3(0.055, 0.085, 0.050), alg * 0.8);
 col += salt * 0.05;
 float rough = lerp(0.86, 0.32, wet);
 rough = lerp(rough, 0.45, alg * 0.6);
@@ -449,6 +570,13 @@ def build_materials():
         mel.connect_material_property(const(m, 0.0), "", MP.MP_METALLIC)
         mel.recompile_material(m)
         mats[name] = m
+    # dark lime mortar for the coping joints (recessed, matte, not stone)
+    m = new_material("M_Wallx_Mortar")
+    mel.connect_material_property(const3(m, 0.055, 0.055, 0.058), "", MP.MP_BASE_COLOR)
+    mel.connect_material_property(const(m, 0.92), "", MP.MP_ROUGHNESS)
+    mel.connect_material_property(const(m, 0.0), "", MP.MP_METALLIC)
+    mel.recompile_material(m)
+    mats["M_Wallx_Mortar"] = m
     # railing: the tower's own black metal (satin black, M_Ext_Black from tower_exterior.py); if that is not in the
     # project, a copy of it here (same colour 0.012 linear, roughness 0.35, dielectric powder coat)
     m = unreal.load_asset(BLACK_METAL)
@@ -515,7 +643,7 @@ def build_edges():
 
 
 # ------------------------------------------------------------------ builders
-def courses(bt, e, rng):
+def courses(bt, e, rng, ms):
     """Rows of dark ashlar blocks, 3 cm proud of the wall face, running bond, 2 cm joints."""
     rowh, thick = 24.0, 3.0
     for r in range(e.rows):
@@ -531,11 +659,12 @@ def courses(bt, e, rng):
                 continue                       # the riprap hides the lower rows
             sm_ = (s0 + s1) / 2
             px, py = e.p(sm_, e.off + thick / 2)
-            bt.add("blocks", CUBE, "M_Wallx_Ashlar", xform(px, py, z1 - rowh / 2, e.theta, thick / 100, (s1 - s0 - 2.0) / 100, rowh / 100))
+            bt.add("blocks", ms["block"], "M_Wallx_Ashlar",
+                   xform(px, py, z1 - rowh / 2, e.theta, 1.0, (s1 - s0 - 2.0) / 100, 1.0))
     return
 
 
-def coping_line(bt, p0, t, length, yaw, z0, open0=False, open1=False):
+def coping_line(bt, p0, t, length, yaw, z0, ms, open0=False, open1=False):
     """Chamfered coping blocks along a straight run (p0 = start of the run's centre line, t = unit direction), cut into
     equal pieces of 150-195 cm with a 1.2 cm joint, and a dark mortar strip sunk 0.8 cm in each joint. Each run leaves
     half a joint (0.6 cm) at an end that butts another run (in line or at a corner), so that meeting also shows one
@@ -559,10 +688,11 @@ def coping_line(bt, p0, t, length, yaw, z0, open0=False, open1=False):
         bt.add("coping", "COPING", "white", xform(x, y, zc, yaw, 1.0, (pl - COPING_GAP) / 100, 1.0))
     for s, th in strips:
         x, y = p0[0] + t[0] * s, p0[1] + t[1] * s
-        bt.add("mortar", CUBE, "M_Wallx_Ashlar", xform(x, y, z0 + 1.0 + hm / 2, yaw, (COPING_W - 1.0) / 100, th / 100, hm / 100))
+        bt.add("mortar", ms["mortar"], "M_Wallx_Mortar",
+               xform(x, y, z0 + 1.0 + hm / 2, yaw, 1.0, th / 100, hm / 20.2))
 
 
-def coping(bt, e, mats):
+def coping(bt, e, ms):
     """Pale stone coping 40 cm wide, 22 cm tall, on the slab's top edge (inner face 38 cm in, outer 2 cm proud)."""
     w = COPING_W
     z0 = SLABZ - 1.0
@@ -571,19 +701,22 @@ def coping(bt, e, mats):
     ew = e.theta in (0.0, 180.0)
     pos = (38.0 if ew else -2.0) if e.ext0 else 0.0
     end = (e.len - 38.0 if ew else e.len + 2.0) if e.ext1 else e.len
-    coping_line(bt, e.p(pos, -(w / 2) + 2.0), e.t, end - pos, e.theta, z0, open0=e.ext0 and not ew, open1=e.ext1 and not ew)
+    coping_line(bt, e.p(pos, -(w / 2) + 2.0), e.t, end - pos, e.theta, z0, ms, open0=e.ext0 and not ew, open1=e.ext1 and not ew)
 
 
-def land_coping(bt):
+def land_coping(bt, ms, clear):
     """Coping on the dry sides of the two slabs (the water sides come from the edges). Runs are given by their outer
-    rectangle; the block's 40 cm width is across the run."""
+    rectangle; the block's 40 cm width is across the run. Each run is clearance-checked first (above the slab top)."""
     z0 = SLABZ - 1.0
 
     def run(x0, x1, y0, y1, along_x, open0=False, open1=False):
+        if not clear.is_clear(x0, x1, y0, y1, SLABZ, SLABZ - 1.0 + COPING_H, margin=0.0,
+                              what=f"land coping x {x0:.0f}..{x1:.0f}, y {y0:.0f}..{y1:.0f}"):
+            return
         if along_x:
-            coping_line(bt, (x0, (y0 + y1) / 2), (1.0, 0.0), x1 - x0, 90.0, z0, open0, open1)
+            coping_line(bt, (x0, (y0 + y1) / 2), (1.0, 0.0), x1 - x0, 90.0, z0, ms, open0, open1)
         else:
-            coping_line(bt, ((x0 + x1) / 2, y0), (0.0, 1.0), y1 - y0, 0.0, z0, open0, open1)
+            coping_line(bt, ((x0 + x1) / 2, y0), (0.0, 1.0), y1 - y0, 0.0, z0, ms, open0, open1)
     x0, x1, y0, y1 = FAR_E
     run(x0 - 2, x1 + 2, y0 - 2, y0 + 38, True, True, True)         # south face (dry), both ends outer corners
     run(x0 - 2, x0 + 38, y0 + 38, -9000.0, False)              # west face, dry part
@@ -597,10 +730,11 @@ def land_coping(bt):
 RAIL_IN = 8.0            # rail centre line, cm in from the coping's water edge line (the slab face)
 
 
-def railing(bt, e, built):
-    """Satin black posts (max 2 m apart) and three rails on the coping, 8 cm in from the slab face. Posts go 1 cm into the
-    coping and stand on an 11 cm base plate, so they never float. At a slab corner the east / west rail runs through the
-    corner and the north / south rail butts into it, so the corner is closed and there is one corner post."""
+def railing(bt, e, built, ms):
+    """Satin black turned posts (max 2 m apart) and three round rails on the coping, 8 cm in from the slab face. Posts go
+    0.5 cm into the coping and stand on a chamfered round base plate with two bolt heads, so they never float. At a slab
+    corner the east / west rail runs through the corner and the north / south rail butts into it, so the corner is closed
+    and there is one corner post."""
     zb = SLABZ - 1.0 + COPING_H                       # coping top
     c = RAIL_IN
     through = e.theta in (0.0, 180.0)
@@ -613,14 +747,17 @@ def railing(bt, e, built):
         if not through and ((i == 0 and corner0) or (i == n and corner1)):
             continue                                   # the through edge owns the corner post
         px, py = e.p(p0 + (p1 - p0) * i / n, -c)
-        bt.add("rail_posts", CUBE, "M_Wallx_Rail", xform(px, py, zb - 1.0 + 52.0, e.theta, 0.045, 0.045, 1.04))   # zb-1 .. zb+103
-        bt.add("rail_plates", CUBE, "M_Wallx_Rail", xform(px, py, zb + 0.4, e.theta, 0.11, 0.11, 0.012))         # zb-0.2 .. zb+1.0
-    for hz, th in ((101.0, 0.05), (62.0, 0.03), (24.0, 0.03)):   # top rail 98.5..103.5 covers the post tops (103)
-        half = th * 50.0
+        bt.add("rail_posts", ms["post"], "M_Wallx_Rail", xform(px, py, zb - 0.5, e.theta))          # zb-0.5 .. zb+98.5, top under the rail
+        bt.add("rail_plates", ms["plate"], "M_Wallx_Rail", xform(px, py, zb - 0.2, e.theta))        # zb-0.2 .. zb+1.0
+        for dy in (-5.0, 5.0):
+            bt.add("rail_bolts", ms["bolt"], "M_Wallx_Rail",
+                   xform(px + e.t[0] * dy, py + e.t[1] * dy, zb + 1.0, e.theta))                   # heads on the plate
+    for hz, r in ((101.0, 2.5), (62.0, 1.4), (24.0, 1.4)):   # top rail 98.5..103.5 covers the post tops (post top at 100)
+        half = r
         a = p0 + ((-half if through else half) if corner0 else 0.0)
         b = p1 + ((half if through else -half) if corner1 else 0.0)
         px, py = e.p((a + b) / 2, -c)
-        bt.add("rails", CUBE, "M_Wallx_Rail", xform(px, py, zb + hz, e.theta, th, (b - a) / 100, th))
+        bt.add("rails", ms["tube"], "M_Wallx_Rail", xform(px, py, zb + hz, e.theta, r / 2.5, (b - a) / 100, r / 2.5))
 
 
 def profile(e, W, W1):
@@ -633,7 +770,7 @@ def profile(e, W, W1):
     return h
 
 
-def riprap(bt, e, stones, rng):
+def riprap(bt, e, stones, rng, ms):
     s0, s1 = e.riprap
     if e.near:
         W, grid, size = 430.0, 44.0, (30.0, 130.0)
@@ -659,8 +796,8 @@ def riprap(bt, e, stones, rng):
             dc, hc = (d0 + d1) / 2, (h0 + h1) / 2
             ux, uz = math.sin(al), math.cos(al)       # up-normal of the slope (outward component, z)
             px, py = e.p(sc, dc - ux * 22.0)
-            bt.add("core", CUBE, "M_Wallx_Riprap",
-                   xform(px, py, hc - uz * 22.0, e.theta, ln / 100, (sn - s + 4.0) / 100, 0.30, pitch=-math.degrees(al)))
+            bt.add("core", ms["core"], "M_Wallx_Riprap",
+                   xform(px, py, hc - uz * 22.0, e.theta, ln / 100, (sn - s + 4.0) / 100, 1.0, pitch=-math.degrees(al)))
             cnt += 1
             s = sn
     n = 0
@@ -717,6 +854,17 @@ def landscape_blocks(e, ign):
     return hits > 0.15 * total, hits, total
 
 
+def band_rect(e, d0, d1, s0=None, s1=None):
+    """Plan rect (x0, x1, y0, y1) of the strip d0..d1 out from an edge, over the span s0..s1 (default the whole edge;
+    all edges are axis-aligned)."""
+    s0 = 0.0 if s0 is None else s0
+    s1 = e.len if s1 is None else s1
+    pts = (e.p(s0, d0), e.p(s1, d0), e.p(s0, d1), e.p(s1, d1))
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
 # ------------------------------------------------------------------ run
 def run():
     prior = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith(P)]
@@ -724,20 +872,17 @@ def run():
         ea.destroy_actor(a)
     L.append(f"destroyed {len(prior)} old wallx_ actors")
 
-    # --- removes: the rock strip; hides: the far-shore aprons
+    # --- hides: the far-shore aprons (hide-not-delete, as job 10's brief lists). bay_shore_rocks is the old rock beach;
+    # this pass destroys only wallx_* actors, so it is left alone (job 10's run already removed it from the level).
     rocks = [a for a in ea.get_all_level_actors() if a.get_actor_label() == "bay_shore_rocks"]
-    if rocks:
-        for a in rocks:
-            ea.destroy_actor(a)
-        L.append(f"removed bay_shore_rocks ({len(rocks)} actor)")
-    elif prior:
-        L.append("bay_shore_rocks already gone (re-run)")
-    else:
-        raise RuntimeError("bay_shore_rocks not found on the first run: run tower_city_bay.py first (or job out_seawall is already merged)")
+    L.append(f"bay_shore_rocks: {len(rocks)} actor(s) left in place (only wallx_ may be destroyed)" if rocks
+             else "bay_shore_rocks already gone")
     aprons = [a for a in ea.get_all_level_actors() if a.get_actor_label().startswith("bay_apron_")]
     for a in aprons:
         a.set_actor_hidden_in_game(True)
         a.set_is_temporarily_hidden_in_editor(True)
+        for c in a.get_components_by_class(unreal.StaticMeshComponent):
+            c.set_visibility(False, True)          # also invisible to city_clear's scan, so the new wall can check its water
     L.append("hid " + ",".join(sorted(a.get_actor_label() for a in aprons)))
     if not aprons:
         L.append("WARNING: no bay_apron_* actors found")
@@ -752,6 +897,13 @@ def run():
     v, t = coping_geometry()
     coping_sm = build_mesh("SM_Wallx_Coping", v, [(0.0, 0.0)] * len(v), t)
     L.append(f"coping block: {len(v)} verts, {len(t)} tris")
+    ms = {}
+    for name, data in (("block", block_geometry()), ("mortar", mortar_geometry()), ("core", core_geometry()),
+                       ("post", post_geometry()), ("plate", plate_geometry()), ("bolt", bolt_geometry()),
+                       ("tube", tube_geometry())):
+        v, t = data
+        ms[name] = build_mesh(f"SM_Wallx_{name.capitalize()}", v, [(0.0, 0.0)] * len(v), t)
+        L.append(f"{name}: {len(v)} verts, {len(t)} tris")
 
     rng = random.Random(77)
     bt = Batch()
@@ -766,29 +918,58 @@ def run():
             if blocked:
                 skipped.append(e.name)
     built = {e.name for e in edges if e.name not in skipped}
+    # Clearance: every group is checked before it is built (margin 0; the checks sit above the slab / outside the wall
+    # they stand against, so the host geometry is not an obstacle). The bay water is this job's place: allow_water.
+    clear = CC.Clearance(own_prefix=P, log=L.append, allow_water=True)
     for e in edges:
+        course_ok = coping_ok = rail_ok = rip_ok = True
+        if e.rows:
+            x0, x1, y0, y1 = band_rect(e, e.off, e.off + 3.0)
+            course_ok = clear.is_clear(x0, x1, y0, y1, e.top - e.rows * 25.0, e.top, margin=0.0,
+                                      what=f"{e.name} wall courses")
+        if e.coping:
+            x0, x1, y0, y1 = band_rect(e, -COPING_W + 2.0, 2.0)
+            coping_ok = clear.is_clear(x0, x1, y0, y1, SLABZ, SLABZ - 1.0 + COPING_H, margin=0.0,
+                                       what=f"{e.name} coping")
+            if coping_ok and e.rail:
+                x0, x1, y0, y1 = band_rect(e, -RAIL_IN - 3.0, -RAIL_IN + 3.0)
+                rail_ok = clear.is_clear(x0, x1, y0, y1, SLABZ - 1.0 + COPING_H, SLABZ - 1.0 + COPING_H + 104.0,
+                                        margin=0.0, what=f"{e.name} railing")
+        if e.riprap:
+            W = 430.0 if e.near else 400.0
+            crest = (SLABZ - 1.0 + COPING_H - 6.0) if e.coping else (DECK - 6.0)
+            # the inner metre leans on the wall by design: check the open water, over the riprap's own span
+            x0, x1, y0, y1 = band_rect(e, 105.0, W, e.riprap[0], e.riprap[1])
+            rip_ok = clear.is_clear(x0, x1, y0, y1, SEABED, crest, margin=0.0, what=f"{e.name} riprap")
         if e.name in skipped:
-            if e.coping:
-                coping(bt, e, mats)                  # keep the slab's coping ring closed; no wall, rail or riprap
+            if e.coping and coping_ok:
+                coping(bt, e, ms)                    # keep the slab's coping ring closed; no wall, rail or riprap
             L.append(f"edge {e.name}: SKIPPED (coping only), its water side is under the landscape")
             continue
-        courses(bt, e, rng)
-        if e.coping:
-            coping(bt, e, mats)
-        if e.rail:
-            railing(bt, e, built)
-        if e.riprap:
-            n, c = riprap(bt, e, stones, rng)
+        if course_ok:
+            courses(bt, e, rng, ms)
+        if e.coping and coping_ok:
+            coping(bt, e, ms)
+        if e.rail and coping_ok and rail_ok:
+            railing(bt, e, built, ms)
+        n = c = 0
+        if e.riprap and rip_ok:
+            n, c = riprap(bt, e, stones, rng, ms)
             total_stones += n
-            L.append(f"edge {e.name}: {e.len:.0f} cm, riprap {n} stones + {c} core panels, coping={bool(e.coping)}, rail={e.rail}")
+        if e.riprap:
+            L.append(f"edge {e.name}: {e.len:.0f} cm, riprap {n} stones + {c} core panels, "
+                     f"coping={bool(e.coping and coping_ok)}, rail={bool(e.rail and coping_ok and rail_ok)}")
         else:
-            L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses only")
-    land_coping(bt)
+            L.append(f"edge {e.name}: {e.len:.0f} cm, wall courses{' only' if course_ok else ' skipped (not clear)'}")
+        for ok, what in ((course_ok, "wall courses"), (coping_ok, "coping"), (rail_ok, "rail"), (rip_ok, "riprap")):
+            if not ok:
+                L.append(f"edge {e.name}: {what} skipped (blocked; see the city_clear line above)")
+    land_coping(bt, ms, clear)
     L.append("skipped edges: " + (", ".join(skipped) or "none"))
 
-    # turn the queue into actors: stones use their own mesh, the rest the cube
+    # turn the queue into actors: stones and coping use their generated meshes, the rest were queued with theirs
     mat_of = {"M_Wallx_Riprap": mats["M_Wallx_Riprap"], "M_Wallx_Ashlar": mats["M_Wallx_Ashlar"], "M_Wallx_Rail": mats["M_Wallx_Rail"],
-              "white": mats["white"]}
+              "M_Wallx_Mortar": mats["M_Wallx_Mortar"], "white": mats["white"]}
     for key, (sm, mat, ts, shadow) in list(bt.q.items()):
         if key.startswith("stones"):
             sm = stones[int(key[6:])]
@@ -797,6 +978,8 @@ def run():
         bt.q[key] = (sm, mat_of[mat], ts, shadow)
     ka, ni = bt.flush()
     L.append(f"made {ni} instances ({total_stones} riprap stones) in {ka} instanced actors")
+    L.append("moves: none (every piece keeps its edge, span and height); profile change: round turned posts and tube "
+             "rails, the post top finishing inside the top rail")
 
 
 try:
