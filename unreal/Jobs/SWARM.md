@@ -267,6 +267,17 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 346 | `fix_kp_out_park` | Outside park trees: skip every spot inside the River Walk keep-out (hand in `fix_out_park.py`) | `kp346x_` | `none (script fix)` | 339 | done (#572, moved #577) |
 | 347 | `fix_kp_out_promenade` | Promenade trees: skip every spot inside the River Walk keep-out (hand in `fix_out_promenade.py`) | `kp347x_` | `none (script fix)` | 339 | done (#573, moved #577) |
 | 348 | `cl_falls_mist` | River Walk falls: the side mist reads as blobs; make it a fine, soft, even spray drifting off the falling sheet (hand in `fix_rw_water_falls.py`, a copy of rw_water_falls.py with only the mist changed) | `cl348x_` | `none (script fix)` |  | done |
+| 349 | `r3_lakeside_life` | Lakeside street life: lakeside cafe decks with string lights, paddle-boat docks, lake-view benches, lit jetty lamps, bikes | `lakl_` | `City/Ring3/Lakeside/Life` | 191 | open |
+| 350 | `r3_campus_life` | Campus street life: quad benches and picnic lawns, bike racks, lit paths, a food-truck row, outdoor study tables | `cmpl_` | `City/Ring3/Campus/Life` | 192 | open |
+| 351 | `r3_estates_life` | Estates life: lit drive gates, cars in drives, garden lighting, pool loungers, hedges and topiary along the lanes | `estl_` | `City/Ring3/Estates/Life` | 193 | open |
+| 352 | `r3_fashion_life` | Fashion Row street life: valet stands, lit planters, cafe terraces, a runway plaza with seating, luxury cars at the kerb | `fshl_` | `City/Ring3/Fashion/Life` | 194 | open |
+| 353 | `r3_market_life` | Night Market street life: lantern strings over the lanes, stall carts, shared tables, neon menu boards, scooters | `mktl_` | `City/Ring3/Market/Life` | 195 | open |
+| 354 | `r3_music_life` | Music Row street life: marquee-lit sidewalks, busker corners, outdoor bar patios, gig posters on kiosks, tour buses | `musl_` | `City/Ring3/Music/Life` | 196 | open |
+| 355 | `r3_cinema_life` | Cinema Quarter street life: premiere carpets and rope lines, popcorn kiosks, lit poster cases, cafe terraces | `cinl_` | `City/Ring3/Cinema/Life` | 197 | open |
+| 356 | `r3_resort_life` | Lagoon Resort life: pool bars, floating loungers, cabana rows with lights, tiki torches, beach volleyball, palm groves | `rsrl_` | `City/Ring3/Resort/Life` | 198 | open |
+| 357 | `r3_traffic` | Ring 3 parked cars along the kerbs and a few moving-car lanes, same car look as job 20 | `r3tr_` | `City/Ring3/Traffic` | 190 | open |
+| 358 | `r3_pockets` | Ring 3 pocket parks on leftover corners: lawn, trees, benches, a small fountain, a play area or a dog park | `r3pk_` | `City/Ring3/Pockets` | 190-198 | open |
+| 359 | `r3_seams` | Where ring 3's roads meet ring 2's edge roads: patch gaps, steps and overlaps with kerb, sidewalk, lamp and planting pieces | `r3sm_` | `City/Ring3/Seams` | 190 | open |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -1884,3 +1895,14 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### Ring 3 life (349-359, Dec 13): add-only
+Layer 2 for ring 3, the same way Ring 2 life (143-150) was done: what stands on and between the buildings 190-198 put up,
+loaded with places to hang out (Ryan's utopia rule). Read that district's script first (`r3_lakeside.py` etc.) and
+match its look; find its buildings at run time with `city_clear.Clearance` and dress around them, never through them.
+Stand everything on `clear.ground(x, y)`, and where that finds nothing or only water, skip the spot and log it (ring 3's
+landscape is unchecked). Stay off asphalt except parked and moving cars (357); keep kerbs, crossings and building doors
+clear. Stay inside your district's blocks from `outskirts_plan.DISTRICTS_RING3` (357-359 cover all of ring 3). Invented
+names only, no real brands, no people, no browns on furniture. 359 `r3_seams` works like 187 `r2_seams`: new pieces
+only, matching `ring3_roads_r.py`/`ring2_roads.py`. Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar,
+cross-check by another AI family).
+
