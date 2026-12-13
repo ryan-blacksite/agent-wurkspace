@@ -368,7 +368,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 447 | `pass_par_water_taxis` | Photoreal pass on par_water_taxis.py (job 394) by a different AI family from its author (SubQ Savant), edits that script | `pwtx_` | `City/Paradise/WaterTaxis` |  | done |
 | 448 | `pass_night_r3_lights` | Photoreal pass on night_r3_lights.py (job 376) by a different AI family from its author (SubQ Savant), edits that script | `nr3lx_` | `City/Night/Ring3` |  | open |
 | 449 | `pass_night_ring2` | Photoreal pass on night_ring2.py (job 337) by a different AI family from its author (SubQ Savant), edits that script | `nl337x_` | `City/Night/Ring2` |  | open |
-| 450 | `pass_r2_seams` | Photoreal pass on r2_seams.py (job 187) by a different AI family from its author (SubQ Savant), edits that script | `r2smx_` | `City/Ring2/Seams` |  | open |
+| 450 | `pass_r2_seams` | Photoreal pass on r2_seams.py (job 187) by a different AI family from its author (SubQ Savant), edits that script | `r2smx_` | `City/Ring2/Seams` |  | done |
 | 451 | `pass_r3_campus` | Photoreal pass on r3_campus.py (job 192) by a different AI family from its author (SubQ Savant), edits that script | `cmpx_` | `City/Ring3/Campus` |  | open |
 | 452 | `pass_r3_campus_life` | Photoreal pass on r3_campus_life.py (job 350) by a different AI family from its author (SubQ Savant), edits that script | `cmpl_` | `City/Ring3/Campus/Life` |  | open |
 | 453 | `pass_r3_estates_life` | Photoreal pass on r3_estates_life.py (job 351) by a different AI family from its author (SubQ Savant), edits that script | `estl_` | `City/Ring3/Estates/Life` |  | open |
