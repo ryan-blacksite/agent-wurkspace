@@ -122,6 +122,7 @@ TREAD, LANDING, BOTTOM = 33.0, 150.0, 200.0
 HEAD = 120.0
 END_W = 70.0
 BACK1 = 30.0 + DP.STAIR_W + 70.0           # 500: back of the stair's back wall from the wall line
+HEAD_WAY = 250.0                           # furniture stays this far off a stair's head, so the way on stays open
 # job 55's footbridges (rw_banks.py Bridge: deck 6 m wide, its end on the bank at W + 74)
 BR_W = 600.0
 # job 55's inlet walls, overlook bridge (rw_banks.py: inlet walls 60 cm with a coping 4 cm proud, overlook steps)
@@ -295,7 +296,10 @@ def ground_hit(x, y, top, bottom):
         if not t[0]:
             return None, None
         a = t[9] if len(t) > 9 else None
-        if a is not None and ("HLOD" in a.get_class().get_name() or "HLOD" in a.get_actor_label()):
+        # past HLOD stand-ins and every River Walk job's pieces, this script's own included: _IGN was taken before
+        # this run built anything, and the paving it lays would otherwise read as another job's surface
+        if a is not None and ("HLOD" in a.get_class().get_name() or "HLOD" in a.get_actor_label()
+                              or a.get_actor_label().startswith(RW_PREFIXES)):
             ign.append(a)
             continue
         return t[5].z, a
@@ -1033,7 +1037,12 @@ def stair_notch(th, idx):
     s_top = -dirn * length / 2.0
     s_a, s_b = sorted((s_top + dirn * -HEAD, s_top + dirn * (length + END_W)))
     head = fr.pt(s_top + dirn * -HEAD, (30.0 + DP.STAIR_W) / 2.0)
-    return fr.rect(s_a - 0.5, s_b + 0.5, -400.0, BACK1 + 0.5), head, (theta_for_s(fr, s_a), theta_for_s(fr, s_b))
+    # the way on: from the first riser back over the threshold and HEAD_WAY on along the stair, out to HEAD_WAY behind
+    # its back wall (the threshold is open on its bank side too); the paving runs through it, furniture keeps out
+    w0, w1 = sorted((s_top, s_top + dirn * -(HEAD + HEAD_WAY)))
+    way = fr.rect(w0, w1, -4.0, BACK1 + HEAD_WAY)
+    return (fr.rect(s_a - 0.5, s_b + 0.5, -400.0, BACK1 + 0.5), head, (theta_for_s(fr, s_a), theta_for_s(fr, s_b)),
+            way)
 
 
 def bridge_end(th):
@@ -1667,7 +1676,9 @@ def plot_fronts(B, plots_open, pts, have_rwl, clear_rw):
         ends = []
         for a, dirn in ((a0, -1.0), (a1, 1.0)):
             per = cm_per_deg(a, W_OFF)
-            if have_rwl and has_pier(a, pts):
+            # job 55 stops its coping 0.5 cm short of job 56's end bay where job 56 has (or, before it runs, will
+            # have) an end pier
+            if not have_rwl or has_pier(a, pts):
                 pend = rwl_bay_end_plane(a, dirn)
                 if pend is not None:
                     ends.append((lambda x, y, f=pend: -(f(x, y) + 0.5), lambda x, y, f=pend: -(f(x, y) + 1.0), a))
@@ -1756,10 +1767,12 @@ def run():
     # ---- what the paving and the furniture keep out of
     obs = Obstacles()
     heads = []
+    ways = []
     for idx, th in enumerate(DP.STAIRS_OUTER):
-        rect, head, _ = stair_notch(th, idx)
+        rect, head, _, way = stair_notch(th, idx)
         obs.add(f"job 55's stair at {th:.0f}", rect)
         heads.append(head)
+        ways.append((f"the way onto job 55's stair at {th:.0f}", way))
     for th in DP.BRIDGES:
         obs.add(f"job 55's footbridge at {th:.0f}", bridge_end(th))
     obs.add("the inlet", [(INLET_KEEP[0], -20000.0), (INLET_KEEP[1], -20000.0), (INLET_KEEP[1], -9000.0),
@@ -1772,8 +1785,11 @@ def run():
         if u.built:
             obs.add("job 56's upper floors", u.foot)
 
-    # ---- furniture: every spot checked first
-    plan = plan_furniture(obs, units, clear_rw)
+    # ---- furniture: every spot checked first, kept off the ways onto the stairs as well
+    f_obs = Obstacles()
+    for name, poly, _ in obs.items + [(n, w, None) for n, w in ways]:
+        f_obs.add(name, poly)
+    plan = plan_furniture(f_obs, units, clear_rw)
 
     # ---- the paving: a first lay without grates says which trees have paving all round; only theirs are cut out
     pav0 = Paving(obs, clear_rw)
