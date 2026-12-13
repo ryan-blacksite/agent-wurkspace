@@ -746,16 +746,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 825 | `par_poolside_bowling` | Bowling and pool halls with a terrace: lanes, billiard tables, a long bar, a patio over the water | `ppbwx_` | `City/Paradise/BowlingHalls` |  | open |
 | 826 | `par_resort_river_rapids` | Rideable rapids river in a resort: a raft ride through rocks and waterfalls with a lift back up (rideable) | `prrrx_` | `City/Paradise/ResortRapids` |  | open |
 | 827 | `par_terrace_vineyard_bars` | Vineyard terrace bars on the south slopes: stepped vines with a glass tasting pavilion and lounge chairs | `ptvbx_` | `City/Paradise/VineyardBars` |  | done |
-| 828 | `par_skydeck_swings` | Skydeck swings on the supertall: a viewing deck with big outdoor swings over the edge behind glass, and a bar | `pssdx_` | `City/Paradise/SkydeckSwings` |  | open |
+| 828 | `par_skydeck_swings` | Skydeck swings on the supertall: a viewing deck with big outdoor swings over the edge behind glass, and a bar | `pssdx_` | `City/Paradise/SkydeckSwings` |  | done |
 | 829 | `par_beach_bonfire_lounges` | Beach bonfire lounges at the coves: sunken seating rings around fire pits, a hut bar, lanterns | `pbblx_` | `City/Paradise/BonfireLounges` |  | done |
 | 830 | `par_canal_side_galleries` | Canal-side galleries with cafes: white gallery fronts on the canals with sculpture terraces and coffee bars | `pccgx_` | `City/Paradise/CanalGalleries` |  | done |
 | 831 | `par_rooftop_tiki_lounges` | Rooftop tiki lounges on the resort hotels: thatch-look umbrellas in grey, a tiki bar, plunge pool, palms | `prtkx_` | `City/Paradise/RooftopTiki` |  | done |
-| 832 | `par_harbor_food_piers` | Food piers on the harbor: a long pier lined with food stalls, shared tables and a bar at the end | `phfpx_` | `City/Paradise/FoodPiers` |  | open |
-| 833 | `par_hillside_hot_tubs` | Hillside hot tub terraces: stepped stone terraces with hot tubs facing the sunset and a small spa bar | `phhtx_` | `City/Paradise/HillsideHotTubs` |  | open |
-| 834 | `par_dune_buggy_park` | Rideable dune park on the desert edge: a sand track loop for dune buggies, a lookout bar, shade sails (rideable) | `pdbpx_` | `City/Paradise/DuneBuggyPark` |  | open |
+| 832 | `par_harbor_food_piers` | Food piers on the harbor: a long pier lined with food stalls, shared tables and a bar at the end | `phfpx_` | `City/Paradise/FoodPiers` |  | done |
+| 833 | `par_hillside_hot_tubs` | Hillside hot tub terraces: stepped stone terraces with hot tubs facing the sunset and a small spa bar | `phhtx_` | `City/Paradise/HillsideHotTubs` |  | done |
+| 834 | `par_dune_buggy_park` | Rideable dune park on the desert edge: a sand track loop for dune buggies, a lookout bar, shade sails (rideable) | `pdbpx_` | `City/Paradise/DuneBuggyPark` |  | done |
 | 835 | `par_jazz_rooftops` | Rooftop jazz lounges downtown: a small stage, low sofas, a long bar, glass rails over the city | `pjrfx_` | `City/Paradise/RooftopJazz` |  | open |
 | 836 | `par_lagoon_pavilions` | Lagoon pavilions over the water: white pavilions on stilts with daybeds, linked by walkways to the shore | `plgpx_` | `City/Paradise/LagoonPavilions` |  | open |
-| 837 | `par_garden_tea_houses` | Garden tea houses by the ponds: glass and stone tea pavilions with water lilies, stepping stones and benches | `pgthx_` | `City/Paradise/TeaHouses` |  | open |
+| 837 | `par_garden_tea_houses` | Garden tea houses by the ponds: glass and stone tea pavilions with water lilies, stepping stones and benches | `pgthx_` | `City/Paradise/TeaHouses` |  | done |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
