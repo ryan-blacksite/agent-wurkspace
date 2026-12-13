@@ -300,7 +300,32 @@ def build_tower(block, entry, origin, yaw, floors, ground):
     return rep
 
 
+
+def blocks_with_ours():
+    """Blocks that already carry one of this job's buildings (from the actors' bounds, before they are cleared). A
+    re-run must not lose a building because a later job dressed the street round it: on these blocks a clearance
+    veto is logged and the building goes back up anyway."""
+    ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    out = set()
+    for a in ea.get_all_level_actors():
+        if not a.get_actor_label().startswith(P):
+            continue
+        try:
+            c = a.get_actor_bounds(False)[0]
+        except Exception:   # noqa: BLE001
+            continue
+        for b in CP.blocks():
+            x0, x1, y0, y1 = CP.block(b)
+            if min(x0, x1) <= c.x <= max(x0, x1) and min(y0, y1) <= c.y <= max(y0, y1):
+                out.add(b)
+                break
+    return out
+
+
 def run():
+    had = blocks_with_ours()
+    if had:
+        log(f"blocks that had our building before this run: {sorted(had)}")
     log(f"cleared {BK.clear_prefix(P)} {P} actors")
     clear = CC.Clearance(own_prefix=P, log=log)
     entries = [(b, e) for b, e in CP.REAL_BUILDINGS.items() if e.get("kind") == "hq"]
@@ -356,7 +381,9 @@ def run():
             qy1 = min(max(c[1] for c in corners), max(y0, y1))
             top = z + (floors * CP.STOREY) + 1250.0   # mast + aviation ball on the lantern tower
             if not spot_ok(clear, qx0, qx1, qy0, qy1, z + 50.0, top, f"{block} tower+forecourt"):
-                continue
+                if block not in had:
+                    continue
+                log(f"{block}: our building stood here before this run; rebuilding it anyway")
             clear.claim(qx0, qx1, qy0, qy1, z + 50.0, top)
             rep = build_tower(block, e, origin, yaw, floors, z)
             reports[block] = rep
