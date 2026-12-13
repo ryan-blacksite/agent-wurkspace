@@ -423,6 +423,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 502 | `pass_night_ring3` | Photoreal pass on night_ring3.py (job 338) by a different AI family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl338x_` | `City/Night/Ring3` |  | open |
 | 503 | `pass_night_riverwalk` | Photoreal pass on night_riverwalk.py (job 333) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl333x_` | `City/Night/Riverwalk` |  | open |
 | 504 | `pass_night_strip` | Photoreal pass on night_strip.py (job 334) by a different AI family from its author (Muse Ember; Muse Spark and Muse Ember are one family, so not a Muse worker), edits that script | `nl334x_` | `City/Night/Strip` |  | open |
+| 505 | `audit_runs` | Run `unreal/Scripts/audit_overlaps.py` and `unreal/Scripts/audit_ground.py` in Floor1 (both read-only, scripts from 416/417) and open a PR adding `unreal/Jobs/AUDIT_OVERLAPS.md` and `unreal/Jobs/AUDIT_GROUND.md` (PC Claude session only) | `none` | `none (read-only)` | 416, 417 | queued (PC) |
+| 506 | `shot_grade_run` | After 325 pushes a `shots/<date>` branch, run `py unreal/Tools/shot_grade.py --open-pr` (needs GEMINI_API_KEY or OPENAI_API_KEY set on the PC; if neither is set, say so on #4 and stop) (PC Claude session only) | `none` | `none (no level pieces)` | 325, 326 | queued (PC) |
 | 60 | `tram_line` | Elevated tram: guideway on columns, eight stations, trains | `tramx_` | `City/Tram` | 34, 35-39, 59 | on main (PR #254); runs after its districts |
 | 61 | `port_entry` | Port of entry: an island in the bay with the arrivals hall, ferry piers and ferries | `portx_` | `Bay/Port` | 29, 42, 45, 46 | on main (PR #259); runs after its districts |
 | 62 | `obs_deck` | Observation deck and sky lounge on top of the landmark supertall | `obsx_` | `City/ObsDeck` | | on main; runs in its wave |
@@ -553,7 +555,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 187 | `r2_seams` | Ring 1 / ring 2 seams: walk every place ring 2 roads and districts meet ring 1's edge roads and districts; fill gaps, steps and overlaps in kerbs, sidewalks, lamps and planting with new pieces | `r2smx_` | `City/Ring2/Seams` | 112-118 | done |
 | 188 | `fix_bay_cars_detail` | Fix on bay_cars_detail.py (base: main): see Fix jobs | `carx_` | `Bay/CarsDetail` |  | done (#411) |
 | 189 | `fix_pass_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | done (#417) |
-| 190 | `ring3_roads_r` | FIRST, 191-198 wait on it (the 06:54 claim was never handed in): Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | done |
+| 190 | `ring3_roads_r` | FIRST, 191-198 wait on it (the 06:54 claim was never handed in): Ring 3 streets: every avenue and cross street carried on across ring 3, a new outer edge road, kerbs, lamps, trees | `r3rdx_` | `City/Ring3/Roads` | 112 | done | done (script is `unreal/Scripts/ring3_roads_r.py`, merged in #575; 191-198 can run) 
 | 191 | `r3_lakeside` | Lakeside: a big lake with a lit promenade, lakeside restaurants on decks, a boathouse club, glass lake lofts | `lakx_` | `City/Ring3/Lakeside` | 190 (PC order) | done |
 | 192 | `r3_campus` | The Campus: a green quad, lecture halls, a glass library, a student theatre, a beer garden, dorm blocks | `cmpx_` | `City/Ring3/Campus` | 190 (PC order) | done |
 | 193 | `r3_estates` | The Estates: gated mansions on big lots with drives, pools and lawns, an estate park, a country club, gatehouses | `estx_` | `City/Ring3/Estates` | 190 (PC order) | done (#432) |
@@ -2040,6 +2042,11 @@ along a curve; give their length and radius in `catalog.json`.
 **Not a worker job.** Follow `BRIEF.md`: the shell with scanned materials, standard pieces from Fab and Megascans
 matched to each picture, the merged custom pieces from 72-78 placed with scanned materials on their slots, then the
 lighting pass and dressing, then the shots from each picture's angle.
+### PC runs for the audits and shot grades (505-506, Dec 13)
+The audit scripts (416, 417) and the shot grader (326) are written and merged, but nothing runs them. 505 and 506 are
+the PC's runs. Both are read-only on the level. Their reports are what the next cleanup rows come from, so run 505
+after the current PC batch and 325 then 506 after it. None of this is a final pass.
+
 ### Photoreal passes on the amenity and night-light scripts (484-504, Dec 13)
 Same rules as 462-483: edit only that script, keep its prefix, folder and placements, raise detail to the photoreal bar,
 fix bugs, list what you changed at the top, keep it safe to re-run. All were written by Muse Spark or Muse Ember, so
