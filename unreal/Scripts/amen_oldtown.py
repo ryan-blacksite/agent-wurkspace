@@ -56,6 +56,19 @@ Run in the live editor (PC session only, after jobs 113 r2_oldtown and 249 cl_ot
     py "Scripts/amen_oldtown.py"
 Log: amen_oldtown.txt next to this script.
 Model: Muse Spark 1.3
+
+Photoreal pass, job 493 (pass_amen_oldtown), editing this script in place:
+- placements kept: every pool, terrace, pergola, lamp, sign and light stays where it was; two
+  submerged steps shift slightly to embed 2 cm into their basin wall (logged below).
+- bug fixes: sign names were counted twice in the log (sign_totem and text_now both bumped);
+  courtyard entry steps stopped 58 cm short of the east basin wall; the plunge step stopped 85 cm
+  short of its wall and its top was coplanar with the water slab's underside (now 2 cm below it).
+- photoreal detail: stepped (bevelled) coping profile on both pools; dark stone border inlay round
+  the courtyard deck; brass foot plates under pergola posts; brass umbrella finials; warm glow cores
+  inside every lamp lantern; courtyard planter beds shortened so they butt the new border inlay
+  instead of crossing it.
+- nothing hidden, nothing destroyed beyond amolx_ actors; no new clearance needed (every added
+  piece sits inside the already-claimed footprints).
 """
 import math
 import os
@@ -497,6 +510,7 @@ def lamp_post(f, lx, ly, z0, h=420.0):
     f.cyl("lamp_pole", "black", lx, ly, z0 + 58.0, z0 + h - 50.0, 6.0)
     f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 52.0, z0 + h - 44.0, 8.0)
     f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 42.0, z0 + h + 14.0, 26.0, 26.0)
+    f.ell("lamp_glow", "bulb_warm", lx, ly, z0 + h - 14.0, 6.0, 6.0, 9.0)
     f.box("lamp_frame", "black", lx, ly, z0 + h - 46.0, z0 + h - 42.0, 32.0, 32.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
@@ -525,7 +539,7 @@ def bistro_set(f, rng, lx, ly, z0, umbrella="umbrella", chairs=2):
             a = k * 90.0
             cx, cy = rel(lx, ly, a, 70.0, 0.0)
             f.boxc("umb_panel", umbrella, cx, cy, z0 + 238.0, 150.0, 210.0, 2.0, yaw=a, pitch=-14.0)
-        f.cyl("umb_finial", "black", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
+        f.cyl("umb_finial", "brass", lx, ly, z0 + 250.0, z0 + 266.0, 4.0)
     bump("cafe tables")
 
 
@@ -547,6 +561,7 @@ def pergola(f, rng, lx, ly, z0, w, d, h=300.0):
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             pf.box("perg_post", "dark_metal", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, h, 12.0, 12.0)
+            pf.box("perg_foot", "brass", sx * (w / 2.0 - 8.0), sy * (d / 2.0 - 8.0), 0.0, 6.0, 26.0, 26.0)
     for sy in (-1.0, 1.0):
         pf.box("perg_beam", "dark_metal", 0.0, sy * (d / 2.0 - 8.0), h - 14.0, h, w, 10.0)
     n = max(3, int(w / 55.0))
@@ -590,7 +605,6 @@ def sign_totem(f, lx, ly, z0, name, yaw=0.0, face_yaw=0.0, panel_w=300.0):
         tf.box("sign_post", "dark_metal", 0.0, sy, 0.0, 210.0, 10.0, 10.0)
     tf.box("sign_panel", "basin_tile", 0.0, 0.0, 110.0, 200.0, 6.0, panel_w)
     tf.text("sign_name", name.upper(), 8.0, 0.0, 155.0, 30.0, (255, 205, 150), yaw=face_yaw)
-    bump("signs")
 
 
 # ------------------------------------------------------------------ courtyard pools
@@ -625,15 +639,26 @@ def build_courtyard_pool(clear, rng, spot, name, b):
     f.box("pool_wall", "stone_dark", bw / 2.0 + 10.0, 0.0, -150.0, -18.0, 20.0, bd + 40.0)
     # open water, its top 45 cm below deck level so the tiled edge reads in it
     f.box("pool_water", "water", 0.0, 0.0, -48.0, -45.0, bw - 10.0, bd - 10.0)
-    # tiled edge: proud pale-stone coping round the water on all four sides, 12 cm proud, never coplanar
+    # tiled edge: proud pale-stone coping round the water on all four sides, 12 cm proud, never coplanar,
+    # plus a stepped upper course (a bevelled profile that catches the light up close)
     f.box("pool_coping", "stone_light", 0.0, -bd / 2.0 - 28.0, 0.0, 12.0, bw + 112.0, 56.0)
     f.box("pool_coping", "stone_light", 0.0, bd / 2.0 + 28.0, 0.0, 12.0, bw + 112.0, 56.0)
     f.box("pool_coping", "stone_light", -bw / 2.0 - 28.0, 0.0, 0.0, 12.0, 56.0, bd + 56.0)
     f.box("pool_coping", "stone_light", bw / 2.0 + 28.0, 0.0, 0.0, 12.0, 56.0, bd + 56.0)
-    # submerged entry steps at the east end, stepping down through the waterline into the basin
+    f.box("pool_coping_top", "stone_light", 0.0, -bd / 2.0 - 28.0, 12.0, 16.0, bw + 96.0, 40.0)
+    f.box("pool_coping_top", "stone_light", 0.0, bd / 2.0 + 28.0, 12.0, 16.0, bw + 96.0, 40.0)
+    f.box("pool_coping_top", "stone_light", -bw / 2.0 - 28.0, 0.0, 12.0, 16.0, 40.0, bd + 40.0)
+    f.box("pool_coping_top", "stone_light", bw / 2.0 + 28.0, 0.0, 12.0, 16.0, 40.0, bd + 40.0)
+    # dark stone border inlay round the deck cap: a frame the furniture butts inside of, never crossed
+    cap_hx, cap_hy = ow / 2.0 + RIM - 4.0, od / 2.0 + RIM - 4.0
+    f.box("pool_border", "stone_dark", 0.0, -(cap_hy - 60.0), 4.0, 8.0, cap_hx * 2.0, 120.0)
+    f.box("pool_border", "stone_dark", 0.0, cap_hy - 60.0, 4.0, 8.0, cap_hx * 2.0, 120.0)
+    f.box("pool_border", "stone_dark", -(cap_hx - 60.0), 0.0, 4.0, 8.0, 120.0, cap_hy * 2.0 - 240.0)
+    f.box("pool_border", "stone_dark", cap_hx - 60.0, 0.0, 4.0, 8.0, 120.0, cap_hy * 2.0 - 240.0)
+    # submerged entry steps at the east end, butting the basin wall and stepping down through the waterline
     for k in range(3):
         top_k = -18.0 - k * 42.0
-        f.box("pool_step", "basin_tile", bw / 2.0 - 90.0 - k * 62.0, 0.0, top_k - 16.0, top_k, 64.0, bd - 120.0)
+        f.box("pool_step", "basin_tile", bw / 2.0 - 30.0 - k * 62.0, 0.0, top_k - 16.0, top_k, 64.0, bd - 120.0)
     # underwater bench ledge along the north wall, its top just under the water so it reads through the surface
     f.box("pool_bench", "basin_tile", -120.0, bd / 2.0 - 65.0, -150.0, -50.0, 900.0, 130.0)
     # deck dressing: loungers on the south deck facing the water, a bistro set and a pergola dining corner
@@ -644,8 +669,8 @@ def build_courtyard_pool(clear, rng, spot, name, b):
     bistro_set(f, rng, -ow / 2.0 + 420.0, -od / 2.0 + 420.0, 4.0, umbrella="umbrella", chairs=2)
     pergola(f, rng, -ow / 2.0 + 460.0, od / 2.0 - 420.0, 4.0, 700.0, 560.0, h=285.0)
     bistro_set(f, rng, -ow / 2.0 + 460.0, od / 2.0 - 420.0, 4.0, umbrella=None, chairs=3)
-    planter_bed(f, rng, ow / 2.0 - 420.0, -od / 2.0 + 420.0, 4.0, 900.0, 150.0)
-    planter_bed(f, rng, ow / 2.0 - 420.0, od / 2.0 - 420.0, 4.0, 900.0, 150.0, flowers="flower_red")
+    planter_bed(f, rng, ow / 2.0 - 440.0, -od / 2.0 + 420.0, 4.0, 840.0, 150.0)
+    planter_bed(f, rng, ow / 2.0 - 440.0, od / 2.0 - 420.0, 4.0, 840.0, 150.0, flowers="flower_red")
     topiary(f, bw / 2.0 + 380.0, -420.0, 4.0, kind=0, size=1.0)
     topiary(f, bw / 2.0 + 380.0, 420.0, 4.0, kind=1, size=0.9)
     lamp_post(f, ow / 2.0 - 260.0, od / 2.0 - 260.0, 4.0)
@@ -708,7 +733,11 @@ def build_terrace(clear, rng, spot, name, b):
     f.box("plunge_coping", "stone_light", pcx, pcy + pd / 2.0 + 22.0, dz + 62.0, dz + 74.0, pw + 96.0, 44.0)
     f.box("plunge_coping", "stone_light", pcx - pw / 2.0 - 22.0, pcy, dz + 62.0, dz + 74.0, 44.0, pd + 44.0)
     f.box("plunge_coping", "stone_light", pcx + pw / 2.0 + 22.0, pcy, dz + 62.0, dz + 74.0, 44.0, pd + 44.0)
-    f.box("plunge_step", "basin_tile", pcx + pw / 2.0 - 160.0, pcy, dz - 60.0, dz + 20.0, 150.0, pd - 160.0)
+    f.box("plunge_coping_top", "stone_light", pcx, pcy - pd / 2.0 - 22.0, dz + 74.0, dz + 78.0, pw + 80.0, 28.0)
+    f.box("plunge_coping_top", "stone_light", pcx, pcy + pd / 2.0 + 22.0, dz + 74.0, dz + 78.0, pw + 80.0, 28.0)
+    f.box("plunge_coping_top", "stone_light", pcx - pw / 2.0 - 22.0, pcy, dz + 74.0, dz + 78.0, 28.0, pd + 28.0)
+    f.box("plunge_coping_top", "stone_light", pcx + pw / 2.0 + 22.0, pcy, dz + 74.0, dz + 78.0, 28.0, pd + 28.0)
+    f.box("plunge_step", "basin_tile", pcx + pw / 2.0 - 73.0, pcy, dz - 62.0, dz + 18.0, 150.0, pd - 160.0)
     # pergola with a dining set on the east half, loungers facing the pool, planters round the edge
     pergola(f, rng, ow / 2.0 - 620.0, od / 2.0 - 480.0, dz, 760.0, 620.0, h=285.0)
     bistro_set(f, rng, ow / 2.0 - 620.0, od / 2.0 - 480.0, dz, umbrella=None, chairs=3)
