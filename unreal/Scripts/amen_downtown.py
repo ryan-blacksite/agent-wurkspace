@@ -53,7 +53,12 @@ What each venue builds (generated meshes, instanced one actor per part across th
 Run in the live editor (PC session only):
     py "Scripts/amen_downtown.py"
 Log: amen_downtown.txt next to this script.
-Model: Muse Ember 1.1 Free
+Model: Muse Ember 1.1 Free (job 298 original); photoreal pass job 484 by Muse Spark 1.3 Contributor
+
+Photoreal pass 484 keeps every venue where and what it is, with two small fixes: the pool bar-sign
+festoon posts stood inside the 600 cm sign panel's span so the panel ran through both posts (moved
+just outside the panel ends, the festoon wires follow the posts), and the fallback rail glass gets a
+faint warm emissive so rails still read at night if the storefront glass is ever missing on a branch.
 """
 import math
 import os
@@ -260,7 +265,7 @@ def build_materials():
         MAT["glass"] = unreal.load_asset(GLASS_EXISTING)
         log(f"rail glass: existing {GLASS_EXISTING}")
     else:
-        MAT["glass"] = make_mat("M_Amdtx_Glass", (0.03, 0.045, 0.06), 0.03, 0.4)
+        MAT["glass"] = make_mat("M_Amdtx_Glass", (0.03, 0.045, 0.06), 0.03, 0.4, 0.6)
         log("rail glass: own dark glass (storefront glass not found)")
     MAT_OK["glass"] = True
     MAT_OK["palm"] = unreal.EditorAssetLibrary.does_asset_exist(PALM)
@@ -1122,14 +1127,15 @@ def build_pool(v, w, d, idx, name):
     for oy in (-320, 320):
         v.put("cabana", -w / 2 + 230, pool_cy + oy, 0.0)
     # drinks counter at the east end facing west (90 cm working gap behind it), stools on its west side,
-    # sign above and behind it between two festoon posts, its face -x toward the pool
+    # sign above and behind it between two festoon posts (posts stand just outside the 600 cm panel's
+    # ends so the panel hangs between them instead of running through them), its face -x toward the pool
     v.put("backbar600", w / 2 - 82, pool_cy, 180.0)
     v.put("bar600", w / 2 - 240, pool_cy, 180.0)
     for i in range(4):
         v.put("stool", w / 2 - 355, pool_cy - 195 + i * 130, 0.0)
     for sz_ in (62, 112, 162):
         v.bottles(w / 2 - 82, pool_cy, 180.0, 600.0, sz_, rng)
-    for oy in (-260, 260):
+    for oy in (-335, 335):
         v.put("festoon_pole", w / 2 - 160, pool_cy + oy)
     v.put("sign600", w / 2 - 160, pool_cy, 0.0, 1.0, 252.0)
     v.text(f"sign{idx}", name, w / 2 - 166, pool_cy, 268, 180.0, 44.0)
