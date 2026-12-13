@@ -43,6 +43,20 @@ Rules this script keeps:
 Run in the live editor (PC session only, after job 118 r2_wellness):
     py "Scripts/r2_wellness_life.py"
 Log: r2_wellness_life.txt next to this script.
+
+Dec 13 photoreal pass (job 184 `pass_r2_wellness_life`, same prefix `wlnl_`, same folder
+`City/Ring2/Wellness/Life`, edits this script in place: real thickness and materials, no browns, no people).
+Nothing moves: every block keeps its dressing, footprint and layout. What changed:
+- lanterns: four slim dark-metal glazing bars now frame the glass box, so the light reads through four
+  glass faces between slim dark posts standing 0.5 proud of the glass; collar, cap and finial unchanged.
+- loungers: dark side frame rails now run between the legs under the pad, so the chaise reads as framed
+  furniture instead of a slab on sticks; pad, backrest, towel and table unchanged.
+- quiet benches: each stone support now stands on a recessed dark plinth (shadow gap) instead of sitting
+  straight on the ground; seat and pad unchanged.
+- reed beds: every fourth stem uses the deeper tuft green for tonal variation; heads, tufts and soil unchanged.
+- side tables: the stem grew from r3 to r4 (the 52 cm stem read spindly under the 56 cm top).
+Materials, palette and lighting are unchanged: already neutral stone/white/dark-metal with warm lantern and
+vent glow, greens and cream only, no browns, no wood.
 """
 import math
 import os
@@ -415,8 +429,10 @@ def safe_ground(clear, x, y, what):
 
 # ------------------------------------------------------------------ the five pieces
 def lounger(f, lx, ly, z0, yaw, towel=True):
-    """A poolside lounger: a low reclined chaise in white with a dark frame, and a rolled cream towel."""
+    """A poolside lounger: a dark-framed reclined chaise in white with a rolled cream towel."""
     lf = f.sub(lx, ly, yaw, z0)
+    for ry in (-26.0, 26.0):
+        lf.box("lounger_rail", "dark_metal", 0.0, ry, 30.0, 36.0, 140.0, 5.0)
     lf.box("lounger_pad", "white", 0.0, 0.0, 38.0, 46.0, 170.0, 60.0)
     lf.boxc("lounger_back", "white", -95.0, 0.0, 68.0, 70.0, 60.0, 8.0, pitch=28.0)
     for sx, sy in ((-70.0, -26.0), (70.0, -26.0), (-70.0, 26.0), (70.0, 26.0)):
@@ -432,6 +448,9 @@ def lantern(f, lx, ly, z0, h=260.0, warm=(255, 200, 140)):
     f.cyl("lantern_post", "black", lx, ly, z0 + 28.0, z0 + h - 46.0, 6.0)
     f.box("lantern_collar", "light_metal", lx, ly, z0 + h - 52.0, z0 + h - 42.0, 20.0, 20.0)
     f.box("lantern_glass", "lantern", lx, ly, z0 + h - 42.0, z0 + h - 2.0, 32.0, 32.0)
+    for mx in (-14.0, 14.0):                       # glazing bars: the light reads through four glass
+        for my in (-14.0, 14.0):                   # faces between slim dark posts, 0.5 proud of the glass
+            f.box("lantern_mullion", "dark_metal", lx + mx, ly + my, z0 + h - 42.0, z0 + h - 2.0, 5.0, 5.0)
     f.box("lantern_cap", "stone", lx, ly, z0 + h - 2.0, z0 + h + 8.0, 44.0, 44.0)
     f.ell("lantern_finial", "stone", lx, ly, z0 + h + 12.0, 6.0, 6.0, 6.0)
     f.light("lantern_light", lx, ly, z0 + h - 22.0, 550.0, 750.0, warm)
@@ -442,7 +461,8 @@ def quiet_bench(f, lx, ly, z0, yaw):
     """A quiet contemplation bench: two stone supports, a pale slab, a cream pad. It faces local +x."""
     bf = f.sub(lx, ly, yaw, z0)
     for sx in (-90.0, 90.0):
-        bf.box("qbench_support", "stone", sx, 0.0, 0.0, 44.0, 22.0, 60.0)
+        bf.box("qbench_plinth", "dark_metal", sx, 0.0, 0.0, 6.0, 18.0, 56.0)
+        bf.box("qbench_support", "stone", sx, 0.0, 6.0, 44.0, 22.0, 60.0)
     bf.box("qbench_seat", "stone_light", 0.0, 0.0, 44.0, 56.0, 230.0, 66.0)
     bf.box("qbench_pad", "mat_cream", 0.0, 0.0, 56.5, 62.5, 200.0, 54.0)
     bump("quiet benches")
@@ -463,7 +483,8 @@ def reed_bed(f, rng, lx, ly, z0, yaw, w=260.0, d=120.0):
         py = rng.uniform(-d / 2.0 + 28.0, d / 2.0 - 28.0)
         h = 110.0 + rng.uniform(0.0, 60.0)
         lean = rng.uniform(-5.0, 5.0)
-        rf.cyl("reed_stem", "reed", px, py, 40.0, 40.0 + h, 2.4 + rng.uniform(0.0, 0.8))
+        stem_mk = "tuft" if i % 4 == 1 else "reed"   # tonal variation: every fourth stem a deeper green
+        rf.cyl("reed_stem", stem_mk, px, py, 40.0, 40.0 + h, 2.4 + rng.uniform(0.0, 0.8))
         rf.ell("reed_head", "seedhead", px + lean * h / 60.0, py, 40.0 + h + 10.0, 7.0, 7.0, 14.0)
         if i % 3 == 0:
             rf.cone("reed_tuft", "tuft", px + 14.0, py + 10.0, 40.0, 40.0 + 44.0, 18.0)
@@ -504,7 +525,7 @@ def place_lounger_pair(b, clear, px, py, yaw, what):
     lounger(f, 0.0, -78.0, 0.0, 0.0)
     lounger(f, 0.0, 78.0, 0.0, 0.0)
     f.box("side_table_top", "table_top", -120.0, 0.0, 52.0, 56.0, 56.0, 56.0)
-    f.cyl("side_table_stem", "dark_metal", -120.0, 0.0, 0.0, 52.0, 3.0)
+    f.cyl("side_table_stem", "dark_metal", -120.0, 0.0, 0.0, 52.0, 4.0)
     f.cyl("side_table_foot", "dark_metal", -120.0, 0.0, -1.0, 2.0, 20.0)
     f.rod("table_towel", "mat_cream", -120.0, 0.0, 62.0, 40.0, 8.0, roll=90.0)
     clear.claim(px - hx, px + hx, py - hy, py + hy, gz + 5.0, gz + 170.0)
