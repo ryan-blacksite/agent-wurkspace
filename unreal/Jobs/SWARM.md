@@ -128,7 +128,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 114 | `r2_sports` | The Sports Quarter: a stadium, sports bar rows, a rec centre, practice fields, an aquatic centre | `sptx_` | `City/Ring2/Sports` | 112 (PC order) | done (PR #309; fixed in #317, follow-up 142) |
 | 115 | `r2_gardens` | The Garden District: a glass conservatory, garden restaurants, botanical parks, terrace apartments, a flower market | `gdnx_` | `City/Ring2/Gardens` | 112 (PC order) | done (PR #308; fixed in #316) |
 | 116 | `r2_techpark` | Tech Park: glass office campuses, lab blocks, rooftop bars, a food hall, a central park | `tchx_` | `City/Ring2/TechPark` | 112 (PC order) | done (PR #307; fixed in #315) |
-| 117 | `r2_hillside` | Hillside: terraced villas up the hills, a lookout lounge, a hill hotel, vineyard terraces | `hilx_` | `City/Ring2/Hillside` | 112 (PC order) | fixing (#330 crash fixed by Bridget in #336; follow-up 153) |
+| 117 | `r2_hillside` | Hillside: terraced villas up the hills, a lookout lounge, a hill hotel, vineyard terraces | `hilx_` | `City/Ring2/Hillside` | 112 (PC order) | done (#364) |
 | 118 | `r2_wellness` | The Wellness Quarter: thermal baths, spa hotels, yoga pavilions, garden cafe rows, wellness courts | `wlnx_` | `City/Ring2/Wellness` | 112 (PC order) | done (PR #303; fix job 135) |
 | 119 | `fix_out_south` | Fix job 36 out_south.py (base: main): see Fix jobs | `osoux_` | `City/Outskirts/South` |  | done (PR #297; follow-up 132) |
 | 120 | `fix_strip_infill` | Fix job 81 strip_infill.py (base: main): see Fix jobs | `stix_` | `City/Outskirts/South/Infill` |  | done (#333) |
@@ -180,6 +180,13 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 166 | `fix_r2_oldtown_life` | Fix on r2_oldtown_life.py (base: main): see Fix jobs | `otwl_` | `City/Ring2/OldTown/Life` |  | open |
 | 167 | `fix2_hoods_life_r` | Second fix on hoods_life_r.py (base: main): see Fix jobs | `hdl_` | `City/Outskirts/Southwest/Life` |  | open |
 | 168 | `fix_r2_sports_life` | Fix on r2_sports_life.py (base: main): see Fix jobs | `sptl_` | `City/Ring2/Sports/Life` |  | open |
+| 169 | `pass_ring2_roads` | Photoreal pass on ring2_roads.py (job 112), edits that script | `r2rdx_` | `City/Ring2/Roads` |  | open |
+| 170 | `pass_r2_oldtown` | Photoreal pass on r2_oldtown.py (job 113), edits that script | `otwx_` | `City/Ring2/OldTown` |  | open |
+| 171 | `pass_r2_sports` | Photoreal pass on r2_sports.py (job 114), edits that script | `sptx_` | `City/Ring2/Sports` |  | open |
+| 172 | `pass_r2_gardens` | Photoreal pass on r2_gardens.py (job 115), edits that script | `gdnx_` | `City/Ring2/Gardens` |  | open |
+| 173 | `pass_r2_techpark` | Photoreal pass on r2_techpark.py (job 116), edits that script | `tchx_` | `City/Ring2/TechPark` |  | open |
+| 174 | `pass_r2_hillside` | Photoreal pass on r2_hillside.py (job 117), edits that script | `hilx_` | `City/Ring2/Hillside` |  | open |
+| 175 | `pass_r2_wellness` | Photoreal pass on r2_wellness.py (job 118), edits that script | `wlnx_` | `City/Ring2/Wellness` |  | open |
 
 ## Wave 2 (Ryan, Dec 12 night): jobs 80-111, in three layers
 
