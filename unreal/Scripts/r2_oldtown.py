@@ -925,7 +925,7 @@ def gable_roof(f, w, d, z0, h, ov=90.0, mk="roof_slate", gable_mk="stone_trim", 
     a = math.degrees(math.atan2(h, W / 2.0))
     sl = math.hypot(W / 2.0, h)
     for sx in (1.0, -1.0):
-        f.boxc("roof_slope", mk, sx * W / 4.0, 0.0, z0 + h / 2.0 - 3.0, sl + 10.0, D, 9.0, pitch=sx * a)
+        f.boxc("roof_slope", mk, sx * W / 4.0, 0.0, z0 + h / 2.0 - 3.0, sl + 10.0, D, 9.0, pitch=-sx * a)  # negative pitch drops the +x end: each slope falls from the ridge to its eave
     f.box("roof_ridge", "roof_metal", 0.0, 0.0, z0 + h - 3.0, z0 + h + 5.0, 24.0, D - 12.0)
     if gables:
         n = 6
