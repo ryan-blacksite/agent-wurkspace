@@ -1,22 +1,36 @@
-"""city_shops: single-storey glass shops and cafes along the grid streets (job 26 of the office swarm).
+"""city_shops: single-storey glass shops and cafes along the grid streets (job 26 of the office swarm; job 340 fix in).
 
-SWARM.md job 26, word for word:
+SWARM.md job 340, word for word:
+"`city_shops.py` puts cafes on B-N1's south face and B-S1's north face (see the `block == "B-N1"` check near line 568),
+which is exactly where `city_enterable.py`'s two walk-in towers and their entrances stand, so city_enterable skips both
+towers. Make city_shops build nothing on B-N1 or B-S1 (log it), and keep every other shop as it is. City_enterable's
+towers are the plan for those two lots."
+
+This file is city_shops.py from main with only that fix: it builds nothing at all on B-N1 or B-S1 (each skip is logged)
+and keeps every other shop exactly as city_shops builds it (per-face random seeds are unchanged, so positions, sizes
+and cafe/shop choices elsewhere are the same; only the invented-name counter shifts, since the two skipped blocks no
+longer take names). (Moved over city_shops.py by Bridget.) The
+enterable towers claim an 80 m wide strip on B-N1's south face and B-S1's north face (city_enterable's tower and
+forecourt), so a 15 m doorway band alone was never enough: the whole-block skip is the fix.
+
+The original job 26 request, word for word:
 "Single-storey glass retail pavilions and cafes, 8-20 m long, lit warm inside, with awnings and outdoor seating behind
 a planter line. **Where:** the mid-stretch of each block's street faces (not the corners: job 25), set back to the
 block line, on every grid street except the Paseo (jobs 18-19 own the Paseo). Leave every building entrance clear
 (keep 6 m either side of a doorway)."
 
 What it does (prefix cafx_, folder City/Shops, materials and meshes in /Game/City/Shops):
-- Additions only. Destroys only its own cafx_ actors at the start. Removes: nothing. Never saves.
+- Additions only. Destroys only its own cafx_ actors at the start. Removes: nothing. Hides: nothing. Never saves.
 - Walks every block and every face except the Paseo frontage of column A (jobs 18-19); growth blocks are job 30's and
-  are skipped, and so is the retail arcade block (a ring of shops already). On each face it tries the mid-stretch
-  (0.5, 0.3 then 0.7 of the frontage) and places up to two pavilions 9-19 m long, set back to the block line.
+  are skipped, B-N1 and B-S1 are skipped whole (job 340, above), and so is the retail arcade block (a ring of shops
+  already). On each face it tries the mid-stretch (0.5, 0.3 then 0.7 of the frontage) and places up to two pavilions
+  9-19 m long, set back to the block line.
 - The corners are job 25's. It reads the plaza squares job 25 placed (the plzx_ kerb and paving instances) and keeps
   every shop 2 m clear of them. If no plaza is in the level yet, it keeps 36 m off every corner (the largest square
   job 25 can make), so a later plaza run still finds its corners free.
 - Nothing goes past the block line: the sidewalks, kerbs and kerb returns (city_grid, jobs 32 and 34) stay untouched.
 - It keeps a 14 m band clear in front of every known entrance (the real buildings' entrance side, the paseo towers'
-  north and south faces, the enterable towers' street doors, the landmark's south face).
+  north and south faces, the landmark's south face). B-N1 and B-S1 are skipped whole instead (job 340, above).
 - The pavilion (Dec 12 photoreal pass), every solid piece a chamfered box so its edges catch the light:
   - A pale stone plinth one step up from a paved terrace.
   - Stone-clad end walls (panels with real joints) and a deep dark-metal fascia that frame a recessed shopfront.
@@ -62,6 +76,7 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 
 P = "cafx_"
 FOLDER = "City/Shops"
+NO_SHOP_BLOCKS = ("B-N1", "B-S1")   # job 340: city_enterable's walk-in towers and forecourts own these whole lots
 ASSETS = "/Game/City/Shops"
 MESHES = ASSETS + "/Meshes"
 CYL = "/Engine/BasicShapes/Cylinder"
@@ -564,9 +579,7 @@ def door_bands(block, face):
     elif z == "landmark":
         if face.side == "S":
             bands.append((face.L / 2.0, DOOR_KEEP + 200.0))
-    elif z == "enterable":
-        if (block == "B-N1" and face.side == "S") or (block == "B-S1" and face.side == "N"):
-            bands.append((face.L / 2.0, DOOR_KEEP + 100.0))
+    # No "enterable" band any more: B-N1 and B-S1 never reach here, run() skips them whole (job 340).
     return bands
 
 
@@ -924,7 +937,11 @@ def run():
     b = Batch()
     names = {"cafe": 0, "shop": 0}
 
+    log(f"job 340: building nothing on {' and '.join(NO_SHOP_BLOCKS)} (city_enterable's walk-in towers own those lots)")
     for block in CP.blocks():
+        if block in NO_SHOP_BLOCKS:
+            log(f"skip {block}: no shops on an enterable-tower lot (job 340)")
+            continue
         if CP.ZONE.get(block) == "growth":
             log(f"skip {block}: growth block, job 30")
             continue
