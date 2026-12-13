@@ -708,7 +708,7 @@ def water_shapes():
                     except Exception:  # noqa: BLE001
                         continue
                     p, s = t.translation, t.scale3d
-                    shapes.append((p.x, p.y, t.rotation.yaw, abs(s.x) * 50.0, abs(s.y) * 50.0, kind))
+                    shapes.append((p.x, p.y, (t.rotation.rotator() if hasattr(t.rotation, 'rotator') else t.rotation).yaw, abs(s.x) * 50.0, abs(s.y) * 50.0, kind))
                     labels.add(label)
             else:
                 o, e = unreal.SystemLibrary.get_component_bounds(c)[:2]
