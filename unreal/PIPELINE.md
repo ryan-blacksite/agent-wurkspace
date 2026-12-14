@@ -28,7 +28,7 @@ It rejects any of these:
 ## 3. Apply gate (the PC session only)
 Only the PC session writes the level. It runs merged scripts in batches:
 
-    powershell -File unreal/Tools/run_batch.ps1 -Scripts job_a,job_b,job_c
+    powershell -File unreal/Tools/run_batch.ps1 -ScriptList job_a,job_b,job_c
 
 The steps, all automatic:
 1. **Preflight.** It stops if anything in the level is uncommitted, or if `Tools/level_guard.py` fails. The level is never

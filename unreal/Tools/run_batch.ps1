@@ -1,11 +1,11 @@
 ﻿# Applies a batch of swarm scripts to the Floor 1 level on the PC, end to end, with no one watching.
-#   powershell -File unreal/Tools/run_batch.ps1 -Scripts par_a,par_b,par_c
+#   powershell -File unreal/Tools/run_batch.ps1 -ScriptList par_a,par_b,par_c
 # Steps (unreal/PIPELINE.md): preflight (nothing uncommitted, guard passes) -> run each script under the apply
 # gate (batch_runner.py; a failed script is thrown away by restarting the editor from disk) -> level guard ->
 # screenshot compare against the last good set -> commit to bridget/pc-batch-<stamp>, push, open the PR.
 # It stops before committing if the guard fails, and never resets or pulls the level.
-param([Parameter(Mandatory = $true)][string]$Scripts)
-$Scripts = @($Scripts -split "[,\s]+" | Where-Object { $_ })
+param([Parameter(Mandatory = $true)][string]$ScriptList)
+$Scripts = @($ScriptList -split "[,\s]+" | Where-Object { $_ })
 $ErrorActionPreference = "Stop"
 $Repo = "C:/Projects/wurkit/bridget/agent-wurkspace"
 $Runner = $env:WURKIT_RUNNER_DIR; if (-not $Runner) { $Runner = "C:/Projects/wurkit/_runner" }
