@@ -956,6 +956,28 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1039 | `par_sunset_ferris_pier` | Sunset ferris pier: a pier with a big ferris wheel, food stalls, lights and benches over the water | `psfpx_` | `City/Paradise/FerrisPier` |  | open |
 | 1040 | `par_night_food_halls` | Night food halls: open-sided food halls with lantern ceilings, communal tables and a cocktail bar | `pnfhx_` | `City/Paradise/NightFoodHalls` |  | open |
 | 1041 | `par_island_viewpoint_bars` | Island viewpoint bars: hilltop bars with wraparound decks looking over the city and the sea | `pivbx_` | `City/Paradise/ViewpointBars` |  | open |
+| 1042 | `par_lagoon_cliff_jumps` | Lagoon cliff jumps (rideable): rock ledges over a deep lagoon the user can jump from, with a beach and snack hut | `plcjx_` | `City/Paradise/CliffJumps` |  | open |
+| 1043 | `par_tropical_rain_gardens` | Tropical rain gardens: misty glass-roof gardens with palms, waterfalls and a lounge cafe | `ptrgx_` | `City/Paradise/RainGardens` |  | open |
+| 1044 | `par_overwater_bungalow_bars` | Overwater bungalow bars: bars on stilts over turquoise water with glass floors and hammock nets | `pobbx_` | `City/Paradise/OverwaterBars` |  | open |
+| 1045 | `par_streetside_bistros_uptown` | Uptown bistros: corner bistros with wicker chairs, awnings and flower boxes | `psbu2x_` | `City/Paradise/UptownBistros` |  | open |
+| 1046 | `par_neon_rooftop_skate` | Neon rooftop rink: a glowing rooftop roller rink with a DJ booth and a snack bar | `pnrsx_` | `City/Paradise/NeonRink` |  | open |
+| 1047 | `par_sunken_fire_lounges` | Sunken fire lounges: sunken plaza lounges with fire pits, curved sofas and a bar kiosk | `psflx_` | `City/Paradise/SunkenFireLounges` |  | open |
+| 1048 | `par_dubai_fountain_plaza` | Dubai-style fountain plaza: a big choreographed fountain lake ringed by restaurant terraces | `pdfpx_` | `City/Paradise/FountainPlaza` |  | open |
+| 1049 | `par_boardwalk_arcades` | Boardwalk arcades: a wooden boardwalk with arcades, ice cream stands and a carousel | `pbwax_` | `City/Paradise/BoardwalkArcades` |  | open |
+| 1050 | `par_lazy_river_bars` | Lazy river bars (rideable): a second lazy river with floating bars and tube rental the user can float | `plrbx_` | `City/Paradise/LazyRiverBars` |  | open |
+| 1051 | `par_cabana_pool_clubs` | Cabana pool clubs: big resort pools ringed by private cabanas, a DJ deck and palm islands | `pcpcx_` | `City/Paradise/CabanaPoolClubs` |  | open |
+| 1052 | `par_glass_elevator_lookouts` | Glass elevator lookouts: outdoor glass lifts up tower faces to lookout bars | `pgelx_` | `City/Paradise/GlassLookouts` |  | open |
+| 1053 | `par_flower_market_lanes` | Flower market lanes: lanes of flower stalls under pergolas with cafes and benches | `pfmlx_` | `City/Paradise/FlowerLanes` |  | open |
+| 1054 | `par_martini_bars_strip` | Martini bars on The Strip: chrome-and-velvet bars with big windows onto the boulevard | `pmbsx_` | `City/Paradise/MartiniBars` |  | open |
+| 1055 | `par_rooftop_golf_simulators` | Rooftop golf lounges: rooftop driving nets and simulator bays with a lounge bar | `prgsx2_` | `City/Paradise/RooftopGolf` |  | open |
+| 1056 | `par_poolside_supper_clubs` | Poolside supper clubs: dinner terraces around lit pools with a band stage | `ppscx2_` | `City/Paradise/PoolsideSupper` |  | open |
+| 1057 | `par_rum_bar_docks` | Rum bar docks: dockside rum bars with barrels, rope lights and boat moorings | `prbdx_` | `City/Paradise/RumDocks` |  | open |
+| 1058 | `par_glow_beach_nights` | Glow beach: a beach with glowing paths, light-up loungers and a night bar | `pgbnx_` | `City/Paradise/GlowBeach` |  | open |
+| 1059 | `par_terrace_steps_cafes` | Terrace step cafes: wide public steps lined with cafes and seating looking over the bay | `ptscx_` | `City/Paradise/StepCafes` |  | open |
+| 1060 | `par_gondola_sky_line` | Sky gondola (rideable): a cable gondola from the marina to a hilltop lounge | `pgslx_` | `City/Paradise/SkyGondola` |  | open |
+| 1061 | `par_mansion_pool_parties` | Mansion pool decks: mansion estates with infinity pools, lawns and party pavilions | `pmppx_` | `City/Paradise/MansionPools` |  | open |
+| 1062 | `par_beach_cinema` | Beach cinema: a big screen on the sand with daybeds and a popcorn bar | `pbcix_` | `City/Paradise/BeachCinema` |  | open |
+| 1063 | `par_harbor_light_promenade` | Harbor light promenade: a lit harbor walk with light art, kiosks and benches | `phlpx_` | `City/Paradise/HarborLights` |  | open |
 
 ## Later passes, one per district (held)
 
