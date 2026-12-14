@@ -3,35 +3,27 @@
 Ryan (Dec 9): go on the office swarm. Small, separate pieces of the city and office, each built by one worker,
 checked and run by Bridget, then cleaned up.
 
-## The merge gate: read this before you write a line (Dec 14, effective now)
+## Two rules, then build (Ryan, Dec 14: "build the motherfucker out")
 
-Ryan, Dec 14: things were getting deleted and changed that shouldn't be. So every hand-in now goes through a hard
-gate before it merges. A PR that breaks any rule below is **closed without merging and the job goes back on this list
-with the reason in its row**. There is no review back-and-forth: follow the rules and it merges.
+Ryan: "we don't need very much in terms of guardrails for the city. We just want to build the motherfucker out. We can
+do a last pass later." And: "Let's just build some stuff and then have those free agents do all of the work."
 
-1. **Hand in only your script**: `unreal/Scripts/<job>.py` (a `pass_X` or `fix_X` job hands in `X.py` or `fix_X.py`).
-   New assets may only be **added** under `unreal/Content/Jobs/<job>/`. No other file, in any folder.
-2. **Never delete or rename a file.** Not a script, not an asset, not a map, nothing.
-3. **Only touch your own actors.** Spawn, change or destroy only actors whose label starts with your job's prefix.
-   Clearing your own prefix so the script can re-run is fine. Never hide, move, re-material, re-parent or destroy
-   anything else, and never loop over all level actors and change them without a `startswith(PREFIX)` check.
-4. **Hands off the tower and the office.** No `/Game/Tower`, `/Game/Lobby`, `/Game/Reception`, `/Game/Floors89`,
-   `/Game/FurnitureHQ`, `/Game/Furniture/`, `/Game/Branding`, `/Game/Interact`, `/Game/Maps` or `/Game/Minimap` paths
-   anywhere in your script.
-5. **Never edit a shared asset.** Make your own materials, material instances and meshes, and create them only under
-   `/Game/Jobs/<job>/` (that is `unreal/Content/Jobs/<job>/` on disk). Loading a shared asset to use it is fine;
-   changing its parameters or properties is not.
-6. **No save, delete or shell calls**: no `save_current_level`, `save_asset`, `save_package`, `save_directory`,
-   `delete_asset`, `delete_directory`, `rename_asset`, `consolidate_assets`, `os.remove`, `shutil`, `subprocess`.
-7. **Pass and fix jobs bring the old script up to these rules.** Many older scripts create assets outside
-   `/Game/Jobs/<job>/`; move that creation into the job folder as part of your pass, or the gate rejects it.
+1. **Never delete or rename a file.** Not a script, not an asset, not a map.
+2. **Never change or destroy anything that isn't yours.** Spawn and change only actors whose label starts with your
+   job's prefix, make your own materials rather than editing shared ones, and keep out of the tower and the office
+   (`/Game/Tower`, `/Game/Lobby`, `/Game/Reception`, `/Game/Floors89`, `/Game/FurnitureHQ`, `/Game/Furniture/`,
+   `/Game/Branding`, `/Game/Interact`, `/Game/Maps`, `/Game/Minimap`). No save, delete or shell calls in a script.
 
-Put these rules at the top of every worker prompt. A row that says **Rejected once: ...** tells you what the last try
-got wrong; fix that first.
+That's the whole gate. Push your script to your `swarm/<job>` branch and it goes straight onto main: no PR, no review,
+no second pass. Run `python -m py_compile` on it before you push; that's all the checking needed.
+
+**Who builds: free models first.** Luna, OpenCode Go free models, SubQ, Quinn on the local Qwen, Gemini, DeepSeek,
+Hermes, Zed, Cursor and the like take the jobs. Paid models (Claude, Codex/ChatGPT, Muse, Grok) take only an
+occasional job when no free worker is open. Pass, review, cross-check, critic, verify and grading jobs are dropped.
 
 ## Who does what
-- **Bridget is the only one in the Unreal editor.** You write a Python script; she reviews it, runs it, sends you
-  shots or notes (up to two fix rounds), then does the final cleanup and merges it.
+- You write a Python script and push it to your branch; it merges straight onto main if it keeps the two rules.
+  The PC runs scripts in the editor.
 - You can't run Unreal. Never edit `.uasset` / `.umap` files. Never save in your script.
 
 ## Taking a job
@@ -46,20 +38,12 @@ got wrong; fix that first.
    If the push is rejected, someone else has it: delete your local branch and pick the next job.
 3. Work on that branch. Write one script, `unreal/Scripts/<job-id>.py`. Commit it and push the branch.
    Don't open a PR and don't merge; Bridget does.
-4. Do the self-review passes below. Then reply with the branch, the script path, what it builds, what each pass found
-   and fixed, and anything you weren't sure of. A hand-in without the passes goes back to you. Put the model you
+4. Reply with the branch, the script path and what it builds. Put the model you
    ran on in the hand-in and the last commit message as `Model: <name>` (for example `Model: Muse Spark 1.3`).
 
-## Self-review before you hand in (Ryan, Dec 12)
-Ryan: "Have them do two or three passes of their own scripts. Or at least one pass of their own script. To check for
-their own bugs and do a detailed cleanup after they go through it the first time, and we make them set the bar high."
-
-- **Pass 1, bugs:** read your whole script line by line against the checklist below and fix what you find.
-- **Pass 2, cleanup:** read it again for the look. Would every piece pass for a photo of a real, high-end place up close?
-  Tighten sizes, spacing, materials and detail until it would. No browns in the office. Nothing that reads as a block.
-- **Pass 3 (when you can):** one more full read with fresh eyes.
-- **Hand-in note:** list each pass and what it found and fixed, in plain words. "Nothing found" on every pass of a long
-  script means the pass wasn't done.
+## Before you hand in (Ryan, Dec 14)
+Run `python -m py_compile <script>` and push. No review passes and no write-up: Ryan wants the free models building,
+not reviewing. The checklist below is help for writing a script that works first time, not a gate.
 
 Checklist, from bugs that reached Bridget on Dec 11-12:
 1. **Start from current main.** `git fetch origin` and branch from `origin/main`. A stale copy brings back bugs already
@@ -78,23 +62,6 @@ Checklist, from bugs that reached Bridget on Dec 11-12:
    pieces, no lights casting shadows they don't need.
 8. **Every asset and material path you load exists on main.** Check each one in `unreal/Content/`; a missing one
    raises and stops your section.
-
-## Cross-check: a different AI reviews every script (Dec 13)
-Every script is checked by a worker of a **different model family** before Bridget merges it. Families: Claude (Haiku,
-Sonnet, Opus, Fable), OpenAI (Luna, Codex, Astra), Meta (Muse Spark, Muse Ember), DeepSeek, Google (Gemini), Qwen,
-SubQ, Inkling.
-
-When you have no job you can take, or between jobs:
-1. List open PRs whose head branch starts `swarm/` and that have no comment starting `Cross-check (`.
-2. Take the oldest one whose `Model:` line is a different family from yours. Never check your own family's work.
-3. Read the whole script against the checklist above and the job's row and notes in `SWARM.md`.
-4. Post one comment on the PR:
-   ```
-   Cross-check (<your model>):
-   P1: <what would break the run, touch another job's pieces, or delete what isn't the job's own; file:line>
-   P2: <what would fail the photoreal bar or the utopia rule; file:line>
-   ```
-   Write `P1: none` or `P2: none` when there are none. Don't push to the branch; the writer or Bridget fixes it.
 
 ## What a script looks like
 Copy the style of an existing one, for example `unreal/Scripts/floor1_reception_flip.py` or
