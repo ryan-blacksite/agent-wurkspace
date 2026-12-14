@@ -4,7 +4,8 @@
 # gate (batch_runner.py; a failed script is thrown away by restarting the editor from disk) -> level guard ->
 # screenshot compare against the last good set -> commit to bridget/pc-batch-<stamp>, push, open the PR.
 # It stops before committing if the guard fails, and never resets or pulls the level.
-param([Parameter(Mandatory = $true)][string[]]$Scripts)
+param([Parameter(Mandatory = $true)][string]$Scripts)
+$Scripts = @($Scripts -split "[,\s]+" | Where-Object { $_ })
 $ErrorActionPreference = "Stop"
 $Repo = "C:/Projects/wurkit/bridget/agent-wurkspace"
 $Runner = $env:WURKIT_RUNNER_DIR; if (-not $Runner) { $Runner = "C:/Projects/wurkit/_runner" }
