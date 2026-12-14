@@ -1,39 +1,80 @@
 """par_infinity_pools: rooftop infinity pools on the hotel and apartment towers (job 630).
 
+Photoreal pass (job 670, pass_par_infinity_pools): this edits the job 630 script in place, same label
+prefix (pinfx_) and folder, per the "Detail and props (94-111)" rules in SWARM.md: real meshes instead
+of engine cubes, real thickness and materials, lit glass, no browns, no people. Placements stay where
+they were unless they were plainly wrong; every move and fix is in the log and the hand-in note.
+
 SWARM.md job table, row 630, word for word:
 "| 630 | `par_infinity_pools` | Rooftop infinity pools on the hotel and apartment towers: a glass-edged
 pool that looks like it spills into the sky, a swim-up bar, daybeds, glass balustrades, underwater lights |
 `pinfx_` | `City/Paradise/InfinityPools` |  | open |"
 
-SWARM.md, "### Passes on 550-592 and paradise layer 3 (593-649, Dec 13)", word for word (the part that
-governs this job):
-"630-649 are new add-only hangouts for every family. Same rules as 550-569 and 573-592: your own prefix
-and folder, `city_clear.Clearance` before every piece, stand on `clear.ground(x, y)`, skip and log where
-that finds nothing usable. invented names, no people, no real brands, no browns on furniture, never Ryan's
-tower, clear of every earlier job's pieces. ... Every RULES.md pass holds. No final pass."
+SWARM.md job table, row 670, word for word:
+"| 670 | `pass_par_infinity_pools` | Photoreal pass on par_infinity_pools.py (job 630) by a different AI
+family from its author (Muse Spark; Muse Spark and Muse Ember are one family, so not a Muse worker),
+edits that script | `pinfx_` | `City/Paradise/InfinityPools` |  | open |"
+
+SWARM.md, "### Passes on 630-661 and paradise layer 5 (670-716, Dec 13)", word for word (the part
+that governs this job):
+"670-696 are photoreal passes on the 630-661 scripts, all written by Muse models, so SubQ Savant or
+Quinn take them, never a Muse worker. ... Every RULES.md pass holds. No final pass."
+
+SWARM.md, "## Wave 2 ... 3. Detail and props (94-111)", word for word:
+"photoreal passes on scripts built before the bar. These edit the named script in place (same prefix,
+same folder): real meshes instead of engine cubes, real thickness and materials, lit glass, no browns,
+no people. Keep what it places where it places it unless something is plainly wrong; log any move."
 
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang
 out like clubs, bars, pubs, lounges rooftop views (like Athens!) ... just add that stuff in everywhere."
 
-What it builds (label prefix pinfx_, folder City/Paradise/InfinityPools; engine shapes and existing
-materials plus the existing real palm/shrub/planter meshes only, no new assets): up to 5 rooftop infinity
+What it builds (label prefix pinfx_, folder City/Paradise/InfinityPools; the project's own SkyPools kit
+meshes and materials (City/Paradise/SkyPools), the Downtown cabana/bulb kit and the existing real
+palm/shrub/planter meshes, plus existing project materials; no new assets): up to 5 rooftop infinity
 pools on hotel and apartment tower roofs in the outskirts districts (ring 1 north/south/northwest/southwest,
 ring 2 oldtown/gardens/techpark/wellness/hillside, ring 3 lakeside/campus/fashion/market/music/cinema/resort),
 each on a bare flat roof found at run time at least 15 m over street datum:
 - a stone paver deck laid on the roof round the open basin (built as strips round the basin shaft so the water
-  is never buried in a solid slab, tops 10 cm over the roof);
-- a 16 x 10 m basin with a pale tiled floor, submerged entry steps, a submerged bench ledge, dark wet
-  waterline bands, limestone coping on three sides, underwater lights (wall lenses and floor uplights under
-  the surface, plus a cool point light over the water), a steel ladder, and at the +lx view edge no coping at
-  all: the water runs to a frameless glass edge panel in a steel shoe with a top clamp and weir slots in the
-  rim deck behind it, so the pool looks like it spills into the sky;
-- a swim-up bar at the back end under a pergola: a two-level counter (deck-side top, lower slab over the
-  water), three submerged swim-up stools facing it, a back bar with three shelves of necked bottles and glow
-  strips, a brass foot rail in the water, an ice bucket and glasses;
+  is never buried in a solid slab, tops 11 cm over the roof);
+- a 16 x 10 m basin with a tiled floor, submerged entry steps, a bench ledge, a glass-tile waterline band,
+  an 80 cm coping ledge with chamfered coping stones, underwater lights (wall lenses and floor uplights,
+  plus a cool point light over the water), a kit ladder, and at the +lx view edge no coping at all: the
+  water runs to a frameless glass edge panel in a steel shoe with a lit weir line and a deck drain behind
+  it, so the pool looks like it spills into the sky;
+- a swim-up bar at the back end under a pergola: a two-level counter (deck-side top, lower slab at the
+  water side), three submerged swim-up stools facing it, a back bar with three shelves of necked bottles and
+  glow strips, a steel foot rail in the water, an ice bucket and glasses;
 - two curtained daybed cabanas and three sun loungers facing the view with side tables and an umbrella;
 - frameless glass balustrades round the venue deck edges, round stone planters with real shrubs and a real
   palm in planters at the corners, a planted bed behind the daybeds, festoon strings across the pool and over
-  the deck, bollard lights, a lit invented-name sign on the back-bar panel, and warm shadowless night lights.
+  the deck, bollard lights, a lit invented-name sign hanging under the bar pergola, and warm shadowless
+  night lights.
+
+What the photoreal pass changed (all real kit meshes, from the project's SkyPools kit unless noted):
+- the bar counter and back bar are the kit's bar body/fins/stone top and back frame/shelves/warm strip,
+  scaled to the existing 6.6 m run; the stools are the kit's metal/seat at the same submerged seat height;
+  the bottles are the kit bottle mesh in three glass tints, with glassware and an ice bucket;
+- the sun loungers are kit frames and mattresses, the parasol is the kit base/pole/16-panel canopy, the
+  side tables are kit stem/top with a bottle and a tumbler, the planters are kit stone/coping/soil with
+  real shrubs, and the festoon bulbs are the Downtown kit's real glass bulbs;
+- the balustrades are 3 cm real glass panes between slim steel posts, in a steel shoe under a steel top
+  rail with a warm LED line; the infinity edge is a glass pane with a steel shoe and a lit weir line;
+- the basin has a tiled floor with open joints, a glass-tile waterline band, chamfered coping stones
+  butted end to end, a kit ladder and kit light pucks, and the water is the kit's pool water.
+
+Fixed in the pass (Pass 1 findings, all logged): the third entry step had a negative height (its top was
+below the basin floor); the two rail directions each built a corner post, shoe and glass at the four
+corners, so they filled the same space; two shrub planters crossed the north balustrade; the pergola
+front posts passed through the bar top; the pool-side bar slab ran into the basin wall; the coping
+overlapped the basin wall tops; the side waterline band ran past the infinity glass; a folded towel sat
+exactly on a side-table top; the rail posts topped out inside the top clamp; the water surface sat 16 cm
+under the infinity glass instead of at its weir; the weir slots were at deck level, 70 cm under the water,
+so they are now a deck drain with a lit weir line at the waterline; the entry steps filled the swim-up
+stools' space (moved to the +ly half of the back wall); the ladder passed through the side coping and the
+ledge (moved 30 cm into the basin); the run LED strips were scaled on all three axes, so a 6.6 m light
+line was 20 cm tall (now scaled along its run only); the submerged bench floated 50 cm off the wall (now
+butted to it); the sign moved off the back-bar panel (where it collided with the frame and shelves) to a
+glass sign hanging under the pergola; and the pool had no way in from the deck (stone entry treads added).
 
 Where (found at run time, nothing guessed in advance): every block of the hotel/apartment districts above,
 on a 10 m lattice, traced down the way city_rooftops.py does (past HLOD stand-ins and hidden actors). A point
@@ -56,15 +97,15 @@ Rules this script keeps:
 - Every footprint is checked with city_clear.Clearance.is_clear before anything is placed for that site and
   claimed afterwards. Repeated parts are instanced (one ISM actor per part, mesh and material). Deck heights
   come from traced roofs only (clear.ground is not used for heights here; every support sample is a traced roof
-  hit), never a guessed height; paver tops sit 10 cm over the roof, basin and coping above that, so no new
-  visible surface is coplanar with the roof or with another new surface.
+  hit), never a guessed height; paver tops sit 11 cm over the roof, basin, ledge and coping above that, so no
+  new visible surface is coplanar with the roof or with another new surface.
 - Units are centimetres, z is up. No people, no real brands, invented names only, no browns (bark and planter
   soil only, inside planters). Point lights cast no shadows.
 
 Run in the live editor (PC session only):
     py "Scripts/par_infinity_pools.py"
 Log: par_infinity_pools.txt next to this script. Safe to re-run: same roofs, same pieces.
-Model: Muse Spark 1.3 (Meta family)
+Model: SubQ Savant 1.4 Free
 """
 import math
 import os
@@ -128,50 +169,80 @@ DRESSED_PREFIXES = (
 
 ROOF_WORD = re.compile(r"(?:^|_)roof(?:_|$)|(?:^|_)slab(?:_|$)")
 
-# venue footprint (w along the pool axis, d across); the whole bar/basin/coping assembly needs
-# x -1130..+1090, so a single 28 x 20 m size keeps every piece on the deck and inside the checked box
+# venue footprint (w along the pool axis, d across); the whole venue (glass ring, bar, coping) fits
+# inside x -1400..+1400, y -1000..+1000, so one 28 x 20 m size keeps every piece on the deck and
+# inside the checked box
 SIZES = [(2800.0, 2000.0)]
 # basin (fixed 16 x 10 m size)
 BASIN_LX0, BASIN_LX1 = -600.0, 1000.0   # 16 m along +lx; the +lx edge is the glass infinity edge
 BASIN_LY = 500.0                        # 10 m across
-FLOOR_TOP = 14.0        # basin floor top, local z (paver tops are at 10)
-WATER_BOT, WATER_TOP = 76.0, 86.0
-PAVER_TOP = 10.0
+FLOOR_TOP = 14.0        # basin floor top, local z (paver tops are at 11)
+WATER_BOT, WATER_TOP = 90.0, 100.0   # water surface at 100, 2 cm under the glass weir top (102)
+PAVER_TOP = 10.0        # furniture datum, 1 cm under the paver tops so nothing is coplanar with them
 
 NAMES = ["SKYLINE EDGE POOL", "AZURE VEIL", "MERIDIAN INFINITY", "HALCYON EDGE", "LUMEN SKY POOL"]
 
 # Existing materials only, first choice first. Every path below was checked under unreal/Content on this
 # branch. A key with no loadable path stops the run before anything is destroyed (RULES checklist item 8).
 MATS = {
-    "limestone": ["/Game/City/RealBuildings/M_RBT_Limestone"],
-    "stone": ["/Game/City/Plazas/M_PLZ_Stone"],
+    # structural stone and metal (existing project materials)
     "stonelight": ["/Game/City/Storefronts/M_SF_StoneLight"],
-    "darkstone": ["/Game/City/RealBuildings/M_RB_DarkStone"],
-    "granite": ["/Game/City/RealBuildings/M_RB_PathGranite"],
     "basin": ["/Game/City/Plazas/M_PLZ_White"],
     "wetstone": ["/Game/City/Plazas/M_PLZ_StoneDark"],
-    "glass": ["/Game/City/Rooftops/M_Roof_Glass"],
-    "bottle": ["/Game/City/Storefronts/M_SF_Bottle"],
-    "warm": ["/Game/City/Shops/M_SHOP_WarmGlass"],
     "blackmetal": ["/Game/City/Storefronts/M_SF_BlackMetal"],
-    "darkmetal": ["/Game/City/Plazas/M_PLZ_DarkMetal"],
-    "black": ["/Game/City/Storefronts/M_SF_Black"],
-    "steel": ["/Game/City/StreetLife/M_Lifex_BrushedSteel"],
-    "brass": ["/Game/City/Storefronts/M_SF_BrassGold"],
     "cream": ["/Game/City/StreetLife/M_Lifex_UmbCream"],
     "navy": ["/Game/City/StreetLife/M_Lifex_UmbNavy"],
     "teal": ["/Game/City/StreetLife/M_Lifex_AwningTeal"],
-    "water": ["/Game/City/Plazas/M_PLZ_Water"],
-    "coollight": ["/Game/City/Signage/M_SGN_GlowCool", "/Game/City/Signage/M_SGN_GlowWhite"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
-    "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
-    "soil": ["/Game/City/StreetLife/M_Lifex_Soil"],
-    "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
+    # the SkyPools kit's own materials (City/Paradise/SkyPools, built by par_sky_pools.py): the venue's
+    # glass, water, glow and bottle finishes, with a project material as the fallback if one is absent
+    "glass": ["/Game/City/Paradise/SkyPools/M_Pskx_Glass", "/Game/City/Rooftops/M_Roof_Glass"],
+    "poolglass": ["/Game/City/Paradise/SkyPools/M_Pskx_PoolGlass", "/Game/City/Rooftops/M_Roof_Glass"],
+    "water": ["/Game/City/Paradise/SkyPools/M_Pskx_PoolWater", "/Game/City/Plazas/M_PLZ_Water"],
+    "glow_warm": ["/Game/City/Paradise/SkyPools/M_Pskx_GlowWarm", "/Game/City/StreetLife/M_Lifex_BulbWarm"],
+    "glow_teal": ["/Game/City/Paradise/SkyPools/M_Pskx_GlowTeal", "/Game/City/Signage/M_SGN_GlowCool"],
+    "steelkit": ["/Game/City/Paradise/SkyPools/M_Pskx_Steel", "/Game/City/StreetLife/M_Lifex_BrushedSteel"],
+    "darkkit": ["/Game/City/Paradise/SkyPools/M_Pskx_DarkMetal", "/Game/City/Plazas/M_PLZ_DarkMetal"],
+    "blackkit": ["/Game/City/Paradise/SkyPools/M_Pskx_Black", "/Game/City/Storefronts/M_SF_Black"],
+    "fabrickit": ["/Game/City/Paradise/SkyPools/M_Pskx_Fabric", "/Game/City/StreetLife/M_Lifex_UmbCream"],
+    "stonekit": ["/Game/City/Paradise/SkyPools/M_Pskx_WhiteStone", "/Game/City/Plazas/M_PLZ_White"],
+    "deckkit": ["/Game/City/Paradise/SkyPools/M_Pskx_DeckStone", "/Game/City/Plazas/M_PLZ_Stone"],
+    "deckdark": ["/Game/City/Paradise/SkyPools/M_Pskx_DeckDark", "/Game/City/Plazas/M_PLZ_StoneDark"],
+    "planterkit": ["/Game/City/Paradise/SkyPools/M_Pskx_PlanterStone", "/Game/City/StreetLife/M_Lifex_PlanterStone"],
+    "soilkit": ["/Game/City/Paradise/SkyPools/M_Pskx_Soil", "/Game/City/StreetLife/M_Lifex_Soil"],
+    "bottlegreen": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleGreen", "/Game/City/Storefronts/M_SF_Bottle"],
+    "bottleblue": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleBlue", "/Game/City/Storefronts/M_SF_Bottle"],
+    "bottleclear": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleClear", "/Game/City/Storefronts/M_SF_Bottle"],
+}
+
+# Real kit meshes (one material each): the venue is made from these, not engine cubes, wherever the
+# project has one. Every path checked under unreal/Content on this branch before anything is destroyed.
+SKY = "/Game/City/Paradise/SkyPools/"
+HGR = "/Game/City/Hangout/Downtown/"
+MESH = {
+    "bar_body": SKY + "SM_Pskx_BarBody", "bar_fins": SKY + "SM_Pskx_BarFins",
+    "bar_top": SKY + "SM_Pskx_BarTop",
+    "back_frame": SKY + "SM_Pskx_BackFrame", "back_shelf": SKY + "SM_Pskx_BackShelf",
+    "back_strip": SKY + "SM_Pskx_BackStrip",
+    "stool_metal": SKY + "SM_Pskx_StoolMetal", "stool_seat": SKY + "SM_Pskx_StoolSeat",
+    "lounge_frame": SKY + "SM_Pskx_LoungeFrame", "lounge_fabric": SKY + "SM_Pskx_LoungeFabric",
+    "stable_stem": SKY + "SM_Pskx_StableStem", "stable_top": SKY + "SM_Pskx_StableTop",
+    "umb_base": SKY + "SM_Pskx_UmbBase", "umb_pole": SKY + "SM_Pskx_UmbPole",
+    "umb_canopy": SKY + "SM_Pskx_UmbCanopy",
+    "planter_stone": SKY + "SM_Pskx_PlanterStone", "planter_cope": SKY + "SM_Pskx_PlanterCope",
+    "planter_soil": SKY + "SM_Pskx_PlanterSoil",
+    "bottle": SKY + "SM_Pskx_Bottle",
+    "pane": SKY + "SM_Pskx_Pane", "edge_beam": SKY + "SM_Pskx_EdgeBeam",
+    "led": SKY + "SM_Pskx_Led", "puck": SKY + "SM_Pskx_Puck",
+    "ladder": SKY + "SM_Pskx_Ladder", "coping": SKY + "SM_Pskx_Coping",
+    "sign_panel": SKY + "SM_Pskx_SignPanel", "mullion": SKY + "SM_Pskx_Mullion",
+    "cab_post": HGR + "SM_Hrtx_CabPost", "cab_roof": HGR + "SM_Hrtx_CabRoof",
+    "cab_curtain": HGR + "SM_Hrtx_CabCurtain", "cab_bed": HGR + "SM_Hrtx_CabBed",
+    "cab_matt": HGR + "SM_Hrtx_CabMatt", "bulb": HGR + "SM_Hrtx_Bulb",
 }
 
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"                      # ~1 m strap-leaf shrub, pivot at the soil
-ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"    # foot z 0, rim top z 50, r 61 at scale 1
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 M = {}
@@ -209,10 +280,13 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    for path in (PALM, SHRUB, ROUND_PLANTER, TEXT_MAT):
-        if not eal.does_asset_exist(path):
-            raise RuntimeError(f"required asset missing: {path}")
-    log(f"materials: {len(M)} existing assets loaded, none created; palm, shrub, planter and text material present")
+    missing = [f"{k} {p}" for k, p in MESH.items() if not eal.does_asset_exist(p)]
+    missing += [f"{k} {p}" for k, p in (("palm", PALM), ("shrub", SHRUB), ("text", TEXT_MAT))
+                if not eal.does_asset_exist(p)]
+    if missing:
+        raise RuntimeError("required assets missing: " + ", ".join(missing))
+    log(f"materials: {len(M)} existing assets loaded, none created; {len(MESH)} kit meshes, palm, shrub, "
+        "planter and text material present")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -259,7 +333,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "water", "bulb", "cool", "glass", "warm")
+NO_SHADOW = ("glow", "water", "bulb", "cool", "glass", "warm", "bottle")
 
 
 class Batch:
@@ -291,6 +365,12 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, key, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (MESH[key]); s scales x, sy/sz default to s."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        self._put(label, MESH[key], mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -403,20 +483,24 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, self.oz + zc, intensity, radius, rgb)
 
-    def mesh(self, label, mesh, mk, lx, ly, z, sx=1.0, sy=1.0, sz=1.0, yaw=0.0, pitch=0.0, roll=0.0):
-        """One instance of a real mesh at (lx, ly, z local); the mesh's own pivot applies."""
+    def raw(self, label, mesh_path, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0):
+        """One instance of a mesh given by path (palm, shrub)."""
         x, y = self.world(lx, ly)
-        self.b._put(label, mesh, mk, xform(x, y, self.oz + z, self.yaw + yaw, pitch, roll, sx, sy, sz))
+        self.b._put(label, mesh_path, mk, xform(x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, s, s))
+
+    def mesh(self, label, key, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (MESH[key]) at (lx, ly, z local); the mesh's own pivot applies."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, key, mk, x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, sy, sz)
 
     def palm(self, label, lx, ly, z, s=0.85, yaw=0.0):
-        x, y = self.world(lx, ly)
-        self.b._put(label, PALM, None, xform(x, y, self.oz + z, self.yaw + yaw, 0.0, 0.0, s, s, s))
+        self.raw(label, PALM, None, lx, ly, z, yaw=yaw, s=s)
         bump("palms")
 
     def shrub(self, label, lx, ly, z, s=0.9):
         """One real SM_ext_shrub at the soil; yaw is deterministic per spot."""
         yaw = float((int(lx * 7) + int(ly * 13)) % 360)
-        self.mesh(label, SHRUB, None, lx, ly, z, s, s, s, yaw=yaw)
+        self.raw(label, SHRUB, None, lx, ly, z, yaw=yaw, s=s)
         bump("shrubs")
 
     def sub(self, lx, ly, yaw=0.0, z=0.0):
@@ -649,276 +733,309 @@ def venue_strips(w, d):
 
 
 def build_deck(f, tag, w, d):
-    """Stone pavers round the open basin, tops 10 cm over the roof, with individual joints showing."""
+    """Stone paver deck round the open basin, tops 11 cm over the roof (1 cm over the furniture
+    datum), individual pavers with open joints and a pale border course at the venue edge."""
+    x0, x1, y0, y1 = -w / 2.0, w / 2.0, -d / 2.0, d / 2.0
     for (sx0, sx1, sy0, sy1) in venue_strips(w, d):
-        f.box(f"{tag}_paver_base", "stone", (sx0 + sx1) / 2.0, (sy0 + sy1) / 2.0, 0.0, 7.0, sx1 - sx0, sy1 - sy0)
+        f.box(f"{tag}_paver_base", "deckdark", (sx0 + sx1) / 2.0, (sy0 + sy1) / 2.0, 0.0, 7.0,
+              sx1 - sx0, sy1 - sy0)
         nx = max(1, int(round((sx1 - sx0) / 112.0)))
         ny = max(1, int(round((sy1 - sy0) / 112.0)))
         for i in range(nx):
             for j in range(ny):
-                f.boxc(f"{tag}_paver", "stonelight", sx0 + (i + 0.5) * (sx1 - sx0) / nx,
-                       sy0 + (j + 0.5) * (sy1 - sy0) / ny, 8.5,
+                px = sx0 + (i + 0.5) * (sx1 - sx0) / nx
+                py = sy0 + (j + 0.5) * (sy1 - sy0) / ny
+                border = min(px - x0, x1 - px, py - y0, y1 - py) < 40.0
+                f.boxc(f"{tag}_paver", "stonelight" if border else "deckkit", px, py, 8.5,
                        (sx1 - sx0) / nx - 2.0, (sy1 - sy0) / ny - 2.0, 5.0)
     bump("deck strips")
 
 
-def glass_rail_x(f, tag, lx0, lx1, ly, step=200.0):
-    """Frameless glass balustrade along local x at ly: steel shoe, glass panel, dark posts, top clamp."""
-    n = max(1, int(round((lx1 - lx0) / step)))
-    for i in range(n + 1):
-        lx = lx0 + (lx1 - lx0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, PAVER_TOP, PAVER_TOP + 108.0, 8.0, 8.0)
-    f.box(f"{tag}_shoe", "steel", (lx0 + lx1) / 2.0, ly, PAVER_TOP, PAVER_TOP + 12.0, abs(lx1 - lx0), 10.0)
-    f.box(f"{tag}_glass", "glass", (lx0 + lx1) / 2.0, ly, PAVER_TOP + 12.0, PAVER_TOP + 105.0,
-          abs(lx1 - lx0), 4.0)
-    f.box(f"{tag}_clamp", "blackmetal", (lx0 + lx1) / 2.0, ly, PAVER_TOP + 105.0, PAVER_TOP + 112.0,
-          abs(lx1 - lx0), 12.0)
+def glass_ring(f, tag, hw, hh, ztop):
+    """Frameless glass balustrade round a hw x hh rectangle on the deck at ztop: 3 cm real glass
+    panes between slim steel posts, a steel shoe under them and a steel top rail with a warm LED
+    line under it. The x runs own the four corners; the y runs butt between them, so no two pieces
+    fill the same space."""
+    z0 = ztop
+    runs = [("x", -hw, hw, -hh, True), ("x", -hw, hw, hh, True),
+            ("y", -hh + 7.0, hh - 7.0, -hw, False), ("y", -hh + 7.0, hh - 7.0, hw, False)]
+    for axis, a0, a1, c, ends in runs:
+        ln = a1 - a0
+        if ln < 60.0:
+            continue
+        mid = (a0 + a1) / 2.0
+        yaw = 0.0 if axis == "x" else 90.0
 
+        def put(label, key, mk, t, zc, sx=1.0, sy=None, sz=None, o=0.0):
+            if axis == "x":
+                f.mesh(label, key, mk, t, c + o, zc, yaw=yaw, s=sx, sy=sy, sz=sz)
+            else:
+                f.mesh(label, key, mk, c + o, t, zc, yaw=yaw, s=sx, sy=sy, sz=sz)
 
-def glass_rail_y(f, tag, lx, ly0, ly1, step=200.0):
-    """Frameless glass balustrade along local y at lx."""
-    n = max(1, int(round((ly1 - ly0) / step)))
-    for i in range(n + 1):
-        ly = ly0 + (ly1 - ly0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, PAVER_TOP, PAVER_TOP + 108.0, 8.0, 8.0)
-    f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, PAVER_TOP, PAVER_TOP + 12.0, 10.0, abs(ly1 - ly0))
-    f.box(f"{tag}_glass", "glass", lx, (ly0 + ly1) / 2.0, PAVER_TOP + 12.0, PAVER_TOP + 105.0,
-          4.0, abs(ly1 - ly0))
-    f.box(f"{tag}_clamp", "blackmetal", lx, (ly0 + ly1) / 2.0, PAVER_TOP + 105.0, PAVER_TOP + 112.0,
-          12.0, abs(ly1 - ly0))
+        put(f"{tag}_shoe", "edge_beam", "steelkit", mid, z0 + 5.0,
+            sx=ln / 100.0, sy=1.0, sz=10.0 / 21.5)
+        put(f"{tag}_rail", "edge_beam", "steelkit", mid, z0 + 107.0,
+            sx=ln / 100.0, sy=0.57, sz=10.0 / 21.5)
+        put(f"{tag}_led", "led", "glow_warm", mid, z0 + 100.5,
+            sx=ln / 100.0, sy=1.0, sz=1.0, o=2.5)
+        n = max(1, int(round(ln / 180.0)))
+        for i in range(0 if ends else 1, n + (1 if ends else 0)):
+            put(f"{tag}_post", "mullion", "steelkit", a0 + ln * i / n, z0 + 56.0,
+                sx=1.0, sy=1.0, sz=0.92)
+        for i in range(n):
+            ta, tb = a0 + ln * i / n, a0 + ln * (i + 1) / n
+            put(f"{tag}_pane", "pane", "glass", (ta + tb) / 2.0, z0 + 56.0,
+                sx=(tb - ta - 12.0) / 100.0, sy=1.0, sz=0.92)
+    bump("glass rail runs", 4)
 
 
 def build_basin(f, tag):
-    """The open basin: tiled floor and walls, water slab, wet bands, coping on three sides, the glass
-    infinity edge at the +lx view end, entry steps, bench ledge, ladder, underwater lights."""
+    """The open basin: a tiled floor with open joints, stone walls with a glass-tile waterline band,
+    the coping ledge with chamfered coping stones, the glass infinity edge at the +lx view end with a
+    steel shoe and a lit weir line, entry steps, a bench ledge, a kit ladder and underwater lights."""
     cx = (BASIN_LX0 + BASIN_LX1) / 2.0
     bw = BASIN_LX1 - BASIN_LX0
-    # Floor (runs 2 cm proud of the walls all round, so its edge reads as a plinth lip and no two
-    # visible faces are coplanar) and walls, butted at the corners.
-    f.box(f"{tag}_basin_floor", "basin", cx, 0.0, 0.0, FLOOR_TOP, bw + 32.0, 2 * BASIN_LY + 32.0)
-    f.box(f"{tag}_basin_wall_bk", "basin", BASIN_LX0 - 7.0, 0.0, 0.0, 110.0, 14.0, 2 * BASIN_LY + 28.0)
+    # Floor: dark bedding, then 1 m tiles with 1 cm open joints, top at FLOOR_TOP.
+    f.box(f"{tag}_basin_bed", "wetstone", cx, 0.0, 0.0, FLOOR_TOP - 0.8, bw + 32.0, 2 * BASIN_LY + 32.0)
+    ntx, nty = 16, 10
+    tw, th = (bw + 32.0) / ntx, (2 * BASIN_LY + 32.0) / nty
+    for i in range(ntx):
+        for j in range(nty):
+            f.box(f"{tag}_floor_tile", "basin", -616.0 + (i + 0.5) * tw, -516.0 + (j + 0.5) * th,
+                  FLOOR_TOP - 0.8, FLOOR_TOP, tw - 1.0, th - 1.0)
+    bump("basin floor tiles", ntx * nty)
+    # Walls (14 cm, butting the floor's outer faces) up to just over the water, and a glass-tile
+    # waterline band 1 cm proud of each inner face, crossing the water surface.
+    f.box(f"{tag}_basin_wall_bk", "basin", BASIN_LX0 - 7.0, 0.0, 0.0, 102.0, 14.0, 2 * BASIN_LY + 28.0)
     for s in (1.0, -1.0):
-        f.box(f"{tag}_basin_wall_sd", "basin", cx + 7.0, s * (BASIN_LY + 7.0), 0.0, 110.0, bw + 14.0, 14.0)
-    # Water: a slab at the surface over the light floor, spanning wall face to wall face and dying
-    # into the glass edge panel's inner face, so the floor, steps and underwater lights read through it.
-    f.box(f"{tag}_pool_water", "water", 200.0, 0.0, WATER_BOT, WATER_TOP, 1600.0, 2 * BASIN_LY)
-    # Dark wet bands just proud of the inside faces, crossing the waterline.
-    f.box(f"{tag}_wet_bk", "wetstone", BASIN_LX0, 0.0, WATER_BOT - 4.0, WATER_TOP + 4.0, 2.0, 2 * BASIN_LY)
+        f.box(f"{tag}_basin_wall_sd", "basin", cx + 7.0, s * (BASIN_LY + 7.0), 0.0, 102.0, bw + 14.0, 14.0)
+    f.box(f"{tag}_wl_bk", "poolglass", BASIN_LX0 + 0.5, 0.0, WATER_TOP - 16.0, WATER_TOP + 1.0, 1.0,
+          2 * BASIN_LY - 4.0)
     for s in (1.0, -1.0):
-        f.box(f"{tag}_wet_sd", "wetstone", cx + 7.0, s * BASIN_LY, WATER_BOT - 4.0, WATER_TOP + 4.0, bw, 2.0)
-    # Infinity edge (+lx view end): frameless glass panel in place of the wall, steel shoe at the
-    # waterline and a top clamp, then weir slots in the rim deck behind it. No coping on this side.
-    f.box(f"{tag}_inf_glass", "glass", BASIN_LX1 + 4.0, 0.0, 0.0, 102.0, 8.0, 2 * BASIN_LY)
-    f.box(f"{tag}_inf_shoe", "steel", BASIN_LX1 + 4.0, 0.0, WATER_BOT - 10.0, WATER_BOT + 2.0, 16.0, 2 * BASIN_LY)
-    f.box(f"{tag}_inf_clamp", "steel", BASIN_LX1 + 4.0, 0.0, 98.0, 102.0, 16.0, 2 * BASIN_LY)
-    for i in range(4):
-        f.box(f"{tag}_weir_slot", "darkstone", BASIN_LX1 + 54.0, -750.0 + i * 500.0, PAVER_TOP, PAVER_TOP + 3.0,
-              28.0, 300.0)
-    # Coping on the back and sides, butted at the corners (the side runs stop at the back coping's
-    # front face, so no two coping tops overlap), 8 cm over the pavers.
-    f.box(f"{tag}_coping_bk", "limestone", BASIN_LX0 - 25.0, 0.0, 100.0, 118.0, 80.0, 2 * BASIN_LY + 130.0)
+        f.box(f"{tag}_wl_sd", "poolglass", 204.5, s * (BASIN_LY - 0.5), WATER_TOP - 16.0,
+              WATER_TOP + 1.0, 1591.0, 1.0)
+    # Water slab at the surface, spanning wall face to wall face and dying into the infinity glass.
+    f.box(f"{tag}_pool_water", "water", 200.5, 0.0, WATER_BOT, WATER_TOP, 1599.0, 2 * BASIN_LY - 2.0)
+    # Infinity edge (+lx view end): a real glass pane in a steel shoe, the water 1 cm under its top,
+    # a lit weir line outside it and a linear deck drain behind.
+    f.mesh(f"{tag}_inf_glass", "pane", "poolglass", 1001.5, 0.0, 62.5, yaw=90.0,
+           s=10.0, sy=1.0, sz=0.77)
+    f.mesh(f"{tag}_inf_shoe", "edge_beam", "steelkit", 1001.0, 0.0, 19.0, yaw=90.0,
+           s=10.0, sy=1.0, sz=10.0 / 21.5)
+    f.mesh(f"{tag}_inf_lit", "led", "glow_teal", 1003.5, 0.0, 98.5, yaw=90.0,
+           s=9.8, sy=1.0, sz=1.0)
+    f.box(f"{tag}_drain", "darkkit", 1024.0, 0.0, 11.0, 11.6, 10.0, 2 * BASIN_LY - 40.0)
+    for i in range(12):
+        f.box(f"{tag}_drain_bar", "steelkit", 1024.0, -480.0 + (i + 0.5) * 960.0 / 12, 11.6, 12.0,
+              12.0, 4.0)
+    # Coping ledge (80 cm wide) sitting on the wall tops, and real chamfered coping stones along its
+    # inner edge, butted end to end with 1 cm joints. The side ledge stops at the infinity glass.
+    f.box(f"{tag}_ledge_bk", "stonekit", -625.0, 0.0, 102.0, 110.0, 80.0, 2 * BASIN_LY + 130.0)
     for s in (1.0, -1.0):
-        f.box(f"{tag}_coping_sd", "limestone", 214.5, s * (BASIN_LY + 25.0), 100.0, 118.0, 1599.0, 80.0)
-    # Submerged entry steps at the back wall, treads stepping down into the water off the back deck.
-    for k, top in enumerate((72.0, 38.0, 4.0)):
-        f.box(f"{tag}_pool_step", "basin", BASIN_LX0 + 27.0 + k * 36.0, 0.0, FLOOR_TOP, top, 36.0, 420.0)
-    # Submerged bench ledge along the +ly side wall.
-    f.box(f"{tag}_pool_ledge", "basin", cx, BASIN_LY - 155.0, FLOOR_TOP, 40.0, 700.0, 210.0)
-    # Underwater lights: steel-rimmed lenses on the back wall under the surface (beside the entry
-    # steps, ly -500..-60) and on the -ly side wall (clear of the steps and the ladder), floor uplights.
+        f.box(f"{tag}_ledge_sd", "stonekit", 205.5, s * 525.0, 102.0, 110.0, 1581.0, 80.0)
+    n = 11
+    for i in range(n):
+        seg = (2 * BASIN_LY + 130.0) / n
+        f.mesh(f"{tag}_cope_bk", "coping", "stonelight", -594.0, -565.0 + (i + 0.5) * seg, 112.0,
+               yaw=90.0, s=(seg - 1.0) / 100.0, sy=1.0, sz=0.4)
+    n = 16
+    for i in range(n):
+        seg = 1581.0 / n
+        for s in (1.0, -1.0):
+            f.mesh(f"{tag}_cope_sd", "coping", "stonelight", -585.0 + (i + 0.5) * seg,
+                   s * 500.0, 112.0, s=(seg - 1.0) / 100.0, sy=1.0, sz=0.4)
+    bump("coping stones", 11 + 32)
+    # Submerged entry steps at the back wall (treads stepping down into the water) and a bench
+    # ledge along the +ly wall.
+    for k, top in enumerate((72.0, 43.0)):
+        f.box(f"{tag}_pool_step", "basin", BASIN_LX0 + 27.0 + k * 36.0, 340.0, FLOOR_TOP, top,
+              36.0, 280.0)
+    f.box(f"{tag}_pool_ledge", "basin", cx, BASIN_LY - 105.0, FLOOR_TOP, 55.0, 700.0, 210.0)
+    # Outer face of the raised pool: stone cladding stopping 2 cm under the ledge, so the ledge
+    # reads as an overhang over a shadow reveal instead of a bare white tank wall.
+    f.box(f"{tag}_outer_bk", "stonelight", BASIN_LX0 - 14.5, 0.0, 14.0, 100.0, 1.0, 2 * BASIN_LY + 30.0)
+    for s in (1.0, -1.0):
+        f.box(f"{tag}_outer_sd", "stonelight", 200.0, s * (BASIN_LY + 14.5), 14.0, 100.0,
+              1628.0, 1.0)
+    # Kit ladder on the -ly wall near the view end, and light pucks: wall lenses under the surface
+    # (back and -ly walls) and floor uplights.
+    f.mesh(f"{tag}_ladder", "ladder", "steelkit", 800.0, -BASIN_LY + 30.0, FLOOR_TOP,
+           yaw=90.0, s=1.0, sy=0.25, sz=1.2)
     for ly in (-420.0, -260.0, -120.0):
-        f.box(f"{tag}_uw_rim", "steel", BASIN_LX0, ly, 18.0, 30.0, 6.0, 36.0)
-        f.box(f"{tag}_uw_lens", "coollight", BASIN_LX0 + 1.0, ly, 21.0, 27.0, 8.0, 28.0)
+        f.mesh(f"{tag}_uw_bk", "puck", "glow_teal", BASIN_LX0 + 1.0, ly, 50.0, pitch=90.0, s=0.8)
     for lx in (-100.0, 200.0, 500.0):
-        f.box(f"{tag}_uw_rim", "steel", lx, -BASIN_LY, 18.0, 30.0, 36.0, 6.0)
-        f.box(f"{tag}_uw_lens", "coollight", lx, -BASIN_LY - 1.0, 21.0, 27.0, 28.0, 8.0)
+        f.mesh(f"{tag}_uw_sd", "puck", "glow_teal", lx, -BASIN_LY + 1.0, 50.0, pitch=-90.0, s=0.8)
     for lx in (100.0, 500.0):
         for ly in (-300.0, 100.0):
-            f.cyl(f"{tag}_uw_floor", "coollight", lx, ly, FLOOR_TOP, FLOOR_TOP + 2.0, 10.0)
-    bump("underwater lights", 3 + 3 + 4)
-    # Steel ladder on the -ly side wall near the view end: rails inside the basin from the floor to
-    # above the coping, rungs between them, grab rails running back over the coping to footed posts on
-    # the side deck.
-    for lx in (760.0, 840.0):
-        f.cyl(f"{tag}_ladder_rail", "steel", lx, -BASIN_LY + 28.0, FLOOR_TOP - 1.0, 168.0, 2.6)
-        f.rod(f"{tag}_ladder_grab", "steel", lx, -BASIN_LY - 20.0, 168.0, 120.0, 2.6, roll=90.0)
-        f.cyl(f"{tag}_ladder_post", "steel", lx, -BASIN_LY - 80.0, PAVER_TOP, 168.0, 2.6)
-        f.cyl(f"{tag}_ladder_foot", "steel", lx, -BASIN_LY - 80.0, PAVER_TOP, PAVER_TOP + 3.0, 8.0)
-    for z in (-20.0, 20.0, 60.0, 100.0):
-        f.rod(f"{tag}_ladder_rung", "steel", 800.0, -BASIN_LY + 28.0, z, 80.0, 2.0, pitch=90.0)
+            f.mesh(f"{tag}_uw_floor", "puck", "glow_teal", lx, ly, FLOOR_TOP, s=1.0)
+    bump("underwater lights", 10)
     bump("basins")
 
 
 def pergola(f, tag, cx, cy, d, post_tops):
-    """Posts (lx, ly, z0, z1), perimeter beams and open slats; beams sit at the post tops (280)."""
+    """Posts (lx, ly, z0, z1) from the kit's slim steel section, perimeter beams and open slats from
+    its chamfered beam section, and a warm LED strip under the front beam."""
     for (lx, ly, z0, z1) in post_tops:
-        f.box(f"{tag}_post", "blackmetal", lx, ly, z0, z1, 14.0, 14.0)
-    f.box(f"{tag}_beam_f", "blackmetal", post_tops[2][0], cy, 280.0, 296.0, 16.0, d + 16.0)
-    f.box(f"{tag}_beam_b", "blackmetal", post_tops[0][0], cy, 280.0, 296.0, 16.0, d + 16.0)
+        f.cyl(f"{tag}_foot", "steelkit", lx, ly, z0, z0 + 1.0, 12.0)
+        f.mesh(f"{tag}_post", "mullion", "darkkit", lx, ly, (z0 + 1.0 + z1) / 2.0,
+               sz=(z1 - z0 - 1.0) / 100.0)
+    for x in (post_tops[0][0], post_tops[2][0]):
+        f.mesh(f"{tag}_beam_y", "edge_beam", "darkkit", x, cy, 288.0, yaw=90.0,
+               s=(d + 16.0) / 100.0, sy=1.14, sz=16.0 / 21.5)
     side_len = abs(post_tops[2][0] - post_tops[0][0]) - 16.0
     for sy in (-1.0, 1.0):
-        f.box(f"{tag}_beam_s", "blackmetal", cx, cy + sy * d / 2.0, 280.0, 296.0, side_len, 16.0)
+        f.mesh(f"{tag}_beam_x", "edge_beam", "darkkit", cx, cy + sy * d / 2.0, 288.0,
+               s=side_len / 100.0, sy=1.14, sz=16.0 / 21.5)
     x = post_tops[0][0]
     while x <= post_tops[2][0] + 1.0:
-        f.box(f"{tag}_slat", "darkmetal", x + 4.5, cy, 296.0, 304.0, 9.0, d + 16.0)
+        f.mesh(f"{tag}_slat", "edge_beam", "darkkit", x + 4.5, cy, 300.0, yaw=90.0,
+               s=(d + 16.0) / 100.0, sy=0.5, sz=0.19)
         x += 42.0
-    f.box(f"{tag}_strip", "bulb", post_tops[2][0], cy, 273.0, 280.0, 6.0, d - 90.0)
+    f.mesh(f"{tag}_strip", "led", "glow_warm", post_tops[2][0], cy, 276.5, yaw=90.0,
+           s=(d - 90.0) / 100.0, sy=1.0, sz=1.0)
 
 
 def build_bar(f, tag, w):
-    """The swim-up bar at the back (-lx) end: pergola (front posts on the deck pavers, back posts on the
-    deck too), two-level counter, submerged swim-up stools and foot rail, back bar with bottle shelves.
-    The lit name sits on the back panel, facing the deck and pool (+lx)."""
+    """The swim-up bar at the back (-lx) end under the pergola: the kit's counter body, fins and stone
+    top scaled to the existing run, a low pool-side slab with a chamfered nosing, kit stools submerged
+    at the same seat height, a steel foot rail in the water, the kit back bar with bottles, glassware
+    and lit strips, and the invented name on a lit panel hanging under the pergola."""
     cy = 0.0
     back_x, front_x = -w / 2.0 + 80.0, -690.0
+    slab_top = 42.0
+    # Pergola: all four posts on the deck (the old front posts passed through the counter top),
+    # beams and slats over the bar.
     pergola(f, tag + "_barpg", (back_x + front_x) / 2.0, cy, 740.0, [
         (back_x, -370.0, PAVER_TOP, 280.0), (back_x, 370.0, PAVER_TOP, 280.0),
         (front_x, -370.0, PAVER_TOP, 280.0), (front_x, 370.0, PAVER_TOP, 280.0)])
-    # Deck-side counter cabinet and its high top; the bartender works between this and the back bar.
-    f.box(f"{tag}_bar_cab", "blackmetal", -830.0, cy, PAVER_TOP, 108.0, 140.0, 600.0)
-    f.box(f"{tag}_bar_cabpanel", "stonelight", -765.0, cy, 22.0, 96.0, 14.0, 540.0)
-    f.box(f"{tag}_bar_top", "stonelight", -810.0, cy, 108.0, 116.0, 260.0, 660.0)
-    # Step panel down to the low pool-side slab, which runs over the coping into the water on steel posts.
-    f.box(f"{tag}_bar_step", "stone", -684.0, cy, 42.0, 108.0, 8.0, 540.0)
-    f.box(f"{tag}_bar_sup", "blackmetal", -720.0, cy, PAVER_TOP, 34.0, 80.0, 540.0)
+    # Deck-side counter: the kit's dark body, steel fins and stone top, 6.6 m (the kit is 5 m along y).
+    sy = 660.0 / 500.0
+    f.mesh(f"{tag}_bar_body", "bar_body", "darkkit", -830.0, cy, PAVER_TOP, sy=sy)
+    f.mesh(f"{tag}_bar_fins", "bar_fins", "steelkit", -830.0, cy, PAVER_TOP, sy=sy)
+    f.mesh(f"{tag}_bar_top", "bar_top", "stonekit", -830.0, cy, PAVER_TOP, sy=sy)
+    f.mesh(f"{tag}_bar_led", "led", "glow_warm", -873.0, cy, 112.5, yaw=90.0, s=6.6, sy=1.0, sz=1.0)
+    # Pool-side slab, stopping at the basin wall's outer face (it used to run into the wall), carried
+    # on slim steel posts, with a chamfered nosing along its pool edge.
+    f.box(f"{tag}_bar_slab", "stonekit", -703.0, cy, 34.0, slab_top, 174.0, 540.0)
     for ly in (-230.0, 230.0):
-        f.cyl(f"{tag}_bar_post", "steel", -640.0, ly, PAVER_TOP, 34.0, 6.0)
-    f.box(f"{tag}_bar_ptop", "stonelight", -705.0, cy, 34.0, 42.0, 210.0, 540.0)
-    f.box(f"{tag}_bar_pstrip", "bulb", -606.0, cy, 32.0, 38.0, 6.0, 460.0)
-    # Foot rail in the water on the swimmer side, tied back to the counter posts with short arms
-    # that stop clear of the basin wall.
-    f.rod(f"{tag}_footrail", "brass", -570.0, cy, 20.0, 540.0, 3.0, roll=90.0)
+        f.mesh(f"{tag}_bar_post", "mullion", "steelkit", -640.0, ly, 22.0, sz=0.24)
+    f.mesh(f"{tag}_bar_nose", "coping", "stonekit", -621.5, cy, 44.0, yaw=90.0,
+           s=5.2, sy=1.0, sz=0.4)
+    # Foot rail in the water on brackets off the wall face.
+    f.rod(f"{tag}_footrail", "steelkit", -570.0, cy, 20.0, 540.0, 3.0, roll=90.0)
     for ly in (-230.0, 230.0):
-        f.rod(f"{tag}_footrail_arm", "brass", -580.0, ly, 20.0, 30.0, 2.2, pitch=90.0)
-    # Submerged swim-up stools facing the counter (-lx): base disc on the floor, post, foot disc, seat.
+        f.rod(f"{tag}_footrail_arm", "steelkit", -585.0, ly, 20.0, 30.0, 2.2, pitch=90.0)
+    # Submerged swim-up stools (kit metal and seat, no back so nothing breaks the surface), their
+    # seats 12-20 cm under the water.
     for ly in (-150.0, 0.0, 150.0):
-        f.cyl(f"{tag}_swim_base", "steel", -520.0, ly, FLOOR_TOP, FLOOR_TOP + 7.0, 18.0)
-        f.cyl(f"{tag}_swim_post", "steel", -520.0, ly, FLOOR_TOP + 7.0, 52.0, 4.0)
-        f.cyl(f"{tag}_swim_foot", "steel", -520.0, ly, 28.0, 32.0, 22.0)
-        f.cyl(f"{tag}_swim_seat", "navy", -520.0, ly, 52.0, 60.0, 26.0)
+        f.mesh(f"{tag}_swim_metal", "stool_metal", "steelkit", -520.0, ly, 4.0)
+        f.mesh(f"{tag}_swim_seat", "stool_seat", "teal", -520.0, ly, 4.0)
     bump("swim-up stools", 3)
-    # Drinks on the counters: bottles at the back of the high top, ice bucket and glasses on the pool slab.
+    # On the counter: kit bottles, an ice bucket and tumblers.
     for ly in (-200.0, -50.0, 100.0):
-        f.cyl(f"{tag}_ctop_bottle", "bottle", -900.0, ly, 116.0, 143.0, 5.0)
-        f.cyl(f"{tag}_ctop_neck", "bottle", -900.0, ly, 143.0, 151.0, 2.0)
-    f.cyl(f"{tag}_ice_bucket", "steel", -680.0, -200.0, 42.0, 62.0, 16.0)
-    f.cyl(f"{tag}_ice_rim", "steel", -680.0, -200.0, 58.0, 64.0, 17.5)
+        f.mesh(f"{tag}_ctop_bottle", "bottle", "bottlegreen", -850.0, ly, 121.0, s=0.9)
+    f.cyl(f"{tag}_ice_bucket", "steelkit", -820.0, -200.0, 121.0, 141.0, 16.0)
     for ly in (190.0, 240.0):
-        f.cyl(f"{tag}_drink", "warm", -680.0, ly, 42.0, 52.0, 4.0)
-    # Back bar: dark panel on pilasters, three shelves with necked bottles, glow strips under the shelves.
-    f.box(f"{tag}_bb_panel", "darkstone", -w / 2 + 40.0, cy, PAVER_TOP, 285.0, 8.0, 660.0)
-    for ly in (-310.0, 310.0):
-        f.box(f"{tag}_bb_pilaster", "blackmetal", -w / 2 + 42.0, ly, PAVER_TOP, 285.0, 12.0, 12.0)
-    for z in (70.0, 120.0, 170.0):
-        f.box(f"{tag}_bb_shelf", "stonelight", -w / 2 + 64.0, cy, z, z + 5.0, 40.0, 560.0)
-        f.box(f"{tag}_bb_strip", "bulb", -w / 2 + 81.0, cy, z - 6.0, z, 4.0, 500.0)
+        f.cyl(f"{tag}_drink", "glass", -820.0, ly, 121.0, 130.0, 4.0)
+    # Back bar: the kit's frame, shelves and warm strip, 6.6 m, with kit bottles in three glass tints.
+    f.mesh(f"{tag}_bb_frame", "back_frame", "darkkit", -1356.0, cy, PAVER_TOP, sy=1.32)
+    f.mesh(f"{tag}_bb_shelf", "back_shelf", "steelkit", -1356.0, cy, PAVER_TOP, sy=1.32)
+    f.mesh(f"{tag}_bb_strip", "back_strip", "glow_warm", -1356.0, cy, PAVER_TOP, sy=1.32)
+    for si, z in enumerate((72.0, 122.0, 172.0)):
         for j in range(9):
-            ly = -230.0 + j * 57.5
-            f.cyl(f"{tag}_bb_bottle", "bottle", -w / 2 + 64.0, ly, z + 5.0, z + 32.0, 5.0)
-            f.cyl(f"{tag}_bb_neck", "bottle", -w / 2 + 64.0, ly, z + 32.0, z + 40.0, 2.0)
-    f.box(f"{tag}_bb_topglow", "glow", -w / 2 + 44.0, cy, 272.0, 278.0, 4.0, 560.0)
+            mk = ("bottlegreen", "bottleblue", "bottleclear")[(j + si) % 3]
+            f.mesh(f"{tag}_bb_bottle", "bottle", mk, -1367.5, -230.0 + j * 57.5, z, s=0.9)
+    # The invented name: a dark panel with a glass face, a warm LED edge and the lit text, hanging
+    # under the pergola's front beam (clear of the back bar and the bottles).
+    f.mesh(f"{tag}_sign_panel", "sign_panel", "darkkit", -690.0, cy, 200.0, sy=1.32)
+    f.mesh(f"{tag}_sign_glass", "pane", "poolglass", -684.5, cy, 213.0, yaw=90.0,
+           s=6.2, sy=1.0, sz=0.9)
+    f.mesh(f"{tag}_sign_led", "led", "glow_warm", -690.0, cy, 166.5, yaw=90.0, s=6.1, sy=1.0, sz=1.0)
+    for ly in (-200.0, 200.0):
+        f.cyl(f"{tag}_sign_rod", "steelkit", -690.0, ly, 264.0, 280.0, 1.2)
     bump("pool bars")
 
 
 def lounger(f, tag, lx, ly, ztop, yaw=0.0, mk="cream"):
-    """A sun lounger facing local +x turned yaw: black frame and legs, fabric cushion, hinged raised
-    back at -x, folded towel on the seat."""
+    """A real chaise lounger (kit frame and mattress) facing local +x turned yaw, with a folded
+    throw over the foot."""
     g = f.sub(lx, ly, yaw, ztop)
-    g.box(f"{tag}_frame", "blackmetal", 0.0, 0.0, 18.0, 30.0, 190.0, 70.0)
-    for dx in (-80.0, 80.0):
-        for dy in (-30.0, 30.0):
-            g.box(f"{tag}_leg", "blackmetal", dx, dy, 0.0, 18.0, 4.0, 4.0)
-    g.box(f"{tag}_cushion", mk, 25.0, 0.0, 30.0, 38.0, 130.0, 64.0)
-    g.boxc(f"{tag}_back", mk, -62.0, 0.0, 52.0, 60.0, 64.0, 8.0, pitch=-40.0)
-    g.rod(f"{tag}_hinge", "blackmetal", -35.0, 0.0, 40.0, 70.0, 3.0, roll=90.0)
-    g.box(f"{tag}_towel", "teal", 55.0, 0.0, 38.0, 41.0, 70.0, 50.0)
+    g.mesh(f"{tag}_frame", "lounge_frame", "steelkit", 0.0, 0.0, 0.0)
+    g.mesh(f"{tag}_pad", "lounge_fabric", "fabrickit", 0.0, 0.0, 0.0)
+    g.box(f"{tag}_throw", mk, 55.0, 0.0, 38.5, 42.0, 70.0, 50.0)
     bump("loungers")
 
 
 def daybed_cabana(f, tag, lx, ly, ztop, yaw=0.0):
-    """A curtained daybed cabana: four posts, a flat fabric roof with a valance, tied-back curtains on
-    the back corners, a cushioned daybed with pillows, a soft lantern glow under the roof."""
+    """A real curtained cabana (kit posts, roof, curtains, daybed and mattress), with a teal throw
+    and a warm lantern glow under the roof."""
     g = f.sub(lx, ly, yaw, ztop)
-    for (px, py) in ((-140.0, -140.0), (-140.0, 140.0), (140.0, -140.0), (140.0, 140.0)):
-        g.box(f"{tag}_post", "blackmetal", px, py, 0.0, 250.0, 12.0, 12.0)
-    g.box(f"{tag}_roof", "cream", 0.0, 0.0, 250.0, 262.0, 320.0, 320.0)
-    for s in (1.0, -1.0):
-        g.box(f"{tag}_valance", "cream", 0.0, s * 154.0, 232.0, 250.0, 320.0, 4.0)
-        g.box(f"{tag}_curtain", "navy", -120.0, s * 138.0, 60.0, 232.0, 40.0, 24.0)
-    g.box(f"{tag}_bed", "cream", 0.0, 0.0, 40.0, 62.0, 260.0, 220.0)
-    for py in (-70.0, 70.0):
-        g.boxc(f"{tag}_pillow", "teal", -95.0, py, 72.0, 50.0, 60.0, 18.0, pitch=-18.0)
-    g.box(f"{tag}_throw", "navy", 60.0, 0.0, 62.0, 66.0, 90.0, 180.0)
-    g.ell(f"{tag}_lantern", "bulb", 0.0, 0.0, 228.0, 9.0, 9.0, 14.0)
+    g.mesh(f"{tag}_post", "cab_post", "darkkit", 0.0, 0.0, 0.0)
+    g.mesh(f"{tag}_roof", "cab_roof", "fabrickit", 0.0, 0.0, 0.0)
+    g.mesh(f"{tag}_curtain", "cab_curtain", "navy", 0.0, 0.0, 0.0)
+    g.mesh(f"{tag}_bed", "cab_bed", "stonekit", 0.0, 0.0, 0.0)
+    g.mesh(f"{tag}_matt", "cab_matt", "fabrickit", 0.0, 0.0, 0.0)
+    g.box(f"{tag}_throw", "teal", 46.0, 0.0, 42.5, 45.5, 80.0, 130.0)
+    g.mesh(f"{tag}_pendant", "bulb", "glow_warm", 0.0, 0.0, 210.0)
+    g.cyl(f"{tag}_shade", "darkkit", 0.0, 0.0, 222.5, 228.0, 12.0)
+    g.cyl(f"{tag}_cord", "darkkit", 0.0, 0.0, 228.0, 232.0, 0.8)
     bump("daybed cabanas")
 
 
 def side_table(f, tag, lx, ly, ztop):
-    f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 14.0)
-    f.cyl(f"{tag}_stem", "blackmetal", lx, ly, ztop + 6.0, ztop + 42.0, 3.0)
-    f.cyl(f"{tag}_top", "stonelight", lx, ly, ztop + 42.0, ztop + 46.0, 22.0)
+    """A kit stone-top side table with a kit bottle and a tumbler on it."""
+    f.mesh(f"{tag}_stem", "stable_stem", "darkkit", lx, ly, ztop)
+    f.mesh(f"{tag}_top", "stable_top", "stonekit", lx, ly, ztop)
+    f.mesh(f"{tag}_bottle", "bottle", "bottleblue", lx + 9.0, ly - 8.0, ztop + 56.5, s=0.8)
+    f.cyl(f"{tag}_glass", "glass", lx - 9.0, ly + 8.0, ztop + 56.5, ztop + 65.5, 3.4)
     bump("side tables")
 
 
-def umbrella(f, tag, lx, ly, ztop, mk):
-    """A round poolside umbrella: weighted base, steel pole, hub and finial, eight drooping panels
-    whose inner edges meet at the hub."""
-    f.cyl(f"{tag}_base", "black", lx, ly, ztop, ztop + 8.0, 22.0)
-    f.cyl(f"{tag}_pole", "steel", lx, ly, ztop + 8.0, ztop + 250.0, 2.5)
-    f.cyl(f"{tag}_hub", "steel", lx, ly, ztop + 238.0, ztop + 252.0, 6.0)
-    f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 248.0, ztop + 262.0, 4.0)
-    for k in range(8):
-        a = k * 45.0
-        cx, cy = rel(lx, ly, a, 62.0, 0.0)
-        f.boxc(f"{tag}_panel", mk, cx, cy, ztop + 232.0, 130.0, 100.0, 2.0, yaw=a, pitch=-16.0)
+def umbrella(f, tag, lx, ly, ztop):
+    """A real parasol: kit base, pole and 16-panel canopy."""
+    f.mesh(f"{tag}_base", "umb_base", "blackkit", lx, ly, ztop)
+    f.mesh(f"{tag}_pole", "umb_pole", "steelkit", lx, ly, ztop)
+    f.mesh(f"{tag}_canopy", "umb_canopy", "fabrickit", lx, ly, ztop)
     bump("umbrellas")
 
 
 def bollard(f, tag, lx, ly, ztop):
-    f.cyl(f"{tag}_body", "black", lx, ly, ztop - 1.0, ztop + 70.0, 9.0)
-    f.cyl(f"{tag}_glow", "bulb", lx, ly, ztop + 70.0, ztop + 84.0, 9.0)
-    f.cyl(f"{tag}_cap", "black", lx, ly, ztop + 84.0, ztop + 90.0, 10.0)
+    f.cyl(f"{tag}_body", "blackkit", lx, ly, ztop - 1.0, ztop + 62.0, 9.0)
+    f.mesh(f"{tag}_lens", "puck", "glow_warm", lx, ly, ztop + 62.0, s=1.0)
+    f.cyl(f"{tag}_cap", "steelkit", lx, ly, ztop + 65.0, ztop + 71.0, 10.0)
     bump("bollards")
 
 
 def palm_planter(f, tag, lx, ly, ztop):
-    """A palm in the lathe-turned round planter scaled to r 95 (rim top z 78), soil disc just under
-    the rim, the palm pivot sunk 2 cm into it; turn is deterministic per spot."""
-    rs = 95.0 / 61.0
-    f.mesh(f"{tag}_pot", ROUND_PLANTER, "planter", lx, ly, ztop, rs, rs, rs)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 72.0, ztop + 76.0, 87.0)
-    f.palm(tag + "_palm", lx, ly, ztop + 74.0, 0.85, yaw=float((int(lx * 3) + int(ly * 7)) % 360))
+    """A real palm in the kit's square stone planter (coping and soil), turn deterministic per spot."""
+    f.mesh(f"{tag}_pot", "planter_stone", "planterkit", lx, ly, ztop)
+    f.mesh(f"{tag}_cope", "planter_cope", "stonekit", lx, ly, ztop)
+    f.mesh(f"{tag}_soil", "planter_soil", "soilkit", lx, ly, ztop)
+    f.palm(tag + "_palm", lx, ly, ztop + 52.0, 0.85, yaw=float((int(lx * 3) + int(ly * 7)) % 360))
 
 
 def shrub_planter(f, tag, lx, ly, ztop, big=False):
-    """One real SM_ext_shrub in the round planter scaled to r, soil disc just under the rim."""
-    r = 85.0 if big else 58.0
-    rs = r / 61.0
-    rim = 50.0 * rs
-    f.mesh(f"{tag}_pot", ROUND_PLANTER, "planter", lx, ly, ztop, rs, rs, rs)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + rim - 6.0, ztop + rim - 2.0, r - 10.0)
-    f.shrub(f"{tag}_shrub", lx, ly, ztop + rim - 6.0, 1.02 if big else 0.78)
+    """One real SM_ext_shrub in the kit's stone planter, soil just under the coping."""
+    s = 1.0 if big else 0.8
+    f.mesh(f"{tag}_pot", "planter_stone", "planterkit", lx, ly, ztop, s=s)
+    f.mesh(f"{tag}_cope", "planter_cope", "stonekit", lx, ly, ztop, s=s)
+    f.mesh(f"{tag}_soil", "planter_soil", "soilkit", lx, ly, ztop, s=s)
+    f.shrub(f"{tag}_shrub", lx, ly, ztop + 52.0 * s, 1.0 if big else 0.8)
     bump("planters")
 
 
 def planter_bed(f, tag, lx, ly, ztop, length_ly):
-    """A long low stone planter behind the daybeds: four walls (hollow, so the soil shows), soil
-    below the rim, real shrubs along it."""
-    w_lx = 120.0
-    f.box(f"{tag}_wall_f", "planter", lx, ly + length_ly / 2.0 - 6.0, ztop, ztop + 50.0, w_lx, 12.0)
-    f.box(f"{tag}_wall_b", "planter", lx, ly - length_ly / 2.0 + 6.0, ztop, ztop + 50.0, w_lx, 12.0)
-    for s in (1.0, -1.0):
-        f.box(f"{tag}_wall_s", "planter", lx + s * (w_lx / 2.0 - 6.0), ly, ztop, ztop + 50.0, 12.0,
-              length_ly - 24.0)
-    f.box(f"{tag}_soil", "soil", lx, ly, ztop + 36.0, ztop + 44.0, w_lx - 24.0, length_ly - 24.0)
-    for i, off in enumerate((-240.0, -120.0, 0.0, 120.0, 240.0)):
-        f.shrub(f"{tag}_shrub{i}", lx, ly + off, ztop + 42.0, 0.95)
+    """The long planted bed behind the daybeds as a row of real kit planters with shrubs."""
+    n = max(1, int(length_ly // 100.0))
+    for i in range(n):
+        py = ly - (n - 1) * 50.0 + i * 100.0
+        shrub_planter(f, f"{tag}{i}", lx, py, ztop, big=True)
     bump("planter beds")
 
 
 def festoon(f, tag, p0, p1):
-    """A sagging lit wire between two local points (lx, ly, z): dark segments overlapping at the
-    joints and globe bulbs hanging on the wire, tops meeting it."""
+    """A sagging lit wire between two local points (lx, ly, z): thin dark segments overlapping at
+    the joints and real kit bulbs hanging from the wire."""
     span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     n = max(4, int(span / 85.0))
     prev = None
@@ -932,14 +1049,25 @@ def festoon(f, tag, p0, p1):
             ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
             f.boxc(f"{tag}_wire", "blackmetal", mx, my, mz, ln + 18.0, 3.0, 3.0, yaw=ang)
         if 0 < i < n and i % 2 == 0:
-            f.ell(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 7.0, 4.5, 4.5, 7.0)
+            f.mesh(f"{tag}_bulb", "bulb", "glow_warm", p[0], p[1], p[2] - 13.5, s=1.0)
         prev = p
+    bump("festoons")
 
 
 def festoon_pole(f, tag, lx, ly, ztop, h=330.0):
-    f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 10.0)
-    f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + h, 4.5)
-    f.boxc(f"{tag}_cap", "bulb", lx, ly, ztop + h + 4.0, 10.0, 10.0, 8.0)
+    f.cyl(f"{tag}_foot", "steelkit", lx, ly, ztop, ztop + 6.0, 12.0)
+    f.mesh(f"{tag}_pole", "mullion", "darkkit", lx, ly, ztop + 6.0 + (h - 6.0) / 2.0,
+           sz=(h - 6.0) / 100.0)
+    f.mesh(f"{tag}_cap", "puck", "glow_warm", lx, ly, ztop + h, s=0.9)
+    bump("festoon poles")
+
+
+def pool_entry(f, tag, lx, ly, ztop):
+    """Three stone treads up the outside of the pool wall to the coping ledge (the pool was 1 m up
+    with no way in from the deck)."""
+    for k, top in enumerate((ztop + 25.0, ztop + 50.0, ztop + 75.0)):
+        f.box(f"{tag}_tread", "stonelight", lx, ly + 15.0 + (2 - k) * 30.0, ztop - 1.0, top, 200.0, 30.0)
+    bump("pool entry treads", 3)
 
 
 def build_pool(b, tag, plan, name, w, d):
@@ -948,28 +1076,27 @@ def build_pool(b, tag, plan, name, w, d):
     build_deck(f, tag, w, d)
     build_basin(f, tag)
     build_bar(f, tag, w)
-    # Glass balustrades round the venue deck edges (corners butt edge to edge).
-    glass_rail_x(f, tag + "_rail_s", -w / 2 + 14.0, w / 2 - 14.0, -d / 2 + 14.0)
-    glass_rail_x(f, tag + "_rail_n", -w / 2 + 14.0, w / 2 - 14.0, d / 2 - 14.0)
-    glass_rail_y(f, tag + "_rail_w", -w / 2 + 14.0, -d / 2 + 14.0, d / 2 - 14.0)
-    glass_rail_y(f, tag + "_rail_e", w / 2 - 14.0, -d / 2 + 14.0, d / 2 - 14.0)
+    # Glass balustrade ring round the venue deck edge, 14 cm in from it.
+    glass_ring(f, tag + "_rail", w / 2 - 14.0, d / 2 - 14.0, PAVER_TOP)
     # Daybed cabanas on the +ly side facing the pool (-ly), loungers on the -ly side facing the
     # pool (+ly, heads south and feet to the water).
     daybed_cabana(f, tag + "_cab0", 150.0, 740.0, PAVER_TOP, yaw=-90.0)
     daybed_cabana(f, tag + "_cab1", 600.0, 740.0, PAVER_TOP, yaw=-90.0)
-    shrub_planter(f, tag + "_ps_n0", -150.0, 920.0, PAVER_TOP)
-    shrub_planter(f, tag + "_ps_n1", 950.0, 920.0, PAVER_TOP)
+    # Shrub planters moved 50 cm inboard: at ly 920 their rims crossed the north balustrade shoe.
+    shrub_planter(f, tag + "_ps_n0", -150.0, 870.0, PAVER_TOP)
+    shrub_planter(f, tag + "_ps_n1", 950.0, 870.0, PAVER_TOP)
     planter_bed(f, tag + "_bed", 1250.0, 0.0, PAVER_TOP, 640.0)
     for i, lx in enumerate((-450.0, -150.0, 150.0)):
         lounger(f, f"{tag}_lgr{i}", lx, -700.0, PAVER_TOP, yaw=90.0, mk=("cream", "navy", "cream")[i])
-    umbrella(f, tag + "_umb", -300.0, -860.0, PAVER_TOP, "cream")
+    # moved 60 cm inboard so the parasol canopy stays inside the venue footprint
+    umbrella(f, tag + "_umb", -300.0, -800.0, PAVER_TOP)
     side_table(f, tag + "_st1", 0.0, -700.0, PAVER_TOP)
-    f.box(f"{tag}_towels", "cream", 0.0, -700.0, 46.0, 56.0, 36.0, 28.0)
     # Planting: big shrub planters at the back corners inside the rails, palms flanking the front deck.
     shrub_planter(f, tag + "_ps_w", -w / 2 + 130.0, -d / 2 + 130.0, PAVER_TOP, big=True)
     shrub_planter(f, tag + "_ps_e", w / 2 - 130.0, -d / 2 + 130.0, PAVER_TOP, big=True)
     palm_planter(f, tag + "_pf_w", 1250.0, -550.0, PAVER_TOP)
     palm_planter(f, tag + "_pf_e", 1250.0, 550.0, PAVER_TOP)
+    pool_entry(f, tag + "_entry", -300.0, 565.0, PAVER_TOP)
     # Bollards at the front corners inside the rails; festoons across the front deck and from the bar
     # pergola to the back-west pole.
     bollard(f, tag + "_bol_w", w / 2 - 70.0, -d / 2 + 70.0, PAVER_TOP)
@@ -981,8 +1108,8 @@ def build_pool(b, tag, plan, name, w, d):
     festoon_pole(f, tag + "_fp3", -w / 2 + 120.0, d / 2 - 120.0, PAVER_TOP, h=320.0)
     festoon(f, tag + "_fest_deck", (-690.0, -370.0, 282.0),
             (-w / 2 + 120.0, d / 2 - 120.0, PAVER_TOP + 320.0))
-    # Lit invented name on the back-bar panel, facing the deck and pool (+lx), clear of the top shelf.
-    f.text(tag + "_sign", name, -w / 2 + 46.0, 0.0, 248.0, 36.0, (255, 214, 160))
+    # Lit invented name on the glass sign face under the bar pergola, facing the deck and pool (+lx).
+    f.text(tag + "_sign", name, -681.5, 0.0, 216.0, 36.0, (255, 214, 160))
     # Night lights: cool over the water (the underwater lenses' glow), warm at the bar and the deck.
     f.light(f"{tag}_water_light", 250.0, 0.0, 220.0, 600.0, 1800.0, (205, 230, 255))
     f.light(f"{tag}_bar_light", -800.0, 0.0, 260.0, 900.0, 2400.0)
