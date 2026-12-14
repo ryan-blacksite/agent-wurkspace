@@ -45,6 +45,12 @@ Run in the live editor (PC session only):
     py "Scripts/par_rooftop_tracks.py"
 Log: par_rooftop_tracks.txt next to this script.
 Model: Muse Ember 1.1 Free
+
+Photoreal pass (job 626, Qwen family, edits this script in place; same prefix, same folder):
+nothing moved - every piece that stands on a surface now sinks 0.5 cm into it, so no two faces are
+coplanar (RULES checklist 5/7: no flicker at the contact); the juice bar's warm glow strip, which
+floated 7 cm under nothing, now sits under the front edge of the back-shelf top; shrubs sit 0.5 cm
+into the soil. All meshes, materials, materials' colors and placements are otherwise unchanged.
 """
 import math
 import os
@@ -643,6 +649,9 @@ def _arrow(md, px, py, tx, ty):
 
 
 # ------------------------------------------------------------------ piece meshes
+# Contact convention (photoreal pass, job 626): every base that stands on a surface starts 0.5 cm below
+# that surface's top, and every piece that rests on another starts 0.5 cm inside it, so no two faces are
+# ever coplanar (RULES checklist 5/7: no z-fighting at contacts). The sinks are invisible at venue scale.
 def m_deck(w, d):
     """Paver deck for a w x d venue: pale 110 cm pavers with 2 cm joints (tops z 12) on a dark sub-slab
     (z 0..6), a dark border course 1 cm proud at the edge. Placed with its base on the roof slab."""
@@ -653,14 +662,14 @@ def m_deck(w, d):
     for i in range(nx):
         for j in range(ny):
             x0, y0 = -w / 2 + i * pw, -d / 2 + j * pd
-            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 6, 12, 0.4)
+            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 5.5, 12, 0.4)
     bord = MD()
     bw = 22.0
-    bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 6, 13, 0.5)
-    bord.box(-w / 2, w / 2, d / 2 - bw, d / 2, 6, 13, 0.5)
-    bord.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 6, 13, 0.5)
-    bord.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 6, 13, 0.5)
-    sub = MD().box(-w / 2, w / 2, -d / 2, d / 2, 0, 6, 0.5)
+    bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 5.5, 13, 0.5)
+    bord.box(-w / 2, w / 2, d / 2 - bw, d / 2, 5.5, 13, 0.5)
+    bord.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 5.5, 13, 0.5)
+    bord.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 5.5, 13, 0.5)
+    sub = MD().box(-w / 2, w / 2, -d / 2, d / 2, -0.5, 6, 0.5)
     tag = f"{int(w)}x{int(d)}"
     return [(f"deck_pave{tag}", pave, "deck"), (f"deck_bord{tag}", bord, "deck_dark"),
             (f"deck_sub{tag}", sub, "deck_dark")]
@@ -700,18 +709,18 @@ def m_rail(w, d):
                 x0, x1 = min(a[0], b[0]) + 4, max(a[0], b[0]) - 4
                 if x1 - x0 < 4:
                     continue
-                shoe.box(x0, x1, a[1] - 4, a[1] + 4, 0, 13, 0.5)
+                shoe.box(x0, x1, a[1] - 4, a[1] + 4, -0.5, 13, 0.5)
                 top_rail.box(x0, x1, a[1] - 4.5, a[1] + 4.5, 106, 113, 0.8)
-                glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 13, 106, 0.3)
+                glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 12.5, 106.5, 0.3)
             else:
                 y0, y1 = min(a[1], b[1]) + 4, max(a[1], b[1]) - 4
                 if y1 - y0 < 4:
                     continue
-                shoe.box(a[0] - 4, a[0] + 4, y0, y1, 0, 13, 0.5)
+                shoe.box(a[0] - 4, a[0] + 4, y0, y1, -0.5, 13, 0.5)
                 top_rail.box(a[0] - 4.5, a[0] + 4.5, y0, y1, 106, 113, 0.8)
-                glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 13, 106, 0.3)
+                glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 12.5, 106.5, 0.3)
     for gy in (-gw, gw):                                            # gate posts with warm cap lights
-        caps.box(-hw - 5, -hw + 5, gy - 5, gy + 5, 112, 120, 0.8)
+        caps.box(-hw - 5, -hw + 5, gy - 5, gy + 5, 111.5, 120, 0.8)
     tag = f"{int(w)}x{int(d)}"
     return [(f"rail_post{tag}", posts, "dark"), (f"rail_glass{tag}", glass, "glass"),
             (f"rail_shoe{tag}", shoe, "dark"), (f"rail_top{tag}", top_rail, "steel"),
@@ -737,7 +746,7 @@ def m_track(g):
     if g["Sy"] >= 100.0:      # the east/west straights are long enough to carry a chevron
         _arrow(lines, Cx, 0.0, 0.0, 1.0)
         _arrow(lines, -Cx, 0.0, 0.0, -1.0)
-    start = MD().box(-6, 6, -Cy - 175, -Cy + 175, 0, 2.1, 0.4)
+    start = MD().box(-6, 6, -Cy - 175, -Cy + 175, -0.5, 2.1, 0.4)
     tag = f"{int(g['w'])}x{int(g['d'])}"
     return [(f"track_loop{tag}", track, "track"), (f"track_lines{tag}", lines, "line"),
             (f"track_start{tag}", start, "line")]
@@ -757,14 +766,14 @@ def m_mats(lay):
     """Infield rubber-tile mats (tops 4 cm over the deck): the dark gym platform and juice-bar floor, and
     (when the layout kept any) the teal stretch mats, as separate meshes. Local z from the deck tops."""
     dark = MD()
-    _tile_rect(dark, lay["gym_x0"], lay["gym_x1"], lay["gym_y0"], lay["gym_y1"], 0, 4)
-    _tile_rect(dark, lay["juice_mat_x0"], lay["juice_mat_x1"], lay["juice_mat_y0"], lay["juice_mat_y1"], 0, 4)
+    _tile_rect(dark, lay["gym_x0"], lay["gym_x1"], lay["gym_y0"], lay["gym_y1"], -0.5, 4)
+    _tile_rect(dark, lay["juice_mat_x0"], lay["juice_mat_x1"], lay["juice_mat_y0"], lay["juice_mat_y1"], -0.5, 4)
     tag = f"{int(lay['w'])}x{int(lay['d'])}"
     out = [(f"mats_dark{tag}", dark, "mat_dark")]
     if lay["stretch"]:
         teal = MD()
         for (sx, sy) in lay["stretch"]:
-            _tile_rect(teal, sx - 130, sx + 130, sy - 47, sy + 47, 0, 4)
+            _tile_rect(teal, sx - 130, sx + 130, sy - 47, sy + 47, -0.5, 4)
         out.append((f"mats_teal{tag}", teal, "mat_teal"))
     return out
 
@@ -778,17 +787,17 @@ def m_canopy(lay):
     posts = MD()
     for sx in (-hx, hx):
         for sy in (-hy, hy):
-            posts.box(sx - 7, sx + 7, sy - 7, sy + 7, 0, 258, 1.0)
-            posts.box(sx - 13, sx + 13, sy - 13, sy + 13, 0, 6, 0.6)
+            posts.box(sx - 7, sx + 7, sy - 7, sy + 7, -0.5, 258, 1.0)
+            posts.box(sx - 13, sx + 13, sy - 13, sy + 13, -0.5, 6, 0.6)
     beams = MD()
     for sx in (-hx, hx):
-        beams.box(sx - 6, sx + 6, -hy - 14, hy + 14, 258, 274, 0.8)
+        beams.box(sx - 6, sx + 6, -hy - 14, hy + 14, 257.5, 274, 0.8)
     for sy in (-hy, hy):
-        beams.box(-hx - 12, hx + 12, sy - 6, sy + 6, 258, 274, 0.8)
+        beams.box(-hx - 12, hx + 12, sy - 6, sy + 6, 257.5, 274, 0.8)
     slats = MD()
     x = -hx - 12.0
     while x <= hx + 12.0:
-        slats.box(x, x + 10, -hy - 27, hy + 27, 274, 282, 0.6)
+        slats.box(x, x + 10, -hy - 27, hy + 27, 273.5, 282, 0.6)
         x += 30.0
     tag = f"{int(lay['w'])}x{int(lay['d'])}"
     return [(f"canopy_post{tag}", posts, "dark"), (f"canopy_beam{tag}", beams, "dark"),
@@ -798,14 +807,14 @@ def m_canopy(lay):
 def m_juice_counter(ln):
     """Juice counter ln long (local x), front facing +y: dark finned body, steel footrail, stone top."""
     body = MD().box(-ln / 2, ln / 2, -35, 35, 8, 104, 2.0)
-    body.box(-ln / 2 + 12, ln / 2 - 12, -28, 28, 0, 8, 0.8)
+    body.box(-ln / 2 + 12, ln / 2 - 12, -28, 28, -0.5, 8, 0.8)
     fins = MD()
     x = -ln / 2 + 20
     while x <= ln / 2 - 20:
         fins.box(x - 3, x + 3, 35, 40, 10, 100, 0.6)
         x += 18.0
     fins.box(-ln / 2 + 10, ln / 2 - 10, 38, 44, 22, 27, 0.8)
-    top = MD().box(-ln / 2 - 12, ln / 2 + 12, -46, 46, 104, 111, 1.5)
+    top = MD().box(-ln / 2 - 12, ln / 2 + 12, -46, 46, 103.5, 111, 1.5)
     tag = f"{int(ln)}"
     return [(f"juice_body{tag}", body, "dark"), (f"juice_fins{tag}", fins, "steel"),
             (f"juice_top{tag}", top, "stone")]
@@ -815,15 +824,15 @@ def m_juice_back(ln):
     """Back-shelf unit ln long facing +y: end panels, back panel, three shelves, a warm strip under the
     top, and a dark header panel standing on the top (the invented name is lit on its north face)."""
     frame = MD()
-    frame.box(-ln / 2, -ln / 2 + 10, -20, 20, 0, 212, 1.5)
-    frame.box(ln / 2 - 10, ln / 2, -20, 20, 0, 212, 1.5)
-    frame.box(-ln / 2, ln / 2, -20, -16, 0, 212, 0.8)
+    frame.box(-ln / 2, -ln / 2 + 10, -20, 20, -0.5, 212, 1.5)
+    frame.box(ln / 2 - 10, ln / 2, -20, 20, -0.5, 212, 1.5)
+    frame.box(-ln / 2, ln / 2, -20, -16, -0.5, 212, 0.8)
     frame.box(-ln / 2, ln / 2, -20, 20, 206, 214, 1.2)
     shelves = MD()
     for z in (58, 108, 158):
         shelves.box(-ln / 2 + 6, ln / 2 - 6, -16, 17, z, z + 4, 0.6)
-    strip = MD().box(-ln / 2 + 10, ln / 2 - 10, 14, 17, 196, 199, 0.5)
-    header = MD().box(-ln / 2 + 40, ln / 2 - 40, 14, 20, 214, 282, 0.8)
+    strip = MD().box(-ln / 2 + 10, ln / 2 - 10, 14, 17, 202.5, 206.5, 0.5)   # under the top's front edge
+    header = MD().box(-ln / 2 + 40, ln / 2 - 40, 14, 20, 213.5, 282, 0.8)
     tag = f"{int(ln)}"
     return [(f"jback_frame{tag}", frame, "dark"), (f"jback_shelf{tag}", shelves, "dark"),
             (f"jback_strip{tag}", strip, "glow"), (f"jback_header{tag}", header, "deck_dark")]
@@ -835,17 +844,17 @@ def m_pullup_rig():
     on legs at their east ends. Local x extent -55..70, y -124..124, top z 248."""
     posts = MD()
     for py in (-120.0, 120.0):
-        posts.box(-4, 4, py - 4, py + 4, 0, 240, 0.8)
-        posts.box(-55, 55, py - 5, py + 5, 0, 8, 0.6)
-        posts.box(3, 54, py - 3, py + 3, 240, 248, 0.6)                 # lower-bar arm, butt against the top bar
-        posts.box(48, 54, py - 3, py + 3, 216, 240, 0.6)                # drop from the arm to the lower bar
+        posts.box(-4, 4, py - 4, py + 4, -0.5, 240, 0.8)
+        posts.box(-55, 55, py - 5, py + 5, -0.5, 8, 0.6)
+        posts.box(3, 54, py - 3, py + 3, 239.5, 248, 0.6)               # lower-bar arm, butt against the top bar
+        posts.box(48, 54, py - 3, py + 3, 216, 240.5, 0.6)              # drop from the arm to the lower bar
     posts.box(-3, 3, -120, 120, 112, 118, 0.6)                          # crossmember the dip bars butt into
     for py in (-38.0, 38.0):                                            # dip bars, east from the crossmember
         posts.box(3, 70, py - 3, py + 3, 112, 118, 0.6)
-        posts.box(62, 70, py - 3, py + 3, 0, 112, 0.6)
+        posts.box(62, 70, py - 3, py + 3, -0.5, 112.5, 0.6)
     bars = MD()
-    bars.box(-3, 3, -124, 124, 240, 248, 0.8)                           # top pull-up bar, sitting on the posts
-    bars.box(48, 54, -124, 124, 208, 216, 0.8)                          # lower bar, hanging from the drops
+    bars.box(-3, 3, -124, 124, 239.5, 248, 0.8)                         # top pull-up bar, sitting on the posts
+    bars.box(48, 54, -124, 124, 208, 216.5, 0.8)                        # lower bar, hanging from the drops
     return [("rig_post", posts, "dark"), ("rig_bar", bars, "steel")]
 
 
@@ -854,18 +863,18 @@ def m_bench_press():
     plates, and a padded bench running east from the rack. Bar at z 145, pad top z 54."""
     frame = MD()
     for py in (-35.0, 35.0):
-        frame.box(-89, -81, py - 4, py + 4, 0, 150, 0.8)
-        frame.box(-92, -78, py - 12, py + 12, 0, 8, 0.5)                # base plate under the upright
+        frame.box(-89, -81, py - 4, py + 4, -0.5, 150, 0.8)
+        frame.box(-92, -78, py - 12, py + 12, -0.5, 8, 0.5)             # base plate under the upright
         frame.box(-89, -70, py - 4, py + 4, 138, 146, 0.5)              # J-hook arm cradling the bar
-    frame.box(-60, 95, -6, 6, 30, 44, 1.0)                              # bench spine
+    frame.box(-60, 95, -6, 6, 29.5, 44, 1.0)                            # bench spine
     for lx in (-40.0, 80.0):
-        frame.box(lx - 4, lx + 4, -26, 26, 0, 30, 0.6)
+        frame.box(lx - 4, lx + 4, -26, 26, -0.5, 30, 0.6)
     bar = MD().bar((-85.0, -88.0, 145.0), (-85.0, 88.0, 145.0), 6.0)
     plates = MD()
     for py in (-72.0, 72.0):
         plate = MD().cyl(0.0, 0.0, -4, 4, 23, 24)
         plates.add(plate, (-85.0, py, 145.0), roll=90.0)
-    pad = MD().box(-58, 95, -27, 27, 44, 54, 2.0)
+    pad = MD().box(-58, 95, -27, 27, 43.5, 54, 2.0)
     return [("bp_frame", frame, "dark"), ("bp_bar", bar, "steel"),
             ("bp_plate", plates, "black"), ("bp_pad", pad, "black")]
 
@@ -874,11 +883,11 @@ def m_dumbbell_rack():
     """Two-tier dumbbell rack 190 long (x) by 56 deep: end legs, lower tier top z 39, upper tier top z 69."""
     frame = MD()
     for sx in (-88.0, 88.0):
-        frame.box(sx - 5, sx + 5, -24, 24, 0, 69, 0.8)
-        frame.box(sx - 5, sx + 5, -30, 30, 0, 8, 0.5)
+        frame.box(sx - 5, sx + 5, -24, 24, -0.5, 69, 0.8)
+        frame.box(sx - 5, sx + 5, -30, 30, -0.5, 8, 0.5)
     frame.box(-95, 95, -28, 28, 35, 39, 0.6)
     frame.box(-95, 95, -28, 28, 65, 69, 0.6)
-    frame.box(-95, 95, -28, -24, 39, 65, 0.4)
+    frame.box(-95, 95, -28, -24, 38.5, 65.5, 0.4)
     return [("dbrack", frame, "dark")]
 
 
@@ -895,7 +904,7 @@ def m_dumbbell():
 
 def m_kettlebell():
     """Kettlebell: a rounded body (flat base) with a squared handle loop on top. About 26 cm tall."""
-    body = MD().lathe(0.0, 0.0, [(0.0, 8.0), (2.0, 11.0), (8.0, 13.0), (14.0, 10.0)], 20, top=True)
+    body = MD().lathe(0.0, 0.0, [(-0.5, 8.0), (2.0, 11.0), (8.0, 13.0), (14.0, 10.0)], 20, top=True)
     handle = MD()
     handle.bar((-8.0, 0.0, 10.0), (-8.0, 0.0, 24.0), 4.0)
     handle.bar((8.0, 0.0, 10.0), (8.0, 0.0, 24.0), 4.0)
@@ -904,21 +913,21 @@ def m_kettlebell():
 
 
 def m_medball():
-    prof = [(0.0, 8.0), (4.0, 17.0), (12.0, 19.0), (20.0, 17.0), (24.0, 8.0)]
+    prof = [(-0.5, 8.0), (4.0, 17.0), (12.0, 19.0), (20.0, 17.0), (24.0, 8.0)]
     return [("medball", MD().lathe(0.0, 0.0, prof, 22, top=True), "teal")]
 
 
 def m_plyo_box():
     """Plyo box 62 x 52 x 56: dark body, pale top slab, a steel hand-slot stripe on the +x face."""
-    body = MD().box(-31, 31, -26, 26, 0, 52, 1.5)
-    top = MD().box(-33, 33, -28, 28, 52, 56, 0.8)
+    body = MD().box(-31, 31, -26, 26, -0.5, 52, 1.5)
+    top = MD().box(-33, 33, -28, 28, 51.5, 56, 0.8)
     stripe = MD().box(31, 33, -18, 18, 36, 44, 0.4)
     return [("plyo_body", body, "black"), ("plyo_top", top, "stone"), ("plyo_stripe", stripe, "steel")]
 
 
 def m_battle_rope():
     """A battle rope coiled flat on the mats: a low rubber torus."""
-    return [("rope", MD().tube(0.0, 0.0, 0, 9, 44.0, 31.0, 28), "black")]
+    return [("rope", MD().tube(0.0, 0.0, -0.5, 9, 44.0, 31.0, 28), "black")]
 
 
 def m_rolled_mat():
@@ -935,43 +944,43 @@ def m_rolled_mat():
 def m_stool():
     """Bar stool; the seat faces local +x (backrest on the -x side)."""
     metal = MD()
-    metal.cyl(0.0, 0.0, 7, 76, 4.5, 16)
-    metal.cyl(0.0, 0.0, 0, 7, 24, 24)
+    metal.cyl(0.0, 0.0, 6.5, 76, 4.5, 16)
+    metal.cyl(0.0, 0.0, -0.5, 7, 24, 24)
     metal.tube(0.0, 0.0, 27, 31, 18, 15.5, 24)
     for a in (0.0, 90.0, 180.0, 270.0):
         r = math.radians(a)
         metal.bar((0.0, 0.0, 29.0), (16 * math.cos(r), 16 * math.sin(r), 29.0), 3.0)
-    seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
+    seat = MD().cyl(0.0, 0.0, 75.5, 84, 21, 24)
     back = MD()
     back.box(-22, -18, -14, 14, 90, 106, 1.2)
-    back.bar((-19.0, -12.0, 84.0), (-20.0, -12.0, 92.0), 3.0)
-    back.bar((-19.0, 12.0, 84.0), (-20.0, 12.0, 92.0), 3.0)
+    back.bar((-19.0, -12.0, 83.5), (-20.0, -12.0, 92.0), 3.0)
+    back.bar((-19.0, 12.0, 83.5), (-20.0, 12.0, 92.0), 3.0)
     return [("stool_metal", metal, "steel"), ("stool_seat", seat, "black"), ("stool_back", back, "dark")]
 
 
 def m_bench(ln=220):
     """Stone bench, length along local y (sitters face +x): pale top on black metal legs."""
-    top = MD().box(-20, 20, -ln / 2, ln / 2, 42, 49, 1.5)
+    top = MD().box(-20, 20, -ln / 2, ln / 2, 41.5, 49, 1.5)
     legs = MD()
     for sy in (-1.0, 1.0):
-        legs.box(-16, 16, sy * (ln / 2 - 22) - 7, sy * (ln / 2 - 22) + 7, 0, 42, 1.0)
+        legs.box(-16, 16, sy * (ln / 2 - 22) - 7, sy * (ln / 2 - 22) + 7, -0.5, 42, 1.0)
     return [("bench_top", top, "stone"), ("bench_leg", legs, "black")]
 
 
 def m_planter_long(ln=240):
-    stone = MD().box(-ln / 2, ln / 2, -27, 27, 0, 52, 2.0)
+    stone = MD().box(-ln / 2, ln / 2, -27, 27, -0.5, 52, 2.0)
     cope = MD()
-    cope.box(-ln / 2 - 3, ln / 2 + 3, -33, -27, 52, 58, 0.8)
-    cope.box(-ln / 2 - 3, ln / 2 + 3, 27, 33, 52, 58, 0.8)
-    cope.box(-ln / 2 - 3, -ln / 2 + 3, -27, 27, 52, 58, 0.8)
-    cope.box(ln / 2 - 3, ln / 2 + 3, -27, 27, 52, 58, 0.8)
+    cope.box(-ln / 2 - 3, ln / 2 + 3, -33, -27, 51.5, 58, 0.8)
+    cope.box(-ln / 2 - 3, ln / 2 + 3, 27, 33, 51.5, 58, 0.8)
+    cope.box(-ln / 2 - 3, -ln / 2 + 3, -27, 27, 51.5, 58, 0.8)
+    cope.box(ln / 2 - 3, ln / 2 + 3, -27, 27, 51.5, 58, 0.8)
     soil = MD().box(-ln / 2 + 4, ln / 2 - 4, -23, 23, 48, 54, 0.5)
     return [("planter_stone", stone, "planter"), ("planter_cope", cope, "stone"), ("planter_soil", soil, "soil")]
 
 
 def m_cafe_table():
-    top = MD().cyl(0.0, 0.0, 70, 75, 38, 24)
-    stem = MD().cyl(0.0, 0.0, 6, 70, 4, 16).cyl(0.0, 0.0, 0, 6, 26, 24)
+    top = MD().cyl(0.0, 0.0, 69.5, 75, 38, 24)
+    stem = MD().cyl(0.0, 0.0, 5.5, 70, 4, 16).cyl(0.0, 0.0, -0.5, 6, 26, 24)
     return [("ctable_top", top, "stone"), ("ctable_stem", stem, "dark")]
 
 
@@ -980,8 +989,8 @@ def m_cafe_chair():
     legs = MD()
     for sx in (-18.0, 18.0):
         for sy in (-18.0, 18.0):
-            legs.box(sx - 2, sx + 2, sy - 2, sy + 2, 0, 44, 0.4)
-    seat = MD().box(-22, 22, -21, 21, 44, 50, 1.5)
+            legs.box(sx - 2, sx + 2, sy - 2, sy + 2, -0.5, 44, 0.4)
+    seat = MD().box(-22, 22, -21, 21, 43.5, 50, 1.5)
     back = MD()
     back.add(tilted_box(6, 42, 52), (-23, 0, 72), pitch=-12.0)
     back.bar((-20.0, -16.0, 48.0), (-24.0, -16.0, 72.0), 3.0)
@@ -991,15 +1000,15 @@ def m_cafe_chair():
 
 def m_blender():
     """Counter blender: dark base, glass jar with a steel lid on top."""
-    base = MD().box(-10, 10, -10, 10, 0, 22, 1.0)
-    jar = MD().box(-8, 8, -8, 8, 22, 48, 0.8)
+    base = MD().box(-10, 10, -10, 10, -0.5, 22, 1.0)
+    jar = MD().box(-8, 8, -8, 8, 21.5, 48, 0.8)
     jar.box(-11, -8, -2, 2, 30, 42, 0.4)
-    lid = MD().box(-9, 9, -9, 9, 48, 52, 0.6)
+    lid = MD().box(-9, 9, -9, 9, 47.5, 52, 0.6)
     return [("blend_base", base, "dark"), ("blend_jar", jar, "glass"), ("blend_lid", lid, "steel")]
 
 
 def m_fruit_bowl():
-    prof = [(0.0, 7.0), (2.0, 15.0), (7.0, 20.0), (9.0, 21.0)]
+    prof = [(-0.5, 7.0), (2.0, 15.0), (7.0, 20.0), (9.0, 21.0)]
     return [("fbowl", MD().lathe(0.0, 0.0, prof, 22, top=True), "steel")]
 
 
@@ -1009,14 +1018,14 @@ def m_fruit():
 
 
 def m_bottle():
-    prof = [(0.0, 4.2), (20.0, 4.2), (24.0, 3.4), (29.0, 1.5), (32.0, 1.3)]
+    prof = [(-0.5, 4.2), (20.0, 4.2), (24.0, 3.4), (29.0, 1.5), (32.0, 1.3)]
     return [("bottle", MD().lathe(0.0, 0.0, prof, 12, top=True), None)]   # material set per placement
 
 
 def m_water_station():
     """Hydration cabinet: dark body, steel top, two steel taps on the front (+y) face."""
-    body = MD().box(-45, 45, -22, 22, 0, 82, 1.5)
-    top = MD().box(-50, 50, -27, 27, 82, 88, 0.8)
+    body = MD().box(-45, 45, -22, 22, -0.5, 82, 1.5)
+    top = MD().box(-50, 50, -27, 27, 81.5, 88, 0.8)
     taps = MD()
     for sx in (-22.0, 22.0):
         taps.bar((sx, 22.0, 62.0), (sx, 34.0, 62.0), 4.0)
@@ -1025,7 +1034,7 @@ def m_water_station():
 
 
 def m_festoon_pole():
-    return [("fpole", MD().cyl(0.0, 0.0, 0, 6, 16, 16).cyl(0.0, 0.0, 6, 312, 3.6, 12).cyl(0.0, 0.0, 306, 318, 6, 12),
+    return [("fpole", MD().cyl(0.0, 0.0, -0.5, 6, 16, 16).cyl(0.0, 0.0, 5.5, 312, 3.6, 12).cyl(0.0, 0.0, 306, 318, 6, 12),
              "dark")]
 
 
@@ -1597,7 +1606,7 @@ def build_track(b, cx, cy, zroof, w, d, vyaw, idx, name, rng, lay):
         if MAT_OK.get("shrub"):
             for off in (-70.0, 0.0, 70.0):
                 wx2, wy2 = local(cx, cy, vyaw, px + off, lay["geo"]["OY"] + 150.0)
-                b.mesh("shrub", SHRUB, None, wx2, wy2, zdeck + 54, vyaw + rng.uniform(0, 360),
+                b.mesh("shrub", SHRUB, None, wx2, wy2, zdeck + 53.5, vyaw + rng.uniform(0, 360),
                        rng.uniform(0.48, 0.60))
                 count("shrub")
     put_deck("bench", lay["spec_bench"][0], lay["spec_bench"][1], 90.0)
