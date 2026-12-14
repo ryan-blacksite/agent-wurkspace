@@ -1,6 +1,6 @@
-"""par_surf_shacks (SWARM.md job 646, label prefix psrfx_, folder City/Paradise/SurfShacks):
-Surf rental shacks on the beaches: a timber shack with boards in racks, a wetsuit rail,
-a shower post, a juice window, a shade deck.
+"""par_surf_shacks (SWARM.md job 646; photoreal pass job 685, pass_par_surf_shacks; label prefix
+psrfx_, folder City/Paradise/SurfShacks): Surf rental shacks on the beaches: a timber shack
+with boards in racks, a wetsuit rail, a shower post, a juice window, a shade deck.
 
 Ryan (Dec 13, utopia rule, word for word): "We need to remember this needs to be utopia. Tons of
 places to hang out like clubs, bars, pubs, lounges rooftop views (like Athens!). Dubai + Vegas +
@@ -13,37 +13,63 @@ Job row, word for word: "Surf rental shacks on the beaches: a timber shack with 
 a wetsuit rail, a shower post, a juice window, a shade deck | psrfx_ |
 City/Paradise/SurfShacks |  | open"
 
-Governing rules (SWARM.md "City build-out", "Outside cleanup", "Wave 2 (Dec 12 night)" and the
-beach/hangout layers 265-289, 318-323): the Wave 2 model rule (bulk city work runs on Haiku,
-Luna, OpenCode Go free, Muse Spark and local Qwen4; this hand-in is Muse Spark) with the
-second-pass self-review in RULES.md. The look for all of them: modern Dubai-style downtown,
-whites, light and mid greys, glass, brushed and dark metal, dark greys and blacks, no browns
-(the shack timber is sun-bleached pale timber and whitewash, sand is the beach surface itself).
-Additions only, never move/replace/hide/delete anything built, every spot checked with
-Scripts/city_clear.py, scripts only, no big files. Each place is somewhere people gather and
-talk: seating, a bar (the juice window) with lit bottles, warm light (festoon bulbs, two
-shadowless point lights per shack), shade (sail + roof), planting (shrub pots), a lit
+Governing rules (SWARM.md "City build-out", "Outside cleanup", "Wave 2 (Dec 12 night)", the
+beach/hangout layers 265-289, 318-323 and the Dec 13 pass layer 670-716): the Wave 2 model rule
+with the second-pass self-review in RULES.md, and the Detail and props pass rule (jobs 94-111):
+edit the existing script in place (same prefix, same folder): real meshes instead of engine
+cubes, real thickness and materials, lit glass, no browns, no people. Keep what it places where
+it places it unless something is plainly wrong; log any move. The look for all of them: modern
+Dubai-style downtown, whites, light and mid greys, glass, brushed and dark metal, dark greys and
+blacks, no browns. Additions only, never move/replace/hide/delete anything built, every spot
+checked with Scripts/city_clear.py, scripts only, no big files. Each place is somewhere people
+gather and talk: seating, a bar (the juice window) with lit bottles, warm light (festoon bulbs,
+a few shadowless point lights per site), shade (sail + roof), planting (shrub pots), a lit
 invented-name sign. No people, no real brands. Every RULES.md pass holds (bug pass, cleanup
 pass, photoreal bar, cross-check by another AI family).
 
 What it builds: up to four surf rental shacks (each a whole site or nothing) on the bay
 boardwalk decks where jobs 271 (hang_beach_club.py) and 318 (beach_bayfront.py) built the bay
 beaches. Each site:
-  - a pale-timber rental shack (corner posts, slatted back and side walls, open front, mono-
+  - a whitewashed-board rental shack (corner posts, slatted back and side walls, open front, mono-
     pitch slatted roof with rafters and fascia, warm LED strip under the front edge, lit
     invented-name fascia sign, interior shelf with towels, wax blocks and a first-aid box);
-  - a juice window on the shack front (serving counter, menu board, fruit crates, blender
-    jars, stools);
-  - a board rack with six surfboards (bright hulls, deck pads, fins) standing between
-    rails;
+  - a juice window on the shack front (serving counter, lit glass menu, fruit crates,
+    blender jars, real kit stools);
+  - a board rack with six surfboards (real chamfered hulls, deck pads, fins) standing
+    between rails;
   - a wetsuit rail with four hanging wetsuits;
   - a rinse shower post (arm, head, valve, pull chain, drain grate, RINSE sign);
-  - a shade deck on the site platform (four poles, tilted shade sail, two daybeds with
-    pillows and rolled towels, side table, festoon lights, shrub pots, bollard lamp).
+  - a shade deck on the site platform (four poles, hemmed shade sail, two cushioned
+    daybeds with pillows and rolled towels, side table, festoon lights, real shrub
+    planters, a potted palm, bollard lamp).
 Repeated parts are instanced (one ISM actor per part); signs are TextRender actors; point
 lights cast no shadows and are capped, the rest of the glow is emissive. Existing materials
-only, first choice first, every path checked under unreal/Content/ on this branch; a missing
-one stops the run before anything is destroyed.
+and kit meshes only, first choice first, every path checked under unreal/Content/ on this
+branch; a missing one stops the run before anything is destroyed.
+
+Photoreal pass (job 685, Dec 13; base script by Muse Spark 1.3): same prefix, folder and
+placements. What changed:
+- Real kit meshes instead of engine cubes where the project has one: the surfboards are
+  SM_Hbcx_Board (chamfered hull) with a rounded nose, the daybed pads and pillows
+  SM_Hbcx_Cushion / CushionSq, the fascia sign and menu glass SM_Hbcx_SignPanel /
+  GlassPanel, the festoon bulbs SM_Hbcx_Bulb, the juice stools SM_Pskx_StoolMetal /
+  StoolSeat / StoolBack, the shrub pots SM_Pskx_PlanterStone / Cope / Soil with real
+  SM_ext_shrub plants and a potted SM_ext_palm, and the juice bottles SM_Pskx_Bottle.
+  Every kit mesh gets an existing kit material where it needs one (no empty slots);
+  the shrub and palm keep their own.
+- Bugs: the ISM component was taken from its SubobjectData without get_object(), so the
+  first piece would fail; floor traces started at z 60000 and hit the beach canopies and
+  string lights above the boardwalk (now DECK_TRACE_TOP, just above the deck); the roof
+  slats and rafters rolled the wrong way (up toward the front, against the plates); the
+  juice jars stood inside the fruit crates; the bollard glow was buried in its base; the
+  daybed towel rolled through the pad; the shower drain hung 45 cm off the platform; the
+  hut roof overhung the site; the board-rack rails ran through the boards; the wetsuit
+  hangers ran along the rail, not across it; the platform boards left a hole at one edge;
+  the side table overlapped both daybeds; the sail poles poked through the sail. Fixed
+  each (the moves are listed in the run log).
+- Look: no browns (grey composite deck, charcoal trim, no rattan), lit glass on the
+  fascia sign and the juice menu, real cushioned daybeds, a real palm, and a hemmed
+  shade sail cut to its poles.
 
 Where (found at run time, nothing guessed in advance): the land-side strips of the bay
 boardwalk decks (deck paving top about z -3698.6, the hang_beach_club.py / beach_bayfront.py
@@ -59,13 +85,14 @@ keep-out (rw_keepout.py), the piers and every real obstacle box still block. A s
 finds nothing is logged and skipped, and the run ends cleanly with what fit.
 
 Safety: the only actors ever destroyed are psrfx_* from a previous run of this script
-(destroyed after every material has loaded, so a missing asset leaves the old build intact).
-Nothing existing is moved, hidden, re-materialled or deleted; nothing is hidden by this job.
+(destroyed after every material and kit mesh has loaded, so a missing asset leaves the old
+build intact). Nothing existing is moved, hidden, re-materialled or deleted; nothing is
+hidden by this job.
 
 Run in the live editor (PC session only, after jobs 271 and 318):
     py "Scripts/par_surf_shacks.py"
 Log: par_surf_shacks.txt next to this script. Safe to re-run (destroys only psrfx_* first).
-Model: Muse Spark 1.3
+Model: SubQ Savant 1.4 Free (photoreal pass 685; base script by Muse Spark 1.3)
 """
 
 import math
@@ -93,33 +120,33 @@ SF = "/Game/City/Storefronts/MI/"
 LX = "/Game/City/StreetLife/"
 RB = "/Game/City/RealBuildings/"
 PL = "/Game/City/Plazas/"
-PB = "/Game/Bay/ParkDetail/"
 SG = "/Game/City/Signage/"
 TR = "/Game/City/Traffic/"
 FU = "/Game/City/Furniture/"
 EX = "/Game/Materials/Exterior/"
-BAY = "/Game/Bay/"
+SK = "/Game/City/Paradise/SkyPools/"
+
+TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 # Existing materials only, first choice first. A key with nothing loadable stops the run
 # before anything is destroyed (RULES checklist item 8). Every path below was verified
-# under unreal/Content/ on this branch.
+# under unreal/Content/ on this branch. No browns: the deck is grey composite pavers, the
+# trim charcoal metal, the boards whitewashed, and there is no rattan or warm wood.
 MATS = {
-    "timber": [RB + "M_RBT_TimberLight", RB + "M_RBT_Timber", LX + "M_Lifex_Teak"],
-    "timber_dark": [RB + "M_RBT_Timber", LX + "M_Lifex_Teak", LX + "M_Lifex_Bark"],
-    "deck": [RB + "M_RBT_Deck", SF + "MI_SF_Deck"],
+    "timber": [PL + "M_PLZ_White", FU + "M_Furn_White"],
+    "timber_dark": [RB + "M_RBT_TrimDark", LX + "M_Lifex_Black", EX + "M_Ext_Black"],
+    "deck": [RB + "M_RB_Pavers", PL + "M_PLZ_Stone", SF + "MI_SF_Concrete"],
     "pale": [PL + "M_PLZ_White", FU + "M_Furn_White"],
     "stone": [PL + "M_PLZ_Stone", SF + "MI_SF_Concrete"],
-    "pavers": [RB + "M_RB_Pavers", LX + "M_Lifex_PaverField"],
     "black": [LX + "M_Lifex_Black", EX + "M_Ext_Black"],
     "darkmetal": [FU + "M_Furn_DarkMetal", SF + "MI_SF_BlackMetal"],
     "steel": [LX + "M_Lifex_BrushedSteel", RB + "M_RB_LightMetal"],
-    "brass": [SF + "MI_SF_BrassGold", LX + "M_Lifex_Bronze"],
     "glass": [RB + "M_RB_Glass", SF + "MI_SF_Glass"],
     "board_navy": [TR + "M_Traf_Paint_navy", LX + "M_Lifex_UmbNavy"],
     "board_red": [TR + "M_Traf_Paint_red", TR + "M_Traf_Paint_rosso"],
     "board_blue": [TR + "M_Traf_Paint_blue", SF + "MI_SF_PaintNavy"],
     "board_green": [TR + "M_Traf_Paint_green", TR + "M_Traf_Paint_verde"],
-    "board_sand": [TR + "M_Traf_Paint_sand", TR + "M_Traf_Paint_champagne"],
+    "board_teal": [LX + "M_Lifex_AwningTeal", TR + "M_Traf_Paint_blue"],
     "board_cream": [TR + "M_Traf_Paint_perla", TR + "M_Traf_Paint_argento"],
     "sail": [SF + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
     "sail_navy": [LX + "M_Lifex_UmbNavy", TR + "M_Traf_Paint_navy"],
@@ -135,15 +162,39 @@ MATS = {
     "fruit_red": [LX + "M_Lifex_FruitRed"],
     "fruit_yellow": [LX + "M_Lifex_FruitYellow"],
     "fruit_orange": [LX + "M_Lifex_FruitOrange"],
-    "tabletop": [LX + "M_Lifex_TableTop", FU + "M_Furn_White"],
     "white": [FU + "M_Furn_White", PL + "M_PLZ_White"],
     "cushion": [SF + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
-    "rope": [LX + "M_Lifex_Rattan", RB + "M_RBT_Timber"],
-    "leaf": [PL + "M_PLZ_LeafA", PB + "MI_ParkX_Leaf_lime"],
-    "leaf2": [PL + "M_PLZ_LeafB", LX + "M_Lifex_LeafA"],
-    "shrub": [PL + "M_PLZ_Shrub", PB + "MI_ParkX_Leaf_lime"],
-    "soil": [PL + "M_PLZ_Soil", LX + "M_Lifex_Soil"],
-    "sand": [BAY + "M_Bay_Sand", LX + "M_Lifex_PaverField"],
+    # SkyPools kit materials for the real kit meshes below.
+    "steelkit": [SK + "M_Pskx_Steel"],
+    "fabrickit": [SK + "M_Pskx_Fabric"],
+    "darkkit": [SK + "M_Pskx_DarkMetal"],
+    "stonekit": [SK + "M_Pskx_WhiteStone"],
+    "planterkit": [SK + "M_Pskx_PlanterStone"],
+    "soilkit": [SK + "M_Pskx_Soil"],
+    "bottleblue": [SK + "M_Pskx_BottleBlue"],
+    "bottlegreen": [SK + "M_Pskx_BottleGreen"],
+}
+
+# Real project kit meshes (existing assets only). Each gets one of the materials above on
+# slot 0 (SM_ext_shrub and SM_ext_palm keep their own). Sizes come from the scripts that
+# generate them (hang_beach_club.py, par_stargazing_decks.py). All paths checked under
+# unreal/Content/ on this branch.
+MESH = {
+    "board": "/Game/City/Hangout/BeachClub/SM_Hbcx_Board",             # 8 x 56 x 300, centred
+    "cushion": "/Game/City/Hangout/BeachClub/SM_Hbcx_Cushion",         # 180 x 84 x 22, centred
+    "cushion_sq": "/Game/City/Hangout/BeachClub/SM_Hbcx_CushionSq",    # 60 x 60 x 20, centred
+    "glass_panel": "/Game/City/Hangout/BeachClub/SM_Hbcx_GlassPanel",  # 3 x 100 x 80, centred
+    "sign_panel": "/Game/City/Hangout/BeachClub/SM_Hbcx_SignPanel",    # 8 x 1000 x 70, centred
+    "bulb": "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb",               # 7 x 12, centred
+    "stool_metal": SK + "SM_Pskx_StoolMetal",
+    "stool_seat": SK + "SM_Pskx_StoolSeat",
+    "stool_back": SK + "SM_Pskx_StoolBack",
+    "planter_stone": SK + "SM_Pskx_PlanterStone",
+    "planter_cope": SK + "SM_Pskx_PlanterCope",
+    "planter_soil": SK + "SM_Pskx_PlanterSoil",
+    "bottle": SK + "SM_Pskx_Bottle",
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",
+    "palm": "/Game/Exterior/Props/SM_ext_palm",                         # 470 cm tall at scale 1
 }
 
 NAMES = ["SALT & BOARD", "WAX & WAVE", "DUNE SUPPLY", "OFFSHORE"]
@@ -152,6 +203,7 @@ LOG = []
 COUNT = {}
 SKIPPED = []
 M = {}
+MS = {}
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
 eal = unreal.EditorAssetLibrary
@@ -169,6 +221,10 @@ MARGIN = 40.0           # clearance margin round a site (cm): the walkway lamps 
 SITE_H = 750.0          # build height claimed over a site (roof signs top it)
 MIN_DRY_Z = -3742.0     # bay water is z -3750; every trace under a site must clear this
 MAX_RANGE = 25.0        # max traced-ground spread under a deck site (cm): the decks are flat
+DECK_TRACE_TOP = -3600.0  # ground traces start ~1 m above the boardwalk paving (about -3698.6), never
+                         # from the sky: a trace from z 60000 hits the umbrellas, string lights and
+                         # canopies above the deck instead of the deck (beach_bayfront.py recipe)
+DECK_TRACE_BOT = -4300.0  # below the water surface and every boardwalk structure
 
 # Site layout in the local frame (origin at the site centre, water toward local -ly):
 # the shack stands at the back (+ly), the shade deck in front of it (-ly side is the water).
@@ -214,7 +270,23 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    log(f"materials: {len(M)} existing assets loaded, none created")
+    if not eal.does_asset_exist(TEXT_MAT):
+        raise RuntimeError(f"required asset missing: {TEXT_MAT}")
+    log(f"materials: {len(M)} existing assets loaded, none created; text material present")
+
+
+def load_meshes():
+    """Real kit meshes, existing only. A missing mesh stops the run before anything is
+    destroyed (RULES checklist item 8), the same as a missing material."""
+    missing = [f"{key} {path}" for key, path in MESH.items() if not eal.does_asset_exist(path)]
+    if missing:
+        raise RuntimeError(f"required kit mesh missing: {', '.join(missing)}")
+    for key, path in MESH.items():
+        sm = unreal.load_asset(path)
+        if sm is None:
+            raise RuntimeError(f"kit mesh did not load: {key} {path}")
+        MS[key] = sm
+    log(f"meshes: {len(MS)} existing kit meshes loaded, none created")
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -228,8 +300,11 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mesh is a loaded StaticMesh (or a path); mat None keeps the mesh's own material slots."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
+    if sm is None:
+        raise RuntimeError(f"mesh for {label} did not load")
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below still leaves a psrfx_ actor to clean up
     a.set_folder_path(FOLDER)
@@ -241,13 +316,17 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
                                                              new_class=unreal.InstancedStaticMeshComponent,
                                                              blueprint_context=None))
     handle = res[0] if isinstance(res, tuple) else res
-    comp = unreal.SubobjectDataBlueprintFunctionLibrary.k2_find_subobject_data_from_handle(handle)
+    # k2_find_subobject_data_from_handle returns SubobjectData, not the component: get_object first.
+    comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
+    for m_ in comp.get_materials():                                  # Map Check: ISM use flagged on every base material
+        base = m_.get_base_material() if m_ is not None and hasattr(m_, "get_base_material") else None
+        if base is None or base.get_path_name() in _flagged:
+            continue
         _flagged.add(base.get_path_name())
         try:
             mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
@@ -259,7 +338,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("glow", "led", "bulb", "sign", "menu", "fruit", "jar", "bottle", "wire", "cord",
-             "sand", "paint", "line")
+             "glass", "sand", "paint", "line")
 
 
 class Batch:
@@ -273,7 +352,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -294,6 +373,15 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, key, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """A real kit mesh (MS[key]) at (x, y, z), its pivot at the mesh's own origin. mk None keeps
+        the mesh's own materials."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        if min(s, sy, sz) < 0.01:
+            return
+        self._put(label, MS[key], mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -311,9 +399,12 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(uniq(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}"), mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0],
+                                                                          str(kv[0][1]), kv[0][2] or "")):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            mname = mesh.rsplit('/', 1)[-1] if isinstance(mesh, str) else mesh.get_name()
+            ism_actor(uniq(f"{label}_{mk or 'own'}_{mname}"), mesh,
+                      M[mk] if mk is not None else None, ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -352,6 +443,10 @@ def text_now(label, text, x, y, z, yaw, size, rgb):
         c.set_editor_property("vertical_alignment", unreal.VerticalTextAligment.EVRTA_TEXT_CENTER)
     except Exception as e:  # noqa: BLE001
         log(f"  text alignment not set for {label}: {e}")
+    try:
+        c.set_editor_property("text_material", unreal.load_asset(TEXT_MAT))
+    except Exception as e:  # noqa: BLE001
+        log(f"  text material not set for {label}: {e}")
     try:
         c.set_editor_property("cast_shadow", False)
     except Exception:  # noqa: BLE001
@@ -415,6 +510,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, key, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, key, mk, x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -465,14 +564,15 @@ def is_dry(label):
 _world = [None]
 
 
-def trace_point(x, y, ignore):
-    """(z, actor label) of the first hit straight down at (x, y), past HLOD stand-ins; (None, '') on no hit."""
+def trace_at(x, y, z_top, z_bot, ignore):
+    """(z, actor label) of the first hit straight down at (x, y) between z_top and z_bot,
+    past HLOD stand-ins; (None, '') on no hit. z_top is just above the floor, never the sky."""
     if _world[0] is None:
         _world[0] = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     for _ in range(8):
         r = unreal.SystemLibrary.line_trace_single(
             _world[0],
-            unreal.Vector(x, y, 60000.0), unreal.Vector(x, y, -20000.0),
+            unreal.Vector(x, y, z_top), unreal.Vector(x, y, z_bot),
             unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ignore,
             unreal.DrawDebugTrace.NONE, True)
         h = CC.hit_of(r)
@@ -552,7 +652,7 @@ def try_spot(clear, cx, cy, yaw, what):
     qz = []
     for dx, dy in quick:
         wx, wy = rel(cx, cy, yaw, dx, dy)
-        z, label = trace_point(wx, wy, [])
+        z, label = trace_at(wx, wy, DECK_TRACE_TOP, DECK_TRACE_BOT, [])
         if z is None:
             return None, "no ground under the site"
         if z <= MIN_DRY_Z:
@@ -571,7 +671,7 @@ def try_spot(clear, cx, cy, yaw, what):
             dx = pcx - pw / 2.0 + pw * i / nx
             dy = pcy - pd / 2.0 + pd * j / ny
             wx, wy = rel(cx, cy, yaw, dx, dy)
-            z, label = trace_point(wx, wy, [])
+            z, label = trace_at(wx, wy, DECK_TRACE_TOP, DECK_TRACE_BOT, [])
             if z is None:
                 return None, "no ground under the site"
             if z <= MIN_DRY_Z:
@@ -587,7 +687,7 @@ def try_spot(clear, cx, cy, yaw, what):
         return None, "blocked (see Clearance log)"
     for dx, dy in quick:                       # stand on clear.ground, never on a guessed height
         wx, wy = rel(cx, cy, yaw, dx, dy)
-        gz = clear.ground(wx, wy)
+        gz = clear.ground(wx, wy, DECK_TRACE_TOP)
         if gz is None or gz < mn - 80.0 or gz > mx + 80.0:
             return None, "city_clear ground disagrees with the scan"
     return (mn, mx, (x0, x1, y0, y1)), None
@@ -643,47 +743,64 @@ def festoon(f, p0, p1, sag=45.0):
         bump("festoon spans")
     for i, p in enumerate(pts[1:-1]):
         f.b.cyl("festoon_holder", "black", p[0], p[1], p[2] - 2.75, 4.5, 1.5)
-        f.b.ell("festoon_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 9.0, 4.0, 4.0, 5.5)
+        f.b.mesh("festoon_bulb", "bulb", "bulb_warm" if i % 3 else "bulb_amber",
+                 p[0], p[1], p[2] - 10.6, s=1.1)
         bump("festoon bulbs")
 
 
 def bollard(f, lx, ly, light=False):
     """A low stone bollard path light with a glowing cap."""
-    f.cyl("bollard_base", "stone", lx, ly, 0.0, 55.0, 16.0)
-    f.cyl("bollard_cap", "darkmetal", lx, ly, 55.0, 62.0, 17.0)
+    f.cyl("bollard_base", "stone", lx, ly, 0.0, 48.0, 16.0)
     f.cyl("bollard_glow", "glow_warm", lx, ly, 48.0, 55.0, 13.0)
+    f.cyl("bollard_cap", "darkmetal", lx, ly, 55.0, 63.0, 17.0)
     if light:
-        f.light("bollard_light", lx, ly, 80.0, 250.0, 600.0, (255, 210, 160))
+        f.light("bollard_light", lx, ly, 66.0, 250.0, 600.0, (255, 210, 160))
     bump("bollards")
 
 
 def shrub_pot(f, lx, ly):
-    """A pale timber planter box with soil and two leafy shrubs."""
-    f.box("pot_box", "timber", lx, ly, 0.0, 48.0, 90.0, 60.0)
-    f.box("pot_soil", "soil", lx, ly, 44.0, 47.0, 80.0, 50.0)
-    f.ell("pot_shrub", "shrub", lx - 20.0, ly, 68.0, 30.0, 24.0, 26.0)
-    f.ell("pot_shrub", "leaf", lx + 20.0, ly, 74.0, 26.0, 22.0, 30.0)
+    """A real SkyPools stone planter (coping and soil) with a real strap-leaf shrub."""
+    s = 0.7
+    f.mesh("pot_stone", "planter_stone", "planterkit", lx, ly, 0.0, s=s)
+    f.mesh("pot_cope", "planter_cope", "stonekit", lx, ly, 0.0, s=s)
+    f.mesh("pot_soil", "planter_soil", "soilkit", lx, ly, 0.0, s=s)
+    f.mesh("pot_shrub", "shrub", None, lx, ly, 54.0 * s, s=0.9)
     bump("shrub pots")
 
 
-def stool(f, lx, ly, seat_mk="sail"):
-    """A round bar stool: disc foot, steel stem, woven seat."""
-    f.cyl("stool_base", "black", lx, ly, 0.0, 4.0, 26.0)
-    f.cyl("stool_post", "steel", lx, ly, 4.0, 68.0, 3.0)
-    f.cyl("stool_seat", seat_mk, lx, ly, 68.0, 76.0, 33.0)
+def potted_palm(f, lx, ly):
+    """A tall real palm in a SkyPools stone planter at the back of the shade deck."""
+    s = 1.15
+    f.mesh("palm_pot", "planter_stone", "planterkit", lx, ly, 0.0, s=s)
+    f.mesh("palm_cope", "planter_cope", "stonekit", lx, ly, 0.0, s=s)
+    f.mesh("palm_soil", "planter_soil", "soilkit", lx, ly, 0.0, s=s)
+    f.mesh("palm", "palm", None, lx, ly, 54.0 * s - 3.0, s=0.62, sz=0.65)
+    bump("palms")
+
+
+def stool(f, lx, ly, yaw=0.0):
+    """A real SkyPools bar stool: steel frame, fabric seat, dark back."""
+    f.mesh("stool_metal", "stool_metal", "steelkit", lx, ly, 0.0, yaw=yaw)
+    f.mesh("stool_seat", "stool_seat", "fabrickit", lx, ly, 0.0, yaw=yaw)
+    f.mesh("stool_back", "stool_back", "darkkit", lx, ly, 0.0, yaw=yaw)
     bump("stools")
 
 
 def daybed(f, lx, ly, yaw, mat_mk, towel_mk):
-    """A low daybed 190 x 85 facing `yaw`: slatted base, cream mattress, pillow, rolled towel."""
+    """A low daybed 190 x 85 facing `yaw`: slatted base, real chamfered cushion and pillows,
+    rolled towel resting on the pad."""
     d = f.sub(lx, ly, yaw=yaw)
-    d.box("daybed_base", "timber_dark", 0.0, 0.0, 8.0, 30.0, 190.0, 85.0)
+    for fx in (-80.0, 80.0):
+        for fy in (-35.0, 35.0):
+            d.box("daybed_leg", "black", fx, fy, 0.0, 8.0, 6.0, 6.0)
+    for sy in (-38.0, 38.0):                  # an open frame, not a solid slab
+        d.box("daybed_rail", "timber_dark", 0.0, sy, 8.0, 30.0, 190.0, 9.0)
     for k in range(6):                        # slats show at the foot end past the mattress
-        d.box("daybed_slat", "timber", -80.0 + 32.0 * k, 0.0, 30.0, 34.0, 24.0, 85.0)
-    d.box("daybed_pad", mat_mk, 10.0, 0.0, 34.0, 46.0, 170.0, 80.0)
-    d.box("daybed_pillow", "white", -62.0, 0.0, 46.0, 58.0, 30.0, 56.0)
-    d.box("daybed_pillow2", "white", -62.0, 0.0, 58.0, 64.0, 26.0, 48.0)
-    d.rod("daybed_towel", towel_mk, 55.0, 0.0, 52.0, 60.0, 11.0, roll=90.0)
+        d.box("daybed_slat", "timber", -80.0 + 32.0 * k, 0.0, 30.0, 34.0, 24.0, 76.0)
+    d.mesh("daybed_pad", "cushion", mat_mk, 10.0, 0.0, 40.0, s=0.94, sy=0.95, sz=0.55)
+    d.mesh("daybed_pillow", "cushion_sq", "white", -62.0, 0.0, 52.0, s=0.50, sy=0.93, sz=0.60)
+    d.mesh("daybed_pillow2", "cushion_sq", "white", -62.0, 0.0, 61.0, s=0.43, sy=0.80, sz=0.30)
+    d.rod("daybed_towel", towel_mk, 55.0, 0.0, 57.0, 60.0, 11.0, roll=90.0)
     bump("daybeds")
 
 
@@ -693,67 +810,72 @@ def surfboard(f, lx, ly, z0, yaw, hull_mk):
     rounded nose. Vertical boards need no lean sign, so the nose always sits on the hull."""
     d = f.sub(lx, ly, yaw=yaw)
     ln = 230.0
-    d.box("board_hull", hull_mk, 0.0, 0.0, z0, z0 + ln - 20.0, 56.0, 9.0)
-    d.ell("board_nose", hull_mk, 0.0, 0.0, z0 + ln - 20.0, 28.0, 4.5, 22.0)
+    # real chamfered board mesh (8 x 56 x 300 centred): 210 tall, its wide face along local x
+    d.mesh("board_hull", "board", hull_mk, 0.0, 0.0, z0 + 105.0, yaw=90.0,
+           s=1.1, sy=1.0, sz=0.70)
+    d.ell("board_nose", hull_mk, 0.0, 0.0, z0 + ln - 20.0, 28.0, 4.4, 20.0)
     d.box("board_pad", "black", 0.0, 5.0, z0 + 30.0, z0 + 110.0, 40.0, 2.0)
     d.box("board_fin", "black", 0.0, -8.0, z0 + 8.0, z0 + 30.0, 3.0, 22.0)
     bump("surfboards")
 
 
 def build_hut(f, name):
-    """The rental shack at local (-260, 55), front facing the water (-ly): corner posts,
+    """The rental shack at local (-260, 45), front facing the water (-ly): corner posts,
     slatted back and side walls, open front, mono-pitch slatted roof with fascia, LED strip,
-    lit name sign, interior shelf with towels, wax and first aid."""
-    h = f.sub(-260.0, 55.0)
-    # corner posts and sill
+    lit glass name sign, interior shelf with towels, wax and first aid."""
+    h = f.sub(-260.0, 45.0)
+    # corner posts on steel feet (the foot is a plate, the post starts on top of it)
     for sx in (-210.0, 210.0):
         for sy in (-145.0, 145.0):
-            h.box("hut_post", "timber", sx, sy, 0.0, 270.0, 16.0, 16.0)
             h.box("hut_foot", "darkmetal", sx, sy, 0.0, 3.0, 24.0, 24.0)
-    h.box("hut_sill", "timber_dark", 0.0, 145.0, 0.0, 8.0, 440.0, 20.0)
-    h.box("hut_sill", "timber_dark", -210.0, 0.0, 0.0, 8.0, 20.0, 310.0)
-    h.box("hut_sill", "timber_dark", 210.0, 0.0, 0.0, 8.0, 20.0, 310.0)
-    # slatted back wall (vertical pale boards with 3 cm shadow gaps, full height)
-    sx = -202.0
-    while sx <= 202.0:
-        h.box("hut_slat_back", "timber", sx, 145.0, 10.0, 258.0, 22.0, 8.0)
+            h.box("hut_post", "timber", sx, sy, 3.0, 270.0, 16.0, 16.0)
+    # sills run between the posts and butt each other, never filling the same corner twice
+    h.box("hut_sill", "timber_dark", 0.0, 145.0, 0.0, 8.0, 404.0, 20.0)
+    for sgn in (-1.0, 1.0):
+        h.box("hut_sill", "timber_dark", sgn * 210.0, 0.0, 0.0, 8.0, 20.0, 270.0)
+    # slatted back wall (vertical pale boards with shadow gaps, spread evenly between posts)
+    for k in range(16):
+        h.box("hut_slat_back", "timber", -202.0 + (k + 0.5) * (404.0 / 16.0), 145.0,
+              10.0, 258.0, 22.0, 8.0)
         bump("hut slats")
-        sx += 25.0
     # slatted side walls (leave the front 120 cm open each side for air)
     for sgn in (-1.0, 1.0):
-        sy = -20.0
-        while sy <= 137.0:
-            h.box("hut_slat_side", "timber", sgn * 210.0, sy, 10.0, 258.0, 8.0, 22.0)
+        for k in range(6):
+            h.box("hut_slat_side", "timber", sgn * 210.0, -20.0 + (k + 0.5) * 25.0,
+                  10.0, 258.0, 8.0, 22.0)
             bump("hut slats")
-            sy += 25.0
-    # wall plates and rafters (5, running front to back)
-    h.box("hut_plate_back", "timber_dark", 0.0, 145.0, 258.0, 268.0, 440.0, 14.0)
-    h.box("hut_plate_front", "timber_dark", 0.0, -145.0, 238.0, 248.0, 440.0, 14.0)
+    # wall plates between the posts, and rafters running front to back
+    h.box("hut_plate_back", "timber_dark", 0.0, 145.0, 258.0, 268.0, 404.0, 14.0)
+    h.box("hut_plate_front", "timber_dark", 0.0, -145.0, 238.0, 248.0, 404.0, 14.0)
     for i in range(5):
         rx = -176.0 + 88.0 * i
-        h.box("hut_rafter", "timber_dark", rx, 0.0, 243.0, 275.0, 10.0, 330.0, roll=-3.5)
+        # roll +3.5: z = y*sin(roll), so the roof is high at the back (+y) and low at the front
+        h.box("hut_rafter", "timber_dark", rx, 0.0, 243.0, 275.0, 10.0, 330.0, roll=3.5)
         bump("hut rafters")
     # mono-pitch slatted roof (high at the back, low at the front) with overhang:
     # solid butted boards, so no sky stripes show through from below
     sx = -230.0
     while sx <= 230.0:
-        h.box("hut_roof_slat", "deck", sx, 5.0, 268.0, 276.0, 46.0, 340.0, roll=-3.5)
+        h.box("hut_roof_slat", "timber", sx, 5.0, 268.0, 276.0, 46.0, 340.0, roll=3.5)
         bump("hut roof slats")
         sx += 46.0
-    h.box("hut_ridge", "timber_dark", 0.0, 152.0, 272.0, 282.0, 480.0, 16.0)
-    # fascia boards round the roof edge hide the slab ends
-    h.box("hut_fascia_front", "pale", 0.0, -182.0, 238.0, 268.0, 480.0, 8.0)
-    h.box("hut_fascia_back", "pale", 0.0, 168.0, 258.0, 288.0, 480.0, 8.0)
+    h.box("hut_ridge", "timber_dark", 0.0, 176.0, 288.0, 294.0, 480.0, 8.0)
+    # fascia boards round the roof edge hide the slab ends; the side boards roll with the roof
+    h.box("hut_fascia_front", "pale", 0.0, -170.0, 248.0, 268.0, 480.0, 8.0)
+    h.box("hut_fascia_back", "pale", 0.0, 176.0, 268.0, 288.0, 480.0, 8.0)
     for sgn in (-1.0, 1.0):
-        h.box("hut_fascia_side", "pale", sgn * 238.0, 5.0, 248.0, 278.0, 8.0, 330.0)
-    # warm LED strip under the front fascia, 2.5 cm proud of its face
-    h.box("hut_led", "glow_warm", 0.0, -190.0, 240.0, 244.0, 440.0, 3.0)
+        h.box("hut_fascia_side", "pale", sgn * 257.0, 5.0, 248.0, 284.0, 8.0, 340.0, roll=3.5)
+    # warm LED strip under the front fascia, proud of its face
+    h.box("hut_led", "glow_warm", 0.0, -176.0, 240.0, 244.0, 440.0, 3.0)
     h.light("hut_light", 0.0, 0.0, 230.0, 450.0, 1300.0)
-    # fascia sign with the invented name, facing the water
+    # backlit glass fascia sign with the invented name, facing the water
     plen = min(420.0, max(260.0, len(name) * 30.0 * 0.72 + 80.0))
-    h.box("hut_sign_panel", "black", 0.0, -188.0, 196.0, 234.0, plen, 6.0)
-    h.box("hut_sign_trim", "glow_warm", 0.0, -191.0, 192.0, 196.0, plen - 20.0, 4.0)
-    h.text("hut_sign", name, 0.0, -194.0, 215.0, 26.0, (255, 226, 180), yaw=-90.0)
+    h.mesh("hut_sign_panel", "sign_panel", "black", 0.0, -178.0, 229.0, yaw=90.0,
+           s=0.75, sy=plen / 1000.0, sz=0.543)
+    h.mesh("hut_sign_glass", "glass_panel", "glass", 0.0, -182.5, 229.0, yaw=90.0,
+           s=1.0, sy=plen / 100.0, sz=0.425)
+    h.box("hut_sign_trim", "glow_warm", 0.0, -181.0, 206.0, 210.0, plen - 20.0, 2.0)
+    h.text("hut_sign", name, 0.0, -186.0, 229.0, 26.0, (255, 226, 180), yaw=-90.0)
     # interior back shelf: folded towels, wax blocks, first-aid box
     h.box("hut_shelf", "timber", 0.0, 120.0, 120.0, 126.0, 380.0, 26.0)
     h.box("hut_shelf", "timber", 0.0, 120.0, 180.0, 186.0, 380.0, 26.0)
@@ -766,53 +888,66 @@ def build_hut(f, name):
     h.box("hut_aid", "white", 150.0, 120.0, 126.0, 160.0, 44.0, 24.0)
     h.box("hut_aid_cross1", "towel_red", 150.0, 107.0, 138.0, 148.0, 24.0, 2.0)
     h.box("hut_aid_cross2", "towel_red", 150.0, 107.0, 132.0, 154.0, 8.0, 2.0)
-    # juice menu board on the east face of the front-right post, facing the deck walkway
-    h.box("juice_menu", "menu", 218.0, -145.0, 120.0, 170.0, 4.0, 60.0)
-    h.text("juice_menu_text", "JUICE", 221.0, -145.0, 158.0, 13.0, (60, 60, 60), yaw=0.0)
-    h.text("juice_menu_text2", "MANGO", 221.0, -145.0, 140.0, 10.0, (60, 60, 60), yaw=0.0)
-    h.text("juice_menu_text3", "BERRY", 221.0, -145.0, 126.0, 10.0, (60, 60, 60), yaw=0.0)
     bump("rental shacks")
     bump("hut signs")
 
 
 def build_juice_window(f):
     """The juice window on the shack front: serving counter on the open face, fruit crates
-    and blender jars on top, two stools in front (the menu board hangs on the hut post)."""
+    and blender jars on top, real kit stools in front, a lit glass menu on the hut post."""
     j = f.sub(-260.0, -75.0)
-    # serving counter across the open front with a pale top and brass foot rail
-    j.box("juice_counter", "timber", 0.0, 0.0, 10.0, 100.0, 380.0, 60.0)
-    j.box("juice_counter_top", "pale", 0.0, 0.0, 100.0, 107.0, 410.0, 90.0)
-    j.box("juice_glow", "counter_glow", 0.0, -28.0, 30.0, 70.0, 370.0, 2.0)
-    j.rod("juice_rail", "brass", 0.0, -70.0, 30.0, 370.0, 3.0, pitch=90.0)
-    # fruit crates and blender jars along the counter top
+    # serving counter across the open front: a recessed toe kick, a fluted body and a thick
+    # stone top with a warm cove under its overhang
+    j.box("juice_kick", "black", 0.0, -24.0, 0.0, 10.0, 360.0, 8.0)
+    j.box("juice_counter", "timber_dark", 0.0, 0.0, 10.0, 96.0, 380.0, 56.0)
+    for k in range(16):
+        j.box("juice_flute", "timber", -190.0 + (k + 0.5) * (380.0 / 16.0), -29.0,
+              10.0, 96.0, 380.0 / 16.0 - 2.0, 2.0)
+    j.box("juice_counter_top", "stone", 0.0, 0.0, 96.0, 107.0, 400.0, 90.0)
+    j.box("juice_glow", "counter_glow", 0.0, -38.0, 78.0, 96.0, 400.0, 2.0)
+    j.rod("juice_rail", "steel", 0.0, -52.0, 30.0, 370.0, 3.0, pitch=90.0)
+    # fruit crates on the top; blender jars stand on the counter in front of them
     for k, fm in enumerate(("fruit_green", "fruit_orange", "fruit_yellow", "fruit_red")):
         cx = -135.0 + 90.0 * k
         j.box("juice_crate", "timber_dark", cx, 10.0, 107.0, 135.0, 60.0, 44.0)
         for m in range(4):
-            j.ell("juice_fruit", fm, cx - 18.0 + 36.0 * (m % 2), 20.0 * (m // 2),
-                  139.0, 8.0, 8.0, 8.0)
+            j.ell("juice_fruit", fm, cx - 18.0 + 36.0 * (m % 2), 0.0 + 20.0 * (m // 2),
+                  143.0, 8.0, 8.0, 8.0)
             bump("juice fruit")
-        j.cyl("juice_jar_base", "black", cx, 10.0, 107.0, 125.0, 9.0)
-        j.box("juice_jar", "glass", cx, 10.0, 125.0, 155.0, 16.0, 16.0)
-        j.box("juice_blend", fm, cx, 10.0, 125.0, 138.0, 12.0, 12.0)
+        j.cyl("juice_jar_base", "black", cx, -25.0, 107.0, 120.0, 9.0)
+        j.cyl("juice_jar", "glass", cx, -25.0, 120.0, 150.0, 8.0)
+        j.cyl("juice_blend", fm, cx, -25.0, 120.0, 133.0, 6.0)
         bump("juice jars")
+    for k, x in enumerate((-178.0, 178.0)):
+        j.mesh("juice_bottle", "bottle", ("bottlegreen", "bottleblue")[k], x, -22.0, 107.0, s=0.7)
+        bump("juice bottles")
     for sx in (-60.0, 60.0):
-        stool(j, sx, -110.0, "sail_navy" if sx < 0.0 else "sail")
+        stool(j, sx, -80.0, yaw=90.0)
+    # lit glass menu on the east face of the front-right hut post, facing the shade deck
+    j.box("juice_menu_frame", "black", 218.0, -25.0, 118.0, 172.0, 4.0, 64.0)
+    j.box("juice_menu_glow", "glow_warm", 220.0, -25.0, 122.0, 168.0, 1.5, 56.0)
+    j.mesh("juice_menu_glass", "glass_panel", "glass", 222.0, -25.0, 145.0,
+           s=1.0, sy=0.6, sz=0.625)
+    j.text("juice_menu_text", "JUICE", 224.0, -25.0, 160.0, 13.0, (30, 30, 30), yaw=0.0)
+    j.text("juice_menu_text2", "MANGO", 224.0, -25.0, 142.0, 10.0, (30, 30, 30), yaw=0.0)
+    j.text("juice_menu_text3", "BERRY", 224.0, -25.0, 128.0, 10.0, (30, 30, 30), yaw=0.0)
     bump("juice windows")
 
 
 def build_board_rack(f, boards):
-    """A board rack east of the shack: end posts, two rails running along y behind the
-    boards, six surfboards standing on the platform against the rails with fins out."""
+    """A board rack east of the shack: four posts, rails on both sides of the boards,
+    six surfboards standing on the platform between the rails with fins out."""
     r = f.sub(120.0, 120.0)
-    for sy in (-95.0, 95.0):
-        r.box("rack_post", "timber_dark", 24.0, sy, 0.0, 190.0, 14.0, 14.0)
-        r.box("rack_foot", "darkmetal", 24.0, sy, 0.0, 3.0, 22.0, 22.0)
+    for sx in (-34.0, 34.0):
+        for sy in (-95.0, 95.0):
+            r.box("rack_foot", "darkmetal", sx, sy, 0.0, 3.0, 22.0, 22.0)
+            r.box("rack_post", "timber_dark", sx, sy, 3.0, 190.0, 14.0, 14.0)
     for rz in (60.0, 150.0):
-        r.rod("rack_rail", "timber", 24.0, 0.0, rz, 200.0, 5.0, roll=90.0)
+        for sx in (-34.0, 34.0):
+            r.rod("rack_rail", "timber", sx, 0.0, rz, 190.0, 5.0, roll=90.0)
     for k, bm in enumerate(boards):
         by = -70.0 + 28.0 * k
-        surfboard(r, -8.0, by, 0.0, (k % 2 * 2.0 - 1.0) * 4.0, bm)
+        surfboard(r, 0.0, by, 0.0, (k % 2 * 2.0 - 1.0) * 4.0, bm)
     bump("board racks")
 
 
@@ -824,9 +959,9 @@ def build_wetsuit_rail(f):
     v.rod("suit_rail", "steel", 0.0, 0.0, 170.0, 160.0, 2.5, roll=90.0)
     for k in range(4):
         by = -60.0 + 40.0 * k
-        v.rod("suit_hanger", "timber_dark", 0.0, by, 166.0, 20.0, 2.0, roll=90.0)
+        v.rod("suit_hanger", "timber_dark", 0.0, by, 166.0, 34.0, 2.0, pitch=90.0)
         v.box("suit_torso", "suit", 0.0, by, 96.0, 164.0, 34.0, 8.0)
-        v.ell("suit_hood", "suit", 0.0, by, 166.0, 14.0, 5.0, 10.0)
+        v.ell("suit_hood", "suit", 0.0, by, 158.0, 14.0, 5.0, 8.0)
         v.box("suit_leg_l", "suit", -9.0, by, 30.0, 96.0, 14.0, 7.0)
         v.box("suit_leg_r", "suit", 9.0, by, 30.0, 96.0, 14.0, 7.0)
         bump("wetsuits")
@@ -836,18 +971,19 @@ def build_shower(f):
     """A rinse shower post at the deck corner: timber post, steel arm, head, valve, pull
     chain, slatted drain grate on the deck, RINSE sign."""
     s = f.sub(430.0, -160.0)
-    s.box("shower_post", "timber", 0.0, 0.0, 0.0, 250.0, 16.0, 16.0)
     s.box("shower_foot", "darkmetal", 0.0, 0.0, 0.0, 3.0, 26.0, 26.0)
+    s.box("shower_post", "timber", 0.0, 0.0, 3.0, 250.0, 16.0, 16.0)
     s.rod("shower_arm", "steel", 0.0, -25.0, 250.0, 50.0, 3.0, roll=90.0)
     s.cyl("shower_head", "steel", 0.0, -50.0, 244.0, 252.0, 11.0)
     s.cyl("shower_face", "black", 0.0, -50.0, 242.0, 244.0, 9.0)
-    s.cyl("shower_valve", "brass", 9.0, 0.0, 120.0, 132.0, 5.0)
+    s.cyl("shower_valve", "steel", 9.0, 0.0, 120.0, 132.0, 5.0)
     s.rod("shower_chain", "steel", -9.0, 0.0, 160.0, 60.0, 1.0)
-    s.ell("shower_knob", "brass", -9.0, 0.0, 128.0, 5.0, 5.0, 7.0)
-    # drain grate on the boards: dark tray with steel slats 2 cm proud, no z-fighting
-    s.box("shower_drain", "black", 0.0, -50.0, 0.0, 4.0, 120.0, 120.0)
+    s.ell("shower_knob", "steel", -9.0, 0.0, 128.0, 5.0, 5.0, 7.0)
+    # drain grate on the boards: dark tray with steel slats 2 cm proud, no z-fighting,
+    # centred under the post so the whole tray stays on the platform
+    s.box("shower_drain", "black", 0.0, 0.0, 0.0, 4.0, 120.0, 120.0)
     for k in range(5):
-        s.box("shower_grate", "steel", -48.0 + 24.0 * k, -50.0, 4.0, 6.0, 12.0, 112.0)
+        s.box("shower_grate", "steel", -48.0 + 24.0 * k, 0.0, 4.0, 6.0, 12.0, 112.0)
         bump("shower grates")
     s.box("shower_sign_leg", "darkmetal", 70.0, 30.0, 0.0, 150.0, 6.0, 6.0)
     s.box("shower_sign", "menu", 70.0, 30.0, 150.0, 200.0, 70.0, 5.0)
@@ -857,23 +993,28 @@ def build_shower(f):
 
 def build_shade_deck(f):
     """The shade deck east of the juice window, on the site board platform: four poles,
-    a tilted shade sail, two daybeds, a side table, festoon lights, shrub pots and a
-    bollard lamp."""
+    a tilted shade sail, two daybeds, a side table, festoon lights, shrub pots, a potted
+    palm and a bollard lamp."""
     d = f.sub(280.0, -110.0)
-    # the site-wide board platform is the floor here; four sail poles with caps and feet
+    sail_z0, sail_t, sail_roll = 258.0, 2.5, 4.0
+    # the site-wide board platform is the floor here; each pole is cut to the sail's
+    # underside at its own corner (z = y*sin(roll), the par_rooftop_gardens sign), so no
+    # pole pokes through the canvas. The pole runs 1 cm into the sail; the cap stops short.
     for sx in (-200.0, 200.0):
         for sy in (-90.0, 90.0):
-            d.cyl("sail_pole", "timber", sx, sy, 0.0, 270.0, 7.0)
+            top = sail_z0 + sy * math.sin(math.radians(sail_roll))
             d.box("sail_foot", "darkmetal", sx, sy, 0.0, 3.0, 20.0, 20.0)
-            d.cyl("sail_cap", "darkmetal", sx, sy, 270.0, 276.0, 9.0)
-    # tilted shade sail (one high corner so it reads as stretched canvas, never flat)
-    d.box("shade_sail", "sail", 0.0, 0.0, 258.0, 264.0, 440.0, 200.0, pitch=5.0, roll=7.0)
-    d.box("sail_edge", "sail_navy", 0.0, -98.0, 250.0, 256.0, 440.0, 8.0, pitch=5.0, roll=7.0)
+            d.cyl("sail_pole", "timber", sx, sy, 3.0, top + 1.0, 7.0)
+            d.cyl("sail_cap", "darkmetal", sx, sy, top - 6.5, top - 0.5, 9.0)
+    # shade sail, tilted in roll only so the slope is unambiguous
+    d.box("shade_sail", "sail", 0.0, 0.0, sail_z0, sail_z0 + sail_t, 440.0, 200.0, roll=sail_roll)
+    hem_z = sail_z0 + sail_t / 2.0 - 99.0 * math.sin(math.radians(sail_roll))
+    d.box("sail_edge", "sail_navy", 0.0, -99.0, hem_z - 2.5, hem_z + 2.5, 440.0, 6.0, roll=sail_roll)
     d.light("deck_light", 0.0, 0.0, 240.0, 400.0, 1200.0)
-    # two daybeds facing the water and a side table between them
-    daybed(d, -110.0, -40.0, 0.0, "cushion", "towel_teal")
-    daybed(d, 110.0, -40.0, 0.0, "cushion", "towel_red")
-    d.cyl("deck_table_top", "tabletop", 0.0, -40.0, 52.0, 55.0, 34.0)
+    # two daybeds facing the water, spaced so the side table fits between them
+    daybed(d, -130.0, -40.0, 0.0, "cushion", "towel_teal")
+    daybed(d, 130.0, -40.0, 0.0, "cushion", "towel_red")
+    d.cyl("deck_table_top", "stone", 0.0, -40.0, 52.0, 55.0, 34.0)
     d.cyl("deck_table_stem", "black", 0.0, -40.0, 0.0, 52.0, 3.0)
     d.cyl("deck_table_foot", "black", 0.0, -40.0, 0.0, 3.0, 22.0)
     d.box("deck_tumbler", "glass", -12.0, -40.0, 55.0, 67.0, 8.0, 8.0)
@@ -881,13 +1022,15 @@ def build_shade_deck(f):
     d.box("deck_tumbler", "glass", 14.0, -30.0, 55.0, 67.0, 8.0, 8.0)
     d.box("deck_juice", "fruit_red", 14.0, -30.0, 55.0, 62.0, 6.0, 6.0)
     bump("deck tables")
-    # shrub pots along the deck's back edge, clear of the poles, bollard at the water corner
+    # planting along the deck, clear of the poles, daybeds and the bollard
     shrub_pot(d, -100.0, 90.0)
-    shrub_pot(d, 140.0, 90.0)
-    bollard(d, -200.0, -90.0, light=True)
+    shrub_pot(d, 140.0, 40.0)
+    potted_palm(d, 150.0, 168.0)
+    bollard(d, 0.0, -90.0, light=True)
     # festoons: shack roof front corners to the two front sail poles
-    festoon(f, (-470.0, -117.0, 262.0), (80.0, -200.0, 270.0), sag=45.0)
-    festoon(f, (-50.0, -117.0, 262.0), (480.0, -200.0, 270.0), sag=45.0)
+    front_top = sail_z0 + (-90.0) * math.sin(math.radians(sail_roll)) - 8.0
+    festoon(f, (-470.0, -117.0, 262.0), (80.0, -200.0, front_top), sag=45.0)
+    festoon(f, (-50.0, -117.0, 262.0), (480.0, -200.0, front_top), sag=45.0)
     bump("shade decks")
 
 
@@ -897,14 +1040,15 @@ def build_site(clear, rng, name, spot):
     b = Batch()
     f = Frame(b, spot["cx"], spot["cy"], spot["mx"] + PAD_OVER, spot["yaw"])
     mn = spot["mn"]
-    # timber board platform over the whole site so every piece stands on our own deck,
-    # never on a guessed height: boards with 4 cm joints, edge skirt down toward the ground
-    i = 0
-    while SITE_LX0 + 21.0 + 42.0 * i <= SITE_LX1 - 21.0:
-        f.box("site_board", "deck", SITE_LX0 + 21.0 + 42.0 * i, 0.0, -8.0, 0.0, 38.0,
-              SITE_LY1 - SITE_LY0)
+    # composite board platform over the whole site so every piece stands on our own deck,
+    # never on a guessed height: boards with 4 cm joints spread evenly edge to edge (no
+    # hole at either end), edge skirt down toward the ground
+    f.box("site_subdeck", "black", 0.0, 0.0, -10.0, -8.0, SITE_LX1 - SITE_LX0, SITE_LY1 - SITE_LY0)
+    pitch = (SITE_LX1 - SITE_LX0) / 26.0
+    for i in range(26):
+        f.box("site_board", "deck", SITE_LX0 + (i + 0.5) * pitch, 0.0, -8.0, 0.0,
+              pitch - 4.0, SITE_LY1 - SITE_LY0)
         bump("site boards")
-        i += 1
     skirt_bot = (mn - 40.0) - f.oz
     if -8.0 - skirt_bot >= 10.0:
         w, d = SITE_LX1 - SITE_LX0, SITE_LY1 - SITE_LY0
@@ -914,7 +1058,7 @@ def build_site(clear, rng, name, spot):
         f.box("site_skirt", "timber_dark", SITE_LX1 - 10.0, 0.0, skirt_bot, -8.0, 20.0, d - 40.0)
     build_hut(f, name)
     build_juice_window(f)
-    boards = ["board_navy", "board_red", "board_blue", "board_green", "board_sand", "board_cream"]
+    boards = ["board_navy", "board_red", "board_blue", "board_green", "board_teal", "board_cream"]
     rng.shuffle(boards)
     build_board_rack(f, boards)
     build_wetsuit_rail(f)
@@ -928,10 +1072,16 @@ def build_site(clear, rng, name, spot):
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     load_materials()            # before anything is destroyed: a missing asset stops the run intact
-    for a in ea.get_all_level_actors():
+    load_meshes()
+    removed = 0
+    for a in list(ea.get_all_level_actors()):
         if a.get_actor_label().startswith(P):
             ea.destroy_actor(a)
-    log(f"destroyed previous {P}* actors (this run only)")
+            removed += 1
+    log(f"destroyed {removed} previous {P}* actors (this run only)")
+    log("pass 685 moves: hut 10 cm toward the water (roof overhang); daybeds -110/+110 -> "
+        "-130/+130 (side table); bollard to (0,-90); second shrub pot to (140,40); juice menu "
+        "to the hut post; shower drain centred on its post")
     # allow_water: the south strip sits inside city_clear's coarse WATER plan rectangle, and the
     # shacks belong on its dry deck; the dry traces, the level check and MIN_DRY_Z in try_spot
     # keep every piece on dry deck (beach_bayfront.py precedent).
@@ -971,8 +1121,8 @@ def run():
                 "hut roof slats", "hut rafters", "hut towels", "wax blocks", "juice windows",
                 "juice fruit", "juice jars", "board racks", "surfboards", "wetsuits",
                 "showers", "shower grates", "daybeds", "deck tables",
-                "shrub pots", "stools", "bollards", "festoon spans", "festoon bulbs",
-                "signs", "lights"):
+                "shrub pots", "palms", "stools", "bollards", "festoon spans", "festoon bulbs",
+                "juice bottles", "signs", "lights"):
         if COUNT.get(key):
             log(f"  {key}: {COUNT[key]}")
 
