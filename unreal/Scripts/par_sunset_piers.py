@@ -52,6 +52,32 @@ part and material). The walkway rail round the east pad's edge still runs across
 pier root exactly as the bay rail crosses the existing bay piers and the job 392
 boardwalk pier (the PC opens a gate there; this script touches nothing existing).
 
+Photoreal pass (job 678, pass_par_sunset_piers, SubQ Savant 1.4 Free): the same prefix,
+folder and piers, raised to the photoreal bar with real kit meshes that already
+exist on main; every swap keeps its built piece as the fallback when a mesh does not
+load, so a stale Content folder never costs the old build:
+  * railings: 3 cm glass infill panels in a steel shoe between the posts (the flat
+    mid-rail is gone) along the stem and round the platform rim;
+  * lamps: the real tapered LampX pole on its base plate and foot flare, and the globe
+    is lit glass now - a clear glass shell with a warm bulb inside (it was an opaque
+    glowing ball); the same posts stand in the same places;
+  * bar: the real 6 m counter (body, steel fins, stone top), the real back bar with its
+    shelves and warm strip, real counter stools, real lathed glass bottles, a real sign
+    panel and LED lines under the counter top and shelves;
+  * planter boxes: the real chamfered stone planter with coping and soil;
+  * telescope: the real telescope kit;
+  * festoon bulbs: the real bulb mesh, and the stem fascia is the real chamfered
+    steel edge-beam section;
+  * the root landing is over the water too and had no guard rail at all: both of its
+    sides now have posts, a top rail and glass infill, with a sloped handrail up the
+    steps to the stem rail.
+Moved, and logged: the 3 stools 30 cm toward the counter (they stood 70 cm off it),
+the menu board to a hanger under the back pergola beam on the real back bar (the real
+shelves run the old cabinet face's full width) and the bottles onto the real shelves;
+the real back bar is scaled to 480 cm so its ends stay inside the platform guard
+rail (the 600 cm kit reaches past it). Nothing is hidden; the only actors destroyed
+are pspix_* from a previous run.
+
 Run in the live editor (PC session only):
     py "Scripts/par_sunset_piers.py"
 Log: par_sunset_piers.txt next to this script. Never saves. Safe to re-run.
@@ -59,7 +85,7 @@ Units are cm, z is up. Bay water z -3750 (tower_city_bay.WZ); pier deck top 140 
 over it (the par_overwater_dining deck height).
 Local frame per pier: origin at (24000, cy) on the slab's west face, +lx west over
 the water toward the sunset, +ly south along the shore, lz up from the deck top.
-Model: Muse Ember 1.1 Free
+Model: SubQ Savant 1.4 Free
 """
 
 import math
@@ -146,6 +172,7 @@ REUSED = {
     "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
     "benchslat": "/Game/Bay/ParkDetail/M_ParkX_BenchSlat",
     "benchmetal": "/Game/Bay/ParkDetail/M_ParkX_BlackMetal",
+    "glassclear": "/Game/City/Paradise/SkyPools/M_Pskx_Glass",
 }
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
@@ -153,6 +180,38 @@ BENCH_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"    # 180 long y, 9 deep x,
 BENCH_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"    # 180 long y, 3 deep x, 8 tall z, centred
 BENCH_BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"          # 100 x 100 x 100 chamfered bar, centred
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Existing real kit meshes the photoreal pass swaps in (every path checked under
+# unreal/Content on this branch). A missing mesh is logged once at load and its
+# builder keeps the built piece, so a stale Content folder never stops the run.
+KIT_PATHS = {
+    "pane": "/Game/City/Paradise/SkyPools/SM_Pskx_Pane",              # 100 x 3 x 100 glass sheet, centred
+    "led": "/Game/City/Paradise/SkyPools/SM_Pskx_Led",                # 100 x 2 x 3 light line, centred
+    "edge_beam": "/Game/City/Paradise/SkyPools/SM_Pskx_EdgeBeam",     # 100 x 14 x 21.5 steel fascia, centred
+    "planter_stone": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterStone",  # 95 square, z 0..52
+    "planter_cope": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterCope",    # coping ring, z 52..58
+    "planter_soil": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterSoil",    # soil pad, z 48..54
+    "bottle": "/Game/City/Paradise/SkyPools/SM_Pskx_Bottle",          # 32 cm lathed bottle, base pivot
+    "sign_panel": "/Game/City/Paradise/SkyPools/SM_Pskx_SignPanel",    # 8 x 500 x 60, base pivot
+    "bar_body": "/Game/City/Hangout/Hillside/SM_Hhlx_BarBody600",     # 70 deep x 600 long, z 0..104
+    "bar_fins": "/Game/City/Hangout/Hillside/SM_Hhlx_BarFins600",
+    "bar_top": "/Game/City/Hangout/Hillside/SM_Hhlx_BarTop600",       # 92 x 612 x 7, z 104..111
+    "back_frame": "/Game/City/Hangout/Hillside/SM_Hhlx_BackFrame600",  # 40 x 600, z 0..214
+    "back_shelf": "/Game/City/Hangout/Hillside/SM_Hhlx_BackShelf600",
+    "back_strip": "/Game/City/Hangout/Hillside/SM_Hhlx_BackStrip600",
+    "stool_metal": "/Game/City/Hangout/Hillside/SM_Hhlx_StoolMetal",   # base to z 106
+    "stool_seat": "/Game/City/Hangout/Hillside/SM_Hhlx_StoolSeat",
+    "stool_back": "/Game/City/Hangout/Hillside/SM_Hhlx_StoolBack",
+    "tel_base": "/Game/City/Hangout/Hillside/SM_Hhlx_TelBase",
+    "tel_post": "/Game/City/Hangout/Hillside/SM_Hhlx_TelPost",
+    "tel_yoke": "/Game/City/Hangout/Hillside/SM_Hhlx_TelYoke",
+    "tel_tube": "/Game/City/Hangout/Hillside/SM_Hhlx_TelTube",
+    "bulb": "/Game/City/Hangout/Hillside/SM_Hhlx_Bulb",               # 13 cm bulb, base pivot
+    "lamp_base": "/Game/Bay/LampsDetail/SM_LampX_Base",               # 90 x 90 x 16 plate
+    "lamp_foot": "/Game/Bay/LampsDetail/SM_LampX_Foot",               # 34 cm foot flare
+    "lamp_pole": "/Game/Bay/LampsDetail/SM_LampX_Pole",               # 800 cm tapered pole
+}
+KIT = {}
 
 L = []
 CNT = {}
@@ -322,6 +381,19 @@ class Frame:
                    xform(x, y, self.oz + lz, yaw=self.yaw,
                          sx=2.0 * r / 100.0, sy=2.0 * r / 100.0, sz=h / 100.0))
 
+    def mesh(self, key, kit_key, lx, ly, lz, dyaw=0.0, s=1.0, sy=None, sz=None,
+             mat_key=None, shadow=True):
+        """One instance of a real kit mesh at a local point; False (nothing added) when
+        that mesh is not loaded, so the caller can queue its built fallback instead."""
+        sm = KIT.get(kit_key)
+        if sm is None:
+            return False
+        x, y = self.pt(lx, ly)
+        self.b.add(key, sm, MAT[mat_key] if mat_key else None,
+                   xform(x, y, self.oz + lz, yaw=self.yaw + dyaw,
+                         sx=s, sy=s if sy is None else sy, sz=s if sz is None else sz), shadow)
+        return True
+
     def seg(self, key, mat_key, p0, p1, r, shadow=True):
         """A round bar between local points p0 and p1 (the out_park.py cylinder recipe)."""
         a = self.pt3(*p0)
@@ -401,12 +473,26 @@ def build_materials():
         MAT[key] = unreal.load_asset(path)
         bump("materials_reused")
     # Weathered grey timber decking (no saturated brown: the city no-browns rule),
-    # two close tones hashed per plank segment so no stripe runs the pier's length.
+    # three close tones hashed per plank segment so no stripe runs the pier's length.
     MAT["deck_a"] = make_mat("M_Pspix_DeckA", (0.34, 0.34, 0.33), rough=0.85)
     MAT["deck_b"] = make_mat("M_Pspix_DeckB", (0.25, 0.25, 0.26), rough=0.85)
+    MAT["deck_c"] = make_mat("M_Pspix_DeckC", (0.29, 0.29, 0.30), rough=0.78)
     MAT["deck_dark"] = make_mat("M_Pspix_DeckDark", (0.08, 0.08, 0.09), rough=0.9, metal=0.2)
-    bump("materials_made", 3)
-    log(f"materials: {CNT.get('materials_reused', 0)} reused from main, 3 made in {GAME}")
+    bump("materials_made", 4)
+    log(f"materials: {CNT.get('materials_reused', 0)} reused from main, 4 made in {GAME}")
+
+
+def load_kit():
+    """The existing real kit meshes, loaded before anything is destroyed; a missing one
+    keeps its built piece (logged), so a stale Content folder never costs the old build."""
+    KIT.clear()
+    for key, path in KIT_PATHS.items():
+        sm = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if sm is None:
+            log(f"kit mesh {key} missing ({path}): its built piece is kept")
+            continue
+        KIT[key] = sm
+    log(f"kit meshes: {len(KIT)} of {len(KIT_PATHS)} loaded from main")
 
 
 # ------------------------------------------------------------------ seabed (piles)
@@ -540,7 +626,12 @@ def claim_pier(cy, gz):
 
 # ------------------------------------------------------------------ deck planks
 def _plank_tone(row_i, seg_i):
-    return "deck_b" if (row_i * 37 + seg_i * 17) % 11 < 2 else "deck_a"
+    h = (row_i * 37 + seg_i * 17) % 23
+    if h < 2:
+        return "deck_b"
+    if h < 8:
+        return "deck_c"
+    return "deck_a"
 
 
 def plank_field(f, lx0, lx1, top_lz, seg_len, row_offset=0):
@@ -626,8 +717,12 @@ def build_deck(f, gz_pt):
     # Stem substrate + edge fascia (inset 8 cm so fascia faces are single surfaces).
     f.boxr("substrate", "deck_dark", 640.0, STEM_LX1, -STEM_HALF + 8.0, STEM_HALF - 8.0,
            -34.0, -9.0, shadow=False)
-    for (ly0, ly1) in ((-STEM_HALF, -STEM_HALF + 8.0), (STEM_HALF - 8.0, STEM_HALF)):
-        f.boxr("fascia", "deck_dark", 640.0, STEM_LX1, ly0, ly1, -34.0, -9.0)
+    for side in (-1.0, 1.0):
+        # Real chamfered steel fascia (14 x 21.5 cm section) on the stem edge; the built
+        # dark box is the fallback. Same plane as before, just a real profile.
+        if not f.mesh("fascia_steel", "edge_beam", (640.0 + STEM_LX1) / 2.0, side * (STEM_HALF - 7.0),
+                      -21.25, s=(STEM_LX1 - 640.0) / 100.0, mat_key="steel"):
+            f.boxr("fascia", "deck_dark", 640.0, STEM_LX1, side * 292.0, side * 300.0, -34.0, -9.0)
     # Platform substrate disc + junction substrates filling the stem-to-disc triangles.
     f.cylv("platform_sub", "deck_dark", PLAT_LX, 0.0, -34.0, -9.0, PLAT_R)
     for i in range(46):
@@ -678,20 +773,53 @@ def build_deck(f, gz_pt):
 
 
 # ------------------------------------------------------------------ rails and lamps
-def rail_post_at(f, lx, ly, top_z=105.0):
-    f.cylv("rail_post", "steel", lx, ly, 0.0, top_z, 4.0)
+def rail_post_at(f, lx, ly, top_z=105.0, base_z=0.0):
+    f.cylv("rail_post", "steel", lx, ly, base_z, top_z, 4.0)
     bump("rail_posts")
 
 
-def build_railings(f):
-    # Stem rails: posts every ~180 cm, top rail on the post tops, mid rail halfway.
+def glass_panel(f, x0, y0, x1, y1, z0=15.0, z1=105.0):
+    """A glass infill panel between two local points: the real 3 cm glass sheet along the
+    chord in a steel shoe, a thin glass box as the fallback. No mid rail any more."""
+    dx, dy = x1 - x0, y1 - y0
+    ln = math.hypot(dx, dy)
+    if ln < 30.0:
+        return
+    yaw = math.degrees(math.atan2(dy, dx))
+    mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    f.boxc("rail_shoe", "steel", mx, my, z0 - 7.5, ln - 8.0, 8.0, 15.0, dyaw=yaw)
+    if not f.mesh("rail_glass", "pane", mx, my, (z0 + z1) / 2.0, dyaw=yaw,
+                  s=(ln - 10.0) / 100.0, sz=(z1 - z0) / 100.0, mat_key="glassclear", shadow=False):
+        f.boxc("rail_glass_box", "glassclear", mx, my, (z0 + z1) / 2.0,
+               ln - 10.0, 3.0, z1 - z0, dyaw=yaw, shadow=False)
+    bump("glass_panels")
+
+
+def build_railings(f, gz_pt):
+    # Root landing (it is over the water too, at the walk level gz_pt below the
+    # plateau): guard rails on both sides with glass infill, and a sloped handrail up
+    # the steps that meets the stem rail. It had no rail at all.
+    for side in (-1.0, 1.0):
+        ly = side * (STEM_HALF - 15.0)
+        for i in range(4):
+            rail_post_at(f, 20.0 + 480.0 * i / 3.0, ly, top_z=gz_pt + 105.0, base_z=gz_pt)
+        f.boxr("rail_top_root", "steel", 20.0, 500.0, ly - 3.5, ly + 3.5, gz_pt + 105.0, gz_pt + 112.0)
+        for i in range(3):
+            glass_panel(f, 20.0 + 480.0 * i / 3.0, ly, 20.0 + 480.0 * (i + 1) / 3.0, ly,
+                        z0=gz_pt + 15.0, z1=gz_pt + 105.0)
+        f.seg("rail_top_step", "steel", (500.0, ly, gz_pt + 108.5), (670.0, ly, 108.5), 3.5)
+    # Stem rails: posts every ~180 cm, top rail on the post tops, glass infill in a steel
+    # shoe between the posts (the flat mid rail is gone: real glass instead).
     for side in (-1.0, 1.0):
         ly = side * (STEM_HALF - 15.0)
         n = max(1, int(round((STEM_LX1 - 670.0) / 180.0)))
         for i in range(n + 1):
             rail_post_at(f, 670.0 + (STEM_LX1 - 670.0) * i / n, ly)
         f.boxr("rail_top", "steel", 670.0, STEM_LX1, ly - 3.5, ly + 3.5, 105.0, 112.0)
-        f.boxr("rail_mid", "steel", 670.0, STEM_LX1, ly - 3.0, ly + 3.0, 55.0, 61.0)
+        for i in range(n):
+            x0 = 670.0 + (STEM_LX1 - 670.0) * i / n
+            x1 = 670.0 + (STEM_LX1 - 670.0) * (i + 1) / n
+            glass_panel(f, x0, ly, x1, ly)
     # Platform rim rail: posts on r 660 every 15 deg, chord rails between neighbours,
     # omitted across the stem junction (the -lx side, |angle-180| < 30 deg). Junction
     # chords run from the stem rail ends to the first kept rim posts each side.
@@ -709,23 +837,32 @@ def build_railings(f):
         if d1 - d0 > 16.0:      # the junction gap: no chord across it
             continue
         f.seg("rail_rim", "steel", (x0, y0, 108.0), (x1, y1, 108.0), 3.5)
-        f.seg("rail_rim_mid", "steel", (x0, y0, 58.0), (x1, y1, 58.0), 3.0)
+        glass_panel(f, x0, y0, x1, y1)
     for side in (-1.0, 1.0):
         a = math.radians(180.0 - side * 30.0)
         ex = PLAT_LX + 660.0 * math.cos(a)
         ey = 660.0 * math.sin(a)
         sy = side * (STEM_HALF - 15.0)
         f.seg("rail_rim", "steel", (STEM_LX1, sy, 108.0), (ex, ey, 108.0), 3.5)
-        f.seg("rail_rim_mid", "steel", (STEM_LX1, sy, 58.0), (ex, ey, 58.0), 3.0)
+        glass_panel(f, STEM_LX1, sy, ex, ey)
     bump("railings")
-    log("railings: both stem edges and round the platform rim, open only at the stem junction")
+    log("railings: both stem edges and round the platform rim, glass infill, open only at the stem junction")
 
 
 def pier_lamp(f, lx, ly):
-    f.cylv("lamp_base", "darkmetal", lx, ly, 0.0, 14.0, 17.0)
-    f.cylv("lamp_post", "black", lx, ly, 14.0, 306.0, 6.0)
+    # The real LampX pole assembly when it loads (base plate, foot flare, tapered pole);
+    # the built cylinders are the fallback. Same post positions as before.
+    if not f.mesh("lamp_base", "lamp_base", lx, ly, 0.0, mat_key="black"):
+        f.cylv("lamp_base", "darkmetal", lx, ly, 0.0, 14.0, 17.0)
+    if KIT.get("lamp_foot") is not None:
+        f.mesh("lamp_foot", "lamp_foot", lx, ly, 8.0, mat_key="black")
+    if not f.mesh("lamp_post", "lamp_pole", lx, ly, 10.0, sz=296.0 / 800.0, mat_key="black"):
+        f.cylv("lamp_post", "black", lx, ly, 14.0, 306.0, 6.0)
     f.cylv("lamp_collar", "darkmetal", lx, ly, 298.0, 310.0, 9.0)
-    f.ell("lamp_globe", "bulb", lx, ly, 322.0, 17.0, 17.0, 19.0, shadow=False)
+    # The globe is lit glass now: a clear glass shell with a warm bulb inside (it was an
+    # opaque glowing ball).
+    f.ell("lamp_globe", "glassclear", lx, ly, 322.0, 17.0, 17.0, 19.0, shadow=False)
+    f.ell("lamp_bulb", "bulb", lx, ly, 322.0, 7.5, 7.5, 9.0, shadow=False)
     f.cylv("lamp_cap", "darkmetal", lx, ly, 338.0, 344.0, 23.0)
     f.cone("lamp_finial", "darkmetal", lx, ly, 356.0, 13.0, 24.0)
     bump("lamps")
@@ -746,7 +883,10 @@ def build_lamps(f):
         for p0, p1 in zip(pts, pts[1:]):
             f.seg("festoon_wire", "black", p0, p1, 1.6, shadow=False)
         for (bx, by, bz) in pts[1:-1]:
-            f.ell("festoon_bulb", "bulb", bx, by, bz - 7.0, 5.0, 5.0, 6.0, shadow=False)
+            # The real bulb mesh hangs from the wire (base at the wire); the ellipsoid is
+            # the fallback.
+            if not f.mesh("festoon_bulb", "bulb", bx, by, bz - 13.0, mat_key="bulb", shadow=False):
+                f.ell("festoon_bulb", "bulb", bx, by, bz - 7.0, 5.0, 5.0, 6.0, shadow=False)
         bump("festoons")
     log("lamps: globe posts in pairs along the stem and on the platform, festoon strings across")
 
@@ -755,7 +895,9 @@ def build_lamps(f):
 def build_entry_sign(f, gz_pt, name):
     for side in (-1.0, 1.0):
         f.cylv("sign_base", "darkmetal", 120.0, side * 240.0, gz_pt, gz_pt + 12.0, 20.0)
-        f.cylv("sign_post", "white", 120.0, side * 240.0, gz_pt, gz_pt + 360.0, 9.0)
+        # Posts run up into the cap trim (the panel top is gz+390): they used to stop
+        # 30 cm short, leaving the top of the panel unsupported.
+        f.cylv("sign_post", "white", 120.0, side * 240.0, gz_pt, gz_pt + 392.0, 9.0)
     f.boxr("sign_panel", "black", 100.0, 140.0, -270.0, 270.0, gz_pt + 295.0, gz_pt + 390.0)
     f.boxr("sign_trim", "white", 97.0, 143.0, -270.0, 270.0, gz_pt + 390.0, gz_pt + 398.0)
     f.boxr("sign_led", "glowwarm", 97.0, 103.0, -250.0, 250.0, gz_pt + 300.0, gz_pt + 307.0, shadow=False)
@@ -784,7 +926,7 @@ def bench(f, lx, ly, dyaw):
     for k in range(5):                       # seat slats, 9 cm wide, 1.5 cm gaps
         add("bench_slat", BENCH_SEAT, MAT["benchslat"], -20.0 + k * 10.5, 0.0, 46.0)
     for k in range(2):                       # back slats (own key: a different mesh)
-        add("bench_slat_back", BENCH_BACK, MAT["benchslat"], -26.0, 0.0, 64.0 + k * 11.0)
+        add("bench_slat_back", BENCH_BACK, MAT["benchslat"], -26.0, 0.0, 62.0 + k * 10.0)
     for sg in (-1.0, 1.0):
         add("bench_frame", BENCH_BAR, MAT["benchmetal"], 22.0, sg * 80.0, 22.0, 0.04, 0.05, 0.44)
         add("bench_frame", BENCH_BAR, MAT["benchmetal"], -26.0, sg * 80.0, 39.0, 0.04, 0.05, 0.78)
@@ -794,41 +936,60 @@ def bench(f, lx, ly, dyaw):
 
 
 def planter(f, lx, ly, base_lz, size, with_palm):
-    """A stone planter (walls, coping caps, soil) with shrubs, and a palm at the root."""
-    half = size / 2.0
-    t = 14.0
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - half, lx + half, ly - half, ly - half + t),
-            (lx - half, lx + half, ly + half - t, ly + half),
-            (lx - half, lx - half + t, ly - half + t, ly + half - t),
-            (lx + half - t, lx + half, ly - half + t, ly + half - t)):
-        f.boxr("planter_wall", "stone", lx0, lx1, ly0, ly1, base_lz, base_lz + 52.0)
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - half - 8.0, lx + half + 8.0, ly + half - t, ly + half + 8.0),
-            (lx - half - 8.0, lx + half + 8.0, ly - half - 8.0, ly - half + t),
-            (lx - half - 8.0, lx - half + t, ly - half + t, ly + half - t),
-            (lx + half - t, lx + half + 8.0, ly - half + t, ly + half - t)):
-        f.boxr("planter_cap", "stone", lx0, lx1, ly0, ly1, base_lz + 52.0, base_lz + 58.0)
-    f.boxr("planter_soil", "soil", lx - half + t, lx + half - t, ly - half + t, ly + half - t,
-           base_lz + 42.0, base_lz + 50.0, shadow=False)
+    """A stone planter with shrubs, and a palm at the root: the real chamfered Paradise
+    planter, coping and soil when they load (scaled in plan to the same 240 box, same
+    height), the built walls as the fallback. Soil top: 54 real, 50 built."""
     yaw = float(int(abs(lx) * 7 + abs(ly) * 13) % 360)
+    s = size / 95.0
+    if all(KIT.get(k) is not None for k in ("planter_stone", "planter_cope", "planter_soil")):
+        f.mesh("planter_stone", "planter_stone", lx, ly, base_lz, s=s, sy=s, sz=1.0, mat_key="stone")
+        f.mesh("planter_cope", "planter_cope", lx, ly, base_lz, s=s, sy=s, sz=1.0, mat_key="white")
+        f.mesh("planter_soil", "planter_soil", lx, ly, base_lz, s=s, sy=s, sz=1.0, mat_key="soil")
+        soil_top = base_lz + 54.0
+    else:
+        half = size / 2.0
+        t = 14.0
+        for (lx0, lx1, ly0, ly1) in (
+                (lx - half, lx + half, ly - half, ly - half + t),
+                (lx - half, lx + half, ly + half - t, ly + half),
+                (lx - half, lx - half + t, ly - half + t, ly + half - t),
+                (lx + half - t, lx + half, ly - half + t, ly + half - t)):
+            f.boxr("planter_wall", "stone", lx0, lx1, ly0, ly1, base_lz, base_lz + 52.0)
+        for (lx0, lx1, ly0, ly1) in (
+                (lx - half - 8.0, lx + half + 8.0, ly + half - t, ly + half + 8.0),
+                (lx - half - 8.0, lx + half + 8.0, ly - half - 8.0, ly - half + t),
+                (lx - half - 8.0, lx - half + t, ly - half + t, ly + half - t),
+                (lx + half - t, lx + half + 8.0, ly - half + t, ly + half - t)):
+            f.boxr("planter_cap", "stone", lx0, lx1, ly0, ly1, base_lz + 52.0, base_lz + 58.0)
+        f.boxr("planter_soil", "soil", lx - half + t, lx + half - t, ly - half + t, ly + half - t,
+               base_lz + 42.0, base_lz + 50.0, shadow=False)
+        soil_top = base_lz + 50.0
+    # Bases sink 2 cm into the soil: no coplanar faces where trunk meets soil.
     if with_palm:
         wx, wy = f.pt(lx, ly)
-        f.b.add("palm", PALM, None, xform(wx, wy, f.oz + base_lz + 50.0, yaw=f.yaw + yaw, sx=0.95, sy=0.95, sz=0.95))
+        f.b.add("palm", PALM, None, xform(wx, wy, f.oz + soil_top - 2.0, yaw=f.yaw + yaw, sx=0.95, sy=0.95, sz=0.95))
     for off in (-0.22 * size, 0.22 * size):
         sx_, sy_ = f.pt(lx + off, ly)
-        f.b.add("shrub", SHRUB, None, xform(sx_, sy_, f.oz + base_lz + 50.0, yaw=f.yaw + yaw + off, sx=0.8, sy=0.8, sz=0.8))
+        f.b.add("shrub", SHRUB, None,
+                xform(sx_, sy_, f.oz + soil_top - 2.0, yaw=f.yaw + yaw + off, sx=0.8, sy=0.8, sz=0.8))
     bump("planters")
 
 
 def telescope(f, lx, ly):
-    """A coin telescope on the platform rim, tube raised toward the sunset (+lx)."""
-    f.cylv("scope_base", "darkmetal", lx, ly, 0.0, 10.0, 16.0)
-    f.cylv("scope_post", "steel", lx, ly, 10.0, 108.0, 7.0)
-    f.boxc("scope_yoke", "darkmetal", lx, ly, 114.0, 30.0, 24.0, 14.0)
-    f.seg("scope_tube", "steel", (lx - 6.0, ly, 118.0), (lx + 54.0, ly, 146.0), 8.0)
-    f.ell("scope_lens", "glass", lx + 54.0, ly, 146.0, 7.0, 7.0, 7.0, shadow=False)
-    f.ell("scope_eye", "black", lx - 8.0, ly, 117.0, 5.0, 5.0, 5.0, shadow=False)
+    """A coin telescope on the platform rim, tube raised toward the sunset (+lx): the
+    real telescope kit when it loads, the built scope otherwise."""
+    if all(KIT.get(k) is not None for k in ("tel_base", "tel_post", "tel_yoke", "tel_tube")):
+        f.mesh("scope_base", "tel_base", lx, ly, 0.0, mat_key="black")
+        f.mesh("scope_post", "tel_post", lx, ly, 0.0, mat_key="black")
+        f.mesh("scope_yoke", "tel_yoke", lx, ly, 0.0, mat_key="black")
+        f.mesh("scope_tube", "tel_tube", lx, ly, 0.0, mat_key="steel")
+    else:
+        f.cylv("scope_base", "darkmetal", lx, ly, 0.0, 10.0, 16.0)
+        f.cylv("scope_post", "steel", lx, ly, 10.0, 108.0, 7.0)
+        f.boxc("scope_yoke", "darkmetal", lx, ly, 114.0, 30.0, 24.0, 14.0)
+        f.seg("scope_tube", "steel", (lx - 6.0, ly, 118.0), (lx + 54.0, ly, 146.0), 8.0)
+        f.ell("scope_lens", "glassclear", lx + 54.0, ly, 146.0, 7.0, 7.0, 7.0, shadow=False)
+        f.ell("scope_eye", "black", lx - 8.0, ly, 117.0, 5.0, 5.0, 5.0, shadow=False)
     bump("telescopes")
 
 
@@ -848,50 +1009,110 @@ def build_furniture(f, gz_pt):
 
 
 # ------------------------------------------------------------------ the small bar
+def bottle_at(f, lx, ly, z):
+    """A bar bottle standing at z: the real lathed glass bottle when it loads, else a
+    lit glass cylinder with a neck."""
+    if f.mesh("bottle", "bottle", lx, ly, z, mat_key="glassclear", shadow=False):
+        return
+    f.cylv("bottle_glass", "glass", lx, ly, z, z + 28.0, 6.0)
+    f.cylv("bottle_glass", "glass", lx, ly, z + 28.0, z + 37.0, 2.3)
+
+
 def stool_at(f, lx, ly):
-    f.cylv("stool_base", "darkmetal", lx, ly, 0.0, 6.0, 18.0)
-    f.cylv("stool_post", "darkmetal", lx, ly, 6.0, 68.0, 4.0)
-    f.cylv("stool_footring", "darkmetal", lx, ly, 20.0, 23.0, 19.0)
-    f.cylv("stool_seat", "white", lx, ly, 68.0, 76.0, 22.0)
+    """A counter stool on the bar mat (top z 4), back at +ly behind the sitter: the real
+    kit when it loads, else the built drum at the same seat line."""
+    if all(KIT.get(k) is not None for k in ("stool_metal", "stool_seat", "stool_back")):
+        f.mesh("stool_metal", "stool_metal", lx, ly, 4.0, dyaw=-90.0, mat_key="steel")
+        f.mesh("stool_seat", "stool_seat", lx, ly, 4.0, dyaw=-90.0, mat_key="white")
+        f.mesh("stool_back", "stool_back", lx, ly, 4.0, dyaw=-90.0, mat_key="black")
+        return
+    f.cylv("stool_base", "darkmetal", lx, ly, 4.0, 10.0, 18.0)
+    f.cylv("stool_post", "darkmetal", lx, ly, 10.0, 72.0, 4.0)
+    f.cylv("stool_footring", "darkmetal", lx, ly, 24.0, 27.0, 19.0)
+    f.cylv("stool_seat", "white", lx, ly, 72.0, 80.0, 22.0)
 
 
 def build_bar(f, bar_name):
     """The small bar on the platform's north side (local -ly), front facing the
-    platform centre (+ly) so the stem-to-rim walkway stays clear. Counter with
-    stools and a foot rail on the customer side, back cabinet with lit bottle
-    shelves behind, slatted pergola on four posts, lit name sign."""
-    # Stone floor mat inside the disc (corners checked: worst r 680 < 700).
-    f.boxr("bar_floor", "stone", PLAT_LX - 300.0, PLAT_LX + 300.0, -610.0, -340.0, 0.0, 4.0, shadow=False)
-    # Back cabinet against the north rim chord; shelves + bottles on its centre face.
-    f.boxr("bar_back", "white", PLAT_LX - 300.0, PLAT_LX + 300.0, -610.0, -570.0, 4.0, 205.0)
-    f.boxr("bar_back_panel", "teal", PLAT_LX - 280.0, PLAT_LX + 280.0, -574.0, -566.0, 120.0, 200.0, shadow=False)
-    for z_top in (138.0, 178.0):
-        f.boxr("bar_shelf", "white", PLAT_LX - 260.0, PLAT_LX + 140.0, -570.0, -545.0, z_top - 5.0, z_top)
-        for lx in range(int(PLAT_LX - 240.0), int(PLAT_LX + 120.0), 55):
-            f.cylv("bottle_glass", "glass", float(lx), -557.0, z_top, z_top + 28.0, 6.0)
-            f.cylv("bottle_glass", "glass", float(lx), -557.0, z_top + 28.0, z_top + 37.0, 2.3)
-    # Menu board with printed lines on the cabinet face east of the shelves (proud of
-    # the teal panel), clear of both shelf levels.
-    f.boxr("bar_menu", "white", PLAT_LX + 160.0, PLAT_LX + 280.0, -566.0, -558.0, 124.0, 196.0, shadow=False)
-    for i, zc in enumerate((172.0, 154.0, 136.0)):
-        f.boxr("bar_menu_line", "black", PLAT_LX + 185.0, PLAT_LX + 255.0 - i * 30.0, -558.0, -554.0,
-               zc - 3.0, zc + 3.0, shadow=False)
-    # Counter: black plinth, stone top overhanging toward the customers (+ly side).
-    f.boxr("bar_counter", "black", PLAT_LX - 300.0, PLAT_LX + 300.0, -460.0, -390.0, 4.0, 100.0)
-    f.boxr("bar_top", "stone", PLAT_LX - 310.0, PLAT_LX + 310.0, -475.0, -380.0, 100.0, 110.0)
-    # Customers stand on the centre side of the counter (+ly of its south face -390):
-    # stools at ly -320, foot rail between them and the counter body, bracketed to it.
-    f.seg("bar_footrail", "steel", (PLAT_LX - 280.0, -355.0, 28.0), (PLAT_LX + 280.0, -355.0, 28.0), 4.0)
-    for lx in (-150.0, 0.0, 150.0):
-        stool_at(f, PLAT_LX + lx, -320.0)
-        f.seg("bar_rail_bracket", "steel", (PLAT_LX + lx, -390.0, 28.0), (PLAT_LX + lx, -355.0, 28.0), 3.0)
-    # Counter props: bottles with necks, a napkin box and cups, all on the stone top.
+    platform centre (+ly) so the stem-to-rim walkway stays clear, on real
+    Paradise/Hillside kit: a 6 m counter, a back bar with lit shelves, stools,
+    bottles, a slatted pergola on four posts and a lit name sign. Every real piece
+    has its built fallback."""
+    # Stone floor mat inside the disc (corners checked: worst r 680 < 700); it reaches
+    # ly -320 so the stools stand on it, not half on the planks.
+    f.boxr("bar_floor", "stone", PLAT_LX - 300.0, PLAT_LX + 300.0, -610.0, -320.0, 0.0, 4.0, shadow=False)
+    # Counter: the real 6 m bar (its long axis is local y, so turned 90 deg; its front
+    # faces +ly, the customers) with the stone top at z 115; built plinth and top otherwise.
+    real_bar = all(KIT.get(k) is not None for k in ("bar_body", "bar_fins", "bar_top"))
+    if real_bar:
+        f.mesh("bar_body", "bar_body", PLAT_LX, -427.5, 4.0, dyaw=90.0, mat_key="black")
+        f.mesh("bar_fins", "bar_fins", PLAT_LX, -427.5, 4.0, dyaw=90.0, mat_key="steel")
+        f.mesh("bar_top", "bar_top", PLAT_LX, -427.5, 4.0, dyaw=90.0, mat_key="stone")
+        top_z, top_bot = 115.0, 108.0
+    else:
+        f.boxr("bar_counter", "black", PLAT_LX - 300.0, PLAT_LX + 300.0, -460.0, -390.0, 4.0, 100.0)
+        f.boxr("bar_top", "stone", PLAT_LX - 310.0, PLAT_LX + 310.0, -475.0, -380.0, 100.0, 110.0)
+        top_z, top_bot = 110.0, 100.0
+    # Back bar against the north rim chord, shelves facing the counter: the real frame,
+    # shelves and warm strip, or the built cabinet with its teal panel.
+    real_back = all(KIT.get(k) is not None for k in ("back_frame", "back_shelf", "back_strip"))
+    if real_back:
+        # Shortened to 480 cm (scale 0.8 along its length): the 600 cm kit reaches
+        # r 681 at its ends, outside the r 660 platform guard rail that it would cut
+        # through; 480 keeps the corners at r 656, inside it. Same line, same depth.
+        f.mesh("bar_back", "back_frame", PLAT_LX, -590.0, 4.0, dyaw=90.0, sy=0.8, mat_key="black")
+        f.mesh("bar_shelf", "back_shelf", PLAT_LX, -590.0, 4.0, dyaw=90.0, sy=0.8, mat_key="steel")
+        f.mesh("bar_back_strip", "back_strip", PLAT_LX, -590.0, 4.0, dyaw=90.0, sy=0.8,
+               mat_key="glowwarm", shadow=False)
+        shelf_z, shelf_y = (62.0, 112.0, 162.0), -589.0
+    else:
+        f.boxr("bar_back", "white", PLAT_LX - 300.0, PLAT_LX + 300.0, -610.0, -570.0, 4.0, 205.0)
+        f.boxr("bar_back_panel", "teal", PLAT_LX - 280.0, PLAT_LX + 280.0, -574.0, -566.0, 120.0, 200.0,
+               shadow=False)
+        for z_top in (138.0, 178.0):
+            f.boxr("bar_shelf", "white", PLAT_LX - 260.0, PLAT_LX + 140.0, -570.0, -545.0,
+                   z_top - 5.0, z_top)
+        shelf_z, shelf_y = (138.0, 178.0), -557.0
+    # Bottles standing on the shelves: the real lathed bottle.
+    for z in shelf_z:
+        for k in range(-4, 5):
+            bottle_at(f, PLAT_LX + k * 55.0, shelf_y, z)
+    # Menu board: on the real back bar it hangs under the back pergola beam (the real
+    # shelves run the old cabinet face's full width); the fallback keeps the old spot.
+    if real_back:
+        f.boxr("bar_menu", "white", PLAT_LX - 260.0, PLAT_LX - 60.0, -552.0, -548.0, 195.0, 275.0,
+               shadow=False)
+        for i, zc in enumerate((255.0, 235.0, 215.0)):
+            f.boxr("bar_menu_line", "black", PLAT_LX - 240.0 + i * 8.0, PLAT_LX - 90.0, -548.0, -545.5,
+                   zc - 3.0, zc + 3.0, shadow=False)
+        for lx in (PLAT_LX - 250.0, PLAT_LX - 70.0):
+            f.boxr("bar_menu_rod", "steel", lx - 2.0, lx + 2.0, -556.0, -548.0, 272.0, 284.0)
+    else:
+        f.boxr("bar_menu", "white", PLAT_LX + 160.0, PLAT_LX + 280.0, -566.0, -558.0, 124.0, 196.0,
+               shadow=False)
+        for i, zc in enumerate((172.0, 154.0, 136.0)):
+            f.boxr("bar_menu_line", "black", PLAT_LX + 185.0, PLAT_LX + 255.0 - i * 30.0, -558.0, -554.0,
+                   zc - 3.0, zc + 3.0, shadow=False)
+    # Counter props: bottles, a napkin box and cups on the stone top.
     for lx in (-200.0, 200.0):
-        f.cylv("bottle_glass", "glass", PLAT_LX + lx, -430.0, 110.0, 138.0, 6.0)
-        f.cylv("bottle_glass", "glass", PLAT_LX + lx, -430.0, 138.0, 147.0, 2.3)
-    f.boxc("bar_napkins", "white", PLAT_LX, -430.0, 122.0, 34.0, 24.0, 24.0)
+        bottle_at(f, PLAT_LX + lx, -430.0, top_z)
+    f.boxc("bar_napkins", "white", PLAT_LX, -430.0, top_z + 12.0, 34.0, 24.0, 24.0)
     for lx in (240.0, 270.0):
-        f.cylv("bar_cup", "white", PLAT_LX + lx, -430.0, 110.0, 124.0, 7.0)
+        f.cylv("bar_cup", "white", PLAT_LX + lx, -430.0, top_z, top_z + 14.0, 7.0)
+    # Stools: 30 cm back from where they stood (70 cm off the counter was too far for a
+    # bar stool; a sitter's knees go under the overhang).
+    for lx in (-150.0, 0.0, 150.0):
+        stool_at(f, PLAT_LX + lx, -350.0)
+    if not real_bar:
+        f.seg("bar_footrail", "steel", (PLAT_LX - 280.0, -355.0, 28.0), (PLAT_LX + 280.0, -355.0, 28.0), 4.0)
+        for lx in (-150.0, 0.0, 150.0):
+            f.seg("bar_rail_bracket", "steel", (PLAT_LX + lx, -390.0, 28.0), (PLAT_LX + lx, -355.0, 28.0), 3.0)
+    # Lit lines: under the counter top and under each back shelf (the strip lights the top).
+    if KIT.get("led") is not None:
+        f.mesh("bar_led_top", "led", PLAT_LX, -383.0, top_bot - 1.5, s=6.0, mat_key="glowwarm", shadow=False)
+        for z in shelf_z:
+            f.mesh("bar_led_shelf", "led", PLAT_LX, shelf_y + 16.0 if real_back else -545.0, z - 5.5,
+                   s=5.6, mat_key="glowwarm", shadow=False)
     # Pergola: four posts in the bartender gap, beams, slatted roof, LED, name sign.
     for lx in (PLAT_LX - 280.0, PLAT_LX + 280.0):
         f.cylv("bar_post", "steel", lx, -495.0, 4.0, 290.0, 6.0)
@@ -902,13 +1123,19 @@ def build_bar(f, bar_name):
     while x < PLAT_LX + 320.0:
         f.boxr("bar_roof", "white", x, min(x + 36.0, PLAT_LX + 340.0), -605.0, -475.0, 292.0, 300.0)
         x += 45.0
-    f.boxr("bar_led", "glowwarm", PLAT_LX - 260.0, PLAT_LX + 260.0, -499.0, -491.0, 276.0, 282.0, shadow=False)
-    f.boxr("bar_sign", "black", PLAT_LX - 180.0, PLAT_LX + 180.0, -488.0, -480.0, 224.0, 282.0)
+    # Warm LED line under the front beam (the real 2 x 3 cm LED section), else a glow box.
+    if not f.mesh("bar_led", "led", PLAT_LX, -495.0, 279.0, s=5.2, mat_key="glowwarm", shadow=False):
+        f.boxr("bar_led", "glowwarm", PLAT_LX - 260.0, PLAT_LX + 260.0, -499.0, -491.0, 276.0, 282.0,
+               shadow=False)
+    # Name sign: the real 8 x 500 x 60 panel when it loads (scaled to 360 wide), else a box.
+    if not f.mesh("bar_sign", "sign_panel", PLAT_LX, -484.0, 224.0, dyaw=90.0, sy=0.72, mat_key="black"):
+        f.boxr("bar_sign", "black", PLAT_LX - 180.0, PLAT_LX + 180.0, -488.0, -480.0, 224.0, 282.0)
     for lx in (-170.0, 170.0):
         f.boxr("bar_sign_rod", "steel", PLAT_LX + lx - 3.0, PLAT_LX + lx + 3.0, -502.0, -478.0, 272.0, 292.0)
     add_text(f, "bar_sign", bar_name, PLAT_LX, -477.0, 253.0, 90.0, 30.0)
     bump("bars")
-    log(f"small bar {bar_name}: platform north side, counter, 3 stools, bottle shelves, pergola, sign")
+    log(f"small bar {bar_name}: platform north side, real counter/back bar/stools where the kit loads, "
+        "pergola, sign; the 3 stools moved 30 cm to the counter")
 
 
 # ------------------------------------------------------------------ one pier
@@ -917,7 +1144,7 @@ def build_pier(bt, cy, gz, tag, pier_name, bar_name):
     gz_pt = gz - PT
     f = Frame(bt, ROOT_X, cy, PT, 180.0)
     build_deck(f, gz_pt)
-    build_railings(f)
+    build_railings(f, gz_pt)
     build_lamps(f)
     build_entry_sign(f, gz_pt, pier_name)
     build_furniture(f, gz_pt)
@@ -1010,6 +1237,7 @@ def run():
             missing.append(f"{what}: {path}")
     if missing:
         raise RuntimeError("missing assets on main (RULES.md checklist 8): " + ", ".join(missing))
+    load_kit()
 
     # Idempotent cleanup: only this job's own prefix is ever destroyed.
     prior = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
@@ -1074,7 +1302,8 @@ def run():
         f"{actors} ISM actors, {instances} instances, {len(TEXTS)} signs, {len(LIGHTS)} lights, "
         f"{CLEAR.skipped} is_clear refusals during the site search")
     log(f"counts: {dict(sorted(CNT.items()))}")
-    log("nothing hidden, nothing moved, nothing removed except pspix_* actors from the previous run; "
+    log(f"photoreal pass: {len(KIT)} of {len(KIT_PATHS)} real kit meshes used where they load; "
+        "nothing existing hidden or moved; only pspix_* actors from the previous run were removed; "
         "any waterfront rail at the slab edge still crosses each pier root as it crosses the bay piers (PC opens a gate)")
     return bool(built)
 
