@@ -42,12 +42,12 @@ Pieces (all inside the claimed stem/head boxes):
     Stem lx 0..2600 (26 m out), 10 m wide; T-head lx 2600..5200, 30 m across.
   - railings: posts with top and mid rails along both stem edges and round the whole head
     (and down the head's west edge either side of the stem); lamps along the rail
-    (15 pier lamps: post, collar, globe, cap).
+    (15 pier lamps: cast base, foot, tapered pole, collar, caged warm lens, cap).
   - entry sign at the root: two posts, a panel and a lit strip, "SKY RIM PIER" on both faces.
   - observation wheel at lx 3900: 52 m rim (outer and inner chords with zigzag bracing and
     24 spokes), hub axle with lit caps on two A-frame supports with feet, pads, bolts and
     cross bracing, alternating warm/cool LED rim beads on the outer face, and 24 closed
-    glass cabins hung upright from the rim (roof, floor, glass seated on the floor,
+    glass cabins hung upright from the rim (roof, floor, glass walls between posts,
     mullions, warm interior glow, west-facing door), one stopped at the boarding point.
   - boarding platform under the wheel with steps and rope queues on both sides.
   - queue garden west of the wheel: three switchback rope lanes between clipped hedge
@@ -65,11 +65,24 @@ of this job's own old actors are destroyed, so a missing asset leaves the old bu
 Safety: the ONLY actors ever destroyed are pfwx_* from a previous run of this script;
 nothing existing is moved, hidden, re-materialled or deleted, and nothing is hidden.
 
+Photoreal pass (job 672, edits this script in place, same prefix and folder): real project
+meshes where the kit has one (the bay's cast SM_LampX_* lamp parts, the lathe-turned
+SM_Lifex_RoundPlanter, the SM_f9_stool_back bar stool, ParkX leaf cards on the hedge tops),
+round steel tube for the wheel's rim chords, bracing and spokes and for the pier railings
+(instead of square boxes), a cabin rebuilt as four glass walls on a real floor with a warm
+ceiling cove, a bench, a grab rail and a framed door instead of one solid glass block, dense
+warm/cool LED rim beads, and existing project materials instead of flat ones where the kit
+has them (hedge core and leaf, bench composite, glass). Bugs fixed in the same pass: the lamp
+called a Frame.cone method that did not exist (an AttributeError would stop the whole run at
+the first lamp), the snack kiosk stood through the wheel's north support pad, leg and stools
+(it moves 670 cm east and 470 cm south, clear of them, and its light follows), the cabin glass bottom sat
+exactly on the floor top (coplanar faces), and the cabin door was a solid slab.
+
 Run in the live editor (PC session only):
     py "Scripts/par_ferris_wheel.py"
 Log: par_ferris_wheel.txt next to this script. Never saves. Safe to re-run.
 Units are cm, z is up. Bay water z -3750, west deck top about z -3699 (traced at run time).
-Model: Muse Spark 1.3
+Model: SubQ Savant 1.4 Free (photoreal pass; the script was first built by Muse Spark 1.3)
 """
 
 import math
@@ -120,12 +133,15 @@ N_SPOKE = 24               # tension spokes (one ring set, in the wheel plane)
 REUSED = {
     "white": "/Game/City/Plazas/M_PLZ_White",
     "steel": "/Game/City/Plazas/M_PLZ_Steel",
+    "brushed": "/Game/City/StreetLife/M_Lifex_BrushedSteel",
     "stone": "/Game/City/Plazas/M_PLZ_Stone",
     "black": "/Game/City/Plazas/M_PLZ_Black",
     "darkmetal": "/Game/City/Plazas/M_PLZ_DarkMetal",
-    "glass": "/Game/City/Furniture/M_Furn_Glass",
+    "glass": "/Game/City/Storefronts/M_SF_Glass",
     "soil": "/Game/City/Furniture/M_Furn_Soil",
-    "leaf": "/Game/City/StreetLife/M_Lifex_Leaf",
+    "leaf": "/Game/Bay/ParkDetail/MI_ParkX_Leaf_plane",
+    "hedgecore": "/Game/Bay/ParkDetail/M_ParkX_HedgeCore",
+    "hedgeleaf": "/Game/Bay/ParkDetail/MI_ParkX_Leaf_oak",
     "glowwhite": "/Game/City/Signage/M_SGN_GlowWhite",
     "glowwarm": "/Game/City/Signage/M_SGN_GlowWarm",
     "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
@@ -139,11 +155,28 @@ BENCH_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"    # 180 long y, 3 deep x,
 BENCH_BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"          # 100 x 100 x 100 chamfered bar, centred
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
+# Real project meshes (all under unreal/Content/ on this branch). Pivots and native sizes as the
+# scripts that made them document; each is optional at run time, a missing one keeps the
+# engine-shape fallback where one exists.
+LAMP_BASE = "/Game/Bay/LampsDetail/SM_LampX_Base"            # anchor plate with studs, 16 tall
+LAMP_FOOT = "/Game/Bay/LampsDetail/SM_LampX_Foot"            # cast flare, 34 tall
+LAMP_POLE = "/Game/Bay/LampsDetail/SM_LampX_Pole"            # tapered, 800 tall at scale 1
+LAMP_COLLAR = "/Game/Bay/LampsDetail/SM_LampX_Collar"        # 22 tall
+LAMP_CAP = "/Game/Bay/LampsDetail/SM_LampX_Cap"              # 7 tall
+ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"  # foot z 0, rim top z 50, r 61
+STOOL = "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back"      # faces +x at yaw 0, pivot at the floor
+LEAF_A = "/Game/Bay/ParkDetail/SM_ParkX_LeafA"               # leaf card, used about 0.5-0.7 scale
+LEAF_B = "/Game/Bay/ParkDetail/SM_ParkX_LeafB"
+LAMP_MESHES = (LAMP_BASE, LAMP_FOOT, LAMP_POLE, LAMP_COLLAR, LAMP_CAP)
+REAL_MESHES = LAMP_MESHES + (ROUND_PLANTER, STOOL, LEAF_A, LEAF_B)
+
+
 L = []
 CNT = {}
 TEXTS = []                  # (label, text, x, y, z, yaw, size)
 LIGHTS = []                 # (label, x, y, z, candela, radius, (r, g, b))
 MAT = {}
+MESH = {}
 WORLD = None
 WATER_IGNORE = []
 CLEAR = None
@@ -327,6 +360,47 @@ class Frame:
                          sx=w / 100.0, sy=ln / 100.0, sz=h / 100.0,
                          roll=math.degrees(math.atan2(dz, dy))), shadow)
 
+    def ybar_round(self, key, mat_key, lx, ly0, lz0, ly1, lz1, r, shadow=True):
+        """A round tube in a fixed-lx y-z plane (truss chords, bracing, spokes, rails): the
+        cylinder's local +z is turned onto (0, dy, dz) with roll only (checked: pitch 0,
+        roll atan2(-dy, dz) gives (0, dy, dz))."""
+        dy, dz = ly1 - ly0, lz1 - lz0
+        ln = math.hypot(dy, dz)
+        if ln < 1.0 or r < 0.4:
+            bump("degenerate_skipped")
+            return
+        x, y = self.pt(lx, (ly0 + ly1) / 2.0)
+        self.b.add(key, CYL, MAT[mat_key],
+                   xform(x, y, self.oz + (lz0 + lz1) / 2.0, yaw=self.yaw,
+                         roll=math.degrees(math.atan2(-dy, dz)),
+                         sx=r / 50.0, sy=r / 50.0, sz=ln / 100.0), shadow)
+
+    def cone(self, key, mat_key, lx, ly, lz, r, h):
+        """A cone standing on lz (engine cone: 100 tall, base radius 50 at scale 1)."""
+        if h < 0.5 or r < 0.5:
+            bump("degenerate_skipped")
+            return
+        x, y = self.pt(lx, ly)
+        self.b.add(key, CONE, MAT[mat_key],
+                   xform(x, y, self.oz + lz + h / 2.0, yaw=self.yaw,
+                         sx=r / 50.0, sy=r / 50.0, sz=h / 100.0))
+
+    def mesh(self, key, mat_key, mesh_path, lx, ly, lz, yaw=0.0, sx=1.0, sy=None, sz=None,
+             shadow=True):
+        """A real project mesh at a local point, turned by yaw on top of the frame. The lamp,
+        planter and stool meshes have their pivot at the bottom (placed on lz); the ParkX leaf
+        cards are centred (the caller offsets them). mat_key None keeps the mesh's own material
+        slots. Returns False when the mesh did not load."""
+        sm = MESH.get(mesh_path)
+        if sm is None:
+            return False
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        x, y = self.pt(lx, ly)
+        self.b.add(key, sm, MAT[mat_key] if mat_key else None,
+                   xform(x, y, self.oz + lz, yaw=self.yaw + yaw, sx=sx, sy=sy, sz=sz), shadow)
+        return True
+
 
 def add_text(f, label, text, lx, ly, lz, yaw, size):
     x, y = f.pt(lx, ly)
@@ -391,9 +465,24 @@ def build_materials():
     MAT["deck_a"] = make_mat("M_Pfwx_DeckA", (0.30, 0.31, 0.32), rough=0.85)
     MAT["deck_b"] = make_mat("M_Pfwx_DeckB", (0.23, 0.24, 0.26), rough=0.85)
     MAT["deck_dark"] = make_mat("M_Pfwx_DeckDark", (0.07, 0.07, 0.08), rough=0.9, metal=0.2)
-    MAT["hedge"] = make_mat("M_Pfwx_Hedge", (0.10, 0.22, 0.10), rough=0.95)
-    bump("materials_made", 4)
-    log("materials: %d reused from main, 4 made in %s" % (CNT.get("materials_reused", 0), GAME))
+    bump("materials_made", 3)
+    log("materials: %d reused from main, 3 made in %s" % (CNT.get("materials_reused", 0), GAME))
+
+
+def load_real_meshes():
+    """The optional real project meshes (lamp, planter, stool, leaf cards). A missing one is
+    logged and its engine-shape fallback stays; nothing is destroyed before this runs."""
+    MESH.clear()
+    for path in REAL_MESHES:
+        if not unreal.EditorAssetLibrary.does_asset_exist(path):
+            log("real mesh %s is missing: its engine-shape fallback stays" % path)
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log("real mesh %s did not load: its engine-shape fallback stays" % path)
+            continue
+        MESH[path] = sm
+    log("real meshes: %d of %d loaded" % (len(MESH), len(REAL_MESHES)))
 
 
 # ------------------------------------------------------------------ seabed (piles)
@@ -542,23 +631,25 @@ def find_site():
 
 # ------------------------------------------------------------------ the pier deck
 def plank_field(f, lx0, lx1, ly0, ly1, seg_len):
-    """Deck planks with 2 cm gaps over the dark substrate, butt-jointed every seg_len."""
+    """Deck planks with 2 cm gaps over the dark substrate, butt-jointed every seg_len with the
+    joints staggered row to row (as real decking is laid), not one straight seam across."""
     span = ly1 - ly0
     n = max(1, int(round(span / 30.0)))
     step = span / n
     width = step - 2.0
-    segs = []
-    x = lx0
-    while x < lx1 - 1.0:
-        segs.append((x, min(lx1, x + seg_len)))
-        x += seg_len
-    for seg_i, (sx0, sx1) in enumerate(segs):
-        for i in range(n):
-            y0 = ly0 + i * step + 1.0
-            key = "plank_b" if (i * 37 + seg_i * 17) % 11 < 2 else "plank_a"
-            f.boxr(key, "deck_a" if key == "plank_a" else "deck_b",
-                   sx0 + 1.0, sx1 - 1.0, y0, y0 + width, -9.0, 0.0, shadow=False)
-            bump("planks")
+    for i in range(n):
+        y0 = ly0 + i * step + 1.0
+        key = "plank_b" if (i * 37) % 11 < 2 else "plank_a"
+        mat = "deck_a" if key == "plank_a" else "deck_b"
+        phase = (i * 209.0) % seg_len
+        x = lx0 - phase
+        while x < lx1 - 1.0:
+            sx0 = max(lx0, x)
+            sx1 = min(lx1, x + seg_len)
+            if sx1 - sx0 > 1.0:
+                f.boxr(key, mat, sx0 + 1.0, sx1 - 1.0, y0, y0 + width, -9.0, 0.0, shadow=False)
+                bump("planks")
+            x += seg_len
 
 
 def pile(f, lx, ly):
@@ -620,18 +711,18 @@ def build_deck(f):
 def rail_x(f, lx0, lx1, ly):
     n = max(1, int(round((lx1 - lx0) / 180.0)))
     for i in range(n + 1):
-        f.cylv("rail_post", "steel", lx0 + (lx1 - lx0) * i / n, ly, 0.0, 105.0, 4.0)
-    f.boxr("rail_top", "steel", lx0, lx1, ly - 3.5, ly + 3.5, 105.0, 112.0)
-    f.boxr("rail_mid", "steel", lx0, lx1, ly - 3.0, ly + 3.0, 55.0, 61.0)
+        f.cylv("rail_post", "brushed", lx0 + (lx1 - lx0) * i / n, ly, 0.0, 105.0, 4.0)
+    f.seg("rail_top", "brushed", (lx0, ly, 108.5), (lx1, ly, 108.5), 3.5)
+    f.seg("rail_mid", "brushed", (lx0, ly, 58.0), (lx1, ly, 58.0), 3.0)
     bump("rail_posts", n + 1)
 
 
 def rail_y(f, ly0, ly1, lx):
     n = max(1, int(round((ly1 - ly0) / 180.0)))
     for i in range(n + 1):
-        f.cylv("rail_post", "steel", lx, ly0 + (ly1 - ly0) * i / n, 0.0, 105.0, 4.0)
-    f.boxr("rail_top", "steel", lx - 3.5, lx + 3.5, ly0, ly1, 105.0, 112.0)
-    f.boxr("rail_mid", "steel", lx - 3.0, lx + 3.0, ly0, ly1, 55.0, 61.0)
+        f.cylv("rail_post", "brushed", lx, ly0 + (ly1 - ly0) * i / n, 0.0, 105.0, 4.0)
+    f.seg("rail_top", "brushed", (lx, ly0, 108.5), (lx, ly1, 108.5), 3.5)
+    f.seg("rail_mid", "brushed", (lx, ly0, 58.0), (lx, ly1, 58.0), 3.0)
     bump("rail_posts", n + 1)
 
 
@@ -648,12 +739,29 @@ def build_railings(f):
 
 
 def pier_lamp(f, lx, ly):
-    f.cylv("lamp_base", "darkmetal", lx, ly, 0.0, 14.0, 17.0)
-    f.cylv("lamp_post", "black", lx, ly, 14.0, 306.0, 6.0)
-    f.cylv("lamp_collar", "darkmetal", lx, ly, 298.0, 310.0, 9.0)
-    f.ell("lamp_globe", "bulb", lx, ly, 322.0, 17.0, 17.0, 19.0, shadow=False)
-    f.cylv("lamp_cap", "darkmetal", lx, ly, 338.0, 344.0, 23.0)
-    f.cone("lamp_finial", "darkmetal", lx, ly, 356.0, 13.0, 24.0)
+    """A pier lamp: the bay's cast SM_LampX_* parts (anchor plate, flare, tapered pole compressed
+    in z only so the taper stays right, collar, a warm caged sleeve, cap) when they load, else the
+    engine-shape lamp."""
+    if all(MESH.get(m) for m in LAMP_MESHES):
+        f.mesh("lamp_base", "black", LAMP_BASE, lx, ly, 0.0)
+        f.mesh("lamp_foot", "black", LAMP_FOOT, lx, ly, 8.0)
+        f.mesh("lamp_post", "black", LAMP_POLE, lx, ly, 10.0, sz=0.42)
+        f.mesh("lamp_collar", "black", LAMP_COLLAR, lx, ly, 346.0)
+        f.cylv("lamp_sleeve", "bulb", lx, ly, 368.0, 392.0, 7.0)
+        for k in range(4):
+            a = math.radians(45.0 + k * 90.0)
+            f.boxc("lamp_cage", "black", lx + 7.5 * math.cos(a), ly + 7.5 * math.sin(a),
+                   380.0, 0.9, 0.9, 24.0)
+        f.mesh("lamp_cap", "black", LAMP_CAP, lx, ly, 392.0)
+        bump("lamps_real")
+    else:
+        f.cylv("lamp_base", "darkmetal", lx, ly, 0.0, 14.0, 17.0)
+        f.cylv("lamp_post", "black", lx, ly, 14.0, 306.0, 6.0)
+        f.cylv("lamp_collar", "darkmetal", lx, ly, 298.0, 310.0, 9.0)
+        f.ell("lamp_globe", "bulb", lx, ly, 322.0, 17.0, 17.0, 19.0, shadow=False)
+        f.cylv("lamp_cap", "darkmetal", lx, ly, 338.0, 344.0, 23.0)
+        f.cone("lamp_finial", "darkmetal", lx, ly, 344.0, 13.0, 24.0)
+        bump("lamps_fallback")
     bump("lamps")
 
 
@@ -686,23 +794,52 @@ def build_entry_sign(f):
 
 # ------------------------------------------------------------------ the wheel
 def wheel_cabin(f, lx, ang_deg):
+    """One closed cabin hung upright from the rim: a hanger with a pivot boss, a roof with a lit
+    soffit, a real floor with a shadow gap and a mat, four glass walls between corner posts with
+    mullions and a transom, a framed glass door on the west face, and inside a bench, a grab rail
+    and a warm ceiling cove (no solid glass block)."""
     a = math.radians(ang_deg)
     ry = WHEEL_R * math.cos(a)
     rz = WHEEL_HUB_Z + WHEEL_R * math.sin(a)
-    f.cylv("cab_hanger", "steel", lx, ry, rz - 84.0, rz + 5.0, 8.0)
-    f.boxc("cab_roof", "white", lx, ry, rz - 92.0, 190.0, 210.0, 16.0)
-    f.boxc("cab_glass", "glass", lx, ry, rz - 176.0, 160.0, 180.0, 154.0)
-    f.boxc("cab_glow", "glowwarm", lx, ry, rz - 175.0, 110.0, 130.0, 100.0, shadow=False)
-    f.boxc("cab_floor", "white", lx, ry, rz - 260.0, 180.0, 200.0, 14.0)
-    for dx in (-80.0, 80.0):
-        for dy in (-90.0, 90.0):
-            f.boxc("cab_post", "darkmetal", lx + dx, ry + dy, rz - 176.0, 12.0, 12.0, 154.0)
-    for dy in (-45.0, 45.0):
-        f.boxc("cab_mullion", "darkmetal", lx + 81.5, ry + dy, rz - 176.0, 3.0, 6.0, 154.0)
-    for sg in (-1.0, 1.0):
+    zf = rz - 252.0             # floor top
+    zc = rz - 100.0             # roof underside
+    mid = (zf + zc) / 2.0
+    hgt = zc - zf
+    f.cylv("cab_hanger", "steel", lx, ry, rz - 86.0, rz + 4.0, 8.0)
+    f.cylv("cab_pivot", "darkmetal", lx, ry, rz - 92.0, rz - 80.0, 13.0)
+    f.boxc("cab_roof", "white", lx, ry, zc + 8.0, 194.0, 214.0, 16.0)
+    f.boxc("cab_roof_cap", "white", lx, ry, zc + 20.0, 160.0, 180.0, 8.0)
+    for (dx, dy, sx, sy) in ((0.0, 91.0, 170.0, 2.0), (0.0, -91.0, 170.0, 2.0),
+                            (81.0, 0.0, 2.0, 180.0), (-81.0, 0.0, 2.0, 180.0)):
+        f.boxc("cab_soffit", "glowwarm", lx + dx, ry + dy, zc - 2.0, sx, sy, 3.0, shadow=False)
+    f.boxc("cab_floor", "white", lx, ry, zf - 8.0, 184.0, 204.0, 16.0)
+    f.boxc("cab_shadowgap", "darkmetal", lx, ry, zf - 8.0, 186.0, 206.0, 8.0)
+    f.boxc("cab_mat", "black", lx - 8.0, ry, zf + 1.5, 120.0, 150.0, 2.0, shadow=False)
+    for dx in (-84.0, 84.0):
+        for dy in (-94.0, 94.0):
+            f.boxc("cab_post", "darkmetal", lx + dx, ry + dy, mid, 10.0, 10.0, hgt)
+    for dy in (-92.0, 92.0):     # north and south walls
+        f.boxc("cab_glass", "glass", lx, ry + dy, mid, 158.0, 2.0, hgt - 4.0, shadow=False)
         for dx in (-40.0, 0.0, 40.0):
-            f.boxc("cab_mullion", "darkmetal", lx + dx, ry + sg * 91.5, rz - 176.0, 6.0, 3.0, 154.0)
-    f.boxc("cab_door", "darkmetal", lx - 83.0, ry, rz - 179.0, 6.0, 95.0, 148.0)
+            f.boxc("cab_mullion", "darkmetal", lx + dx, ry + dy, mid, 2.0, 4.0, hgt - 4.0)
+        f.boxc("cab_transom", "darkmetal", lx, ry + dy, zf + 100.0, 158.0, 4.0, 3.0)
+    f.boxc("cab_glass", "glass", lx + 82.0, ry, mid, 2.0, 178.0, hgt - 4.0, shadow=False)
+    for dy in (-45.0, 45.0):
+        f.boxc("cab_mullion", "darkmetal", lx + 82.0, ry + dy, mid, 4.0, 2.0, hgt - 4.0)
+    f.boxc("cab_transom", "darkmetal", lx + 82.0, ry, zf + 100.0, 4.0, 178.0, 3.0)
+    # west face: a framed glass door either side of it
+    for dy in (-89.0, -45.0, 45.0, 89.0):
+        f.boxc("cab_door_frame", "darkmetal", lx - 82.0, ry + dy, mid, 3.0, 3.0, hgt - 4.0)
+    f.boxc("cab_glass", "glass", lx - 82.0, ry, mid, 2.0, 178.0, hgt - 4.0, shadow=False)
+    f.boxc("cab_door_head", "darkmetal", lx - 82.0, ry, zc - 4.0, 3.0, 90.0, 3.0)
+    f.boxc("cab_door_sill", "darkmetal", lx - 82.0, ry, zf + 2.5, 3.0, 90.0, 3.0)
+    f.cylv("cab_handle", "brushed", lx - 86.0, ry - 30.0, zf + 86.0, zf + 116.0, 1.5)
+    # inside: a bench along the north wall, a grab rail, a warm cove
+    f.boxc("cab_seat_base", "darkmetal", lx, ry + 62.0, zf + 18.0, 120.0, 30.0, 36.0)
+    f.boxc("cab_seat", "white", lx, ry + 62.0, zf + 38.0, 124.0, 34.0, 8.0)
+    f.boxc("cab_seat_back", "white", lx, ry + 77.0, zf + 62.0, 124.0, 6.0, 40.0, pitch=-8.0)
+    f.seg("cab_grab", "brushed", (lx - 60.0, ry - 10.0, zf + 96.0), (lx + 60.0, ry - 10.0, zf + 96.0), 2.5)
+    f.boxc("cab_cove", "glowwarm", lx, ry, zc - 3.0, 140.0, 160.0, 2.0, shadow=False)
     bump("wheel_cabins")
 
 
@@ -717,9 +854,9 @@ def build_wheel(f):
                 for by in (-100.0, 100.0):
                     f.cylv("sup_bolt", "steel", sx + bx, sy + by, 48.0, 58.0, 4.0)
             f.ybar("sup_leg", "white", sx, sy, 40.0, 0.0, hub - 30.0, 90.0, 90.0)
-        f.ybar("sup_leg_tie", "steel", sx, -590.0, 680.0, 590.0, 680.0, 40.0, 40.0)
-        f.ybar("sup_xbrace", "steel", sx, -730.0, 250.0, 270.0, 1250.0, 28.0, 28.0)
-        f.ybar("sup_xbrace", "steel", sx, 730.0, 250.0, -270.0, 1250.0, 28.0, 28.0)
+        f.ybar_round("sup_leg_tie", "brushed", sx, -590.0, 680.0, 590.0, 680.0, 20.0)
+        f.ybar_round("sup_xbrace", "brushed", sx, -730.0, 250.0, 270.0, 1250.0, 14.0)
+        f.ybar_round("sup_xbrace", "brushed", sx, 730.0, 250.0, -270.0, 1250.0, 14.0)
         f.boxr("sup_bearing", "darkmetal", sx - 65.0, sx + 65.0, -75.0, 75.0, hub - 75.0, hub + 75.0)
     for sy in (-850.0, 850.0):
         f.boxr("sup_tiebeam", "darkmetal", lx - 300.0, lx + 300.0, sy - 35.0, sy + 35.0, 70.0, 130.0)
@@ -730,36 +867,36 @@ def build_wheel(f):
     for i in range(N_SEG):
         a0 = math.radians(360.0 * i / N_SEG)
         a1 = math.radians(360.0 * (i + 1) / N_SEG)
-        f.ybar("rim_out", "white", lx,
-               WHEEL_R * math.cos(a0), hub + WHEEL_R * math.sin(a0),
-               WHEEL_R * math.cos(a1), hub + WHEEL_R * math.sin(a1), 40.0, 40.0)
-        f.ybar("rim_in", "steel", lx,
-               (WHEEL_R - 95.0) * math.cos(a0), hub + (WHEEL_R - 95.0) * math.sin(a0),
-               (WHEEL_R - 95.0) * math.cos(a1), hub + (WHEEL_R - 95.0) * math.sin(a1), 24.0, 24.0)
+        f.ybar_round("rim_out", "white", lx,
+                     WHEEL_R * math.cos(a0), hub + WHEEL_R * math.sin(a0),
+                     WHEEL_R * math.cos(a1), hub + WHEEL_R * math.sin(a1), 20.0)
+        f.ybar_round("rim_in", "brushed", lx,
+                     (WHEEL_R - 95.0) * math.cos(a0), hub + (WHEEL_R - 95.0) * math.sin(a0),
+                     (WHEEL_R - 95.0) * math.cos(a1), hub + (WHEEL_R - 95.0) * math.sin(a1), 12.0)
         if i % 2 == 0:
             p, q = (WHEEL_R, a0), (WHEEL_R - 95.0, a1)
         else:
             p, q = (WHEEL_R - 95.0, a0), (WHEEL_R, a1)
-        f.ybar("rim_brace", "steel", lx,
-               p[0] * math.cos(p[1]), hub + p[0] * math.sin(p[1]),
-               q[0] * math.cos(q[1]), hub + q[0] * math.sin(q[1]), 16.0, 16.0)
-        if i % 4 == 0:
-            f.ell("rim_light_warm", "glowwarm", lx, (WHEEL_R + 24.0) * math.cos(a0),
-                  hub + (WHEEL_R + 24.0) * math.sin(a0), 10.0, 10.0, 10.0, shadow=False)
-        elif i % 4 == 2:
-            f.ell("rim_light_cool", "glowwhite", lx, (WHEEL_R + 24.0) * math.cos(a0),
-                  hub + (WHEEL_R + 24.0) * math.sin(a0), 10.0, 10.0, 10.0, shadow=False)
+        f.ybar_round("rim_brace", "brushed", lx,
+                     p[0] * math.cos(p[1]), hub + p[0] * math.sin(p[1]),
+                     q[0] * math.cos(q[1]), hub + q[0] * math.sin(q[1]), 8.0)
+        if i % 2 == 0:
+            f.ell("rim_light_warm", "glowwarm", lx, (WHEEL_R + 22.0) * math.cos(a0),
+                  hub + (WHEEL_R + 22.0) * math.sin(a0), 8.0, 8.0, 8.0, shadow=False)
+        else:
+            f.ell("rim_light_cool", "glowwhite", lx, (WHEEL_R + 22.0) * math.cos(a0),
+                  hub + (WHEEL_R + 22.0) * math.sin(a0), 8.0, 8.0, 8.0, shadow=False)
     for k in range(N_SPOKE):
         a = math.radians(k * 360.0 / N_SPOKE)
-        f.ybar("spoke", "white", lx,
-               60.0 * math.cos(a), hub + 60.0 * math.sin(a),
-               (WHEEL_R - 95.0) * math.cos(a), hub + (WHEEL_R - 95.0) * math.sin(a), 15.0, 15.0)
+        f.ybar_round("spoke", "brushed", lx,
+                     60.0 * math.cos(a), hub + 60.0 * math.sin(a),
+                     (WHEEL_R - 95.0) * math.cos(a), hub + (WHEEL_R - 95.0) * math.sin(a), 7.5)
     for k in range(N_CAB):
         wheel_cabin(f, lx, -90.0 + k * 360.0 / N_CAB)
     f.boxr("board_deck", "stone", lx - 200.0, lx + 200.0, -300.0, 300.0, 0.0, 45.0)
     f.boxr("board_step", "stone", lx - 300.0, lx - 200.0, -200.0, 200.0, 0.0, 22.0)
     # Second step rises to just under the bottom cabin's floor (floor underside at
-    # hub - rim - 267, so the top lands 3 cm below it, never touching or coplanar).
+    # hub - rim - 268, so the top lands 2 cm below it, never touching or coplanar).
     f.boxr("board_step", "stone", lx - 200.0, lx - 110.0, -150.0, 150.0, 45.0, 130.0)
     for side in (-1.0, 1.0):
         pts = [(lx - 620.0, side * 250.0), (lx - 300.0, side * 300.0)]
@@ -782,9 +919,20 @@ def build_wheel(f):
 
 # ------------------------------------------------------------------ queue garden
 def hedge_bed(f, lx0, lx1, ly0, ly1):
+    """A clipped hedge: soil border, a core in the real hedge material, an oak-leaf top band and
+    real ParkX leaf cards along the top so the silhouette is not a block."""
     f.boxr("hedge_soil", "soil", lx0, lx1, ly0, ly1, 0.0, 30.0, shadow=False)
-    f.boxr("hedge_core", "hedge", lx0, lx1, ly0, ly1, 30.0, 78.0)
-    f.boxr("hedge_trim", "leaf", lx0, lx1, ly0, ly1, 78.0, 86.0, shadow=False)
+    f.boxr("hedge_core", "hedgecore", lx0, lx1, ly0, ly1, 30.0, 76.0)
+    f.boxr("hedge_trim", "hedgeleaf", lx0, lx1, ly0, ly1, 76.0, 84.0, shadow=False)
+    n = max(2, int((lx1 - lx0) / 70.0))
+    for i in range(n):
+        x = lx0 + (lx1 - lx0) * (i + 0.5) / n
+        y = (ly0 + ly1) / 2.0
+        for (tag, mesh, dx, dz, yaw) in (("a", LEAF_A, -18.0, 0.0, i * 53.0),
+                                        ("b", LEAF_B, 18.0, 5.0, i * 53.0 + 90.0)):
+            if MESH.get(mesh):
+                f.mesh("hedge_leaf_" + tag, "leaf", mesh, x + dx, y, 70.0 + dz,
+                       yaw=yaw, sx=0.55, sy=0.55, sz=0.32)
     bump("hedge_beds")
 
 
@@ -809,9 +957,8 @@ def build_queue_garden(f):
                 f.cylv("q_post", "steel", x, y + dy, 0.0, 92.0, 3.5)
                 f.cylv("q_base", "darkmetal", x, y + dy, 0.0, 3.0, 10.0)
                 f.cylv("q_cap", "bulb", x, y + dy, 92.0, 96.0, 4.5)
-        for dy in (-93.0, 87.0):
-            f.boxr("q_rope", "glowwarm", min(x0, x1), max(x0, x1), y + dy, y + dy + 6.0,
-                   78.0, 82.0, shadow=False)
+        for dy in (-90.0, 90.0):
+            f.seg("q_rope", "glowwarm", (x0, y + dy, 80.0), (x1, y + dy, 80.0), 2.5, shadow=False)
         bump("queue_runs")
     hedge_bed(f, 2700.0, 3200.0, -1420.0, -1340.0)
     hedge_bed(f, 2700.0, 3200.0, -1040.0, -960.0)
@@ -819,30 +966,50 @@ def build_queue_garden(f):
     hedge_bed(f, 2700.0, 3200.0, -140.0, -60.0)
     for (x, y) in ((2720.0, -1180.0), (3180.0, -880.0), (2720.0, -680.0), (3180.0, -280.0)):
         bollard(f, x, y)
-    # Ticket kiosk beside the lanes (front faces the queue garden to the south).
+    # Ticket kiosk beside the lanes (front faces the queue garden to the south): a shell with a
+    # lit interior behind real glass, not glass in front of a solid white block.
     ox, oy = 2950.0, 150.0
-    f.boxr("kiosk_body", "white", ox - 160.0, ox + 160.0, oy - 130.0, oy + 130.0, 0.0, 260.0)
     f.boxr("kiosk_plinth", "darkmetal", ox - 164.0, ox + 164.0, oy - 134.0, oy + 134.0, 0.0, 14.0)
+    f.boxr("kiosk_floor", "stone", ox - 160.0, ox + 160.0, oy - 130.0, oy + 130.0, 14.0, 20.0, shadow=False)
+    f.boxr("kiosk_back", "white", ox - 160.0, ox + 160.0, oy + 110.0, oy + 130.0, 20.0, 260.0)
+    f.boxr("kiosk_side", "white", ox - 160.0, ox - 140.0, oy - 130.0, oy + 130.0, 20.0, 260.0)
+    f.boxr("kiosk_side", "white", ox + 140.0, ox + 160.0, oy - 130.0, oy + 130.0, 20.0, 260.0)
+    f.boxr("kiosk_ceiling", "white", ox - 140.0, ox + 140.0, oy - 130.0, oy + 110.0, 250.0, 260.0)
+    f.boxr("kiosk_interior", "darkmetal", ox - 140.0, ox + 140.0, oy + 104.0, oy + 110.0, 20.0, 250.0)
+    f.boxr("kiosk_glow", "glowwarm", ox - 130.0, ox + 130.0, oy + 100.0, oy + 104.0, 200.0, 246.0,
+           shadow=False)
+    f.boxr("kiosk_cove", "glowwarm", ox - 138.0, ox + 138.0, oy - 120.0, oy + 100.0, 246.0, 249.0,
+           shadow=False)
+    f.boxr("kiosk_counter", "stone", ox - 140.0, ox + 140.0, oy - 130.0, oy - 100.0, 90.0, 100.0)
+    f.boxr("kiosk_counter_front", "darkmetal", ox - 140.0, ox + 140.0, oy - 130.0, oy - 124.0, 20.0, 90.0)
+    f.boxr("kiosk_glass", "glass", ox - 140.0, ox + 140.0, oy - 128.0, oy - 122.0, 100.0, 250.0)
+    for gx in (ox - 140.0, ox - 2.0, ox + 140.0):
+        f.boxr("kiosk_mullion", "darkmetal", gx - 2.0, gx + 2.0, oy - 129.0, oy - 121.0, 100.0, 250.0)
+    f.boxr("kiosk_transom", "darkmetal", ox - 140.0, ox + 140.0, oy - 129.0, oy - 121.0, 180.0, 183.0)
+    f.boxr("kiosk_shelf", "white", ox - 120.0, ox + 20.0, oy + 70.0, oy + 104.0, 140.0, 145.0)
+    for i in range(4):
+        f.cylv("kiosk_roll", "white", ox - 100.0 + i * 32.0, oy + 86.0, 145.0, 160.0, 8.0)
+    f.boxr("kiosk_monitor", "black", ox + 40.0, ox + 100.0, oy + 92.0, oy + 100.0, 160.0, 205.0)
+    f.boxr("kiosk_screen", "glowwhite", ox + 44.0, ox + 96.0, oy + 90.0, oy + 92.0, 166.0, 199.0,
+           shadow=False)
     f.boxr("kiosk_cap", "white", ox - 170.0, ox + 170.0, oy - 140.0, oy + 140.0, 260.0, 272.0)
     f.boxr("kiosk_cap_led", "glowwarm", ox - 160.0, ox + 160.0, oy - 138.0, oy + 138.0,
-           256.0, 260.0, shadow=False)
-    f.boxr("kiosk_glass", "glass", ox - 130.0, ox + 130.0, oy - 126.0, oy - 118.0, 90.0, 230.0)
-    f.boxr("kiosk_counter", "stone", ox - 130.0, ox + 130.0, oy - 126.0, oy - 100.0, 90.0, 100.0)
-    f.boxr("kiosk_sign", "darkmetal", ox - 140.0, ox + 140.0, oy - 132.0, oy - 120.0, 232.0, 272.0)
-    f.boxr("kiosk_led", "glowwarm", ox - 128.0, ox + 128.0, oy - 130.0, oy - 128.0, 238.0, 266.0,
+           255.0, 259.5, shadow=False)
+    f.boxr("kiosk_sign", "darkmetal", ox - 140.0, ox + 140.0, oy - 136.0, oy - 130.0, 222.0, 268.0)
+    f.boxr("kiosk_led", "glowwarm", ox - 160.0, ox + 160.0, oy - 140.0, oy - 138.0, 255.0, 259.5,
            shadow=False)
-    add_text(f, "tickets", "TICKETS", ox, oy - 134.0, 252.0, -90.0, 30.0)
+    add_text(f, "tickets", "TICKETS", ox, oy - 139.0, 247.0, -90.0, 30.0)
     # Waiting canopy with two benches, east of the wheel supports (clear of their pads).
     cx, cyy = 4750.0, -800.0
     for lx in (-290.0, 290.0):
         for ly in (-190.0, 190.0):
             f.boxc("canopy_post", "steel", cx + lx, cyy + ly, 160.0, 10.0, 10.0, 320.0)
     f.boxr("canopy_roof", "white", cx - 320.0, cx + 320.0, cyy - 220.0, cyy + 220.0, 320.0, 336.0)
-    f.boxr("canopy_fascia", "darkmetal", cx - 326.0, cx + 326.0, cyy - 226.0, cyy - 220.0, 312.0, 336.0)
-    f.boxr("canopy_fascia", "darkmetal", cx - 326.0, cx + 326.0, cyy + 220.0, cyy + 226.0, 312.0, 336.0)
-    f.boxr("canopy_led", "glowwarm", cx - 300.0, cx + 300.0, cyy - 200.0, cyy - 190.0, 316.0, 320.0,
+    f.boxr("canopy_fascia", "darkmetal", cx - 326.0, cx + 326.0, cyy - 226.0, cyy - 219.0, 312.0, 336.0)
+    f.boxr("canopy_fascia", "darkmetal", cx - 326.0, cx + 326.0, cyy + 219.0, cyy + 226.0, 312.0, 336.0)
+    f.boxr("canopy_led", "glowwarm", cx - 300.0, cx + 300.0, cyy - 200.0, cyy - 190.0, 315.0, 319.5,
            shadow=False)
-    f.boxr("canopy_led", "glowwarm", cx - 300.0, cx + 300.0, cyy + 190.0, cyy + 200.0, 316.0, 320.0,
+    f.boxr("canopy_led", "glowwarm", cx - 300.0, cx + 300.0, cyy + 190.0, cyy + 200.0, 315.0, 319.5,
            shadow=False)
     f.boxr("canopy_bench_seat", "white", cx - 180.0, cx - 20.0, cyy - 30.0, cyy + 30.0, 44.0, 48.0)
     f.boxr("canopy_bench_seat", "white", cx + 20.0, cx + 180.0, cyy - 30.0, cyy + 30.0, 44.0, 48.0)
@@ -854,93 +1021,103 @@ def build_queue_garden(f):
 
 # ------------------------------------------------------------------ snack kiosk
 def stool_at(f, lx, ly):
-    f.cylv("stool_base", "darkmetal", lx, ly, 0.0, 6.0, 18.0)
-    f.cylv("stool_post", "darkmetal", lx, ly, 6.0, 68.0, 4.0)
-    f.cylv("stool_footring", "darkmetal", lx, ly, 20.0, 23.0, 19.0)
-    f.cylv("stool_seat", "white", lx, ly, 68.0, 76.0, 22.0)
+    """A snack-counter stool facing the counter (+y): the real SM_f9_stool_back kit stool when
+    it loads (faces +x at yaw 0, pivot at the floor), else the built stem stool."""
+    if MESH.get(STOOL):
+        f.mesh("stool_real", None, STOOL, lx, ly, 0.0, yaw=90.0)
+    else:
+        f.cylv("stool_base", "darkmetal", lx, ly, 0.0, 6.0, 18.0)
+        f.cylv("stool_post", "darkmetal", lx, ly, 6.0, 68.0, 4.0)
+        f.cylv("stool_footring", "darkmetal", lx, ly, 20.0, 23.0, 19.0)
+        f.cylv("stool_seat", "white", lx, ly, 68.0, 76.0, 22.0)
+    bump("stools")
 
 
 def build_snack_kiosk(f):
-    s = 1.0
-    lx0, lx1 = 3750.0, 4450.0
-    f.boxr("snack_floor", "stone", lx0, lx1, min(s * 790.0, s * 1230.0), max(s * 790.0, s * 1230.0),
-           0.0, 5.0, shadow=False)
-    f.boxr("snack_back", "white", lx0, lx1, min(s * 1130.0, s * 1210.0), max(s * 1130.0, s * 1210.0),
-           5.0, 205.0)
+    """The snack kiosk SUGAR RIM on the head's north side. It stands at x 4420..5080,
+    y 320..740: moved 670 east and 470 south from its first spot, which put its counter,
+    stools and floor through the wheel's north support pad, leg, bolts and stool line.
+    Clear of the support pad (40 cm), the east lamp line (40 cm) and the waiting canopy."""
+    x0, x1 = 4420.0, 5080.0
+    y0, y1 = 320.0, 740.0
+    xm = (x0 + x1) / 2.0
+    f.boxr("snack_floor", "stone", x0, x1, y0, y1, 0.0, 5.0, shadow=False)
+    f.boxr("snack_back", "white", x0, x1, y1 - 80.0, y1, 5.0, 205.0)
+    f.boxr("snack_toekick", "darkmetal", x0 + 10.0, x1 - 10.0, y1 - 86.0, y1 - 78.0, 5.0, 15.0)
     for z_top in (138.0, 178.0):
-        f.boxr("snack_shelf", "white", lx0 + 40.0, lx1 - 40.0,
-               min(s * 1105.0, s * 1130.0), max(s * 1105.0, s * 1130.0), z_top - 5.0, z_top)
-        for i, lx in enumerate(range(int(lx0 + 80.0), int(lx1 - 70.0), 55)):
+        f.boxr("snack_shelf", "white", x0 + 40.0, x1 - 40.0, y1 - 105.0, y1 - 80.0, z_top - 5.0, z_top)
+        for i, lx in enumerate(range(int(x0 + 80.0), int(x1 - 70.0), 55)):
             mat_key = ("glass", "glowwarm", "white")[i % 3]
             key = ("bottle_glass", "bottle_warm", "bottle_white")[i % 3]
-            f.cylv(key, mat_key, float(lx), s * 1116.0, z_top, z_top + 28.0, 6.0)
-            f.cylv(key, mat_key, float(lx), s * 1116.0, z_top + 28.0, z_top + 37.0, 2.3)
-    f.boxr("snack_menu", "white", lx0 + 60.0, lx0 + 300.0,
-           min(s * 1122.0, s * 1130.0), max(s * 1122.0, s * 1130.0), 118.0, 192.0, shadow=False)
+            f.cylv(key, mat_key, float(lx), y1 - 92.0, z_top, z_top + 28.0, 6.0)
+            f.cylv(key, mat_key, float(lx), y1 - 92.0, z_top + 28.0, z_top + 37.0, 2.3)
+    f.boxr("snack_menu", "white", x0 + 60.0, x0 + 300.0, y1 - 108.0, y1 - 100.0, 118.0, 192.0, shadow=False)
     for i, zc in enumerate((168.0, 150.0, 132.0)):
-        f.boxr("snack_menu_line", "black", lx0 + 85.0, lx0 + 275.0 - i * 30.0,
-               min(s * 1118.0, s * 1123.0), max(s * 1118.0, s * 1123.0), zc - 3.0, zc + 3.0, shadow=False)
-    f.boxr("snack_counter", "black", lx0 + 20.0, lx1 - 20.0,
-           min(s * 805.0, s * 875.0), max(s * 805.0, s * 875.0), 5.0, 100.0)
-    f.boxr("snack_top", "stone", lx0 + 10.0, lx1 - 10.0,
-           min(s * 795.0, s * 895.0), max(s * 795.0, s * 895.0), 100.0, 110.0)
-    f.seg("snack_footrail", "steel", (lx0 + 40.0, s * 772.0, 28.0), (lx1 - 40.0, s * 772.0, 28.0), 4.0)
-    for lx in (3880.0, 4080.0, 4280.0):
-        stool_at(f, lx, s * 735.0)
-        f.seg("snack_rail_bracket", "steel", (lx, s * 815.0, 28.0), (lx, s * 772.0, 28.0), 3.0)
-    for lx in (3850.0, 4200.0):
-        f.cylv("bottle_glass", "glass", lx, s * 845.0, 110.0, 138.0, 6.0)
-        f.cylv("bottle_glass", "glass", lx, s * 845.0, 138.0, 147.0, 2.3)
-    f.boxc("snack_napkins", "white", 4020.0, s * 845.0, 122.0, 34.0, 24.0, 24.0)
-    for lx in (3780.0, 4420.0):
-        for ly in (s * 830.0, s * 1180.0):
+        f.boxr("snack_menu_line", "black", x0 + 85.0, x0 + 275.0 - i * 30.0,
+               y1 - 112.0, y1 - 107.0, zc - 3.0, zc + 3.0, shadow=False)
+    f.boxr("snack_counter", "black", x0 + 20.0, x1 - 20.0, y0 + 15.0, y0 + 85.0, 5.0, 100.0)
+    f.boxr("snack_top", "stone", x0 + 10.0, x1 - 10.0, y0 + 5.0, y0 + 95.0, 100.0, 110.0)
+    f.seg("snack_footrail", "brushed", (x0 + 40.0, y0 - 18.0, 28.0), (x1 - 40.0, y0 - 18.0, 28.0), 4.0)
+    for lx in (x0 + 130.0, x0 + 330.0, x0 + 530.0):
+        stool_at(f, lx, y0 - 55.0)
+        f.seg("snack_rail_bracket", "brushed", (lx, y0 + 15.0, 28.0), (lx, y0 - 18.0, 28.0), 3.0)
+    for lx in (x0 + 100.0, x0 + 450.0):
+        f.cylv("bottle_glass", "glass", lx, y0 + 50.0, 110.0, 138.0, 6.0)
+        f.cylv("bottle_glass", "glass", lx, y0 + 50.0, 138.0, 147.0, 2.3)
+    f.boxc("snack_napkins", "white", xm, y0 + 50.0, 122.0, 34.0, 24.0, 24.0)
+    for lx in (x0 + 30.0, x1 - 30.0):
+        for ly in (y0 + 30.0, y1 - 30.0):
             f.cylv("snack_post", "steel", lx, ly, 5.0, 290.0, 6.0)
-    for lx in (3780.0, 4420.0):
-        f.cylv("snack_post_flange", "steel", lx, s * 830.0, 110.0, 115.0, 11.0)
-        f.cylv("snack_post_flange", "steel", lx, s * 1180.0, 205.0, 211.0, 11.0)
-    f.boxr("snack_beam", "steel", lx0 + 20.0, lx1 - 20.0,
-           min(s * 815.0, s * 845.0), max(s * 815.0, s * 845.0), 282.0, 292.0)
-    f.boxr("snack_beam", "steel", lx0 + 20.0, lx1 - 20.0,
-           min(s * 1165.0, s * 1195.0), max(s * 1165.0, s * 1195.0), 282.0, 292.0)
-    x = lx0 + 30.0
-    while x < lx1 - 30.0:
-        f.boxr("snack_roof", "white", x, x + 36.0, min(s * 800.0, s * 1210.0), max(s * 800.0, s * 1210.0),
-               292.0, 300.0)
+    for lx in (x0 + 30.0, x1 - 30.0):
+        f.cylv("snack_post_flange", "brushed", lx, y0 + 30.0, 110.0, 115.0, 11.0)
+        f.cylv("snack_post_flange", "brushed", lx, y1 - 30.0, 205.0, 211.0, 11.0)
+    f.boxr("snack_beam", "steel", x0 + 20.0, x1 - 20.0, y0 + 15.0, y0 + 45.0, 282.0, 292.0)
+    f.boxr("snack_beam", "steel", x0 + 20.0, x1 - 20.0, y1 - 45.0, y1 - 15.0, 282.0, 292.0)
+    x = x0 + 30.0
+    while x < x1 - 30.0:
+        f.boxr("snack_roof", "white", x, x + 36.0, y0, y1, 292.0, 300.0)
         x += 45.0
-    f.boxr("snack_led", "glowwarm", lx0 + 40.0, lx1 - 40.0,
-           min(s * 818.0, s * 838.0), max(s * 818.0, s * 838.0), 276.0, 282.0, shadow=False)
-    f.boxr("snack_sign", "black", lx0 + 100.0, lx1 - 100.0,
-           min(s * 798.0, s * 812.0), max(s * 798.0, s * 812.0), 224.0, 282.0)
-    for lx in (3920.0, 4280.0):
-        f.boxr("snack_sign_rod", "steel", lx - 3.0, lx + 3.0,
-               min(s * 805.0, s * 830.0), max(s * 805.0, s * 830.0), 260.0, 292.0)
-    add_text(f, "snack", "SUGAR RIM", 4100.0, s * 794.0, 253.0, -s * 90.0, 34.0)
+    f.boxr("snack_led", "glowwarm", x0 + 40.0, x1 - 40.0, y0 + 20.0, y0 + 40.0, 276.0, 282.0, shadow=False)
+    f.boxr("snack_sign", "black", x0 + 80.0, x1 - 80.0, y0 - 2.0, y0 + 12.0, 224.0, 282.0)
+    for lx in (x0 + 140.0, x1 - 140.0):
+        f.boxr("snack_sign_rod", "steel", lx - 3.0, lx + 3.0, y0 + 5.0, y0 + 30.0, 260.0, 292.0)
+    add_text(f, "snack", "SUGAR RIM", xm, y0 - 4.0, 253.0, -90.0, 34.0)
     bump("snack_kiosks")
-    log("snack kiosk SUGAR RIM: head north side, counter, stools, pergola, sign")
+    log("snack kiosk SUGAR RIM: head north side x %.0f..%.0f y %.0f..%.0f (moved east and south "
+        "off the wheel support pad), counter, stools, pergola, sign" % (x0, x1, y0, y1))
 
 
 # ------------------------------------------------------------------ furniture
 def planter(f, lx, ly):
-    """A stone planter with soil, one palm and two shrubs."""
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - 150.0, lx + 150.0, ly - 150.0, ly - 136.0),
-            (lx - 150.0, lx + 150.0, ly + 136.0, ly + 150.0),
-            (lx - 150.0, lx - 136.0, ly - 136.0, ly + 136.0),
-            (lx + 136.0, lx + 150.0, ly - 136.0, ly + 136.0)):
-        f.boxr("planter_wall", "stone", lx0, lx1, ly0, ly1, 0.0, 52.0)
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - 158.0, lx + 158.0, ly + 136.0, ly + 158.0),
-            (lx - 158.0, lx + 158.0, ly - 158.0, ly - 136.0),
-            (lx - 158.0, lx - 136.0, ly - 136.0, ly + 136.0),
-            (lx + 136.0, lx + 158.0, ly - 136.0, ly + 136.0)):
-        f.boxr("planter_cap", "stone", lx0, lx1, ly0, ly1, 52.0, 58.0)
-    f.boxr("planter_soil", "soil", lx - 136.0, lx + 136.0, ly - 136.0, ly + 136.0, 42.0, 50.0, shadow=False)
+    """A turned stone planter with soil, one palm and two shrubs: the lathe-turned
+    SM_Lifex_RoundPlanter when it loads, else the square stone planter."""
     yaw = float(int(abs(lx) * 7 + abs(ly) * 13) % 360)
+    if MESH.get(ROUND_PLANTER):
+        s = 1.6
+        f.mesh("planter_pot", "stone", ROUND_PLANTER, lx, ly, 0.0, sx=s, sy=s, sz=s)
+        rim = 50.0 * s
+        f.cylv("planter_soil", "soil", lx, ly, rim - 4.0, rim, 61.0 * s - 12.0)
+        z0 = rim
+    else:
+        for (lx0, lx1, ly0, ly1) in (
+                (lx - 150.0, lx + 150.0, ly - 150.0, ly - 136.0),
+                (lx - 150.0, lx + 150.0, ly + 136.0, ly + 150.0),
+                (lx - 150.0, lx - 136.0, ly - 136.0, ly + 136.0),
+                (lx + 136.0, lx + 150.0, ly - 136.0, ly + 136.0)):
+            f.boxr("planter_wall", "stone", lx0, lx1, ly0, ly1, 0.0, 52.0)
+        for (lx0, lx1, ly0, ly1) in (
+                (lx - 158.0, lx + 158.0, ly + 136.0, ly + 158.0),
+                (lx - 158.0, lx + 158.0, ly - 158.0, ly - 136.0),
+                (lx - 158.0, lx - 136.0, ly - 136.0, ly + 136.0),
+                (lx + 136.0, lx + 158.0, ly - 136.0, ly + 136.0)):
+            f.boxr("planter_cap", "stone", lx0, lx1, ly0, ly1, 52.0, 58.0)
+        f.boxr("planter_soil", "soil", lx - 136.0, lx + 136.0, ly - 136.0, ly + 136.0, 42.0, 50.0, shadow=False)
+        z0 = 50.0
     wx, wy = f.pt(lx, ly)
-    f.b.add("palm", PALM, None, xform(wx, wy, f.oz + 50.0, yaw=yaw, sx=0.95, sy=0.95, sz=0.95))
+    f.b.add("palm", PALM, None, xform(wx, wy, f.oz + z0, yaw=yaw, sx=0.95, sy=0.95, sz=0.95))
     for off in (-75.0, 75.0):
         sx_, sy_ = f.pt(lx + off, ly)
-        f.b.add("shrub", SHRUB, None, xform(sx_, sy_, f.oz + 50.0, yaw=yaw + off, sx=0.8, sy=0.8, sz=0.8))
+        f.b.add("shrub", SHRUB, None, xform(sx_, sy_, f.oz + z0, yaw=yaw + off, sx=0.8, sy=0.8, sz=0.8))
     bump("planters")
 
 
@@ -985,7 +1162,7 @@ def build_lights_queue(f):
     add_light(f, "midstem", 1400.0, 0.0, 300.0, 60.0, 1000.0)
     add_light(f, "wheel", WHEEL_LX, 0.0, 1400.0, 60.0, 1200.0, color=(220, 235, 255))
     add_light(f, "queue", 2950.0, -800.0, 260.0, 55.0, 900.0)
-    add_light(f, "snack", 4100.0, 1000.0, 240.0, 55.0, 900.0)
+    add_light(f, "snack", 4750.0, 530.0, 240.0, 55.0, 900.0)
     add_light(f, "head_east", 4950.0, 0.0, 280.0, 55.0, 1000.0)
     add_light(f, "kiosk", 2950.0, 150.0, 260.0, 50.0, 800.0)
 
@@ -1067,6 +1244,8 @@ def run():
             missing.append("%s: %s" % (what, path))
     if missing:
         raise RuntimeError("missing assets on main (RULES.md checklist 8): " + ", ".join(missing))
+
+    load_real_meshes()
 
     prior = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in prior:
