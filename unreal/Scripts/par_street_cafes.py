@@ -5,6 +5,32 @@ SWARM.md table row 584, word for word:
 tables and woven chairs facing the street, planters, heaters, menus on stands | `pscfx_` |
 `City/Paradise/StreetCafes` |  | open |"
 
+Photoreal pass (job 621, Dec 13), edited in place - same `pscfx_` prefix, same `City/Paradise/
+StreetCafes` folder, same terrace positions. SWARM.md row 621, word for word: "Photoreal pass on
+par_street_cafes.py (job 584) by a different AI family from its author (Muse Ember; Muse Spark and
+Muse Ember are one family, so not a Muse worker), edits that script". What changed:
+- Real meshes instead of engine-shape furniture: the OldTown hangout kit's chair frame and pad,
+  long stone planter with its soil and clipped shrub, and festoon bulb (the round bistro table
+  stays built - it is a small marble-topped cafe table, and the kit's dining table is a wide one
+  that the chairs would run into). Each mesh is placed at its own native pivot and, where it has
+  to fit an old piece, scaled from its own bounding box read at load (logged); the built pieces
+  stay as fallbacks when a mesh is missing, so the script still runs on any checkout.
+- Awning rebuilt with real construction: a turned base and brass finial on every post, brass
+  collars, rafters under the fabric, a brass hem bar, and a striped valance with a scalloped hem
+  instead of one flat colour band. The pad is a three-course stepped stone edge
+  (base, border course, field) instead of two strips lying on its top, which the post base plates
+  ran through.
+- Lit glass: each terrace ends in a glass wind screen with brass posts, a brass top rail and a warm
+  light strip under the glass; the patio heater's burner is a glass tube with a flame inside.
+- Materials: the StreetLife paver field/border set on the pad, marble for the table top, the warm
+  disc lens and amber bulb for light fittings, glass for the screens. All existing project assets.
+- Bugs fixed: the flower trough's end rims were built crosswise (10 x 24 instead of 24 x 10); the
+  heater reflectors ran through the rear awning posts (heaters moved inward along the terrace, and
+  the move is logged); the menu boards sank 1 cm below the pad top; the planter flowers floated
+  12 cm over the soil; the chair fallback's seat edge had its two plan sizes swapped (now a round
+  seat).
+- No browns: the woven chair fallback is cream, not rattan; the kit chair's pad is its own fabric.
+
 Governing rules (RULES.md "City build-out rules" and SWARM.md Wave 2 / utopia notes): additions only,
 never move, hide or delete anything already built; the only actors destroyed are this job's own
 `pscfx_` prefix at the start of the run; check every spot with `city_clear.Clearance` before placing
@@ -28,24 +54,29 @@ the spot is skipped and logged. Terraces stay on the block-side strip of the 5 m
 (2.3 m deep against the block line, 2.1 m of clear walk left at the kerb), stop 6.5 m short of
 every junction, and never enter the River Walk keep-out or Ryan's protected tower plot.
 
-What it builds (label prefix pscfx_, folder City/Paradise/StreetCafes, existing materials and
-engine shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
+What it builds (label prefix pscfx_, folder City/Paradise/StreetCafes, existing materials, engine
+shapes and existing kit meshes only, no new assets, nothing hidden, nothing removed except its own
+prefix):
 - Up to 22 Parisian cafe terraces (at most two per pavement side), round-robin across the
   boulevards so they spread along every one instead of filling the first street; each side is
   scanned from its downtown end outward, where the shopfronts already stand. Each terrace:
-  - a pale paved pad with stone border strips, sunk into the sidewalk grade so a pitched
+  - a pale paved pad with a stepped stone edge, sunk into the sidewalk grade so a pitched
     pavement never leaves a gap under it;
   - a striped awning (cream and deep green / red / teal / navy stripes, cycling) on four black
-    posts with brass collars: side and front beams under the fabric, a valance on the street
-    edge with the cafe's invented name lit on it, and a row of warm festoon bulbs under the
-    front beam;
-  - three small round marble tables, each with two woven rattan bistro chairs pulled up on the
-    block side and facing the street (the classic Paris row: chair behind its table, both
-    turned to the boulevard), an espresso cup and saucer and a tiny vase on every table;
+    posts with brass collars and finials: side and front beams under the fabric, rafters, a brass
+    hem bar, a striped valance with a scalloped hem on the street edge carrying the cafe's
+    invented name lit on it, and a row of warm festoon bulbs under the front beam;
+  - three small round marble tables, each with two woven bistro chairs pulled up on the
+    block-side and facing the street (the classic Paris row: chair behind its table, both
+    turned to the boulevard), two espresso cups and saucers and a tiny vase on every table;
   - two stone flower planters along the street edge between the tables (soil, clipped green
     shrubs, white and gold flowers);
-  - two mushroom patio heaters at the back corners (black pole and reflector, warm glow disc);
-  - an A-frame menu stand at the front corner facing the street (cream panel, dark menu lines);
+  - two mushroom patio heaters at the back corners (black pole and reflector, glass burner
+    tube with a warm flame inside);
+  - an A-frame menu stand at the front corner facing the street (cream panel, dark menu lines,
+    thin glass cover);
+  - two glass wind screens at the terrace ends (brass posts and top rail, a warm strip under
+    the glass);
   - one warm shadowless point light under the awning.
 Every footprint is checked with `city_clear.Clearance` before anything is built there and claimed
 after. Blocked, steep or ungrounded spots are skipped and logged. Repeated parts are instanced
@@ -83,16 +114,17 @@ SPHERE = "/Engine/BasicShapes/Sphere"
 SF = "/Game/City/Storefronts/"
 SFM = SF + "MI/"
 LX = "/Game/City/StreetLife/"
+OT = "/Game/City/Hangout/OldTown/"
 # Existing materials only, first choice first. Every path was checked against unreal/Content on this
 # branch. A key with no loadable path stops the run before anything is destroyed (RULES.md item 8).
 MATS = {
-    "paving": [SFM + "MI_SF_Paving", "/Game/City/Plazas/M_PLZ_Stone"],
+    "paving": [LX + "M_Lifex_PaverField", SFM + "MI_SF_Paving", "/Game/City/Plazas/M_PLZ_Stone"],
+    "border": [LX + "M_Lifex_PaverBorder", SFM + "MI_SF_PaleStone"],
     "stone": [SFM + "MI_SF_PaleStone", LX + "M_Lifex_TableTop"],
-    "table_top": [LX + "M_Lifex_TableTop", SFM + "MI_SF_PaleStone"],
+    "marble": ["/Game/City/Plazas/M_PLZ_White", LX + "M_Lifex_TableTop"],
     "black": [SFM + "MI_SF_BlackMetal", LX + "M_Lifex_Black"],
     "steel": [LX + "M_Lifex_BrushedSteel", SFM + "MI_SF_BlackMetal"],
     "brass": [SFM + "MI_SF_BrassGold"],
-    "rattan": [LX + "M_Lifex_Rattan", LX + "M_Lifex_TableTop"],
     "cream": [SFM + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
     "awn_red": [LX + "M_Lifex_AwningRed", LX + "M_Lifex_UmbNavy"],
     "awn_teal": [LX + "M_Lifex_AwningTeal", LX + "M_Lifex_UmbSage"],
@@ -105,10 +137,28 @@ MATS = {
     "flower_g": [LX + "M_Lifex_FlowerGold"],
     "glow": ["/Game/City/Signage/M_SGN_GlowWarm", LX + "M_Lifex_BulbWarm"],
     "bulb": [LX + "M_Lifex_BulbWarm", "/Game/City/Signage/M_SGN_GlowWarm"],
+    "bulb_amber": [LX + "M_Lifex_BulbAmber", LX + "M_Lifex_BulbWarm"],
     "cup": [LX + "M_Lifex_UmbCream", LX + "M_Lifex_TableTop"],
+    "glass": [SFM + "MI_SF_Glass", LX + "M_Lifex_UplightLens"],
+    "warmdisc": [SFM + "MI_SF_WarmDisc", LX + "M_Lifex_BulbWarm"],
 }
 TEXT_NEON = "/Game/City/Storefronts/M_SF_TextNeon"
 TEXT_PLAIN = "/Game/City/Storefronts/M_SF_Text"
+
+# Real project meshes (the OldTown hangout kit and friends) that replace the engine-shape furniture.
+# Every path exists on this branch; each is loaded at run time and a missing one only drops that piece
+# to its built fallback (never stops the run).
+KIT = {
+    "chair_frame": OT + "SM_Hotx_chair_frame",
+    "chair_pad": OT + "SM_Hotx_chair_pad",
+    "planter": OT + "SM_Hotx_planter_long_stone",
+    "planter_soil": OT + "SM_Hotx_planter_long_soil",
+    "planter_shrub": OT + "SM_Hotx_planter_long_shrub",
+    "bulb": OT + "SM_Hotx_bulb",
+}
+KM = {}       # kit key -> mesh path (only the meshes that loaded)
+KD = {}       # kit key -> (size x, size y, size z, top z) from the mesh's own bounds
+KS = {}       # kit key -> scale (only where a piece has to fit an old footprint)
 
 # Invented cafe names (flowers, birds and plain French words; no real brands). At most 22 cafes are
 # ever built, one name each.
@@ -134,6 +184,11 @@ STEP_PLACED = 1300.0      # next try centre after a cafe (800 terrace + 500 clea
 TRIES_PER_TURN = 50
 MAX_ATTEMPTS = 4000
 PAD_T = 7.0               # pad top, cm over the highest ground sample (the frame datum)
+
+# HEATER: its fixed offset from the terrace centre. It was (-78, +-375), where its reflector
+# cap (r 28) ran through the rear awning posts at (-104, +-368); the photoreal pass moves it in to
+# (-62, +-340), clear of the post and the end wind screen, and logs the move.
+HEATER_LX, HEATER_LY = -62.0, 340.0
 
 # Sidewalk / street-slab actor label prefixes (jobs 15, 34, ring2_roads, ring3_roads_r). A terrace
 # sample must stand on one of the walk prefixes; the surface prefixes also cover the street-slab
@@ -164,6 +219,10 @@ def bump(key, n=1):
     COUNT[key] = COUNT.get(key, 0) + n
 
 
+def clamp(v, lo, hi):
+    return max(lo, min(hi, v))
+
+
 def load_materials():
     """Existing materials only, first choice first. A missing key stops the run before anything is
     destroyed (RULES.md checklist item 8)."""
@@ -183,6 +242,33 @@ def load_materials():
         if unreal.load_asset(path) is None:
             raise RuntimeError(f"missing engine mesh (should always exist): {path}")
     log(f"materials: {len(M)} existing assets loaded, none created")
+
+
+def load_kit():
+    """Load the real furniture meshes and read their own sizes. A missing mesh is logged and its
+    built fallback is used; it never stops the run."""
+    for key, path in KIT.items():
+        if not eal.does_asset_exist(path):
+            log(f"kit mesh {key}: {path} missing; the built fallback is used")
+            continue
+        mesh = unreal.load_asset(path)
+        if mesh is None:
+            log(f"kit mesh {key}: {path} did not load; the built fallback is used")
+            continue
+        KM[key] = path
+        try:
+            bb = mesh.get_bounding_box()
+            KD[key] = (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, bb.max.z)
+        except Exception as e:  # noqa: BLE001
+            log(f"kit mesh {key}: bounds not read ({e}); placed at scale 1")
+    # the long planter is fitted to the old trough's box: 170 long (mesh x), 32 wide, 45 tall
+    if "planter" in KD:
+        dx, dy, dz, _ = KD["planter"]
+        KS["planter"] = (clamp(170.0 / max(dx, 1.0), 0.2, 2.0),
+                         clamp(32.0 / max(dy, 1.0), 0.2, 2.0),
+                         clamp(45.0 / max(dz, 1.0), 0.2, 2.0))
+    log("kit meshes: " + (", ".join(sorted(KM)) or "none") +
+        ("; planter scale " + " x ".join(f"{v:.2f}" for v in KS["planter"]) if "planter" in KS else ""))
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -229,7 +315,7 @@ def ism_actor(label, mesh, mats, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("bulb", "glow", "glass", "lens")
+NO_SHADOW = ("bulb", "glow", "glass", "lens", "warmdisc")
 
 
 class Batch:
@@ -261,6 +347,13 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mesh, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) <= 0.01:
+            return
+        self._put(label, mesh, None, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -373,13 +466,26 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.box(label, mk, x, y, self.oz + zc, sx, sy, sz, self.yaw + yaw, pitch, roll)
 
-    def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None):
+    def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None, pitch=0.0, roll=0.0):
         x, y = self.world(lx, ly)
-        self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, 0.0, 0.0, ry)
+        self.b.cyl(label, mk, x, y, self.oz + (z0 + z1) / 2.0, z1 - z0, r, self.yaw, pitch, roll, ry)
+
+    def rod(self, label, mk, lx, ly, zc, length, r, pitch=0.0, roll=0.0):
+        """A cylinder of a given length centred at zc (pitch 90 = local x, roll 90 = local y)."""
+        x, y = self.world(lx, ly)
+        self.b.cyl(label, mk, x, y, self.oz + zc, length, r, self.yaw, pitch, roll)
 
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, label, key, lx, ly, z=0.0, yaw=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a loaded kit mesh; False when that mesh isn't in the project."""
+        if key not in KM:
+            return False
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, KM[key], x, y, self.oz + z, self.yaw + yaw, sx=sx, sy=sy, sz=sz)
+        return True
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -493,121 +599,186 @@ def build_module(B, fn, what):
 
 # ------------------------------------------------------------------ parts (all in a Frame, z from the frame)
 def bistro_chair(f, lx, ly):
-    """One woven rattan bistro chair facing the street (+lx): seat, three back slats on two stiles,
-    four black legs. f is the cafe frame; the chair stands on the pad top."""
+    """One bistro chair facing the street (+lx). The OldTown kit's chair frame and pad when they
+    load; else a built chair with round legs, a woven seat and a three-slat back. The chair stands
+    on the pad top."""
     cf = f.sub(lx, ly, dz=PAD_T)
+    if "chair_frame" in KM and "chair_pad" in KM:
+        cf.mesh("chair_frame", "chair_frame", 0.0, 0.0, 0.0)
+        cf.mesh("chair_pad", "chair_pad", 0.0, 0.0, 0.0)
+        bump("chairs")
+        return
     for dx in (-17.0, 17.0):
         for dy in (-18.0, 18.0):
-            cf.box("chair_leg", "black", dx, dy, 0.0, 42.0, 3.0, 3.0)
-    cf.box("chair_seat", "rattan", 0.0, 0.0, 42.0, 46.0, 42.0, 44.0)
-    cf.box("chair_seat_edge", "rattan", 0.0, 0.0, 46.0, 48.5, 44.0, 46.0)
+            cf.cyl("chair_leg", "black", dx, dy, 0.0, 42.0 if dx > 0 else 88.0, 1.3)
+    cf.cyl("chair_seat", "cream", 0.0, 0.0, 42.0, 46.0, 21.0, ry=19.0)
+    cf.cyl("chair_seat_edge", "cream", 0.0, 0.0, 46.0, 48.0, 20.0, ry=18.0)
     for dy in (-19.0, 19.0):
-        cf.box("chair_stile", "rattan", -20.0, dy, 48.5, 88.0, 4.0, 3.5)
+        cf.cyl("chair_stile", "cream", -20.0, dy, 46.0, 88.0, 1.8)
     for z0 in (56.0, 68.0, 80.0):
-        cf.box("chair_slat", "rattan", -20.0, 0.0, z0, z0 + 8.0, 4.0, 42.0)
-    cf.box("chair_toprail", "rattan", -20.0, 0.0, 85.0, 91.0, 5.0, 45.0)
+        cf.box("chair_slat", "cream", -20.0, 0.0, z0, z0 + 8.0, 3.6, 42.0)
+    cf.cyl("chair_toprail", "cream", -20.0, 0.0, 86.0, 91.0, 2.6, ry=22.0)
+    cf.rod("chair_footrail", "brass", -14.0, 0.0, 16.0, 36.0, 1.0, roll=90.0)
     bump("chairs")
 
 
 def bistro_table(f, lx, ly):
-    """One small round marble cafe table with a pedestal, on the pad top: espresso cup and saucer,
-    a tiny vase with a leaf."""
+    """One small round marble cafe table with its dressing: a weighted foot, a turned pedestal with
+    a brass collar, a marble top with a brass rim, an espresso cup and saucer and a tiny vase."""
     tf = f.sub(lx, ly, dz=PAD_T)
+    top = 72.0
     tf.cyl("table_foot", "black", 0.0, 0.0, 0.0, 3.0, 22.0)
     tf.cyl("table_stem", "black", 0.0, 0.0, 3.0, 68.0, 3.0)
     tf.cyl("table_collar", "brass", 0.0, 0.0, 60.0, 66.0, 5.0)
-    tf.cyl("table_top", "table_top", 0.0, 0.0, 68.0, 72.0, 36.0)
+    tf.cyl("table_top", "marble", 0.0, 0.0, 68.0, 72.0, 36.0)
     tf.cyl("table_rim", "brass", 0.0, 0.0, 67.0, 68.5, 36.5)
-    tf.cyl("saucer", "cup", -10.0, -12.0, 72.0, 73.0, 6.5)
-    tf.cyl("cup", "cup", -10.0, -12.0, 73.0, 78.0, 3.8)
-    tf.cyl("coffee", "black", -10.0, -12.0, 77.5, 78.4, 3.0)
-    tf.cyl("vase", "awn_teal", 12.0, 14.0, 72.0, 79.0, 2.2)
-    tf.ell("vase_leaf", "leaf", 12.0, 14.0, 82.0, 4.0, 4.0, 5.0)
+    for dy in (-12.0, 16.0):
+        tf.cyl("saucer", "cup", -10.0, dy, top, top + 0.8, 6.5)
+        tf.cyl("cup", "cup", -10.0, dy, top + 0.8, top + 5.8, 3.8)
+        tf.cyl("coffee", "black", -10.0, dy, top + 5.3, top + 6.2, 3.0)
+    tf.cyl("vase", "awn_teal", 12.0, 14.0, top, top + 7.0, 2.2)
+    tf.ell("vase_leaf", "leaf", 12.0, 14.0, top + 10.0, 4.0, 4.0, 5.0)
     bump("tables")
 
 
 def flower_planter(f, lx, ly):
-    """A stone flower trough on the pad top: four walls and a rim round a soil bed (soil top 5 cm
-    below the wall top), clipped shrubs and white/gold flowers on it."""
+    """A stone flower trough on the pad top. The OldTown kit's long planter, soil and clipped shrub
+    when they load (fitted to the old trough's box); else four walls and a rim round a soil bed
+    (soil top below the rim), with clipped shrubs and white/gold flowers sitting on it."""
     pf = f.sub(lx, ly, dz=PAD_T)
+    if "planter" in KS and all(k in KM for k in ("planter", "planter_soil", "planter_shrub")):
+        sx, sy, sz = KS["planter"]
+        pf.mesh("planter_stone", "planter", 0.0, 0.0, 0.0, yaw=90.0, sx=sx, sy=sy, sz=sz)
+        pf.mesh("planter_soil", "planter_soil", 0.0, 0.0, 0.0, yaw=90.0, sx=sx, sy=sy, sz=sz)
+        pf.mesh("planter_shrub", "planter_shrub", 0.0, 0.0, 0.0, yaw=90.0, sx=sx, sy=sy, sz=sz)
+        bump("planters")
+        return
     for dx in (-13.0, 13.0):
-        pf.box("trough_wall", "planter", dx, 0.0, 2.0, 44.0, 6.0, 170.0)
+        pf.box("trough_wall", "planter", dx, 0.0, 3.0, 44.0, 6.0, 170.0)
         pf.box("trough_rim", "planter", dx, 0.0, 44.0, 50.0, 10.0, 178.0)
     for dy in (-82.0, 82.0):
-        pf.box("trough_wall", "planter", 0.0, dy, 2.0, 44.0, 20.0, 6.0)
-        pf.box("trough_rim", "planter", 0.0, dy, 44.0, 50.0, 10.0, 24.0)
+        pf.box("trough_wall", "planter", 0.0, dy, 3.0, 44.0, 20.0, 6.0)
+        pf.box("trough_rim", "planter", 0.0, dy, 44.0, 50.0, 24.0, 10.0)   # was 10 x 24: crosswise
     pf.box("trough_plinth", "planter", 0.0, 0.0, 0.0, 3.0, 36.0, 182.0)
-    pf.box("trough_soil", "soil", 0.0, 0.0, 38.0, 45.0, 20.0, 158.0)
+    pf.box("trough_soil", "soil", 0.0, 0.0, 40.0, 45.0, 20.0, 158.0)
     for dy in (-52.0, 0.0, 52.0):
-        pf.ell("trough_shrub", "leaf", 0.0, dy, 56.0, 14.0, 27.0, 18.0)
+        pf.ell("trough_shrub", "leaf", 0.0, dy, 52.0, 14.0, 27.0, 15.0)
+        pf.ell("trough_shrub_b", "leaf", 6.0, dy + 13.0, 56.0, 10.0, 18.0, 11.0)
     for i, dy in enumerate((-64.0, -26.0, 26.0, 64.0)):
         pf.ell("trough_flower", "flower_w" if i % 2 == 0 else "flower_g",
-               -6.0 if i % 2 == 0 else 6.0, dy, 62.0, 6.0, 6.0, 5.0)
+               -6.0 if i % 2 == 0 else 6.0, dy, 47.0, 6.0, 6.0, 4.0)
     bump("planters")
 
 
 def patio_heater(f, lx, ly):
-    """A mushroom patio heater on the pad top: weighted base, black pole, steel burner, dark
-    reflector cap and a warm glow disc under it."""
+    """A mushroom patio heater on the pad top: weighted base, black pole with a brass collar, steel
+    burner, a glass burner tube with a warm flame inside, a dark reflector cap and a brass finial."""
     hf = f.sub(lx, ly, dz=PAD_T)
-    hf.cyl("heater_base", "black", 0.0, 0.0, 0.0, 4.0, 16.0)
-    hf.cyl("heater_pole", "black", 0.0, 0.0, 4.0, 150.0, 2.2)
-    hf.cyl("heater_burner", "steel", 0.0, 0.0, 142.0, 158.0, 7.0)
-    hf.cyl("heater_glow", "glow", 0.0, 0.0, 158.0, 161.0, 15.0)
-    hf.ell("heater_cap", "black", 0.0, 0.0, 168.0, 28.0, 28.0, 9.0)
-    hf.cyl("heater_finial", "brass", 0.0, 0.0, 174.0, 180.0, 3.5)
+    hf.cyl("heater_base", "black", 0.0, 0.0, 0.0, 5.0, 18.0)
+    hf.cyl("heater_base_rim", "steel", 0.0, 0.0, 5.0, 7.5, 14.0)
+    hf.cyl("heater_pole", "black", 0.0, 0.0, 7.5, 132.0, 2.0)
+    hf.cyl("heater_collar", "brass", 0.0, 0.0, 62.0, 66.0, 3.4)
+    hf.cyl("heater_burner", "steel", 0.0, 0.0, 132.0, 142.0, 6.0)
+    hf.cyl("heater_glass", "glass", 0.0, 0.0, 142.0, 168.0, 5.0)
+    hf.ell("heater_flame", "glow", 0.0, 0.0, 155.0, 2.4, 2.4, 11.0)
+    for k in range(3):
+        a = math.radians(120.0 * k)
+        hf.cyl("heater_cage", "black", 5.3 * math.cos(a), 5.3 * math.sin(a), 142.0, 168.0, 0.5)
+    hf.cyl("heater_cap_under", "steel", 0.0, 0.0, 168.0, 170.0, 15.0)
+    hf.ell("heater_cap_glow", "glow", 0.0, 0.0, 170.2, 12.0, 12.0, 1.6)
+    hf.ell("heater_cap", "black", 0.0, 0.0, 177.0, 28.0, 28.0, 9.0)
+    hf.cyl("heater_finial", "brass", 0.0, 0.0, 184.0, 190.0, 3.0)
     bump("heaters")
 
 
 def menu_stand(f, lx, ly):
-    """An A-frame menu stand facing the street (+lx): two board panels meeting at a hinge bar, a
-    cream panel on the street face with dark menu lines pitched flush with the board."""
+    """An A-frame menu stand facing the street (+lx): two black boards meeting at a brass hinge,
+    brass feet and a chain, a cream panel on the street face with dark menu lines pitched flush
+    with the board, and a thin glass cover over the panel."""
     mf = f.sub(lx, ly, dz=PAD_T)
-    mf.boxc("menu_board_front", "black", 12.0, 0.0, 43.0, 3.0, 58.0, 88.0, pitch=12.0)
-    mf.boxc("menu_board_back", "black", -12.0, 0.0, 43.0, 3.0, 58.0, 88.0, pitch=-12.0)
-    mf.boxc("menu_hinge", "brass", 0.0, 0.0, 85.0, 5.0, 62.0, 5.0)
-    # cream panel proud of the front board's face (board centre (12,43), face dir (cos12, sin12) in (lx,z))
-    pcx, pcz = 12.0 + 2.2 * math.cos(math.radians(12.0)), 43.0 + 2.2 * math.sin(math.radians(12.0))
+    for sx in (-16.0, 16.0):
+        mf.ell("menu_foot", "brass", sx, 0.0, 2.6, 3.2, 3.2, 2.6)
+    mf.boxc("menu_board_front", "black", 12.0, 0.0, 47.0, 3.0, 58.0, 88.0, pitch=12.0)
+    mf.boxc("menu_board_back", "black", -12.0, 0.0, 47.0, 3.0, 58.0, 88.0, pitch=-12.0)
+    mf.boxc("menu_hinge", "brass", 0.0, 0.0, 89.0, 5.0, 62.0, 5.0)
+    for k in range(4):
+        mf.ell("menu_chain", "brass", -5.4 + 3.6 * k, 0.0, 32.0, 2.2, 2.5, 1.2)
+    # cream panel proud of the front board's face (board centre (12,47), face dir (cos12, sin12) in (lx,z))
+    pcx, pcz = 12.0 + 2.2 * math.cos(math.radians(12.0)), 47.0 + 2.2 * math.sin(math.radians(12.0))
     mf.boxc("menu_panel", "cream", pcx, 0.0, pcz, 1.2, 50.0, 74.0, pitch=12.0)
     for h in (-24.0, -8.0, 8.0, 24.0):
         lx2 = pcx + 1.1 * math.cos(math.radians(12.0)) - h * math.sin(math.radians(12.0))
         lz2 = pcz + 1.1 * math.sin(math.radians(12.0)) + h * math.cos(math.radians(12.0))
         mf.boxc("menu_line", "black", lx2, 0.0, lz2, 0.8, 38.0, 2.2, pitch=12.0)
+    mf.boxc("menu_glass", "glass", pcx + 0.9, 0.0, pcz, 0.4, 46.0, 70.0, pitch=12.0)
+    for h in (-33.0, 33.0):
+        lx2 = pcx + 0.9 * math.cos(math.radians(12.0)) - h * math.sin(math.radians(12.0))
+        lz2 = pcz + 0.9 * math.sin(math.radians(12.0)) + h * math.cos(math.radians(12.0))
+        mf.boxc("menu_glass_frame", "brass", lx2, 0.0, lz2, 0.8, 48.0, 1.6, pitch=12.0)
     bump("menu stands")
+
+
+def wind_screen(f, ly):
+    """A low glass wind screen at a terrace end: brass posts and top rail, a black shoe, and a warm
+    light strip under the glass (lit glass)."""
+    wf = f.sub(0.0, ly, dz=PAD_T)
+    for lx in (-100.0, 100.0):
+        wf.cyl("ws_base", "black", lx, 0.0, 0.0, 3.0, 5.5)
+        wf.cyl("ws_post", "brass", lx, 0.0, 3.0, 128.0, 2.0)
+        wf.ell("ws_finial", "brass", lx, 0.0, 130.0, 2.6, 2.6, 3.0)
+    wf.box("ws_shoe", "black", 0.0, 0.0, 3.0, 7.0, 200.0, 4.0)
+    wf.box("ws_led", "bulb", 0.0, 0.0, 7.0, 8.0, 190.0, 0.8)
+    wf.box("ws_glass", "glass", 0.0, 0.0, 8.0, 124.0, 196.0, 1.4)
+    wf.box("ws_toprail", "brass", 0.0, 0.0, 124.0, 128.0, 202.0, 3.6)
+    bump("wind screens")
 
 
 def cafe_terrace(f, name, colour_mk, skirt):
     """One Parisian cafe terrace in frame f (lx toward the street, ly along it, z from the highest
     sidewalk sample). skirt is how far the pad reaches below that datum (the lowest sample)."""
-    # paved pad: top at PAD_T over the datum, skirted down past the lowest ground sample
-    f.box("cafe_pad", "paving", 0.0, 0.0, skirt, PAD_T, 230.0, TERRACE_LEN)
-    for lx in (-108.0, 108.0):
-        f.box("pad_border", "stone", lx, 0.0, PAD_T, PAD_T + 1.2, 14.0, TERRACE_LEN - 20.0)
-    # awning posts on the pad (front pair shorter: the fabric slopes down toward the street)
+    # paved pad: three stepped courses (stone base, border, paver field), the field top at PAD_T
+    f.box("cafe_pad", "stone", 0.0, 0.0, skirt, PAD_T - 3.4, 230.0, TERRACE_LEN)
+    f.box("pad_edge", "border", 0.0, 0.0, PAD_T - 3.4, PAD_T - 0.8, 228.0, TERRACE_LEN)
+    f.box("pad_field", "paving", 0.0, 0.0, PAD_T - 0.8, PAD_T, 222.0, TERRACE_LEN)
+    # awning posts: base plate, turned foot, slim shaft, brass collar and finial
     for lx, top in ((104.0, 256.0), (-104.0, 290.0)):
         for ly in (-368.0, 368.0):
-            f.cyl("awn_base", "black", lx, ly, PAD_T, PAD_T + 3.0, 9.0)
-            f.cyl("awn_post", "black", lx, ly, PAD_T, top, 2.5)
-    for ly in (-368.0, 368.0):
-        f.cyl("awn_collar", "brass", 104.0, ly, 196.0, 200.0, 4.0)
-    # beams under the fabric edges
-    f.box("awn_beam_front", "black", 112.0, 0.0, 256.0, 262.0, 6.0, TERRACE_LEN - 20.0)
-    f.box("awn_beam_back", "black", -112.0, 0.0, 290.0, 296.0, 6.0, TERRACE_LEN - 20.0)
-    for ly in (-380.0, 380.0):
+            f.box("awn_plate", "black", lx, ly, PAD_T, PAD_T + 1.6, 15.0, 15.0)
+            f.cyl("awn_base", "black", lx, ly, PAD_T + 1.6, PAD_T + 9.0, 6.5)
+            f.cyl("awn_post", "black", lx, ly, PAD_T + 9.0, top, 2.2)
+            f.cyl("awn_collar", "brass", lx, ly, top - 9.0, top - 5.0, 3.4)
+            f.ell("awn_finial", "brass", lx, ly, top + 3.0, 3.2, 3.2, 4.0)
+            # bracket from the post top out to the beam it carries
+            f.box("awn_bracket", "black", lx + (8.0 if lx > 0 else -8.0), ly, top - 2.5, top + 0.5, 16.0, 5.0)
+    # beams under the fabric edges, rafters between them
+    f.box("awn_beam_front", "black", 112.0, 0.0, 256.0, 262.0, 6.0, TERRACE_LEN - 16.0)
+    f.box("awn_beam_back", "black", -112.0, 0.0, 290.0, 296.0, 6.0, TERRACE_LEN - 16.0)
+    for ly in (-384.0, 384.0):
         f.boxc("awn_beam_side", "black", 0.0, ly, 276.0, 250.0, 6.0, 6.0, pitch=-8.2)
+    for ly in (-300.0, -150.0, 0.0, 150.0, 300.0):
+        f.boxc("awn_rafter", "black", 0.0, ly, 276.0, 246.0, 3.5, 3.5, pitch=-8.2)
     # striped fabric: eight 100 cm stripes across the 800 cm length, sloping down to the street
     for i in range(8):
         mk = "cream" if i % 2 == 0 else colour_mk
-        f.boxc("awning", mk, 0.0, -350.0 + 100.0 * i, 280.0, 252.0, 100.0, 3.0, pitch=-8.2)
-    # valance on the street edge with the lit name 1.5 cm proud of its face
-    f.box("awning_valance", colour_mk, 124.0, 0.0, 234.0, 262.0, 3.0, TERRACE_LEN)
-    f.box("valance_trim", "cream", 124.0, 0.0, 231.0, 234.0, 4.0, TERRACE_LEN)
+        f.boxc("awning", mk, 0.0, -350.0 + 100.0 * i, 280.0, 252.0, 100.0, 2.4, pitch=-8.2)
+    for ly in (-400.0, 400.0):
+        f.boxc("awn_sidehem", "cream", 0.0, ly, 280.0, 252.0, 4.0, 4.0, pitch=-8.2)
+    f.rod("awn_hem", "brass", 126.0, 0.0, 260.6, TERRACE_LEN - 8.0, 1.0, roll=90.0)
+    # striped valance on the street edge, scalloped, with the lit name on it
+    for i in range(8):
+        mk = "cream" if i % 2 == 0 else colour_mk
+        f.box("awning_valance", mk, 124.0, -350.0 + 100.0 * i, 234.0, 262.0, 2.4, 100.0)
+        for k in range(2):
+            f.ell("awn_scallop", mk, 125.0, -375.0 + 100.0 * i + 50.0 * k, 234.0, 1.4, 25.0, 8.0)
+    for ly in (-250.0, 0.0, 250.0):
+        f.cyl("awn_downlight", "warmdisc", 112.0, ly, 255.0, 256.0, 5.0)
     f.text("cafe_sign", name, 127.0, 0.0, 248.0, 23.0, (255, 214, 160))
     # festoon bulbs under the front beam
     for i in range(9):
         ly = -350.0 + 87.5 * i
         f.cyl("festoon_drop", "black", 112.0, ly, 248.0, 256.0, 0.6)
-        f.ell("festoon_bulb", "bulb", 112.0, ly, 245.0, 2.4, 2.4, 3.2)
+        if not f.mesh("festoon_bulb", "bulb", 112.0, ly, 244.0):
+            f.ell("festoon_bulb", "bulb_amber" if i % 3 == 0 else "bulb", 112.0, ly, 245.0, 2.4, 2.4, 3.2)
     # three bistro sets: two woven chairs on the block side facing the street, table in front
     for ly in (-260.0, 0.0, 260.0):
         bistro_table(f, 18.0, ly)
@@ -616,9 +787,11 @@ def cafe_terrace(f, name, colour_mk, skirt):
     # planters along the street edge, heaters at the back corners, menu stand at the front corner
     flower_planter(f, 96.0, -180.0)
     flower_planter(f, 96.0, 180.0)
-    patio_heater(f, -78.0, -375.0)
-    patio_heater(f, -78.0, 375.0)
+    patio_heater(f, HEATER_LX, -HEATER_LY)
+    patio_heater(f, HEATER_LX, HEATER_LY)
     menu_stand(f, 62.0, 330.0)
+    wind_screen(f, -396.0)
+    wind_screen(f, 396.0)
     f.light("cafe", 0.0, 0.0, 238.0, 350.0, 700.0)
     bump("cafes")
     bump("awnings")
@@ -778,10 +951,13 @@ def try_place(S, B, side, name, colour_mk):
 # ------------------------------------------------------------------ run
 def run():
     load_materials()  # before anything is destroyed: a missing material stops the run
+    load_kit()
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
     log(f"removed {len(gone)} old {P}* actors (no other actor touched)")
+    log(f"heater moved from (-78, +-375) to ({HEATER_LX:.0f}, +-{HEATER_LY:.0f}): its reflector ran through "
+        "the rear awning posts")
 
     streets = boulevards()
     if not streets:
