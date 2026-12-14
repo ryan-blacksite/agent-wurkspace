@@ -1,4 +1,4 @@
-"""par_sky_gardens: hanging sky gardens on downtown tower terraces (job 580 of the office swarm).
+"""par_sky_gardens: hanging sky gardens on downtown tower terraces (job 580 of the office swarm; photoreal pass job 617).
 
 SWARM.md job 580, word for word:
 "Hanging sky gardens on downtown tower terraces: tiered planters spilling greenery, trees in big pots, glass rails, lounge seats, a small bar"
@@ -33,7 +33,7 @@ What it builds (prefix psgdx_, folder City/Paradise/SkyGardens, materials and me
 - Each garden, on a pale paver deck with a dark border on a dark sub-slab and a glass balustrade round the
   edge (gate gap in the west rail): a long tiered planter along the north edge (three ascending stone steps
   with pale coping and soil, rows of shrubs on every step and a spill row on the deck in front); four big
-  stone pots with soil, each growing a small tree (dark trunk plus a two-part shrub crown); a small bar along
+  stone pots with soil, each growing a small tree (dark trunk plus a three-part shrub crown); a small bar along
   the south-west (finned dark counter with a stone top, a stocked back-bar with lit bottles, three stools, a
   lit invented-name sign on posts); two lounge chairs facing the bay with a side table between, flanked by two
   long planters with shrubs; festoon poles at the corners with sagging string-light wires and warm bulbs; two
@@ -44,9 +44,24 @@ What it builds (prefix psgdx_, folder City/Paradise/SkyGardens, materials and me
 - Additions only. Destroys only its own psgdx_ actors at the start (re-running is safe). Removes: nothing,
   hides nothing. Instanced: one actor per part across the whole job.
 
+Photoreal pass (SWARM.md job 617, by a different AI family from the author). Materials: real project materials
+are reused where they exist (M_PLZ_* stone/concrete/steel, M_Furn_DarkMetal, M_Rwx_* fabric, M_SGN_GlowWarm,
+M_Hrtx_Soil, M_Lifex_FlowerWhite, MI_SF_Glass) with the built ones as fallback, and quad faces carry world-scale
+UVs so textures tile instead of stretching. Detail: running-bond pavers with open joints on a grout bed inside a
+jointed border course with a gate threshold; a warm LED line at the foot of the rail glass; the
+back bar gets a glass display front with mullions, a steel base channel and warm strips under the shelves; the
+counter top is jointed slabs; the pot is a real open pot with a rim wall and visible soil; the lounge chair gets
+its arms inset and a folded towel; the side table a tray, vase and flower; the tree a third crown cluster and a
+second branch; glasses on the bar and plants spilling over the planter lips.
+Fixes: the box builder's top/bottom face was missing its fourth vertex (half the face plus a degenerate
+triangle on every box), the roof-host match compared only the first four characters, the back-bar glow strip
+ran past its east end, and the pot's soil was covered by a stone lid. What it placed, it still places where
+it placed it.
+
 Run in the live editor (PC session only):
     py "Scripts/par_sky_gardens.py"
 Log: par_sky_gardens.txt next to this script.
+Model: SubQ Savant 1.4 Free (photoreal pass; base script by Muse Spark)
 """
 import math
 import os
@@ -155,6 +170,23 @@ MAT = {}
 MAT_OK = {}
 NO_SHADOW_MATS = ("glass", "glow")
 
+# Existing project materials first (reuse before making new ones), each with the built material as a fallback
+# when the path is missing on this branch. Every path checked under unreal/Content/.
+EXISTING_MATS = {
+    "deck": "/Game/City/Plazas/M_PLZ_Stone",
+    "deck_dark": "/Game/City/Plazas/M_PLZ_StoneDark",
+    "stone": "/Game/City/Plazas/M_PLZ_White",
+    "stone_mid": "/Game/City/Plazas/M_PLZ_Concrete",
+    "dark_stone": "/Game/City/Plazas/M_PLZ_Black",
+    "steel": "/Game/City/Plazas/M_PLZ_Steel",
+    "black": "/Game/City/Furniture/M_Furn_DarkMetal",
+    "fabric": "/Game/City/RiverWalk/Life/M_Rwx_CanvasWhite",
+    "slate": "/Game/City/RiverWalk/Life/M_Rwx_CushionCharcoal",
+    "glow": "/Game/City/Signage/M_SGN_GlowWarm",
+    "soil": "/Game/City/Hangout/Downtown/M_Hrtx_Soil",
+    "bloom_white": "/Game/City/StreetLife/M_Lifex_FlowerWhite",
+}
+
 
 def build_materials():
     specs = {
@@ -170,13 +202,22 @@ def build_materials():
         "slate": ("M_Psgdx_FabricSlate", (0.22, 0.26, 0.31), 0.92, 0.0, None),
         "soil": ("M_Psgdx_Soil", (0.030, 0.030, 0.030), 0.95, 0.0, None),
         "glow": ("M_Psgdx_GlowWarm", (1.00, 0.62, 0.30), 0.40, 0.0, 3.0),
+        "bloom_white": ("M_Psgdx_BloomWhite", (0.82, 0.82, 0.76), 0.60, 0.0, 0.15),
         "bottle_teal": ("M_Psgdx_BottleTeal", (0.05, 0.28, 0.30), 0.15, 0.0, 0.4),
         "bottle_green": ("M_Psgdx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
         "bottle_clear": ("M_Psgdx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
+    reused = 0
     for key, (name, rgb, rough, metal, emit) in specs.items():
-        MAT[key] = make_mat(name, rgb, rough, metal, emit)
+        path = EXISTING_MATS.get(key)
+        m = unreal.load_asset(path) if path and unreal.EditorAssetLibrary.does_asset_exist(path) else None
+        if m is not None:
+            MAT[key] = m
+            reused += 1
+        else:
+            MAT[key] = make_mat(name, rgb, rough, metal, emit)
         MAT_OK[key] = True
+    log(f"materials: {reused} existing project materials reused, {len(specs) - reused} built")
     if unreal.EditorAssetLibrary.does_asset_exist(GLASS_EXISTING):
         MAT["glass"] = unreal.load_asset(GLASS_EXISTING)
         log(f"rail glass: existing {GLASS_EXISTING}")
@@ -244,8 +285,20 @@ class MD:
         self.uv.append(uv)
         return len(self.v) - 1
 
-    def quad(self, ps, face):
-        i = [self._vert(p, u) for p, u in zip(ps, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)))]
+    def quad(self, ps, face, uv01=False):
+        if uv01:
+            uvs = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
+        else:                                                      # world-scale planar UVs (1 unit = 1 m): reused
+            d1, d2 = _sub(ps[1], ps[0]), _sub(ps[3], ps[0])         # textured materials tile instead of stretching
+            n = _cross(d1, d2)
+            ax = max(range(3), key=lambda k: abs(n[k]))
+            if ax == 2:
+                uvs = tuple((p[0] / 100.0, p[1] / 100.0) for p in ps)
+            elif ax == 0:
+                uvs = tuple((p[1] / 100.0, p[2] / 100.0) for p in ps)
+            else:
+                uvs = tuple((p[0] / 100.0, p[2] / 100.0) for p in ps)
+        i = [self._vert(p, u) for p, u in zip(ps, uvs)]
         self.t += [(i[0], i[1], i[2], face), (i[0], i[2], i[3], face)]
 
     def tri(self, ps, face):
@@ -283,7 +336,7 @@ class MD:
         for s in (-1.0, 1.0):
             self.quad([Pp(s * a, -B, -C), Pp(s * a, B, -C), Pp(s * a, B, C), Pp(s * a, -B, C)], face)
             self.quad([Pp(-A, s * b, -C), Pp(A, s * b, -C), Pp(A, s * b, C), Pp(-A, s * b, C)], face)
-            self.quad([Pp(-A, -B, s * c), Pp(A, -B, s * c), Pp(A, B, s * c), Pp(-A, -B, s * c)], face)
+            self.quad([Pp(-A, -B, s * c), Pp(A, -B, s * c), Pp(A, B, s * c), Pp(-A, B, s * c)], face)
         if e <= 0.0:
             return self
         for s1 in (-1.0, 1.0):
@@ -540,27 +593,53 @@ def spawn_text(label, text, x, y, z, yaw, size):
 
 
 # ------------------------------------------------------------------ piece meshes
+def jointed(md, x0, x1, y0, y1, z0, z1, along_x, step=210.0, gap=0.6, e=0.4):
+    """A jointed stone run (a gap between stones) instead of one long box."""
+    span = (x1 - x0) if along_x else (y1 - y0)
+    n = max(1, int(round(span / step)))
+    for k in range(n):
+        if along_x:
+            a, b = x0 + span * k / n, x0 + span * (k + 1) / n - gap
+            md.box(a, b, y0, y1, z0, z1, e)
+        else:
+            a, b = y0 + span * k / n, y0 + span * (k + 1) / n - gap
+            md.box(x0, x1, a, b, z0, z1, e)
+
+
 def m_deck(w, d):
-    """Paver deck for a w x d garden: pale 110 cm pavers with 2 cm joints (tops z 12) on a dark sub-slab
-    (z 0..6), and a dark border course 1 cm proud at the edge. Placed with its base on the roof slab."""
-    pave = MD()
-    nx = max(1, int(round(w / 110.0)))
-    ny = max(1, int(round(d / 110.0)))
-    pw, pd = w / nx, d / ny
-    for i in range(nx):
-        for j in range(ny):
-            x0, y0 = -w / 2 + i * pw, -d / 2 + j * pd
-            pave.box(x0 + 1, x0 + pw - 1, y0 + 1, y0 + pd - 1, 6, 12, 0.4)
-    bord = MD()
+    """Paver deck for a w x d garden: running-bond 120 x 60 pavers with open joints over a grout bed (tops z 12),
+    a dark sub-slab (z 0..6), and a dark border course 1 cm proud with a jointed top course and a threshold in
+    the west gate. Placed with its base on the roof slab."""
     bw = 22.0
-    bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 6, 13, 0.5)
-    bord.box(-w / 2, w / 2, d / 2 - bw, d / 2, 6, 13, 0.5)
-    bord.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 6, 13, 0.5)
-    bord.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 6, 13, 0.5)
-    sub = MD().box(-w / 2, w / 2, -d / 2, d / 2, 0, 6, 0.5)
+    ix0, ix1 = -w / 2 + bw + 1.0, w / 2 - bw - 1.0
+    iy0, iy1 = -d / 2 + bw + 1.0, d / 2 - bw - 1.0
+    pave = MD()
+    row, y = 0, iy0
+    while y < iy1 - 1.0:                                            # running bond: every other row offset half a paver
+        h = min(60.0, iy1 - y)
+        off = 60.0 if row % 2 else 0.0
+        x = ix0 - off
+        while x < ix1 - 1.0:
+            x0, x1 = max(ix0, x), min(ix1, x + 120.0)
+            if x1 - x0 > 8.0 and h > 8.0:
+                pave.box(x0 + 1.0, x1 - 1.0, y + 1.0, y + h - 1.0, 6.1, 12.0, 0.4)
+            x += 120.0
+        y += 60.0
+        row += 1
+    grout = MD().box(ix0, ix1, iy0, iy1, 6.0, 11.0, 0.4)           # fills the joints 1 cm below the tops
+    bord = MD()
+    for (x0, x1, y0, y1, ax) in ((-w / 2, w / 2, -d / 2, -d / 2 + bw, True),
+                                (-w / 2, w / 2, d / 2 - bw, d / 2, True),
+                                (-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, False),
+                                (w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, False)):
+        bord.box(x0, x1, y0, y1, 5.9, 10.5, 0.5)                    # continuous body
+        jointed(bord, x0, x1, y0, y1, 10.5, 13.0, ax)               # jointed top course
+    sub = MD().box(-w / 2, w / 2, -d / 2, d / 2, 0, 6.0, 0.5)
+    thr = MD().box(-w / 2, -w / 2 + 40.0, -75.0, 75.0, 12.2, 13.8, 0.4)   # gate threshold
     tag = f"{int(w)}x{int(d)}"
-    return [(f"deck_pave{tag}", pave, "deck"), (f"deck_bord{tag}", bord, "deck_dark"),
-            (f"deck_sub{tag}", sub, "deck_dark")]
+    return [(f"deck_pave{tag}", pave, "deck"), (f"deck_grout{tag}", grout, "stone_mid"),
+            (f"deck_bord{tag}", bord, "deck_dark"), (f"deck_sub{tag}", sub, "deck_dark"),
+            (f"deck_thr{tag}", thr, "stone_mid")]
 
 
 def m_rail(w, d):
@@ -574,7 +653,7 @@ def m_rail(w, d):
         ((-hw, -hd), (-hw, -gw)), ((-hw, gw), (-hw, hd)),          # west, with the gate gap
         ((-hw, hd), (hw, hd)), ((hw, hd), (hw, -hd)), ((hw, -hd), (-hw, -hd)),
     ]
-    posts, shoe, top_rail, glass, caps = MD(), MD(), MD(), MD(), MD()
+    posts, shoe, top_rail, glass, caps, led = MD(), MD(), MD(), MD(), MD(), MD()
     placed_posts = set()
 
     def put_post(x, y):
@@ -594,25 +673,29 @@ def m_rail(w, d):
         for a, b in zip(pts[:-1], pts[1:]):
             horiz = abs(b[0] - a[0]) > abs(b[1] - a[1])
             if horiz:
-                x0, x1 = min(a[0], b[0]) + 4, max(a[0], b[0]) - 4
+                x0, x1 = min(a[0], b[0]) + 3, max(a[0], b[0]) - 3
                 if x1 - x0 < 4:
                     continue
                 shoe.box(x0, x1, a[1] - 4, a[1] + 4, 0, 13, 0.5)
                 top_rail.box(x0, x1, a[1] - 4.5, a[1] + 4.5, 106, 113, 0.8)
                 glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 13, 106, 0.3)
+                led.box(x0, x1, a[1] - 4.0, a[1] - 0.9, 13.0, 14.0, 0.2)
+                led.box(x0, x1, a[1] + 0.9, a[1] + 4.0, 13.0, 14.0, 0.2)
             else:
-                y0, y1 = min(a[1], b[1]) + 4, max(a[1], b[1]) - 4
+                y0, y1 = min(a[1], b[1]) + 3, max(a[1], b[1]) - 3
                 if y1 - y0 < 4:
                     continue
                 shoe.box(a[0] - 4, a[0] + 4, y0, y1, 0, 13, 0.5)
                 top_rail.box(a[0] - 4.5, a[0] + 4.5, y0, y1, 106, 113, 0.8)
                 glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 13, 106, 0.3)
+                led.box(a[0] - 4.0, a[0] - 0.9, y0, y1, 13.0, 14.0, 0.2)
+                led.box(a[0] + 0.9, a[0] + 4.0, y0, y1, 13.0, 14.0, 0.2)
     for gy in (-gw, gw):                                            # gate posts with warm cap lights
         caps.box(-hw - 5, -hw + 5, gy - 5, gy + 5, 112, 120, 0.8)
     tag = f"{int(w)}x{int(d)}"
     return [(f"rail_post{tag}", posts, "black"), (f"rail_glass{tag}", glass, "glass"),
             (f"rail_shoe{tag}", shoe, "black"), (f"rail_top{tag}", top_rail, "steel"),
-            (f"rail_cap{tag}", caps, "glow")]
+            (f"rail_led{tag}", led, "glow"), (f"rail_cap{tag}", caps, "glow")]
 
 
 # The tiered planter: three stone steps ascending toward the back (+y), each with a pale coping rim and a
@@ -626,28 +709,38 @@ def m_tier(ln):
     stone, cope, soil = MD(), MD(), MD()
     for (y0, y1, top) in TIER_STEPS:
         stone.box(-ln / 2, ln / 2, y0, y1, 0, top, 1.5)
-        cope.box(-ln / 2 - 3, ln / 2 + 3, y0 - 3, y0 + 3, top, top + 6, 0.8)
-        cope.box(-ln / 2 - 3, ln / 2 + 3, y1 - 3, y1 + 3, top, top + 6, 0.8)
-        soil.box(-ln / 2 + 5, ln / 2 - 5, y0 + 5, y1 - 5, top - 8, top - 2, 0.5)
+        jointed(cope, -ln / 2 - 3, ln / 2 + 3, y0 - 3, y0 + 3, top, top + 6, True, step=180.0, e=0.8)
+        jointed(cope, -ln / 2 - 3, ln / 2 + 3, y1 - 3, y1 + 3, top, top + 6, True, step=180.0, e=0.8)
+        soil.box(-ln / 2 + 5, ln / 2 - 5, y0 + 5, y1 - 5, top - 1, top + 2, 0.5)   # bed 4 cm under the coping
     tag = f"{int(ln)}"
     return [(f"tier_stone{tag}", stone, "stone_mid"), (f"tier_cope{tag}", cope, "stone"),
             (f"tier_soil{tag}", soil, "soil")]
 
 
 def m_pot_big():
-    """Big stone pot for a small tree: lathed body 88 tall, rim to r 72, soil disc recessed under the rim."""
-    pot = MD().lathe(0.0, 0.0, [(0.0, 52.0), (10.0, 56.0), (66.0, 62.0), (80.0, 68.0), (88.0, 72.0)], 24, top=True)
-    soil = MD().cyl(0.0, 0.0, 78.0, 84.0, 56.0, 24)
+    """Big stone pot for a small tree: a lathed body 88 tall to r 72 with a real wall (inner face and rim ring)
+    and soil recessed 6 cm under the rim."""
+    pot = MD().lathe(0.0, 0.0, [(0.0, 52.0), (10.0, 56.0), (66.0, 62.0), (80.0, 68.0), (88.0, 72.0)], 24, top=False)
+    pot.lathe(0.0, 0.0, [(70.0, 56.0), (80.0, 60.0), (88.0, 64.0)], 24, top=False, inner=True)
+    n = 24
+    for j in range(n):                                             # rim ring: outer 72 to inner 64 at the top
+        a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
+        pot.quad([(72.0 * math.cos(a0), 72.0 * math.sin(a0), 88.0),
+                  (72.0 * math.cos(a1), 72.0 * math.sin(a1), 88.0),
+                  (64.0 * math.cos(a1), 64.0 * math.sin(a1), 88.0),
+                  (64.0 * math.cos(a0), 64.0 * math.sin(a0), 88.0)], ("dir", (0.0, 0.0, 1.0)))
+    soil = MD().lathe(0.0, 0.0, [(76.0, 58.0), (82.0, 61.0)], 24, top=True)
     return [("potbig_body", pot, "stone_mid"), ("potbig_soil", soil, "soil")]
 
 
-POT_SOIL_TOP = 84.0
+POT_SOIL_TOP = 82.0
 
 
 def m_trunk():
-    """Small tree trunk: tapered grey stem 270 tall with one side branch."""
+    """Small tree trunk: tapered grey stem 270 tall with two side branches."""
     stem = MD().lathe(0.0, 0.0, [(0.0, 17.0), (180.0, 14.0), (250.0, 11.0), (270.0, 9.0)], 16, top=True)
     stem.bar((0.0, 0.0, 170.0), (62.0, 24.0, 246.0), 8.0)
+    stem.bar((0.0, 0.0, 140.0), (-52.0, -30.0, 210.0), 6.0)
     return [("trunk", stem, "bark")]
 
 
@@ -655,7 +748,7 @@ def m_lounge_chair():
     """Lounge chair facing +x (seat cushion, tilted back cushion and pillow, arms, steel legs)."""
     frame = MD()
     frame.box(-45, 45, -42, 42, 16, 34, 2.0)                        # seat frame
-    for sy in (-42.0, 42.0):                                        # arms
+    for sy in (-40.5, 40.5):                                        # arms, inset from the frame sides
         frame.box(-32, 30, sy - 3, sy + 3, 34, 58, 1.2)
     frame.add(MD().box(-4, 4, -42, 42, -33, 33, 1.5), (-36, 0, 62), pitch=-38.0)   # back shell
     steel = MD()
@@ -667,14 +760,20 @@ def m_lounge_chair():
     fabric.add(tilted_box(11, 76, 56), (-27, 0, 63), pitch=-38.0)   # back cushion
     pillow = MD()
     pillow.add(tilted_box(9, 50, 26), (-15, 0, 74), pitch=-38.0)    # pillow against the back cushion
+    towel = MD().box(-14, 12, -28, 28, 48, 52, 1.2)                 # folded towel on the seat
     return [("lounge_frame", frame, "black"), ("lounge_steel", steel, "steel"),
-            ("lounge_fabric", fabric, "slate"), ("lounge_pillow", pillow, "fabric")]
+            ("lounge_fabric", fabric, "slate"), ("lounge_pillow", pillow, "fabric"),
+            ("lounge_towel", towel, "fabric")]
 
 
 def m_side_table():
     top = MD().cyl(0.0, 0.0, 52, 57, 30, 24)
     stem = MD().cyl(0.0, 0.0, 6, 52, 4, 16).cyl(0.0, 0.0, 0, 6, 19, 24)
-    return [("stable_top", top, "stone"), ("stable_stem", stem, "black")]
+    tray = MD().cyl(0.0, 0.0, 57, 58.5, 24, 20)
+    vase = MD().lathe(12.0, 6.0, [(58.5, 4.0), (70.0, 5.0), (74.0, 3.2)], 10, top=True)
+    bloom = MD().lathe(12.0, 6.0, [(72.0, 5.0), (74.0, 6.5), (77.0, 4.0)], 8, top=True)
+    return [("stable_top", top, "stone"), ("stable_stem", stem, "black"), ("stable_tray", tray, "steel"),
+            ("stable_vase", vase, "stone"), ("stable_bloom", bloom, "bloom_white")]
 
 
 def m_bar_counter(ln=480):
@@ -685,26 +784,44 @@ def m_bar_counter(ln=480):
     fins = MD()
     x = -ln / 2 + 20
     while x <= ln / 2 - 20:                                         # vertical fins proud of the front (+y)
-        fins.box(x - 3, x + 3, 35, 40, 10, 100, 0.6)
+        fins.box(x - 3, x + 3, 34, 39, 10, 100, 0.6)                # set 1 cm into the body, no coplanar face
         x += 18.0
-    fins.box(-ln / 2 + 10, ln / 2 - 10, 38, 44, 22, 27, 0.8)        # footrail
-    top = MD().box(-ln / 2 - 12, ln / 2 + 12, -46, 46, 104, 111, 1.5)
-    return [("bar_body", body, "black"), ("bar_fins", fins, "steel"), ("bar_top", top, "stone")]
+    fins.box(-ln / 2 + 10, ln / 2 - 10, 39, 45, 22, 27, 0.8)        # footrail butts the fins
+    glow = MD().box(-ln / 2 + 10, ln / 2 - 10, 40, 43, 102, 104, 0.3)   # warm strip under the top overhang
+    top = MD()
+    for k in range(4):                                              # stone top in four jointed slabs
+        a = -ln / 2 - 12 + (ln + 24) * k / 4
+        bb = -ln / 2 - 12 + (ln + 24) * (k + 1) / 4 - 0.4
+        top.box(a, bb, -46, 46, 104, 111, 1.5)
+    return [("bar_body", body, "black"), ("bar_fins", fins, "steel"), ("bar_top", top, "stone"),
+            ("bar_glow", glow, "glow")]
 
 
 def m_back_bar(ln=440):
-    """Back-bar unit, length along local x, front facing +y: end panels, back panel, three shelves, a warm
-    strip under the top."""
+    """Back-bar unit, length along local x, front facing +y: end panels, back panel, three shelves, warm strips
+    under the shelves and the top, and a glass display front with mullions between steel channels."""
     frame = MD()
     frame.box(-ln / 2, -ln / 2 + 10, -20, 20, 0, 212, 1.5)           # west end panel
     frame.box(ln / 2 - 10, ln / 2, -20, 20, 0, 212, 1.5)            # east end panel
-    frame.box(-ln / 2, ln / 2, -20, -16, 0, 212, 0.8)               # back panel
+    frame.box(-ln / 2 + 10, ln / 2 - 10, -19.6, -16, 0, 212, 0.8)    # back panel, inset behind the ends
     frame.box(-ln / 2, ln / 2, -20, 20, 206, 214, 1.2)              # top
     shelves = MD()
     for z in (58, 108, 158):                                        # three bottle shelves
         shelves.box(-ln / 2 + 6, ln / 2 - 6, -16, 17, z, z + 4, 0.6)
-    strip = MD().box(-ln / 2 + 10, ln / 2 + 10, 14, 17, 196, 199, 0.5)   # warm strip under the top
-    return [("back_frame", frame, "black"), ("back_shelf", shelves, "dark_stone"), ("back_strip", strip, "glow")]
+    strip = MD()
+    strip.box(-ln / 2 + 10, ln / 2 - 10, 14, 17, 196, 199, 0.5)     # warm strip under the top
+    for z in (54, 104):                                             # warm strips under the lower shelves
+        strip.box(-ln / 2 + 10, ln / 2 - 10, 12, 15, z, z + 3, 0.4)
+    glass = MD().box(-ln / 2 + 14, ln / 2 - 14, 17.6, 18.8, 30, 202, 0.3)   # display front
+    mull = MD()
+    nm = max(1, int(round((ln - 28.0) / 152.0)))
+    for i in range(nm + 1):
+        x = -ln / 2 + 14 + (ln - 28) * i / nm
+        mull.box(x - 1.5, x + 1.5, 17.0, 19.4, 30, 202, 0.4)
+    mull.box(-ln / 2 + 14, ln / 2 - 14, 17.0, 19.4, 27, 30, 0.4)    # base channel
+    mull.box(-ln / 2 + 14, ln / 2 - 14, 17.0, 19.4, 202, 206, 0.4)  # head channel
+    return [("back_frame", frame, "black"), ("back_shelf", shelves, "dark_stone"), ("back_strip", strip, "glow"),
+            ("back_glass", glass, "glass"), ("back_mull", mull, "steel")]
 
 
 def m_bottle():
@@ -723,9 +840,9 @@ def m_stool():
         metal.bar((0.0, 0.0, 29.0), (16 * math.cos(r), 16 * math.sin(r), 29.0), 3.0)
     seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
     back = MD()
-    back.box(-22, -18, -14, 14, 90, 106, 1.2)
-    back.bar((-19.0, -12.0, 84.0), (-20.0, -12.0, 92.0), 3.0)
-    back.bar((-19.0, 12.0, 84.0), (-20.0, 12.0, 92.0), 3.0)
+    back.add(tilted_box(6, 40, 24), (-20, 0, 95), pitch=-8.0)       # low backrest on the -x side
+    back.bar((-19.0, -14.0, 84.0), (-21.0, -12.0, 92.0), 3.0)       # its two supports from the seat edge
+    back.bar((-19.0, 14.0, 84.0), (-21.0, 12.0, 92.0), 3.0)
     return [("stool_metal", metal, "steel"), ("stool_seat", seat, "slate"), ("stool_back", back, "black")]
 
 
@@ -740,8 +857,11 @@ def m_sign_posts():
 
 
 def m_sign_panel(ln=420):
-    """Sign panel, length along local y, faces local +-x; placed at yaw 90 so the face looks +y (north)."""
-    return [("signpanel", MD().box(-3, 3, -ln / 2, ln / 2, -40, 56, 0.8), "dark_stone")]
+    """Sign panel, length along local y, faces local +-x; placed at yaw 90 so the face looks +y (north), with a
+    warm lit underline under the lettering."""
+    panel = MD().box(-3, 3, -ln / 2, ln / 2, -40, 56, 0.8)
+    strip = MD().box(3.0, 3.4, -ln / 2 + 12, ln / 2 - 12, -22, -16, 0.2)
+    return [("signpanel", panel, "dark_stone"), ("signstrip", strip, "glow")]
 
 
 def m_planter_long(ln=240):
@@ -763,7 +883,17 @@ def m_festoon_pole():
 
 def m_bulb():
     bulb = MD().lathe(0.0, 0.0, [(0.0, 1.2), (3.0, 4.4), (7.0, 4.8), (11.0, 2.6), (13.0, 1.2)], 10, top=False)
+    bulb.disc(0.0, 0.0, 0.0, 1.2, 10, up=-1.0)                      # closed ends, not an open shell
+    bulb.disc(0.0, 0.0, 13.0, 1.2, 10, up=1.0)
+    bulb.cyl(0.0, 0.0, 10.0, 14.5, 2.0, 10, top=True)               # socket
     return [("bulb", bulb, "glow")]
+
+
+def m_tumbler():
+    """A short drinking glass: hollow tapered wall with rims and a thick base."""
+    md = MD().tube(0.0, 0.0, 1.0, 9.5, 4.2, 3.6, 12)
+    md.cyl(0.0, 0.0, 0.0, 1.0, 3.6, 12, top=True)
+    return [("tumbler", md, "glass")]
 
 
 PARTS = {}
@@ -775,7 +905,7 @@ def build_pieces():
         "side_table": m_side_table(), "bar_counter": m_bar_counter(),
         "back_bar": m_back_bar(), "stool": m_stool(), "sign_posts": m_sign_posts(),
         "sign_panel": m_sign_panel(), "planter_long": m_planter_long(),
-        "festoon_pole": m_festoon_pole(), "bulb": m_bulb(), "bottle": m_bottle(),
+        "festoon_pole": m_festoon_pole(), "bulb": m_bulb(), "bottle": m_bottle(), "tumbler": m_tumbler(),
     }
     for piece, parts in specs.items():
         PARTS[piece] = [(k, mesh_of(k, md), mk) for k, md, mk in parts]
@@ -881,16 +1011,16 @@ def venue_layout(w, d):
     planters = [(hw - 340.0, -hd + 270.0), (hw - 340.0, -hd + 450.0)]
     for i, (px, py) in enumerate(planters):
         rect(f"planter{i}", px, py, 120.0, 27.0)
-    # trees in big pots: the north corners, the south-east corner, and one framing the west gate
+    # trees in big pots: the north corners, the south-east corner, and one framing the west gate (73 = the rim)
     pots = [(-(hw - 150.0), hd - 150.0), (hw - 150.0, hd - 150.0),
             (hw - 150.0, -(hd - 110.0)), (-hw + 130.0, 90.0)]
     for i, (px, py) in enumerate(pots):
-        rect(f"pot{i}", px, py, 70.0, 70.0)
+        rect(f"pot{i}", px, py, 73.0, 73.0)
     # festoon poles at the four deck corners
     poles = [(-(hw - 60.0), hd - 60.0), (hw - 60.0, hd - 60.0),
              (hw - 60.0, -(hd - 60.0)), (-(hw - 60.0), -(hd - 60.0))]
     for i, (px, py) in enumerate(poles):
-        rect(f"pole{i}", px, py, 18.0, 18.0)
+        rect(f"pole{i}", px, py, 16.0, 16.0)                        # the base disc is the widest part
     # bounds: everything inside the rail line (12 cm inset from the deck edge)
     for (name, x0, x1, y0, y1) in rects:
         if x0 < -hw + 12.0 or x1 > hw - 12.0 or y0 < -hd + 12.0 or y1 > hd - 12.0:
@@ -930,13 +1060,16 @@ def build_garden(b, cx, cy, zroof, lay, idx, name, rng):
         for i in range(nper):
             lx = -lay["tl"] / 2 + lay["tl"] * (i + 0.5) / nper + rng.uniform(-8, 8)
             place_shrub(b, cx + tx + lx, cy + ty + (y0 + y1) / 2 + rng.uniform(-14, 14),
-                        zdeck + top - 2.0, rng.uniform(0.34, 0.48), rng)
+                        zdeck + top + 2.0, rng.uniform(0.34, 0.48), rng)
+        for i in range(max(1, nper // 2)):                          # small plants spilling over the front lip
+            lx = -lay["tl"] / 2 + lay["tl"] * (i + 0.5) / max(1, nper // 2) + rng.uniform(-10, 10)
+            place_shrub(b, cx + tx + lx, cy + ty + y0 + 8.0, zdeck + top + 2.0, rng.uniform(0.24, 0.32), rng)
     sx = -lay["tl"] / 2 + 70.0
     while sx <= lay["tl"] / 2 - 69.0:                              # spill row at the foot of the lowest step
         place_shrub(b, cx + tx + sx + rng.uniform(-10, 10), cy + ty - 140.0 - 55.0,
                     zdeck, rng.uniform(0.30, 0.44), rng)
         sx += 150.0
-    # trees in big pots: soil, trunk, and a two-part crown over each pot
+    # trees in big pots: soil, trunk, and a three-part crown over each pot
     for (px, py) in lay["pots"]:
         place(b, "pot_big", cx + px, cy + py, zdeck, rng.uniform(0, 360))
         place(b, "trunk", cx + px, cy + py, zdeck + POT_SOIL_TOP - 6.0, rng.uniform(0, 360))
@@ -944,6 +1077,8 @@ def build_garden(b, cx, cy, zroof, lay, idx, name, rng):
                     zdeck + POT_SOIL_TOP + 240.0, rng.uniform(1.10, 1.35), rng)
         place_shrub(b, cx + px + rng.uniform(40, 80), cy + py + rng.uniform(-60, 60),
                     zdeck + POT_SOIL_TOP + 190.0, rng.uniform(0.80, 1.00), rng)
+        place_shrub(b, cx + px + rng.uniform(-70, -30), cy + py + rng.uniform(-50, 50),
+                    zdeck + POT_SOIL_TOP + 150.0, rng.uniform(0.55, 0.70), rng)
     # small bar, south-west: back-bar, counter, stools facing south to the counter, bottles on the shelves
     # and on the counter top, sign posts and panel in the working gap behind the counter
     place(b, "back_bar", cx + lay["bx"], cy + lay["by_back"], zdeck, 0.0)
@@ -964,6 +1099,8 @@ def build_garden(b, cx, cy, zroof, lay, idx, name, rng):
         b.mesh("bottle", sm_bottle, MAT[mk], cx + lay["bx"] - 120.0 + i * 120.0,
                cy + lay["by_counter"] - 12.0, zdeck + 111.0, rng.uniform(0, 360), 1.0, no_shadow=True)
     count("bottle_row", 3)
+    for i in range(3):                                              # three glasses set out on the counter
+        place(b, "tumbler", cx + lay["bx"] - 55.0 + i * 30.0, cy + lay["by_counter"] + 18.0, zdeck + 111.0)
     place(b, "sign_posts", cx + lay["bx"], cy + lay["sign_y"], zdeck, 0.0)
     place(b, "sign_panel", cx + lay["bx"], cy + lay["sign_y"] + 8.0, zdeck + 232.0, 90.0)
     # lounge chairs facing the bay with a side table between, planters with shrubs flanking them
@@ -1057,10 +1194,11 @@ def block_tag(label):
 
 
 def host_match(who, cluster):
-    """True when a trace hit on `who` is the cluster host's own roof surface."""
+    """True when a trace hit on `who` is the cluster host's own roof surface (the whole slab prefix, not four
+    characters, so a neighbouring building of the same class never counts; a tower's block tag matched whole)."""
     if cluster["kind"] == "real":
-        return roof_class(who) == "real" and who[:4] == cluster["label"][:4]
-    return who.startswith("towx_" + cluster["tag"])
+        return roof_class(who) == "real" and who.split("_rooftop")[0] == cluster["label"].split("_rooftop")[0]
+    return who.startswith("towx_") and block_tag(who) == cluster["tag"]
 
 
 def host_key(cluster):
