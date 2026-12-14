@@ -15,7 +15,7 @@ browns, invented names, no people, no real brands. This adds hangout places (gol
 arcade) in the Neon nightlife district without touching what stands.
 
 What it builds (label prefix pgldx_, folder City/Paradise/GlowGolf; existing materials and
-engine shapes only, no new assets, nothing hidden):
+the project's real kit meshes only, no new assets, nothing hidden):
 - Up to two freestanding glow-golf halls, one per Neon District block interior that fits a
   clear 42 x 38 m site (blocks from bayx_east_blocks.json, the globe block NE left out; flat
   traced ground, never bay water -- the pad sits in city_clear's bay-water rect, so its
@@ -32,17 +32,37 @@ engine shapes only, no new assets, nothing hidden):
     neon obstacle per hole (tube arches, a ring tunnel, a planet with its ring, glowing
     mushrooms, a bridge deck, crystal cones), blacklight tube tracks under the ceiling,
     neon wall strips and disc murals, a starfield ceiling;
-  - lounge bar along the north wall: counter with a slatted front, stools and a foot
-    rail, a mirror back bar with three lit bottle shelves, pendants, and two sofas with
-    a coffee table at its east end.
+  - lounge bar along the north wall: a real kit counter, stools and a foot rail, a mirror
+    back bar with three lit bottle shelves, pendants, and two sofas with a coffee table
+    at its east end.
   Repeated parts are instanced (one ISM actor per part); point lights cast no shadows and
   are capped, the rest of the glow is emissive. No people, no real brands.
+
+Photoreal pass (job 694, pass_par_glow_golf): same prefix, folder and placements.
+What changed:
+- Real kit meshes where the project has one: the facade, door and mullion glass is
+  SM_Pskx_Pane (real 3 cm panes, scaled along the run and height only) on
+  SM_Pskx_Mullion mullions, the lounge counter is SM_Pskx_BarBody / BarTop, the stools
+  are SM_Pskx_StoolMetal / StoolSeat / StoolBack, the back-bar bottles SM_Pskx_Bottle,
+  and the planter planting SM_ext_shrub. Each kit mesh keeps its kit material unless a
+  hall material is named.
+- Gate fix: the old script flipped the ISM usage flag on shared base materials
+  (MaterialEditingLibrary.set_base_material_usage). That edits shared assets, so it is
+  gone; nothing is created or changed outside this job's own actors.
+- Plainly-wrong fix: the south facade left two 4 m gaps between the corner piers and
+  the side walls; dark metal returns close them in the same wall plane.
+- Moves (logged at run time): the putter rack sits against the west wall (x -1756, was
+  -1690, 73 cm off it); the bar pendants hang about a metre over the counter (z 227,
+  was 390, up at the ceiling). Nothing else moved.
+- Look: interior wall panel seams with a steel base course, an LED wash inside the
+  glass, steel and neon gold instead of brass (no browns), a real entry mat, and the
+  bar glasses, taps and ice stand on the kit top's real 111 cm surface.
 
 Run in the live editor (PC session only, after jobs 42-44 on the east pad):
     py "Scripts/par_glow_golf.py"
 Log: par_glow_golf.txt next to this script. Safe to re-run: it destroys every pgldx_ actor
-first (after every material path has been loaded, so a missing material stops the run
-before anything is destroyed) and then rebuilds the same halls on the same blocks.
+first (after every material and mesh path has been loaded, so a missing asset stops the
+run before anything is destroyed) and then rebuilds the same halls on the same blocks.
 """
 
 import json
@@ -76,6 +96,8 @@ SF = "/Game/City/Storefronts/"
 SG = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
 NX = "/Game/Bay/East/Infill/"
+SKY = "/Game/City/Paradise/SkyPools/"
+EXT = "/Game/Exterior/Props/"
 # Existing materials only, first choice first. All paths verified under unreal/Content/.
 MATS = {
     "pave": [PD + "MI_ParkX_Pave"],
@@ -88,7 +110,6 @@ MATS = {
     "black": [LX + "M_Lifex_Black", PLZ + "M_PLZ_Black"],
     "darkmetal": [PLZ + "M_PLZ_DarkMetal", SF + "M_SF_BlackMetal"],
     "steel": [LX + "M_Lifex_BrushedSteel", PLZ + "M_PLZ_Steel"],
-    "brass": [SF + "M_SF_BrassGold"],
     "glass": [SF + "M_SF_Glass"],
     "lobbyglass": [RB + "M_RB_LobbyGlass", SF + "M_SF_Glass"],
     "carpet": [SF + "M_SF_IntDark", PLZ + "M_PLZ_StoneDark"],
@@ -107,12 +128,25 @@ MATS = {
     "bulb_warm": [LX + "M_Lifex_BulbWarm"],
     "counter_glow": [LX + "M_Lifex_CounterGlow", SG + "M_SGN_GlowWarm"],
     "mirror": [NX + "M_Neix_Mirror", SF + "M_SF_Glass"],
-    "bottle": [SF + "M_SF_Bottle", SF + "M_SF_Glass"],
+    "bottle_green": [SKY + "M_Pskx_BottleGreen", SF + "M_SF_Glass"],
+    "bottle_blue": [SKY + "M_Pskx_BottleBlue", SF + "M_SF_Glass"],
     "fabric_cream": [LX + "M_Lifex_UmbCream"],
     "fabric_navy": [LX + "M_Lifex_UmbNavy"],
     "fabric_sage": [LX + "M_Lifex_UmbSage"],
-    "shrub": [PD + "MI_ParkX_Leaf_shrub_a", PLZ + "M_PLZ_Shrub"],
     "bloom": [PD + "M_ParkX_Bloom"],
+}
+
+# The project's real furniture and fixtures (real size at scale 1; pivots as noted).
+MESHES = {
+    "pane": SKY + "SM_Pskx_Pane",                 # glass 100 long x 3 thick x 100 tall, centred
+    "mullion": SKY + "SM_Pskx_Mullion",           # 10 x 8 cm section, 100 tall, centred
+    "bar_body": SKY + "SM_Pskx_BarBody",          # 70 x 500 x 104 counter along y, faces +x, base z 0
+    "bar_top": SKY + "SM_Pskx_BarTop",            # 92 x 512 x 7 top at z 104, pivot at 0
+    "stool_metal": SKY + "SM_Pskx_StoolMetal",    # seat at z 76-84, sitter faces +x
+    "stool_seat": SKY + "SM_Pskx_StoolSeat",
+    "stool_back": SKY + "SM_Pskx_StoolBack",
+    "bottle": SKY + "SM_Pskx_Bottle",             # 32 tall lathed bottle, base at z 0
+    "shrub": EXT + "SM_ext_shrub",                # ~1 m strap-leaf shrub, pivot at the soil
 }
 
 HALL_NAMES = ["NEON LINKS", "ULTRAVIOLET PUTT", "BLACKLIGHT ALLEY", "VOID GOLF CLUB",
@@ -148,9 +182,9 @@ COUNT = {}
 SKIPPED = []
 SEQ = {"text": 0, "light": 0}
 M = {}
+MESH = {}
 _capped = [False]
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-mel = unreal.MaterialEditingLibrary
 eal = unreal.EditorAssetLibrary
 
 CUBE = "/Engine/BasicShapes/Cube"
@@ -186,6 +220,19 @@ def load_materials():
     log(f"materials: {len(M)} existing materials loaded, none created")
 
 
+def load_meshes():
+    """Real kit meshes (existing only). A missing one stops the run before anything is
+    destroyed (RULES.md checklist item 8)."""
+    for key, path in MESHES.items():
+        if not eal.does_asset_exist(path):
+            raise RuntimeError(f"required kit mesh missing: {path}")
+        sm = unreal.load_asset(path)
+        if sm is None:
+            raise RuntimeError(f"required kit mesh failed to load: {path}")
+        MESH[key] = sm
+    log(f"meshes: {len(MESH)} real kit meshes loaded, none created")
+
+
 class Names:
     """Invented names that never run dry and never repeat (seeded, so a re-run matches)."""
 
@@ -216,11 +263,11 @@ def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
 
 
 _sds = [None]
-_flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mat None keeps the mesh's own material slots (used by the real kit meshes)."""
     sm = unreal.load_asset(mesh)
     if sm is None:
         log(f"mesh {mesh} did not load: {label} skipped")
@@ -236,19 +283,10 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    try:
-        base = mat.get_base_material()
-    except Exception:  # noqa: BLE001
-        base = None
-    if base is not None and base.get_path_name() not in _flagged:
-        _flagged.add(base.get_path_name())
-        try:
-            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -270,7 +308,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -295,6 +333,16 @@ class Batch:
             return
         self._put(label, CONE, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, r / 50.0, h / 100.0))
 
+    def mesh(self, label, mk, key, x, y, z, yaw=0.0, pitch=0.0, roll=0.0,
+             s=1.0, sx=None, sy=None, sz=None):
+        """One instance of a real kit mesh (key into MESHES) at real size: s scales all
+        axes, sx/sy/sz override single axes so a pane can grow along its run only."""
+        if key not in MESH:
+            raise KeyError(f"mesh key {key!r} is not loaded")
+        self._put(label, MESHES[key], mk,
+                  xform(x, y, z, yaw, pitch, roll,
+                        s if sx is None else sx, s if sy is None else sy, s if sz is None else sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -309,9 +357,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'kit'}_{mesh.rsplit('/', 1)[-1]}", mesh, M.get(mk), ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -412,6 +461,12 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.cone(label, mk, x, y, self.oz + zc, r, h, self.yaw + yaw, pitch, roll)
 
+    def mesh(self, label, mk, key, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0,
+             s=1.0, sx=None, sy=None, sz=None):
+        """A real kit mesh (key into MESHES) at local (lx, ly, z); z is the mesh pivot."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mk, key, x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, sx, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -455,12 +510,12 @@ def bollard(f, lx, ly, z0, mk):
 
 
 def planter_box(f, lx, ly, z0):
-    """A low stone forecourt planter: stone body, soil, clipped shrubs and white blooms."""
+    """A low stone forecourt planter: stone body, soil, real clipped shrubs and white blooms."""
     f.box("planter_body", "stone", lx, ly, z0, z0 + 52.0, 260.0, 100.0)
     f.box("planter_cap", "stonewhite", lx, ly, z0 + 52.0, z0 + 58.0, 272.0, 112.0)
     f.box("planter_soil", "soil", lx, ly, z0 + 58.0, z0 + 63.0, 232.0, 76.0)
-    for dx in (-78.0, 0.0, 78.0):
-        f.ell("planter_shrub", "shrub", lx + dx, ly, z0 + 88.0, 42.0, 34.0, 26.0)
+    for i, dx in enumerate((-78.0, 0.0, 78.0)):
+        f.mesh("planter_shrub", None, "shrub", lx + dx, ly, z0 + 63.0, yaw=i * 67.0, s=0.55)
     for dx in (-40.0, 40.0):
         f.ell("planter_bloom", "bloom", lx + dx, ly + 18.0, z0 + 72.0, 9.0, 9.0, 7.0)
     bump("planters")
@@ -564,12 +619,11 @@ def arcade_cabinet(f, lx, ly, z0, screen_mk, accent_mk):
 
 
 def bar_stool(f, lx, ly, z0):
-    """A round bar stool: navy seat, cream cushion, steel post and foot ring."""
-    f.cyl("stool_seat", "fabric_navy", lx, ly, z0 + 62.0, z0 + 72.0, 26.0)
-    f.cyl("stool_cushion", "fabric_cream", lx, ly, z0 + 72.0, z0 + 76.0, 24.0)
-    f.cyl("stool_post", "steel", lx, ly, z0 + 4.0, z0 + 62.0, 3.5)
-    f.cyl("stool_foot", "steel", lx, ly, z0, z0 + 4.0, 16.0)
-    f.cyl("stool_ring", "brass", lx, ly, z0 + 28.0, z0 + 32.0, 12.0)
+    """A real SkyPools bar stool: steel frame, padded seat and low back, turned to face
+    the bar (+y)."""
+    f.mesh("stool_metal", "steel", "stool_metal", lx, ly, z0, yaw=90.0)
+    f.mesh("stool_seat", "fabric_navy", "stool_seat", lx, ly, z0, yaw=90.0)
+    f.mesh("stool_back", "fabric_navy", "stool_back", lx, ly, z0, yaw=90.0)
     bump("bar stools")
 
 
@@ -670,12 +724,12 @@ def build_hole(f, number, px, py, play_dir, accent_mk, text_rgb):
     tf.cyl("cup_ring", accent_mk, cup_x, 0.0, 0.0, 1.6, 16.0)
     tf.cyl("cup_hole", "black", cup_x, 0.0, 1.6, 2.6, 11.0)
     tf.cyl("flag_pole", "steel", cup_x, 0.0, 2.6, 158.0, 1.9)
-    tf.ell("flag_ball", "brass", cup_x, 0.0, 162.0, 3.5, 3.5, 4.0)
+    tf.ell("flag_ball", "neon_gold", cup_x, 0.0, 162.0, 3.5, 3.5, 4.0)
     tf.boxc("flag_cloth", accent_mk, cup_x + play_dir * 29.0, 0.0, 142.0, 58.0, 2.0, 30.0)
     # numbered tee sign on the plot's north side, facing back toward the player
     sign_x, sign_y = tee_x, 188.0
     pf.cyl("tee_post", "black", sign_x, sign_y, 0.0, 70.0, 3.2)
-    pf.cyl("tee_post_cap", "brass", sign_x, sign_y, 70.0, 74.0, 4.0)
+    pf.cyl("tee_post_cap", "neon_gold", sign_x, sign_y, 70.0, 74.0, 4.0)
     pf.box("tee_plate", "black", sign_x, sign_y, 74.0, 106.0, 4.0, 48.0)
     if play_dir > 0:
         pf.text("tee_num", str(number), sign_x - 4.0, sign_y, 90.0, 17.0, text_rgb, yaw=180.0)
@@ -707,43 +761,42 @@ def build_hole(f, number, px, py, play_dir, accent_mk, text_rgb):
 
 # ------------------------------------------------------------------ lounge bar
 def lounge_bar(f, rng, accent_mk, text_rgb):
-    """The north-wall lounge bar: slatted counter facing the golf floor, stools, a foot
+    """The north-wall lounge bar: real kit counter facing the golf floor, stools, a foot
     rail, and a mirror back bar with three lit bottle shelves. The bartender's aisle
     between counter and back bar is walkable."""
     bar_y = 1330.0
-    f.box("bar_plinth", "black", -350.0, bar_y, FLOOR, FLOOR + 10.0, 1960.0, 96.0)
-    f.box("bar_base", "darkmetal", -350.0, bar_y, FLOOR + 10.0, FLOOR + 104.0, 1900.0, 78.0)
-    for i in range(30):
-        f.box("bar_slat", "black", -1250.0 + i * 62.0, bar_y - 40.0, FLOOR + 12.0,
-              FLOOR + 92.0, 8.0, 2.0)
-    f.box("bar_kick", "black", -350.0, bar_y - 40.0, FLOOR + 10.0, FLOOR + 12.0, 1900.0, 2.0)
-    f.box("bar_top", "stonewhite", -350.0, bar_y, FLOOR + 104.0, FLOOR + 112.0, 1980.0, 102.0)
-    f.box("bar_led", accent_mk, -350.0, bar_y - 52.0, FLOOR + 98.0, FLOOR + 104.0, 1900.0, 4.0)
+    # real SkyPools counter: four 475 cm segments keep the old 19 m run, front facing south
+    seg = 475.0
+    for k in range(4):
+        bx = -1300.0 + seg * (k + 0.5)
+        f.mesh("bar_body", "darkmetal", "bar_body", bx, bar_y, FLOOR, yaw=-90.0, sy=seg / 500.0)
+        f.mesh("bar_top", "stonewhite", "bar_top", bx, bar_y, FLOOR, yaw=-90.0, sy=seg / 512.0)
+    f.box("bar_led", accent_mk, -350.0, bar_y - 38.0, FLOOR + 98.0, FLOOR + 103.0, 1900.0, 3.0)
     f.rod("bar_footrail", "steel", -350.0, bar_y - 72.0, FLOOR + 26.0, 1840.0, 3.2, pitch=90.0)
     for bx in (-1150.0, -750.0, -350.0, 50.0, 450.0):
         f.box("bar_bracket", "steel", bx, bar_y - 56.0, FLOOR + 22.0, FLOOR + 30.0, 6.0, 36.0)
     for i in range(6):
         bar_stool(f, -1200.0 + i * 340.0, bar_y - 118.0, FLOOR)
-    # glassware, a tap tower and an ice bucket on the counter
+    # glassware, a tap tower and an ice bucket stand on the kit top's 111 cm surface
     for i in range(6):
-        f.cyl("bar_glass", "glass", -1080.0 + i * 90.0, bar_y - 16.0, FLOOR + 112.0,
-              FLOOR + 126.0, 4.2)
-    f.cyl("tap_base", "brass", -820.0, bar_y - 34.0, FLOOR + 112.0, FLOOR + 120.0, 10.0)
-    f.cyl("tap_tower", "steel", -820.0, bar_y - 34.0, FLOOR + 120.0, FLOOR + 168.0, 4.0)
+        f.cyl("bar_glass", "glass", -1080.0 + i * 90.0, bar_y - 16.0, FLOOR + 111.0,
+              FLOOR + 125.0, 4.2)
+    f.cyl("tap_base", "steel", -820.0, bar_y - 34.0, FLOOR + 111.0, FLOOR + 119.0, 10.0)
+    f.cyl("tap_tower", "steel", -820.0, bar_y - 34.0, FLOOR + 119.0, FLOOR + 167.0, 4.0)
     for i in range(3):
-        f.box("tap_handle", "black", -820.0 + (i - 1) * 17.0, bar_y - 46.0, FLOOR + 158.0,
-              FLOOR + 168.0, 6.0, 24.0)
-    f.cyl("ice_bucket", "steel", -420.0, bar_y - 20.0, FLOOR + 112.0, FLOOR + 130.0, 13.0)
-    f.ell("bucket_bottle", "bottle", -420.0, bar_y - 20.0, FLOOR + 140.0, 5.0, 5.0, 12.0)
+        f.box("tap_handle", "black", -820.0 + (i - 1) * 17.0, bar_y - 46.0, FLOOR + 157.0,
+              FLOOR + 167.0, 6.0, 24.0)
+    f.cyl("ice_bucket", "steel", -420.0, bar_y - 20.0, FLOOR + 111.0, FLOOR + 129.0, 13.0)
+    f.ell("bucket_bottle", "bottle_green", -420.0, bar_y - 20.0, FLOOR + 139.0, 5.0, 5.0, 12.0)
     bump("bar counters")
     # back bar against the north wall (panel butted to the wall, shelves butted to the panel)
     by = 1520.0
     f.box("backbar_panel", "darkmetal", -350.0, BW_Y - 19.0, FLOOR, FLOOR + 240.0, 1960.0, 8.0)
     f.box("backbar_mirror", "mirror", -350.0, BW_Y - 24.0, FLOOR + 120.0, FLOOR + 212.0, 1500.0, 2.0)
     for mz in (FLOOR + 118.0, FLOOR + 212.0):
-        f.box("backbar_mirror_frame", "brass", -350.0, BW_Y - 26.0, mz, mz + 2.0, 1510.0, 3.0)
+        f.box("backbar_mirror_frame", "steel", -350.0, BW_Y - 26.0, mz, mz + 2.0, 1510.0, 3.0)
     for mx in (-1105.0, 405.0):
-        f.box("backbar_mirror_frame_v", "brass", mx, BW_Y - 26.0, FLOOR + 118.0, FLOOR + 214.0, 3.0, 3.0)
+        f.box("backbar_mirror_frame_v", "steel", mx, BW_Y - 26.0, FLOOR + 118.0, FLOOR + 214.0, 3.0, 3.0)
     f.box("backbar_worktop", "darkmetal", -350.0, by - 34.0, FLOOR, FLOOR + 96.0, 1960.0, 60.0)
     f.box("backbar_worktop_top", "stonewhite", -350.0, by - 34.0, FLOOR + 96.0, FLOOR + 104.0, 1980.0, 68.0)
     f.box("backbar_sign_band", "black", -350.0, BW_Y - 20.0, FLOOR + 452.0, FLOOR + 500.0, 1500.0, 10.0)
@@ -753,14 +806,13 @@ def lounge_bar(f, rng, accent_mk, text_rgb):
         f.box("shelf_glow", accent_mk, -350.0, by + 2.0, FLOOR + sz - 6.0, FLOOR + sz, 1840.0, 3.0)
         x = -1220.0 + (row % 2) * 22.0
         while x < 520.0:
-            bh = rng.uniform(26.0, 34.0)
-            f.cyl("bottle", "bottle", x, by + 28.0, FLOOR + sz + 4.0, FLOOR + sz + 4.0 + bh, 5.5)
-            f.cyl("bottle_neck", "bottle", x, by + 28.0, FLOOR + sz + 4.0 + bh, FLOOR + sz + 10.0 + bh, 2.0)
+            f.mesh("bottle", rng.choice(("bottle_green", "bottle_blue")), "bottle",
+                   x, by + 28.0, FLOOR + sz + 4.0, yaw=rng.uniform(0.0, 360.0))
             x += rng.uniform(42.0, 56.0)
     bump("back bars")
-    # pendants over the counter and a warm light over the lounge end
+    # pendants over the counter (about a metre over the top, not up at the ceiling)
     for px in (-950.0, -350.0, 250.0):
-        pendant(f, px, bar_y - 10.0, CEIL_Z, CEIL_Z - 170.0, 20.0, accent_mk)
+        pendant(f, px, bar_y - 10.0, CEIL_Z, FLOOR + 215.0, 20.0, accent_mk)
     f.light("bar_light", -350.0, bar_y - 160.0, FLOOR + 330.0, 90.0, 1400.0, (255, 195, 145))
     bump("bars")
 
@@ -778,6 +830,16 @@ def build_hall(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
         # exterior panel reveal proud of the side wall, so the long walls read as built panels
         f.box("wall_reveal", "black", sx + (17.0 if sx > 0 else -17.0), 0.0, 296.0, 304.0, 4.0, 3200.0)
     f.box("wall_north", "darkmetal", 0.0, BW_Y, 0.0, WALL_H, 3630.0, 30.0)
+    # interior wall finish: black panel seams and a steel base course (proud of the wall face)
+    for sx in (-1.0, 1.0):
+        f.box("wall_base", "black", sx * (BW_X - 16.5), 0.0, FLOOR, FLOOR + 108.0, 3.0, 3160.0)
+        f.box("wall_base_trim", "steel", sx * (BW_X - 17.0), 0.0, FLOOR + 108.0, FLOOR + 112.0, 4.0, 3160.0)
+        for sy in range(-1400, 1401, 200):
+            f.box("wall_seam", "black", sx * (BW_X - 15.5), float(sy),
+                  FLOOR + 112.0, CEIL_Z - 10.0, 1.0, 3.0)
+    for sx in range(-1700, 1701, 200):
+        f.box("wall_seam_n", "black", float(sx), BW_Y - 15.5,
+              FLOOR + 112.0, CEIL_Z - 10.0, 3.0, 1.0)
     f.box("ceiling", "black", 0.0, 0.0, CEIL_Z, WALL_H, 3570.0, 3170.0)
     f.box("roof_slab", "darkmetal", 0.0, 0.0, WALL_H, WALL_H + 80.0, 3720.0, 3320.0)
     f.box("roof_top", "concrete", 0.0, 0.0, WALL_H + 80.0, WALL_H + 88.0, 3520.0, 3120.0)
@@ -795,22 +857,31 @@ def build_hall(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     for sx in (-1300.0, 1300.0):
         f.box("pier_core", "black", sx, -BW_Y, 0.0, WALL_H, 200.0, 40.0)
         f.box("pier_glow", accent_mk, sx, -BW_Y - 22.0, 30.0, WALL_H - 30.0, 14.0, 4.0)
+    # the facade was 4 m short of each side wall: close the two returns in the same plane
+    for sx in (-1592.5, 1592.5):
+        f.box("facade_return", "darkmetal", sx, -BW_Y, 0.0, WALL_H, 385.0, 30.0)
     f.box("facade_sill", "black", 0.0, -BW_Y + 8.0, 0.0, 24.0, 2400.0, 36.0)
     f.box("facade_head", "darkmetal", 0.0, -BW_Y + 5.0, 520.0, WALL_H, 2400.0, 30.0)
     for gx in (-680.0, 680.0):
-        f.box("facade_glass", "lobbyglass", gx, -BW_Y, 24.0, 520.0, 1060.0, 4.0)
+        f.mesh("facade_glass", "lobbyglass", "pane", gx, -BW_Y, 272.0, sx=10.6, sz=4.96)
+        f.box("facade_glow", accent_mk, gx, -BW_Y + 11.0, 25.0, 29.0, 1040.0, 3.0)
     for mx in (-1200.0, -950.0, -700.0, -450.0, -200.0, -140.0, 140.0, 200.0, 450.0, 700.0, 950.0, 1200.0):
-        f.box("facade_mullion", "darkmetal", mx, -BW_Y, FLOOR, 520.0, 8.0, 10.0)
+        f.mesh("facade_mullion", "darkmetal", "mullion", mx, -BW_Y, 266.0, sz=5.08)
+    for gx in (-680.0, 680.0):
+        f.box("facade_transom", "darkmetal", gx, -BW_Y, 296.0, 304.0, 1060.0, 10.0)
     for dx in (-69.0, 69.0):
-        f.box("door_glass", "lobbyglass", dx, -BW_Y, FLOOR + 22.0, 484.0, 126.0, 4.0)
+        f.mesh("door_glass", "lobbyglass", "pane", dx, -BW_Y, 259.0, sx=1.26, sz=4.5)
         f.box("door_frame_t", "darkmetal", dx, -BW_Y, 484.0, 494.0, 134.0, 8.0)
         f.box("door_frame_b", "darkmetal", dx, -BW_Y, FLOOR + 12.0, FLOOR + 22.0, 134.0, 8.0)
     for mx in (-134.0, -4.0, 4.0, 134.0):
         f.box("door_stile", "darkmetal", mx, -BW_Y, FLOOR, 494.0, 8.0, 8.0)
     for hx in (-20.0, 20.0):
-        f.cyl("door_handle", "brass", hx, -BW_Y - 14.0, 180.0, 270.0, 2.2)
+        f.cyl("door_handle", "steel", hx, -BW_Y - 14.0, 180.0, 270.0, 2.2)
         for hz in (188.0, 262.0):
-            f.box("door_handle_arm", "brass", hx, -BW_Y - 6.0, hz, hz + 4.0, 4.0, 15.0)
+            f.box("door_handle_arm", "steel", hx, -BW_Y - 6.0, hz, hz + 4.0, 4.0, 15.0)
+    # one 12 cm entrance step from the pad up to the hall floor, with a steel nosing
+    f.box("entry_step", "concrete", 0.0, -BW_Y - 25.0, 0.0, FLOOR, 340.0, 50.0)
+    f.box("entry_step_nose", "steel", 0.0, -BW_Y - 48.0, FLOOR - 2.0, FLOOR, 342.0, 4.0)
     bump("facade doors", 2)
     f.box("sign_band", "black", 0.0, -BW_Y - 16.0, 528.0, 606.0, 2200.0, 12.0)
     f.text("sign_name", name, 0.0, -BW_Y - 25.0, 567.0, 56.0, text_rgb, yaw=-90.0)
@@ -838,10 +909,16 @@ def build_hall(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     bump("forecourts")
 
     # ---- lobby (ly -1600..-1050): host stand, putter rack, dispenser, arcade corner
-    # threshold strip at the doors
+    # threshold strip at the doors and a steel-edged entry mat inside them
     f.box("threshold", "steel", 0.0, -BW_Y + 13.0, FLOOR, FLOOR + 3.0, 300.0, 26.0)
+    f.box("entry_mat", "fabric_navy", 0.0, -BW_Y + 280.0, FLOOR, FLOOR + 2.0, 340.0, 180.0)
+    for ex, ey, esx, esy in ((0.0, 94.0, 344.0, 4.0), (0.0, -94.0, 344.0, 4.0),
+                             (174.0, 0.0, 4.0, 184.0), (-174.0, 0.0, 4.0, 184.0)):
+        f.box("entry_mat_edge", "steel", ex, -BW_Y + 280.0 + ey, FLOOR, FLOOR + 2.2, esx, esy)
     host_stand(f, -460.0, -BW_Y + 190.0, FLOOR)
-    putter_rack(f, -1690.0, -1325.0, FLOOR)
+    # moved from x -1690 (73 cm off the wall) to sit against the west wall, as its note says
+    log("photoreal pass: putter rack moved to the west wall (x -1756, was -1690)")
+    putter_rack(f, -1756.0, -1325.0, FLOOR)
     ball_dispenser(f, 1580.0, -BW_Y + 120.0, FLOOR, accent_mk)
     # arcade corner: three cabinets against the east wall, facing west
     cab_screens = [accent_mk, "neon_pink", "neon_ice"]
@@ -852,6 +929,7 @@ def build_hall(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     pendant(f, -750.0, -1325.0, CEIL_Z, 320.0, 18.0, "bulb_warm")
     pendant(f, 250.0, -1325.0, CEIL_Z, 320.0, 18.0, "bulb_warm")
     f.light("lobby_light", -300.0, -1325.0, FLOOR + 300.0, 80.0, 1500.0, (255, 200, 140))
+    f.light("facade_light", 0.0, -BW_Y + 150.0, 260.0, 60.0, 900.0, (190, 220, 255))
     bump("lobbies")
 
     # ---- partition between lobby and golf floor: half walls, a neon portal, a scoreboard
@@ -1024,6 +1102,7 @@ def neon_rects():
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run
+    load_meshes()               # same for the real kit meshes
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
