@@ -125,7 +125,8 @@ def failed_materials():
         return []
     out = set()
     for line in open(LOG, encoding="utf-8", errors="replace"):
-        if "Failed to compile Material" in line:
+        # Also a material missing a usage flag (Map Check): checkered outside the editor until it's re-saved.
+        if "Failed to compile Material" in line or "was missing the usage flag" in line:
             m = re.search(r"(/Game/[\w/]+)|Content[\\/]([\w\\/]+)\.uasset", line)
             if m:
                 out.add(m.group(1) or "/Game/" + m.group(2).replace("\\", "/"))
@@ -162,7 +163,7 @@ def main():
     for pkg, by in sorted(unc.items())[:60]:
         problems.append("not committed: %s (used by %s)" % (pkg, by))
     for mat in failed_materials():
-        problems.append("material fails to compile (checkered in the level): %s" % mat)
+        problems.append("material fails to compile or lacks a usage flag (checkered): %s" % mat)
     print("level guard: %d actors, %d prefixes, %d missing packages" % (sum(counts.values()), len(counts), len(miss)))
     if problems:
         print("\n".join("  " + p for p in problems))
