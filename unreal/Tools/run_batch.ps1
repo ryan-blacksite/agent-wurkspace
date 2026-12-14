@@ -4,7 +4,7 @@
 # gate (batch_runner.py; a failed script is thrown away by restarting the editor from disk) -> level guard ->
 # screenshot compare against the last good set -> commit to bridget/pc-batch-<stamp>, push, open the PR.
 # It stops before committing if the guard fails, and never resets or pulls the level.
-param([Parameter(Mandatory = $true)][string]$ScriptList)
+param([Parameter(Mandatory = $true)][string]$ScriptList, [switch]$Resume)
 $Scripts = @($ScriptList -split "[,\s]+" | Where-Object { $_ })
 $ErrorActionPreference = "Stop"
 $Repo = "C:/Projects/wurkit/bridget/agent-wurkspace"
@@ -17,19 +17,30 @@ function Say($m) { Add-Content -Encoding utf8 "$Runner/run_batch.log" "$(Get-Dat
 Set-Location $Repo
 
 # 1. Preflight: the level on disk must be fully committed, and must pass the guard, before anything runs.
+# -Resume carries on a batch the editor died in: its saved work stays, and it starts at next_index.txt.
 $dirty = git status --porcelain --untracked-files=no -- unreal/Content
-if ($dirty) { Say "STOP: uncommitted level changes. Commit and push them first:"; $dirty | Select-Object -First 20; exit 1 }
-python unreal/Tools/level_guard.py; if ($LASTEXITCODE) { Say "STOP: level guard fails before the batch"; exit 1 }
-$untrackedBefore = git ls-files --others --exclude-standard -- unreal/Content
+if ($dirty -and -not $Resume) { Say "STOP: uncommitted level changes. Commit and push them first:"; $dirty | Select-Object -First 20; exit 1 }
+if (-not $Resume) {
+  python unreal/Tools/level_guard.py; if ($LASTEXITCODE) { Say "STOP: level guard fails before the batch"; exit 1 }
+  git ls-files --others --exclude-standard -- unreal/Content | Set-Content -Encoding utf8 "$Runner/untracked_before.txt"
+}
+$untrackedBefore = @(Get-Content "$Runner/untracked_before.txt" -ErrorAction SilentlyContinue)
 Get-Process UnrealEditor -ErrorAction SilentlyContinue | Stop-Process -Force
 Set-Content -Encoding ascii "$Runner/order.txt" ($Scripts -join "`n")
-Set-Content -Encoding ascii "$Runner/next_index.txt" "0"
-Remove-Item "$Runner/owned_prefixes.txt", "$Runner/restart.flag" -ErrorAction SilentlyContinue
+if (-not $Resume) {
+  Set-Content -Encoding ascii "$Runner/next_index.txt" "0"
+  Remove-Item "$Runner/owned_prefixes.txt" -ErrorAction SilentlyContinue
+}
+Remove-Item "$Runner/restart.flag" -ErrorAction SilentlyContinue
+$crashAt = -1; $crashes = 0
 Say "batch ${Stamp}: $($Scripts.Count) scripts"
 
 # 2. Apply under the gate. A failed script leaves restart.flag; restarting from disk throws its changes away.
 while ($true) {
   $start = (Get-Content $Log -ErrorAction SilentlyContinue).Count
+  # A killed editor leaves autosaves, and the Restore Packages box then blocks the next launch.
+  Remove-Item -Recurse -Force "$Repo/unreal/Saved/Autosaves" -ErrorAction SilentlyContinue
+  if (Test-Path $Log) { (Get-Item $Log).LastWriteTime = Get-Date }
   Start-Process $Editor -ArgumentList "`"$Repo/unreal/WurkitOffice.uproject`"", "-ExecCmds=`"py $Repo/unreal/Tools/batch_runner.py`""
   $t0 = Get-Date
   while ($true) {
@@ -37,6 +48,19 @@ while ($true) {
     if (Test-Path "$Runner/restart.flag") { Say "gate failed: $(Get-Content $Runner/restart.flag); restarting from disk"; break }
     $new = Get-Content $Log | Select-Object -Skip $start
     if ($new -match " DONE$") { break }
+    # Editor gone, or no runner progress for 30 minutes: restart it. The same script dying twice is skipped.
+    $idle = ((Get-Date) - (Get-Item $Log).LastWriteTime).TotalMinutes
+    if (-not (Get-Process UnrealEditor -ErrorAction SilentlyContinue) -or $idle -gt 30) {
+      $at = [int](Get-Content "$Runner/next_index.txt")
+      if ($at -eq $crashAt) { $crashes++ } else { $crashAt = $at; $crashes = 1 }
+      Say "editor died or hung at script $($at + 1) ($($Scripts[$at])); restart $crashes"
+      if ($crashes -ge 2) {
+        Add-Content "$Runner/apply_failures.tsv" "$(Get-Date -Format 'yyyy-MM-dd HH:mm')`t$($Scripts[$at])`teditor crashed or hung twice"
+        Set-Content -Encoding ascii "$Runner/next_index.txt" "$($at + 1)"
+      }
+      Set-Content "$Runner/restart.flag" "crash"
+      break
+    }
     if (((Get-Date) - $t0).TotalHours -gt 6) { Say "STOP: batch ran over 6 hours"; Get-Process UnrealEditor | Stop-Process -Force; exit 1 }
   }
   Start-Sleep 5
