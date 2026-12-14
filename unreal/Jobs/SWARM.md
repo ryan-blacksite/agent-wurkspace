@@ -1011,7 +1011,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1092 | `par_shave_ice_stands_beach_v2` | Beach shave ice stands (requeued): bright Hawaiian stands with picnic tables and shade sails | `psisb2x_` | `City/Paradise/ShaveIceStandsBeach2` |  | done |
 | 1093 | `par_tequila_rooftops_v2` | Tequila rooftops (requeued): rooftop bars with agave planters, firepits and sunset seating | `ptr2x_` | `City/Paradise/TequilaRooftops2` |  | done |
 | 1094 | `par_tiki_lagoon_village_v2` | Tiki lagoon village (requeued): thatched huts on stilts over a lagoon with walkways, a tiki bar and torches | `ptlv2x_` | `City/Paradise/TikiLagoonVillage2` |  | done |
-| 1095 | `par_waterslide_tower_park_v2` | Waterslide tower park (rideable) (requeued): a tall slide tower with tube and body slides into a splash pool, with loungers  **Rejected once: changes or destroys actors it didn't create (no pwst3x_ label check) line 994. Fix that.** | `pwst3x_` | `City/Paradise/WaterslideTower2` |  | open |
+| 1095 | `par_waterslide_tower_park_v2` | Waterslide tower park (rideable) (requeued): a tall slide tower with tube and body slides into a splash pool, with loungers  | `pwst3x_` | `City/Paradise/WaterslideTower2` |  | open |
 | 1096 | `par_wave_pool_beach_club_v2` | Wave pool beach club (rideable) (requeued): a big wave pool with sand beach, cabanas and a swim-up bar the user can swim in | `pwpb2x_` | `City/Paradise/WavePoolBeachClub2` |  | done |
 | 1097 | `par_sphere_concert_dome` | Vegas-style sphere venue: a giant glowing LED sphere concert hall with a plaza bar ring around it | `pscdx_` | `City/Paradise/SphereVenue` |  | done |
 | 1098 | `par_vegas_wedding_chapels` | Wedding chapel row: little neon wedding chapels with garden arches and a champagne lounge | `pvwcx_` | `City/Paradise/WeddingChapels` |  | done |
@@ -1047,7 +1047,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1128 | `par_moat_river_apartments` | Moat apartments: apartment blocks ringed by a rideable lazy river with swim-up bars | `pmrax_` | `City/Paradise/MoatApartments` |  | done |
 | 1129 | `par_treetop_apartments` | Treetop apartments: apartment pods in giant trees linked by rope bridges, with a canopy bar | `ptax_` | `City/Paradise/TreetopApartments` |  | open |
 | 1130 | `par_cat_cafes` | Cat cafes: cozy cafes with window seats, climbing shelves and sidewalk tables | `pccx_` | `City/Paradise/CatCafes` |  | done |
-| 1131 | `par_waffle_crepe_street` | Waffle and crepe street: a pedestrian lane of dessert stands, fairy lights and bistro tables | `pwcsx_` | `City/Paradise/CrepeStreet` |  | open |
+| 1131 | `par_waffle_crepe_street` | Waffle and crepe street: a pedestrian lane of dessert stands, fairy lights and bistro tables | `pwcsx_` | `City/Paradise/CrepeStreet` |  | done |
 
 ## Fable notes pass, Dec 14 (Ryan)
 
