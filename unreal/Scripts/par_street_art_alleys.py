@@ -31,6 +31,36 @@ nothing hidden, nothing removed except its own prefix):
   next piece, and stands on traced ground (spots with no ground, water, or too much variation
   are skipped and logged).
 
+Photoreal pass (job 717, `pass_par_street_art_alleys`, edits this script in place, same `pstrx_`
+prefix and `City/Paradise/StreetArtAlleys` folder). Every alley keeps its block and its spot; the
+pieces that would not pass for a photo up close are rebuilt:
+- Real project meshes instead of engine-shape furniture, from the Old Town hangout kit
+  (`/Game/City/Hangout/OldTown/SM_Hotx_*`, authored at real scale with its pivot on the floor and
+  facing +x): the bistro chair frame and pad, the round stone dining table (top and turned
+  pedestal), the market umbrella (weighted base, ribs and canopy), the square stone planter with
+  its soil and clipped shrub, the festoon post, bulb and holder, the gallery's steel top rail and
+  lit name board with its brass edge, the warm glow strip, and the table dressing (plate, goblet,
+  candle and dish). Every mesh is optional: a missing one is logged and that piece falls back to
+  its built shape, so the script still runs on any checkout. Kit meshes get existing project
+  materials (dark metal, brushed steel, glass, cream fabric, pale stone, warm bulb), never brown.
+- The lane slab is a structural stone base under a field of real chamfered stone flags (the kit's
+  96 cm flag, laid at a 100 cm pitch so the joints are hairlines) with the dark inlay border
+  above it, instead of one flat stone top.
+- Festoon spans: real turned posts scaled to the old wire height (logged), a holder and a hanging
+  glass bulb per drop, and the wire in the wire material; the sag is 20 segments now (12 before).
+- Cafe sets: three real bistro chairs facing the table, the table dressed with a plate, a goblet
+  and a candle, and the umbrella's ribs under the canopy (the old ribs ran inside the canopy
+  slab, so they never showed).
+- Planters: the kit square planter on the same spot; the built fallback's floating coping ring
+  (6 cm above the wall top, unsupported) is now a supported four-piece rim with the soil set
+  inside it, and the shrubs vary in turn and size instead of two identical squashed spheres.
+- Gallery: the glass sides sit in a stone sill with a shoe, posts, mullions and a top rail; the
+  fascia carries the real lit name board with its brass edge; warm glow strips wash the soffit
+  and light the display plinths from under their tops; the plinth objects stand under glass
+  vitrines. The art panels butt their frames instead of running 3 cm into the back wall.
+No piece moves to a new block or a new spot. Nothing is hidden, and nothing outside `pstrx_` is
+touched.
+
 Run in the live editor (PC session only, after the Arts District and Old Town districts):
     py "Scripts/par_street_art_alleys.py"
 Log: par_street_art_alleys.txt next to this script. Safe to re-run: it destroys every pstrx_
@@ -69,6 +99,7 @@ RB = "/Game/City/RealBuildings/"
 SHOP = "/Game/City/Shops/"
 ART = "/Game/Art/Gallery/Materials/"
 EXT = "/Game/Materials/Exterior/"
+OT = "/Game/City/Hangout/OldTown/"
 # Existing materials only, first choice first. A key with no loadable path stops the run
 # before anything is destroyed (RULES.md checklist item 8).
 MATS = {
@@ -102,12 +133,49 @@ MATS = {
     "linen": [ART + "MI_Linen_chalk", SFMI + "MI_SF_PaleStone"],
     "artback": [ART + "MI_Art_Back", SFMI + "MI_SF_IntDark"],
     "artglass": [ART + "MI_Art_Glass", SFMI + "MI_SF_Glass"],
+    "table_top": [LX + "M_Lifex_TableTop", PLZ + "M_PLZ_White"],
+    "planter": [LX + "M_Lifex_PlanterStone", PLZ + "M_PLZ_Stone"],
+    "brass": [SFMI + "MI_SF_BrassGold", PLZ + "M_PLZ_Steel"],
+    "wire": [LX + "M_Lifex_Wire", LX + "M_Lifex_Black"],
+    "pavers": [LX + "M_Lifex_PaverField", PLZ + "M_PLZ_Stone"],
+    "fabric": [LX + "M_Lifex_UmbCream", PLZ + "M_PLZ_White"],
+    "lamp": [LX + "M_Lifex_BulbWarm", SG + "M_SGN_GlowWarm"],
 }
 ART_KEYS = ["art1", "art2", "art3", "art4", "art5", "art6", "art7", "art8"]
 
 # Existing project mesh (a real strap-leaf shrub, pivot at the soil), instanced like the boxes.
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
 MESHES = (SHRUB,)
+
+# Real project meshes from the Old Town hangout kit (built by hang_oldtown.py; pivot on the floor,
+# +x is the way each piece faces, sizes in its docstring). Every one is optional: a missing mesh is
+# logged and that piece keeps its built shape. Materials are the existing ones above, never brown.
+KIT = {
+    "chair_frame": OT + "SM_Hotx_chair_frame",      # 44 x 42, seat 44..48, back to 89
+    "chair_pad": OT + "SM_Hotx_chair_pad",
+    "table_top": OT + "SM_Hotx_dining_top",          # stone disc r 58, top z 73
+    "table_base": OT + "SM_Hotx_dining_base",
+    "umb_pole": OT + "SM_Hotx_umb_pole",             # base r 34, pole 252, ribs under the canopy
+    "umb_canopy": OT + "SM_Hotx_umb_canopy_cream",   # r 158 at z 226, r 3 at 254
+    "planter": OT + "SM_Hotx_planter_sq_stone",      # 100 x 100, 60 tall
+    "planter_soil": OT + "SM_Hotx_planter_sq_soil",  # z 52..57
+    "planter_shrub": OT + "SM_Hotx_planter_sq_shrub",
+    "fest_post": OT + "SM_Hotx_festoon_post",        # 416 tall, finial on top
+    "bulb": OT + "SM_Hotx_bulb",                     # hangs below its origin, z -17..0
+    "bulb_holder": OT + "SM_Hotx_bulb_holder",       # z -4..2
+    "rail_top": OT + "SM_Hotx_rail_top",             # 280 along y, z 104..112
+    "sign400_board": OT + "SM_Hotx_sign400_board",   # 400 along y, 56 tall, 8 thick
+    "sign400_brass": OT + "SM_Hotx_sign400_brass",
+    "strip_glow": OT + "SM_Hotx_strip_glow",         # 100 long, 4 wide; scale along its length
+    "flag": OT + "SM_Hotx_flag",                     # 96 x 96 stone flag, 3 thick, pivot at its top
+    "plate": OT + "SM_Hotx_plate",
+    "goblet": OT + "SM_Hotx_goblet",
+    "candle": OT + "SM_Hotx_candle",
+    "candle_dish": OT + "SM_Hotx_candle_dish",
+}
+KM = {}      # kit key -> loaded mesh asset
+KD = {}      # kit key -> (size x, size y, size z, top z) from the mesh's own bounds
+KS = {}      # kit key -> scale where a piece has to fit an old footprint
 
 # Invented names only (never a real gallery or artwork title).
 MURAL_TITLES = ["CHROMATIC DRIFT", "HARBOUR STATIC", "GARDEN OF SIGNALS", "SLOW PARADE",
@@ -165,6 +233,16 @@ def log(msg):
     print(str(msg))
 
 
+_NOTED = set()
+
+
+def note_once(key, msg):
+    """Log a layout change once, however many alleys hit it."""
+    if key not in _NOTED:
+        _NOTED.add(key)
+        log(msg)
+
+
 def bump(key, n=1):
     COUNT[key] = COUNT.get(key, 0) + n
 
@@ -188,6 +266,29 @@ def load_materials():
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required mesh missing: {path}")
     log(f"materials: {len(M)} existing assets loaded, none created; {len(MESHES)} project meshes present")
+
+
+def load_kit():
+    """Load the real kit meshes and read their own sizes. A missing mesh is logged and its built
+    fallback is used; it never stops the run."""
+    for key, path in KIT.items():
+        if not eal.does_asset_exist(path):
+            log(f"kit mesh {key}: {path} missing; the built fallback is used")
+            continue
+        mesh = unreal.load_asset(path)
+        if mesh is None:
+            log(f"kit mesh {key}: {path} did not load; the built fallback is used")
+            continue
+        KM[key] = mesh
+        try:
+            bb = mesh.get_bounding_box()
+            KD[key] = (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, bb.max.z)
+        except Exception as e:  # noqa: BLE001
+            log(f"kit mesh {key}: bounds not read ({e}); placed at scale 1")
+    if "fest_post" in KD and KD["fest_post"][2] > 0.0:
+        KS["fest_post"] = (430.0 / KD["fest_post"][2])   # the old wire height above the slab
+    log("kit meshes: " + (", ".join(sorted(KM)) or "none") +
+        ("; festoon post scale %.3f" % KS["fest_post"] if "fest_post" in KS else ""))
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -236,7 +337,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "lens", "glass", "strip", "wire", "bulb")   # emissive and thin pieces cast no shadow
+NO_SHADOW = ("glow", "lens", "glass", "strip", "wire", "bulb", "lamp")   # emissive and thin pieces cast no shadow
 
 
 class Batch:
@@ -273,6 +374,8 @@ class Batch:
     def mesh(self, label, mesh_path, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None, mk=None):
         """An instance of an existing project mesh, scaled from its native size. mk overrides its
         material (many saved meshes only carry a stand-in slot); None keeps the mesh's own."""
+        if mesh_path is None:
+            return
         sy = s if sy is None else sy
         sz = s if sz is None else sz
         if min(s, sy, sz) <= 0.0:
@@ -499,20 +602,26 @@ def build_mural_wall(b, cx, cy, oz, yaw, panel_keys, title, face_yaw):
 
 
 def build_festoon(b, cx, cy, oz, yaw, top):
-    """Four festoon spans across the lane at FEST_Y: black steel posts inside the slab edges,
-    a sagging wire per span, warm bulb lenses on short drops every ~80 cm."""
+    """Four festoon spans across the lane at FEST_Y: turned steel posts inside the slab edges,
+    a sagging wire per span, warm glass bulbs on holders every ~80 cm. The real kit post is scaled
+    to the old wire height (logged); without it the built post stays."""
     for fy in FEST_Y:
         for s in (-1.0, 1.0):
             px, py = rel(cx, cy, yaw, s * (LANE_W / 2.0 - 80.0), fy)
-            b.box("fest_post_base", "stone_dark", px, py, oz - 2.0, 40.0, 40.0, 8.0, yaw)
-            b.cyl("fest_post", "black", px, py, (oz + 2.0 + top) / 2.0, top - oz - 2.0, 6.0, yaw)
-            b.cyl("fest_collar", "steel", px, py, top - 24.0, 12.0, 8.0, yaw)
-            b.box("fest_cap", "black", px, py, top + 4.0, 16.0, 16.0, 8.0, yaw)
+            if "fest_post" in KM:
+                b.mesh("fest_post", KM["fest_post"], px, py, oz, yaw=yaw,
+                       sz=KS.get("fest_post", 1.0))
+                b.box("fest_post_base", "stone_dark", px, py, oz - 3.0, 46.0, 46.0, 6.0, yaw)
+            else:
+                b.box("fest_post_base", "stone_dark", px, py, oz - 2.0, 40.0, 40.0, 8.0, yaw)
+                b.cyl("fest_post", "black", px, py, (oz + 2.0 + top) / 2.0, top - oz - 2.0, 6.0, yaw)
+                b.cyl("fest_collar", "steel", px, py, top - 24.0, 12.0, 8.0, yaw)
+                b.box("fest_cap", "black", px, py, top + 4.0, 16.0, 16.0, 8.0, yaw)
     for fy in FEST_Y:
         x0, y0 = rel(cx, cy, yaw, -(LANE_W / 2.0 - 80.0), fy)
         x1, y1 = rel(cx, cy, yaw, (LANE_W / 2.0 - 80.0), fy)
         span = math.hypot(x1 - x0, y1 - y0)
-        nseg = 12
+        nseg = 20
         sag = 70.0
         pts = []
         for k in range(nseg + 1):
@@ -522,97 +631,137 @@ def build_festoon(b, cx, cy, oz, yaw, top):
             pz = top - sag * 4.0 * t * (1.0 - t)
             pts.append((px, py, pz))
         for k in range(nseg):
-            b.bar("fest_wire", "black", pts[k], pts[k + 1], 2.0)
+            b.bar("fest_wire", "wire", pts[k], pts[k + 1], 1.2)
         nbulb = max(2, int(span / 80.0))
         for i in range(1, nbulb):
             t = i / nbulb
             px = x0 + (x1 - x0) * t
             py = y0 + (y1 - y0) * t
             pz = top - sag * 4.0 * t * (1.0 - t)
-            b.bar("fest_drop", "black", (px, py, pz), (px, py, pz - 16.0), 1.5)
-            b.box("fest_bulb", "bulb", px, py, pz - 21.0, 7.0, 7.0, 10.0)
+            if "bulb" in KM and "bulb_holder" in KM:
+                b.mesh("fest_holder", KM["bulb_holder"], px, py, pz, yaw=yaw, mk="dark_metal")
+                b.mesh("fest_bulb", KM["bulb"], px, py, pz - 4.0, yaw=yaw, mk="bulb")
+            else:
+                b.bar("fest_drop", "black", (px, py, pz), (px, py, pz - 16.0), 1.0)
+                b.box("fest_bulb", "bulb", px, py, pz - 21.0, 7.0, 7.0, 10.0)
     bump("festoon spans", 4)
 
 
 def build_cafe_set(b, cx, cy, oz, yaw, with_umbrella):
-    """A round cafe table with three chairs on the lane slab (oz is the slab top). Table top
-    pale stone on a dark pedestal; chairs black steel frames with pale seats and backs."""
+    """A round cafe table with three bistro chairs on the lane slab (oz is the slab top). Real kit
+    table, chairs, umbrella and dressing where they load; the built shapes stay as fallbacks."""
     cf = Frame(b, cx, cy, oz, yaw)
-    cf.cyl("cafe_base", "dark_metal", 0.0, 0.0, 0.0, 5.0, 30.0)
-    cf.cyl("cafe_ped", "dark_metal", 0.0, 0.0, 5.0, 72.0, 4.5)
-    cf.cyl("cafe_top", "white", 0.0, 0.0, 72.0, 77.0, 45.0)
-    cf.box("cafe_cup", "white", 20.0, 10.0, 77.0, 86.0, 7.0, 7.0)
-    cf.box("cafe_plate", "white", -18.0, -8.0, 77.0, 78.5, 18.0, 18.0)
+    top_z = 77.0
+    if "table_top" in KM and "table_base" in KM:
+        b.mesh("cafe_top", KM["table_top"], cx, cy, oz, yaw=yaw, mk="table_top")
+        b.mesh("cafe_base", KM["table_base"], cx, cy, oz, yaw=yaw, mk="dark_metal")
+        top_z = KD.get("table_top", (0.0, 0.0, 0.0, 73.0))[3]
+        note_once("chair_ring", "cafe chairs: ring radius 92 cm around the kit table (was 85 round the "
+                                "built 90 cm top); the table centre did not move")
+    else:
+        cf.cyl("cafe_base", "dark_metal", 0.0, 0.0, 0.0, 5.0, 30.0)
+        cf.cyl("cafe_ped", "dark_metal", 0.0, 0.0, 5.0, 72.0, 4.5)
+        cf.cyl("cafe_top", "white", 0.0, 0.0, 72.0, 77.0, 45.0)
+    # table dressing: a plate, a goblet and a candle on its dish
+    dx, dy = rel(cx, cy, yaw, 8.0, -20.0)
+    px, py = rel(cx, cy, yaw, -18.0, -8.0)
+    gx, gy = rel(cx, cy, yaw, 16.0, 14.0)
+    b.mesh("cafe_plate", KM.get("plate"), px, py, oz + top_z - 2.0, yaw=yaw, mk="white")
+    b.mesh("cafe_goblet", KM.get("goblet"), gx, gy, oz + top_z, yaw=yaw, mk="glass")
+    b.mesh("cafe_dish", KM.get("candle_dish"), dx, dy, oz + top_z, yaw=yaw, mk="dark_metal")
+    b.mesh("cafe_candle", KM.get("candle"), dx, dy, oz + top_z, yaw=yaw, mk="lamp")
     for k in range(3):
         a = yaw + 90.0 + k * 120.0
         r = math.radians(a)
         # chair faces the table: seat front edge toward the table centre
-        sx, sy = cx + math.cos(r) * 85.0, cy + math.sin(r) * 85.0
+        sx, sy = cx + math.cos(r) * 92.0, cy + math.sin(r) * 92.0
         fa = math.degrees(math.atan2(-math.sin(r), -math.cos(r)))
-        b.box("cafe_seat", "white", sx, sy, oz + 44.0, 45.0, 45.0, 5.0, fa)
-        bx = sx + math.cos(math.radians(fa + 180.0)) * 20.0
-        by = sy + math.sin(math.radians(fa + 180.0)) * 20.0
-        b.box("cafe_back", "black", bx, by, oz + 49.0, 5.0, 45.0, 45.0, fa)
-        for (ox, oy) in ((-18.0, -18.0), (18.0, -18.0), (-18.0, 18.0), (18.0, 18.0)):
-            lx = math.cos(math.radians(fa)) * ox - math.sin(math.radians(fa)) * oy
-            ly = math.sin(math.radians(fa)) * ox + math.cos(math.radians(fa)) * oy
-            b.box("cafe_leg", "black", sx + lx, sy + ly, oz + 22.0, 5.0, 5.0, 44.0, fa)
+        if "chair_frame" in KM:
+            b.mesh("cafe_chair", KM["chair_frame"], sx, sy, oz, yaw=fa, mk="dark_metal")
+            b.mesh("cafe_pad", KM.get("chair_pad"), sx, sy, oz, yaw=fa, mk="fabric")
+        else:
+            b.box("cafe_seat", "white", sx, sy, oz + 44.0, 45.0, 45.0, 5.0, fa)
+            bx = sx + math.cos(math.radians(fa + 180.0)) * 20.0
+            by = sy + math.sin(math.radians(fa + 180.0)) * 20.0
+            b.box("cafe_back", "black", bx, by, oz + 49.0, 5.0, 45.0, 45.0, fa)
+            for (ox, oy) in ((-18.0, -18.0), (18.0, -18.0), (-18.0, 18.0), (18.0, 18.0)):
+                lx = math.cos(math.radians(fa)) * ox - math.sin(math.radians(fa)) * oy
+                ly = math.sin(math.radians(fa)) * ox + math.cos(math.radians(fa)) * oy
+                b.box("cafe_leg", "black", sx + lx, sy + ly, oz + 22.0, 5.0, 5.0, 44.0, fa)
     if with_umbrella:
-        cf.cyl("cafe_umb_pole", "dark_metal", 0.0, 0.0, 0.0, 250.0, 3.0)
-        cf.cyl("cafe_umb_canopy", "umb", 0.0, 0.0, 238.0, 248.0, 115.0)
-        for k in range(8):                       # canopy ribs under the fabric, closed joints
-            ra = math.radians(k * 45.0)
-            ex, ey = math.cos(ra) * 108.0, math.sin(ra) * 108.0
-            wx0, wy0 = cf.world(0.0, 0.0)
-            wx1, wy1 = cf.world(ex, ey)
-            b.bar("cafe_umb_rib", "dark_metal", (wx0, wy0, oz + 246.0), (wx1, wy1, oz + 240.0), 2.0)
-        cf.cyl("cafe_umb_finial", "dark_metal", 0.0, 0.0, 248.0, 258.0, 2.5)
-        cf.ell("cafe_umb_tip", "dark_metal", 0.0, 0.0, 260.0, 5.0, 5.0, 5.0)
+        if "umb_pole" in KM and "umb_canopy" in KM:
+            b.mesh("cafe_umb_pole", KM["umb_pole"], cx, cy, oz, yaw=yaw, mk="dark_metal")
+            b.mesh("cafe_umb_canopy", KM["umb_canopy"], cx, cy, oz, yaw=yaw, mk="umb")
+        else:
+            cf.cyl("cafe_umb_pole", "dark_metal", 0.0, 0.0, 0.0, 250.0, 3.0)
+            cf.cyl("cafe_umb_canopy", "umb", 0.0, 0.0, 240.0, 248.0, 115.0)
+            for k in range(8):                       # canopy ribs under the fabric, closed joints
+                ra = math.radians(k * 45.0)
+                ex, ey = math.cos(ra) * 108.0, math.sin(ra) * 108.0
+                wx0, wy0 = cf.world(0.0, 0.0)
+                wx1, wy1 = cf.world(ex, ey)
+                b.bar("cafe_umb_rib", "dark_metal", (wx0, wy0, oz + 238.0), (wx1, wy1, oz + 232.0), 2.0)
+            cf.cyl("cafe_umb_finial", "dark_metal", 0.0, 0.0, 248.0, 258.0, 2.5)
+            cf.ell("cafe_umb_tip", "dark_metal", 0.0, 0.0, 260.0, 5.0, 5.0, 5.0)
     bump("cafe sets")
 
 
 def build_planter(b, cx, cy, gz, yaw):
-    """A stone planter standing on traced ground gz: walls, a coping ring, soil set inside the
-    walls, and two real shrub meshes (pivot at the soil), not scaled spheres."""
+    """A stone planter standing on traced ground gz: the kit's square stone planter with its soil
+    and clipped shrub where it loads; else walls with a supported coping rim, soil set inside the
+    walls, and varied real shrub meshes (pivot at the soil), not squashed spheres."""
+    if "planter" in KM:
+        b.mesh("planter_stone", KM["planter"], cx, cy, gz, yaw=yaw, mk="planter")
+        b.mesh("planter_soil", KM.get("planter_soil"), cx, cy, gz, yaw=yaw, mk="soil")
+        b.mesh("planter_shrub", KM.get("planter_shrub"), cx, cy, gz, yaw=yaw, mk="shrub")
+        bump("planters")
+        return
     f = Frame(b, cx, cy, gz - 6.0, yaw)
-    f.box("planter_wall", "stone", 0.0, 0.0, 0.0, 50.0, 120.0, 60.0)
+    f.box("planter_wall", "stone", 0.0, 0.0, 0.0, 46.0, 120.0, 60.0)
     for sx in (-1.0, 1.0):
-        f.box("planter_cap", "stone_dark", sx * 62.5, 0.0, 50.0, 55.0, 5.0, 70.0)
+        f.box("planter_cap", "stone_dark", sx * 61.5, 0.0, 46.0, 52.0, 5.0, 68.0)
     for sy in (-1.0, 1.0):
-        f.box("planter_cap", "stone_dark", 0.0, sy * 32.5, 50.0, 55.0, 120.0, 5.0)
-    f.box("planter_soil", "soil", 0.0, 0.0, 42.0, 49.0, 100.0, 50.0)
-    for i, dy in enumerate((-14.0, 14.0)):
-        f.mesh("planter_shrub", SHRUB, 0.0, dy, 48.0, yaw=20.0 * i - 10.0, s=0.55)
+        f.box("planter_cap", "stone_dark", 0.0, sy * 31.5, 46.0, 52.0, 118.0, 5.0)
+    f.box("planter_soil", "soil", 0.0, 0.0, 40.0, 47.0, 108.0, 48.0)
+    for i, (dy, s) in enumerate(((-14.0, 0.55), (14.0, 0.42))):
+        f.mesh("planter_shrub", SHRUB, 0.0, dy, 47.0, yaw=20.0 * i - 10.0, s=s)
     bump("planters")
 
 
 def build_gallery(b, cx, cy, oz, yaw, name, panel_keys):
     """A small open gallery at the lane end (oz is the slab top), front facing local -ly
     toward the lane: corner posts, a back wall with framed art on linen mats, glass sides set
-    in a stone sill with mullions and a top rail, a roof slab with a lit fascia sign carrying
-    the invented gallery name, two display plinths, and one warm shadowless light."""
+    in a stone sill with a dark shoe, mullions and a steel top rail, a roof slab with a lit
+    fascia sign carrying the invented gallery name, two glass display vitrines, warm glow
+    strips under the soffit, and one warm shadowless light."""
     gf = Frame(b, cx, cy, oz, yaw)
     for lx_ in (210.0, -210.0):
         for ly_ in (170.0, -170.0):
             gf.box("gal_foot", "stone_dark", lx_, ly_, 0.0, 16.0, 36.0, 36.0)
             gf.box("gal_post", "black", lx_, ly_, 16.0, 300.0, 14.0, 14.0)
     # back wall (+ly side): art panel between the posts, wainscot and rail butted to it
-    gf.box("gal_back", "artback", 0.0, 160.0, 14.0, 300.0, 404.0, 6.0)
-    gf.box("gal_backlow", "white", 0.0, 150.0, 14.0, 104.0, 400.0, 14.0)
-    gf.box("gal_backrail", "black", 0.0, 147.0, 104.0, 114.0, 404.0, 20.0)
+    gf.box("gal_back", "artback", 0.0, 160.0, 14.0, 300.0, 406.0, 6.0)
+    gf.box("gal_backlow", "white", 0.0, 150.0, 0.0, 104.0, 406.0, 14.0)
+    gf.box("gal_backrail", "black", 0.0, 147.0, 104.0, 114.0, 406.0, 20.0)
     for i, art in enumerate(panel_keys):
         lx_ = -105.0 + i * 210.0
-        gf.box("gal_frame", "frame", lx_, 150.0, 114.0, 272.0, 130.0, 20.0)
-        gf.box("gal_mat", "linen", lx_, 139.5, 120.0, 266.0, 122.0, 1.0)
-        gf.box("gal_canvas", art, lx_, 137.5, 122.0, 264.0, 118.0, 3.0)
-        gf.box("gal_label", "white", lx_, 139.0, 114.0, 118.0, 26.0, 1.0)
-    # glass sides: stone sill on the slab, glass and mullions between the posts, a top rail
+        gf.box("gal_frame", "frame", lx_, 147.0, 114.0, 272.0, 130.0, 20.0)
+        gf.box("gal_mat", "linen", lx_, 136.5, 120.0, 266.0, 122.0, 1.0)
+        gf.box("gal_canvas", art, lx_, 134.5, 122.0, 264.0, 118.0, 3.0)
+        gf.box("gal_label", "white", lx_, 136.5, 106.0, 110.0, 26.0, 1.0)
+    # glass sides: stone sill between the feet, a dark shoe, glass between the posts, mullions,
+    # and a steel top rail (the kit's, scaled to the opening)
     for s in (-1.0, 1.0):
-        gf.box("gal_sill", "stone", s * 210.0, 0.0, 0.0, 14.0, 10.0, 340.0)
-        gf.box("gal_glass", "artglass", s * 210.0, 0.0, 14.0, 250.0, 2.0, 340.0)
-        gf.box("gal_glassrail", "black", s * 210.0, 0.0, 250.0, 260.0, 10.0, 350.0)
-        for my in (-110.0, 0.0, 110.0):
-            gf.box("gal_mullion", "black", s * 210.0, my, 14.0, 250.0, 8.0, 6.0)
+        gf.box("gal_sill", "stone", s * 210.0, 0.0, 0.0, 14.0, 10.0, 304.0)
+        gf.box("gal_shoe", "dark_metal", s * 210.0, 0.0, 14.0, 18.0, 8.0, 304.0)
+        gf.box("gal_glass", "artglass", s * 210.0, 0.0, 18.0, 250.0, 2.0, 326.0)
+        for my in (-100.0, 0.0, 100.0):
+            gf.box("gal_mullion", "black", s * 210.0, my, 18.0, 250.0, 8.0, 6.0)
+        if "rail_top" in KM and KD.get("rail_top", (0.0, 0.0, 0.0, 0.0))[1] > 0.0:
+            gf.mesh("gal_toprail", KM["rail_top"], s * 210.0, 0.0, 146.0, yaw=0.0,
+                    sy=326.0 / KD["rail_top"][1], mk="steel")
+        else:
+            gf.box("gal_glassrail", "black", s * 210.0, 0.0, 250.0, 258.0, 10.0, 326.0)
     # roof: pale slab over a black fascia band with under-strips and the lit name sign
     gf.box("gal_soffit", "white", 0.0, 0.0, 296.0, 298.0, 460.0, 380.0)
     gf.box("gal_roof", "white", 0.0, 0.0, 300.0, 312.0, 480.0, 400.0)
@@ -621,19 +770,39 @@ def build_gallery(b, cx, cy, oz, yaw, name, panel_keys):
         gf.box("gal_fascia", "black", s * 235.0, 0.0, 278.0, 300.0, 10.0, 400.0)
     gf.box("gal_fascia", "black", 0.0, -195.0, 278.0, 300.0, 460.0, 10.0)
     gf.box("gal_fascia", "black", 0.0, 195.0, 278.0, 300.0, 460.0, 10.0)
-    gf.box("gal_strip", "glow_warm", 0.0, -190.0, 274.0, 278.0, 340.0, 10.0)
-    gf.box("gal_signface", "glow_white", 0.0, -200.5, 280.0, 298.0, 300.0, 3.0)
-    gf.text("gal_name", name, 0.0, -204.0, 289.0, 15.0, (30, 30, 32), yaw=-90.0)
-    # display plinths facing the back-wall art
+    gf.box("gal_strip", "glow_warm", 0.0, -196.0, 274.0, 278.0, 340.0, 6.0)
+    sign_y = -202.0
+    if "sign400_board" in KM and KD.get("sign400_board", (0.0, 0.0, 0.0, 0.0))[2] > 0.0:
+        ss = 18.0 / KD["sign400_board"][2]
+        gf.mesh("gal_signboard", KM["sign400_board"], 0.0, sign_y, 289.0, yaw=-90.0, sz=ss, mk="black")
+        gf.mesh("gal_signbrass", KM.get("sign400_brass"), 0.0, sign_y, 289.0, yaw=-90.0, sz=ss, mk="brass")
+    else:
+        gf.box("gal_signface", "glow_white", 0.0, -200.5, 280.0, 298.0, 300.0, 3.0)
+    gf.text("gal_name", name, 0.0, sign_y - 4.5, 289.0, 13.0, (255, 236, 205), yaw=-90.0)
+    gf.mesh("gal_wallglow", KM.get("strip_glow"), 0.0, 156.0, 290.0, s=3.8, mk="glow_warm")
+    # warm soffit wash strips (front and both sides, recessed under the soffit)
+    for (lx_, ly_, ln_, yy) in ((0.0, -160.0, 380.0, 0.0), (-195.0, 0.0, 340.0, 90.0),
+                                (195.0, 0.0, 340.0, 90.0)):
+        gf.mesh("gal_soffitglow", KM.get("strip_glow"), lx_, ly_, 295.0, yaw=yy,
+                s=ln_ / 100.0, mk="glow_warm")
+    # display plinths facing the back-wall art, each object under a glass vitrine
     for lx_, kind in ((-110.0, 0), (110.0, 1)):
         pf = gf.sub(lx_, -40.0)
         pf.box("gal_plinth", "white", 0.0, 0.0, 0.0, 92.0, 60.0, 60.0)
         pf.box("gal_plinth_top", "stone_dark", 0.0, 0.0, 92.0, 98.0, 72.0, 72.0)
+        pf.mesh("gal_plinthglow", KM.get("strip_glow"), 0.0, -31.0, 91.0, yaw=0.0,
+                s=0.6, mk="glow_warm")
         if kind == 0:
-            pf.box("gal_object", "steel", 0.0, 0.0, 98.0, 164.0, 10.0, 36.0, yaw=20.0)
+            pf.box("gal_object", "steel", 0.0, 0.0, 98.0, 140.0, 8.0, 30.0, yaw=20.0)
         else:
-            pf.cyl("gal_stem", "steel", 0.0, 0.0, 98.0, 138.0, 6.0)
-            pf.ell("gal_orb", "glow_warm", 0.0, 0.0, 160.0, 22.0, 22.0, 22.0)
+            pf.cyl("gal_stem", "steel", 0.0, 0.0, 98.0, 112.0, 6.0)
+            pf.ell("gal_orb", "glow_warm", 0.0, 0.0, 126.0, 14.0, 14.0, 14.0)
+        for sx in (-1.0, 1.0):
+            pf.box("gal_vitrine", "glass", sx * 31.0, 0.0, 98.0, 150.0, 1.0, 62.0)
+        for sy in (-1.0, 1.0):
+            pf.box("gal_vitrine", "glass", 0.0, sy * 31.0, 98.0, 150.0, 62.0, 1.0)
+        pf.box("gal_vitrine_top", "glass", 0.0, 0.0, 150.0, 151.0, 63.0, 63.0)
+        pf.box("gal_vitrine_cap", "dark_metal", 0.0, 0.0, 151.0, 154.0, 66.0, 66.0)
     gf.light("gal_light", 0.0, -40.0, 272.0, 180.0, 900.0)
     bump("galleries")
 
@@ -679,11 +848,24 @@ def attempt_alley(bt, clear, block, brect, cx, cy, yaw, rng, idx):
     snap = dict(COUNT)
     try:
         af = Frame(sub, cx, cy, slab_top, yaw)
-        # lane slab and its darker inlay bands (0.6 above the slab top: no shared faces)
+        # lane slab, a flag field on it and the darker inlay border (each on its own height:
+        # no shared faces) - the field butts the border's inner edge
         af.box("alley_slab", "stone", 0.0, lane_cy, base - slab_top, 0.0, LANE_W, lane_d)
+        if "flag" in KM and KD.get("flag", (0.0, 0.0, 0.0, 0.0))[0] > 1.0:
+            fw = KD["flag"][0]
+            fs = 100.0 / fw                                  # 100 cm pitch: hairline joints
+            nx = 6
+            ny = max(1, int((lane_d - 60.0) // 100.0))
+            for ix in range(nx):
+                for iy in range(ny):
+                    af.mesh("alley_flag", KM["flag"], (ix - (nx - 1) / 2.0) * 100.0,
+                            lane_cy + (iy - (ny - 1) / 2.0) * 100.0, 0.6, s=fs, mk="pavers")
+        else:
+            af.box("alley_pavers", "pavers", 0.0, lane_cy, 0.0, 0.6, LANE_W - 100.0, lane_d - 40.0)
         for s in (-1.0, 1.0):
-            af.box("alley_inlay", "stone_dark", s * (LANE_W / 2.0 - 25.0), lane_cy,
-                   0.6, 2.0, 50.0, lane_d - 20.0)
+            af.box("alley_inlay", "stone_dark", s * (LANE_W / 2.0 - 55.0), lane_cy,
+                   0.0, 2.0, 50.0, lane_d - 20.0)
+        note_once("inlay", "lane inlay border moved 25 cm inboard (300..350) so it butts the flag field")
         # mural walls facing each other across the lane
         for s, face in ((-1.0, True), (1.0, False)):
             wx, wy = rel(cx, cy, yaw, s * WALL_X, 0.0)
@@ -721,6 +903,7 @@ def attempt_alley(bt, clear, block, brect, cx, cy, yaw, rng, idx):
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run
+    load_kit()                  # optional real meshes; a missing one only drops its piece to its built shape
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
