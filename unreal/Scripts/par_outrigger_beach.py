@@ -24,6 +24,22 @@ good-side look (whites, greys, glass, brushed and dark metal, no browns on furni
 weathered-timber and cream-thatch Hawaii theme the kayak and luau jobs already use), real
 proportions, invented names only.)
 
+Photoreal pass (job 612, pass_par_outrigger_beach, same prefix and folder, no new footprints:
+every piece stays where the base script put it except the moves logged below): palms are the
+real SM_ext_palm mesh and the bed shrubs the real SM_ext_shrub when they load; the kiosk stools,
+the lounge-corner club chairs, the table drinks and the kiosk's syrup bottles are the real
+SM_f9 / CEO kit meshes when they load (the old built pieces are the fallback; the rng draw order
+is unchanged either way, so every later jittered piece lands where it landed before). Bug
+fixes: the spare ama floats (hull_sand) lost their cast shadows to a substring test in the
+shadow-key list -- the list is now an explicit set of material keys; the palm uplights stood
+inside the planter soil (invisible) -- they now sit on the soil with a glow disc over them;
+the kiosk's LED strip floated 2 cm in front of the counter fins -- it now touches the
+counter-top underside. Look fixes: the canoe hull stood ~2 cm clear of its beach rollers -- the
+rollers are taller now and touch the hull; the hull and ama sections are denser (13 and 10,
+same footprints) so the curves read smooth; the planter-bed flowers were render-material blobs
+-- they are flower-red blooms with gold centres now. Nothing hidden, still safe to re-run
+(destroys only porx_* first).
+
 What it builds: up to three Hawaii outrigger beaches (one on the north pad's natural shore, one
 on the Lagoon Resort blocks, one on the far coast). Each beach is a level sand court 32.0 m x
 18.0 m on a pale stone plinth whose top follows the traced ground (sand top 16 cm over the
@@ -54,7 +70,8 @@ plinth, and on the sand:
     lei stand's front beam, in front of its sign.)
 All repeated parts are instanced (one actor per part+material, the par_muscle_beach.py /
 par_luau_grounds.py Batch pattern); no engine-cube actors are spawned one by one and no
-generated meshes are built. Existing materials only, first choice first, every path checked
+generated meshes are built (the photoreal pass adds the real kit meshes above, each with the
+built piece as its fallback). Existing materials only, first choice first, every path checked
 under unreal/Content/ on this branch; a missing one stops the run before anything is destroyed.
 
 Where (found at run time, nothing guessed in advance): natural shorelines only, in three
@@ -87,7 +104,8 @@ Nothing existing is moved, hidden, re-materialled or deleted; nothing is hidden 
 Run in the live editor (PC session only):
     py "Scripts/par_outrigger_beach.py"
 Log: par_outrigger_beach.txt next to this script. Safe to re-run (destroys only porx_* first).
-Model: Muse Ember 1.1 Free
+Model: Muse Ember 1.1 Free (base script)
+Pass model (job 612): Qwen4-35B-A3B-oQ4e-mtp (Quinn, Mac)
 """
 
 import math
@@ -170,6 +188,22 @@ MATS = {
     "vest_red": [LX + "M_Lifex_FruitRed", LX + "M_Lifex_FlowerRed"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Real kit meshes for the photoreal pass (job 612): loaded before anything is destroyed, like
+# the materials. A missing mesh is logged once here and its builder falls back to the built
+# piece (par_luau_grounds.py's pattern). Paths verified under unreal/Content/ on this branch.
+MESH_PATHS = {
+    "palm": "/Game/Exterior/Props/SM_ext_palm",           # pivot at the base, ~9.5 m at scale 1
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",         # ~1 m strap-leaf shrub, pivot at the soil
+    "stool": "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back",   # faces +x at yaw 0, pivot at the floor
+    "lounge_chair": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_lounge_chair",  # faces +y at yaw 0
+    "glass_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_wine",      # pivot at its base
+    "bottle_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_wine",
+    "bottle_gin": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_gin",
+    "bottle_champagne": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_champagne",
+}
+REAL = {}          # mesh key -> loaded StaticMesh (only the ones that exist)
+PALM_H = [950.0]   # SM_ext_palm height at scale 1 (read from its bounds when it loads)
 
 # Invented names only (never a real business). (beach name, paddle-hut name, shave-ice name)
 # per beach, taken in order: north shore, resort, far coast.
@@ -254,6 +288,25 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created; text material present")
 
 
+def load_real_meshes():
+    """The photoreal kit meshes that exist (loaded before anything is destroyed, like the
+    materials). A missing mesh is logged once here and its builder falls back to the built piece."""
+    for key, path in MESH_PATHS.items():
+        sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+        if sm is None:
+            log(f"  note: real mesh {key} missing ({path}): built piece used instead")
+            continue
+        REAL[key] = sm
+        if key == "palm":
+            try:
+                bb = sm.get_bounding_box()
+                PALM_H[0] = max(bb.max.z - bb.min.z, 1.0)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: palm bounds not read ({e}); assuming {PALM_H[0]:.0f} cm")
+    log(f"real meshes: {len(REAL)} of {len(MESH_PATHS)} loaded"
+        + (f"; palm {PALM_H[0]:.0f} cm tall at scale 1" if "palm" in REAL else ""))
+
+
 # ------------------------------------------------------------------ transforms and instancing
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
     return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
@@ -280,23 +333,30 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:      # None keeps the mesh's own slot materials (the real kit meshes)
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
-        _flagged.add(base.get_path_name())
-        try:
-            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
+    for _m in ([mat] if mat is not None else comp.get_materials()):   # Map Check: ISM use flagged on each base
+        if _m is None:
+            continue
+        base = _m.get_base_material() if hasattr(_m, "get_base_material") else None
+        if base is not None and base.get_path_name() not in _flagged:
+            _flagged.add(base.get_path_name())
+            try:
+                mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(transforms, False, True)
     return a
 
 
-NO_SHADOW = ("glow", "led", "bulb", "wire", "sign", "sand", "paint", "line", "cord", "rope",
-             "flame", "flower", "lei", "syrup", "snow", "vest")
+# Material keys whose pieces don't need cast shadows (Map Check: no shadows a light doesn't
+# need). An explicit set of keys: the old substring test also caught "hull_sand", so the spare
+# ama floats on the rack silently lost their shadows.
+NO_SHADOW_MATS = {"sand", "warm_glow", "bulb_warm", "bulb_amber", "wire", "rope", "flame",
+                  "flower_red", "flower_gold", "vest_orange", "vest_yellow", "vest_red"}
 
 
 class Batch:
@@ -310,7 +370,9 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is None:       # a real kit mesh keeps its own slot materials
+            mk = "-"
+        elif mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -336,6 +398,14 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (its own size and pivot, scale factors about that pivot)."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -354,8 +424,9 @@ class Batch:
     def flush(self):
         n = 0
         for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+            shadow = mk not in NO_SHADOW_MATS
+            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh,
+                      None if mk == "-" else M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -480,6 +551,11 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, mesh, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """A real kit mesh at a local spot; zc is the mesh's own pivot height (usually its base)."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -576,9 +652,31 @@ def step_flight(clear, f, edge_lx, edge_ly, out_lx, out_ly, width, min_z, what):
 
 # ------------------------------------------------------------------ planting and small pieces
 def palm(f, rng, lx, ly, z0, h, uplight=True):
-    """A tall palm: a slim ringed trunk with a slight lean, a full crown of drooping fronds, an uplight at its foot."""
+    """A palm: the real SM_ext_palm mesh scaled to h above the soil when it loads (the photoreal
+    pass, job 612), else a slim ringed trunk with a slight lean and a full crown of drooping
+    fronds. The rng draws are the same either way (lean, azimuth, then five per frond), so every
+    later jittered piece lands where it landed with the built palm. The uplight ring stands on
+    the planter soil (it stood inside the bed before, invisible) with a glow disc over it."""
     lean = rng.uniform(-4.0, 4.0)
     la = rng.uniform(0.0, 360.0)
+    n = 14
+    fronds = []
+    for k in range(n):                        # each frond arches: a wide inner half, a narrower drooping outer half
+        a = k * 360.0 / n + rng.uniform(-8.0, 8.0)
+        ln = rng.uniform(320.0, 400.0)
+        p = rng.uniform(-5.0, 30.0) if k % 3 == 0 else -rng.uniform(5.0, 30.0)
+        p2 = p - rng.uniform(25.0, 40.0)
+        rl = rng.uniform(-12.0, 12.0)
+        fronds.append((a, ln, p, p2, rl))
+    if uplight:
+        f.cyl("palm_uplight", "bulb_warm", lx, ly, z0 + 4.0, z0 + 9.0, 18.0)
+        f.ell("palm_uplight_glow", "warm_glow", lx, ly, z0 + 12.0, 22.0, 22.0, 6.0)
+    if "palm" in REAL:                 # pivot at the base; bounds height set the scale at load
+        s = h / PALM_H[0]
+        f.mesh("palm", MESH_PATHS["palm"], None, lx, ly, z0, yaw=la, sx=s)
+        bump("palms real")
+        bump("palms")
+        return
     segs = 7
     sh = (h - 60.0) / segs
     x, y = lx, ly
@@ -590,14 +688,8 @@ def palm(f, rng, lx, ly, z0, h, uplight=True):
         x, y = x + dx, y + dy
     top = z0 + h - 60.0
     f.ell("palm_head", "palm_bark", x, y, top + 20.0, 34.0, 34.0, 55.0)
-    n = 14
-    for k in range(n):                        # each frond arches: a wide inner half, a narrower drooping outer half
-        a = k * 360.0 / n + rng.uniform(-8.0, 8.0)
-        ln = rng.uniform(320.0, 400.0)
-        p = rng.uniform(-5.0, 30.0) if k % 3 == 0 else -rng.uniform(5.0, 30.0)
-        p2 = p - rng.uniform(25.0, 40.0)
-        l1, l2 = ln * 0.52, ln * 0.52
-        rl = rng.uniform(-12.0, 12.0)
+    for a, ln, p, p2, rl in fronds:
+        l1 = l2 = ln * 0.52
         cx, cy = rel(x, y, a, math.cos(math.radians(p)) * l1 / 2.0, 0.0)
         f.boxc("palm_frond", "frond", cx, cy, top + 40.0 + math.sin(math.radians(p)) * l1 / 2.0, l1, 64.0, 4.0,
                yaw=a, pitch=p, roll=rl)
@@ -606,8 +698,6 @@ def palm(f, rng, lx, ly, z0, h, uplight=True):
         cx, cy = rel(x, y, a, ex + math.cos(math.radians(p2)) * l2 / 2.0, 0.0)
         f.boxc("palm_frond", "frond", cx, cy, ez + math.sin(math.radians(p2)) * l2 / 2.0, l2, 40.0, 4.0,
                yaw=a, pitch=p2, roll=rl)
-    if uplight:
-        f.cyl("palm_uplight", "bulb_warm", lx, ly, z0 - 2.0, z0 + 3.0, 18.0)
     bump("palms")
 
 
@@ -620,9 +710,15 @@ def planter_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     n = max(2, int(length / 70.0))
     for i in range(n):
         x = -length / 2.0 + 35.0 + (length - 70.0) * i / max(1, n - 1)
-        g.ell("bed_shrub", "box_leaf", x, rng.uniform(-8.0, 8.0), z0 + 72.0, 38.0, width * 0.36, 34.0)
+        jy = rng.uniform(-8.0, 8.0)          # the same draw either way (mesh or ellipsoid)
+        if "shrub" in REAL:        # the real SM_ext_shrub on the soil, pivot at its base
+            g.mesh("bed_shrub", MESH_PATHS["shrub"], None, x, jy, z0 + 44.0,
+                   yaw=float((int(x * 3) + int(jy * 7)) % 360), sx=0.55)
+        else:
+            g.ell("bed_shrub", "box_leaf", x, jy, z0 + 72.0, 38.0, width * 0.36, 34.0)
         if i % 2 == 0:
-            g.ell("bed_flower", "render", x + 18.0, -width * 0.32, z0 + 50.0, 14.0, 12.0, 8.0)
+            g.ell("bed_flower", "flower_red", x + 18.0, -width * 0.32, z0 + 50.0, 14.0, 12.0, 8.0)
+            g.ell("bed_flower_heart", "flower_gold", x + 18.0, -width * 0.32, z0 + 56.0, 4.0, 4.0, 3.0)
     bump("planter beds")
 
 
@@ -675,8 +771,14 @@ def festoon(f, p0, p1, sag=55.0):
 
 
 def lounge_chair(f, lx, ly, yaw=0.0, z0=0.0):
-    """An outdoor club chair on a base z0: metal frame, cushion seat, leaning backrest, arms.
-    Faces +lx in its own frame (yaw -90 faces the water at a yaw-0 site)."""
+    """An outdoor club chair on a base z0: the kit lounge chair mesh when it loads (it faces +y
+    at yaw 0, so its mesh yaw is yaw - 90), else a built metal frame, cushion seat, leaning
+    backrest and arms. Faces +lx in its own frame (yaw -90 faces the water at a yaw-0 site)."""
+    if "lounge_chair" in REAL:      # kit mesh: pivot at the floor, faces +y at yaw 0
+        f.mesh("lounge_chair", MESH_PATHS["lounge_chair"], None, lx, ly, z0, yaw=yaw - 90.0)
+        bump("lounge chairs real")
+        bump("lounge chairs")
+        return
     g = f.sub(lx, ly, yaw, z0)
     g.box("chair_frame", "dark_metal", 0.0, 0.0, 8.0, 14.0, 70.0, 66.0)
     for sgnx in (-1.0, 1.0):
@@ -738,7 +840,7 @@ def _hull_profile(t, r_max):
 
 def ama_float(g, cx, cy, zc, length, r_max, mk):
     """A slender ama (outrigger float) along local x: tapered ellipsoid sections, pointed ends."""
-    n = 8
+    n = 10
     seg = length / n
     for i in range(n):
         t = (i + 0.5) / n
@@ -756,7 +858,7 @@ def outrigger_canoe(f, cx, cy, length, hull_mk, ama_mk="hull_cream"):
     g = f.sub(cx, cy)
     r_max = 34.0
     zc = 60.0                     # hull centre height over the sand (rollers below)
-    n = 11
+    n = 13                        # denser sections than the base script's 11: the hull reads smooth
     seg = length / n
     pts_l, pts_r = [], []
     for i in range(n + 1):
@@ -782,8 +884,10 @@ def outrigger_canoe(f, cx, cy, length, hull_mk, ama_mk="hull_cream"):
         lx = -length / 2.0 + length * t
         top = zc + she + r * 0.8 + 2.0
         g.box("canoe_seat", "timber_light", lx, 0.0, zc + she + r * 0.25, top, 22.0, r * 1.6)
-    for sgn in (-1.0, 1.0):       # timber beach rollers under the hull
-        g.rod("canoe_roller", "timber", sgn * length * 0.25, 0.0, 18.0, 150.0, 18.0, roll=90.0)
+    # timber beach rollers under the hull: taller than the base script's (the hull stood ~2 cm
+    # clear of them), so they touch the hull's underside at the roller stations
+    for sgn in (-1.0, 1.0):
+        g.rod("canoe_roller", "timber", sgn * length * 0.25, 0.0, 21.0, 150.0, 20.0, roll=90.0)
     ama_y = 330.0
     for t in (0.30, 0.68):        # crossbeams sloping down from hull to ama, lashed at both ends
         lx = -length / 2.0 + length * t
@@ -1000,7 +1104,7 @@ def shave_ice_kiosk(f, name):
     for lx in range(-220, 221, 22):
         k.box("kiosk_fin", "black", float(lx), -164.0, 14.0, 96.0, 9.0, 5.0)
         bump("kiosk fins")
-    k.box("kiosk_led", "warm_glow", 0.0, -170.0, 94.0, 97.0, 470.0, 3.0)
+    k.box("kiosk_led", "warm_glow", 0.0, -170.0, 95.0, 98.0, 470.0, 3.0)   # touches the counter-top underside (it floated below it before)
     k.rod("kiosk_rail", "brass", 0.0, -190.0, 28.0, 470.0, 3.0, pitch=90.0)
     for lx in (-180.0, 0.0, 180.0):
         k.bar("kiosk_rail_bracket", "brass", lx, -160.0, 26.0, lx, -190.0, 28.0, 2.2)
@@ -1009,10 +1113,17 @@ def shave_ice_kiosk(f, name):
     k.box("kiosk_backbench", "dark_metal", 0.0, 150.0, 0.0, 90.0, 520.0, 55.0)
     k.box("kiosk_back_top", "stone_light", 0.0, 150.0, 90.0, 96.0, 540.0, 68.0)
     syrup_mks = ("flower_red", "glass_teal", "fruit_orange", "fruit_green", "cloth", "flower_gold")
+    bottle_keys = ("bottle_wine", "bottle_gin", "bottle_champagne")
     for i in range(6):
         lx = -200.0 + i * 80.0
-        k.cyl("syrup_bottle", syrup_mks[i], lx, 150.0, 96.0, 122.0, 6.0)
-        k.cyl("syrup_cap", "steel", lx, 150.0, 122.0, 128.0, 3.0)
+        bk = bottle_keys[i % 3]
+        if bk in REAL:       # a real CEO bottle on the back-bench top (pivot at its base)
+            k.mesh("syrup_bottle", MESH_PATHS[bk], None, lx, 150.0, 96.0,
+                   yaw=float((i * 41) % 360), sx=0.9)
+            bump("syrup bottles real")
+        else:
+            k.cyl("syrup_bottle", syrup_mks[i], lx, 150.0, 96.0, 122.0, 6.0)
+            k.cyl("syrup_cap", "steel", lx, 150.0, 122.0, 128.0, 3.0)
         bump("syrup bottles")
     # the shave machine on the counter: steel body, glass dome, bowl with a snow mound
     k.box("shave_body", "steel", -120.0, -110.0, 105.0, 138.0, 48.0, 44.0)
@@ -1055,9 +1166,12 @@ def shave_ice_kiosk(f, name):
     bump("menu boards")
     # stools at the counter front, standing on the deck
     for lx in (-150.0, 0.0, 150.0):
-        k.cyl("kstool_base", "black", lx, -175.0, 0.0, 4.0, 26.0)
-        k.cyl("kstool_post", "steel", lx, -175.0, 4.0, 68.0, 3.0)
-        k.cyl("kstool_seat", "teal", lx, -175.0, 68.0, 76.0, 33.0)
+        if "stool" in REAL:         # SM_f9_stool_back: faces +x at yaw 0, pivot at the floor;
+            k.mesh("kstool", MESH_PATHS["stool"], None, lx, -175.0, 0.0, yaw=90.0)   # turned to the counter (+ly)
+        else:
+            k.cyl("kstool_base", "black", lx, -175.0, 0.0, 4.0, 26.0)
+            k.cyl("kstool_post", "steel", lx, -175.0, 4.0, 68.0, 3.0)
+            k.cyl("kstool_seat", "teal", lx, -175.0, 68.0, 76.0, 33.0)
         bump("kiosk stools")
     bump("shave-ice kiosks")
     bump("kiosk signs")
@@ -1074,8 +1188,11 @@ def lounge_corner(f, rng, lx, ly):
     f.cyl("lounge_table_stem", "black", lx, ly - 95.0, 7.0, 48.0, 3.0)
     f.cyl("lounge_table_foot", "black", lx, ly - 95.0, 4.0, 7.0, 24.0)
     for dx, mk in ((-12.0, "fruit_orange"), (12.0, "fruit_green")):
-        f.cyl("drink_glass", "glass_teal", lx + dx, ly - 95.0, 52.0, 64.0, 4.0)
-        f.ell("drink", mk, lx + dx, ly - 95.0, 60.0, 3.4, 3.4, 4.0)
+        if "glass_wine" in REAL:    # a real CEO wine glass on the table top (pivot at its base)
+            f.mesh("drink_glass", MESH_PATHS["glass_wine"], None, lx + dx, ly - 95.0, 52.0)
+        else:
+            f.cyl("drink_glass", "glass_teal", lx + dx, ly - 95.0, 52.0, 64.0, 4.0)
+            f.ell("drink", mk, lx + dx, ly - 95.0, 60.0, 3.4, 3.4, 4.0)
     umbrella(f, lx, ly + 80.0, "cream", z0=4.0)
     f.cyl("towel_basket", "cloth", lx + 120.0, ly + 100.0, 4.0, 34.0, 22.0)
     for i, mk in enumerate(("teal", "cloth", "navy")):
@@ -1444,6 +1561,7 @@ def find_far_spot(clear, tally):
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     load_materials()            # before anything is destroyed: a missing asset stops the run intact
+    load_real_meshes()          # the photoreal kit meshes, same rule: loaded before anything goes
     for a in ea.get_all_level_actors():
         if a.get_actor_label().startswith(P):
             ea.destroy_actor(a)
