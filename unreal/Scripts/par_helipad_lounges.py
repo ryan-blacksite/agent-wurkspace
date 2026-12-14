@@ -19,7 +19,7 @@ What it builds (at most three places, where a roof will honestly hold one):
   a tapered windsock on a pole clear of the pad; planters with shrubs on the north strip; and three
   loungers with side tables on a south terrace behind a glass wind screen.
 - Beside the pad, a glass-walled lounge pavilion: stone floor slab, corner posts, full-height glass on
-  all four sides (west side split by a 4.2 m sliding-door opening with the door slid open inside),
+  all four sides (west side split by a 4.2 m sliding-door opening with its two doors slid open inside),
   mullions, headers and shoes, a stone canopy with a dark cap, warm strip lights under the canopy, and
   a lit name sign on the west face looking over the pad. Inside: a bar along the north wall (counter,
   five stools facing it, back-bar with three lit bottle shelves), a sofa and two lounge chairs round a
@@ -27,15 +27,39 @@ What it builds (at most three places, where a roof will honestly hold one):
 - No new perimeter rail: a rail close to a helipad would foul its obstacle-free area, and the host
   roof's own parapet stands beyond the flat area the trace grid proves (the grid samples at least to
   the deck edge, and 2 m past it on towx_ towers). The glass wind screens are the wind protection.
-- Real light actors: at most three shadowless point lights per venue (lounge, pad, lounger terrace),
-  budget 12 for the job. Everything else that glows is emissive material. No people, no real brands,
-  invented lounge names only. No browns: pale stone, whites, slate fabric, black metal, steel, glass.
+- Real light actors: at most four shadowless point lights per venue (lounge, two pad floods on
+  the canopy, lounger terrace), budget 12 for the job. Everything else that glows is emissive
+  material. No people, no real brands, invented lounge names only. No browns: pale stone, whites,
+  slate fabric, black metal, steel, glass.
 
 Meshes are built here at run time from raw triangles (the city_rooftops.py / hang_rooftops.py MD
 machinery, copied so nothing is imported across jobs): chamfered boxes, lathes and bars, one material
 per part, instanced one actor per part across the city. Assets go in /Game/City/Paradise/HelipadLounges
 (materials M_Phx_*, meshes SM_Phx_*). The rail/lounge glass reuses the storefronts' glass instance
 (/Game/City/Storefronts/MI/MI_SF_Glass, on main) when present, otherwise a tinted glass of our own.
+
+Photoreal pass (job 628, pass_par_helipad_lounges): same prefix, folder, module and placements.
+What changed:
+- Bug: Batch queued its instances by (part, mesh, shadow) only, so bottles of different glass
+  colours silently took the first colour queued (every bottle one material) and their actors
+  shared one label. The material is now part of the key and of the actor label.
+- Pad: the perimeter line, touchdown ring and H are 0.6 cm thick rings and slabs sunk into the
+  deck (the old line floated 0.4 cm and the H slabs were coplanar with the deck top, which
+  flickers); a steel band runs round the rim; the 12 green lights are seated in steel trim
+  rings with a capped lens (the old cone ended in zero-area triangles).
+- Lounge: eight warm puck downlights under the canopy (trim ring + lens), so the lit glass reads
+  lit at night; the under-canopy LED strips are set into the canopy instead of ending coplanar
+  with it; the second sliding door panel is added (a 4.2 m opening had one 2.1 m panel), with its
+  rails and inside pulls on both; the sign standoffs reach the glass; two floodlight housings on
+  the canopy's west edge carry the pad lights (moved off the pad centre, where they hung 1.7 m
+  over the pad with no fixture).
+- Bar: a two-tap chrome tower with a drip tray and two tumblers on the top.
+- Seating: a flat-woven rug under the group, a stone tray and two tumblers on the coffee table.
+- Entry: a slim console against the west glass with a stoneware vase.
+- Loungers: a rolled towel on each. Terrace: a slim lamp post under the terrace light.
+- Materials: the amber bottle (the only brown in the set) is gone: blue, green and clear glass
+  only, plus a grey rug. No people, no new brands.
+Model: SubQ Savant 1.4 Free (photoreal pass 628; base script by Muse Ember)
 
 Run in the live editor (PC session only):
     py "Scripts/par_helipad_lounges.py"
@@ -102,6 +126,7 @@ L = []
 placed = {}
 LIGHTS = [0]
 MAT_OK = {}
+FLAGGED = set()     # base materials already checked for the instanced-static-mesh usage flag
 
 
 def log(msg):
@@ -159,8 +184,21 @@ def ism_actor(label, sm, mat_list, transforms, no_shadow=False):
             log(f"  note: {label}: cast_shadow not set ({e})")
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM, or PIE aborts the attach
     for _m in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
-        if _m is not None:
-            unreal.MaterialEditingLibrary.set_base_material_usage(_m.get_base_material(), unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+        if _m is None:
+            continue
+        base = _m.get_base_material()
+        if base is None:
+            continue
+        bname = base.get_name()
+        if bname in FLAGGED:
+            continue
+        FLAGGED.add(bname)
+        try:
+            if base.get_editor_property("used_with_instanced_static_meshes"):
+                continue                    # already flagged (a shared project material): leave it alone
+        except Exception:  # noqa: BLE001
+            pass
+        unreal.MaterialEditingLibrary.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -175,13 +213,16 @@ class Batch:
         self.q = {}
 
     def mesh(self, key, sm, mat, x, y, z, yaw=0.0, s=1.0, no_shadow=False):
-        ent = self.q.setdefault((key, sm, no_shadow), (mat, []))
+        # the material is part of the key: a part reused in several materials (the bottles) must not
+        # collapse into one batch that keeps only the first material queued for it
+        mk = mat.get_name() if mat is not None else ""
+        ent = self.q.setdefault((key, sm, no_shadow, mk), (mat, []))
         ent[1].append(xform(x, y, z, yaw, s))
 
     def flush(self):
         n = 0
-        for (key, sm, no_shadow), (mat, ts) in self.q.items():
-            ism_actor(key, sm, [mat], ts, no_shadow)
+        for (key, sm, no_shadow, mk), (mat, ts) in self.q.items():
+            ism_actor(f"{key}_{mk}" if mk else key, sm, [mat], ts, no_shadow)
             n += len(ts)
         k = len(self.q)
         self.q = {}
@@ -238,10 +279,11 @@ def build_materials():
         "fabric": ("M_Phx_FabricLight", (0.62, 0.62, 0.60), 0.92, 0.0, None),
         "slate": ("M_Phx_FabricSlate", (0.24, 0.27, 0.31), 0.90, 0.0, None),
         "fabric_white": ("M_Phx_FabricWhite", (0.82, 0.82, 0.80), 0.85, 0.0, None, True),
+        "rug": ("M_Phx_Rug", (0.30, 0.31, 0.33), 0.95, 0.0, None),
         "soil": ("M_Phx_Soil", (0.030, 0.030, 0.030), 0.95, 0.0, None),
         "glow": ("M_Phx_GlowWarm", (1.00, 0.62, 0.28), 0.40, 0.0, 3.0, True),
         "pad_green": ("M_Phx_PadLight", (0.06, 0.70, 0.14), 0.40, 0.0, 3.0),
-        "bottle_amber": ("M_Phx_BottleAmber", (0.35, 0.16, 0.03), 0.15, 0.0, 0.4),
+        "bottle_blue": ("M_Phx_BottleBlue", (0.06, 0.10, 0.20), 0.12, 0.0, 0.35),
         "bottle_green": ("M_Phx_BottleGreen", (0.05, 0.20, 0.08), 0.15, 0.0, 0.4),
         "bottle_clear": ("M_Phx_BottleClear", (0.50, 0.55, 0.55), 0.10, 0.0, 0.3),
     }
@@ -566,7 +608,7 @@ def m_coffee_table():
 
 
 def m_side_table():
-    top = MD().cyl(0.0, 0.0, 52, 57, 30, 24)
+    top = MD().cyl(0.0, 0.0, 52, 57, 30, 24, True, True)      # capped underneath too: no open top
     stem = MD().cyl(0.0, 0.0, 6, 52, 4, 16).cyl(0.0, 0.0, 0, 6, 19, 24)
     return [("stable_top", top, "stone"), ("stable_stem", stem, "black_metal")]
 
@@ -579,7 +621,7 @@ def m_stool():
     for a in (0.0, 90.0, 180.0, 270.0):                               # spokes tying the ring to the stem
         r = math.radians(a)
         metal.bar((0.0, 0.0, 29.0), (16 * math.cos(r), 16 * math.sin(r), 29.0), 3.0)
-    seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
+    seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24, True, True)   # capped underneath: no open seat shell
     back = MD()
     back.add(tilted_box(6, 40, 24), (-20, 0, 95), pitch=-8.0)         # low backrest on the -x side
     back.bar((-19.0, -14.0, 84.0), (-21.0, -12.0, 92.0), 3.0)         # its two supports from the seat edge
@@ -596,10 +638,11 @@ def m_bar_counter(ln):
     while y <= ln / 2 - 24:                                           # vertical fins proud of the front (+x)
         fins.box(35, 40, y - 3, y + 3, 10, 100, 0.6)
         y += 18.0
-    fins.box(38, 44, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)           # footrail
+    fins.box(40, 46, -ln / 2 + 10, ln / 2 - 10, 22, 27, 0.8)           # footrail, clear of the fins
     top = MD().box(-46, 46, -ln / 2 - 6, ln / 2 + 6, 104, 111, 1.5)   # stone top, overhang both faces
+    glow = MD().box(30.5, 34.5, -ln / 2 + 12, ln / 2 - 12, 7.6, 8.4, 0.3)   # toe-kick wash under the body
     return [(f"bar_body{int(ln)}", body, "black_metal"), (f"bar_fins{int(ln)}", fins, "steel"),
-            (f"bar_top{int(ln)}", top, "stone")]
+            (f"bar_top{int(ln)}", top, "stone"), (f"bar_glow{int(ln)}", glow, "glow")]
 
 
 def m_back_bar(ln):
@@ -610,7 +653,7 @@ def m_back_bar(ln):
     frame.box(-20, 20, -ln / 2, ln / 2, 206, 214, 1.2)                # top
     shelves = MD()
     for z in (58, 108, 158):                                          # three bottle shelves
-        shelves.box(-16, 17, -ln / 2 + 6, ln / 2 - 6, z, z + 4, 0.6)
+        shelves.box(-16, 17, -ln / 2 + 10, ln / 2 - 10, z, z + 4, 0.6)
     strip = MD().box(14, 17, -ln / 2 + 10, ln / 2 - 10, 196, 199, 0.5)   # warm strip under the top
     return [(f"back_frame{int(ln)}", frame, "black_metal"), (f"back_shelf{int(ln)}", shelves, "dark_stone"),
             (f"back_strip{int(ln)}", strip, "glow")]
@@ -656,6 +699,82 @@ def m_lounger():
     return [("lounge_frame", frame, "white"), ("lounge_fabric", fabric, "fabric_white")]
 
 
+# ---- photoreal pass additions (job 628): every piece stays inside the same validated venue box
+def m_rug(w=520, d=420):
+    """A flat-woven rug under the seating group: a 1.2 cm field, its foot sunk into the floor slab."""
+    return [("rug", MD().box(-w / 2, w / 2, -d / 2, d / 2, -0.15, 1.2, 0.3), "rug")]
+
+
+def m_tray(ln=46, wd=30):
+    """A stone serving tray on the coffee table: a base and a raised rim."""
+    base = MD().box(-ln / 2, ln / 2, -wd / 2, wd / 2, -0.2, 1.0, 0.3)
+    rim = MD()
+    rim.box(-ln / 2, ln / 2, -wd / 2, -wd / 2 + 2, 1.0, 3.0, 0.2)
+    rim.box(-ln / 2, ln / 2, wd / 2 - 2, wd / 2, 1.0, 3.0, 0.2)
+    rim.box(-ln / 2, -ln / 2 + 2, -wd / 2 + 2, wd / 2 - 2, 1.0, 3.0, 0.2)
+    rim.box(ln / 2 - 2, ln / 2, -wd / 2 + 2, wd / 2 - 2, 1.0, 3.0, 0.2)
+    return [("tray_base", base, "stone"), ("tray_rim", rim, "steel")]
+
+
+def m_tumbler():
+    """A short glass tumbler, open at the top, on a closed base sunk 0.15 into the surface."""
+    prof = [(-0.15, 3.0), (0.3, 3.4), (9.6, 3.9), (10.0, 3.8)]
+    return [("tumbler", MD().lathe(0.0, 0.0, prof, 16, top=False, bottom=True), "bottle_clear")]
+
+
+def m_tap_tower():
+    """A two-tap chrome tower for the bar top: a column, two spouts over the counter and two tap
+    handles behind, on a drip tray."""
+    body = MD()
+    body.cyl(0.0, 0.0, -0.2, 3.0, 6.0, 16)
+    body.cyl(0.0, 0.0, 3.0, 24.0, 2.4, 16)
+    body.cyl(0.0, 0.0, 24.0, 27.0, 4.2, 16)
+    for sy in (-5.0, 5.0):
+        body.bar((1.2, sy, 20.0), (8.0, sy, 12.0), 1.5)              # spout, out over the counter
+        body.bar((0.0, sy, 25.0), (-3.0, sy, 32.0), 1.7)             # tap handle, leaning back
+    tray = MD().box(-8.0, 12.0, -16.0, 16.0, -0.2, 0.6, 0.2)         # drip tray, flush on the top
+    return [("tap_body", body, "steel"), ("tap_tray", tray, "black_metal")]
+
+
+def m_console(ln=180):
+    """A slim entry console against the west glass: a stone top, a dark shelf and four legs."""
+    top = MD().box(-45, 45, -ln / 2, ln / 2, 82, 88, 1.2)
+    shelf = MD().box(-35, 35, -ln / 2 + 10, ln / 2 - 10, 22, 25, 0.5)
+    legs = MD()
+    for sx in (-38.0, 38.0):
+        for sy in (-1.0, 1.0):
+            legs.box(sx - 3, sx + 3, sy * (ln / 2 - 6) - 3, sy * (ln / 2 - 6) + 3, -0.15, 82, 0.6)
+    return [("console_top", top, "stone"), ("console_shelf", shelf, "dark_stone"),
+            ("console_legs", legs, "black_metal")]
+
+
+def m_vase():
+    """A tall stoneware vase for the console: a hollow lathe, closed at the foot."""
+    prof = [(-0.15, 9.0), (5.0, 12.0), (16.0, 14.0), (28.0, 9.5), (36.0, 5.5), (39.0, 5.0)]
+    return [("vase", MD().lathe(0.0, 0.0, prof, 20, top=False, bottom=True), "white")]
+
+
+def m_towel():
+    """A rolled towel lying across a lounger (34 cm long, along y), bottom at z 0."""
+    roll = MD().cyl(0.0, 0.0, -17.0, 17.0, 6.3, 16, top=True, bottom=True)
+    band = MD().cyl(0.0, 0.0, -3.0, 3.0, 6.8, 16, top=True, bottom=True)
+    out = MD()
+    out.add(roll, (0.0, 0.0, 6.15), roll=90.0)
+    out.add(band, (0.0, 0.0, 6.15), roll=90.0)
+    return [("towel", out, "fabric_white")]
+
+
+def m_lamp_post():
+    """A slim terrace lamp post whose 2.1 m head carries the terrace light: a foot, a post, a shade
+    and a warm lens under it."""
+    post = MD()
+    post.cyl(0.0, 0.0, 0.0, 4.0, 14.0, 16)
+    post.cyl(0.0, 0.0, 4.0, 200.0, 3.5, 12)
+    post.cyl(0.0, 0.0, 200.0, 212.0, 9.0, 16)
+    lens = MD().disc(0.0, 0.0, 200.2, 7.0, 16, up=-1.0)   # just over the post top, inside the shade
+    return [("terr_post", post, "black_metal"), ("terr_lens", lens, "glow")]
+
+
 # ---- deck, pad, lounge structure and windsock (built in venue-local coordinates, base at the roof)
 def m_deck(w, d):
     """Pavers (110 cm module, 2 cm joints, 5 cm thick) and a dark border strip, for a w x d deck."""
@@ -677,21 +796,27 @@ def m_deck(w, d):
 
 
 def m_pad():
-    """Helipad disc on the deck top: chamfered non-slip deck at z 5..15, a white perimeter line, a
-    touchdown ring and an H at z 15+, and 12 green perimeter lights just inside the edge."""
+    """Helipad disc on the deck top: chamfered non-slip deck at z 5..15 with a steel edge band, and at
+    z 15.6 (0.6 cm proud, sunk into the deck so no face is coplanar with it) a white perimeter line, a
+    touchdown ring and an H. Twelve green perimeter lights just inside the edge, each seated in a
+    steel trim ring with a capped lens."""
     deck = MD().lathe(PAD_CX, PAD_CY, [(5.0, PAD_R - 10.0), (7.0, PAD_R), (13.0, PAD_R), (15.0, PAD_R - 10.0)], 64, top=True)
+    edge = MD().tube(PAD_CX, PAD_CY, 7.0, 13.0, PAD_R + 1.0, PAD_R - 0.2, 64)   # inner wall inside the deck
     mark = MD()
-    mark.annulus(PAD_CX, PAD_CY, 15.4, 545.0, 515.0, 64)              # perimeter line
-    mark.annulus(PAD_CX, PAD_CY, 15.4, 330.0, 302.0, 48)              # touchdown ring
-    mark.box(PAD_CX - 150, PAD_CX - 90, PAD_CY - 170, PAD_CY + 170, 15.0, 16.6, 0.0)    # H strokes (along y)
-    mark.box(PAD_CX + 90, PAD_CX + 150, PAD_CY - 170, PAD_CY + 170, 15.0, 16.6, 0.0)
-    mark.box(PAD_CX - 90, PAD_CX + 90, PAD_CY - 28, PAD_CY + 28, 15.0, 16.6, 0.0)       # H crossbar
+    mark.tube(PAD_CX, PAD_CY, 14.8, 15.6, 545.0, 515.0, 64)           # perimeter line
+    mark.tube(PAD_CX, PAD_CY, 14.8, 15.6, 330.0, 302.0, 48)           # touchdown ring
+    mark.box(PAD_CX - 150, PAD_CX - 90, PAD_CY - 170, PAD_CY + 170, 14.8, 15.6, 0.0)    # H strokes (along y)
+    mark.box(PAD_CX + 90, PAD_CX + 150, PAD_CY - 170, PAD_CY + 170, 14.8, 15.6, 0.0)
+    mark.box(PAD_CX - 90, PAD_CX + 90, PAD_CY - 28, PAD_CY + 28, 14.8, 15.6, 0.0)       # H crossbar
     lights = MD()
+    trim = MD()
     for a in range(12):
         ang = math.radians(a * 30.0 + 15.0)
-        lights.lathe(PAD_CX + 558.0 * math.cos(ang), PAD_CY + 558.0 * math.sin(ang),
-                     [(15.0, 8.0), (19.0, 7.0), (22.0, 3.0), (23.0, 0.0)], 12, top=False)
-    return [("pad_deck", deck, "pad_deck"), ("pad_mark", mark, "white"), ("pad_light", lights, "pad_green")]
+        lx, ly = PAD_CX + 558.0 * math.cos(ang), PAD_CY + 558.0 * math.sin(ang)
+        lights.lathe(lx, ly, [(13.6, 8.0), (19.0, 7.0), (22.0, 3.0), (22.8, 1.4)], 12, top=True)
+        trim.tube(lx, ly, 13.6, 16.2, 10.6, 7.8, 12)                 # inner wall inside the lens
+    return [("pad_deck", deck, "pad_deck"), ("pad_edge", edge, "steel"), ("pad_mark", mark, "white"),
+            ("pad_light", lights, "pad_green"), ("pad_light_trim", trim, "black_metal")]
 
 
 def _wall_glass(md, horiz, fixed, a0, a1, z0, z1):
@@ -706,8 +831,8 @@ def _wall_glass(md, horiz, fixed, a0, a1, z0, z1):
 def m_lounge():
     """The glass-walled lounge pavilion and the two wind screens, in venue coordinates. Walls stand on
     the floor slab top (z 17) to the header underside (z 292); the canopy slab is z 320..334 with a
-    dark cap z 334..339. The west wall has a 4.2 m door opening (y -210..210) with its sliding panel
-    parked open inside the south glass segment."""
+    dark cap z 334..339. The west wall has a 4.2 m door opening (y -210..210) with two sliding panels
+    parked open inside the south and north glass segments."""
     floor = MD()
     floor.box(205, 1395, -695, 695, 5, 17, 1.5)                       # stone floor slab on the deck
     floor.box(185, 205, -210, 210, 5, 9, 0.6)                         # door threshold step down to the deck
@@ -740,11 +865,13 @@ def m_lounge():
     # door jambs and the parked sliding door's rails
     for jy in (-210.0, 210.0):
         frame.box(LOUNGE_X0 - 6, LOUNGE_X0 + 6, jy - 3, jy + 3, 17, 292, 0.5)
-    frame.box(243, 251, -415, -205, 25, 31, 0.4)                      # sliding door bottom rail
-    frame.box(243, 251, -415, -205, 279, 285, 0.4)                    # sliding door top rail
-    # sign panel standoffs, from the panel back (x 213) to the west glass face (x 224)
+    for sgn in (-1.0, 1.0):                                           # both parked sliding panels
+        frame.box(243, 251, sgn * 205, sgn * 415, 25, 31, 0.4)        # bottom rail
+        frame.box(243, 251, sgn * 205, sgn * 415, 279, 285, 0.4)      # top rail
+        frame.box(247.4, 250.4, sgn * 220, sgn * 224, 95, 155, 0.4)   # inside pull at the leading edge
+    # sign panel standoffs, from the panel back (x 213) to the west glass face (x 224.2)
     for sy in (-250.0, 250.0):
-        frame.box(213, 224, sy - 3, sy + 3, 268, 278, 0.4)
+        frame.box(213, 224.6, sy - 3, sy + 3, 268, 278, 0.4)
     # wind screen between pad and lounge (x 0, y -675..100; the gap past y 100 is the walking route)
     frame.box(-3, 3, -675, 100, 5, 13, 0.5)                           # shoe
     frame.box(-4.5, 4.5, -675, 100, 150, 158, 0.6)                    # top rail
@@ -758,19 +885,29 @@ def m_lounge():
     # windsock pole at the north strip, clear of the pad (pad north edge y 575; pole at y 950)
     frame.cyl(-150.0, 950.0, 5, 425, 4.0, 12)
     frame.cyl(-150.0, 950.0, 5, 13, 14.0, 16)
+    frame.cyl(-150.0, 950.0, 392, 412, 6.5, 16)                       # swivel hub at the sock mouth
+    frame.cyl(-150.0, 950.0, 425, 430, 5.0, 12)                       # pole cap
     glass = MD()
     _wall_glass(glass, False, LOUNGE_X1, -669, 669, 25, 292)           # east
     _wall_glass(glass, False, LOUNGE_X0, -669, -210, 25, 292)          # west, south segment
     _wall_glass(glass, False, LOUNGE_X0, 210, 669, 25, 292)            # west, north segment
     _wall_glass(glass, True, LOUNGE_Y1, 231, 1369, 25, 292)            # north
     _wall_glass(glass, True, LOUNGE_Y0, 231, 1369, 25, 292)            # south
-    glass.box(246, 247.6, -415, -205, 31, 279, 0.3)                    # sliding door, parked open inside
+    glass.box(246, 247.6, -415, -205, 31, 279, 0.3)                    # sliding doors, parked open inside
+    glass.box(246, 247.6, 205, 415, 31, 279, 0.3)
     glass.box(-0.8, 0.8, -675, 100, 13, 150, 0.3)                      # pad wind screen pane
     glass.box(250, 1300, -1040.8, -1039.2, 13, 150, 0.3)               # terrace wind screen pane
     glow = MD()
-    glow.box(1360, 1370, -600, 600, 316, 320, 0.3)                     # strip lights under the canopy
-    glow.box(300, 1300, 660, 670, 316, 320, 0.3)
-    glow.box(300, 1300, -670, -660, 316, 320, 0.3)
+    glow.box(1360, 1370, -600, 600, 318, 321, 0.3)                     # strip lights set into the canopy
+    glow.box(300, 1300, 660, 670, 318, 321, 0.3)
+    glow.box(300, 1300, -670, -660, 318, 321, 0.3)
+    for dx in (450.0, 650.0, 850.0, 1050.0):                           # warm puck downlights on the soffit
+        for dy in (-330.0, 330.0):
+            frame.tube(dx, dy, 317.6, 320.5, 11.0, 9.0, 20)            # trim ring, top set into the canopy
+            glow.disc(dx, dy, 318.2, 9.0, 20, up=-1.0)                 # lens facing down
+    for fy in (-430.0, 430.0):                                         # pad flood housings on the west edge
+        frame.box(191, 208, fy - 24, fy + 24, 306, 320.5, 0.8)         # top set into the canopy
+        glow.box(190, 192, fy - 20, fy + 20, 309, 317, 0.3)
     return [("lg_floor", floor, "stone_mid"), ("lg_stone", stone, "stone"), ("lg_dark", dark, "dark_stone"),
             ("lg_frame", frame, "black_metal"), ("lg_glass", glass, "glass"), ("lg_glow", glow, "glow")]
 
@@ -825,7 +962,9 @@ def build_pieces():
         "sofa": m_sofa(), "lounge_chair": m_lounge_chair(), "coffee_table": m_coffee_table(),
         "side_table": m_side_table(), "stool": m_stool(), "planter_long": m_planter_long(),
         "planter_box": m_planter_box(), "lounger": m_lounger(), "bar800": m_bar_counter(800.0),
-        "backbar800": m_back_bar(800.0),
+        "backbar800": m_back_bar(800.0), "rug": m_rug(), "tray": m_tray(), "tumbler": m_tumbler(),
+        "tap_tower": m_tap_tower(), "console": m_console(), "vase": m_vase(), "towel": m_towel(),
+        "lamp_post": m_lamp_post(),
     }
     bottle_md = m_bottle()[0][1]
     specs["bottle"] = [("bottle", bottle_md, None)]
@@ -854,7 +993,7 @@ def place_shrub(b, x, y, z, s):
         count("shrub")
 
 
-BOTTLE_MATS = ("bottle_amber", "bottle_green", "bottle_clear")
+BOTTLE_MATS = ("bottle_blue", "bottle_green", "bottle_clear")
 
 
 def bottles_on_shelf(b, cx, cy, zroof, vyaw, lx, ly, yaw_rel, ln, shelf_z, rng):
@@ -969,14 +1108,30 @@ def build_venue(b, cx, cy, zroof, vyaw, idx, name):
     vplace(b, "planter_box", cx, cy, zroof, vyaw, 1250.0, -500.0, FLOOR_T, 0.0)
     wx, wy = local(cx, cy, vyaw, 1250.0, -500.0)
     place_shrub(b, wx, wy, zroof + FLOOR_T + 54.0, 0.52)
+    # photoreal pass 628: rug and tableware in the seating group, tap tower and glasses at the bar,
+    # an entry console, a towel on each lounger and a lamp post under the terrace light
+    vplace(b, "rug", cx, cy, zroof, vyaw, 746.0, -350.0, FLOOR_T, 0.0)
+    vplace(b, "tray", cx, cy, zroof, vyaw, 730.0, -350.0, FLOOR_T + 46.0, 0.0)
+    for gx in (700.0, 760.0):
+        vplace(b, "tumbler", cx, cy, zroof, vyaw, gx, -330.0, FLOOR_T + 46.0, 0.0)
+    vplace(b, "tap_tower", cx, cy, zroof, vyaw, 800.0, 455.0, FLOOR_T + 111.0, -90.0)
+    for gx in (620.0, 980.0):
+        vplace(b, "tumbler", cx, cy, zroof, vyaw, gx, 445.0, FLOOR_T + 111.0, 0.0)
+    vplace(b, "console", cx, cy, zroof, vyaw, 275.0, 480.0, FLOOR_T, 0.0)
+    vplace(b, "vase", cx, cy, zroof, vyaw, 275.0, 480.0, FLOOR_T + 88.0, 0.0)
+    for lx in (400.0, 750.0, 1100.0):
+        vplace(b, "towel", cx, cy, zroof, vyaw, lx + 55.0, -900.0, DECK_T + 39.0, 0.0)
+    vplace(b, "lamp_post", cx, cy, zroof, vyaw, 750.0, -800.0, DECK_T, 0.0)
     # lit name sign on the west face, lettering 7 cm in front of the panel (panel west face x 207)
     tx, ty = local(cx, cy, vyaw, 200.0, 0.0)
     spawn_text(f"sign{idx}", name, tx, ty, zroof + 272.0, vyaw + 180.0, 40.0)
-    # warm light in the lounge, cool light over the pad, warm light on the lounger terrace
+    # warm light in the lounge, cool floods over the pad, warm light on the lounger terrace
     lx_, ly_ = local(cx, cy, vyaw, 800.0, 0.0)
     point_light(f"l{idx}_lounge", lx_, ly_, zroof + 285.0, 80.0, 950.0, 2700.0)
-    px_, py_ = local(cx, cy, vyaw, PAD_CX, PAD_CY)
-    point_light(f"l{idx}_pad", px_, py_, zroof + 170.0, 55.0, 1250.0, 4000.0)
+    log(f"  venue {idx}: pad light moved from the pad centre at z 170 to the canopy flood housings at z 310")
+    for fy, tag in ((-430.0, "S"), (430.0, "N")):
+        px_, py_ = local(cx, cy, vyaw, 196.0, fy)
+        point_light(f"l{idx}_pad{tag}", px_, py_, zroof + 310.0, 55.0, 1250.0, 4000.0)
     gx, gy = local(cx, cy, vyaw, 750.0, -800.0)
     point_light(f"l{idx}_terrace", gx, gy, zroof + 200.0, 40.0, 800.0, 2700.0)
 
