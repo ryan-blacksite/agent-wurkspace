@@ -5,6 +5,36 @@ SWARM.md job row 643, word for word:
 an ice bar counter, blue lighting, fur-throw benches, a warm lobby | `picbx_` |
 `City/Paradise/IceBars` |  | open |"
 
+Photoreal pass (job 682, pass_par_ice_bars): same prefix, same folder, same pavilion
+placements and the same site rules. What changed:
+- Real project kit meshes where the project has one: the bar stools are the SkyPools
+  stool (steel frame, padded seat, low back) with a fur throw over each seat, the back-bar
+  bottles are the kit bottle, the forecourt planters are the kit stone planter with its
+  coping, soil and a real shrub, and the pendant bulbs are the Beach Club kit bulb. Every
+  kit mesh gets its kit material (no empty slots).
+- Bugs: the ice linings were buried 2-14 cm in the walls and the corner columns
+  overlapped the linings; the fur bench backrest overlapped its seat block and its fur
+  strips floated 1.5-6.5 cm off the ice; the counter foot-rail brackets ran through the
+  ice front; the back-bar top overlapped its uprights and the worktop and shelves ran
+  into them; the hearth surround, firebox and flames all filled the same space; the
+  pendant rims overlapped their discs; the blade sign hung 54 cm off its arm and its
+  lettering floated off both faces; the door handles did not touch the door; the sign
+  accent strip cut into the facade head; the side-slit glass sat 1 cm inside its frame;
+  the ceiling ran 15 cm into the north wall; the door glass overlapped its stiles;
+  the ice stool's top block floated 3 cm over the bottom one; the lobby pillow ran into
+  the sofa back; the rug buried the furniture 4 cm; and the pad kerb had no entrance, so
+  it walled the bar in. Each is fixed, and the pad's south kerb now has a 4 m entry gap
+  with a step.
+- Look: the ice blocks are hand-stacked (seeded size, depth, height and yaw variation,
+  two ice materials) with a real blue backing behind the seams; the facade is a proper
+  curtain wall (sill, head, jambs, mullion caps, real glass panes, warm interior cove, framed
+  twin doors with handles); the partition has a framed glass wall and doors with real
+  pulls; the lobby has a panelled wall with shadow joints, skirting, a rug border, a
+  rebuilt linear hearth and a pendant bulb in every shade; the cold room has a recessed
+  blue ceiling cove, glassware, a shaker, an ice bucket and a menu on the counter; the
+  roof has a parapet and plant; the forecourt paving has a stone border. No browns, no
+  people, no new assets.
+
 Governing text (SWARM.md, "City build-out" Dec 11, "Outside cleanup" Dec 12 and the Dec 13
 utopia rule, plus RULES.md "City build-out rules"): additions only, never move, hide or delete
 anything already built; the only actors destroyed are this job's own `picbx_` prefix at the
@@ -14,8 +44,8 @@ hidden on this job. Look: modern Dubai style, whites/greys/glass/dark metal, no 
 invented names, no people, no real brands. Flights of the utopia rule: this adds hangout
 places (bars) in two nightlife districts without touching what stands.
 
-What it builds (label prefix picbx_, folder City/Paradise/IceBars; existing materials and
-engine shapes only, no new assets, nothing hidden):
+What it builds (label prefix picbx_, folder City/Paradise/IceBars; existing materials,
+engine shapes and existing project kit meshes only, no new assets, nothing hidden):
 - Up to two freestanding ice-bar pavilions, one in the Neon District (east pad blocks from
   bayx_east_blocks.json, the globe block NE left out) and one in Uptown (outskirts_plan
   "north" blocks), each on the first block interior that fits a clear 38 x 34 m paved site
@@ -26,26 +56,29 @@ engine shapes only, no new assets, nothing hidden):
 - Each pavilion (~28 x 18 m, 6.2 m walls, flat roof with a lit name band) is a warm lobby
   in front (south) and a cold room behind a glass partition with open glass doors:
   - warm lobby: full-height glass front, brass-handled doors under a canopy, stone floor
-    with a rug, two sofas and a coffee table round candles, a linear hearth in the west
-    wall, a parka rail with fur parkas and a coat cabinet by the east wall, warm pendants;
+    with a bordered rug, two sofas and a coffee table round candles, a linear hearth in
+    the west wall, a parka rail with fur parkas and a coat cabinet by the east wall,
+    warm pendants;
   - cold room: individual ice blocks (staggered courses, seams showing a blue backing
-    panel) lining the east, west and north walls and cladding the street piers; a long
+    panel) lining the east, west and north walls; a long
     ice-block bar counter with a polished ice top, a blue glow strip flush under the top
-    and a steel foot rail; six ice stools with fur throws draped over their seats; an
-    ice back bar with three glass shelves of bottles and blue strips under the shelves;
+    and a steel foot rail; six kit bar stools with fur throws over their seats; an ice
+    back bar with three glass shelves of kit bottles and blue strips under the shelves;
     fur-throw benches against both side walls; ice-block sculptures, an ice sphere and
     ice pillars with uplights; blue ceiling strips flush under the ceiling and blue
     disc pendants over the counter; back-bar sign.
-  - forecourt: paved path, planters with clipped shrubs, path bollards, entrance canopy
-    with downlights, facade name sign and a perpendicular blade sign (cyan in the Neon
-    District, warm white in Uptown). Repeated parts are instanced (one ISM actor per
-    part); point lights cast no shadows and are capped, the rest is emissive. No people.
+  - forecourt: paved path with a stone border, kit planters with clipped shrubs, path
+    bollards, entrance canopy with downlights, facade name sign and a perpendicular
+    blade sign (cyan in the Neon District, warm white in Uptown). Repeated parts are
+    instanced (one ISM actor per part); point lights cast no shadows and are capped,
+    the rest is emissive. No people.
 
 Run in the live editor (PC session only, after the Neon District and Uptown districts):
     py "Scripts/par_ice_bars.py"
 Log: par_ice_bars.txt next to this script. Safe to re-run: it destroys every picbx_ actor
-first (after every material path has been loaded, so a missing material stops the run
-before anything is destroyed) and then rebuilds the same bars on the same blocks.
+first (after every material and mesh path has been loaded, so a missing asset stops the
+run before anything is destroyed) and then rebuilds the same bars on the same blocks.
+Model: SubQ Savant 1.4 Free (photoreal pass 682; base script by Muse Ember)
 """
 
 import json
@@ -80,6 +113,7 @@ SG = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
 BAY = "/Game/Bay/"
 NEIX = "/Game/Bay/East/Infill/"
+KIT = "/Game/City/Paradise/SkyPools/"
 # Existing materials only, first choice first. All paths verified under unreal/Content/.
 MATS = {
     "pave": [PD + "MI_ParkX_Pave"],
@@ -96,6 +130,7 @@ MATS = {
     "glass": [SF + "M_SF_Glass"],
     "lobbyglass": [RB + "M_RB_LobbyGlass", SF + "M_SF_Glass"],
     "ice": [SG + "M_SGN_ReflWhite", PLZ + "M_PLZ_White", BAY + "MI_Bay_StoneWhite"],
+    "ice2": [PLZ + "M_PLZ_White", SG + "M_SGN_ReflWhite"],
     "ice_back": [BAY + "MI_Bay_GlassBlue", SG + "M_SGN_ReflWhite"],
     "glow_blue": [NEIX + "M_Neix_NeonIce", SG + "M_SGN_GlowCool"],
     "glow_cool": [SG + "M_SGN_GlowCool"],
@@ -111,6 +146,32 @@ MATS = {
     "shrub": [PD + "MI_ParkX_Leaf_shrub_a", PLZ + "M_PLZ_Shrub"],
     "bloom": [PD + "M_ParkX_Bloom"],
     "flower_white": [LX + "M_Lifex_FlowerWhite"],
+    # SkyPools kit materials (the kit meshes below are built for them)
+    "kitsteel": [KIT + "M_Pskx_Steel"],
+    "kitdark": [KIT + "M_Pskx_DarkMetal"],
+    "kitfabric": [KIT + "M_Pskx_Fabric"],
+    "kitstone": [KIT + "M_Pskx_WhiteStone"],
+    "kitplant": [KIT + "M_Pskx_PlanterStone"],
+    "kitsoil": [KIT + "M_Pskx_Soil"],
+    "kitbottle_blue": [KIT + "M_Pskx_BottleBlue"],
+    "kitbottle_green": [KIT + "M_Pskx_BottleGreen"],
+    "kitbottle_clear": [KIT + "M_Pskx_BottleClear"],
+}
+
+# Real project kit meshes (existing assets only). Every builder passes the kit material for
+# the mesh's slot (no empty slots). All paths checked under unreal/Content on this branch.
+MESH = {
+    "stool_metal": KIT + "SM_Pskx_StoolMetal",
+    "stool_seat": KIT + "SM_Pskx_StoolSeat",
+    "stool_back": KIT + "SM_Pskx_StoolBack",
+    "bottle": KIT + "SM_Pskx_Bottle",
+    "planter_stone": KIT + "SM_Pskx_PlanterStone",
+    "planter_cope": KIT + "SM_Pskx_PlanterCope",
+    "planter_soil": KIT + "SM_Pskx_PlanterSoil",
+    "led": KIT + "SM_Pskx_Led",
+    "pane": KIT + "SM_Pskx_Pane",
+    "bulb": "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb",
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",
 }
 
 BAR_NAMES = ["THE FROST VAULT", "GLACIER CLUB", "SUBZERO", "THE COLD VAULT",
@@ -134,12 +195,15 @@ CEIL_Z = 560.0
 PART_Y = -100.0      # lobby / cold-room partition line
 FLOOR_L = 10.0       # lobby floor top above the pad
 FLOOR_C = 13.0       # cold-room ice floor top above the pad (3 cm step at the doors)
+GLASS_T = 1.5        # real glass thickness
 
 LOG = []
 COUNT = {}
 SKIPPED = []
 SEQ = {"text": 0, "light": 0}
 M = {}
+MS = {}
+ICE_RNG = random.Random(OP.seed("picbx-ice-blocks"))
 _capped = [False]
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 mel = unreal.MaterialEditingLibrary
@@ -177,6 +241,20 @@ def load_materials():
     log(f"materials: {len(M)} existing materials loaded, none created")
 
 
+def load_meshes():
+    """Existing project kit meshes only. A missing mesh stops the run before anything is
+    destroyed (RULES.md checklist item 8), the same as a missing material."""
+    missing = [f"{key} {path}" for key, path in MESH.items() if not eal.does_asset_exist(path)]
+    if missing:
+        raise RuntimeError(f"required kit mesh missing: {', '.join(missing)}")
+    for key, path in MESH.items():
+        sm = unreal.load_asset(path)
+        if sm is None:
+            raise RuntimeError(f"kit mesh did not load: {key} {path}")
+        MS[key] = sm
+    log(f"meshes: {len(MS)} existing kit meshes loaded, none created")
+
+
 class Names:
     """Invented names that never run dry and never repeat (seeded, so a re-run matches)."""
 
@@ -211,8 +289,9 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mesh is a loaded StaticMesh or a path; mat None keeps the mesh's own material slots."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
     if sm is None:
         log(f"mesh {mesh} did not load: {label} skipped")
         return None
@@ -227,19 +306,23 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    try:
-        base = mat.get_base_material()
-    except Exception:  # noqa: BLE001
-        base = None
-    if base is not None and base.get_path_name() not in _flagged:
-        _flagged.add(base.get_path_name())
+    for m_ in comp.get_materials():
+        if m_ is None:
+            continue
         try:
-            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
+            base = m_.get_base_material()
+        except Exception:  # noqa: BLE001
+            base = None
+        if base is not None and base.get_path_name() not in _flagged:
+            _flagged.add(base.get_path_name())
+            try:
+                mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
     a.set_actor_label(P + label)
@@ -247,7 +330,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "bulb", "glass", "wire", "bloom", "flower", "candle", "counter")
+NO_SHADOW = ("glow", "bulb", "glass", "wire", "bloom", "flower", "candle", "counter", "led")
 
 
 class Batch:
@@ -261,7 +344,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -281,6 +364,14 @@ class Batch:
             return
         self._put(label, SPHERE, mk, xform(x, y, z, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
 
+    def mesh(self, label, key, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """A real kit mesh (MS[key]) at (x, y, z), its pivot at the mesh's own origin."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        if min(s, sy, sz) < 0.01:
+            return
+        self._put(label, MS[key], mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
+
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
 
@@ -295,9 +386,11 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(
+                self.q.items(), key=lambda kv: (kv[0][0], str(kv[0][2]), _mesh_name(kv[0][1]))):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'own'}_{_mesh_name(mesh)}", mesh,
+                      M[mk] if mk is not None else None, ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -305,6 +398,10 @@ class Batch:
             light_now(*li)
         log(f"instanced {n} pieces in {len(self.q)} actors; {len(self.texts)} signs; {len(self.lights)} lights")
         self.q, self.texts, self.lights = {}, [], []
+
+
+def _mesh_name(mesh):
+    return mesh.rsplit("/", 1)[-1] if isinstance(mesh, str) else mesh.get_name()
 
 
 def text_now(label, text, x, y, z, yaw, size, rgb):
@@ -393,6 +490,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, key, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, key, mk, x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -426,24 +527,21 @@ def keepout(x, y):
 
 # ------------------------------------------------------------------ small parts
 def bollard(f, lx, ly, z0):
-    """A slim black path bollard with a brass band and a warm glowing head under a cap."""
+    """A slim black path bollard with a brass collar and a warm glowing head under a cap."""
     f.box("boll_base", "black", lx, ly, z0 - 1.0, z0 + 2.0, 18.0, 18.0)
-    f.cyl("boll_pole", "black", lx, ly, z0, z0 + 66.0, 5.5)
-    f.cyl("boll_band", "brass", lx, ly, z0 + 62.0, z0 + 68.0, 6.5)
-    f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 67.5, z0 + 84.0, 5.0)
-    f.cyl("boll_cap", "black", lx, ly, z0 + 83.5, z0 + 90.0, 7.0)
+    f.cyl("boll_pole", "black", lx, ly, z0 + 2.0, z0 + 62.0, 5.0)
+    f.cyl("boll_band", "brass", lx, ly, z0 + 62.0, z0 + 68.0, 6.2)
+    f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 68.0, z0 + 84.0, 4.6)
+    f.cyl("boll_cap", "black", lx, ly, z0 + 84.0, z0 + 90.0, 7.0)
     bump("bollards")
 
 
-def planter_box(f, lx, ly, z0):
-    """A low stone forecourt planter: stone body, soil, clipped shrubs and white blooms."""
-    f.box("planter_body", "stone", lx, ly, z0, z0 + 52.0, 260.0, 100.0)
-    f.box("planter_cap", "stonewhite", lx, ly, z0 + 52.0, z0 + 58.0, 272.0, 112.0)
-    f.box("planter_soil", "soil", lx, ly, z0 + 58.0, z0 + 63.0, 232.0, 76.0)
-    for dx in (-78.0, 0.0, 78.0):
-        f.ell("planter_shrub", "shrub", lx + dx, ly, z0 + 88.0, 42.0, 34.0, 26.0)
-    for dx in (-40.0, 40.0):
-        f.ell("planter_bloom", "flower_white", lx + dx, ly + 18.0, z0 + 72.0, 9.0, 9.0, 7.0)
+def planter_box(f, lx, ly, z0, yaw=0.0):
+    """A kit stone forecourt planter with its coping, soil and a clipped real shrub."""
+    f.mesh("planter_body", "planter_stone", "kitplant", lx, ly, z0, yaw=yaw)
+    f.mesh("planter_cope", "planter_cope", "kitstone", lx, ly, z0, yaw=yaw)
+    f.mesh("planter_soil", "planter_soil", "kitsoil", lx, ly, z0, yaw=yaw)
+    f.mesh("planter_shrub", "shrub", None, lx, ly, z0 + 54.0, yaw=yaw + 20.0, s=1.1)
     bump("planters")
 
 
@@ -456,12 +554,12 @@ def sofa(f, lx, ly, z0, yaw):
         for sy in (-30.0, 30.0):
             sf.box("sofa_foot", "black", sx, sy, 0.0, 12.0, 8.0, 8.0)
     sf.box("sofa_base", "fabric_navy", 0.0, 0.0, 12.0, 38.0, 210.0, 84.0)
-    sf.box("sofa_back", "fabric_navy", 0.0, -36.0, 38.0, 104.0, 210.0, 12.0)
+    sf.box("sofa_back", "fabric_navy", 0.0, -36.0, 38.0, 104.0, 188.0, 12.0)
     for sx in (-101.0, 101.0):
         sf.box("sofa_arm", "fabric_navy", sx, 0.0, 38.0, 72.0, 14.0, 84.0)
     for sx in (-49.0, 49.0):
-        sf.box("sofa_cushion", "fur", sx, 5.0, 38.0, 58.0, 92.0, 66.0)
-        sf.box("sofa_pillow", "fabric_navy", sx - 24.0, -20.0, 58.0, 98.0, 40.0, 12.0)
+        sf.box("sofa_cushion", "fur", sx, 5.0, 38.0, 58.0, 90.0, 66.0)
+        sf.box("sofa_pillow", "fabric_navy", sx - 24.0, -24.0, 58.0, 90.0, 40.0, 12.0)
     bump("sofas")
 
 
@@ -474,69 +572,82 @@ def coffee_table(f, lx, ly, z0):
             tf.box("ctab_leg", "black", sx, sy, 0.0, 40.0, 6.0, 6.0)
     tf.cyl("ctab_candle", "candle", -30.0, 0.0, 46.0, 62.0, 4.0)
     tf.cyl("ctab_vase", "glass", 34.0, 6.0, 46.0, 64.0, 7.0)
-    tf.ell("ctab_bloom", "bloom", 34.0, 6.0, 70.0, 13.0, 13.0, 10.0)
+    tf.ell("ctab_bloom", "bloom", 34.0, 6.0, 68.0, 13.0, 13.0, 10.0)
     bump("coffee tables")
 
 
 def side_table(f, lx, ly, z0):
     """A round stone side table with a candle, beside a sofa."""
     f.cyl("stab_top", "stonewhite", lx, ly, z0 + 52.0, z0 + 58.0, 30.0)
-    f.cyl("stab_post", "black", lx, ly, z0, z0 + 52.0, 4.0)
+    f.cyl("stab_post", "black", lx, ly, z0 + 6.0, z0 + 52.0, 4.0)
     f.cyl("stab_foot", "black", lx, ly, z0, z0 + 6.0, 20.0)
     f.cyl("stab_candle", "candle", lx, ly, z0 + 58.0, z0 + 72.0, 3.5)
     bump("side tables")
 
 
 def hearth(f, lx, ly, z0):
-    """A modern linear hearth on the lobby west wall: stone surround proud of the wall
-    panel, a black firebox, an amber glow strip and three flame tongues, a stone mantel."""
-    f.box("hearth_surround", "stone", lx, ly, z0, z0 + 150.0, 84.0, 360.0)
-    f.box("hearth_hearth", "stonewhite", lx + 30.0, ly, z0, z0 + 8.0, 150.0, 380.0)
-    f.box("hearth_box", "black", lx + 44.0, ly, z0 + 28.0, z0 + 102.0, 8.0, 220.0)
-    f.box("hearth_glow", "bulb_amber", lx + 47.0, ly, z0 + 34.0, z0 + 44.0, 4.0, 190.0)
-    for k, dy in enumerate((-60.0, 0.0, 60.0)):
-        fh = (58.0, 78.0, 50.0)[k]
+    """A modern linear hearth proud of the lobby west wall: a stone chimney breast with a
+    recessed black firebox (built as a frame, so no piece fills another), an amber glow bed,
+    three flame tongues and a stone mantel and hearth slab."""
+    front = lx + 48.0        # face of the chimney breast, 48 cm proud of the wall panel
+    back = lx
+    # the surround is a frame round the opening (opening 260 wide, z 40..105)
+    f.box("hearth_base", "stone", (front + back) / 2.0, ly, z0, z0 + 40.0, front - back, 380.0)
+    f.box("hearth_head", "stone", (front + back) / 2.0, ly, z0 + 105.0, z0 + 160.0, front - back, 380.0)
+    for sy in (-1.0, 1.0):
+        f.box("hearth_pier", "stone", (front + back) / 2.0, ly + sy * 160.0, z0 + 40.0, z0 + 105.0,
+              front - back, 60.0)
+    f.box("hearth_mantel", "stonewhite", (front + back) / 2.0 + 2.0, ly, z0 + 160.0, z0 + 170.0,
+          front - back + 4.0, 400.0)
+    f.box("hearth_slab", "stonewhite", front + 16.0, ly, z0, z0 + 4.0, 32.0, 400.0)
+    # firebox: a black back and a glowing bed inside the opening, in front of the back
+    f.box("hearth_box", "black", back + 8.0, ly, z0 + 40.0, z0 + 105.0, 8.0, 260.0)
+    f.box("hearth_glow", "bulb_amber", back + 13.0, ly, z0 + 42.0, z0 + 50.0, 2.0, 240.0)
+    for k, dy in enumerate((-70.0, 0.0, 70.0)):
+        fh = (30.0, 46.0, 28.0)[k]
         f.ell("hearth_flame", "bulb_amber" if k == 1 else "bulb_warm",
-              lx + 52.0, ly + dy, z0 + 44.0 + fh / 2.0, 13.0, 13.0, fh / 2.0)
-    f.box("hearth_mantel", "stonewhite", lx + 6.0, ly, z0 + 150.0, z0 + 162.0, 104.0, 400.0)
+              back + 25.0, ly + dy, z0 + 50.0 + fh / 2.0, 11.0, 11.0, fh / 2.0)
     bump("hearths")
-    f.light("hearth_light", lx + 110.0, ly, z0 + 130.0, 40.0, 700.0, (255, 160, 90))
+    f.light("hearth_light", front + 90.0, ly, z0 + 120.0, 40.0, 700.0, (255, 160, 90))
 
 
 def parka_rail(f, rng, cx, cy, z0):
     """The lobby coat check: a low stone cabinet along the east wall, a steel rail on
     brackets, and fur parkas hanging from it (cream and grey, varied lengths)."""
-    f.box("coat_cabinet", "stonewhite", cx + 80.0, cy, z0, z0 + 92.0, 110.0, 520.0)
-    f.box("coat_cabinet_top", "black", cx + 80.0, cy, z0 + 92.0, z0 + 99.0, 122.0, 532.0)
+    f.box("coat_cabinet", "stonewhite", cx + 105.0, cy, z0, z0 + 92.0, 110.0, 520.0)
+    f.box("coat_cabinet_top", "black", cx + 105.0, cy, z0 + 92.0, z0 + 99.0, 122.0, 532.0)
     for dy in (-220.0, 220.0):
-        f.box("rail_post", "steel", cx + 55.0, cy + dy, z0 + 99.0, z0 + 185.0, 8.0, 8.0)
-        f.box("rail_arm", "steel", cx + 27.0, cy + dy, z0 + 182.0, z0 + 188.0, 62.0, 8.0)
+        f.box("rail_post", "steel", cx + 46.0, cy + dy, z0 + 99.0, z0 + 179.0, 8.0, 8.0)
+        f.box("rail_arm", "steel", cx + 24.5, cy + dy, z0 + 179.0, z0 + 185.0, 43.0, 8.0)
     f.rod("coat_rail", "steel", cx, cy, z0 + 188.0, 500.0, 3.0, yaw=90.0, pitch=90.0)
     for k in range(4):
         ly = cy - 180.0 + k * 120.0
         mk = "fur" if k % 2 == 0 else "fur_grey"
         ln = rng.uniform(100.0, 118.0)
-        f.box("parka_body", mk, cx, ly, z0 + 186.0 - ln, z0 + 182.0, 30.0, 54.0)
-        f.box("parka_sleeve", mk, cx, ly - 33.0, z0 + 186.0 - ln + 12.0, z0 + 178.0, 26.0, 12.0)
-        f.box("parka_sleeve", mk, cx, ly + 33.0, z0 + 186.0 - ln + 12.0, z0 + 178.0, 26.0, 12.0)
-        f.ell("parka_hood", mk, cx - 4.0, ly, z0 + 176.0, 17.0, 24.0, 13.0)
+        f.box("parka_body", mk, cx, ly, z0 + 185.0 - ln, z0 + 185.0, 30.0, 54.0)
+        f.box("parka_sleeve", mk, cx, ly - 33.0, z0 + 197.0 - ln, z0 + 179.0, 26.0, 12.0)
+        f.box("parka_sleeve", mk, cx, ly + 33.0, z0 + 197.0 - ln, z0 + 179.0, 26.0, 12.0)
+        f.ell("parka_hood", mk, cx - 4.0, ly, z0 + 172.0, 17.0, 24.0, 13.0)
     bump("parka rails")
 
 
 def host_stand(f, lx, ly, z0):
-    """A host's podium by the lobby door with a tilted menu card."""
+    """A host's podium by the lobby door with a tilted, back-lit menu card."""
     f.box("host_body", "darkmetal", lx, ly, z0, z0 + 108.0, 66.0, 46.0)
     f.box("host_top", "stonewhite", lx, ly, z0 + 108.0, z0 + 115.0, 76.0, 56.0)
     f.boxc("host_card", "stonewhite", lx - 10.0, ly - 12.0, z0 + 128.0, 40.0, 3.0, 28.0, pitch=-18.0)
-    f.boxc("host_card_face", "counter_glow", lx - 12.5, ly - 12.0, z0 + 128.0, 34.0, 2.0, 22.0, pitch=-18.0)
+    f.boxc("host_card_face", "counter_glow", lx - 12.5, ly - 14.5, z0 + 128.0, 34.0, 2.0, 22.0, pitch=-18.0)
     bump("host stands")
 
 
 def pendant(f, lx, ly, ztop, zdrop, r, mk):
-    """A hanging disc pendant: a slim rod from the ceiling and a glowing disc."""
+    """A hanging disc pendant: a slim rod from the ceiling, a glowing disc, a brass rim
+    under it and a kit bulb below the rim."""
     f.cyl("pend_rod", "black", lx, ly, zdrop, ztop, 1.6)
     f.cyl("pend_disc", mk, lx, ly, zdrop - 5.0, zdrop, r)
-    f.cyl("pend_rim", "brass", lx, ly, zdrop - 8.0, zdrop - 4.0, r + 1.5)
+    f.cyl("pend_rim", "brass", lx, ly, zdrop - 9.0, zdrop - 5.0, r + 1.5)
+    f.cyl("pend_socket", "black", lx, ly, zdrop - 11.0, zdrop - 9.0, 1.5)
+    f.mesh("pend_bulb", "bulb", "bulb_warm", lx, ly, zdrop - 15.0, s=1.0)
     bump("pendants")
 
 
@@ -552,61 +663,72 @@ def _course_widths(length, course, pitch=118.0):
 
 
 def ice_wall(f, cx, cy, along, length, z0, courses, blk_h=27.0, gap=3.0, thick=38.0,
-             back_dir=1.0, backing=True, mk="ice", label="ice_blk"):
+             back_dir=1.0, backing=True, mk="ice", label="ice_blk", jitter=True):
     """A wall of individual ice blocks with seams: staggered courses from z0 up, backed
-    (unless backing=False) by a blue glass panel 5 cm behind the blocks so the seams
-    read. along='x' runs east-west at fixed cy; back_dir is +1/-1 on the other axis
-    toward the backing. Returns the top height above the frame."""
+    (unless backing=False) by a blue glass panel 3 cm behind the blocks so the seams read.
+    Each block is hand-stacked: seeded width, depth, height and yaw variation, and every
+    fourth block in a cooler ice. along='x' runs east-west at fixed cy; back_dir is +1/-1
+    on the other axis toward the backing. jitter=False for a snug course against a
+    neighbouring piece. Returns the top height above the frame."""
     pitch = blk_h + gap
     if backing:
-        bo = back_dir * (thick / 2.0 + 5.0)
+        bo = back_dir * (thick / 2.0 + 8.0)
         top = z0 + courses * pitch - gap
         if along == "x":
-            f.box("ice_backing", "ice_back", cx, cy + bo, z0, top, length + 40.0, 10.0)
+            f.box("ice_backing", "ice_back", cx, cy + bo, z0, top, length, 10.0)
         else:
-            f.box("ice_backing", "ice_back", cx + bo, cy, z0, top, 10.0, length + 40.0)
+            f.box("ice_backing", "ice_back", cx + bo, cy, z0, top, 10.0, length)
     for k in range(courses):
         zb = z0 + k * pitch
         widths = _course_widths(length, k)
         pos = -length / 2.0
-        for w in widths:
+        for i, w in enumerate(widths):
             c = pos + w / 2.0
+            ww = max(2.0, w - gap + (ICE_RNG.uniform(-0.4, 0.9) if jitter else 0.0))
+            dd = thick + (ICE_RNG.uniform(-0.5, 0.0) if jitter else 0.0)
+            hh = blk_h + (ICE_RNG.uniform(-0.4, 0.4) if jitter else 0.0)
+            zz = zb + (ICE_RNG.uniform(0.0, 0.3) if jitter else 0.0)
+            yaw = ICE_RNG.uniform(-1.0, 1.0) if jitter else 0.0
+            mkk = "ice2" if (mk == "ice" and (k + i) % 4 == 0) else mk
             if along == "x":
-                f.box(label, mk, cx + c, cy, zb, zb + blk_h, w - gap, thick)
+                f.box(label, mkk, cx + c, cy, zz, zz + hh, ww, dd, yaw=yaw)
             else:
-                f.box(label, mk, cx, cy + c, zb, zb + blk_h, thick, w - gap)
+                f.box(label, mkk, cx, cy + c, zz, zz + hh, dd, ww, yaw=yaw)
             pos += w
-    bump("ice block courses", courses)
+            bump("ice blocks")
     return z0 + courses * pitch - gap
 
 
 def ice_stool(f, lx, ly, z0):
-    """An ice-block bar stool: two stacked ice blocks, a fur throw over the seat with a
-    flap hanging down its south face (the face the room sees)."""
-    f.box("stool_blk", "ice", lx, ly, z0, z0 + 27.0, 54.0, 54.0)
-    f.box("stool_blk", "ice", lx, ly, z0 + 30.0, z0 + 57.0, 54.0, 54.0)
-    f.box("stool_fur", "fur", lx, ly, z0 + 57.0, z0 + 64.0, 66.0, 66.0)
-    f.box("stool_fur_flap", "fur", lx, ly - 34.0, z0 + 26.0, z0 + 57.0, 66.0, 4.0)
-    f.box("stool_fur_flap_e", "fur", lx + 34.0, ly, z0 + 34.0, z0 + 57.0, 4.0, 66.0)
+    """A real kit counter stool with a fur throw over the seat and a fur tail down the
+    front: the cold room's ice bar seating."""
+    for key, part, mk in (("stool_metal", "stool_metal", "kitsteel"),
+                          ("stool_seat", "stool_seat", "kitfabric"),
+                          ("stool_back", "stool_back", "kitdark")):
+        f.mesh(f"stool_{part}", key, mk, lx, ly, z0, yaw=90.0)
+    f.box("stool_fur", "fur", lx, ly, z0 + 84.0, z0 + 90.0, 52.0, 52.0)
+    f.box("stool_fur_flap", "fur", lx, ly - 27.0, z0 + 55.0, z0 + 84.0, 52.0, 3.0)
     bump("ice stools")
 
 
-def ice_bench(f, lx, ly, z0, side):
-    """A fur-throw bench against a cold-room side wall. side=-1 is the west wall (bench
-    faces +x east), side=+1 the east wall (faces -x): ice-block backrest, ice seat slab,
-    a fur throw over the seat whose tail hangs down the backrest front."""
+def ice_bench(f, wall_face, ly, z0, side):
+    """A fur-throw bench against a cold-room side wall. side=+1 is the east wall (bench
+    faces -x), side=-1 the west wall (faces +x): ice-block backrest, ice seat slab, a fur
+    throw over the seat whose tail hangs down the seat front and whose back flap hangs
+    down the backrest front. Every piece butts the next; nothing floats or overlaps."""
+    back_c = wall_face - side * 12.0          # backrest centre, its back face on the lining
+    back_front = back_c - side * 12.0
     # backrest: three courses of ice blocks against the lining
-    bx = lx + side * 27.0
-    ice_wall(f, bx, ly, "y", 320.0, z0, 3, blk_h=30.0, gap=3.0, thick=24.0,
-             back_dir=side, backing=False, label="bench_back_blk")
-    f.box("bench_seat_blk", "ice", lx, ly, z0, z0 + 30.0, 58.0, 320.0)
-    f.box("bench_seat_slab", "ice", lx, ly, z0 + 30.0, z0 + 40.0, 64.0, 332.0)
-    # fur throw: over the seat, up over the backrest top and hanging down its front face
-    sx = lx - side * 2.0
-    f.box("bench_fur_seat", "fur", sx, ly, z0 + 40.0, z0 + 47.0, 70.0, 330.0)
-    f.box("bench_fur_top", "fur", bx - side * 2.0, ly, z0 + 93.0, z0 + 100.0, 48.0, 330.0)
-    f.box("bench_fur_hang", "fur", bx - side * 16.0, ly, z0 + 47.0, z0 + 99.0, 5.0, 330.0)
-    f.box("bench_fur_tail", "fur", sx - side * 36.0, ly, z0 + 16.0, z0 + 41.0, 5.0, 330.0)
+    ice_wall(f, back_c, ly, "y", 320.0, z0, 3, blk_h=30.0, gap=3.0, thick=24.0,
+             back_dir=side, backing=False, label="bench_back_blk", jitter=False)
+    seat_c = back_front - side * 29.0
+    f.box("bench_seat_blk", "ice", seat_c, ly, z0, z0 + 30.0, 58.0, 320.0)
+    f.box("bench_seat_slab", "ice", seat_c - side * 3.0, ly, z0 + 30.0, z0 + 40.0, 64.0, 332.0)
+    # fur throw: over the seat, up over the backrest top and hanging down both fronts
+    f.box("bench_fur_seat", "fur", seat_c - side * 6.0, ly, z0 + 40.0, z0 + 47.0, 70.0, 330.0)
+    f.box("bench_fur_top", "fur", back_c - side * 4.0, ly, z0 + 96.0, z0 + 101.0, 28.0, 330.0)
+    f.box("bench_fur_hang", "fur", back_front - side * 2.5, ly, z0 + 47.0, z0 + 96.0, 5.0, 330.0)
+    f.box("bench_fur_tail", "fur", seat_c - side * 37.5, ly, z0 + 16.0, z0 + 40.0, 5.0, 330.0)
     bump("fur benches")
 
 
@@ -615,44 +737,58 @@ def ice_sculpture(f, lx, ly, z0):
     f.box("sculpt_plinth", "ice", lx, ly, z0, z0 + 30.0, 110.0, 110.0)
     z = z0 + 30.0
     for k, s in enumerate((78.0, 64.0, 50.0, 38.0, 26.0)):
-        f.boxc("sculpt_cube", "ice", lx, ly, z + s / 2.0, s, s, s, yaw=k * 18.0)
+        f.boxc("sculpt_cube", "ice2" if k % 2 else "ice", lx, ly, z + s / 2.0, s, s, s, yaw=k * 18.0)
         z += s
     bump("ice sculptures")
 
 
-def ice_counter(f, rng, z0):
+def ice_counter(f, rng, z0, accent_mk="glow_blue"):
     """The ice bar counter along the cold room's north side: ice-block body with a
     block-clad front face, polished ice top, a blue glow strip flush under the top and a
-    steel foot rail; behind it the back bar with glass bottle shelves."""
-    cy = 430.0
-    f.box("counter_core", "ice", 0.0, cy, z0, z0 + 108.0, 1800.0, 64.0)
-    ice_wall(f, 0.0, cy - 37.0, "x", 1800.0, z0, 3, blk_h=32.0, gap=3.0, thick=10.0,
-             backing=False, label="counter_blk")
-    f.box("counter_top", "ice", 0.0, cy, z0 + 108.0, z0 + 118.0, 1920.0, 84.0)
+    steel foot rail; behind it the back bar with glass shelves of kit bottles, glassware,
+    a shaker, an ice bucket and a menu card."""
+    cy = 435.0
+    f.box("counter_core", "ice", 0.0, cy, z0, z0 + 108.0, 1800.0, 60.0)
+    ice_wall(f, 0.0, cy - 35.0, "x", 1800.0, z0, 3, blk_h=32.0, gap=3.0, thick=10.0,
+             backing=False, label="counter_blk", jitter=False)
+    f.box("counter_top", "ice", 0.0, cy, z0 + 108.0, z0 + 118.0, 1920.0, 90.0)
     # glow strip flush on the front face, just under the top (proud 0.5 cm, never floating)
-    f.box("counter_glow", "glow_blue", 0.0, cy - 43.5, z0 + 94.0, z0 + 102.0, 1790.0, 3.0)
-    # steel foot rail on brackets, 18 cm off the front face
+    f.box("counter_glow", "glow_blue", 0.0, cy - 41.5, z0 + 94.0, z0 + 102.0, 1790.0, 3.0)
+    # steel foot rail on brackets, 20 cm off the front face; brackets butt rail and ice
     f.rod("counter_footrail", "steel", 0.0, cy - 60.0, z0 + 26.0, 1760.0, 3.2, pitch=90.0)
     for bx in (-800.0, -400.0, 0.0, 400.0, 800.0):
-        f.box("counter_bracket", "steel", bx, cy - 45.0, z0 + 22.0, z0 + 30.0, 6.0, 34.0)
+        f.box("counter_bracket", "steel", bx, cy - 48.0, z0 + 22.0, z0 + 30.0, 6.0, 16.0)
     bump("bar counters")
+    # glassware, a shaker, an ice bucket and a menu card on the counter top
+    for n, bx in enumerate((-700.0, -350.0, 350.0, 700.0)):
+        f.cyl("counter_tumbler", "glass", bx, cy - 8.0, z0 + 118.0, z0 + 127.0, 3.6)
+        f.cyl("counter_drink", ("kitbottle_blue", "kitbottle_green", "kitbottle_clear")[n % 3],
+              bx, cy - 8.0, z0 + 122.0, z0 + 126.0, 3.0)
+    f.cyl("counter_shaker", "steel", 520.0, cy - 8.0, z0 + 118.0, z0 + 140.0, 4.2)
+    f.cyl("counter_icebucket", "steel", -520.0, cy - 8.0, z0 + 118.0, z0 + 134.0, 12.0)
+    f.mesh("counter_icebottle", "bottle", "kitbottle_clear", -520.0, cy - 8.0, z0 + 122.0, s=0.9)
+    f.box("counter_menu", "stonewhite", 200.0, cy - 12.0, z0 + 118.0, z0 + 135.0, 2.0, 16.0, pitch=-12.0)
     # back bar: ice uprights, a worktop, three glass shelves with bottle rows, blue strips
     by = 770.0
     for bx in (-880.0, 880.0):
         ice_wall(f, bx, by, "y", 64.0, z0, 16, blk_h=27.0, gap=3.0, thick=36.0,
-                 back_dir=1.0, backing=False, label="backbar_upright")
-    f.box("backbar_top", "ice", 0.0, by, z0 + 474.0, z0 + 486.0, 1820.0, 64.0)
-    f.box("backbar_worktop", "darkmetal", 0.0, 730.0, z0, z0 + 96.0, 1800.0, 60.0)
-    f.box("backbar_worktop_ice", "ice", 0.0, 730.0, z0 + 96.0, z0 + 104.0, 1820.0, 66.0)
+                 back_dir=1.0, backing=False, label="backbar_upright", jitter=False)
+    up_top = z0 + 16 * 30.0 - 3.0
+    f.box("backbar_top", "ice", 0.0, by, up_top, up_top + 12.0, 1820.0, 64.0)
+    f.box("backbar_sign", "black", 0.0, by, up_top + 12.0, up_top + 63.0, 520.0, 6.0)
+    f.box("backbar_sign_glow", accent_mk, 0.0, by - 4.0, up_top + 20.0, up_top + 57.0, 480.0, 2.0)
+    f.text("backbar_name", "ICE BAR", 0.0, by - 7.0, up_top + 39.0, 30.0, (170, 220, 255), yaw=-90.0)
+    f.box("backbar_worktop", "darkmetal", 0.0, 724.0, z0, z0 + 96.0, 1724.0, 28.0)
+    f.box("backbar_worktop_ice", "ice", 0.0, 724.0, z0 + 96.0, z0 + 104.0, 1724.0, 28.0)
     for row, sz in enumerate((150.0, 270.0, 390.0)):
-        f.box("shelf_glass", "glass", 0.0, by, z0 + sz, z0 + sz + 4.0, 1760.0, 30.0)
-        f.box("shelf_glow", "glow_blue", 0.0, by - 16.0, z0 + sz - 6.0, z0 + sz, 1760.0, 3.0)
-        x = -840.0 + (row % 2) * 20.0
-        while x < 850.0:
-            bh = rng.uniform(26.0, 34.0)
-            f.cyl("bottle", "bottle", x, by, z0 + sz + 4.0, z0 + sz + 4.0 + bh, 5.5)
-            f.cyl("bottle_neck", "bottle", x, by, z0 + sz + 4.0 + bh, z0 + sz + 10.0 + bh, 2.0)
-            x += rng.uniform(40.0, 54.0)
+        f.box("shelf_glass", "glass", 0.0, by, z0 + sz, z0 + sz + 4.0, 1724.0, 30.0)
+        f.box("shelf_glow", "glow_blue", 0.0, by - 17.0, z0 + sz - 6.0, z0 + sz, 1724.0, 3.0)
+        x = -820.0 + (row % 2) * 20.0
+        while x < 830.0:
+            bh = rng.uniform(0.0, 1.0)
+            mk = ("kitbottle_blue", "kitbottle_green", "kitbottle_clear")[(row + int(x)) % 3]
+            f.mesh("backbar_bottle", "bottle", mk, x, by, z0 + sz + 4.0, s=0.85 + 0.1 * bh)
+            x += rng.uniform(46.0, 58.0)
     bump("back bars")
     f.light("cold_counter_light", 0.0, cy - 120.0, z0 + 330.0, 120.0, 1500.0, (150, 205, 255))
     f.light("cold_back_light", 0.0, by - 140.0, z0 + 380.0, 90.0, 1300.0, (150, 205, 255))
@@ -667,70 +803,106 @@ def build_bar(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     # ---- shell: floors, side and north walls, ceiling, roof
     f.box("floor_lobby", "stone", 0.0, -495.0, 0.0, FLOOR_L, 2770.0, 785.0)
     f.box("floor_cold", "ice", 0.0, 365.0, 0.0, FLOOR_C, 2678.0, 931.0)
-    f.box("floor_threshold", "steel", 0.0, PART_Y, FLOOR_L, FLOOR_C + 3.0, 340.0, 26.0)
+    f.box("floor_threshold", "steel", 0.0, PART_Y, FLOOR_L, FLOOR_C + 3.0, 312.0, 26.0)
     for sx in (-BW_X, BW_X):
         f.box("wall_side", "stonewhite", sx, 0.0, 0.0, WALL_H, 30.0, 1830.0)
-    f.box("wall_north", "stonewhite", 0.0, 885.0, 0.0, WALL_H, 2830.0, 30.0)
-    f.box("ceiling", "stonewhite", 0.0, 0.0, CEIL_Z, WALL_H, 2770.0, 1770.0)
+    f.box("wall_north", "stonewhite", 0.0, 900.0, 0.0, WALL_H, 2770.0, 30.0)
+    f.box("ceiling", "stonewhite", 0.0, 12.5, CEIL_Z, WALL_H, 2770.0, 1745.0)
     f.box("roof_slab", "darkmetal", 0.0, 0.0, WALL_H, WALL_H + 80.0, 2960.0, 1960.0)
     f.box("roof_top", "concrete", 0.0, 0.0, WALL_H + 80.0, WALL_H + 88.0, 2760.0, 1760.0)
-    # frosted glass slit bands on the side walls over the cold room (proud of the wall)
+    # roof parapet and plant: a slim ring with a coping, a vent and a condenser
     for sx in (-1.0, 1.0):
-        f.box("side_slit_frame", "darkmetal", sx * (BW_X + 20.0), 350.0, 360.0, 490.0, 10.0, 900.0)
-        f.box("side_slit_glass", "ice_back", sx * (BW_X + 26.0), 350.0, 374.0, 476.0, 4.0, 860.0)
+        f.box("roof_par", "stonewhite", sx * 1370.0, 0.0, WALL_H + 88.0, WALL_H + 120.0, 20.0, 1720.0)
+        f.box("roof_par_cap", "stone", sx * 1370.0, 0.0, WALL_H + 120.0, WALL_H + 128.0, 28.0, 1712.0)
+    for sy in (-1.0, 1.0):
+        f.box("roof_par", "stonewhite", 0.0, sy * 870.0, WALL_H + 88.0, WALL_H + 120.0, 2760.0, 20.0)
+        f.box("roof_par_cap", "stone", 0.0, sy * 870.0, WALL_H + 120.0, WALL_H + 128.0, 2780.0, 28.0)
+    f.box("roof_vent", "darkmetal", -600.0, 400.0, WALL_H + 88.0, WALL_H + 168.0, 180.0, 140.0)
+    f.box("roof_vent_top", "steel", -600.0, 400.0, WALL_H + 168.0, WALL_H + 174.0, 196.0, 156.0)
+    f.box("roof_unit", "darkmetal", 600.0, 300.0, WALL_H + 88.0, WALL_H + 150.0, 220.0, 160.0)
+    for gx in (-660.0, -540.0):
+        f.cyl("roof_fan", "steel", gx, 400.0, WALL_H + 174.0, WALL_H + 180.0, 26.0)
 
-    # ---- south facade: ice-clad corner piers, glass lobby front, doors, sign band
-    for sx in (-1300.0, 1300.0):
+    # ---- side walls: frosted glass slit over the cold room in a real frame
+    for sx in (-1.0, 1.0):
+        fx = sx * (BW_X + 21.0)
+        f.box("side_slit_sill", "darkmetal", fx, 350.0, 352.0, 364.0, 12.0, 920.0)
+        f.box("side_slit_head", "darkmetal", fx, 350.0, 486.0, 498.0, 12.0, 920.0)
+        for sy in (-1.0, 1.0):
+            f.box("side_slit_jamb", "darkmetal", fx, 350.0 + sy * 450.0, 364.0, 486.0, 12.0, 12.0)
+        f.box("side_slit_glass", "ice_back", fx, 350.0, 364.0, 486.0, 3.0, 880.0)
+
+    # ---- south facade: ice-clad corner piers, curtain wall, doors, sign band
+    for sx in (-1285.0, 1285.0):
         f.box("pier_core", "black", sx, -880.0, 0.0, WALL_H, 200.0, 40.0)
         ice_wall(f, sx, -905.0, "x", 192.0, 0.0, 20, blk_h=28.0, gap=3.0, thick=10.0,
-                 backing=False, label="pier_ice")
-    f.box("facade_sill", "black", 0.0, -892.0, 0.0, 24.0, 2400.0, 36.0)
-    f.box("facade_head", "darkmetal", 0.0, -895.0, 520.0, WALL_H, 2400.0, 30.0)
-    for gx in (-670.0, 670.0):
-        f.box("facade_glass", "lobbyglass", gx, -900.0, 24.0, 520.0, 1060.0, 4.0)
-    for mx in (-1200.0, -950.0, -700.0, -450.0, -200.0, -140.0, 140.0, 200.0, 450.0, 700.0, 950.0, 1200.0):
-        f.box("facade_mullion", "darkmetal", mx, -900.0, 0.0, 520.0, 8.0, 10.0)
+                 backing=False, label="pier_ice", jitter=False)
+    f.box("facade_sill", "stone", 0.0, -903.75, 0.0, 24.0, 2370.0, 32.5)
+    f.box("facade_head", "darkmetal", 0.0, -900.0, 520.0, 560.0, 2370.0, 30.0)
+    f.box("facade_fascia", "stonewhite", 0.0, -900.0, 560.0, WALL_H, 2370.0, 30.0)
+    mullions = (-1181.0, -950.0, -700.0, -450.0, -200.0, -140.0, 140.0, 200.0, 450.0, 700.0, 950.0, 1181.0)
+    for a, bb in ((mullions[i], mullions[i + 1]) for i in range(len(mullions) - 1)):
+        if a == -140.0 and bb == 140.0:
+            continue                      # the door bay: doors below, transom above
+        w = bb - a - 8.0
+        f.mesh("facade_glass", "pane", "lobbyglass", (a + bb) / 2.0, -900.0, 272.0,
+               s=w / 100.0, sy=1.0, sz=4.96)
+    f.mesh("facade_transom", "pane", "lobbyglass", 0.0, -900.0, 507.0, s=2.72, sy=1.0, sz=0.26)
+    for mx in mullions:
+        f.box("facade_mullion", "darkmetal", mx, -900.0, 24.0, 520.0, 8.0, 20.0)
+        f.box("facade_mullion_cap", "steel", mx, -911.0, 24.0, 520.0, 10.0, 2.0)
+    # warm interior cove on the inside of the glass head
+    f.box("lobby_cove", "glow_warm", 0.0, -884.0, 500.0, 506.0, 2200.0, 2.0)
     # twin glass entrance doors with steel frames and brass pull handles
-    for dx in (-69.0, 69.0):
-        f.box("door_glass", "lobbyglass", dx, -900.0, 34.0, 484.0, 126.0, 4.0)
-        f.box("door_frame_t", "darkmetal", dx, -900.0, 484.0, 494.0, 134.0, 8.0)
-        f.box("door_frame_b", "darkmetal", dx, -900.0, 24.0, 34.0, 134.0, 8.0)
-    for mx in (-134.0, -4.0, 4.0, 134.0):
-        f.box("door_stile", "darkmetal", mx, -900.0, 24.0, 494.0, 8.0, 8.0)
-    for hx in (-20.0, 20.0):
-        f.cyl("door_handle", "brass", hx, -914.0, 180.0, 270.0, 2.2)
+    for dx in (-68.0, 68.0):
+        f.mesh("door_glass", "pane", "lobbyglass", dx, -900.0, 256.0, s=1.20, sy=1.0, sz=4.56)
+        f.box("door_frame_t", "darkmetal", dx, -900.0, 484.0, 494.0, 136.0, 10.0)
+        f.box("door_frame_b", "darkmetal", dx, -900.0, 24.0, 28.0, 136.0, 10.0)
+        f.box("door_stile_o", "darkmetal", dx + (64.0 if dx > 0 else -64.0), -900.0, 28.0, 484.0, 8.0, 8.0)
+        f.box("door_stile_i", "darkmetal", dx + (-64.0 if dx > 0 else 64.0), -900.0, 28.0, 484.0, 8.0, 8.0)
+        f.box("door_kick", "darkmetal", dx, -902.5, 28.0, 44.0, 104.0, 2.0)
+        hx = dx - 48.0 if dx > 0 else dx + 48.0
+        f.cyl("door_handle", "brass", hx, -905.5, 180.0, 270.0, 2.2)
         for hz in (188.0, 262.0):
-            f.box("door_handle_arm", "brass", hx, -906.0, hz, hz + 4.0, 4.0, 15.0)
+            f.box("door_handle_arm", "brass", hx, -902.4, hz, hz + 4.0, 4.0, 1.8)
     bump("facade doors", 2)
     # lit name band on the header, an accent strip under it, and a blade sign by the door
-    f.box("sign_band", "black", 0.0, -916.0, 528.0, 606.0, 2100.0, 12.0)
-    f.text("sign_name", name, 0.0, -925.0, 567.0, 54.0, text_rgb, yaw=-90.0)
-    f.box("sign_strip", accent_mk, 0.0, -911.0, 520.0, 527.0, 2400.0, 3.0)
-    f.box("blade_arm", "darkmetal", 560.0, -950.0, 452.0, 462.0, 10.0, 110.0)
+    f.box("sign_band", "black", 0.0, -920.0, 528.0, 606.0, 2100.0, 10.0)
+    f.text("sign_name", name, 0.0, -927.0, 567.0, 54.0, text_rgb, yaw=-90.0)
+    f.box("sign_strip", accent_mk, 0.0, -916.5, 520.0, 527.0, 2400.0, 3.0)
+    f.box("blade_arm", "darkmetal", 560.0, -932.5, 452.0, 462.0, 10.0, 35.0)
     f.box("blade_sign", "black", 560.0, -1065.0, 400.0, 464.0, 12.0, 230.0)
-    f.text("blade_name", "ICE BAR", 570.0, -1065.0, 432.0, 27.0, text_rgb, yaw=0.0)
-    f.text("blade_name_b", "ICE BAR", 550.0, -1065.0, 432.0, 27.0, text_rgb, yaw=180.0)
+    f.text("blade_name", "ICE BAR", 567.0, -1065.0, 432.0, 27.0, text_rgb, yaw=0.0)
+    f.text("blade_name_b", "ICE BAR", 553.0, -1065.0, 432.0, 27.0, text_rgb, yaw=180.0)
 
     # ---- entrance canopy on slim posts, with warm downlights
-    f.box("canopy", "darkmetal", 0.0, -1030.0, 322.0, 332.0, 720.0, 280.0)
-    f.box("canopy_top", "stonewhite", 0.0, -1030.0, 332.0, 338.0, 680.0, 240.0)
+    f.box("canopy", "darkmetal", 0.0, -1055.0, 322.0, 332.0, 720.0, 280.0)
+    f.box("canopy_top", "stonewhite", 0.0, -1055.0, 332.0, 338.0, 680.0, 240.0)
     for px in (-320.0, 320.0):
-        f.box("canopy_post", "darkmetal", px, -1150.0, 0.0, 322.0, 10.0, 10.0)
+        f.box("canopy_post", "darkmetal", px, -1150.0, 4.0, 322.0, 10.0, 10.0)
+        f.box("canopy_foot", "steel", px, -1150.0, 0.0, 4.0, 20.0, 20.0)
         f.cyl("canopy_down", "bulb_warm", px * 0.55, -1030.0, 314.0, 322.0, 9.0)
     f.light("entry_light", 0.0, -1080.0, 290.0, 70.0, 1100.0, (255, 205, 150))
     bump("canopies")
 
     # ---- warm lobby (front, ly -885..-100)
-    f.box("lobby_rug", "fur_grey", -750.0, -500.0, FLOOR_L, FLOOR_L + 3.0, 430.0, 560.0)
-    sofa(f, -750.0, -690.0, FLOOR_L, 0.0)          # faces north, toward the other sofa
-    sofa(f, -750.0, -310.0, FLOOR_L, 180.0)        # faces south
-    coffee_table(f, -750.0, -500.0, FLOOR_L + 3.0)
-    side_table(f, -940.0, -690.0, FLOOR_L)
-    side_table(f, -560.0, -310.0, FLOOR_L)
-    # warm wall panels on the lobby side walls; hearth proud of the west panel
+    f.box("lobby_rug_border", "fabric_navy", -750.0, -500.0, FLOOR_L, FLOOR_L + 3.0, 450.0, 580.0)
+    f.box("lobby_rug", "fur_grey", -750.0, -500.0, FLOOR_L + 3.0, FLOOR_L + 4.0, 430.0, 560.0)
+    rug = FLOOR_L + 4.0
+    sofa(f, -750.0, -690.0, rug, 0.0)          # faces north, toward the other sofa
+    sofa(f, -750.0, -310.0, rug, 180.0)        # faces south
+    coffee_table(f, -750.0, -500.0, rug)
+    side_table(f, -930.0, -690.0, rug)
+    side_table(f, -570.0, -310.0, rug)
+    # warm wall panels on the lobby side walls, split with shadow joints; hearth proud of west
     for sx in (-1380.0, 1380.0):
-        f.box("lobby_panel", "stone", sx, -495.0, FLOOR_L, 490.0, 8.0, 785.0)
-    hearth(f, -1334.0, -500.0, FLOOR_L)
+        for py in (-750.0, -565.0, -380.0, -195.0):
+            f.box("lobby_panel", "stone", sx, py, FLOOR_L + 8.0, 490.0, 8.0, 180.0)
+        f.box("lobby_skirt", "black", sx, -482.5, FLOOR_L, FLOOR_L + 8.0, 8.0, 755.0)
+    hearth(f, -1376.0, -500.0, FLOOR_L)
+    f.box("art_frame", "black", -1372.0, -500.0, 220.0, 350.0, 8.0, 220.0)
+    f.box("art_panel", "stonewhite", -1367.0, -500.0, 226.0, 344.0, 2.0, 208.0)
+    f.box("art_glow", "counter_glow", -1365.0, -500.0, 232.0, 250.0, 2.0, 190.0)
     parka_rail(f, rng, 1160.0, -450.0, FLOOR_L)
     host_stand(f, 520.0, -640.0, FLOOR_L)
     for px, py in ((-750.0, -500.0), (300.0, -520.0)):
@@ -739,46 +911,56 @@ def build_bar(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     bump("warm lobbies")
 
     # ---- glass partition between lobby and cold room, doors open into the cold room
-    for gx in (-772.0, 772.0):
-        f.box("part_glass", "lobbyglass", gx, PART_Y, FLOOR_L, 520.0, 1224.0, 4.0)
+    for gx in (-770.0, 770.0):
+        f.mesh("part_glass", "pane", "lobbyglass", gx, PART_Y, 266.5, s=12.12, sy=1.0, sz=5.07)
     for mx in (-1380.0, -1100.0, -822.0, -160.0, 160.0, 822.0, 1100.0, 1380.0):
         f.box("part_mullion", "darkmetal", mx, PART_Y, FLOOR_L, 520.0, 8.0, 10.0)
-    f.box("part_head", "darkmetal", 0.0, PART_Y, 520.0, CEIL_Z, 2770.0, 24.0)
+    f.box("part_head", "darkmetal", 0.0, PART_Y, 520.0, CEIL_Z, 2660.0, 24.0)
     f.text("part_sign", "ICE BAR", 0.0, PART_Y - 18.0, 540.0, 30.0, (170, 220, 255), yaw=-90.0)
     for s in (-1.0, 1.0):
-        door = f.sub(s * 160.0, PART_Y, -s * 38.0, FLOOR_C)
-        door.box("part_door", "lobbyglass", s * -78.0, 0.0, 0.0, 500.0, 156.0, 4.0)
+        door = f.sub(s * 156.0, PART_Y, -s * 38.0, FLOOR_C)
+        door.box("part_door", "lobbyglass", s * -74.0, 0.0, 26.0, 500.0, 148.0, GLASS_T)
         door.box("part_door_edge", "darkmetal", s * -152.0, 0.0, 0.0, 500.0, 8.0, 8.0)
-        door.box("part_door_kick", "darkmetal", s * -78.0, 0.0, 0.0, 26.0, 156.0, 6.0)
-        door.cyl("part_door_handle", "brass", s * -140.0, -9.0, 150.0, 240.0, 2.0)
+        door.box("part_door_kick", "darkmetal", s * -74.0, 0.0, 3.0, 26.0, 148.0, GLASS_T)
+        door.cyl("part_door_handle", "brass", s * -140.0, -4.5, 150.0, 240.0, 2.0)
         for hz in (156.0, 234.0):
-            door.box("part_door_arm", "brass", s * -140.0, -5.0, hz, hz + 4.0, 4.0, 12.0)
+            door.box("part_door_arm", "brass", s * -140.0, -2.625, hz, hz + 4.0, 4.0, 3.75)
     bump("partition doors", 2)
 
     # ---- cold room (ly -100..885): ice-block linings all round
-    ice_wall(f, -1358.0, 392.0, "y", 985.0, FLOOR_C, 18, back_dir=-1.0, label="west_ice")
-    ice_wall(f, 1358.0, 392.0, "y", 985.0, FLOOR_C, 18, back_dir=1.0, label="east_ice")
-    ice_wall(f, 0.0, 850.0, "x", 2678.0, FLOOR_C, 18, back_dir=1.0, label="north_ice")
-    # corner ice columns where the linings meet
-    for cxk, cyk in ((-1339.0, 831.0), (1339.0, 831.0)):
+    ice_wall(f, -1353.0, 395.0, "y", 980.0, FLOOR_C, 18, back_dir=-1.0, label="west_ice")
+    ice_wall(f, 1353.0, 395.0, "y", 980.0, FLOOR_C, 18, back_dir=1.0, label="east_ice")
+    ice_wall(f, 0.0, 838.0, "x", 2668.0, FLOOR_C, 18, back_dir=1.0, label="north_ice")
+    for sx in (-1.0, 1.0):
+        f.box("ice_top_trim", "darkmetal", sx * 1341.0, 395.0, 550.0, 558.0, 14.0, 980.0)
+    f.box("ice_top_trim", "darkmetal", 0.0, 812.0, 550.0, 558.0, 2668.0, 14.0)
+    # corner ice columns where the linings meet, in front of both linings
+    for cxk, cyk in ((-1315.0, 800.0), (1315.0, 800.0)):
         ice_wall(f, cxk, cyk, "y", 38.0, FLOOR_C, 18, blk_h=27.0, gap=3.0, thick=38.0,
-                 back_dir=0.0, backing=False, label="corner_ice")
+                 back_dir=0.0, backing=False, label="corner_ice", jitter=False)
+    # blue ceiling cove round the cold room, recessed inside the ceiling edge
+    for sx in (-1.0, 1.0):
+        f.box("cold_cove", "glow_blue", sx * 1300.0, 392.0, CEIL_Z - 2.0, CEIL_Z, 8.0, 940.0)
+    for sy in (-1.0, 1.0):
+        f.box("cold_cove", "glow_blue", 0.0, 392.0 + sy * 470.0, CEIL_Z - 2.0, CEIL_Z, 2592.0, 8.0)
     bump("cold rooms")
 
     # ice bar counter and back bar
-    ice_counter(f, rng, FLOOR_C)
+    ice_counter(f, rng, FLOOR_C, accent_mk)
     for sx in range(6):
         ice_stool(f, -750.0 + sx * 300.0, 300.0, FLOOR_C)
 
     # fur benches against both side walls, facing the room centre
-    ice_bench(f, -1287.0, 180.0, FLOOR_C, -1.0)
-    ice_bench(f, 1287.0, 180.0, FLOOR_C, 1.0)
+    ice_bench(f, -1334.0, 180.0, FLOOR_C, -1.0)
+    ice_bench(f, 1334.0, 180.0, FLOOR_C, 1.0)
 
     # sculptures and pillars
     ice_sculpture(f, -1050.0, 620.0, FLOOR_C)
     f.box("sphere_plinth", "ice", 1020.0, 120.0, FLOOR_C, FLOOR_C + 72.0, 96.0, 96.0)
-    f.ell("ice_sphere", "ice", 1020.0, 120.0, FLOOR_C + 72.0 + 52.0, 54.0, 54.0, 54.0)
-    f.cyl("sphere_uplight", "glow_blue", 1020.0, 120.0, FLOOR_C + 72.0, FLOOR_C + 79.0, 42.0)
+    f.ell("ice_sphere", "ice", 1020.0, 120.0, FLOOR_C + 72.0 + 54.0, 54.0, 54.0, 54.0)
+    for gx, gy, gsx, gsy in ((48.0, 0.0, 4.0, 88.0), (-48.0, 0.0, 4.0, 88.0),
+                            (0.0, 48.0, 96.0, 4.0), (0.0, -48.0, 96.0, 4.0)):
+        f.box("sphere_plinth_glow", "glow_blue", 1020.0 + gx, 120.0 + gy, FLOOR_C + 72.0, FLOOR_C + 75.0, gsx, gsy)
     bump("side sculptures")
     for px in (-1080.0, 1080.0):
         f.cyl("pillar_uplight", "glow_blue", px, 730.0, FLOOR_C, FLOOR_C + 8.0, 36.0)
@@ -787,17 +969,20 @@ def build_bar(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
     bump("ice pillars", 2)
 
     # blue ceiling strips flush under the cold-room ceiling and pendants over the counter
-    for sy in (150.0, 450.0, 750.0):
-        f.box("ceil_strip", "glow_blue", 0.0, sy, CEIL_Z - 6.0, CEIL_Z, 2200.0, 18.0)
+    for yy in (150.0, 450.0, 750.0):
+        f.mesh("ceil_strip", "led", "glow_blue", 0.0, yy, CEIL_Z - 1.5, s=22.0, sy=1.0, sz=1.0)
     for px in (-600.0, 0.0, 600.0):
         pendant(f, px, 430.0, CEIL_Z, 390.0, 19.0, "glow_blue")
     f.light("cold_room_light", 0.0, 150.0, 420.0, 110.0, 1600.0, (150, 205, 255))
     bump("cold room lights")
 
-    # ---- forecourt: path, planters, bollards
-    f.box("fore_path", "field", 0.0, -1300.0, 0.0, 2.0, 320.0, 800.0)
+    # ---- forecourt: bordered path, kit planters, bollards
+    f.box("fore_path", "field", 0.0, -1300.0, 0.0, 2.0, 280.0, 760.0)
+    for sx in (-1.0, 1.0):
+        f.box("fore_border", "pave", sx * 150.0, -1300.0, 0.0, 2.0, 20.0, 760.0)
+    f.box("fore_border", "pave", 0.0, -1690.0, 0.0, 2.0, 320.0, 20.0)
     planter_box(f, -720.0, -1250.0, 0.0)
-    planter_box(f, 720.0, -1250.0, 0.0)
+    planter_box(f, 720.0, -1250.0, 0.0, yaw=90.0)
     for bx in (-230.0, 230.0):
         for by in (-1080.0, -1520.0):
             bollard(f, bx, by, 0.0)
@@ -806,20 +991,27 @@ def build_bar(b, cx, cy, pz, name, accent_mk, text_rgb, rng):
 
 # ------------------------------------------------------------------ site finding
 def pad(b, cx, cy, minz, maxz, hw, hd):
-    """The bar's ground: a soil apron, a paved apron, a concrete pad with a kerb ring.
-    The pad top (returned) is the level the bar stands on; bodies run down to 60 cm
-    below the lowest traced ground so nothing floats on a slope."""
+    """The bar's ground: a soil apron, a paved apron, a concrete pad with a kerb ring and
+    an entrance gap in the south kerb with a step. The pad top (returned) is the level the
+    bar stands on; bodies run down to 60 cm below the lowest traced ground so nothing
+    floats on a slope."""
     gx, gd = hw + 300.0, hd + 300.0
     b.box("apron_soil", "soil", cx, cy, (minz - 60.0 + maxz + 6.0) / 2.0, 2 * gx, 2 * gd, maxz + 66.0 - minz)
     b.box("apron_top", "pave", cx, cy, maxz + 9.0, 2 * gx, 2 * gd, 6.0)
     b.box("pad_body", "concrete", cx, cy, (minz - 60.0 + maxz + 12.0) / 2.0, 2 * hw, 2 * hd, maxz + 72.0 - minz)
     b.box("pad_top", "pave", cx, cy, maxz + 15.0, 2 * hw, 2 * hd, 6.0)
-    kz = (minz - 60.0 + maxz + 41.0) / 2.0
-    kh = maxz + 101.0 - minz
-    b.box("kerb_n", "kerb", cx, cy + hd - 15.0, kz, 2 * hw, 30.0, kh)
-    b.box("kerb_s", "kerb", cx, cy - hd + 15.0, kz, 2 * hw, 30.0, kh)
-    b.box("kerb_e", "kerb", cx + hw - 15.0, cy, kz, 30.0, 2 * hd, kh)
-    b.box("kerb_w", "kerb", cx - hw + 15.0, cy, kz, 30.0, 2 * hd, kh)
+    # a low kerb on the pad top, not a wall buried in it: 15 cm high, 20 wide, round the edge,
+    # with a 4 m entrance gap in the south run and a step down to the apron
+    kz0, kz1 = maxz + 18.0, maxz + 33.0
+    b.box("kerb_n", "kerb", cx, cy + hd - 10.0, (kz0 + kz1) / 2.0, 2 * hw, 20.0, kz1 - kz0)
+    b.box("kerb_e", "kerb", cx + hw - 10.0, cy, (kz0 + kz1) / 2.0, 20.0, 2 * hd - 40.0, kz1 - kz0)
+    b.box("kerb_w", "kerb", cx - hw + 10.0, cy, (kz0 + kz1) / 2.0, 20.0, 2 * hd - 40.0, kz1 - kz0)
+    gap = 400.0
+    for s in (-1.0, 1.0):
+        run = hw - gap / 2.0
+        b.box("kerb_s", "kerb", cx + s * (gap / 2.0 + run / 2.0), cy - hd + 10.0,
+              (kz0 + kz1) / 2.0, run, 20.0, kz1 - kz0)
+    b.box("entry_step", "pave", cx, cy - hd - 20.0, maxz + 15.0, gap, 40.0, 6.0)
     return maxz + 18.0
 
 
@@ -906,7 +1098,8 @@ def neon_rects():
 
 # ------------------------------------------------------------------ run
 def run():
-    load_materials()            # before anything is destroyed: a missing material stops the run
+    load_materials()            # before anything is destroyed: a missing asset stops the run
+    load_meshes()
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
