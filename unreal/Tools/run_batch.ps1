@@ -24,7 +24,7 @@ Get-Process UnrealEditor -ErrorAction SilentlyContinue | Stop-Process -Force
 Set-Content -Encoding ascii "$Runner/order.txt" ($Scripts -join "`n")
 Set-Content -Encoding ascii "$Runner/next_index.txt" "0"
 Remove-Item "$Runner/owned_prefixes.txt", "$Runner/restart.flag" -ErrorAction SilentlyContinue
-Say "batch $Stamp: $($Scripts.Count) scripts"
+Say "batch ${Stamp}: $($Scripts.Count) scripts"
 
 # 2. Apply under the gate. A failed script leaves restart.flag; restarting from disk throws its changes away.
 while ($true) {
