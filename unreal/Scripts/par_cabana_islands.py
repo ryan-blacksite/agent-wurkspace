@@ -13,13 +13,43 @@ clear.ground(x, y), skip and log where that finds nothing, invented names, no pe
 brands, no browns on furniture, never Ryan's tower, clear of every earlier job's pieces. 638 and
 649 stay clear of every boat lane. Every RULES.md pass holds. No final pass.
 
+Photoreal pass (job 677, pass_par_cabana_islands): same prefix pcix_, same folder
+City/Paradise/CabanaIslands, same island places. What changed:
+- Real project meshes where they exist (each keeps its box-built fallback when the asset is
+  missing): the loungers are SM_Pskx_LoungeFrame / SM_Pskx_LoungeFabric, the side tables
+  SM_Pskx_StableStem / SM_Pskx_StableTop, the planters SM_Pskx_PlanterStone / PlanterCope /
+  PlanterSoil, the bar bottles SM_Pskx_Bottle, the bar stools SM_Pskx_StoolMetal / StoolSeat /
+  StoolBack and the festoon bulbs SM_Hbcx_Bulb, each skinned with an existing kit material.
+- Lit glass: the back-bar glass has a warm lit strip behind it and a lit under-counter cove
+  under the bar top; each cabana gets a lit ceiling cove and a glowing table lamp; the deck
+  rim carries a warm edge light round the front arc; the swim ladder gets a lit tread.
+- Real thickness: the bar trim butts the front panel (it floated 2 cm off), the back-bar
+  shelves no longer run through the back glass, the foot-rail brackets reach the counter,
+  the pendant rods hang from the roof beam, and the cabana daybeds get piping and a hem.
+- Fixed, each plainly wrong and logged: the rear-left festoon pole rose through the floating
+  bar's roof (moved to (-520,-640)); the rear palm planter stood in the back-bar glass
+  (moved to (-640,500)); the twelve fire-ring stones overlapped each other (eleven now); the
+  bar top ran through the canopy posts (trimmed 20 cm each side); the mooring piles stopped
+  in the water instead of reaching the traced bed (traced now); the lounger back steps
+  shared a plane (butted now); the cabana and bar fascia shared their tops with the roof
+  slabs and crossed at the corners (dropped 1 cm and butted); the cabana-front parasols
+  ran 42 cm into the cabana roofs (moved from lx 598 to 800, still shading the loungers);
+  a rear mooring cleat sat under the fire bowl (rear cleats dropped, piles stay); the
+  cabana ceiling ran through both beams (now between them); the palm uplight was inside
+  the trunk (now a ring round it); the tender's outboard floated 7 cm behind the transom
+  (now mounted on it); the bridge steps left the first tread up to 100 cm below the deck
+  and floating over the shore (even risers, butted treads now).
+- Siting: water is now sampled under the whole deck rim (eight points at r 880), not only
+  5.5 m out, so no deck edge can hang over a shore.
+- No people, no real brands, no browns on furniture: unchanged.
+
 What it builds and where (found at run time, nothing guessed in advance): up to six floating
 cabana islands, each an 18 m round deck floating on the water of an existing lagoon or lake -
 the big water bodies already built by the Lagoside/Lagoon Resort/waterpark and lakeside amenity
 jobs (their water rectangles are read from the level at run time and merged into bodies; a body
 must be at least 27 m x 23 m to take an island). Each island is: a dark pontoon drum under a
 white composite disc deck with a rubber rim and fender tyres, four mooring piles run down to the
-traced bed with lines to deck cleats, a swim ladder and a glass-and-steel rail round the front
+traced bed (two with lines to deck cleats), a swim ladder and a glass-and-steel rail round the front
 arc, two curtained cabanas (white posts, layered roof with black fascia, sheer curtains, daybed
 with bolster/pillows/throw, ceiling fan, side table with a drink) facing out over the water with
 a pair of loungers and a parasol in front of each, a floating bar at the rear-left (stone counter
@@ -33,10 +63,11 @@ lower), and in every case a boat dock finger on the side of the deck with cleats
 moored tender boat. Where the bridge cannot land, the dock is the way in, as the row allows
 ("a footbridge or boat dock to each").
 
-Siting, checked for every island before anything is queued: the candidate centre must trace
-water (the hit actor's label names water) at the centre and at four points 5.5 m out, all within
-80 cm of one level - that level is the water surface the island floats on (deck top 55 cm over
-it); every clearance box (island, dock and tender, and the bridge when there is one) passes
+Siting, checked for every island before anything is queued: the candidate must trace
+water (the hit actor's label names water) at the centre and at eight rim points 8.8 m out, all
+within 80 cm of one level - that level is the water surface the island floats on (deck top 55 cm
+over it), with the dock end and tender berth also required to be over water; every clearance box
+(island, dock and tender, and the bridge when there is one) passes
 city_clear.Clearance.is_clear with the bay-water rectangles still protected, so no island can
 land in the bay, on Ryan's tower or on another job's building, deck or boat; the River Walk
 keep-out (rw_keepout.py), the marina and port exclusions and the ship-channel lane
@@ -52,8 +83,8 @@ candidate), and the builders of par_cabana_rows.py (Batch/Frame instancing, fram
 lounger, palm/shrub and festoon pieces, TextRender signs and shadowless lights), par_swim_platforms.py
 (floating-deck and shipping-lane habits) and par_island_clubs.py / par_lagoon_villas.py (water
 reconnaissance). Every material and mesh path reused was checked under unreal/Content/ on this
-branch; new assets: none (existing materials and the project's real palm/shrub meshes only, with
-built fallbacks if a real mesh is missing at run time).
+branch; new assets: none (existing materials and the project's real palm, shrub and SkyPools
+kit meshes only, with built fallbacks if a real mesh is missing at run time).
 
 Safety: the ONLY actors ever destroyed are pcix_* from a previous run of this script (destroyed
 after every material/mesh is loaded, so a missing asset leaves the old build intact). Nothing
@@ -64,7 +95,7 @@ steel furniture with colour only in fabric and cushions).
 Run in the live editor (PC session only):  py "Scripts/par_cabana_islands.py"
 Log: par_cabana_islands.txt next to this script. Never saves. Safe to re-run (destroys only
 pcix_* first). Units are cm, z is up.
-Model: Muse Ember 1.1 Free
+Model: SubQ Savant 1.4 Free (photoreal pass 677; base script by Muse Ember 1.1 Free)
 """
 
 import math
@@ -90,6 +121,7 @@ PLZ = "/Game/City/Plazas/"
 SFMI = "/Game/City/Storefronts/MI/"
 SGT = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
+SP = "/Game/City/Paradise/SkyPools/"
 # Existing materials only, first choice first. Every path was checked against unreal/Content on
 # this branch. A key with no loadable path stops the run before anything is destroyed (item 8).
 MATS = {
@@ -123,11 +155,37 @@ MATS = {
     "bottle_amber": [SFMI + "MI_SF_Bottle", SFMI + "MI_SF_Glass"],
     "bottle_green": [LX + "M_Lifex_FruitGreen", LX + "M_Lifex_LeafA"],
     "bottle_clear": [SFMI + "MI_SF_Glass", SFMI + "MI_SF_Panel_upper"],
+    # the SkyPools kit's own materials, for the real kit meshes (fallbacks are this script's)
+    "kit_steel": [SP + "M_Pskx_Steel", LX + "M_Lifex_BrushedSteel"],
+    "kit_fabric": [SP + "M_Pskx_Fabric", LX + "M_Lifex_UmbCream"],
+    "kit_dark": [SP + "M_Pskx_DarkMetal", SFMI + "MI_SF_BlackMetal"],
+    "kit_stone": [SP + "M_Pskx_WhiteStone", PLZ + "M_PLZ_White"],
+    "kit_planter": [SP + "M_Pskx_PlanterStone", LX + "M_Lifex_PlanterStone"],
+    "kit_soil": [SP + "M_Pskx_Soil", LX + "M_Lifex_Soil"],
+    "kit_bottle": [SP + "M_Pskx_BottleBlue", SFMI + "MI_SF_Bottle"],
 }
 MESH_PATHS = {
     "palm": "/Game/Exterior/Props/SM_ext_palm",
     "shrub": "/Game/Exterior/Props/SM_ext_shrub",
 }
+# Real project kit meshes (existing assets only), each with a box-built fallback. Their pivots and
+# facings follow par_stargazing_decks.py (the same SkyPools kit): furniture pivots at the floor and
+# faces +x at yaw 0; the bar stool faces the counter at yaw 180; the bottle sits on its base.
+KIT_PATHS = {
+    "lounge_frame": SP + "SM_Pskx_LoungeFrame",
+    "lounge_fabric": SP + "SM_Pskx_LoungeFabric",
+    "stable_stem": SP + "SM_Pskx_StableStem",
+    "stable_top": SP + "SM_Pskx_StableTop",
+    "planter_stone": SP + "SM_Pskx_PlanterStone",
+    "planter_cope": SP + "SM_Pskx_PlanterCope",
+    "planter_soil": SP + "SM_Pskx_PlanterSoil",
+    "bottle": SP + "SM_Pskx_Bottle",
+    "stool_metal": SP + "SM_Pskx_StoolMetal",
+    "stool_seat": SP + "SM_Pskx_StoolSeat",
+    "stool_back": SP + "SM_Pskx_StoolBack",
+    "bulb": "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb",
+}
+KIT = {}               # mesh key -> the loaded StaticMesh (only the ones that exist)
 REAL = {}              # mesh key -> True, only the kit meshes that loaded
 PALM_H = [950.0]       # SM_ext_palm height at scale 1 (from its bounds when it loads)
 SHRUB_H = [100.0]      # SM_ext_shrub height at scale 1 (from its bounds when it loads)
@@ -239,8 +297,18 @@ def load_meshes():
                 SHRUB_H[0] = h
         except Exception as e:  # noqa: BLE001
             log(f"  note: {key} bounds not read ({e}); assuming the default height")
+    for key, path in KIT_PATHS.items():
+        if not eal.does_asset_exist(path):
+            log(f"  note: kit mesh {key} missing ({path}): box-built fallback used")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"  note: kit mesh {key} did not load ({path}): box-built fallback used")
+            continue
+        KIT[key] = sm
     log(f"real meshes: {len(REAL)} of {len(MESH_PATHS)} loaded"
-        + (f"; palm {PALM_H[0]:.0f} cm, shrub {SHRUB_H[0]:.0f} cm tall at scale 1" if REAL else ""))
+        + (f"; palm {PALM_H[0]:.0f} cm, shrub {SHRUB_H[0]:.0f} cm tall at scale 1" if REAL else "")
+        + f"; {len(KIT)} of {len(KIT_PATHS)} kit meshes loaded")
 
 
 # ------------------------------------------------------------------ water reconnaissance (read-only)
@@ -409,8 +477,11 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mesh is a path or an already loaded StaticMesh (the kit meshes load once, in load_meshes)."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
+    if sm is None:
+        raise RuntimeError(f"mesh for {label} did not load")
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below is still cleaned up on the next run
     a.set_folder_path(FOLDER)
@@ -512,9 +583,11 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], str(kv[0][1]), str(kv[0][2]))):
             shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh,
+            short = mesh.rsplit('/', 1)[-1] if isinstance(mesh, str) else mesh.get_name()
+            ism_actor(f"{label}_{mk}_{short}", mesh,
                       None if mk == "-" else M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
@@ -635,6 +708,13 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.mesh(label, mesh, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
 
+    def kit(self, label, key, mk, lx, ly, zc, yaw=0.0, s=1.0, sy=None, sz=None):
+        """A real kit mesh (KIT[key]) at the frame point; a missing one draws nothing (its caller
+        keeps a box-built fallback)."""
+        if key not in KIT:
+            return
+        self.mesh(label, KIT[key], mk, lx, ly, zc, yaw=yaw, sx=s, sy=sy, sz=sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -670,7 +750,7 @@ def palm(f, rng, lx, ly, z0, h, uplight=True):
         s = h / PALM_H[0]
         f.mesh("palm", MESH_PATHS["palm"], None, lx, ly, z0, yaw=rng.uniform(0.0, 360.0), sx=s, sy=s, sz=s)
         if uplight:
-            f.cyl("palm_uplight", "glow", lx, ly, z0 - 1.0, z0 + 4.0, 16.0)
+            f.cyl("palm_uplight", "glow", lx, ly, z0 - 1.0, z0 + 4.0, 26.0)   # a ring round the trunk, not inside it
         bump("palms")
         return
     lean = rng.uniform(-4.0, 4.0)
@@ -704,24 +784,39 @@ def shrub(f, rng, lx, ly, z0, h=95.0):
 
 
 def palm_planter(f, rng, lx, ly):
-    """A square stone planter with soil and a palm, on the deck."""
-    f.box("planter_lip", "planter", lx, ly, 0.0, 12.0, 84.0, 84.0)
-    f.box("planter_body", "stone_white", lx, ly, 8.0, 58.0, 72.0, 72.0)
-    f.box("planter_soil", "soil", lx, ly, 58.0, 66.0, 58.0, 58.0)
-    palm(f, rng, lx, ly, 64.0, 600.0)
+    """A square stone planter with soil and a palm, on the deck: the SkyPools kit's stone,
+    coping and soil when they exist (85 cm square, 52 cm tall at s 0.9), else box-built."""
+    if all(k in KIT for k in ("planter_stone", "planter_cope", "planter_soil")):
+        f.kit("planter_stone", "planter_stone", "kit_planter", lx, ly, 0.0, s=0.9)
+        f.kit("planter_cope", "planter_cope", "kit_stone", lx, ly, 0.0, s=0.9)
+        f.kit("planter_soil", "planter_soil", "kit_soil", lx, ly, 0.0, s=0.9)
+        palm(f, rng, lx, ly, 49.0, 600.0)     # soil top at 0.9 x the kit's 54 cm
+    else:
+        f.box("planter_lip", "planter", lx, ly, 0.0, 12.0, 84.0, 84.0)
+        f.box("planter_body", "stone_white", lx, ly, 8.0, 58.0, 72.0, 72.0)
+        f.box("planter_soil", "soil", lx, ly, 58.0, 66.0, 58.0, 58.0)
+        palm(f, rng, lx, ly, 64.0, 600.0)
     bump("palm planters")
 
 
 def lounger(f, lx, ly, cushion):
     """A pool lounger 176 long: feet toward +lx, stepped reclined back at -lx, a towel on the pad
-    (par_cabana_rows.py's lounger, at deck level)."""
+    (par_cabana_rows.py's lounger, at deck level). The SkyPools kit's frame and mattress when they
+    exist (pivot at the floor, facing +x), the cushion material kept for colour."""
+    if "lounge_frame" in KIT and "lounge_fabric" in KIT:
+        f.kit("lounger_frame", "lounge_frame", "kit_steel", lx, ly, 0.0)
+        f.kit("lounger_pad", "lounge_fabric", cushion if cushion in MATS else "kit_fabric", lx, ly, 0.0)
+        f.box("lounger_towel", "towel_white", lx + 34.0, ly, 40.0, 43.0, 100.0, 40.0)
+        f.box("lounger_towel_fold", "fabric_cream", lx + 34.0, ly, 43.0, 45.5, 96.0, 36.0)
+        bump("loungers")
+        return
     for u in (-68.0, 68.0):
         for v in (-24.0, 24.0):
             f.box("lounger_leg", "black", lx + u, ly + v, 0.0, 26.0, 6.0, 6.0)
     f.box("lounger_frame", "black", lx, ly, 26.0, 34.0, 176.0, 64.0)
     f.box("lounger_pad", cushion, lx + 6.0, ly, 34.0, 44.0, 164.0, 58.0)
     f.box("lounger_back", cushion, lx - 80.0, ly, 34.0, 62.0, 16.0, 58.0)
-    f.box("lounger_back", cushion, lx - 92.0, ly, 58.0, 88.0, 14.0, 58.0)
+    f.box("lounger_back", cushion, lx - 92.0, ly, 62.0, 88.0, 14.0, 58.0)
     f.box("lounger_towel", "towel_white", lx + 34.0, ly, 44.0, 47.0, 100.0, 40.0)
     bump("loungers")
 
@@ -737,7 +832,16 @@ def umbrella(f, lx, ly, canopy_mk):
 
 
 def side_table(f, lx, ly):
-    """A small pedestal side table at dining height, with two drinks and a book."""
+    """A small pedestal side table at dining height, with two drinks and a book: the SkyPools kit's
+    steel stem and stone top when they exist (top at 57 as par_stargazing_decks uses them)."""
+    if "stable_stem" in KIT and "stable_top" in KIT:
+        f.kit("side_table_stem", "stable_stem", "kit_dark", lx, ly, 0.0)
+        f.kit("side_table_top", "stable_top", "kit_stone", lx, ly, 0.0)
+        f.kit("side_table_bottle", "bottle", "kit_bottle", lx + 8.0, ly - 8.0, 57.0, s=0.8)
+        f.cyl("side_table_glass", "bottle_clear", lx - 10.0, ly + 8.0, 57.0, 69.0, 3.5)
+        f.box("side_table_book", "fabric_navy", lx + 2.0, ly + 2.0, 57.0, 61.0, 26.0, 20.0)
+        bump("side tables")
+        return
     f.cyl("side_table_foot", "black", lx, ly, 0.0, 6.0, 14.0)
     f.cyl("side_table_stem", "black", lx, ly, 6.0, 52.0, 3.0)
     f.cyl("side_table_top", "table_top", lx, ly, 52.0, 58.0, 26.0)
@@ -768,7 +872,10 @@ def festoon(f, p0, p1, sag=45.0):
               -math.degrees(math.atan2(c[2] - a[2], hl)), 0.0)
     for p in pts[1:-1]:
         b.cyl("festoon_drop", "wire", p[0], p[1], p[2] - 6.0, 6.0, 1.6)
-        b.ell("festoon_bulb", "bulb", p[0], p[1], p[2] - 11.0, 4.2, 4.2, 5.8, yaw=0.0)
+        if "bulb" in KIT:      # the BeachClub kit bulb, hung as par_stargazing_decks hangs it
+            b.mesh("festoon_bulb", KIT["bulb"], "bulb", p[0], p[1], p[2] - 10.6, sx=1.1)
+        else:
+            b.ell("festoon_bulb", "bulb", p[0], p[1], p[2] - 11.0, 4.2, 4.2, 5.8, yaw=0.0)
     bump("festoon spans")
 
 
@@ -816,7 +923,7 @@ def cabana(f, rng, ly_c, accent, idx):
     # side curtains with fold strips, just inside the side posts
     for sgn in (-1.0, 1.0):
         f.box("cab_side_curtain", "curtain", -100.0, ly_c + sgn * 160.0, 8.0, 246.0, 280.0, 3.0)
-        for k in range(7):
+        for k in range(6):     # stops before the gathered front curtain at the corner
             fx = -220.0 + k * 40.0
             f.box("cab_side_fold", "curtain", fx, ly_c + sgn * 155.0, 12.0, 242.0, 12.0, 7.0)
     # gathered front curtains at the opening corners, with accent tie-back bands
@@ -831,14 +938,21 @@ def cabana(f, rng, ly_c, accent, idx):
         fy = ly_c - 144.0 + k * 36.0
         f.box("cab_valance_fold", accent, 56.0, fy, 216.0, 248.0, 3.0, 10.0)
     # layered roof: recessed ceiling panel, slab, black fascia all round, raised cap
-    f.box("cab_ceiling", "fabric_cream", -102.0, ly_c, 252.0, 260.0, 330.0, 330.0)
+    f.box("cab_ceiling", "fabric_cream", -102.0, ly_c, 252.0, 260.0, 282.0, 330.0)   # between the beams
     f.box("cab_roof", "white_panel", -102.0, ly_c, 262.0, 276.0, 392.0, 384.0)
-    f.box("cab_fascia", "black", 88.0, ly_c, 254.0, 276.0, 8.0, 384.0)
-    f.box("cab_fascia", "black", -298.0, ly_c, 254.0, 276.0, 8.0, 384.0)
+    # fascia tops 1 cm below the roof top (no coplanar faces) and the side runs butt the
+    # front/back runs instead of crossing them at the corners
+    f.box("cab_fascia", "black", 88.0, ly_c, 254.0, 275.0, 8.0, 384.0)
+    f.box("cab_fascia", "black", -298.0, ly_c, 254.0, 275.0, 8.0, 384.0)
     for sgn in (-1.0, 1.0):
-        f.box("cab_fascia", "black", -104.0, ly_c + sgn * 188.0, 254.0, 276.0, 388.0, 8.0)
+        f.box("cab_fascia", "black", -105.0, ly_c + sgn * 188.0, 254.0, 275.0, 378.0, 8.0)
     f.box("cab_roofcap", "white_panel", -102.0, ly_c, 276.0, 284.0, 260.0, 260.0)
     f.box("cab_roofcap", "dark_metal", -102.0, ly_c, 284.0, 288.0, 272.0, 272.0)
+    # lit ceiling cove just inside the fascia on all four sides (runs kept apart at the corners)
+    f.box("cab_cove", "glow", 82.0, ly_c, 253.0, 256.0, 2.0, 360.0)
+    f.box("cab_cove", "glow", -286.0, ly_c, 253.0, 256.0, 2.0, 360.0)
+    for sgn in (-1.0, 1.0):
+        f.box("cab_cove", "glow", -102.0, ly_c + sgn * 181.0, 253.0, 256.0, 356.0, 2.0)
     # ceiling fan: downrod, hub and four pitched blades over the daybed
     fan0 = rng.uniform(0.0, 90.0)
     f.cyl("fan_rod", "black", -100.0, ly_c, 228.0, 254.0, 2.5)
@@ -853,12 +967,17 @@ def cabana(f, rng, ly_c, accent, idx):
             f.box("bed_leg", "black", px, ly_c + py, 0.0, 14.0, 8.0, 8.0)
     f.box("bed_frame", "white_panel", -130.0, ly_c, 14.0, 32.0, 230.0, 176.0)
     f.box("bed_mattress", "cushion_white", -130.0, ly_c, 32.0, 50.0, 218.0, 166.0)
+    # piping round the mattress top edge (real cushion detail, not a flat slab)
+    for sgn in (-1.0, 1.0):
+        f.box("bed_piping", "fabric_cream", -130.0, ly_c + sgn * 82.0, 49.0, 51.0, 214.0, 2.0)
+        f.box("bed_piping", "fabric_cream", -130.0 + sgn * 108.0, ly_c, 49.0, 51.0, 2.0, 162.0)
     f.box("bed_throw", accent, -45.0, ly_c, 50.0, 56.0, 54.0, 166.0)
+    f.box("bed_throw_hem", "fabric_cream", -20.0, ly_c, 50.0, 53.0, 4.0, 166.0)
     f.rod("bed_bolster", "cushion_white", -205.0, ly_c, 62.0, 150.0, 12.0, roll=90.0)
     for sgn in (-1.0, 1.0):
         f.boxc("bed_pillow", accent, -222.0, ly_c + sgn * 42.0, 72.0, 18.0, 68.0, 44.0)
     f.boxc("bed_pillow_flat", "fabric_cream", -175.0, ly_c - 30.0, 56.0, 44.0, 62.0, 12.0)
-    f.rod("bed_towel", "towel_white", -45.0, ly_c + 30.0, 62.0, 80.0, 6.0, roll=90.0)
+    f.rod("bed_towel", "towel_white", -45.0, ly_c + 30.0, 56.0, 80.0, 6.0, roll=90.0)
     f.box("bed_book", "dark_metal", -120.0, ly_c + 48.0, 50.0, 57.0, 32.0, 24.0)
     f.box("bed_book_pages", "towel_white", -120.0, ly_c + 48.0, 57.0, 59.0, 28.0, 20.0)
     # side table beside the daybed's front corner, with a drink
@@ -866,7 +985,12 @@ def cabana(f, rng, ly_c, accent, idx):
     f.cyl("cab_table_foot", "black", tx, ty, 0.0, 6.0, 14.0)
     f.cyl("cab_table_stem", "black", tx, ty, 6.0, 50.0, 3.0)
     f.cyl("cab_table_top", "table_top", tx, ty, 50.0, 56.0, 24.0)
-    f.cyl("cab_glass", "bottle_clear", tx + 8.0, ty - 6.0, 56.0, 68.0, 3.5)
+    f.cyl("cab_glass", "bottle_clear", tx + 10.0, ty - 8.0, 56.0, 68.0, 3.5)
+    f.box("cab_book", "fabric_navy", tx + 8.0, ty + 10.0, 56.0, 60.0, 18.0, 12.0)
+    # a small lit table lamp on the side table (brass stem, warm shade)
+    f.cyl("cab_lamp_base", "brass", tx - 10.0, ty + 8.0, 56.0, 60.0, 5.0)
+    f.cyl("cab_lamp_stem", "brass", tx - 10.0, ty + 8.0, 60.0, 78.0, 1.2)
+    f.cyl("cab_lamp_shade", "glow", tx - 10.0, ty + 8.0, 78.0, 90.0, 7.5)
     bump("cabanas")
 
 
@@ -878,44 +1002,55 @@ def floating_bar(f, rng, name):
     f.box("bar_plinth", "black", 0.0, 0.0, 0.0, 8.0, 140.0, 410.0)
     f.box("bar_body", "stone_white", 0.0, 0.0, 8.0, 104.0, 150.0, 400.0)
     f.box("bar_front", "dark_metal", 80.0, 0.0, 16.0, 94.0, 10.0, 370.0)
-    f.box("bar_trim", "brass", 88.5, 0.0, 96.0, 102.0, 3.0, 370.0)
-    f.box("bar_top", "table_top", 5.0, 0.0, 104.0, 112.0, 200.0, 460.0)
+    f.box("bar_trim", "brass", 86.5, 0.0, 96.0, 102.0, 3.0, 370.0)
+    f.box("bar_top", "table_top", 5.0, 0.0, 104.0, 112.0, 200.0, 420.0)
+    f.box("bar_underled", "glow", 85.5, 0.0, 90.0, 93.0, 1.0, 360.0)
     f.rod("bar_footrail", "brass", 118.0, 0.0, 30.0, 360.0, 2.5, roll=90.0)
     for dy in (-140.0, 0.0, 140.0):
-        f.box("bar_rail_bracket", "brass", 102.0, dy, 27.0, 33.0, 36.0, 5.0)
-    # back-bar: glass panel, uprights, two bottle shelves
+        f.box("bar_rail_bracket", "brass", 95.5, dy, 27.0, 33.0, 41.0, 5.0)
+    # back-bar: glass panel with a warm lit strip behind it, uprights, two bottle shelves
     f.box("back_glass", "glass", -222.0, 0.0, 40.0, 176.0, 4.0, 380.0)
+    f.box("back_glow", "glow", -226.0, 0.0, 52.0, 168.0, 1.0, 360.0)
     for sgn in (-1.0, 1.0):
         f.box("back_upright", "black", -205.0, sgn * 190.0, 0.0, 190.0, 10.0, 10.0)
     for shelf_z in (68.0, 132.0):
-        f.box("back_shelf", "steel", -205.0, 0.0, shelf_z, shelf_z + 6.0, 44.0, 400.0)
+        f.box("back_shelf", "steel", -200.0, 0.0, shelf_z, shelf_z + 6.0, 36.0, 400.0)
         for i in range(7):
             by = -180.0 + i * 60.0 + rng.uniform(-6.0, 6.0)
             bh = rng.uniform(26.0, 34.0)
             mk = BOTTLES[(i + int(shelf_z)) % len(BOTTLES)]
-            f.cyl("back_bottle", mk, -205.0, by, shelf_z + 6.0, shelf_z + 6.0 + bh, 3.4)
-            f.cyl("back_bottle_neck", mk, -205.0, by, shelf_z + 6.0 + bh, shelf_z + 14.0 + bh, 1.8)
+            if "bottle" in KIT:
+                f.kit("back_bottle", "bottle", mk, -200.0, by, shelf_z + 6.0, s=0.9)
+            else:
+                f.cyl("back_bottle", mk, -200.0, by, shelf_z + 6.0, shelf_z + 6.0 + bh, 3.4)
+                f.cyl("back_bottle_neck", mk, -200.0, by, shelf_z + 6.0 + bh, shelf_z + 14.0 + bh, 1.8)
     # canopy over the bar on black posts, layered roof
     for px in (-215.0, 75.0):
         for py in (-225.0, 225.0):
             f.box("bar_post", "black", px, py, 0.0, 262.0, 12.0, 12.0)
     f.box("bar_beam", "black", 69.0, 0.0, 246.0, 262.0, 12.0, 462.0)
     f.box("bar_roof", "white_panel", -70.0, 0.0, 262.0, 276.0, 360.0, 500.0)
-    f.box("bar_fascia", "black", 104.0, 0.0, 254.0, 276.0, 8.0, 500.0)
-    f.box("bar_fascia", "black", -244.0, 0.0, 254.0, 276.0, 8.0, 500.0)
+    f.box("bar_fascia", "black", 104.0, 0.0, 254.0, 275.0, 8.0, 500.0)
+    f.box("bar_fascia", "black", -244.0, 0.0, 254.0, 275.0, 8.0, 500.0)
     for sgn in (-1.0, 1.0):
-        f.box("bar_fascia", "black", -72.0, sgn * 246.0, 254.0, 276.0, 352.0, 8.0)
+        f.box("bar_fascia", "black", -70.0, sgn * 246.0, 254.0, 275.0, 340.0, 8.0)
     f.box("bar_roofcap", "white_panel", -70.0, 0.0, 276.0, 284.0, 240.0, 320.0)
     f.box("bar_roofcap", "dark_metal", -70.0, 0.0, 284.0, 288.0, 252.0, 332.0)
-    # pendant globes over the counter from the front beam
+    # pendant globes over the counter, hung from the front beam (rod at its underside)
     for dy in (-140.0, 0.0, 140.0):
-        f.cyl("bar_pendant_rod", "black", 60.0, dy, 196.0, 246.0, 1.6)
-        f.ell("bar_pendant", "bulb", 60.0, dy, 188.0, 9.0, 9.0, 11.0)
-    # stools on the deck in front of the counter
+        f.cyl("bar_pendant_rod", "black", 69.0, dy, 196.0, 246.0, 1.6)
+        f.ell("bar_pendant", "bulb", 69.0, dy, 188.0, 9.0, 9.0, 11.0)
+    # stools on the deck in front of the counter: the SkyPools kit's three parts when they
+    # exist (they face the counter at yaw 180), else the built stool
     for dy in (-150.0, 0.0, 150.0):
-        f.cyl("bar_stool_foot", "dark_metal", 155.0, dy, 0.0, 8.0, 15.0)
-        f.cyl("bar_stool_stem", "steel", 155.0, dy, 8.0, 64.0, 3.0)
-        f.cyl("bar_stool_seat", "dark_metal", 155.0, dy, 64.0, 72.0, 21.0)
+        if all(k in KIT for k in ("stool_metal", "stool_seat", "stool_back")):
+            f.kit("bar_stool", "stool_metal", "kit_steel", 155.0, dy, 0.0, yaw=180.0)
+            f.kit("bar_stool_seat", "stool_seat", "kit_fabric", 155.0, dy, 0.0, yaw=180.0)
+            f.kit("bar_stool_back", "stool_back", "kit_dark", 155.0, dy, 0.0, yaw=180.0)
+        else:
+            f.cyl("bar_stool_foot", "dark_metal", 155.0, dy, 0.0, 8.0, 15.0)
+            f.cyl("bar_stool_stem", "steel", 155.0, dy, 8.0, 64.0, 3.0)
+            f.cyl("bar_stool_seat", "dark_metal", 155.0, dy, 64.0, 72.0, 21.0)
     # on the top: ice bucket, glasses, a till with a lit screen
     f.cyl("bar_bucket", "steel", 30.0, 150.0, 112.0, 132.0, 11.0)
     f.cyl("bar_bucket_rim", "steel", 30.0, 150.0, 132.0, 135.0, 12.0)
@@ -948,8 +1083,8 @@ def tender(f, rng, lx, ly):
     f.box("tender_console", "dark_metal", 30.0, 0.0, 44.0, 124.0, 55.0, 80.0)
     f.box("tender_screen", "glass", 62.0, 0.0, 118.0, 150.0, 6.0, 84.0)
     f.box("tender_seat", "fabric_cream", -40.0, 0.0, 44.0, 66.0, 45.0, 110.0)
-    f.box("tender_motor", "black", -248.0, 0.0, -30.0, 66.0, 42.0, 52.0)
-    f.box("tender_motor_top", "dark_metal", -248.0, 0.0, 66.0, 78.0, 46.0, 56.0)
+    f.box("tender_motor", "black", -238.0, 0.0, -30.0, 66.0, 42.0, 52.0)   # on the transom, not behind it
+    f.box("tender_motor_top", "dark_metal", -238.0, 0.0, 66.0, 78.0, 46.0, 56.0)
     for px in (-150.0, 60.0):
         for sgn in (-1.0, 1.0):
             f.cyl("tender_fender", "white_panel", px, sgn * 104.0, -18.0, 30.0, 9.0)
@@ -1018,15 +1153,18 @@ def footbridge(f, water_z, ext, landing_z):
         for sgn in (-1.0, 1.0):
             f.cyl("bridge_rail_post", "steel", rp, sgn * 124.0, 3.0, 94.0, 2.4)
         rp -= 250.0
-    # steps down to the traced shore ground at the landing
+    # steps down to the traced shore ground at the landing: even risers, each tread's top one
+    # riser above the one below, the last one riser above the landing (the old 2-step formula
+    # left the first step up to 100 cm below the bridge and floating over the ground)
     drop = (deck_top_abs + 3.0) - landing_z
     if drop > 8.0:
-        n = 1 if drop <= 75.0 else 2
+        n = max(1, min(4, int(math.ceil(drop / 22.0))))   # at most 4 treads, inside the checked bridge box
+        riser = drop / (n + 1.0)
         for i in range(n):
-            top_abs = deck_top_abs + 3.0 - (i + 1) * (drop - 30.0) / float(n) - 30.0 * (0 if i == n - 1 else 1)
+            top_abs = deck_top_abs + 3.0 - (i + 1) * riser
             top_rel = top_abs - f.oz
-            lx = end - 45.0 - i * 80.0
-            f.box("bridge_step", "stone_white", lx, 0.0, top_rel - 38.0, top_rel, 82.0, 260.0)
+            lx = end - 45.0 - i * 72.0
+            f.box("bridge_step", "stone_white", lx, 0.0, top_rel - (riser + 2.0), top_rel, 76.0, 260.0)
     bump("footbridges")
 
 
@@ -1036,8 +1174,9 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
     face it), -lx toward the bridge shore, +ly toward the boat dock, oz = deck top."""
     f = Frame(b, cx, cy, water_z + DECK_TOP, yaw)
     r = DECK_R
-    # pontoon drum below the waterline, rubber rim, white disc deck, paver inlay disc
+    # pontoon drum below the waterline with a rub band, rubber rim, white disc deck, paver inlay
     f.cyl("pontoon", "hull", 0.0, 0.0, -118.0, -10.0, r - 130.0)
+    f.cyl("pontoon_rub", "dark_metal", 0.0, 0.0, -62.0, -46.0, r - 126.0)
     f.cyl("deck_rim", "black", 0.0, 0.0, -18.0, -7.0, r + 8.0)
     f.cyl("deck_disc", "deck", 0.0, 0.0, -8.0, 0.0, r)
     f.cyl("deck_inlay", "deck_inlay", 0.0, 0.0, 0.0, 0.7, r - 220.0)
@@ -1048,12 +1187,15 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
     # arrival runner from the bridge root to the centre lounge
     f.box("arrival_runner", accent, -410.0, 0.0, 0.0, 1.6, 650.0, 170.0)
     f.box("arrival_runner_inlay", "fabric_cream", -410.0, 0.0, 1.6, 2.2, 560.0, 120.0)
-    # mooring piles through the deck at the four diagonals, caps, cleats and lines
+    # mooring piles through the deck at the four diagonals down to the traced bed, caps, cleats and lines
     for sx, sy in ((600.0, 600.0), (600.0, -600.0), (-600.0, 600.0), (-600.0, -600.0)):
-        f.cyl("moor_pile", "steel", sx, sy, -460.0, 92.0, 9.0)
+        wx, wy = f.world(sx, sy)
+        fz = floor_z(wx, wy, water_z)
+        bed = min((fz - f.oz) if fz is not None else -460.0, -160.0) - 20.0
+        f.cyl("moor_pile", "steel", sx, sy, bed, 92.0, 9.0)
         f.cyl("moor_pile_cap", "white_panel", sx, sy, 90.0, 99.0, 13.0)
-        if sx < 0.0 and sy < 0.0:
-            continue    # the bar counter sits over this cleat's spot: pile and cap only, no rope
+        if sx < 0.0:
+            continue    # the floating bar (-ly) and the fire pit (+ly) sit over these cleats' spots
         ix, iy = sx * 0.72, sy * 0.72
         f.box("moor_cleat", "steel", ix, iy, 0.0, 9.0, 12.0, 30.0, yaw=45.0 if sx * sy > 0 else -45.0)
         f.rope("moor_line", "wire", (sx, sy, 84.0), (ix, iy, 10.0), 1.6)
@@ -1063,8 +1205,10 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
         cabana(cf, rng, 0.0, accent, i)
         for sgn in (-1.0, 1.0):
             lounger(f, 680.0, ly_c + sgn * 42.0, "cushion_white" if (i + (sgn > 0)) % 2 else "fabric_cream")
-        umbrella(f, 598.0, ly_c, accent)
-    # centre lounge: two loungers and a parasol between them, side table at their feet
+        umbrella(f, 800.0, ly_c, accent)   # moved from 598: its canopy ran 42 cm into the cabana roof
+    # centre lounge: two loungers and a parasol between them, side table at their feet, on a rug
+    f.box("lounge_rug", "fabric_navy", -20.0, 0.0, 0.7, 1.0, 380.0, 320.0)
+    f.box("lounge_rug_border", "fabric_cream", -20.0, 0.0, 1.0, 1.2, 368.0, 308.0)
     lounger(f, -20.0, 125.0, "cushion_white")
     lounger(f, -20.0, -125.0, "fabric_cream")
     umbrella(f, -118.0, 0.0, "fabric_cream")
@@ -1074,10 +1218,10 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
     floating_bar(bf, rng, name)
     # fire-pit lounge at the rear-right: stone ring, steel bowl, glowing coals, two sofas
     fx, fy = -420.0, 420.0
-    for k in range(12):
-        a = 30.0 * k + rng.uniform(-4.0, 4.0)
+    for k in range(11):        # 11 stones: 550 cm of stone round the 616 cm ring, so none overlap
+        a = (360.0 / 11.0) * k + rng.uniform(-3.0, 3.0)
         px, py = rel(fx, fy, a, 98.0, 0.0)
-        f.box("fire_stone", "stone_white", px, py, 0.0, 38.0, 58.0, 32.0, yaw=a + 90.0)
+        f.box("fire_stone", "stone_white", px, py, 0.0, 38.0, 50.0, 32.0, yaw=a + 90.0)
     f.cyl("fire_bowl", "black", fx, fy, 0.0, 26.0, 66.0)
     f.cyl("fire_rim", "steel", fx, fy, 26.0, 33.0, 70.0)
     f.cyl("fire_coal", "hull", fx, fy, 28.0, 34.0, 52.0)
@@ -1091,20 +1235,22 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
     sofa(f, fx, fy + 245.0, -90.0, "fabric_cream", accent)
     f.light("fire_light", fx, fy, 150.0, 120.0, 900.0, (255, 170, 100))
     # palm planters: rear edge and the dock side, kept inside the deck disc
-    palm_planter(f, rng, -660.0, 180.0)
+    # (the rear one moved from (-660,180): it stood in the floating bar's back-bar glass)
+    palm_planter(f, rng, -640.0, 500.0)
     palm_planter(f, rng, 170.0, 640.0)
     shrub(f, rng, -180.0, 560.0, 0.0, h=90.0)
     shrub(f, rng, 300.0, -560.0, 0.0, h=90.0)
-    # festoon poles at the four diagonals and strings round the deck + one diagonal
+    # festoon poles round the deck and strings edge to edge. The rear-left pole moved from
+    # (-520,-520): its post rose through the floating bar's canopy roof. The diagonal string is
+    # gone: it sagged into both cabana roofs.
     tops = []
-    for sx, sy in ((520.0, 520.0), (520.0, -520.0), (-520.0, -520.0), (-520.0, 520.0)):
+    for sx, sy in ((520.0, 520.0), (520.0, -520.0), (-520.0, -640.0), (-520.0, 520.0)):
         f.cyl("festoon_base", "black", sx, sy, 0.0, 8.0, 14.0)
         f.cyl("festoon_pole", "black", sx, sy, 6.0, 332.0, 3.5)
         f.ell("festoon_finial", "brass", sx, sy, 338.0, 5.0, 5.0, 5.0)
         tops.append((sx, sy, 326.0))
     for i in range(4):
-        festoon(f, tops[i], tops[(i + 1) % 4], sag=45.0)
-    festoon(f, tops[1], tops[3], sag=60.0)
+        festoon(f, tops[i], tops[(i + 1) % 4], sag=35.0)
     # landing bollards flanking the bridge root
     bollard(f, -795.0, 175.0)
     bollard(f, -795.0, -175.0)
@@ -1133,6 +1279,12 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
         for (a0, p0), (a1, p1) in zip(run, run[1:]):
             f.rope("front_rail_top", "steel", (p0[0], p0[1], 93.0), (p1[0], p1[1], 93.0), 2.2)
             f.rope("front_rail_mid", "steel", (p0[0], p0[1], 52.0), (p1[0], p1[1], 52.0), 1.6)
+            # warm LED strip on the deck face under the rail, one segment per rail bay
+            e0 = rel(0.0, 0.0, a0, r + 1.0, 0.0)
+            e1 = rel(0.0, 0.0, a1, r + 1.0, 0.0)
+            el = math.hypot(e1[0] - e0[0], e1[1] - e0[1])
+            f.box("deck_edge_led", "glow", (e0[0] + e1[0]) / 2.0, (e0[1] + e1[1]) / 2.0, -6.0, -3.0,
+                  el - 2.0, 2.0, yaw=math.degrees(math.atan2(e1[1] - e0[1], e1[0] - e0[0])))
     # swim ladder at the front centre, down into the water, wet pad where swimmers step out
     for sgn in (-1.0, 1.0):
         f.cyl("ladder_rail", "steel", r + 6.0, sgn * 35.0, -130.0, 62.0, 2.6)
@@ -1140,6 +1292,7 @@ def build_island(b, cx, cy, yaw, water_z, bridge_ext, landing_z, name, accent, r
     for z in (-20.0, -52.0, -84.0, -116.0):
         f.box("ladder_rung", "steel", r + 6.0, 0.0, z - 3.0, z + 3.0, 6.0, 76.0)
     f.box("ladder_pad", "black", r - 52.0, 0.0, 0.0, 1.8, 86.0, 96.0)
+    f.box("ladder_glow", "glow", r - 52.0, 0.0, 1.8, 2.6, 78.0, 4.0)
     # centre warm light over the lounge
     f.light("deck_light", -40.0, 0.0, 300.0, 150.0, 1600.0)
     # boat dock and tender on the +ly side
@@ -1163,8 +1316,12 @@ def snap_yaw(dx, dy, fallback):
 def try_candidate(clear, body, cx, cy, yaw, built_centres):
     """Probe one candidate centre. Returns (water_z, bridge_ext, landing_z, why):
     (..., "") on success, (None, 0, None, reason) on refusal."""
-    # water under the whole deck footprint: centre + four points 5.5 m out, one level
-    samples = [(cx, cy), (cx + 550.0, cy), (cx - 550.0, cy), (cx, cy + 550.0), (cx, cy - 550.0)]
+    # water under the whole deck footprint: centre + eight rim points at r 880 (the deck is
+    # r 900, so no edge can hang over a shore), one level
+    samples = [(cx, cy)]
+    for k in range(8):
+        a = math.radians(45.0 * k)
+        samples.append((cx + 880.0 * math.cos(a), cy + 880.0 * math.sin(a)))
     zs = []
     for (x, y) in samples:
         z, label = trace_point(x, y, [])
@@ -1180,9 +1337,15 @@ def try_candidate(clear, body, cx, cy, yaw, built_centres):
     f = Frame(None, cx, cy, water_z, yaw)
     if in_shipping_lane(cx, cy):
         return None, 0.0, None, "inside the ship-channel lane"
-    for (px, py) in samples + [f.world(-DECK_R, 0.0), f.world(0.0, 1350.0)]:
+    for (px, py) in samples + [f.world(-DECK_R, 0.0), f.world(0.0, 1350.0), f.world(430.0, 1060.0)]:
         if keepout(px, py):
             return None, 0.0, None, f"inside the River Walk keep-out at ({px:.0f},{py:.0f})"
+    # the boat dock and its tender float too: water under the dock end and the tender's berth
+    for (lx, ly), what in (((150.0, 1290.0), "dock end"), ((430.0, 1060.0), "tender")):
+        x, y = f.world(lx, ly)
+        z, label = trace_point(x, y, [])
+        if z is None or "water" not in label.lower():
+            return None, 0.0, None, f"{what} would not be over water at ({x:.0f},{y:.0f}): hits {label or 'nothing'}"
     for (bx, by) in built_centres:
         if math.hypot(cx - bx, cy - by) < MIN_SPACING:
             return None, 0.0, None, "too close to another cabana island this run"
@@ -1231,6 +1394,12 @@ def try_candidate(clear, body, cx, cy, yaw, built_centres):
                 break
             lzs.append(z)
         if dry_ok:
+            # the stair run continues 250 past the landing: same shore, same level there
+            sx, sy = endl[0] + bdir[0] * 250.0, endl[1] + bdir[1] * 250.0
+            z, label = trace_point(sx, sy, [])
+            if z is None or not is_shore(label) or abs(z - lzs[1]) > 80.0:
+                dry_ok = False
+        if dry_ok:
             landing_z = lzs[1]
             drop = (water_z + DECK_TOP + 3.0) - landing_z
             if -10.0 <= drop <= 170.0:
@@ -1253,7 +1422,8 @@ def island_boxes(cx, cy, yaw, water_z, bridge_ext):
     island_box = f.aabb(-DECK_R - 60.0, DECK_R + 60.0, -DECK_R - 60.0, 1420.0)
     bridge_box = None
     if bridge_ext > 0.0:
-        bridge_box = f.aabb(-860.0 - bridge_ext - 160.0, -DECK_R + 80.0, -200.0, 200.0)
+        # 320 past the landing covers the widest stair run (4 treads, see footbridge)
+        bridge_box = f.aabb(-860.0 - bridge_ext - 320.0, -DECK_R + 80.0, -200.0, 200.0)
     return island_box, bridge_box
 
 
