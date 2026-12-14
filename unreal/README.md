@@ -14,6 +14,14 @@ For all Unreal work, by people and agents alike:
 - **After two failed fixes on the same problem, roll back to the last good commit and retry in a smaller piece.** Don't stack a third fix on top.
 - **Custom pieces follow the reference loop** in [blender/README.md](../blender/README.md#how-a-custom-piece-gets-made): reference, measurements, Blender build, render and compare (up to 3 rounds), then Unreal.
 
+## Keeping the level safe (Ryan, Dec 13)
+The PC session is the only writer of the level. On Dec 13 the city lost about 1,280 actors that had only ever lived in the PC's working copy, and the office went checkered. These steps stop that happening again:
+- **Never reset, pull over or reload the level without committing first.** Before any `git reset`, `checkout` or pull on the PC checkout, commit every uncommitted actor and asset to a `bridget/pc-*` branch and push it. Nothing in the level exists only on the PC.
+- **Run batches with `Tools/batch_runner.py`** (`-ExecCmds="py <path>"`; the script list is `order.txt` in the runner folder). After each script it saves only what that script changed, in folders that script names. It never saves packages that were already dirty, which is how the Dec 13 batch wrote a broken `M_CEO_Walnut`.
+- **Run `python unreal/Tools/level_guard.py` before every push of the level, and after reopening the editor.** It fails if any actor prefix in `Tools/level_baseline.tsv` (districts, buildings, office) drops by more than 10%, if anything the content references is missing on disk (the git-ignored Fab packs included), or if the editor log shows a material that failed to compile (the checkered grid). Pass `--allow <prefixes>` only for prefixes the batch rebuilt on purpose. When it passes after a good batch, run it with `--update` and commit the new baseline with the level.
+- **Commit and push the level after every batch**, then tag main once the batch's PR is merged: `git tag level-good-YYYYMMDD-HHMM <merge commit> && git push origin <tag>`. To roll back, check out the last `level-good-*` tag.
+- **Fab packs aren't in git.** If the guard reports a missing `/Game/Fab/...` package, copy it back from another checkout on the PC or reinstall the pack ([Content/FAB_PACKS.md](Content/FAB_PACKS.md)) before saving anything.
+
 ## Scripts
 Editor Python, run inside the Unreal editor on the PC (Output Log, Python, or the MCP plugin's run-Python tool):
 - `py "Scripts/floor1_stairs.py"` moves Floor1's stairs into the break room's left corner from `layout/floor1.json` and saves the level. Safe to run again.

@@ -965,7 +965,7 @@ float part = floor(UV.x / 4.0);
 float2 L = float2(UV.x - 4.0 * part - 2.0, UV.y) * 1000.0;
 float hh = H2(OP.xy * 0.01);
 float hh3 = frac(hh * 53.7 + 0.71);
-float3 e = float3(0.0);
+float3 e = float3(0.0, 0.0, 0.0);
 if (part > 3.5 && part < 4.5)
 {
     float curt = step(60.0 - (18.0 + 16.0 * hh3), abs(L.x));
