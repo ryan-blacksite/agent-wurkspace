@@ -26,8 +26,8 @@ Tons of places to hang out like clubs, bars, pubs, lounges rooftop views (like
 Athens!)."
 
 What it builds (label prefix paqbx_, folder City/Paradise/AquariumBars; existing
-materials and meshes only, no new assets, nothing hidden, nothing removed except its
-own prefix):
+materials and the project's real kit meshes only, no new assets, nothing hidden,
+nothing removed except its own prefix):
 - THE BLUE ABYSS, a single-storey glass aquarium lounge on shore paving with a view
   over the water (nothing extends over the water, the seawall or another job's deck):
   about 20 x 15 m of lounge plus an 8 m deep terrace toward the water.
@@ -40,6 +40,27 @@ own prefix):
 - A terrace toward the water: paver deck, glass rail on three sides, tables with
   umbrellas, planters, festoon strings, a blade sign and bollard lights.
 - Forecourt: entry canopy, blade sign, planters, benches, bollards.
+
+Photoreal pass (job 671, pass_par_aquarium_bars): same prefix, folder and placements.
+What changed:
+- Real kit meshes where the project has one: the curved bar and the terrace service
+  counter are SM_Pskx_BarBody / BarFins / BarTop segments (the fins carry the steel
+  foot rail), the back bar is SM_Pskx_BackFrame / BackShelf / BackStrip, the stools
+  SM_Pskx_StoolMetal / StoolSeat / StoolBack, the bottles SM_Pskx_Bottle, the planters
+  SM_Pskx_PlanterStone / PlanterCope / PlanterSoil with real SM_ext_shrub plants, the
+  curtain-wall, tank, door and rail glass SM_Pskx_Pane (real 3 cm panes, scaled along
+  their run and height only) on SM_Pskx_Mullion mullions, the terrace tables and chairs
+  SM_Hrtx_DtableTop / DtablePed / DchairFabric / DchairSteel, the umbrellas
+  SM_Hrtx_UmbBase / UmbPole / UmbCanopy, the tank boulders SM_Terrx_Rock1 / Rock2 and
+  every festoon and pendant bulb SM_Hbcx_Bulb. Each kit mesh gets its kit material.
+- Moves (logged at run time): the third terrace table stood with its pole and chairs in
+  the east-door walkway and moved to (1350, -350); the two east terrace planters moved
+  out from under the umbrella canopies; the bar stools moved from 115 cm off the
+  counter to tucked under the top's overhang.
+- Look: the brown bench slats are pale stone now (no browns); the brass foot rail gave
+  way to the kit counter's steel rail; the back-bar pelmet gave way to the kit back
+  bar's warm strip and its name sign came down onto the kit frame; the glass is real
+  3 cm kit panes everywhere instead of 4-5 cm engine slabs.
 
 Where (runtime-checked, nothing guessed in advance): the first fully clear site in
 the preference list below (plaza east strips, then a south-shore lot), each needing
@@ -85,6 +106,11 @@ SF = "/Game/City/Storefronts/"
 SG = "/Game/City/Signage/"
 EXT = "/Game/Materials/Exterior/"
 BAY = "/Game/Bay/"
+SKY = "/Game/City/Paradise/SkyPools/"
+DT = "/Game/City/Hangout/Downtown/"
+BC = "/Game/City/Hangout/BeachClub/"
+TERRAIN = "/Game/Bay/TerrainDetail/"
+PROPS = "/Game/Exterior/Props/"
 MATS = {
     "glass": [SF + "M_SF_Glass", BAY + "MI_Bay_GlassTeal"],
     "glass_up": [SF + "M_SF_GlassUpper", SF + "M_SF_Glass"],
@@ -104,17 +130,63 @@ MATS = {
     "glowwhite": [SG + "M_SGN_GlowWhite"],
     "leaf": [LX + "M_Lifex_Leaf", PD + "M_ParkX_Leaf"],
     "coral": [LX + "M_Lifex_UmbCream", SG + "M_SGN_GlowWarm"],
-    "soil": [LX + "M_Lifex_Soil"],
-    "planter": [LX + "M_Lifex_PlanterStone"],
     "cream": [LX + "M_Lifex_UmbCream"],
     "brass": [SF + "M_SF_BrassGold", LX + "M_Lifex_BrushedSteel"],
-    "benchwood": [LX + "M_Lifex_BenchWood", PD + "MI_ParkX_BenchWood"],
+    "steelkit": [SKY + "M_Pskx_Steel"],
+    "fabrickit": [SKY + "M_Pskx_Fabric"],
+    "darkkit": [SKY + "M_Pskx_DarkMetal"],
+    "stonekit": [SKY + "M_Pskx_WhiteStone"],
+    "planterkit": [SKY + "M_Pskx_PlanterStone"],
+    "soilkit": [SKY + "M_Pskx_Soil"],
+    "glowkit": [SKY + "M_Pskx_GlowWarm"],
+    "bottleblue": [SKY + "M_Pskx_BottleBlue"],
+    "bottlegreen": [SKY + "M_Pskx_BottleGreen"],
+    "bottleclear": [SKY + "M_Pskx_BottleClear"],
+    "marble": ["/Game/Materials/Lobby/M_Lobby_FloorMarble"],
+    "slate": [DT + "M_Hrtx_FabricSlate"],
+    "white": [DT + "M_Hrtx_FabricWhite"],
+    "hrtxsteel": [DT + "M_Hrtx_Steel"],
+    "hrtxblack": [DT + "M_Hrtx_BlackMetal"],
+    "hrtxdark": [DT + "M_Hrtx_DarkStone"],
+    "rock": [BAY + "MI_Bay_Rock", PLZ + "M_PLZ_Concrete"],
     "fish_b": [BAY + "M_Bay_car_b"],
     "fish_r": [BAY + "M_Bay_car_r"],
     "fish_s": [BAY + "M_Bay_car_s"],
     "fish_y": [BAY + "M_Bay_car_y"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# The project's real furniture and fixtures (real size at scale 1; pivots at the floor
+# unless noted). Pskx kit from the sky pools, Hrtx cafe kit from the downtown hangout,
+# the festoon bulb, the shrubs and the boulders from the terrain detail kit.
+MESHES = {
+    "pane": SKY + "SM_Pskx_Pane",               # glass 100 long x 3 thick x 100 tall, centred
+    "mullion": SKY + "SM_Pskx_Mullion",         # 10 x 8 cm section, 100 tall, centred
+    "bar_body": SKY + "SM_Pskx_BarBody",        # 5 m counter along y, faces +x, pivot at floor
+    "bar_fins": SKY + "SM_Pskx_BarFins",        # vertical fins and the steel foot rail
+    "bar_top": SKY + "SM_Pskx_BarTop",          # stone top, 92 deep, overhangs both faces
+    "back_frame": SKY + "SM_Pskx_BackFrame",    # 5 m back bar along y, shelves face +x
+    "back_shelf": SKY + "SM_Pskx_BackShelf",
+    "back_strip": SKY + "SM_Pskx_BackStrip",
+    "stool_metal": SKY + "SM_Pskx_StoolMetal",  # seat 76..84, back on -x: the sitter faces +x
+    "stool_seat": SKY + "SM_Pskx_StoolSeat",
+    "stool_back": SKY + "SM_Pskx_StoolBack",
+    "bottle": SKY + "SM_Pskx_Bottle",           # 32 cm lathed bottle, pivot at the base
+    "planter_stone": SKY + "SM_Pskx_PlanterStone",  # 95 cm square, 52 tall, at s 1
+    "planter_cope": SKY + "SM_Pskx_PlanterCope",
+    "planter_soil": SKY + "SM_Pskx_PlanterSoil",
+    "table_top": DT + "SM_Hrtx_DtableTop",      # cafe table and chairs: pivot at floor, centred
+    "table_ped": DT + "SM_Hrtx_DtablePed",
+    "chair_fabric": DT + "SM_Hrtx_DchairFabric",
+    "chair_steel": DT + "SM_Hrtx_DchairSteel",  # the chairs face +x
+    "umb_base": DT + "SM_Hrtx_UmbBase",
+    "umb_pole": DT + "SM_Hrtx_UmbPole",
+    "umb_canopy": DT + "SM_Hrtx_UmbCanopy",
+    "bulb": BC + "SM_Hbcx_Bulb",                # festoon bulb, about 10 cm
+    "shrub": PROPS + "SM_ext_shrub",            # ~1 m strap-leaf shrub, pivot at the soil
+    "rock1": TERRAIN + "SM_Terrx_Rock1",        # ~1 m lumpy boulder, centred
+    "rock2": TERRAIN + "SM_Terrx_Rock2",
+}
 
 NAME = "THE BLUE ABYSS"
 BAR_NAME = "ABYSS BAR"
@@ -165,6 +237,18 @@ def load_materials():
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required asset missing: {TEXT_MAT}")
     log(f"materials: {len(M)} existing assets loaded, none created; sign text material present")
+
+
+def load_meshes():
+    """Every kit mesh must exist and load before anything is destroyed (RULES.md
+    checklist item 8). Kit meshes are used at real size: scale 1 is the mesh's
+    natural dimensions, and a run/height scale keeps every thickness real."""
+    for key, path in MESHES.items():
+        if not eal.does_asset_exist(path):
+            raise RuntimeError(f"required kit mesh missing: {path}")
+        if unreal.load_asset(path) is None:
+            raise RuntimeError(f"required kit mesh failed to load: {path}")
+    log(f"meshes: {len(MESHES)} kit meshes loaded, none created")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -240,6 +324,12 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, mk, key, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """One instance of a kit mesh (key into MESHES) at real size: s scales all axes,
+        sy/sz override the y/z scale so a pane or counter can grow along its run only."""
+        self._put(label, MESHES[key], mk,
+                  xform(x, y, z, yaw, pitch, roll, s, s if sy is None else sy, s if sz is None else sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -350,6 +440,11 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, mk, key, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """A kit mesh at (lx, ly), standing at height z above the frame origin."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mk, key, x, y, self.oz + z, self.yaw + yaw, pitch, roll, s, sy, sz)
+
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
@@ -409,72 +504,73 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=60.0, step=240.0):
               math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
-        b.ell("fest_bulb", "bulb", p[0], p[1], p[2] - 7.0, 3.4, 3.4, 4.6)
+        b.mesh("fest_bulb", "bulb", "bulb", p[0], p[1], p[2] - 9.0, s=1.1)
     bump("festoon spans")
 
 
-def planter_shrub(f, lx, ly, rng):
-    """A square stone planter (open top, soil, no bottom over the slab) with leafy shrubs."""
-    f.box("pln_n", "planter", lx, ly - 55.0, 0.0, 55.0, 130.0, 10.0)
-    f.box("pln_s", "planter", lx, ly + 55.0, 0.0, 55.0, 130.0, 10.0)
-    f.box("pln_w", "planter", lx - 55.0, ly, 0.0, 55.0, 10.0, 100.0)
-    f.box("pln_e", "planter", lx + 55.0, ly, 0.0, 55.0, 10.0, 100.0)
-    f.box("pln_soil", "soil", lx, ly, 6.0, 44.0, 100.0, 100.0)
-    f.ell("pln_leaf", "leaf", lx, ly, 90.0, 55.0, 55.0, 48.0)
-    f.ell("pln_leaf2", "leaf", lx + rng.uniform(-25.0, 25.0), ly + rng.uniform(-25.0, 25.0),
-          130.0, 34.0, 34.0, 30.0)
+def planter_shrub(f, lx, ly, rng, s=1.3, shrub=1.05):
+    """A square stone planter -- the real kit stone, coping and soil, s scales the whole
+    plan (the 95 cm planter at s 1.3 is 124 cm square) -- with a real strap-leaf shrub
+    sunk a few cm into the soil."""
+    yw = rng.uniform(0.0, 360.0)
+    f.mesh("pln_stone", "planterkit", "planter_stone", lx, ly, 0.0, yaw=yw, s=s)
+    f.mesh("pln_cope", "stonekit", "planter_cope", lx, ly, 0.0, yaw=yw, s=s)
+    f.mesh("pln_soil", "soilkit", "planter_soil", lx, ly, 0.0, yaw=yw, s=s)
+    f.mesh("pln_shrub", "leaf", "shrub", lx, ly, 54.0 * s - 4.0, yaw=yw + 20.0, s=shrub)
     bump("planters")
 
 
 def bench(f, lx, ly, yaw, rng):
-    """A low bench: two dark legs, pale slats, butted not coplanar."""
+    """A low bench: two dark legs, pale stone slats (no browns), butted not coplanar."""
     g = f.sub(lx, ly, yaw)
     for j in (-1.0, 1.0):
         g.box("bnc_leg", "dark_metal", j * 80.0, 0.0, 0.0, 42.0, 10.0, 36.0)
     for i in range(3):
-        g.box("bnc_slat", "benchwood", 0.0, -60.0 + i * 60.0, 42.0, 48.0, 200.0, 52.0)
+        g.box("bnc_slat", "stonekit", 0.0, -60.0 + i * 60.0, 42.0, 48.0, 200.0, 52.0)
     bump("benches")
 
 
 def umbrella_table(f, lx, ly, rng):
-    """A round cafe table with an umbrella and two chairs."""
-    f.cyl("tab_foot", "dark_metal", lx, ly, 0.0, 4.0, 30.0)
-    f.cyl("tab_pole", "dark_metal", lx, ly, 0.0, 150.0, 3.0)
-    f.cyl("tab_top", "stone", lx, ly, 150.0, 156.0, 55.0)
-    f.cyl("umb_pole", "dark_metal", lx, ly, 156.0, 250.0, 2.5)
-    f.cyl("umb_glow", "glowcool", lx, ly, 249.0, 252.0, 112.0)
-    f.cyl("umb_canopy", "cream", lx, ly, 252.0, 258.0, 120.0)
-    f.cyl("umb_cap", "dark_metal", lx, ly, 258.0, 266.0, 8.0)
-    for j in (0.0, 180.0):
-        g = f.sub(lx, ly, j + rng.uniform(-12.0, 12.0))
-        g.box("chr_seat", "dark_metal", 95.0, 0.0, 45.0, 50.0, 45.0, 45.0)
-        g.box("chr_back", "dark_metal", 115.0, 0.0, 50.0, 100.0, 6.0, 45.0)
-        for sx in (-18.0, 18.0):
-            for sy in (-18.0, 18.0):
-                g.box("chr_leg", "dark_metal", 95.0 + sx, sy, 0.0, 45.0, 4.0, 4.0)
+    """A real pedestal cafe table (kit marble top on a kit pedestal with a collar) with
+    two kit dining chairs facing it across the top and the real kit market umbrella
+    beside it, so its pole never runs through the top."""
+    f.mesh("tab_top", "marble", "table_top", lx, ly, 0.0)
+    f.mesh("tab_ped", "hrtxblack", "table_ped", lx, ly, 0.0)
+    f.cyl("tab_collar", "hrtxblack", lx, ly, 68.0, 73.0, 12.0)
+    for sgn in (1.0, -1.0):          # two chairs facing the table across it
+        fy = ly + sgn * 105.0
+        face_yaw = (-90.0 if sgn > 0 else 90.0) + rng.uniform(-8.0, 8.0)
+        f.mesh("chr_fabric", "slate", "chair_fabric", lx, fy, 0.0, yaw=face_yaw)
+        f.mesh("chr_steel", "hrtxsteel", "chair_steel", lx, fy, 0.0, yaw=face_yaw)
+    ux = lx + 110.0
+    f.mesh("umb_base", "hrtxdark", "umb_base", ux, ly, 0.0)
+    f.mesh("umb_pole", "hrtxsteel", "umb_pole", ux, ly, 0.0)
+    f.mesh("umb_canopy", "white", "umb_canopy", ux, ly, 0.0)
     bump("tables")
 
 
-def stool_row(f, xs, ly, z0, mat="dark_metal"):
-    """Round bar stools in a row (along x): foot disc, stem, seat, cushion."""
+def stool_row(f, xs, ly, z0):
+    """Bar stools in a row (along the frame's x), each the real kit stool (steel base
+    and stem with a foot ring, a padded seat, a low back on -x) facing the frame's +x."""
     for x in xs:
-        f.cyl("stl_foot", "blackmetal", x, ly, z0, z0 + 4.0, 18.0)
-        f.cyl("stl_stem", "steel", x, ly, z0, z0 + 72.0, 3.0)
-        f.cyl("stl_seat", mat, x, ly, z0 + 72.0, z0 + 80.0, 22.0)
-        f.cyl("stl_cush", "cream", x, ly, z0 + 80.0, z0 + 85.0, 20.0)
+        f.mesh("stl_metal", "steelkit", "stool_metal", x, ly, z0)
+        f.mesh("stl_seat", "fabrickit", "stool_seat", x, ly, z0)
+        f.mesh("stl_back", "darkkit", "stool_back", x, ly, z0)
     bump("stools", len(xs))
 
 
 def bottle_shelf(f, lx, ly0, z, width, rng):
-    """A lit shelf with a row of glowing bottles (bar back dressing), centred at
-    (lx, ly0) and running along y so it sits against a back panel."""
-    f.box("sh_shelf", "blackmetal", lx, ly0, z, z + 5.0, 36.0, width)
-    n = max(3, int(width / 55.0))
+    """A steel shelf with a row of real kit bottles (bar back dressing), centred at
+    (lx, ly0) and running along y so it sits against a back panel, with a warm glow
+    strip under its front edge."""
+    f.box("sh_shelf", "steelkit", lx, ly0, z, z + 4.0, 34.0, width)
+    n = max(3, int(width / 30.0))
     for i in range(n):
         ly = ly0 - width / 2.0 + (i + 0.5) * (width / n)
-        mk = ("glass", "glowwarm", "glowcool", "brass")[i % 4]
-        f.cyl("sh_bottle", mk, lx, ly, z + 5.0, z + 34.0, 4.5)
-    f.box("sh_glow", "glowwarm", lx - 14.0, ly0, z - 4.0, z - 1.0, 2.0, width)
+        mk = ("bottleblue", "bottlegreen", "bottleclear")[i % 3]
+        f.mesh("sh_bottle", mk, "bottle", lx, ly, z + 4.0, yaw=rng.uniform(0.0, 360.0),
+               s=rng.uniform(0.9, 1.05))
+    f.box("sh_glow", "glowwarm", lx - 15.0, ly0, z - 3.0, z, 2.0, width)
     bump("bottle shelves")
 
 
@@ -528,17 +624,22 @@ def coral(f, rng, lx0, lx1, ly0, ly1, z0, n):
 
 
 def rocks(f, rng, lx0, lx1, ly0, ly1, z0, n):
-    """Dark boulders (overlapping ellipsoids, never spheres on show), each with a
-    smaller satellite pebble from the same draws (no extra rng draw)."""
+    """Real lumpy SM_Terrx_Rock boulders on the tank bed (centred, sunk a little into
+    the sand, tilted a few degrees), each with a smaller satellite pebble from the same
+    mesh."""
     for _ in range(n):
         lx = rng.uniform(lx0, lx1)
         ly = rng.uniform(ly0, ly1)
-        dz = rng.uniform(8.0, 30.0)
-        rx, ry, rz = rng.uniform(25.0, 70.0), rng.uniform(20.0, 55.0), rng.uniform(18.0, 45.0)
-        yw = rng.uniform(0.0, 180.0)
-        f.ell("rock", "concrete", lx, ly, z0 + dz, rx, ry, rz, yaw=yw)
-        f.ell("rock_peb", "concrete", lx + rx * 0.9, ly - ry * 0.7, z0 + rz * 0.35,
-              rx * 0.45, ry * 0.4, rz * 0.4)
+        h = rng.uniform(45.0, 95.0)
+        key = "rock1" if rng.random() < 0.5 else "rock2"
+        sx, sy = rng.uniform(0.6, 1.2), rng.uniform(0.5, 1.0)
+        yw = rng.uniform(0.0, 360.0)
+        tilt = rng.uniform(-8.0, 8.0)
+        f.mesh("rock", "rock", key, lx, ly, z0 + h * 0.42, yaw=yw, pitch=tilt, roll=tilt,
+               sx=sx, sy=sy, sz=h / 100.0)
+        f.mesh("rock_peb", "rock", key, lx + sx * 60.0, ly - sy * 45.0, z0 + h * 0.12,
+               yaw=yw + 70.0, pitch=-tilt, roll=tilt,
+               sx=sx * 0.4, sy=sy * 0.4, sz=h * 0.0035)
     bump("rocks", n)
 
 
@@ -559,29 +660,32 @@ def build_plinth_and_terrace(f, rng):
 
 
 def glass_wall(f, x0, x1, y0, y1, z0, z1, prefix):
-    """A full-height glass curtain wall between (x0,y0)-(x1,y1): glass skin, dark
-    mullions every 150 cm, a mid transom and a head/sill channel. All bars stand proud
-    of the glass so no two faces are coplanar."""
+    """A full-height glass curtain wall between (x0,y0)-(x1,y1): real 3 cm kit glass
+    panes, kit mullions (10 x 8 cm section) every 150 cm, a mid transom and a
+    head/sill channel. The channels stand proud of the glass so no two faces are
+    coplanar."""
+    zc = (z0 + z1) / 2.0
+    shz = (z1 - z0) / 100.0
     if x0 == x1:  # wall runs along y at fixed x
         length = y1 - y0
-        mx, my = x0, (y0 + y1) / 2.0
-        f.boxc(prefix + "skin", "glass", mx, my, (z0 + z1) / 2.0, 4.0, length, z1 - z0)
+        my = (y0 + y1) / 2.0
+        f.mesh(prefix + "skin", "glass", "pane", x0, my, zc, yaw=90.0, sx=length / 100.0, sz=shz)
         n = max(2, int(round(length / 150.0)) + 1)
         for i in range(n):
             ly = y0 + i * (length / (n - 1))
-            f.box(prefix + "mull", "blackmetal", x0, ly, z0, z1, 10.0, 8.0)
+            f.mesh(prefix + "mull", "blackmetal", "mullion", x0, ly, zc, yaw=90.0, sz=shz)
         for zz in (z0 + 4.0, (z0 + z1) / 2.0, z1 - 4.0):
             f.box(prefix + "rail", "blackmetal", x0, my, zz - 4.0, zz + 4.0, 12.0, length)
     else:  # wall runs along x at fixed y
         length = x1 - x0
-        mx, my = (x0 + x1) / 2.0, y0
-        f.boxc(prefix + "skin", "glass", mx, my, (z0 + z1) / 2.0, length, 4.0, z1 - z0)
+        mx = (x0 + x1) / 2.0
+        f.mesh(prefix + "skin", "glass", "pane", mx, y0, zc, sx=length / 100.0, sz=shz)
         n = max(2, int(round(length / 150.0)) + 1)
         for i in range(n):
             lx = x0 + i * (length / (n - 1))
-            f.box(prefix + "mull", "blackmetal", lx, my, z0, z1, 8.0, 10.0)
+            f.mesh(prefix + "mull", "blackmetal", "mullion", lx, y0, zc, sz=shz)
         for zz in (z0 + 4.0, (z0 + z1) / 2.0, z1 - 4.0):
-            f.box(prefix + "rail", "blackmetal", mx, my, zz - 4.0, zz + 4.0, length, 12.0)
+            f.box(prefix + "rail", "blackmetal", mx, y0, zz - 4.0, zz + 4.0, length, 12.0)
     bump("curtain walls")
 
 
@@ -596,12 +700,12 @@ def build_tank_wall(f, rng):
     rocks(g, rng, -950.0, 950.0, -120.0, 120.0, 125.0, 8)
     kelp(g, rng, -950.0, 950.0, -120.0, 120.0, 125.0, 10, tall=230.0)
     coral(g, rng, -950.0, 950.0, -120.0, 120.0, 125.0, 12)
-    # glass shell: front/back panes into the room, end panes, rim on top.
+    # glass shell: real 3 cm kit panes into the room and at the ends, rim on top.
     # The shell north pane (760) stands 40 cm inside the lounge glass (800).
-    f.box("tw_glass_s", "tank", -150.0, 480.0, 100.0, 420.0, 2060.0, 5.0)
-    f.box("tw_glass_n", "tank", -150.0, 760.0, 100.0, 420.0, 2060.0, 5.0)
-    f.box("tw_glass_w", "tank", -1180.0, 620.0, 100.0, 420.0, 5.0, 285.0)
-    f.box("tw_glass_e", "tank", 880.0, 620.0, 100.0, 420.0, 5.0, 285.0)
+    f.mesh("tw_glass_s", "tank", "pane", -150.0, 480.0, 260.0, sx=20.6, sz=3.2)
+    f.mesh("tw_glass_n", "tank", "pane", -150.0, 760.0, 260.0, sx=20.6, sz=3.2)
+    f.mesh("tw_glass_w", "tank", "pane", -1180.0, 620.0, 260.0, yaw=90.0, sx=2.85, sz=3.2)
+    f.mesh("tw_glass_e", "tank", "pane", 880.0, 620.0, 260.0, yaw=90.0, sx=2.85, sz=3.2)
     f.box("tw_rim", "blackmetal", -150.0, 620.0, 420.0, 434.0, 2100.0, 310.0)
     for sxn in (-1.0, 1.0):
         for syn in (-1.0, 1.0):
@@ -647,55 +751,63 @@ def build_booths(f, rng):
 
 
 def build_curved_bar(f, rng):
-    """The ABYSS BAR: a curved counter of 9 arc segments with closed joints, stone
-    top, brass foot rail, stools on the outer arc, a back shelf with lit bottles,
-    pendant glows, and the bar sign."""
+    """The ABYSS BAR: a curved counter of 9 arc segments built from the real kit
+    counter (dark body on a recessed kick, steel fins carrying the foot rail, a stone
+    top), joints closed, a cool glow strip on the customer face, kit stools tucked
+    under the top's overhang, a kit back bar with lit bottles, pendant bulbs, and the
+    bar sign."""
     cx, cy, rad = -150.0, -250.0, 420.0
     arc0, arc1, n = -60.0, 60.0, 9
     seg_ang = (arc1 - arc0) / n
     chord = 2.0 * rad * math.sin(math.radians(seg_ang / 2.0))
-    # each segment overlaps its neighbours by 6 cm along the arc so joints stay closed.
-    # The glow strip and foot rail ride 1-2 cm off the customer-side face, never
-    # buried in the counter solid.
+    # Each segment overlaps its neighbour by 6 cm along the arc so the joints stay
+    # closed. The kit counter runs 5 m along y and faces +x, so each segment is scaled
+    # along its length only (every thickness stays real) and turned to face the arc
+    # centre; the kick stands on the plinth paving at 6.
+    seg_sy = (chord + 6.0) / 500.0
     for i in range(n):
         a = math.radians(arc0 + (i + 0.5) * seg_ang)
         lx = cx + math.cos(a) * rad
         ly = cy + math.sin(a) * rad
-        yaw = math.degrees(a) + 90.0
-        depth = 90.0
-        f.box("bar_seg", "blackmetal", lx, ly, 6.0, 106.0, chord + 6.0, depth, yaw=yaw)
-        f.box("bar_top", "stone", lx, ly, 106.0, 114.0, chord + 10.0, depth + 14.0, yaw=yaw)
+        yaw = math.degrees(a) + 180.0
+        f.mesh("bar_seg", "darkkit", "bar_body", lx, ly, 6.0, yaw=yaw, sy=seg_sy)
+        f.mesh("bar_seg_fins", "steelkit", "bar_fins", lx, ly, 6.0, yaw=yaw, sy=seg_sy)
+        f.mesh("bar_top", "stonekit", "bar_top", lx, ly, 6.0, yaw=yaw, sy=seg_sy)
+    # cool glow strip riding 1 cm off the fin tips on the customer side (the fins reach
+    # rad-40), never buried in the counter solid
     for i in range(n):
         a = math.radians(arc0 + (i + 0.5) * seg_ang)
-        ca, sa = math.cos(a), math.sin(a)
+        lx = cx + math.cos(a) * (rad - 42.0)
+        ly = cy + math.sin(a) * (rad - 42.0)
         yaw = math.degrees(a) + 90.0
-        f.box("bar_strip", "glowcool", cx + ca * 373.0, cy + sa * 373.0,
-              40.0, 46.0, chord + 4.0, 2.0, yaw=yaw)
-    # brass foot rail follows the same arc, mounted just off the counter face
-    for i in range(n):
-        a = math.radians(arc0 + (i + 0.5) * seg_ang)
-        lx = cx + math.cos(a) * 370.0
-        ly = cy + math.sin(a) * 370.0
-        yaw = math.degrees(a) + 90.0
-        f.box("bar_rail", "brass", lx, ly, 24.0, 30.0, chord + 6.0, 5.0, yaw=yaw)
-    # stools on the outer arc, facing the counter
+        f.box("bar_strip", "glowcool", lx, ly, 40.0, 46.0, chord + 4.0, 2.0, yaw=yaw)
+        # a continuous steel foot rail through the fin groups: the kit rail stops 4 cm
+        # short of each segment end, so this rod carries the arc across the joints
+        f.rod("bar_rail", "steelkit", cx + math.cos(a) * (rad - 41.0),
+              cy + math.sin(a) * (rad - 41.0), 24.5, chord + 6.0, 2.5, yaw=yaw, pitch=90.0)
+    # kit stools on the inner arc at rad 345: the foot ring clears the counter's foot
+    # rail and the seat edge tucks under the top's overhang, all facing the counter
     for i in range(5):
         a = math.radians(arc0 + (i + 1.0) * (arc1 - arc0) / 6.0)
-        lx = cx + math.cos(a) * (rad - 150.0)
-        ly = cy + math.sin(a) * (rad - 150.0)
-        stool_row(f.sub(lx, ly, math.degrees(a) + 90.0), (0.0,), 0.0, 6.0)
-    # back bar: a dark panel inside the south wall, two lit bottle shelves on its
-    # east face, a glow pelmet, pendant bulbs, and the bar name facing the room
-    f.box("bb_panel", "blackmetal", -150.0, -490.0, 6.0, 300.0, 10.0, 560.0)
-    bottle_shelf(f, -125.0, -490.0, 140.0, 520.0, rng)
-    bottle_shelf(f, -125.0, -490.0, 220.0, 520.0, rng)
-    f.box("bb_pelmet", "glowwarm", -125.0, -490.0, 300.0, 308.0, 60.0, 540.0)
+        lx = cx + math.cos(a) * (rad - 75.0)
+        ly = cy + math.sin(a) * (rad - 75.0)
+        stool_row(f.sub(lx, ly, math.degrees(a)), (0.0,), 0.0, 6.0)
+    # back bar: the real kit frame, three steel shelves and a warm strip under the top,
+    # inside the south wall facing the room; kit bottles stand on the three shelves
+    f.mesh("bb_frame", "darkkit", "back_frame", -150.0, -490.0, 6.0, sy=1.12)
+    f.mesh("bb_shelf", "steelkit", "back_shelf", -150.0, -490.0, 6.0, sy=1.12)
+    f.mesh("bb_strip", "glowkit", "back_strip", -150.0, -490.0, 6.0, sy=1.12)
+    for si, sz in enumerate((62.0, 112.0, 162.0)):
+        for j in range(9):
+            mk = ("bottleblue", "bottlegreen", "bottleclear")[(j + si) % 3]
+            f.mesh("bb_bottle", mk, "bottle", -150.0, -710.0 + j * 55.0, 6.0 + sz, s=0.95)
     for i in range(4):
         ly = -700.0 + i * 140.0
         f.box("bb_cord", "black", -125.0, ly, 320.0, 470.0, 2.0, 2.0)
-        f.ell("bb_pbulb", "bulb", -125.0, ly, 314.0, 5.0, 5.0, 6.0)
-    f.box("bb_signback", "blackmetal", -141.0, -490.0, 320.0, 400.0, 4.0, 400.0)
-    f.text("bb_sign", BAR_NAME, -137.6, -490.0, 360.0, 20.0, (150, 200, 255), yaw=0.0)
+        f.mesh("bb_pbulb", "bulb", "bulb", -125.0, ly, 311.0, s=1.2)
+    # the bar name on a dark blade just above the kit back bar's top (220), facing the room
+    f.box("bb_signback", "blackmetal", -141.0, -490.0, 226.0, 306.0, 4.0, 400.0)
+    f.text("bb_sign", BAR_NAME, -137.6, -490.0, 266.0, 20.0, (150, 200, 255), yaw=0.0)
     f.light("bb_light", -150.0, -250.0, 380.0, 800.0, 1500.0, (150, 200, 255))
     bump("curved bars")
 
@@ -720,7 +832,7 @@ def build_shell_and_roof(f, rng):
     f.box("sh_doorhead", "blackmetal", -1200.0, 0.0, 330.0, 420.0, 14.0, 420.0)
     for s in (-1.0, 1.0):
         f.box("sh_doorjamb", "blackmetal", -1200.0, s * 190.0, 6.0, 330.0, 14.0, 20.0)
-        f.boxc("sh_door", "glass", -1202.0, s * 92.0, 168.0, 4.0, 176.0, 324.0)
+        f.mesh("sh_door", "glass", "pane", -1202.0, s * 92.0, 168.0, yaw=90.0, sx=1.76, sz=3.24)
         f.box("sh_pull", "brass", -1207.0, s * 20.0, 100.0, 210.0, 4.0, 6.0)
     # entry canopy outside the west doors: slab on two buried columns, glow under.
     # The slab tucks past the glass line so it reads attached, clear of the sign.
@@ -744,29 +856,36 @@ def build_shell_and_roof(f, rng):
 
 
 def build_terrace(f, rng):
-    """The TIDE TERRACE toward the water: glass rail on three sides, tables with
-    umbrellas, planters, festoon strings on posts, a small service bar, sign."""
-    # glass balustrade: teal panels, steel handrail, posts; rails stand proud of panels
+    """The TIDE TERRACE toward the water: real glass panes on a steel rail frame, kit
+    cafe tables with umbrellas, kit-stone planters with shrubs, festoon strings on
+    posts, a kit service bar, sign."""
+    # glass balustrade: real 3 cm kit panes between steel posts, the steel handrail
+    # proud of the panes
     for x0, x1, y in ((1150.0, 1950.0, -700.0), (1150.0, 1950.0, 700.0)):
         mx = (x0 + x1) / 2.0
-        f.box("tc_panel", "tank", mx, y, 6.0, 110.0, x1 - x0, 3.0)
+        f.mesh("tc_panel", "tank", "pane", mx, y, 58.0, sx=(x1 - x0) / 100.0, sz=1.04)
         f.box("tc_rail", "steel", mx, y, 110.0, 118.0, x1 - x0, 8.0)
         n = max(2, int((x1 - x0) / 220.0) + 1)
         for i in range(n):
             f.box("tc_post", "steel", x0 + i * ((x1 - x0) / (n - 1)), y, 6.0, 114.0, 6.0, 6.0)
-    f.box("tc_panel", "tank", 1950.0, 0.0, 6.0, 110.0, 3.0, 1400.0)
+    f.mesh("tc_panel", "tank", "pane", 1950.0, 0.0, 58.0, yaw=90.0, sx=14.0, sz=1.04)
     f.box("tc_rail", "steel", 1950.0, 0.0, 110.0, 118.0, 8.0, 1400.0)
     for i in range(8):
         f.box("tc_post", "steel", 1950.0, -700.0 + i * 200.0, 6.0, 114.0, 6.0, 6.0)
-    # tables with umbrellas down the terrace, planters between them; the walkway
-    # from the east doors (y -150..150) stays open from the lounge to the east rail
+    # kit cafe tables with umbrellas down the terrace, planters between them; the
+    # walkway from the east doors (y -150..150) stays open from the lounge to the east
+    # rail. The third table moved from (1750, 0): its pole and chairs stood in that
+    # walkway. The two east planters moved out from under the umbrella canopies.
+    log("moved: terrace table 3 from (1750, 0) to (1350, -350) -- its pole and chairs "
+        "blocked the east-door walkway; east planters from (1830, +-450) to (1870, +-520) "
+        "-- clear of the umbrella canopies")
     r = f.sub(0.0, 0.0)
     umbrella_table(r, 1600.0, -350.0, rng)
     umbrella_table(r, 1600.0, 350.0, rng)
-    umbrella_table(r, 1750.0, 0.0, rng)
-    planter_shrub(r, 1200.0, -450.0, rng)
-    planter_shrub(r, 1830.0, -450.0, rng)
-    planter_shrub(r, 1830.0, 450.0, rng)
+    umbrella_table(r, 1350.0, -350.0, rng)
+    planter_shrub(r, 1200.0, -450.0, rng, shrub=0.9)
+    planter_shrub(r, 1870.0, -520.0, rng, shrub=0.9)
+    planter_shrub(r, 1870.0, 520.0, rng, shrub=0.9)
     # festoon posts at the terrace corners carry two sagging spans over the tables
     for px, py in ((1150.0, -700.0), (1150.0, 700.0), (1950.0, -700.0), (1950.0, 700.0)):
         f.box("tc_fpost", "dark_metal", px, py, 6.0, 340.0, 10.0, 10.0)
@@ -777,12 +896,16 @@ def build_terrace(f, rng):
     x2, y2 = f.world(1150.0, 700.0)
     x3, y3 = f.world(1950.0, -700.0)
     festoon(b, x2, y2, f.oz + 335.0, x3, y3, f.oz + 335.0, sag=55.0)
-    # small service bar on the north half, off the door walkway: counter, stools,
-    # a bottle shelf behind it, and the terrace name board on posts by the rail
-    f.box("tc_counter", "blackmetal", 1300.0, 480.0, 6.0, 106.0, 70.0, 300.0)
-    f.box("tc_ctop", "stone", 1300.0, 480.0, 106.0, 114.0, 84.0, 316.0)
-    f.box("tc_cstrip", "glowcool", 1263.0, 480.0, 40.0, 46.0, 2.0, 280.0)
-    stool_row(f.sub(1210.0, 480.0, 90.0), (-100.0, 0.0, 100.0), 0.0, 6.0)
+    # small service bar on the north half, off the door walkway: the real kit counter
+    # turned to face its stools (the fins carry the steel foot rail), a glow strip off
+    # the customer face, kit stools, a bottle shelf behind it, and the terrace name
+    # board on posts by the rail
+    f.mesh("tc_counter", "darkkit", "bar_body", 1300.0, 480.0, 6.0, yaw=180.0, sy=0.6)
+    f.mesh("tc_counter_fins", "steelkit", "bar_fins", 1300.0, 480.0, 6.0, yaw=180.0, sy=0.6)
+    f.mesh("tc_ctop", "stonekit", "bar_top", 1300.0, 480.0, 6.0, yaw=180.0, sy=0.6)
+    f.box("tc_cstrip", "glowcool", 1258.0, 480.0, 40.0, 46.0, 2.0, 280.0)
+    f.rod("tc_crail", "steelkit", 1259.0, 480.0, 24.5, 300.0, 2.5, yaw=90.0, pitch=90.0)
+    stool_row(f.sub(1210.0, 480.0, 0.0), (-100.0, 0.0, 100.0), 0.0, 6.0)
     bottle_shelf(f, 1370.0, 480.0, 150.0, 260.0, rng)
     for px in (1400.0, 1700.0):
         f.box("tc_signpost", "dark_metal", px, -690.0, -80.0, 250.0, 10.0, 10.0)
@@ -861,6 +984,7 @@ def find_site(clear):
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run
+    load_meshes()               # ... and so does a missing kit mesh (RULES.md item 8)
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
