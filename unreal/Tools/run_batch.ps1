@@ -51,8 +51,12 @@ python unreal/Tools/level_guard.py --allow "$own"
 if ($LASTEXITCODE) { Say "STOP: level guard failed after the batch. Not committed; the level on disk needs a look."; exit 1 }
 
 # 4. Screenshots against the last good set.
-python unreal/Tools/compare_shots.py "$Runner/shots/$Stamp" "$Runner/shots/good" | Tee-Object -FilePath "$Runner/shots/$Stamp/compare.txt"
-$shotsFlag = $LASTEXITCODE
+# Off by default (Ryan, Dec 14: speed first). Set WURKIT_SHOTS=1 to take and compare the fixed shots.
+$shotsFlag = 0
+if ($env:WURKIT_SHOTS -eq "1") {
+  python unreal/Tools/compare_shots.py "$Runner/shots/$Stamp" "$Runner/shots/good" | Tee-Object -FilePath "$Runner/shots/$Stamp/compare.txt"
+  $shotsFlag = $LASTEXITCODE
+}
 
 # 5. Commit what the batch made (never files that were untracked before it), push, open the PR.
 python unreal/Tools/level_guard.py --allow "$own" --update | Out-Null
@@ -67,7 +71,7 @@ $msg = "PC batch ${Stamp}: $($Scripts -join ', ')`n`nApplied under the gate; lev
 git commit -q -m $msg
 git push -u origin $branch
 gh pr create --base main --head $branch --title "PC batch ${Stamp}: $($Scripts.Count) scripts" --body "$msg`n`n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
-if (-not $shotsFlag) {
+if ($env:WURKIT_SHOTS -eq "1" -and -not $shotsFlag) {
   Remove-Item -Recurse -Force "$Runner/shots/good" -ErrorAction SilentlyContinue
   Copy-Item -Recurse "$Runner/shots/$Stamp" "$Runner/shots/good"
 }

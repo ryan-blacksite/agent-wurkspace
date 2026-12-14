@@ -45,7 +45,7 @@ The steps, all automatic:
    - a material that fails to compile or lacks a usage flag (the checkered grid).
 
    If it fails, nothing is committed.
-4. **Screenshots.** Seven fixed camera spots are taken: the CEO office, the CEO desk, downtown, the River Walk, the
+4. **Screenshots (off by default; Ryan, Dec 14: speed first, a cleanup pass comes later; set `WURKIT_SHOTS=1`).** Seven fixed camera spots are taken: the CEO office, the CEO desk, downtown, the River Walk, the
    seawall, the promenade and the trails. They're compared with the last good set (`Tools/compare_shots.py`). A spot
    that changed more than 25% is flagged in the PR.
 5. **Commit and push** to `bridget/pc-batch-<stamp>`, open the PR, and make this batch's shots the new good set.

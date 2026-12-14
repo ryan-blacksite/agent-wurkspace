@@ -34,7 +34,7 @@ BATCH = os.environ.get("WURKIT_BATCH", time.strftime("%Y%m%d-%H%M"))
 PROTECTED = ("/Game/Materials/", "/Game/Maps/", "/Game/Fab/", "/Game/Furniture/", "/Game/FurnitureHQ/",
              "/Game/Floors89/", "/Game/Art/", "/Game/Kitchen/", "/Game/Lobby/", "/Game/MetaHumans/")
 # Fixed camera spots for the before/after screenshots: name, location, (pitch, yaw).
-SHOTS = [
+SHOTS = [] if os.environ.get("WURKIT_SHOTS") != "1" else [  # off by default (Ryan, Dec 14: speed first)
     ("ceo_office", (950, 1100, 160), (-10, -125)),
     ("ceo_desk", (700, 1350, 170), (-8, -95)),
     ("downtown", (14000, -6000, 6000), (-22, 15)),
