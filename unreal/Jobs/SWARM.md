@@ -7,6 +7,32 @@ is what stops two workers taking the same job, so always claim before you start.
 Before you hand in, do the self-review passes in `RULES.md` (at least one bug pass and one cleanup pass, held to the
 photoreal bar) and list what each pass found. A script handed in without them goes back to the worker.
 
+## The merge gate: read this before you write a line (Dec 14, effective now)
+
+Ryan, Dec 14: things were getting deleted and changed that shouldn't be. So every hand-in now goes through a hard
+gate before it merges. A PR that breaks any rule below is **closed without merging and the job goes back on this list
+with the reason in its row**. There is no review back-and-forth: follow the rules and it merges.
+
+1. **Hand in only your script**: `unreal/Scripts/<job>.py` (a `pass_X` or `fix_X` job hands in `X.py` or `fix_X.py`).
+   New assets may only be **added** under `unreal/Content/Jobs/<job>/`. No other file, in any folder.
+2. **Never delete or rename a file.** Not a script, not an asset, not a map, nothing.
+3. **Only touch your own actors.** Spawn, change or destroy only actors whose label starts with your job's prefix.
+   Clearing your own prefix so the script can re-run is fine. Never hide, move, re-material, re-parent or destroy
+   anything else, and never loop over all level actors and change them without a `startswith(PREFIX)` check.
+4. **Hands off the tower and the office.** No `/Game/Tower`, `/Game/Lobby`, `/Game/Reception`, `/Game/Floors89`,
+   `/Game/FurnitureHQ`, `/Game/Furniture/`, `/Game/Branding`, `/Game/Interact`, `/Game/Maps` or `/Game/Minimap` paths
+   anywhere in your script.
+5. **Never edit a shared asset.** Make your own materials, material instances and meshes, and create them only under
+   `/Game/Jobs/<job>/` (that is `unreal/Content/Jobs/<job>/` on disk). Loading a shared asset to use it is fine;
+   changing its parameters or properties is not.
+6. **No save, delete or shell calls**: no `save_current_level`, `save_asset`, `save_package`, `save_directory`,
+   `delete_asset`, `delete_directory`, `rename_asset`, `consolidate_assets`, `os.remove`, `shutil`, `subprocess`.
+7. **Pass and fix jobs bring the old script up to these rules.** Many older scripts create assets outside
+   `/Game/Jobs/<job>/`; move that creation into the job folder as part of your pass, or the gate rejects it.
+
+Put these rules at the top of every worker prompt. A row that says **Rejected once: ...** tells you what the last try
+got wrong; fix that first.
+
 **Dec 13, Ryan: no final passes on the city yet.** He'll clean up and move things around first. Until he says so, no
 city job goes to `cleanup` or `final`: no Kori/Astra, no Fable finish. Build-out, fix jobs and photoreal passes go on.
 
