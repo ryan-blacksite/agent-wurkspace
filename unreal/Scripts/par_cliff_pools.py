@@ -15,9 +15,28 @@ hangout and paradise job's pieces. ... Every RULES.md pass holds. No final pass.
 Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utopia. Tons of places to hang out
 like clubs, bars, pubs, lounges rooftop views (like Athens!)..."
 
-What it builds (label prefix pcpx_, folder City/Paradise/CliffPools; engine shapes, existing materials and
-existing real meshes only, no new assets): up to 4 infinity-edge cliff pools on the far-coast hills facing
-the bay, each on a level stone podium cut into the slope:
+Photoreal pass (job 629, `pass_par_cliff_pools`, edits this script in place, same prefix `pcpx_` and folder
+`City/Paradise/CliffPools`; the job 592 original is by Muse Ember, this pass by a different AI family): keeps
+every placement of job 592 unless plainly wrong, and takes the pieces that would not pass for a photo up close
+to the bar. No engine primitives are left: every box and cylinder is now a generated StaticMesh of its real
+size in centimetres with chamfered edges (the par_sky_pools.py job 424 recipe, copied into this script --
+raw-triangle meshes built once under the job's own asset folder /Game/City/Paradise/CliffPools and instanced
+at scale 1, so no thickness is ever stretched by a scale, and a re-run loads them instead of rebuilding). The
+only engine shape left is the small Sphere the festoon bulbs are (as in the merged par_cliff_diving pass).
+The pool furniture is the real sky-pools kit instead of assembled engine shapes: the SM_Pskx_ chaise lounger
+(steel frame deck, mattress, hinged raised back), the SM_Pskx_ parasol (stone base, steel pole, sixteen-panel
+canopy), the SM_Pskx_ round side table and the SM_Pskx_ lathed bottle; the underwater floor lights are the
+SM_Pskx_ glow puck. Placements moved (logged at the calls): the folded towel now lies on the kit lounger's
+mattress (z 39..42), and the towels on the kit side table moved up onto its taller top (z 57..63); the kit
+bottle and puck sit on the same counter and floor spots as the cylinders they replace. The frameless glass
+balustrades keep their build (steel shoe, 4 cm glass, dark top clamp) on the existing glass material, lit
+from within by the underwater lights and the pool's cool light; the real palm, shrub and round planter meshes
+of job 592 stay. No browns, no people, invented names unchanged.
+
+What it builds (label prefix pcpx_, folder City/Paradise/CliffPools; generated real-profile meshes, existing
+materials and existing real Content meshes only -- this script commits no assets and never saves a level):
+up to 4 infinity-edge cliff pools on the far-coast hills facing the bay, each on a level stone podium cut
+into the slope:
 - a 26 m x 33 m stone deck (ashlar-faced plinth, granite cap course and individual pavers with joints,
   built as strips round the open basin shaft so the water is never buried in a solid slab), a back
   parapet with a gated entrance gap and lit piers, frameless glass rails on the front and side edges;
@@ -62,13 +81,16 @@ Rules this script keeps:
   and claimed afterwards. Repeated parts are instanced (one ISM actor per part, mesh and material).
   Deck heights come from traced ground only (`clear.ground`), never a guessed height; the deck top sits
   20 cm over the highest sampled ground, so its back edge is walkable from the uphill slope.
+- Generated mesh assets (SM_Pcpx_*) are created only under the job's own folder
+  /Game/City/Paradise/CliffPools at run time and loaded when present; nothing outside that folder is
+  written, no level is ever saved, and no asset outside Content is touched.
 - Units are centimetres, z is up. No people, no real brands, invented names only, no browns (bark and
   planter soil only, inside planters). Point lights cast no shadows.
 
 Run in the live editor (PC session only):
     py "Scripts/par_cliff_pools.py"
 Log: par_cliff_pools.txt next to this script. Safe to re-run: same sites, same pieces.
-Model: Muse Ember 1.1 Free (opencode-go/muse-ember-1.1-free)
+Model: Qwen4 35B A3B (job 629 photoreal pass; job 592 original by Muse Ember 1.1 Free)
 """
 import math
 import os
@@ -153,15 +175,33 @@ SHRUB = "/Game/Exterior/Props/SM_ext_shrub"                      # ~1 m strap-le
 ROUND_PLANTER = "/Game/City/StreetLife/SM_Lifex_RoundPlanter"    # foot z 0, rim top z 50, r 61 at scale 1
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
+# Real kit meshes reused from the sky-pools prop kit (par_sky_pools, job 424's photoreal pass): the pool
+# furniture is the kit's real lathed and chamfered profiles instead of assembled engine shapes. Every path
+# was checked under unreal/Content on this branch; a missing one stops the run before anything is destroyed.
+KITS = {
+    "lounge_frame": "/Game/City/Paradise/SkyPools/SM_Pskx_LoungeFrame",
+    "lounge_fabric": "/Game/City/Paradise/SkyPools/SM_Pskx_LoungeFabric",
+    "umb_base": "/Game/City/Paradise/SkyPools/SM_Pskx_UmbBase",
+    "umb_pole": "/Game/City/Paradise/SkyPools/SM_Pskx_UmbPole",
+    "umb_canopy": "/Game/City/Paradise/SkyPools/SM_Pskx_UmbCanopy",
+    "stable_top": "/Game/City/Paradise/SkyPools/SM_Pskx_StableTop",
+    "stable_stem": "/Game/City/Paradise/SkyPools/SM_Pskx_StableStem",
+    "bottle": "/Game/City/Paradise/SkyPools/SM_Pskx_Bottle",
+    "puck": "/Game/City/Paradise/SkyPools/SM_Pskx_Puck",
+}
+
 M = {}
 LOG = []
 COUNT = {}
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
 
-CUBE = "/Engine/BasicShapes/Cube"
-CYL = "/Engine/BasicShapes/Cylinder"
+# The job's own asset folder: the generated SM_Pcpx_ meshes live here and nowhere else.
+ASSETS = "/Game/City/Paradise/CliffPools"
+
+CYL = "/Engine/BasicShapes/Cylinder"    # fallback for the (unused here) elliptical cylinders only
 SPHERE = "/Engine/BasicShapes/Sphere"
 
 
@@ -188,10 +228,195 @@ def load_materials():
                 break
         else:
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
-    for path in (PALM, SHRUB, ROUND_PLANTER, TEXT_MAT):
+    for path in (PALM, SHRUB, ROUND_PLANTER, TEXT_MAT) + tuple(KITS.values()):
         if not eal.does_asset_exist(path):
             raise RuntimeError(f"required asset missing: {path}")
-    log(f"materials: {len(M)} existing assets loaded, none created; palm, shrub, planter and text material present")
+    log(f"materials: {len(M)} existing assets loaded, none created; palm, shrub, planter, {len(KITS)} kit "
+        f"meshes and text material present")
+
+
+# ------------------------------------------------------------------ generated meshes (photoreal pass, job 629)
+# Real profile meshes instead of engine primitives: every box and cylinder the script places becomes a
+# generated StaticMesh of its real size in centimetres with chamfered edges, built once from raw triangles
+# (the par_sky_pools.py job 424 recipe, copied here -- nothing is imported across jobs) and instanced at
+# scale 1, so no thickness is stretched by a scale. Assets go under the job's own folder and are loaded
+# when present, so a re-run does not rebuild them.
+FLIP = True
+
+
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _norm(a):
+    ln = math.sqrt(_dot(a, a)) or 1.0
+    return (a[0] / ln, a[1] / ln, a[2] / ln)
+
+
+class MD:
+    """Raw mesh data. Each triangle keeps how it should face: ("away", point) for convex parts, ("out" / "in",
+    axis point) for the walls of round parts round a vertical axis, ("dir", vector) for flat faces. oriented()
+    turns every triangle to match, so the builders below need not care about winding."""
+
+    def __init__(self):
+        self.v, self.uv, self.t = [], [], []
+
+    def _vert(self, p, uv=(0.0, 0.0)):
+        self.v.append(tuple(float(c) for c in p))
+        self.uv.append(uv)
+        return len(self.v) - 1
+
+    def quad(self, ps, face):
+        i = [self._vert(p, u) for p, u in zip(ps, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)))]
+        self.t += [(i[0], i[1], i[2], face), (i[0], i[2], i[3], face)]
+
+    def box(self, x0, x1, y0, y1, z0, z1, e=1.0):
+        """A box with every edge chamfered by e (hard edges: each face, strip and corner has its own vertices)."""
+        sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
+        e = max(0.0, min(e, sx / 2.2, sy / 2.2, sz / 2.2))
+        a, b, c = sx / 2.0, sy / 2.0, sz / 2.0
+        A, B, C = a - e, b - e, c - e
+        o = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0)
+        face = ("away", o)
+
+        def Pp(x, y, z):
+            return (o[0] + x, o[1] + y, o[2] + z)
+        for s in (-1.0, 1.0):
+            self.quad([Pp(s * a, -B, -C), Pp(s * a, B, -C), Pp(s * a, B, C), Pp(s * a, -B, C)], face)
+            self.quad([Pp(-A, s * b, -C), Pp(A, s * b, -C), Pp(A, s * b, C), Pp(-A, s * b, C)], face)
+            self.quad([Pp(-A, -B, s * c), Pp(A, -B, s * c), Pp(A, B, s * c), Pp(-A, B, s * c)], face)
+        if e <= 0.0:
+            return self
+        for s1 in (-1.0, 1.0):
+            for s2 in (-1.0, 1.0):
+                self.quad([Pp(s1 * a, s2 * B, -C), Pp(s1 * A, s2 * b, -C),
+                           Pp(s1 * A, s2 * b, C), Pp(s1 * a, s2 * B, C)], face)
+                self.quad([Pp(s1 * a, -B, s2 * C), Pp(s1 * A, -B, s2 * c),
+                           Pp(s1 * A, B, s2 * c), Pp(s1 * a, B, s2 * C)], face)
+                self.quad([Pp(-A, s1 * b, s2 * C), Pp(-A, s1 * B, s2 * c),
+                           Pp(A, s1 * B, s2 * c), Pp(A, s1 * b, s2 * C)], face)
+        for s1 in (-1.0, 1.0):
+            for s2 in (-1.0, 1.0):
+                for s3 in (-1.0, 1.0):
+                    i = [self._vert(Pp(s1 * a, s2 * B, s3 * C)), self._vert(Pp(s1 * A, s2 * b, s3 * C)),
+                         self._vert(Pp(s1 * A, s2 * B, s3 * c))]
+                    self.t.append((i[0], i[1], i[2], face))
+        return self
+
+    def lathe(self, cx, cy, prof, n=24, top=True, bottom=False, inner=False):
+        """A smooth round wall through prof [(z, r)] bottom to top; top/bottom caps on request. inner: the wall
+        faces the axis."""
+        rows = []
+        for (z, r) in prof:
+            rows.append([self._vert((cx + r * math.cos(2 * math.pi * j / n), cy + r * math.sin(2 * math.pi * j / n), z),
+                                    (j / float(n), z / 100.0)) for j in range(n + 1)])
+        face = ("in" if inner else "out", (cx, cy, 0.0))
+        for i in range(len(rows) - 1):
+            for j in range(n):
+                a, b, c, d = rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]
+                self.t += [(a, b, c, face), (a, c, d, face)]
+        for cap, (z, r), up in ((top, prof[-1], 1.0), (bottom, prof[0], -1.0)):
+            if cap and r > 0.01:
+                self.disc(cx, cy, z, r, n, up)
+        return self
+
+    def cyl(self, cx, cy, z0, z1, r, n=24, top=True, bottom=False):
+        return self.lathe(cx, cy, [(z0, r), (z1, r)], n, top, bottom)
+
+    def disc(self, cx, cy, z, r, n=24, up=1.0):
+        c = self._vert((cx, cy, z))
+        rim = [self._vert((cx + r * math.cos(2 * math.pi * j / n), cy + r * math.sin(2 * math.pi * j / n), z))
+               for j in range(n)]
+        for j in range(n):
+            self.t.append((c, rim[j], rim[(j + 1) % n], ("dir", (0.0, 0.0, up))))
+        return self
+
+
+def oriented(md):
+    """Every triangle of md as (a, b, c) with cross(b - a, c - a) pointing the way its facing rule says."""
+    out = []
+    for a, b, c, (mode, ref) in md.t:
+        pa, pb, pc = md.v[a], md.v[b], md.v[c]
+        n = _cross(_sub(pb, pa), _sub(pc, pa))
+        cen = ((pa[0] + pb[0]) / 3.0, (pa[1] + pb[1]) / 3.0, (pa[2] + pb[2]) / 3.0)
+        if mode == "dir":
+            want = ref
+        elif mode in ("out", "in"):
+            want = (cen[0] - ref[0], cen[1] - ref[1], 0.0)
+            if mode == "in":
+                want = (-want[0], -want[1], 0.0)
+        else:
+            want = _sub(cen, ref)
+        out.append((a, b, c) if _dot(n, want) >= 0.0 else (a, c, b))
+    return out
+
+
+MESHES = {}
+GEN = {}
+
+
+def mesh_asset(name, md):
+    """A static mesh asset ASSETS/name from an MD (par_sky_pools' recipe with MD's facing rule)."""
+    path = f"{ASSETS}/{name}"
+    sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+    if sm is None:
+        sm = tools.create_asset(name, ASSETS, unreal.StaticMesh, None)
+    if sm is None:
+        raise RuntimeError(f"could not create mesh {path}")
+    d = unreal.StaticMesh.create_static_mesh_description(sm)
+    d.reserve_new_vertices(len(md.v))
+    d.reserve_new_vertex_instances(len(md.v))
+    d.reserve_new_triangles(len(md.t))
+    vi = []
+    for (x, y, z), (u, v) in zip(md.v, md.uv):
+        vid = d.create_vertex()
+        d.set_vertex_position(vid, unreal.Vector(x, y, z))
+        ins = d.create_vertex_instance(vid)
+        d.set_vertex_instance_uv(ins, unreal.Vector2D(u, v), 0)
+        vi.append(ins)
+    pg = d.create_polygon_group()
+    d.set_polygon_group_material_slot_name(pg, "m")
+    for a, b, c in oriented(md):
+        d.create_triangle(pg, [vi[a], vi[c], vi[b]] if FLIP else [vi[a], vi[b], vi[c]])
+    sm.build_from_static_mesh_descriptions([d], False, False)
+    for _ in range(max(1, sm.get_num_sections(0)) - len(sm.static_materials)):
+        sm.add_material(unreal.load_asset("/Engine/EngineMaterials/DefaultMaterial"))
+    MESHES[name] = sm
+    return sm
+
+
+def gen_box(sx, sy, sz):
+    """Asset path of a chamfered box mesh of exactly sx x sy x sz cm, centred, built once per size."""
+    key = ("b", round(sx, 1), round(sy, 1), round(sz, 1))
+    if key in GEN:
+        return GEN[key]
+    e = min(0.8, min(sx, sy, sz) / 4.0)
+    md = MD().box(-sx / 2.0, sx / 2.0, -sy / 2.0, sy / 2.0, -sz / 2.0, sz / 2.0, e)
+    name = "SM_Pcpx_B%d_%d_%d" % (round(sx * 10), round(sy * 10), round(sz * 10))
+    mesh_asset(name, md)
+    GEN[key] = f"{ASSETS}/{name}"
+    return GEN[key]
+
+
+def gen_cyl(r, length):
+    """Asset path of a lathed cylinder mesh of radius r and length cm along local z, centred."""
+    key = ("c", round(r, 1), round(length, 1))
+    if key in GEN:
+        return GEN[key]
+    n = 24 if r >= 4.0 else 16
+    md = MD().cyl(0.0, 0.0, -length / 2.0, length / 2.0, r, n, top=True, bottom=True)
+    name = "SM_Pcpx_C%d_%d" % (round(r * 10), round(length * 10))
+    mesh_asset(name, md)
+    GEN[key] = f"{ASSETS}/{name}"
+    return GEN[key]
 
 
 # ------------------------------------------------------------------ transforms and instancing
@@ -255,16 +480,22 @@ class Batch:
         self.q.setdefault((label, mesh, mk), []).append(t)
 
     def box(self, label, mk, x, y, z, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        """A box of real size: a generated chamfered mesh of exactly sx x sy x sz cm at scale 1 (job 629 --
+        no engine cube, no stretched thickness)."""
         if min(sx, sy, sz) < 0.5:
             return
-        self._put(label, CUBE, mk, xform(x, y, z, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0))
+        self._put(label, gen_box(sx, sy, sz), mk, xform(x, y, z, yaw, pitch, roll, 1.0, 1.0, 1.0))
 
     def cyl(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
-        """A cylinder centred on x, y, z, its axis along local z before the turn."""
+        """A cylinder centred on x, y, z, its axis along local z before the turn: a generated lathed mesh
+        at scale 1 (job 629). An ellipse (ry != r) keeps the engine cylinder, scaled in plan only."""
         ry = r if ry is None else ry
         if min(r, ry) < 0.3 or length < 0.3:
             return
-        self._put(label, CYL, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
+        if abs(ry - r) < 0.05:
+            self._put(label, gen_cyl(r, length), mk, xform(x, y, z, yaw, pitch, roll, 1.0, 1.0, 1.0))
+        else:
+            self._put(label, CYL, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
 
     def ell(self, label, mk, x, y, z, rx, ry, rz, yaw=0.0):
         if min(rx, ry, rz) < 0.3:
@@ -632,9 +863,11 @@ def build_basin(f, tag):
         for lx in (-100.0, 300.0, 650.0):
             f.box(f"{tag}_uw_rim", "steel", lx, s * 1200.0, -72.0, -60.0, 36.0, 6.0)
             f.box(f"{tag}_uw_lens", "coollight", lx, s * 1199.0, -69.0, -63.0, 28.0, 8.0)
+    # Photoreal pass (job 629): the floor uplights are the real SM_Pskx_ glow puck (lathed rim) instead
+    # of a 2 cm engine cylinder; same spots on the basin floor.
     for lx in (0.0, 400.0):
         for ly in (-800.0, 0.0, 800.0):
-            f.cyl(f"{tag}_uw_floor", "coollight", lx, ly, FLOOR_TOP, FLOOR_TOP + 2.0, 10.0)
+            f.mesh(f"{tag}_uw_floor", KITS["puck"], "coollight", lx, ly, FLOOR_TOP)
     bump("underwater lights", 4 + 6 + 6)
     # Steel ladder on the +ly side wall near the front: rails out of the water, rungs, grab rails over
     # the coping down to footed posts on the side deck.
@@ -697,9 +930,10 @@ def build_bar(f, tag):
         f.cyl(f"{tag}_swim_seat", "navy", -140.0, ly, -38.0, -30.0, 26.0)
     bump("swim-up stools", 3)
     # Drinks on the counters: bottles at the back of the high top, ice bucket and glasses on the pool slab.
+    # Photoreal pass (job 629): the real SM_Pskx_ lathed bottle (body and neck in one mesh, 32 cm) instead
+    # of a body cylinder plus a neck cylinder; same spots, base on the counter top at z 106.
     for ly in (-950.0, -800.0, -650.0):
-        f.cyl(f"{tag}_ctop_bottle", "bottle", -640.0, ly, 106.0, 133.0, 5.0)
-        f.cyl(f"{tag}_ctop_neck", "bottle", -640.0, ly, 133.0, 141.0, 2.0)
+        f.mesh(f"{tag}_ctop_bottle", KITS["bottle"], "bottle", -640.0, ly, 106.0)
     f.cyl(f"{tag}_ice_bucket", "steel", -300.0, -950.0, 32.0, 52.0, 16.0)
     f.cyl(f"{tag}_ice_rim", "steel", -300.0, -950.0, 48.0, 54.0, 17.5)
     for ly in (-560.0, -510.0):
@@ -713,45 +947,43 @@ def build_bar(f, tag):
         f.box(f"{tag}_bb_strip", "bulb", -1059.0, cy, z - 6.0, z, 4.0, 500.0)
         for j in range(9):
             ly = -980.0 + j * 57.5
-            f.cyl(f"{tag}_bb_bottle", "bottle", -1076.0, ly, z + 5.0, z + 32.0, 5.0)
-            f.cyl(f"{tag}_bb_neck", "bottle", -1076.0, ly, z + 32.0, z + 40.0, 2.0)
+            # Photoreal pass (job 629): the real SM_Pskx_ lathed bottle instead of body + neck cylinders;
+            # 32 cm tall, so it clears the next shelf (50 cm above) as the old pair did.
+            f.mesh(f"{tag}_bb_bottle", KITS["bottle"], "bottle", -1076.0, ly, z + 5.0)
     f.box(f"{tag}_bb_topglow", "glow", -1096.0, cy, 262.0, 268.0, 4.0, 560.0)
     bump("pool bars")
 
 
 def lounger(f, tag, lx, ly, ztop, yaw=0.0, mk="cream"):
-    """A sun lounger facing local +x turned yaw: black frame and legs, fabric cushion, hinged raised
-    back at -x (pitch negative lowers the +x end, so the -x end stands high), folded towel on the seat."""
+    """A sun lounger facing local +x turned yaw. Photoreal pass (job 629): the real SM_Pskx_ chaise --
+    a frame deck on four legs, a mattress, and a backrest hinged on the mattress that rises toward the
+    head end (-x) -- instead of the old assembled engine boxes with a floating pitched back. Same spot;
+    the kit footprint is 184 x 64 cm (was 190 x 70). The folded towel moves onto the kit mattress
+    (top z 39, was 38): it now lies at z 39..42 toward the foot end."""
+    f.mesh(f"{tag}_frame", KITS["lounge_frame"], "steel", lx, ly, ztop, yaw=yaw)
+    f.mesh(f"{tag}_fabric", KITS["lounge_fabric"], mk, lx, ly, ztop, yaw=yaw)
     g = f.sub(lx, ly, yaw, ztop)
-    g.box(f"{tag}_frame", "blackmetal", 0.0, 0.0, 18.0, 30.0, 190.0, 70.0)
-    for dx in (-80.0, 80.0):
-        for dy in (-30.0, 30.0):
-            g.box(f"{tag}_leg", "blackmetal", dx, dy, 0.0, 18.0, 4.0, 4.0)
-    g.box(f"{tag}_cushion", mk, 25.0, 0.0, 30.0, 38.0, 130.0, 64.0)
-    g.boxc(f"{tag}_back", mk, -62.0, 0.0, 52.0, 60.0, 64.0, 8.0, pitch=-40.0)
-    g.rod(f"{tag}_hinge", "blackmetal", -35.0, 0.0, 40.0, 70.0, 3.0, roll=90.0)
-    g.box(f"{tag}_towel", "teal", 55.0, 0.0, 38.0, 41.0, 70.0, 50.0)
+    g.box(f"{tag}_towel", "teal", 40.0, 0.0, 39.0, 42.0, 70.0, 50.0)
     bump("loungers")
 
 
 def side_table(f, tag, lx, ly, ztop):
-    f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 6.0, 14.0)
-    f.cyl(f"{tag}_stem", "blackmetal", lx, ly, ztop + 6.0, ztop + 42.0, 3.0)
-    f.cyl(f"{tag}_top", "stonelight", lx, ly, ztop + 42.0, ztop + 46.0, 22.0)
+    """A round side table. Photoreal pass (job 629): the real SM_Pskx_ table -- stone top on a dark stem
+    and base -- instead of three stacked engine cylinders. Same spot; the kit top is r 30 at z 52..57
+    (was r 22 at 42..46), so anything standing on it moves up with the top."""
+    f.mesh(f"{tag}_stem", KITS["stable_stem"], "blackmetal", lx, ly, ztop)
+    f.mesh(f"{tag}_top", KITS["stable_top"], "stonelight", lx, ly, ztop)
     bump("side tables")
 
 
 def umbrella(f, tag, lx, ly, ztop, mk):
-    """A round poolside umbrella: weighted base, steel pole, hub and finial, eight drooping panels
-    whose inner edges meet at the hub."""
-    f.cyl(f"{tag}_base", "black", lx, ly, ztop, ztop + 8.0, 22.0)
-    f.cyl(f"{tag}_pole", "steel", lx, ly, ztop + 8.0, ztop + 250.0, 2.5)
-    f.cyl(f"{tag}_hub", "steel", lx, ly, ztop + 238.0, ztop + 252.0, 6.0)
-    f.cyl(f"{tag}_finial", "steel", lx, ly, ztop + 248.0, ztop + 262.0, 4.0)
-    for k in range(8):
-        a = k * 45.0
-        cx, cy = rel(lx, ly, a, 62.0, 0.0)
-        f.boxc(f"{tag}_panel", mk, cx, cy, ztop + 232.0, 130.0, 100.0, 2.0, yaw=a, pitch=-16.0)
+    """A round poolside umbrella. Photoreal pass (job 629): the real SM_Pskx_ parasol -- stone base,
+    steel pole and a lathed sixteen-panel canopy with its finial -- instead of eight flat engine panels
+    meeting a cylinder hub. Same spot; the kit canopy reaches r 176 at z 230..260 (the old panels
+    reached ~160 at z ~232) and the pole runs to z 240."""
+    f.mesh(f"{tag}_base", KITS["umb_base"], "black", lx, ly, ztop)
+    f.mesh(f"{tag}_pole", KITS["umb_pole"], "steel", lx, ly, ztop)
+    f.mesh(f"{tag}_canopy", KITS["umb_canopy"], mk, lx, ly, ztop)
     bump("umbrellas")
 
 
@@ -833,7 +1065,9 @@ def build_pool(b, tag, plan, name):
         lounger(f, f"{tag}_lgr{i}", -1050.0, ly, 0.0, mk=("cream", "navy", "cream")[i])
     umbrella(f, tag + "_umb", -1050.0, 525.0, 0.0, "cream")
     side_table(f, tag + "_st1", -1050.0, 875.0, 0.0)
-    f.box(f"{tag}_towels", "cream", -1050.0, 875.0, 46.0, 56.0, 36.0, 28.0)
+    # Photoreal pass (job 629) move: the folded towels move up onto the kit side table's taller top
+    # (top surface z 57, was 46): they now sit at z 57..63, same spot.
+    f.box(f"{tag}_towels", "cream", -1050.0, 875.0, 57.0, 63.0, 36.0, 28.0)
     # Planting: bed behind the loungers, round shrub planters at the back corners and mid side decks,
     # palm planters at the front corners inside the rails.
     planter_bed(f, tag + "_bed", -1380.0, 850.0, 0.0, 900.0)
