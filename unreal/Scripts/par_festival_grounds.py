@@ -23,6 +23,32 @@ City build-out rules (RULES.md): additions only, every spot checked clear with
 modern Dubai-style downtown, whites, light and mid greys, glass, brushed and dark metal, dark
 greys and blacks, no browns, real proportions, invented names only.
 
+Photoreal pass (SWARM.md job 614, edits this script in place, same prefix `pfgx_` and folder
+City/Paradise/FestivalGrounds): real project kit meshes wherever a kit has one, real thickness and
+materials on every stage, truss, stall, bar, arch and fence, lit glass, and no browns. The festival
+keeps its block and its plan: the same one ground, stages, stalls, bars, tables, planters, poles and
+lights in the same places. What changed:
+- Trees are real park-kit root flare, trunk and limb courses under layered leaf-card clusters
+  (the brown trunk material is gone; bark and leaf materials only).
+- Planters are the Old Town kit's stone body, soil and clipped shrub with kit flowers at the rim,
+  not engine cylinders.
+- Tables are the kit's stone-top dining tables with four kit bistro chairs facing the table, kit
+  umbrellas, and bottles, goblets and candles on every top.
+- The two bars and seven food stalls keep their footprints but their counters, back bars, shelves,
+  bottles, goblets and stools are the Old Town kit's real-scale pieces in marble, stone, brass and
+  dark metal (the brown rattan stools are gone).
+- Festoon poles, lanterns and their bulbs are the kit's real posts and glass.
+- The main stage gained tower chords and diagonal bracing, roof purlins and cross beams, a tiled
+  LED wall with a frame and hood, yoked par cans, and a steel wing truss that carries the line arrays.
+- The tent stage has a pitched canopy with a ridge, scalloped valance, guy ropes and stakes.
+- Bins are slatted with a steel rim and domed lid; hedges and fence runs keep their layout but get
+  caps, shoes and rails at real thickness.
+Three plainly wrong things were fixed (each logged): the four corner trees stood exactly on the
+perimeter fence line (moved 35 m out onto the grass ring, still inside the block); the flown line
+arrays hung in mid-air outside the stage roof (now on the wing truss, tied back to the roof); a
+50 cm turf strip split the gate court from the entry aprons (paved throat). No people, no real
+brands, nothing hidden, nothing outside this job's prefix touched.
+
 What it builds (label prefix pfgx_, folder City/Paradise/FestivalGrounds; existing materials
 and engine shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
 - ONE festival ground on the first fitting ring-3 block at run time (music S8/S7/S6/S5 first,
@@ -79,16 +105,19 @@ LX = "/Game/City/StreetLife/"
 SF = "/Game/City/Storefronts/"
 SG = "/Game/City/Signage/"
 RB = "/Game/City/RealBuildings/"
+OT = "/Game/City/Hangout/OldTown/"
 # Existing materials only, first choice first. Every path was checked under unreal/Content/.
+# No browns: the brown trunk, mulch and rattan materials are gone (bark, soil and fabrics now).
 MATS = {
     "grass": [PD + "MI_ParkX_Grass"],
     "turf": [RB + "M_RBT_Lawn", PD + "MI_ParkX_Grass"],
     "pave": [PD + "MI_ParkX_Pave"],
     "kerb": [PD + "MI_ParkX_Kerb"],
-    "mulch": [PD + "MI_ParkX_Mulch"],
-    "soil": [LX + "M_Lifex_Soil"],
+    "soil": [LX + "M_Lifex_Soil", PLZ + "M_PLZ_Soil"],
     "stone": [PLZ + "M_PLZ_Stone"],
+    "stone_dark": [PLZ + "M_PLZ_StoneDark", PLZ + "M_PLZ_Black"],
     "white": [PLZ + "M_PLZ_White"],
+    "marble": [SF + "M_SF_PaleStone", PLZ + "M_PLZ_White"],
     "concrete": [PLZ + "M_PLZ_Concrete"],
     "black": [LX + "M_Lifex_Black"],
     "steel": [PLZ + "M_PLZ_Steel"],
@@ -104,21 +133,77 @@ MATS = {
     "glow_warm": [SG + "M_SGN_GlowWarm", LX + "M_Lifex_LampGlow"],
     "glow_cool": [SG + "M_SGN_GlowCool"],
     "glow_white": [SG + "M_SGN_GlowWhite"],
+    "lampglow": [LX + "M_Lifex_LampGlow", SG + "M_SGN_GlowWarm"],
     "bulb_warm": [LX + "M_Lifex_BulbWarm"],
     "bulb_amber": [LX + "M_Lifex_BulbAmber"],
+    "candle": [LX + "M_Lifex_Candle"],
     "cream": [LX + "M_Lifex_UmbCream"],
     "navy": [LX + "M_Lifex_UmbNavy"],
     "sage": [LX + "M_Lifex_UmbSage"],
     "teal": [LX + "M_Lifex_AwningTeal"],
     "red": [LX + "M_Lifex_AwningRed"],
-    "rattan": [SF + "M_SF_Rattan"],
     "planter": [LX + "M_Lifex_PlanterStone"],
-    "trunk": [PLZ + "M_PLZ_Trunk"],
+    "bark": [PD + "MI_ParkX_BarkDark", PD + "M_ParkX_Bark", LX + "MI_Lifex_BarkDark"],
     "leaf": [PD + "MI_ParkX_Leaf_plane"],
     "leaf2": [PD + "MI_ParkX_Leaf_lime"],
+    "leaf3": [PD + "MI_ParkX_Leaf_oak", PD + "MI_ParkX_Leaf_orn"],
+    "shrub": [PD + "MI_ParkX_Leaf_shrub_a", PLZ + "M_PLZ_Shrub"],
+    "flower_white": [LX + "M_Lifex_FlowerWhite"],
+    "flower_red": [LX + "M_Lifex_FlowerRed"],
     "bloom": [PD + "M_ParkX_Bloom"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Real kit meshes (each optional at run time: a missing one is logged and the engine-shape
+# fallback stays). The Old Town kit is authored at real scale facing +x with its pivot on the
+# floor (hang_oldtown.py); its single material slot is overridden here so no piece keeps a brown.
+REAL = {
+    # bar counters, back bars and what stands on them
+    "counter300_stone": (OT + "SM_Hotx_counter300_stone", ["stone"]),
+    "counter300_top": (OT + "SM_Hotx_counter300_top", ["marble"]),
+    "counter300_dark": (OT + "SM_Hotx_counter300_dark", ["darkmetal"]),
+    "counter500_stone": (OT + "SM_Hotx_counter500_stone", ["stone"]),
+    "counter500_top": (OT + "SM_Hotx_counter500_top", ["marble"]),
+    "counter500_dark": (OT + "SM_Hotx_counter500_dark", ["darkmetal"]),
+    "counter500_brass": (OT + "SM_Hotx_counter500_brass", ["brass"]),
+    "backbar500_dark": (OT + "SM_Hotx_backbar500_dark", ["darkmetal"]),
+    "backbar500_shelf": (OT + "SM_Hotx_backbar500_shelf", ["glass"]),
+    # seating, tables, umbrellas
+    "stool_seat": (OT + "SM_Hotx_stool_seat", ["navy"]),
+    "stool_frame": (OT + "SM_Hotx_stool_frame", ["darkmetal"]),
+    "dining_top": (OT + "SM_Hotx_dining_top", ["marble"]),
+    "dining_base": (OT + "SM_Hotx_dining_base", ["darkmetal"]),
+    "chair_frame": (OT + "SM_Hotx_chair_frame", ["darkmetal"]),
+    "chair_pad": (OT + "SM_Hotx_chair_pad", ["sage"]),
+    "umb_pole": (OT + "SM_Hotx_umb_pole", ["darkmetal"]),
+    "umb_canopy": (OT + "SM_Hotx_umb_canopy_cream", ["cream"]),
+    # tabletop dressing
+    "bottle": (OT + "SM_Hotx_bottle", ["bottle"]),
+    "bottle2": (OT + "SM_Hotx_bottle2", ["bottle"]),
+    "goblet": (OT + "SM_Hotx_goblet", ["glass"]),
+    "candle": (OT + "SM_Hotx_candle", ["candle"]),
+    "candle_dish": (OT + "SM_Hotx_candle_dish", ["brass"]),
+    # planters and flowers
+    "planter_sq": (OT + "SM_Hotx_planter_sq_stone", ["planter"]),
+    "planter_sq_soil": (OT + "SM_Hotx_planter_sq_soil", ["soil"]),
+    "planter_sq_shrub": (OT + "SM_Hotx_planter_sq_shrub", ["shrub"]),
+    "flower_w": (OT + "SM_Hotx_flower_w", ["flower_white"]),
+    "flower_r": (OT + "SM_Hotx_flower_r", ["flower_red"]),
+    # lights and signs
+    "festoon_post": (OT + "SM_Hotx_festoon_post", ["darkmetal"]),
+    "lantern_post": (OT + "SM_Hotx_lantern_post", ["darkmetal"]),
+    "lantern_glass": (OT + "SM_Hotx_lantern_glass", ["lampglow"]),
+    "bulb": (OT + "SM_Hotx_bulb", ["bulb_warm"]),
+    "bulb_holder": (OT + "SM_Hotx_bulb_holder", ["darkmetal"]),
+    "finial_bulb": (OT + "SM_Hotx_finial_bulb", ["bulb_warm"]),
+    # park kit: tree courses and leaf cards
+    "park_trunk": (PD + "SM_ParkX_Trunk", ["bark"]),
+    "park_limb": (PD + "SM_ParkX_Limb", ["bark"]),
+    "park_flare": (PD + "SM_ParkX_Flare", ["bark"]),
+    "leafA": (PD + "SM_ParkX_LeafA", ["leaf"]),
+    "leafB": (PD + "SM_ParkX_LeafB", ["leaf2"]),
+}
+MESH = {}
 
 FEST_NAME = "MEADOWLINE FEST"
 TENT_NAME = "GROVE TENT"
@@ -179,6 +264,32 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created")
 
 
+def load_meshes():
+    """The optional real kit meshes with their bounds (a missing one keeps the engine-shape
+    fallback). Read after load_materials, before anything is destroyed."""
+    for key, (path, mat_keys) in sorted(REAL.items()):
+        for mk in mat_keys:
+            if mk not in MATS:
+                raise KeyError(f"kit mesh {key} names material key {mk!r}, which is not in MATS")
+        if not eal.does_asset_exist(path):
+            log(f"kit mesh {key} ({path}) is missing: the engine-shape fallback stays")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"kit mesh {key} ({path}) did not load: the engine-shape fallback stays")
+            continue
+        try:
+            bb = sm.get_bounding_box()
+            MESH[key] = {"sm": sm, "mats": tuple(mat_keys),
+                         "raw": path.startswith(OT),
+                         "bounds": ((bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z),
+                                    ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0,
+                                     (bb.max.z + bb.min.z) / 2.0))}
+        except Exception as e:  # noqa: BLE001
+            log(f"kit mesh {key}: bounds not read ({e}): the engine-shape fallback stays")
+    log(f"kit meshes: {len(MESH)} of {len(REAL)} loaded")
+
+
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
     return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
                             unreal.Vector(sx, sy, sz))
@@ -188,13 +299,16 @@ _sds = [None]
 _flagged = set()
 
 
-def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material."""
-    sm = unreal.load_asset(mesh)
+def ism_actor(label, mesh, mats, transforms, shadow=True):
+    """One actor carrying every instance of one mesh and its material list (an ISM component).
+    The label is set first, so a failure below still leaves a pfgx_ actor the next run cleans."""
+    sm = mesh if not isinstance(mesh, str) else unreal.load_asset(mesh)
     if sm is None:
         log(f"mesh {mesh} did not load: {label} skipped")
         return None
     a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -205,54 +319,99 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    for i, mat in enumerate(mats):
+        if mat is None:
+            continue
+        try:
+            comp.set_material(i, mat)
+        except Exception as e:  # noqa: BLE001
+            log(f"  note: {label}: material slot {i} not set ({e})")
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:
-        _flagged.add(base.get_path_name())
-        try:
-            mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        except Exception as e:  # noqa: BLE001
-            log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
+    for mat in mats:
+        base = mat.get_base_material() if mat is not None and hasattr(mat, "get_base_material") else None
+        if base is not None and base.get_path_name() not in _flagged:
+            _flagged.add(base.get_path_name())
+            try:
+                mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
     comp.add_instances(list(transforms), False, True)
-    a.set_actor_label(P + label)
-    a.set_folder_path(FOLDER)
     return a
 
 
-NO_SHADOW = ("glow", "bulb", "glass", "wire", "neon", "warmstrip", "bottle", "bloom")
+NO_SHADOW = ("glow", "bulb", "glass", "wire", "neon", "warmstrip", "bottle", "bloom", "lampglow",
+             "candle")
 
 
 class Batch:
-    """Queues instances by (part label, mesh, material key), plus text signs and lights."""
+    """Queues instances by (part label, mesh, material keys), plus text signs and lights."""
 
     def __init__(self):
         self.q = {}
         self.texts = []
         self.lights = []
 
-    def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
-            raise KeyError(f"material key {mk!r} is not in MATS")
-        self.q.setdefault((label, mesh, mk), []).append(t)
+    def _put(self, label, mesh, mks, t):
+        for mk in mks:
+            if mk not in MATS:
+                raise KeyError(f"material key {mk!r} is not in MATS")
+        self.q.setdefault((label, mesh, tuple(mks)), []).append(t)
 
     def box(self, label, mk, x, y, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
         if min(sx, sy, sz) < 0.5:
             return
-        self._put(label, CUBE, mk, xform(x, y, zc, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0))
+        self._put(label, CUBE, [mk], xform(x, y, zc, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0))
 
     def cyl(self, label, mk, x, y, zc, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
         ry = r if ry is None else ry
         if min(r, ry) < 0.3 or length < 0.3:
             return
-        self._put(label, CYL, mk, xform(x, y, zc, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
+        self._put(label, CYL, [mk], xform(x, y, zc, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
 
     def ell(self, label, mk, x, y, zc, rx, ry, rz, yaw=0.0, pitch=0.0, roll=0.0):
         if min(rx, ry, rz) < 0.3:
             return
-        self._put(label, SPHERE, mk, xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+        self._put(label, SPHERE, [mk], xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def bar(self, label, mk, p0, p1, w, h=None):
+        """A straight square-section bar from world point p0 to p1 (positive pitch raises local +x)."""
+        h = w if h is None else h
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 0.5 or min(w, h) < 0.5:
+            return
+        yaw = math.degrees(math.atan2(dy, dx))
+        pitch = math.degrees(math.atan2(dz, math.hypot(dx, dy)))
+        self._put(label, CUBE, [mk], xform((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0,
+                                          (p0[2] + p1[2]) / 2.0, yaw, pitch, 0.0,
+                                          ln / 100.0, w / 100.0, h / 100.0))
+
+    def mesh(self, label, key, x, y, z, yaw=0.0, sx=1.0, sy=None, sz=None, pitch=0.0, roll=0.0, mats=None):
+        """A real kit mesh (key in MESH) standing on (x, y, z); mats overrides its material keys."""
+        if key not in MESH:
+            return False
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        self._put(label, key, tuple(mats) if mats else MESH[key]["mats"],
+                  xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
+        return True
+
+    def seg(self, label, key, mk, p0, p1, r):
+        """A z-up, 100 cm tall kit course stretched from p0 to p1 (its taper is the mesh's own)."""
+        if key not in MESH:
+            return False
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 0.5 or r < 0.3:
+            return False
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))   # negative pitch leans +z to yaw
+        yaw = math.degrees(math.atan2(dy, dx))
+        self._put(label, key, [mk],
+                  xform((p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0, (p0[2] + p1[2]) / 2.0,
+                        yaw, pitch, 0.0, r / 50.0, r / 50.0, ln / 100.0))
+        return True
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -268,9 +427,13 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mks), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
+            shadow = not any(w in mk for mk in mks for w in NO_SHADOW)
+            if mesh in MESH:
+                ism_actor(f"{label}_{mesh}_{mks[0]}", MESH[mesh]["sm"], [M.get(mk) for mk in mks],
+                          ts, shadow)
+            else:
+                ism_actor(f"{label}_{mks[0]}_{mesh.rsplit('/', 1)[-1]}", mesh, [M.get(mks[0])], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -287,6 +450,9 @@ def text_now(label, text, x, y, z, yaw, size, rgb):
     """A lit TextRender sign (its own actor). yaw is the way the sign faces."""
     a = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z),
                                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_label(P + f"{label}_{SEQ['text']}")   # set first: a failure below still leaves a pfgx_ actor
+    SEQ["text"] += 1
+    a.set_folder_path(FOLDER + "/Signs")
     c = a.text_render
     try:
         c.set_editor_property("text", text)
@@ -312,9 +478,6 @@ def text_now(label, text, x, y, z, yaw, size, rgb):
         c.set_editor_property("cast_shadow", False)
     except Exception:  # noqa: BLE001
         pass
-    a.set_actor_label(P + f"{label}_{SEQ['text']}")
-    SEQ["text"] += 1
-    a.set_folder_path(FOLDER + "/Signs")
     bump("signs")
 
 
@@ -326,6 +489,9 @@ def light_now(label, x, y, z, intensity, radius, rgb):
             log(f"  light cap reached ({MAX_LIGHTS}): the rest of the lights are emissive only")
         return
     a = eas.spawn_actor_from_class(unreal.PointLight, unreal.Vector(x, y, z))
+    a.set_actor_label(P + f"{label}_{SEQ['light']}")   # set first: a failure below still leaves a pfgx_ actor
+    SEQ["light"] += 1
+    a.set_folder_path(FOLDER + "/Lights")
     c = a.point_light_component
     try:
         c.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
@@ -335,9 +501,6 @@ def light_now(label, x, y, z, intensity, radius, rgb):
     c.set_editor_property("attenuation_radius", float(radius))
     c.set_editor_property("light_color", unreal.Color(r=int(rgb[0]), g=int(rgb[1]), b=int(rgb[2]), a=255))
     c.set_editor_property("cast_shadows", False)
-    a.set_actor_label(P + f"{label}_{SEQ['light']}")
-    SEQ["light"] += 1
-    a.set_folder_path(FOLDER + "/Lights")
     bump("lights")
 
 
@@ -375,6 +538,23 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
+
+    def mesh(self, label, key, lx, ly, z=0.0, yaw=0.0, sx=1.0, sy=None, sz=None, mats=None):
+        """A real kit mesh standing on z (its pivot at the floor), centred on lx, ly."""
+        x, y = self.world(lx, ly)
+        return self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, sx, sy, sz, mats=mats)
+
+    def bar(self, label, mk, p0, p1, w, h=None):
+        """A square-section bar between local points (lx, ly, z)."""
+        x0, y0 = self.world(p0[0], p0[1])
+        x1, y1 = self.world(p1[0], p1[1])
+        self.b.bar(label, mk, (x0, y0, self.oz + p0[2]), (x1, y1, self.oz + p1[2]), w, h)
+
+    def seg(self, label, key, mk, p0, p1, r):
+        """A z-up kit course between local points (lx, ly, z)."""
+        x0, y0 = self.world(p0[0], p0[1])
+        x1, y1 = self.world(p1[0], p1[1])
+        return self.b.seg(label, key, mk, (x0, y0, self.oz + p0[2]), (x1, y1, self.oz + p1[2]), r)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -428,17 +608,31 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=70.0, step=260.0):
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
               -math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
-        b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
-        b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0, 3.6, 3.6, 5.0)
+        mk = "bulb_warm" if i % 3 else "bulb_amber"
+        if "bulb" in MESH and "bulb_holder" in MESH:
+            b.mesh("fest_holder", "bulb_holder", p[0], p[1], p[2], mats=["darkmetal"])
+            b.mesh("fest_bulb", "bulb", p[0], p[1], p[2] - 2.0, mats=[mk])
+        else:
+            b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
+            b.ell("fest_bulb", mk, p[0], p[1], p[2] - 7.0, 3.6, 3.6, 5.0)
     bump("festoon spans")
 
 
 def string_pole(f, lx, ly, z0, h=460.0):
-    """A black string-light pole with a brushed cap."""
+    """A string-light pole (the Old Town kit post when it loads, else black pole and brushed cap).
+    Returns the top z the festoon wire ties to."""
+    if "festoon_post" in MESH:
+        f.mesh("fest_post", "festoon_post", lx, ly, z0)
+        top = z0 + MESH["festoon_post"]["bounds"][0][2]
+        if "finial_bulb" in MESH:
+            f.mesh("fest_finial", "finial_bulb", lx, ly, top)
+        bump("festoon posts")
+        return top
     f.cyl("fest_post", "black", lx, ly, z0, z0 + h, 3.5)
     f.cyl("fest_cap", "brush", lx, ly, z0 + h, z0 + h + 8.0, 5.0)
     f.ell("fest_finial", "brush", lx, ly, z0 + h + 14.0, 4.0, 4.0, 6.0)
     bump("festoon posts")
+    return z0 + h
 
 
 def bollard(f, lx, ly, z0):
@@ -447,11 +641,17 @@ def bollard(f, lx, ly, z0):
     f.cyl("boll_pole", "black", lx, ly, z0, z0 + 66.0, 5.5)
     f.cyl("boll_glass", "bulb_warm", lx, ly, z0 + 67.5, z0 + 84.0, 5.0)
     f.cyl("boll_cap", "black", lx, ly, z0 + 83.5, z0 + 90.0, 7.0)
+    f.ell("boll_finial", "brush", lx, ly, z0 + 92.0, 4.0, 4.0, 2.5)
     bump("bollard lights")
 
 
 def lantern(f, lx, ly, z0):
-    """A garden lantern: black post, warm glass globe, cap."""
+    """A garden lantern: the kit's turned post with framed warm glass, else black post and globe."""
+    if "lantern_post" in MESH:
+        f.mesh("lant_post", "lantern_post", lx, ly, z0)
+        f.mesh("lant_glass", "lantern_glass", lx, ly, z0)
+        bump("lanterns")
+        return
     f.cyl("lant_base", "black", lx, ly, z0, z0 + 6.0, 14.0)
     f.cyl("lant_post", "black", lx, ly, z0 + 6.0, z0 + 170.0, 3.0)
     f.ell("lant_globe", "bulb_warm", lx, ly, z0 + 182.0, 11.0, 11.0, 12.0)
@@ -460,12 +660,22 @@ def lantern(f, lx, ly, z0):
 
 
 def planter(f, rng, lx, ly, z0):
-    """A round stone planter with soil, a clipped shrub and a ring of flowers."""
+    """A stone planter with soil, a clipped shrub and flowers (the Old Town kit when it loads)."""
+    if all(k in MESH for k in ("planter_sq", "planter_sq_soil", "planter_sq_shrub")):
+        f.mesh("pl_stone", "planter_sq", lx, ly, z0)
+        f.mesh("pl_soil", "planter_sq_soil", lx, ly, z0)
+        f.mesh("pl_shrub", "planter_sq_shrub", lx, ly, z0, yaw=rng.uniform(0.0, 360.0))
+        for k in range(4):
+            x, y = rel(lx, ly, k * 90.0 + 25.0, 34.0, 0.0)
+            key, mk = ("flower_w", "flower_white") if k % 2 else ("flower_r", "flower_red")
+            f.mesh("pl_flower", key, x, y, z0 + 57.0, yaw=k * 90.0, mats=[mk])
+        bump("planters")
+        return
     f.cyl("pl_plinth", "stone", lx, ly, z0 - 2.0, z0 + 8.0, 44.0)
     f.cyl("pl_body", "planter", lx, ly, z0 + 8.0, z0 + 62.0, 38.0)
     f.cyl("pl_lip", "planter", lx, ly, z0 + 62.0, z0 + 70.0, 42.0)
     f.cyl("pl_soil", "soil", lx, ly, z0 + 70.0, z0 + 72.0, 34.0)
-    f.ell("pl_shrub", "leaf", lx, ly, z0 + 100.0, 34.0, 34.0, 28.0)
+    f.ell("pl_shrub", "shrub", lx, ly, z0 + 100.0, 34.0, 34.0, 28.0)
     for k in range(6):
         x, y = rel(lx, ly, k * 60.0, 26.0, 0.0)
         f.ell("pl_flower", rng.choice(("leaf", "bloom", "cream")), x, y, z0 + 75.0, 7.0, 7.0, 5.0)
@@ -473,10 +683,33 @@ def planter(f, rng, lx, ly, z0):
 
 
 def tree(f, rng, lx, ly, z0, s=1.0):
-    """A small leafy tree: a tapered trunk with limbs and overlapping leaf clumps."""
-    f.cyl("tr_trunk", "trunk", lx, ly, z0, z0 + 260.0 * s, 11.0 * s)
-    f.cyl("tr_limb_a", "trunk", lx + 40.0 * s, ly, z0 + 200.0 * s, z0 + 320.0 * s, 6.0 * s)
-    f.cyl("tr_limb_b", "trunk", lx - 40.0 * s, ly, z0 + 200.0 * s, z0 + 310.0 * s, 6.0 * s)
+    """A small leafy tree: real park-kit root flare, trunk and limb courses under leaf cards
+    (else the old tapered trunk with overlapping leaf clumps)."""
+    if all(k in MESH for k in ("park_flare", "park_trunk", "park_limb", "leafA", "leafB")):
+        fork = (lx + rng.uniform(-8.0, 8.0) * s, ly + rng.uniform(-8.0, 8.0) * s, z0 + 210.0 * s)
+        f.seg("tr_flare", "park_flare", "bark", (lx, ly, z0 - 6.0), (lx, ly, z0 + 36.0 * s), 12.0 * s)
+        f.seg("tr_trunk", "park_trunk", "bark", (lx, ly, z0 + 32.0 * s), (lx, ly, z0 + 120.0 * s), 11.0 * s)
+        f.seg("tr_trunk", "park_trunk", "bark", (lx, ly, z0 + 116.0 * s), fork, 9.0 * s)
+        for k in range(3):
+            a = k * 120.0 + rng.uniform(-25.0, 25.0) + 30.0
+            ex, ey = rel(fork[0], fork[1], a, rng.uniform(50.0, 80.0) * s, 0.0)
+            f.seg("tr_limb", "park_limb", "bark", fork, (ex, ey, fork[2] + rng.uniform(45.0, 75.0) * s),
+                  5.5 * s)
+        for k in range(8):
+            a = rng.uniform(0.0, 360.0)
+            rr = rng.uniform(10.0, 85.0) * s
+            dx, dy = rel(0.0, 0.0, a, rr, 0.0)
+            f.mesh("tr_crown", rng.choice(("leafA", "leafB")),
+                   lx + dx, ly + dy, z0 + rng.uniform(215.0, 285.0) * s,
+                   yaw=rng.uniform(0.0, 360.0), sx=rng.uniform(1.0, 1.5) * s,
+                   mats=[rng.choice(("leaf", "leaf2", "leaf3"))])
+        f.mesh("tr_crown", "leafA", lx, ly, z0 + 310.0 * s, yaw=rng.uniform(0.0, 360.0),
+               sx=1.3 * s, mats=["leaf"])
+        bump("trees")
+        return
+    f.cyl("tr_trunk", "bark", lx, ly, z0, z0 + 260.0 * s, 11.0 * s)
+    f.cyl("tr_limb_a", "bark", lx + 40.0 * s, ly, z0 + 200.0 * s, z0 + 320.0 * s, 6.0 * s)
+    f.cyl("tr_limb_b", "bark", lx - 40.0 * s, ly, z0 + 200.0 * s, z0 + 310.0 * s, 6.0 * s)
     blobs = [(0.0, 0.0, 360.0, 120.0, 110.0, 90.0, "leaf"),
              (70.0, 30.0, 310.0, 80.0, 75.0, 60.0, "leaf2"),
              (-70.0, -20.0, 320.0, 85.0, 70.0, 65.0, "leaf"),
@@ -488,14 +721,35 @@ def tree(f, rng, lx, ly, z0, s=1.0):
 
 
 def table_set(f, rng, lx, ly, z0, umb_mk="cream"):
-    """A round patio table with four stools and a market umbrella."""
+    """A patio table with four chairs facing it, an umbrella and tabletop dressing (kit when it loads)."""
+    if all(k in MESH for k in ("dining_top", "dining_base", "chair_frame", "chair_pad")):
+        f.mesh("tb_top", "dining_top", lx, ly, z0)
+        f.mesh("tb_base", "dining_base", lx, ly, z0)
+        for k in range(4):
+            a = k * 90.0 + 45.0
+            sx, sy = rel(lx, ly, a, 108.0, 0.0)
+            f.mesh("tb_chair_frame", "chair_frame", sx, sy, z0, yaw=a + 180.0)
+            f.mesh("tb_chair_pad", "chair_pad", sx, sy, z0, yaw=a + 180.0)
+        if "umb_pole" in MESH and "umb_canopy" in MESH:
+            f.mesh("tb_umb_pole", "umb_pole", lx, ly, z0)
+            f.mesh("tb_umb_canopy", "umb_canopy", lx, ly, z0,
+                   mats=["cream" if umb_mk == "cream" else "navy"])
+        if "bottle" in MESH:
+            f.mesh("tb_bottle", "bottle", lx + 18.0, ly - 12.0, z0 + 58.0)
+            f.mesh("tb_bottle2", "bottle2", lx - 16.0, ly + 14.0, z0 + 58.0)
+            f.mesh("tb_goblet", "goblet", lx + 2.0, ly + 24.0, z0 + 58.0)
+            f.mesh("tb_goblet", "goblet", lx - 4.0, ly - 26.0, z0 + 58.0)
+            f.mesh("tb_candle_dish", "candle_dish", lx, ly, z0 + 58.0)
+            f.mesh("tb_candle", "candle", lx, ly, z0 + 58.0)
+        bump("table sets")
+        return
     f.cyl("tb_ped", "black", lx, ly, z0, z0 + 72.0, 4.0)
     f.cyl("tb_foot", "black", lx, ly, z0, z0 + 4.0, 30.0)
     f.cyl("tb_top", "white", lx, ly, z0 + 72.0, z0 + 76.0, 70.0)
     f.cyl("tb_rim", "steel", lx, ly, z0 + 73.0, z0 + 77.0, 71.0)
     for k in range(4):
         sx, sy = rel(lx, ly, k * 90.0 + 45.0, 105.0, 0.0)
-        f.cyl("tb_stool", "rattan", sx, sy, z0 + 40.0, z0 + 46.0, 22.0)
+        f.cyl("tb_stool", "navy", sx, sy, z0 + 40.0, z0 + 46.0, 22.0)
         f.cyl("tb_stool_leg", "black", sx, sy, z0, z0 + 40.0, 3.0)
     f.cyl("tb_umb_pole", "black", lx, ly, z0 + 76.0, z0 + 250.0, 2.2)
     for k in range(4):
@@ -507,15 +761,19 @@ def table_set(f, rng, lx, ly, z0, umb_mk="cream"):
 
 
 def litter_bin(f, lx, ly, z0):
-    """A dark steel litter bin with a rim."""
-    f.cyl("bin_body", "darkmetal", lx, ly, z0, z0 + 88.0, 26.0)
-    f.cyl("bin_rim", "black", lx, ly, z0 + 88.0, z0 + 96.0, 28.0)
-    f.box("bin_slot", "black", lx, ly + 20.0, z0 + 60.0, z0 + 78.0, 30.0, 2.0)
+    """A slatted dark-metal litter bin with a steel rim and a domed lid."""
+    f.cyl("bin_body", "black", lx, ly, z0 - 2.0, z0 + 70.0, 26.0)
+    for k in range(10):
+        x, y = rel(lx, ly, k * 36.0, 26.5, 0.0)
+        f.box("bin_slat", "darkmetal", x, y, z0 + 4.0, z0 + 66.0, 2.0, 4.0, yaw=k * 36.0)
+    f.cyl("bin_rim", "steel", lx, ly, z0 + 68.0, z0 + 74.0, 28.0)
+    f.ell("bin_lid", "darkmetal", lx, ly, z0 + 80.0, 28.0, 28.0, 9.0)
+    f.box("bin_slot", "black", lx + 24.0, ly, z0 + 74.0, z0 + 76.0, 4.0, 22.0)
     bump("litter bins")
 
 
 def barrier_run(b, x0, y0, x1, y1, gz):
-    """A crowd barrier run: steel feet, uprights and two horizontal rails with a mesh band."""
+    """A crowd barrier run: steel feet, uprights, three rails and vertical infill bars."""
     ln = math.hypot(x1 - x0, y1 - y0)
     if ln < 0.5:
         return
@@ -530,7 +788,13 @@ def barrier_run(b, x0, y0, x1, y1, gz):
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     b.box("bar_rail_top", "brush", mx, my, gz + 108.0, ln, 6.0, 6.0, yaw=yaw)
     b.box("bar_rail_mid", "brush", mx, my, gz + 70.0, ln, 5.0, 5.0, yaw=yaw)
-    b.box("bar_mesh", "darkmetal", mx, my, gz + 42.0, ln, 2.0, 56.0, yaw=yaw)
+    b.box("bar_rail_bot", "steel", mx, my, gz + 14.0, ln, 5.0, 5.0, yaw=yaw)
+    nb = max(2, int(ln / 22.0))              # vertical infill bars, not a solid panel
+    for i in range(nb + 1):
+        d = ln * i / nb
+        px = x0 + math.cos(math.radians(yaw)) * d
+        py = y0 + math.sin(math.radians(yaw)) * d
+        b.box("bar_vert", "steel", px, py, gz + 41.0, 3.0, 3.0, 54.0, yaw=yaw)
     bump("barrier runs")
 
 
@@ -541,21 +805,29 @@ def fence_run(b, x0, y0, x1, y1, gz, gaps):
         return
     yaw = math.degrees(math.atan2(y1 - y0, x1 - x0))
     n = max(2, int(round(ln / 400.0)))
+    ux, uy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     for i in range(n + 1):
         d = ln * i / n
         if any(a0 - 60.0 <= d <= a1 + 60.0 for a0, a1 in gaps):
             continue
-        px = x0 + math.cos(math.radians(yaw)) * d
-        py = y0 + math.sin(math.radians(yaw)) * d
+        px, py = x0 + ux * d, y0 + uy * d
         b.box("fen_post", "black", px, py, gz + 55.0, 8.0, 8.0, 110.0)
+        b.box("fen_shoe", "stone_dark", px, py, gz + 5.0, 16.0, 16.0, 10.0)
+        b.box("fen_cap", "steel", px, py, gz + 114.0, 12.0, 12.0, 8.0)
     edges = sorted([0.0] + [v for g in gaps for v in g] + [ln])
     for a, c in zip(edges[0::2], edges[1::2]):
         if c - a < 50.0:
             continue
-        mx = x0 + math.cos(math.radians(yaw)) * (a + c) / 2.0
-        my = y0 + math.sin(math.radians(yaw)) * (a + c) / 2.0
-        for zh in (75.0, 105.0):
+        mx = x0 + ux * (a + c) / 2.0
+        my = y0 + uy * (a + c) / 2.0
+        for zh in (45.0, 75.0, 105.0):
             b.box("fen_rail", "black", mx, my, gz + zh, c - a, 6.0, 6.0, yaw=yaw)
+    for g in gaps:                          # lit gate posts at every gap edge
+        for v in g:
+            px, py = x0 + ux * v, y0 + uy * v
+            b.box("fen_gate_post", "black", px, py, gz + 75.0, 12.0, 12.0, 150.0)
+            b.box("fen_gate_cap", "steel", px, py, gz + 154.0, 16.0, 16.0, 8.0)
+            b.ell("fen_gate_bulb", "bulb_warm", px, py, gz + 163.0, 3.6, 3.6, 5.0)
     bump("fence runs")
 
 
@@ -574,6 +846,7 @@ def hedge(b, x0, y0, x1, y1, gz, gaps=()):
             d += seg
             continue
         px, py = x0 + ux * mid, y0 + uy * mid
+        b.box("hdg_kerb", "kerb", px, py, gz + 5.5, seg + 16.0, 108.0, 13.0, yaw=yaw)
         b.box("hdg_soil", "soil", px, py, gz - 2.0, seg, 90.0, 24.0, yaw=yaw)
         b.box("hdg_leaf", "leaf", px, py, gz + 62.0, seg + 30.0, 100.0, 110.0, yaw=yaw)
         b.box("hdg_top", "leaf2", px, py, gz + 108.0, seg, 80.0, 22.0, yaw=yaw)
@@ -593,13 +866,24 @@ def build_main_stage(b, cx, cy, gz):
     f.box("stg_skirt", "darkmetal", 0.0, dy - dd / 2.0 - 1.0, 10.0, 140.0, dw - 40.0, 4.0)
     # LED nosing strip and the lit festival name on the skirt face
     f.box("stg_led", "bulb_warm", 0.0, dy - dd / 2.0 + 4.0, 118.0, 130.0, dw - 120.0, 4.0)
-    f.box("stg_sign", "black", 0.0, dy - dd / 2.0 - 3.0, 40.0, 118.0, 1100.0, 8.0)
-    f.text("stg_name", FEST_NAME, 0.0, dy - dd / 2.0 - 11.0, 79.0, 34.0, (255, 236, 205), yaw=270.0)
+    # the name panel sits proud of the skirt face (it used to be buried inside the skirt)
+    f.box("stg_sign", "black", 0.0, dy - dd / 2.0 + 4.0, 40.0, 118.0, 1100.0, 6.0)
+    f.text("stg_name", FEST_NAME, 0.0, dy - dd / 2.0 + 8.0, 79.0, 34.0, (255, 236, 205), yaw=270.0)
     # stage steps at both front corners (two treads down to the turf, cheek walls grounded)
     for sgn in (-1.0, 1.0):
         f.box("stg_step_a", "steel", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 60.0, 0.0, 100.0, 360.0, 120.0)
+        f.box("stg_step_a_tread", "brush", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 60.0, 100.0, 103.0,
+              350.0, 116.0)
+        f.box("stg_step_a_nose", "bulb_warm", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 119.0, 96.0, 100.0,
+              350.0, 2.0)
         f.box("stg_step_b", "steel", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 150.0, 0.0, 50.0, 360.0, 120.0)
+        f.box("stg_step_b_tread", "brush", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 150.0, 50.0, 53.0,
+              350.0, 116.0)
+        f.box("stg_step_b_nose", "bulb_warm", sgn * (dw / 2.0 - 180.0), dy - dd / 2.0 - 209.0, 46.0, 50.0,
+              350.0, 2.0)
         f.box("stg_rail", "brush", sgn * (dw / 2.0 - 330.0), dy - dd / 2.0 - 105.0, 0.0, 150.0, 6.0, 240.0)
+        f.box("stg_rail_cap", "steel", sgn * (dw / 2.0 - 330.0), dy - dd / 2.0 - 105.0, 150.0, 156.0,
+              10.0, 248.0)
     # back wall with vertical fins and a warm strip over it
     f.box("stg_back", "white", 0.0, dy + dd / 2.0 + 15.0, 150.0, 950.0, dw, 30.0)
     for i in range(13):
@@ -613,21 +897,35 @@ def build_main_stage(b, cx, cy, gz):
             px, py = sx * (dw / 2.0 - 60.0), dy + sy * (dd / 2.0 - 60.0)
             for ox, oy in ((-24.0, -24.0), (24.0, -24.0), (-24.0, 24.0), (24.0, 24.0)):
                 f.box("stg_truss_leg", "steel", px + ox, py + oy, 0.0, 1150.0, 10.0, 10.0)
-            for zh in (350.0, 550.0, 750.0, 950.0):
-                f.box("stg_truss_ring", "steel", px, py, zh, zh + 12.0, 76.0, 76.0)
+            for zh in (150.0, 350.0, 550.0, 750.0, 950.0):
+                for o in (-24.0, 24.0):
+                    f.box("stg_truss_chord", "steel", px, py + o, zh, zh + 8.0, 58.0, 8.0)
+                    f.box("stg_truss_chord", "steel", px + o, py, zh, zh + 8.0, 8.0, 58.0)
+            for k, (za, zb) in enumerate(((150.0, 350.0), (350.0, 550.0), (550.0, 750.0), (750.0, 950.0))):
+                if k % 2:
+                    za, zb = zb, za
+                for o in (-24.0, 24.0):
+                    f.bar("stg_truss_brace", "steel", (px - 24.0, py + o, za), (px + 24.0, py + o, zb), 6)
+                    f.bar("stg_truss_brace", "steel", (px + o, py - 24.0, za), (px + o, py + 24.0, zb), 6)
             f.box("stg_truss_cap", "black", px, py, 1150.0, 1180.0, 90.0, 90.0)
     # roof slab with overhangs, a hanging front fascia with a brass band and neon,
     # and the lit crest facing the lawn (nothing coplanar: trims tuck into each other)
     f.box("stg_roof", "white", 0.0, dy, 1150.0, 1190.0, dw + 500.0, dd + 500.0)
     f.box("stg_roof_dark", "black", 0.0, dy, 1190.0, 1212.0, dw + 520.0, dd + 520.0)
+    for i in range(9):                       # purlins and cross beams under the roof
+        px = -dw / 2.0 - 200.0 + i * ((dw + 400.0) / 8.0)
+        f.box("stg_roof_purlin", "steel", px, dy, 1140.0, 1150.0, 8.0, dd + 480.0)
+    for j in range(5):
+        py = dy - (dd + 480.0) / 2.0 + j * ((dd + 480.0) / 4.0)
+        f.box("stg_roof_beam", "steel", 0.0, py, 1130.0, 1140.0, dw + 480.0, 8.0)
     f.box("stg_roof_fascia", "black", 0.0, dy - (dd + 500.0) / 2.0, 1050.0, 1152.0, dw + 500.0, 12.0)
-    f.box("stg_roof_brass", "brass", 0.0, dy - (dd + 500.0) / 2.0 - 7.0, 1126.0, 1148.0,
-          dw + 500.0, 8.0)
-    f.box("stg_roof_raceway", "black", 0.0, dy - (dd + 500.0) / 2.0 - 10.0, 1076.0, 1096.0,
-          dw - 600.0, 6.0)
-    f.box("stg_roof_neon", "neon_pink", 0.0, dy - (dd + 500.0) / 2.0 - 15.0, 1080.0, 1092.0,
+    f.box("stg_roof_brass", "brass", 0.0, dy - (dd + 500.0) / 2.0 - 7.0, 1128.0, 1146.0,
+          dw + 500.0, 6.0)
+    f.box("stg_roof_raceway", "black", 0.0, dy - (dd + 500.0) / 2.0 - 7.0, 1070.0, 1078.0,
+          dw - 600.0, 4.0)
+    f.box("stg_roof_neon", "neon_pink", 0.0, dy - (dd + 500.0) / 2.0 - 8.5, 1080.0, 1090.0,
           dw - 600.0, 3.0)
-    f.text("stg_crest", "MEADOWLINE", 0.0, dy - (dd + 500.0) / 2.0 - 10.0, 1010.0, 40.0,
+    f.text("stg_crest", "MEADOWLINE", 0.0, dy - (dd + 500.0) / 2.0 - 11.0, 1108.0, 26.0,
            (255, 220, 235), yaw=270.0)
     # front light truss between the towers with par cans and two moving heads
     f.box("stg_lx_truss", "black", 0.0, dy - dd / 2.0 + 60.0, 980.0, 1040.0, dw - 120.0, 50.0)
@@ -638,62 +936,116 @@ def build_main_stage(b, cx, cy, gz):
         f.ell("stg_par_lens", "bulb_amber" if i % 2 else "glow_cool", px, dy - dd / 2.0 + 44.0,
               878.0, 11.0, 11.0, 6.0)
     for sx in (-1.0, 1.0):
-        f.box("stg_mover_base", "black", sx * 700.0, dy - dd / 2.0 + 60.0, 1040.0, 1060.0, 40.0, 40.0)
-        f.box("stg_mover_arm", "steel", sx * 700.0, dy - dd / 2.0 + 60.0, 1060.0, 1120.0, 16.0, 16.0)
-        f.ell("stg_mover_head", "glow_white", sx * 700.0, dy - dd / 2.0 + 60.0, 1132.0, 16.0, 16.0, 12.0)
-    # LED screen wings on the deck flanks (frames, glowing faces, hoods)
+        f.box("stg_mover_base", "black", sx * 830.0, dy - dd / 2.0 + 60.0, 960.0, 980.0, 40.0, 40.0)
+        f.box("stg_mover_arm", "steel", sx * 830.0, dy - dd / 2.0 + 60.0, 920.0, 960.0, 16.0, 16.0)
+        f.ell("stg_mover_head", "glow_white", sx * 830.0, dy - dd / 2.0 + 60.0, 908.0, 16.0, 16.0, 12.0)
+    # LED screen wings on the deck flanks (frames, tiled glowing faces with seams, hoods)
     for sx in (-1.0, 1.0):
-        f.box("stg_screen_post", "black", sx * (dw / 2.0 + 220.0), dy - 100.0, 150.0, 700.0, 40.0, 40.0)
+        f.box("stg_screen_post", "black", sx * (dw / 2.0 + 220.0), dy - 100.0, 0.0, 700.0, 40.0, 40.0)
+        f.box("stg_screen_foot", "steel", sx * (dw / 2.0 + 220.0), dy - 100.0, 0.0, 8.0, 80.0, 60.0)
         f.box("stg_screen_frame", "black", sx * (dw / 2.0 + 220.0), dy - 100.0, 650.0, 1100.0, 620.0, 30.0)
         f.box("stg_screen_face", "glow_cool", sx * (dw / 2.0 + 220.0), dy - 100.0 - 17.0, 670.0, 1080.0,
               580.0, 3.0)
+        for i in range(7):                  # tile seams, proud of the face
+            f.box("stg_screen_seam", "black", sx * (dw / 2.0 + 220.0) - 290.0 + (i + 1) * 72.5,
+                  dy - 100.0 - 19.0, 670.0, 1080.0, 2.0, 2.0)
+        for j in range(4):
+            f.box("stg_screen_seam", "black", sx * (dw / 2.0 + 220.0), dy - 100.0 - 19.0,
+                  670.0 + (j + 1) * 82.0, 670.0 + (j + 1) * 82.0 + 2.0, 580.0, 2.0)
         f.box("stg_screen_hood", "black", sx * (dw / 2.0 + 220.0), dy - 100.0, 1100.0, 1128.0, 660.0, 60.0)
-    # flown line arrays beside the screens plus ground sub stacks
+    # flown line arrays beside the screens plus ground sub stacks. The arrays hang from a
+    # steel fly beam that cantilevers out of the roof structure (they used to hang in mid-air)
+    log("fixed: flown line arrays now hang from a roof fly beam (they hung in mid-air)")
     for sx in (-1.0, 1.0):
         for k in range(4):
             f.box("stg_array", "black", sx * (dw / 2.0 + 520.0), dy, 700.0 + k * 62.0, 762.0 + k * 62.0,
                   90.0, 110.0)
             f.box("stg_array_face", "darkmetal", sx * (dw / 2.0 + 520.0) - sx * 46.0, dy,
                   706.0 + k * 62.0, 756.0 + k * 62.0, 3.0, 90.0)
-        f.box("stg_array_bump", "steel", sx * (dw / 2.0 + 520.0), dy, 950.0, 990.0, 60.0, 60.0)
-        f.rod("stg_array_hang", "steel", sx * (dw / 2.0 + 520.0), dy + 55.0, 1065.0, 150.0, 4.0)
-        f.rod("stg_array_hang_b", "steel", sx * (dw / 2.0 + 520.0), dy - 55.0, 1065.0, 150.0, 4.0)
+        f.box("stg_array_bump", "steel", sx * (dw / 2.0 + 520.0), dy, 948.0, 990.0, 60.0, 60.0)
+        f.box("stg_wing_beam", "steel", sx * (dw / 2.0 + 310.0), dy, 1100.0, 1120.0, 620.0, 30.0)
+        f.box("stg_wing_hang", "steel", sx * (dw / 2.0 + 40.0), dy, 1120.0, 1150.0, 8.0, 8.0)
+        f.bar("stg_wing_tie", "steel", (sx * (dw / 2.0 + 250.0), dy, 1150.0),
+              (sx * (dw / 2.0 + 580.0), dy, 1120.0), 6)
+        f.rod("stg_array_hang", "steel", sx * (dw / 2.0 + 520.0), dy + 55.0, 1045.0, 110.0, 3.0)
+        f.rod("stg_array_hang_b", "steel", sx * (dw / 2.0 + 520.0), dy - 55.0, 1045.0, 110.0, 3.0)
         for k in range(2):
             f.box("stg_sub", "black", sx * (dw / 2.0 + 120.0), dy - dd / 2.0 - 200.0 - k * 130.0,
-                  150.0, 260.0, 220.0, 120.0)
+                  0.0, 110.0, 220.0, 120.0)
             f.box("stg_sub_face", "darkmetal", sx * (dw / 2.0 + 120.0), dy - dd / 2.0 - 262.0 - k * 130.0,
-                  160.0, 250.0, 200.0, 3.0)
+                  10.0, 100.0, 200.0, 3.0)
+            f.box("stg_sub_top", "steel", sx * (dw / 2.0 + 120.0), dy - dd / 2.0 - 200.0 - k * 130.0,
+                  110.0, 116.0, 220.0, 120.0)
     # deck gear on the walking top (z 150): drum riser, amps, mics, monitors, keyboard
     df = f.sub(0.0, 0.0, 0.0, 150.0)
     df.box("stg_riser", "darkmetal", -600.0, dy + 250.0, 0.0, 30.0, 420.0, 300.0)
+    df.box("stg_riser_led", "bulb_warm", -600.0, dy + 98.0, 20.0, 26.0, 400.0, 4.0)
     df.box("stg_kick", "white", -600.0, dy + 250.0, 30.0, 100.0, 70.0, 70.0)
+    df.box("stg_kick_hoop", "steel", -600.0, dy + 214.0, 30.0, 100.0, 72.0, 2.0)
+    df.cyl("stg_snare", "brush", -470.0, dy + 300.0, 62.0, 74.0, 18.0)
+    df.cyl("stg_snare_stand", "steel", -470.0, dy + 300.0, 30.0, 62.0, 2.0)
+    df.cyl("stg_tom", "white", -600.0, dy + 332.0, 100.0, 116.0, 15.0)
+    df.cyl("stg_tom2", "white", -690.0, dy + 332.0, 100.0, 112.0, 13.0)
     for sx in (-520.0, -680.0):
         df.cyl("stg_cym_stand", "steel", sx, dy + 140.0, 30.0, 170.0, 2.2)
         df.cyl("stg_cym", "brass", sx, dy + 140.0, 168.0, 174.0, 28.0)
+    df.cyl("stg_hh_stand", "steel", -420.0, dy + 180.0, 30.0, 108.0, 2.0)
+    df.cyl("stg_hh", "brass", -420.0, dy + 180.0, 106.0, 110.0, 22.0)
+    df.cyl("stg_ride_stand", "steel", -760.0, dy + 180.0, 30.0, 148.0, 2.0)
+    df.cyl("stg_ride", "brass", -760.0, dy + 180.0, 148.0, 151.0, 26.0)
+    df.cyl("stg_throne", "black", -600.0, dy + 380.0, 30.0, 74.0, 14.0)
     for mx in (-200.0, 200.0, 600.0):
-        df.cyl("stg_mic_pole", "steel", mx, dy - 150.0, 0.0, 165.0, 1.8)
-        df.ell("stg_mic_head", "black", mx, dy - 150.0, 172.0, 6.0, 6.0, 9.0)
+        df.cyl("stg_mic_base", "darkmetal", mx, dy - 150.0, 0.0, 2.0, 14.0)
+        df.cyl("stg_mic_pole", "steel", mx, dy - 150.0, 2.0, 165.0, 1.8)
+        df.cyl("stg_mic_boom", "steel", mx, dy - 162.0, 164.0, 166.0, 1.2, 26.0)
+        df.ell("stg_mic_head", "black", mx, dy - 175.0, 170.0, 6.0, 6.0, 9.0)
     for mx in (-350.0, 350.0):
         df.box("stg_monitor", "black", mx, dy - 320.0, 0.0, 28.0, 90.0, 70.0)
         df.box("stg_monitor_top", "concrete", mx, dy - 320.0, 28.0, 35.0, 70.0, 50.0)
+        df.box("stg_monitor_grille", "darkmetal", mx, dy - 352.0, 6.0, 25.0, 82.0, 2.0)
     for sgn in (-1.0, 1.0):
         df.box("stg_amp", "black", sgn * 950.0, dy + 300.0, 0.0, 120.0, 120.0, 90.0)
         df.box("stg_amp_grille", "concrete", sgn * 950.0, dy + 238.0, 10.0, 100.0, 96.0, 3.0)
+        df.box("stg_amp_handle", "steel", sgn * 950.0, dy + 300.0, 120.0, 126.0, 80.0, 6.0)
     df.box("stg_keys", "black", 500.0, dy + 150.0, 90.0, 104.0, 150.0, 95.0)
+    df.box("stg_keys_lip", "white", 500.0, dy + 78.0, 94.0, 104.0, 146.0, 4.0)
     df.box("stg_keys_stand_a", "darkmetal", 440.0, dy + 150.0, 0.0, 90.0, 8.0, 76.0)
     df.box("stg_keys_stand_b", "darkmetal", 560.0, dy + 150.0, 0.0, 90.0, 8.0, 76.0)
+    df.box("stg_cable_run", "black", 0.0, dy - 430.0, 0.0, 3.0, dw - 200.0, 12.0)
+    for cx in (-900.0, 900.0):
+        df.box("stg_case", "darkmetal", cx, dy + 470.0, 0.0, 80.0, 120.0, 70.0)
+        df.box("stg_case_lid", "steel", cx, dy + 470.0, 80.0, 86.0, 124.0, 74.0)
     # front barrier across the lawn and the FOH mix tent behind it
-    barrier_run(b, cx - 1300.0, cy + 1700.0, cx + 1300.0, cy + 1700.0, gz + 8.0)
+    barrier_run(b, cx - 1300.0, cy + 1700.0, cx + 1300.0, cy + 1700.0, gz)
     ff = Frame(b, cx, cy + 600.0, gz, 0.0)
     ff.box("foh_slab", "concrete", 0.0, 0.0, -4.0, 6.0, 640.0, 420.0)
+    ff.box("foh_slab_edge", "steel", 0.0, -212.0, -2.0, 6.5, 640.0, 6.0)
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             ff.cyl("foh_post", "black", sx * 290.0, sy * 180.0, 6.0, 270.0, 4.0)
+            ff.cyl("foh_post_foot", "steel", sx * 290.0, sy * 180.0, 6.0, 12.0, 10.0)
     ff.box("foh_roof", "navy", 0.0, 0.0, 270.0, 282.0, 680.0, 460.0)
+    ff.box("foh_roof_trim", "white", 0.0, -230.0, 258.0, 282.0, 680.0, 8.0)
     ff.box("foh_desk", "black", 0.0, 40.0, 6.0, 110.0, 420.0, 120.0)
     ff.box("foh_desk_glow", "glow_cool", 0.0, -22.0, 70.0, 100.0, 400.0, 3.0)
-    ff.box("foh_rack_a", "black", -260.0, 40.0, 6.0, 150.0, 80.0, 120.0)
-    ff.box("foh_rack_b", "black", 260.0, 40.0, 6.0, 150.0, 80.0, 120.0)
+    ff.box("foh_console", "darkmetal", 0.0, 60.0, 110.0, 128.0, 360.0, 90.0)
+    for i in range(12):                      # fader rows
+        ff.box("foh_fader", "steel", -150.0 + i * 27.0, 44.0, 128.0, 133.0, 6.0, 40.0)
+    ff.box("foh_screen", "glow_cool", 0.0, 96.0, 128.0, 168.0, 180.0, 3.0, pitch=-14.0)
+    if all(k in MESH for k in ("stool_frame", "stool_seat")):
+        ff.mesh("foh_stool_frame", "stool_frame", 0.0, -70.0, 6.0, yaw=90.0)
+        ff.mesh("foh_stool", "stool_seat", 0.0, -70.0, 6.0, yaw=90.0)
+    ff.box("foh_laptop_base", "brush", -230.0, 20.0, 110.0, 114.0, 40.0, 28.0)
+    ff.box("foh_laptop_screen", "glow_white", -242.0, 20.0, 114.0, 136.0, 2.0, 26.0, pitch=18.0)
+    ff.box("foh_rack_a", "black", -260.0, 120.0, 6.0, 150.0, 80.0, 120.0)
+    ff.box("foh_rack_b", "black", 260.0, 120.0, 6.0, 150.0, 80.0, 120.0)
+    for sx in (-1.0, 1.0):
+        for i in range(5):
+            ff.box("foh_rack_led", "bulb_amber" if i % 2 else "neon_cyan", sx * 260.0, 158.0,
+                   30.0 + i * 22.0, 34.0 + i * 22.0, 60.0, 3.0)
+    ff.box("foh_cable_ramp", "black", 0.0, 230.0, 6.0, 12.0, 220.0, 80.0, yaw=0.0)
+    ff.box("foh_cable_ramp_cheek", "steel", -110.0, 230.0, 6.0, 18.0, 4.0, 80.0)
+    ff.box("foh_cable_ramp_cheek", "steel", 110.0, 230.0, 6.0, 18.0, 4.0, 80.0)
     ff.text("foh_sign", "MIX", 0.0, -23.0, 85.0, 16.0, (200, 220, 255), yaw=270.0)
     bump("main stages")
     f.light("stg_wash", 0.0, dy - 300.0, 900.0, 320.0, 2600.0, (190, 215, 255))
@@ -711,14 +1063,21 @@ def build_tent_stage(b, cx, cy, gz, rng):
     f.box("tnt_skirt", "darkmetal", -702.0, 0.0, 10.0, 118.0, 4.0, 960.0)
     f.box("tnt_sign", "black", -706.0, 0.0, 40.0, 108.0, 8.0, 700.0)
     f.text("tnt_name", TENT_NAME, -712.0, 0.0, 74.0, 26.0, (255, 236, 205), yaw=180.0)
-    # six poles and a fabric canopy with scalloped valance and a neon ridge
+    # six poles, a pitched fabric canopy with a ridge, scalloped valance, guy ropes and stakes
     for sx in (-1.0, 0.0, 1.0):
         for sy in (-1.0, 1.0):
-            f.cyl("tnt_pole", "brush", sx * 620.0, sy * 420.0, 0.0, 620.0, 6.0)
-            f.cyl("tnt_foot", "steel", sx * 620.0, sy * 420.0, 0.0, 10.0, 20.0)
-    f.box("tnt_canopy", "cream", 0.0, 0.0, 620.0, 646.0, 1480.0, 1020.0)
-    f.box("tnt_ridge", "neon_amber", 0.0, 0.0, 646.0, 660.0, 1480.0, 20.0)
+            px, py = sx * 620.0, sy * 420.0
+            f.cyl("tnt_pole", "brush", px, py, 0.0, 620.0, 6.0)
+            f.cyl("tnt_foot", "steel", px, py, 0.0, 10.0, 20.0)
+            rr = math.hypot(px, py)
+            ex, ey = px + px / rr * 280.0, py + py / rr * 280.0
+            f.bar("tnt_guy", "black", (px, py, 610.0), (ex, ey, 0.0), 0.8)
+            f.cyl("tnt_stake", "steel", ex, ey, 0.0, 22.0, 3.0)
+    f.boxc("tnt_canopy_w", "cream", -370.0, 0.0, 662.0, 748.0, 1040.0, 5.0, pitch=6.2)
+    f.boxc("tnt_canopy_e", "cream", 370.0, 0.0, 662.0, 748.0, 1040.0, 5.0, pitch=-6.2)
+    f.box("tnt_ridge", "neon_amber", 0.0, 0.0, 694.0, 708.0, 16.0, 1040.0)
     for sy in (-1.0, 1.0):
+        f.cyl("tnt_ridge_post", "brush", 0.0, sy * 510.0, 620.0, 700.0, 4.0)
         for i in range(8):
             px = -700.0 + i * 200.0
             f.box("tnt_valance", "red" if i % 2 == 0 else "cream", px, sy * 510.0, 560.0, 622.0,
@@ -745,8 +1104,7 @@ def build_tent_stage(b, cx, cy, gz, rng):
     # festoon poles round the side lawn with one span each side
     tops = []
     for px, py in ((-900.0, -800.0), (-900.0, 800.0), (900.0, -800.0), (900.0, 800.0)):
-        string_pole(f, px, py, 0.0)
-        tops.append((f.ox + px, f.oy + py, gz + 460.0))
+        tops.append((f.ox + px, f.oy + py, gz + string_pole(f, px, py, 0.0)))
     festoon(b, *tops[0], *tops[1])
     festoon(b, *tops[2], *tops[3])
     planter(f, rng, -700.0, -560.0, 0.0)
@@ -764,31 +1122,46 @@ def build_stall(f, name, accent, yaw=0.0):
     sf.box("stl_glass", "glass", 118.0, -40.0, 100.0, 220.0, 236.0, 300.0)
     for sy in (-1.0, 1.0):
         sf.box("stl_mull", "black", 118.0, -40.0 + sy * 150.0, 100.0, 220.0, 240.0, 8.0)
+    sf.box("stl_intglow", "warmstrip", 60.0, -40.0, 130.0, 210.0, 2.0, 280.0)
+    sf.box("stl_display", "steel", 95.0, -40.0, 118.0, 122.0, 30.0, 280.0)
+    for i in range(4):
+        sf.box("stl_goods", ("cream", "red", "teal", "sage")[i], 95.0, -160.0 + i * 70.0, 122.0, 142.0,
+               26.0, 30.0)
     sf.box("stl_back", "white", -190.0, -40.0, 6.0, 220.0, 40.0, 340.0)
     sf.box("stl_roof", "black", 0.0, -40.0, 220.0, 238.0, 560.0, 460.0)
     sf.box("stl_fascia", "black", 262.0, -40.0, 190.0, 222.0, 12.0, 440.0)
     sf.text("stl_name", name, 270.0, -40.0, 205.0, 18.0, (255, 236, 205))
-    # flat awning on steel posts, butted to the fascia and hanging a valance
-    sf.boxc("stl_awning", "cream", 360.0, -40.0, 246.0, 180.0, 450.0, 8.0)
+    # flat awning butted to the roof edge, stripes hanging under it, a valance and steel posts
+    sf.boxc("stl_awning", "cream", 365.0, -40.0, 242.0, 170.0, 450.0, 8.0)
     for i in range(5):
         py = -220.0 + i * 90.0
-        sf.boxc("stl_awning_stripe", accent, 360.0, -40.0 + py + 45.0, 243.0, 180.0, 88.0, 8.0)
-    for i in range(5):
-        py = -220.0 + i * 90.0
-        sf.cyl("stl_awning_post", "steel", 445.0, -40.0 + py + 45.0, 0.0, 242.0, 3.5)
-    sf.box("stl_valance", accent, 449.0, -35.0, 228.0, 244.0, 3.0, 450.0)
-    sf.box("stl_counter", "stone", 240.0, -40.0, 6.0, 100.0, 60.0, 380.0)
-    sf.box("stl_counter_top", "white", 240.0, -40.0, 100.0, 108.0, 90.0, 400.0)
+        sf.boxc("stl_awning_stripe", accent, 365.0, -40.0 + py + 45.0, 234.0, 170.0, 88.0, 8.0)
+        sf.cyl("stl_awning_post", "steel", 445.0, -40.0 + py + 45.0, 0.0, 238.0, 3.5)
+    sf.box("stl_valance", accent, 449.0, -35.0, 216.0, 230.0, 3.0, 450.0)
+    if all(k in MESH for k in ("counter300_stone", "counter300_top", "counter300_dark")):
+        sf.mesh("stl_counter", "counter300_stone", 250.0, -40.0, 6.0)
+        sf.mesh("stl_counter_top", "counter300_top", 250.0, -40.0, 6.0)
+        sf.mesh("stl_counter_dark", "counter300_dark", 250.0, -40.0, 6.0)
+    else:
+        sf.box("stl_counter", "stone", 240.0, -40.0, 6.0, 100.0, 60.0, 380.0)
+        sf.box("stl_counter_top", "white", 240.0, -40.0, 100.0, 108.0, 90.0, 400.0)
     sf.box("stl_menu", "glow_warm", 120.0, 140.0, 120.0, 200.0, 3.0, 90.0)
     for sy in (95.0, 185.0):
         sf.box("stl_menupost", "black", 120.0, sy, 6.0, 124.0, 8.0, 8.0)
-    sf.text("stl_menu_text", "MENU", 123.0, 140.0, 160.0, 10.0, (60, 38, 20))
+    sf.text("stl_menu_text", "MENU", 123.0, 140.0, 160.0, 10.0, (25, 25, 28))
     for sy in (-140.0, 0.0, 140.0):
-        sf.cyl("stl_stool", "rattan", 360.0, -40.0 + sy, 46.0, 52.0, 20.0)
-        sf.cyl("stl_stool_leg", "black", 360.0, -40.0 + sy, 6.0, 46.0, 3.0)
+        if all(k in MESH for k in ("stool_frame", "stool_seat")):
+            sf.mesh("stl_stool_frame", "stool_frame", 360.0, -40.0 + sy, 6.0, yaw=180.0)
+            sf.mesh("stl_stool", "stool_seat", 360.0, -40.0 + sy, 6.0, yaw=180.0)
+        else:
+            sf.cyl("stl_stool", "navy", 360.0, -40.0 + sy, 46.0, 52.0, 20.0)
+            sf.cyl("stl_stool_leg", "black", 360.0, -40.0 + sy, 6.0, 46.0, 3.0)
     sf.box("stl_shelf", "steel", -160.0, -40.0, 130.0, 136.0, 40.0, 280.0)
     for i in range(5):
-        sf.cyl("stl_jar", "bottle", -160.0, -150.0 + i * 55.0, 136.0, 160.0, 5.0)
+        if "bottle" in MESH:
+            sf.mesh("stl_jar", "bottle", -160.0, -150.0 + i * 55.0, 136.0)
+        else:
+            sf.cyl("stl_jar", "bottle", -160.0, -150.0 + i * 55.0, 136.0, 160.0, 5.0)
     bump("stalls")
 
 
@@ -798,9 +1171,6 @@ def build_bar(f, name, accent):
     bf.box("bar_end_a", "stone", 0.0, -260.0, 0.0, 250.0, 420.0, 24.0)
     bf.box("bar_end_b", "stone", 0.0, 260.0, 0.0, 250.0, 420.0, 24.0)
     bf.box("bar_back", "stone", -198.0, 0.0, 0.0, 250.0, 24.0, 500.0)
-    bf.box("bar_serve", "stone", 170.0, 0.0, 0.0, 100.0, 40.0, 500.0)
-    bf.box("bar_counter", "white", 185.0, 0.0, 100.0, 110.0, 110.0, 500.0)
-    bf.box("bar_led", "bulb_warm", 192.0, 0.0, 88.0, 94.0, 6.0, 480.0)
     bf.box("bar_roof", "concrete", -10.0, 0.0, 250.0, 276.0, 520.0, 580.0)
     bf.box("bar_fascia", "black", 242.0, 0.0, 222.0, 252.0, 12.0, 560.0)
     bf.box("bar_sign", "black", 253.0, 0.0, 196.0, 246.0, 8.0, 520.0)
@@ -808,16 +1178,42 @@ def build_bar(f, name, accent):
     bf.box("bar_awning", accent, 330.0, 0.0, 242.0, 250.0, 160.0, 540.0)
     for sgn in (-1.0, 1.0):
         bf.cyl("bar_awning_post", "steel", 390.0, sgn * 220.0, 0.0, 242.0, 3.5)
+    if all(k in MESH for k in ("counter500_stone", "counter500_top", "counter500_dark",
+                               "backbar500_dark", "backbar500_shelf")):
+        bf.mesh("bar_counter_stone", "counter500_stone", 200.0, 0.0, 0.0)
+        bf.mesh("bar_counter_top", "counter500_top", 200.0, 0.0, 0.0)
+        bf.mesh("bar_counter_dark", "counter500_dark", 200.0, 0.0, 0.0)
+        bf.mesh("bar_counter_brass", "counter500_brass", 200.0, 0.0, 0.0)
+        bf.mesh("bar_backbar_dark", "backbar500_dark", -175.0, 0.0, 0.0)
+        bf.mesh("bar_backbar_shelf", "backbar500_shelf", -175.0, 0.0, 0.0)
+        for zi in (61.0, 105.0, 149.0, 193.0):
+            for i in range(6):
+                key = "bottle" if (i + int(zi)) % 2 else "bottle2"
+                if key in MESH:
+                    bf.mesh("bar_bottle", key, -170.0, -170.0 + i * 68.0, zi)
+        for sy in (-90.0, 0.0, 90.0):
+            if "goblet" in MESH:
+                bf.mesh("bar_goblet", "goblet", 200.0, sy, 109.0)
+        if "bottle" in MESH:
+            bf.mesh("bar_bottle_top", "bottle", 214.0, -40.0, 109.0)
+    else:
+        bf.box("bar_serve", "stone", 170.0, 0.0, 0.0, 100.0, 40.0, 500.0)
+        bf.box("bar_counter", "white", 185.0, 0.0, 100.0, 110.0, 110.0, 500.0)
+        bf.box("bar_led", "bulb_warm", 192.0, 0.0, 88.0, 94.0, 6.0, 480.0)
+        bf.box("bar_cabinet", "darkmetal", -160.0, 0.0, 0.0, 85.0, 70.0, 460.0)
+        bf.box("bar_worktop", "white", -160.0, 0.0, 85.0, 95.0, 90.0, 480.0)
+        bf.box("bar_glassback", "glass", -183.0, 0.0, 96.0, 235.0, 2.0, 460.0)
+        for zi in (105.0, 160.0, 215.0):
+            bf.box("bar_shelf", "darkmetal", -165.0, 0.0, zi, zi + 6.0, 30.0, 420.0)
+            for i in range(6):
+                bf.cyl("bar_bottle", "bottle", -165.0, -175.0 + i * 70.0, zi + 6.0, zi + 30.0, 4.6)
     for sy in (-180.0, -60.0, 60.0, 180.0):
-        bf.cyl("bar_stool", "rattan", 310.0, sy, 46.0, 52.0, 20.0)
-        bf.cyl("bar_stool_leg", "black", 310.0, sy, 0.0, 46.0, 3.0)
-    bf.box("bar_cabinet", "darkmetal", -160.0, 0.0, 0.0, 85.0, 70.0, 460.0)
-    bf.box("bar_worktop", "white", -160.0, 0.0, 85.0, 95.0, 90.0, 480.0)
-    bf.box("bar_glassback", "glass", -183.0, 0.0, 96.0, 235.0, 2.0, 460.0)
-    for zi in (105.0, 160.0, 215.0):
-        bf.box("bar_shelf", "darkmetal", -165.0, 0.0, zi, zi + 6.0, 30.0, 420.0)
-        for i in range(6):
-            bf.cyl("bar_bottle", "bottle", -165.0, -175.0 + i * 70.0, zi + 6.0, zi + 30.0, 4.6)
+        if all(k in MESH for k in ("stool_frame", "stool_seat")):
+            bf.mesh("bar_stool_frame", "stool_frame", 300.0, sy, 0.0, yaw=180.0)
+            bf.mesh("bar_stool", "stool_seat", 300.0, sy, 0.0, yaw=180.0)
+        else:
+            bf.cyl("bar_stool", "navy", 310.0, sy, 46.0, 52.0, 20.0)
+            bf.cyl("bar_stool_leg", "black", 310.0, sy, 0.0, 46.0, 3.0)
     bf.box("bar_backled", "bulb_warm", -170.0, 0.0, 243.0, 248.0, 26.0, 460.0)
     bf.light("bar_light", 330.0, 0.0, 230.0, 60.0, 900.0)
     bump("bars")
@@ -831,16 +1227,32 @@ def build_entrance(b, cx, cy, gz, rng):
     f.box("gate_court", "pave", 0.0, 0.0, 2.0, 10.0, 2000.0, 900.0)
     f.box("gate_edge_n", "stone", 0.0, 450.0, 2.0, 16.0, 2000.0, 14.0)
     f.box("gate_edge_s", "stone", 0.0, -450.0, 2.0, 16.0, 2000.0, 14.0)
+    # paved throats join the court to the fence gates (there used to be a 50 cm turf strip
+    # between them) with a steel nosing at the step down to the entry aprons
+    log("fixed: gate court joined to the entry aprons (a 50 cm turf strip used to split them)")
+    for sx in (-1.0, 1.0):
+        f.box("gate_throat", "pave", sx * 800.0, -475.0, 2.0, 10.0, 760.0, 50.0)
+        f.box("gate_step_nose", "steel", sx * 800.0, -503.0, 2.0, 12.0, 760.0, 6.0)
     # two pylons and a truss beam with the festival name on both faces
     for sx in (-1.0, 1.0):
         f.box("arch_foot", "concrete", sx * 700.0, 0.0, -6.0, 10.0, 220.0, 220.0)
-        f.box("arch_pylon", "white", sx * 700.0, 0.0, 8.0, 850.0, 160.0, 160.0)
+        f.box("arch_collar", "darkmetal", sx * 700.0, 0.0, 10.0, 24.0, 180.0, 180.0)
+        f.box("arch_pylon", "white", sx * 700.0, 0.0, 22.0, 850.0, 160.0, 160.0)
         f.box("arch_pylon_band", "darkmetal", sx * 700.0, 0.0, 700.0, 730.0, 170.0, 170.0)
+        f.box("arch_pylon_cap", "darkmetal", sx * 700.0, 0.0, 850.0, 864.0, 172.0, 172.0)
         f.box("arch_neon", "neon_cyan", sx * 700.0 - sx * 82.0, 0.0, 60.0, 680.0, 3.0, 10.0)
-        planter(f, rng, sx * 700.0, 260.0, 0.0)
+        planter(f, rng, sx * 700.0, 260.0, 10.0)
     f.box("arch_beam", "black", 0.0, 0.0, 848.0, 1050.0, 1540.0, 120.0)
     f.box("arch_beam_neon", "neon_pink", 0.0, -62.0, 880.0, 892.0, 1500.0, 3.0)
     f.box("arch_beam_neon_b", "neon_pink", 0.0, 62.0, 880.0, 892.0, 1500.0, 3.0)
+    for i in range(14):                      # warm bulb row along the beam's soffit
+        px = -650.0 + i * 100.0
+        for sy in (-64.0, 64.0):
+            if "bulb" in MESH and "bulb_holder" in MESH:
+                f.mesh("arch_bulb_hold", "bulb_holder", px, sy, 848.0, mats=["darkmetal"])
+                f.mesh("arch_bulb", "bulb", px, sy, 846.0, mats=["bulb_warm"])
+            else:
+                f.ell("arch_bulb", "bulb_warm", px, sy, 840.0, 3.6, 3.6, 5.0)
     f.text("arch_name", FEST_NAME, 0.0, -66.0, 968.0, 44.0, (255, 240, 220), yaw=270.0)
     f.text("arch_name_b", FEST_NAME, 0.0, 66.0, 968.0, 44.0, (255, 240, 220), yaw=90.0)
     f.text("arch_sub", "RING 3  -  THREE DAYS", 0.0, -66.0, 890.0, 18.0, (255, 220, 235), yaw=270.0)
@@ -850,6 +1262,8 @@ def build_entrance(b, cx, cy, gz, rng):
         bf.box("tix_slab", "concrete", 0.0, 0.0, -4.0, 8.0, 300.0, 260.0)
         bf.box("tix_base", "white", 0.0, 0.0, 8.0, 92.0, 280.0, 240.0)
         bf.box("tix_glass", "glass", 0.0, 0.0, 92.0, 212.0, 260.0, 220.0)
+        bf.box("tix_glow", "warmstrip", 0.0, 100.0, 100.0, 200.0, 180.0, 2.0)
+        bf.box("tix_counter", "marble", 0.0, -95.0, 92.0, 102.0, 220.0, 26.0)
         bf.box("tix_roof", "black", 0.0, 0.0, 212.0, 230.0, 320.0, 280.0)
         bf.box("tix_sign", "black", 0.0, -122.0, 230.0, 290.0, 280.0, 10.0)
         bf.text("tix_name", "TICKETS", 0.0, -129.0, 260.0, 16.0, (255, 220, 170), yaw=270.0)
@@ -863,10 +1277,10 @@ def build_entrance(b, cx, cy, gz, rng):
     mf.box("mq_face", "cream", 0.0, -14.0, 570.0, 890.0, 680.0, 2.0)
     mf.box("mq_trim_top", "neon_amber", 0.0, 0.0, 900.0, 916.0, 720.0, 30.0)
     mf.box("mq_trim_bot", "neon_amber", 0.0, 0.0, 544.0, 560.0, 720.0, 30.0)
-    mf.text("mq_name", FEST_NAME, 0.0, -16.0, 810.0, 20.0, (120, 20, 20), yaw=270.0)
-    mf.text("mq_line1", "MEADOWLINE  +  GLASSWING", 0.0, -16.0, 740.0, 13.0, (120, 20, 20), yaw=270.0)
-    mf.text("mq_line2", "+  PALM STATIC  +  VELVET COMET", 0.0, -16.0, 690.0, 13.0, (120, 20, 20), yaw=270.0)
-    mf.text("mq_line3", "GATES AT NOON", 0.0, -16.0, 630.0, 13.0, (120, 20, 20), yaw=270.0)
+    mf.text("mq_name", FEST_NAME, 0.0, -16.0, 810.0, 20.0, (28, 28, 32), yaw=270.0)
+    mf.text("mq_line1", "MEADOWLINE  +  GLASSWING", 0.0, -16.0, 740.0, 13.0, (28, 28, 32), yaw=270.0)
+    mf.text("mq_line2", "+  PALM STATIC  +  VELVET COMET", 0.0, -16.0, 690.0, 13.0, (28, 28, 32), yaw=270.0)
+    mf.text("mq_line3", "GATES AT NOON", 0.0, -16.0, 630.0, 13.0, (28, 28, 32), yaw=270.0)
     bump("entrance arches")
 
 
@@ -881,7 +1295,10 @@ def build_ground(b, cx, cy, gz):
     b.box("lot_aisle", "pave", cx, cy - 875.0, pad + 0.4, 600.0, 4150.0, 0.8)
     b.box("lot_cross", "pave", cx, cy - 2300.0, pad + 1.2, 5600.0, 400.0, 0.8)
     for ex in (-1.0, 1.0):
-        b.box("lot_edge", "kerb", cx + ex * 310.0, cy - 1100.0, pad + 0.4, 12.0, 4600.0, 3.0)
+        b.box("lot_edge", "kerb", cx + ex * 306.0, cy - 1100.0, pad + 0.4, 12.0, 4600.0, 3.0)
+        b.box("lot_aisle_band", "stone", cx + ex * 270.0, cy - 875.0, pad + 1.05, 16.0, 4150.0, 0.5)
+    for i in range(8):
+        b.box("lot_aisle_crossband", "stone", cx, cy - 2900.0 + i * 520.0, pad + 1.05, 560.0, 10.0, 0.5)
     for i, ay in enumerate((-2900.0, -2300.0, -1700.0, -1100.0, -500.0, 100.0, 700.0, 1300.0)):
         bollard(Frame(b, cx + 380.0, cy + ay, pad, 0.0), 0.0, 0.0, 0.0)
         bollard(Frame(b, cx - 380.0, cy + ay, pad, 0.0), 0.0, 0.0, 0.0)
@@ -923,8 +1340,7 @@ def build_festival(b, cx, cy, gz, rng, district, block):
     for ex in (-1100.0, 1100.0):
         tops = []
         for py in (1500.0, 700.0, -100.0, -900.0):
-            string_pole(lot, ex, py, 0.0)
-            tops.append((cx + ex, cy + py, pad + 460.0))
+            tops.append((cx + ex, cy + py, pad + string_pole(lot, ex, py, 0.0)))
         for a, c in zip(tops, tops[1:]):
             festoon(b, *a, *c)
     # lanterns along the cross walk
@@ -938,19 +1354,32 @@ def build_festival(b, cx, cy, gz, rng, district, block):
     rf.box("wc_walls", "white", 0.0, 0.0, 6.0, 280.0, 660.0, 460.0)
     rf.box("wc_band", "black", 0.0, 0.0, 240.0, 258.0, 670.0, 470.0)
     rf.box("wc_roof", "black", 0.0, 0.0, 280.0, 296.0, 700.0, 500.0)
-    rf.box("wc_door", "steel", 150.0, 233.0, 6.0, 216.0, 110.0, 6.0)
-    rf.box("wc_door_glow", "warmstrip", 150.0, 236.0, 216.0, 226.0, 110.0, 4.0)
+    rf.box("wc_roof_cap", "stone", 0.0, 0.0, 296.0, 304.0, 720.0, 520.0)
+    for sx in (-150.0, 150.0):
+        rf.box("wc_door_frame", "black", sx, 232.0, 6.0, 220.0, 126.0, 8.0)
+        rf.box("wc_door", "steel", sx, 234.0, 8.0, 214.0, 110.0, 6.0)
+        rf.box("wc_door_glow", "warmstrip", sx, 237.0, 214.0, 224.0, 110.0, 4.0)
+        rf.cyl("wc_down", "darkmetal", sx, 240.0, 268.0, 280.0, 12.0)
+        rf.cyl("wc_down_lens", "bulb_warm", sx, 240.0, 264.0, 268.0, 8.0)
+    rf.box("wc_sign_panel", "black", 0.0, 233.0, 250.0, 278.0, 260.0, 6.0)
+    rf.text("wc_sign", "RESTROOMS", 0.0, 237.0, 264.0, 10.0, (235, 235, 235), yaw=90.0)
     rf.box("wc_vent", "steel", -180.0, 0.0, 296.0, 340.0, 60.0, 60.0)
-    rf.text("wc_sign", "RESTROOMS", 0.0, 236.0, 262.0, 10.0, (220, 220, 220), yaw=90.0)
+    for i in range(4):
+        rf.box("wc_vent_slat", "darkmetal", -180.0, 0.0, 308.0 + i * 8.0, 312.0 + i * 8.0, 58.0, 62.0)
     wf2 = Frame(b, cx + 2200.0, cy - 3300.0, pad, 0.0)
     wf2.box("h2o_slab", "pave", 0.0, 0.0, 2.0, 10.0, 500.0, 300.0)
     wf2.box("h2o_body", "steel", 0.0, 0.0, 10.0, 220.0, 420.0, 120.0)
     wf2.box("h2o_face", "glass", 0.0, 62.0, 60.0, 180.0, 380.0, 3.0)
+    wf2.box("h2o_mirror", "steel", 0.0, 64.5, 100.0, 170.0, 360.0, 2.0)
+    wf2.box("h2o_header", "black", 0.0, 58.0, 220.0, 252.0, 420.0, 12.0)
+    wf2.box("h2o_trough", "marble", 0.0, 96.0, 10.0, 28.0, 430.0, 30.0)
     for i in range(4):
-        wf2.cyl("h2o_tap", "brush", -150.0 + i * 100.0, 80.0, 10.0, 90.0, 3.0)
-        wf2.cyl("h2o_basin", "white", -150.0 + i * 100.0, 110.0, 10.0, 24.0, 22.0)
-    wf2.box("h2o_strip", "glow_warm", 0.0, 64.0, 190.0, 200.0, 380.0, 2.0)
-    wf2.text("h2o_sign", "WATER", 0.0, 66.0, 240.0, 14.0, (200, 230, 255), yaw=90.0)
+        wf2.cyl("h2o_tap", "brush", -150.0 + i * 100.0, 84.0, 44.0, 92.0, 3.0)
+        wf2.cyl("h2o_tap_head", "steel", -150.0 + i * 100.0, 84.0, 92.0, 98.0, 5.0)
+        wf2.cyl("h2o_basin", "white", -150.0 + i * 100.0, 104.0, 28.0, 44.0, 22.0)
+        wf2.cyl("h2o_drain", "darkmetal", -150.0 + i * 100.0, 104.0, 44.0, 45.0, 4.0)
+    wf2.box("h2o_strip", "glow_warm", 0.0, 65.0, 186.0, 192.0, 380.0, 2.0)
+    wf2.text("h2o_sign", "WATER", 0.0, 68.0, 236.0, 14.0, (200, 230, 255), yaw=90.0)
     bump("amenities")
     # entrance arch, gate court, booths, marquee
     build_entrance(b, cx, cy, pad, rng)
@@ -968,11 +1397,13 @@ def build_festival(b, cx, cy, gz, rng, district, block):
     hedge(b, cx - E + 150.0, cy + SITE_HY - 150.0, cx + E - 150.0, cy + SITE_HY - 150.0, pad)
     hedge(b, cx - E + 150.0, cy - SITE_HY + 150.0, cx - E + 150.0, cy + SITE_HY - 150.0, pad)
     hedge(b, cx + E - 150.0, cy - SITE_HY + 150.0, cx + E - 150.0, cy + SITE_HY - 150.0, pad)
-    # corner trees on the grass (outside the turf, standing on the grass top)
-    for i, (tx, ty) in enumerate(((-GRASS_HALF + 700.0, GRASS_HALF - 700.0),
-                                  (GRASS_HALF - 700.0, GRASS_HALF - 700.0),
-                                  (-GRASS_HALF + 700.0, -GRASS_HALF + 700.0),
-                                  (GRASS_HALF - 700.0, -GRASS_HALF + 700.0))):
+    # corner trees on the grass ring, clear of the fence (they used to stand exactly on the
+    # fence line: moved 35 m out, still 3.5 m inside the grass edge and the block)
+    log("moved: 4 corner trees 35 m out onto the grass ring (they stood exactly on the fence line)")
+    for i, (tx, ty) in enumerate(((-GRASS_HALF + 350.0, GRASS_HALF - 350.0),
+                                  (GRASS_HALF - 350.0, GRASS_HALF - 350.0),
+                                  (-GRASS_HALF + 350.0, -GRASS_HALF + 350.0),
+                                  (GRASS_HALF - 350.0, -GRASS_HALF + 350.0))):
         tree(Frame(b, 0.0, 0.0, 0.0, 0.0).sub(cx + tx, cy + ty, 0.0, gz + 2.0),
              rng, 0.0, 0.0, 0.0, s=0.9 + 0.1 * (i % 3))
     planter(lot, rng, -900.0, -3150.0, 0.0)
@@ -999,7 +1430,7 @@ def candidate_blocks():
     return out
 
 
-def try_block(b, clear, district, block):
+def try_block(clear, district, block):
     """Try the block as the festival site. Returns (cx, cy, gz) or None."""
     x0, x1, y0, y1 = OP.block(block)
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
@@ -1022,8 +1453,8 @@ def try_block(b, clear, district, block):
            (cx, cy + 3000.0), (cx + 2300.0, cy - 300.0), (cx, cy - 3400.0),
            (cx - 2800.0, cy - 1800.0), (cx + 2800.0, cy + 700.0),
            (cx - 800.0, cy - 4175.0), (cx + 800.0, cy - 4175.0),
-           (cx - GRASS_HALF + 700.0, cy + GRASS_HALF - 700.0),
-           (cx + GRASS_HALF - 700.0, cy - GRASS_HALF + 700.0)]
+           (cx - GRASS_HALF + 350.0, cy + GRASS_HALF - 350.0),
+           (cx + GRASS_HALF - 350.0, cy - GRASS_HALF + 350.0)]
     zs = []
     for (qx, qy) in pts:
         z = land(clear, qx, qy)
@@ -1046,6 +1477,7 @@ def try_block(b, clear, district, block):
 # ------------------------------------------------------------------ run
 def run():
     load_materials()            # before anything is destroyed: a missing material stops the run
+    load_meshes()               # optional kit meshes, also before anything is destroyed
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
@@ -1056,7 +1488,7 @@ def run():
     placed = None
     for district, block in candidate_blocks():
         rng = random.Random(OP.seed("pfgx-" + block))
-        at = try_block(master, clear, district, block)
+        at = try_block(clear, district, block)
         if at is None:
             SKIPPED.append(f"{block} ({district})")
             continue
