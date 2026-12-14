@@ -71,15 +71,50 @@ before it is built; real dry ground is verified by the sampling above, so
 allow_water only waives city_clear's coarse bay-water plan rectangles (the
 beach_far_coast.py / cl_bay_drive.py precedent for dry land inside them).
 Instanced: one ISM actor per part+material. New flat materials (grey deck
-tones, coral train/carriage accent, candy pink) go in
-/Game/City/Paradise/BoardwalkRides; every reused mesh/material path was
-verified under unreal/Content/ on this branch.
+tones, coral train/carriage accent, candy pink) go in this job's own folder,
+/Game/Jobs/par_boardwalk_rides (merge gate 5); every reused mesh/material path
+was verified under unreal/Content/ on this branch.
+
+Photoreal pass (job 695 `pass_par_boardwalk_rides`, edits this script in place,
+same pbrdx_ prefix and actor folder; every placement kept unless listed here):
+- new assets moved from /Game/City/Paradise/BoardwalkRides to
+  /Game/Jobs/par_boardwalk_rides (merge gate rule 5/7).
+- the boardwalk lamps are the bay's real tapered pole set (SM_LampX_Base, Foot,
+  Pole, Collar, Cap in M_Bay_LampPole) under the lit globe, not stacked cylinders;
+  the bollards use the same real pole and a real lathed bulb.
+- every festoon, arch, crown-rim, drop-tower finial and bollard bulb is the kit's
+  lathed SM_Hbcx_Bulb instead of a scaled sphere.
+- the two boardwalk cafe tables and their four chairs are the downtown kit's real
+  SM_Hrtx_DtableTop / DtablePed / DchairFabric / DchairSteel on the same centres;
+  the cups sit on the real table top (78), not the old box top (80).
+- the swing ride's flat cone canopy is the kit's lathed 12-sided SM_Hbcx_Canopy,
+  scaled to the same 11 m diameter; its base is seated on the crown.
+- the booth and ticket windows and the candy display case are real 3 cm glass
+  SM_Pskx_Pane panes in SM_Pskx_Mullion frames with a warm interior glow strip
+  (the old single glass boxes read as one flat sheet); the candy counter's
+  bottles are the real SM_Pskx_Bottle.
+- the coaster's running rails are round steel tube (cylinder segments) on the
+  existing spine box with cross ties and a chain-lift run; the station gets
+  boarding stanchions with a belt and a tactile edge strip.
+- stall, booth and kiosk sign boards are the kit's real SM_Hbcx_SignPanel plate;
+  the ticket lettering moved from 16 cm off the old box to 6 cm off the plate.
+- the stall, candy and ticket signs and the stall lanterns were half buried in
+  their valance/roof boxes; they now hang under them (their lettering moved with
+  them), and the arch bulbs, which floated above the beam, hang under it.
+- the drop tower gets brake fins, a haul cable and a top pulley block; the
+  swing mast gets steel band collars.
+- the entry arch posts are the kit's turned SM_Hbcx_Post and its beam is a real
+  sign plate; the coral and candy materials are brightened (the old coral read
+  brown at dusk).
+No browns, no people, invented names unchanged. There is no coaster-rail,
+swing-seat or drop-carriage mesh in Content (checked), so those assembled
+pieces keep their primitive construction, tightened as above.
 
 Run in the live editor (PC session only):
     py "Scripts/par_boardwalk_rides.py"
 Log: par_boardwalk_rides.txt next to this script. Never saves. Safe to re-run.
 Units are cm, z is up. Bay water z -3750 (tower_city_bay.WZ).
-Model: Muse Ember 1.1 Free
+Model: Muse Ember 1.1 Free (job 660 original); pass by SubQ Savant 1.4 Free (job 695)
 """
 
 import math
@@ -106,7 +141,7 @@ tools = unreal.AssetToolsHelpers.get_asset_tools()
 
 P = "pbrdx_"
 FOLDER = "City/Paradise/BoardwalkRides"
-GAME = "/Game/City/Paradise/BoardwalkRides"
+GAME = "/Game/Jobs/par_boardwalk_rides"   # new assets only ever go in this job's own folder (merge gate 5)
 LOG_PATH = os.path.splitext(os.path.abspath(__file__))[0] + ".txt" if "__file__" in globals() else None
 
 CUBE = "/Engine/BasicShapes/Cube"
@@ -130,6 +165,7 @@ PAD_BAND = (-3770.0, -3680.0)
 HOUSE_KEEP = 3000.0
 
 # Reused assets (every path verified under unreal/Content/ on this branch).
+# Nothing from the tower/office folders is ever named here (merge gate rule 4).
 REUSED = {
     "white": "/Game/City/Plazas/M_PLZ_White",
     "steel": "/Game/City/Plazas/M_PLZ_Steel",
@@ -138,20 +174,28 @@ REUSED = {
     "darkmetal": "/Game/City/Plazas/M_PLZ_DarkMetal",
     "concrete": "/Game/City/Plazas/M_PLZ_Concrete",
     "glass": "/Game/Bay/MI_Bay_GlassTeal",
-    "soil": "/Game/City/Furniture/M_Furn_Soil",
+    "soil": "/Game/City/Plazas/M_PLZ_Soil",
     "teal": "/Game/City/StreetLife/M_Lifex_AwningTeal",
     "redawn": "/Game/City/Storefronts/M_SF_AwningRed",
-    "glowwarm": "/Game/City/Signage/M_SGN_GlowWarm",
+    "glowwhite": "/Game/City/Signage/M_SGN_GlowWhite",
     "bulb": "/Game/City/StreetLife/M_Lifex_BulbWarm",
-    "benchslat": "/Game/Bay/ParkDetail/M_ParkX_BenchSlat",
+    "benchslat": "/Game/City/Plazas/M_PLZ_Concrete",
     "benchmetal": "/Game/Bay/ParkDetail/M_ParkX_BlackMetal",
     "sand": "/Game/Bay/M_Bay_Sand",
     "pave": "/Game/Bay/MI_Bay_PaveLight",
     "paint_blue": "/Game/City/Traffic/M_Traf_Paint_blue",
     "paint_red": "/Game/City/Traffic/M_Traf_Paint_red",
     "paint_white": "/Game/City/Traffic/M_Traf_Paint_white",
-    "paint_champagne": "/Game/City/Traffic/M_Traf_Paint_champagne",
     "paint_graphite": "/Game/City/Traffic/M_Traf_Paint_graphite",
+    # Real kit materials for the real kit meshes added by this pass.
+    "lamp_pole": "/Game/Bay/M_Bay_LampPole",
+    "cushion": "/Game/City/Hangout/Downtown/M_Hrtx_FabricLight",
+    "canvas_teal": "/Game/City/Hangout/BeachClub/M_Hbcx_CanvasTeal",
+    "canvas_white": "/Game/City/Hangout/BeachClub/M_Hbcx_CanvasWhite",
+    "ledwarm": "/Game/City/Paradise/SkyPools/M_Pskx_GlowWarm",
+    "poolglass": "/Game/City/Paradise/SkyPools/M_Pskx_Glass",
+    "whitestone": "/Game/City/Paradise/SkyPools/M_Pskx_WhiteStone",
+    "bottleclear": "/Game/City/Paradise/SkyPools/M_Pskx_BottleClear",
 }
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
@@ -159,6 +203,37 @@ BENCH_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"    # 180 long y, 9 deep x,
 BENCH_BACK = "/Game/Bay/ParkDetail/SM_ParkX_SlatBack"    # 180 long y, 3 deep x, 8 tall z, centred
 BENCH_BAR = "/Game/Bay/ParkDetail/SM_ParkX_Bar"          # 100 x 100 x 100 chamfered bar, centred
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Real kit meshes (existing assets only; sizes from the builders that make them:
+# hang_beach_club.py, par_infinity_pools.py, par_palm_courtyards.py).
+BEACH = "/Game/City/Hangout/BeachClub/"
+SKY = "/Game/City/Paradise/SkyPools/"
+DOWN = "/Game/City/Hangout/Downtown/"
+LAMPS = "/Game/Bay/LampsDetail/"
+MESHES = {
+    "bulb": BEACH + "SM_Hbcx_Bulb",            # lathed festoon bulb, 7 x 12, centred
+    "canopy": BEACH + "SM_Hbcx_Canopy",        # lathed 12-sided umbrella canopy, r 220, 40 tall, pivot base
+    "signpanel": BEACH + "SM_Hbcx_SignPanel",  # 4 thick x 500 long x 35 tall plate, centred
+    "post": BEACH + "SM_Hbcx_Post",            # lathed post, 100 tall, pivot at its base
+    "disc": BEACH + "SM_Hbcx_Disc",            # lathed disc, 92 across, 7 tall, pivot at its base
+    "cushion_sq": BEACH + "SM_Hbcx_CushionSq", # chamfered 30 x 30 x 10 cushion
+    "pane": SKY + "SM_Pskx_Pane",              # glass 100 long x 3 thick x 100 tall, centred
+    "mullion": SKY + "SM_Pskx_Mullion",        # 10 x 8 cm section, 100 tall, centred
+    "led": SKY + "SM_Pskx_Led",                # 100 long lit strip
+    "bottle": SKY + "SM_Pskx_Bottle",          # 32 cm lathed bottle, pivot at the base
+    "lamp_base": LAMPS + "SM_LampX_Base",      # 90 x 90 plate, 16 tall, pivot base
+    "lamp_foot": LAMPS + "SM_LampX_Foot",      # 34 tall flare, pivot base
+    "lamp_pole": LAMPS + "SM_LampX_Pole",      # 800 tall tapered pole, pivot base
+    "lamp_collar": LAMPS + "SM_LampX_Collar",  # 22 tall collar
+    "lamp_cap": LAMPS + "SM_LampX_Cap",        # 6.8 tall cap
+    "table_top": DOWN + "SM_Hrtx_DtableTop",   # round cafe top r 58, top at z 78
+    "table_ped": DOWN + "SM_Hrtx_DtablePed",
+    "chair_fabric": DOWN + "SM_Hrtx_DchairFabric",  # cafe chair, base z 0, faces +x
+    "chair_steel": DOWN + "SM_Hrtx_DchairSteel",
+    "planter_stone": SKY + "SM_Pskx_PlanterStone",  # 95 cm square, 52 tall
+    "planter_cope": SKY + "SM_Pskx_PlanterCope",
+    "planter_soil": SKY + "SM_Pskx_PlanterSoil",
+}
 
 L = []
 CNT = {}
@@ -407,6 +482,18 @@ class Frame:
                          yaw=yaw, pitch=pitch, sx=(ln + elong) / 100.0,
                          sy=width / 100.0, sz=thick / 100.0), shadow)
 
+    def mesh(self, key, mesh, mat_key, lx, ly, lz, yaw=0.0, pitch=0.0, roll=0.0,
+             s=1.0, sx=None, sy=None, sz=None, shadow=True):
+        """A real kit mesh at a local point (its pivot as the kit builder documents).
+        One mesh + one material per key, like every other Batch part."""
+        sx = s if sx is None else sx
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        x, y = self.pt(lx, ly)
+        self.b.add(key, mesh, MAT[mat_key] if mat_key else None,
+                   xform(x, y, self.oz + lz, yaw=self.yaw + yaw, pitch=pitch, roll=roll,
+                         sx=sx, sy=sy, sz=sz), shadow)
+
 
 def add_text(f, label, text, lx, ly, lz, face_deg, size):
     """face_deg is the local direction the lettering faces: 0 = +lx (inland),
@@ -473,10 +560,13 @@ def build_materials():
     MAT["deck_a"] = make_mat("M_Pbrdx_DeckA", (0.32, 0.33, 0.34), rough=0.85)
     MAT["deck_b"] = make_mat("M_Pbrdx_DeckB", (0.24, 0.25, 0.27), rough=0.85)
     MAT["deck_dark"] = make_mat("M_Pbrdx_DeckDark", (0.07, 0.07, 0.08), rough=0.9, metal=0.2)
-    MAT["coral"] = make_mat("M_Pbrdx_Coral", (0.52, 0.15, 0.10), rough=0.55)
-    MAT["pink"] = make_mat("M_Pbrdx_CandyPink", (0.60, 0.20, 0.34), rough=0.6)
-    bump("materials_made", 5)
-    log(f"materials: {CNT.get('materials_reused', 0)} reused from main, 5 made in {GAME}")
+    # Bright coral, not the old dark brick tone that read brown at dusk.
+    MAT["coral"] = make_mat("M_Pbrdx_Coral", (0.80, 0.22, 0.16), rough=0.45)
+    MAT["pink"] = make_mat("M_Pbrdx_CandyPink", (0.80, 0.30, 0.46), rough=0.5)
+    # Frosted lit glass for display cases and windows (emissive, so it reads lit at night).
+    MAT["litglass"] = make_mat("M_Pbrdx_LitGlass", (0.58, 0.70, 0.72), rough=0.16, emit=0.55)
+    bump("materials_made", 6)
+    log(f"materials: {CNT.get('materials_reused', 0)} reused from main, 6 made in {GAME}")
 
 
 # ------------------------------------------------------------------ site search
@@ -519,7 +609,9 @@ def far_candidates():
         r = 26000.0
         while r <= 76000.0:
             rs.append(r)
-            zs.append(CLEAR.ground(r * ca, r * sa))
+            # Trace from just over the coast's head height, never from the sky
+            # (RULES checklist 3): a sky trace can stop on a roof or a slab.
+            zs.append(CLEAR.ground(r * ca, r * sa, WZ + 2000.0))
             r += 1500.0
 
         def dry(z):
@@ -558,7 +650,7 @@ def check_candidate(cand):
     """(True, deck_top, glo, ghi) when a strip at cand fits, else (False, reason)."""
     kind, ox, oy, yaw, label = cand
     pts = footprint_points(cand)
-    z_top = -3400.0 if kind == "pad" else 60000.0
+    z_top = -3400.0 if kind == "pad" else WZ + 2000.0
     zs = []
     for (x, y) in pts:
         z = CLEAR.ground(x, y, z_top)
@@ -626,7 +718,8 @@ def check_candidate(cand):
 
 def claim_strip(cand, deck):
     kind, ox, oy, yaw, _label = cand
-    b = world_aabb(ox, oy, yaw, 0.0, LX1, -HALF, HALF, deck - 300.0, deck + 2850.0)
+    lx0 = -760.0 if kind == "far" else 0.0     # the beach apron in front is this job's too
+    b = world_aabb(ox, oy, yaw, lx0, LX1, -HALF, HALF, deck - 300.0, deck + 2850.0)
     CLEAR.claim(b[0], b[1], b[2], b[3], b[4], b[5])
 
 
@@ -639,6 +732,10 @@ def build_deck(f, glo, kind):
     base_lz = (glo - 180.0) - f.oz
     # Stone plinth terrace: top at lz -34, under the substrate (no coplanar tops).
     f.boxr("plinth", "concrete", -10.0, LX1 + 10.0, -HALF - 10.0, HALF + 10.0, base_lz, -34.0)
+    # Coping course on the beach face and a dark shadow reveal, so the plinth
+    # reads as built stonework instead of one poured block.
+    f.boxr("plinth_coping", "stone", -16.0, -10.0, -HALF - 6.0, HALF + 6.0, -46.0, -34.0)
+    f.boxr("plinth_shadow", "deck_dark", -11.0, -9.0, -HALF, HALF, -120.0, -110.0, shadow=False)
     # Dark substrate, inset 8 cm, with steel fascia on the front and ends.
     f.boxr("substrate", "deck_dark", 8.0, LX1 - 8.0, -HALF + 8.0, HALF - 8.0, -34.0, -9.0, shadow=False)
     f.boxr("fascia_front", "deck_dark", 0.0, 8.0, -HALF, HALF, -34.0, -9.0)
@@ -663,6 +760,10 @@ def build_deck(f, glo, kind):
             cur = end
             seg_i += 1
             flen = 900.0
+    # Last edge board: the 23 rows above end at lx 689, leaving 11 cm of
+    # substrate bare before the paving starts at 702.
+    f.boxr("plank_edge", "deck_b", 690.0, 700.0, -HALF, HALF, -9.0, 0.0, shadow=False)
+    bump("planks")
     # Midway paving slabs lx 700..3800, segments along ly with 2 cm gaps.
     ly = -HALF
     seg_i = 0
@@ -680,15 +781,21 @@ def build_deck(f, glo, kind):
         while ly < HALF - 1.0:
             end = min(HALF, ly + 475.0)
             wx, wy = f.pt(-380.0, (ly + end) / 2.0)
-            gz = CLEAR.ground(wx, wy)
+            gz = CLEAR.ground(wx, wy, f.oz + 500.0)   # just above the strip, never from the sky
             if gz is None:
                 bump("sand_skipped_no_ground")
             elif gz + 3.0 > f.oz - 25.0:
                 bump("sand_skipped_high")
             else:
-                f.boxr("sand", "sand", -750.0, -12.0, ly + 1.0, end - 1.0,
-                       (gz - 35.0) - f.oz, (gz + 3.0) - f.oz, shadow=False)
-                bump("sand_segments")
+                b = world_aabb(f.ox, f.oy, f.yaw, -750.0, -12.0, ly + 1.0, end - 1.0,
+                               gz - 35.0, gz + 3.0)
+                if not CLEAR.is_clear(b[0], b[1], b[2], b[3], b[4], b[5], margin=0.0,
+                                      what=f"beach apron ly {ly:.0f}..{end:.0f}"):
+                    bump("sand_skipped_blocked")
+                else:
+                    f.boxr("sand", "sand", -750.0, -12.0, ly + 1.0, end - 1.0,
+                           (gz - 35.0) - f.oz, (gz + 3.0) - f.oz, shadow=False)
+                    bump("sand_segments")
             ly = end
     log(f"deck: plinth terrace lx -10..{LX1 + 10:.0f} x ly {2 * HALF:.0f} from lz {base_lz:.0f} "
         f"to -34, boardwalk planks lx 0..700, midway paving lx 700..{LX1:.0f}, top lz 0")
@@ -698,7 +805,8 @@ def build_deck(f, glo, kind):
 def rail_x(f, lx0, lx1, ly):
     n = max(1, int(round((lx1 - lx0) / 180.0)))
     for i in range(n + 1):
-        f.cylv("rail_post", "steel", lx0 + (lx1 - lx0) * i / n, ly, 0.0, 105.0, 4.0)
+        f.mesh("rail_post", MESHES["post"], "steel", lx0 + (lx1 - lx0) * i / n, ly, 0.0,
+               sx=0.9, sy=0.9, sz=1.05)
     f.boxr("rail_top", "steel", lx0, lx1, ly - 3.5, ly + 3.5, 105.0, 112.0)
     f.boxr("rail_mid", "steel", lx0, lx1, ly - 3.0, ly + 3.0, 55.0, 61.0)
     bump("rail_posts", n + 1)
@@ -707,7 +815,8 @@ def rail_x(f, lx0, lx1, ly):
 def rail_y(f, ly0, ly1, lx):
     n = max(1, int(round((ly1 - ly0) / 180.0)))
     for i in range(n + 1):
-        f.cylv("rail_post", "steel", lx, ly0 + (ly1 - ly0) * i / n, 0.0, 105.0, 4.0)
+        f.mesh("rail_post", MESHES["post"], "steel", lx, ly0 + (ly1 - ly0) * i / n, 0.0,
+               sx=0.9, sy=0.9, sz=1.05)
     f.boxr("rail_top", "steel", lx - 3.5, lx + 3.5, ly0, ly1, 105.0, 112.0)
     f.boxr("rail_mid", "steel", lx - 3.0, lx + 3.0, ly0, ly1, 55.0, 61.0)
     bump("rail_posts", n + 1)
@@ -724,7 +833,7 @@ def ring_fence(f, cx, cy, r, gap_deg=180.0, gap_half=30.0):
         a = math.radians(deg)
         pt = (cx + r * math.cos(a), cy + r * math.sin(a))
         kept.append((deg, pt))
-        f.cylv("fence_post", "darkmetal", pt[0], pt[1], 0.0, 100.0, 4.5)
+        f.mesh("fence_post", MESHES["post"], "darkmetal", pt[0], pt[1], 0.0, sx=0.9, sy=0.9, sz=1.0)
         bump("fence_posts")
     for (d0, p0), (d1, p1) in zip(kept, kept[1:]):
         if d1 - d0 > 16.0:
@@ -734,12 +843,14 @@ def ring_fence(f, cx, cy, r, gap_deg=180.0, gap_half=30.0):
 
 
 def boardwalk_lamp(f, lx, ly):
-    f.cylv("lamp_base", "darkmetal", lx, ly, 0.0, 14.0, 17.0)
-    f.cylv("lamp_post", "black", lx, ly, 14.0, 306.0, 6.0)
-    f.cylv("lamp_collar", "darkmetal", lx, ly, 298.0, 310.0, 9.0)
-    f.ell("lamp_globe", "bulb", lx, ly, 322.0, 17.0, 17.0, 19.0, shadow=False)
-    f.cylv("lamp_cap", "darkmetal", lx, ly, 338.0, 344.0, 23.0)
-    f.cone("lamp_finial", "darkmetal", lx, ly, 356.0, 13.0, 24.0)
+    """The bay's real tapered pole set (SM_LampX_* in M_Bay_LampPole) under the
+    lit globe, the amen_campus.py recipe."""
+    f.mesh("lamp_base", MESHES["lamp_base"], "lamp_pole", lx, ly, 0.0)
+    f.mesh("lamp_foot", MESHES["lamp_foot"], "lamp_pole", lx, ly, 10.0)
+    f.mesh("lamp_post", MESHES["lamp_pole"], "lamp_pole", lx, ly, 14.0, sz=(300.0 - 14.0) / 800.0)
+    f.mesh("lamp_collar", MESHES["lamp_collar"], "lamp_pole", lx, ly, 300.0)
+    f.ell("lamp_globe", "bulb", lx, ly, 339.0, 17.0, 17.0, 19.0, shadow=False)
+    f.mesh("lamp_cap", MESHES["lamp_cap"], "lamp_pole", lx, ly, 356.0, s=2.6)
     bump("lamps")
 
 
@@ -764,7 +875,7 @@ def build_railings_lamps(f):
         for p0, p1 in zip(pts, pts[1:]):
             f.seg("festoon_wire", "black", p0, p1, 1.5, shadow=False)
         for (bx, by, bz) in pts[1:-1]:
-            f.ell("festoon_bulb", "bulb", bx, by, bz - 6.0, 4.5, 4.5, 5.5, shadow=False)
+            f.mesh("festoon_bulb", MESHES["bulb"], "bulb", bx, by, bz - 6.0, s=0.8, shadow=False)
         bump("festoons")
     log("rails: boardwalk front (entry gap at the south end), back and ends; "
         "10 globe lamps with festoon strings along the boardwalk")
@@ -797,30 +908,22 @@ def bench(f, lx, ly, dyaw):
 
 
 def planter(f, lx, ly, size, with_palm):
-    """A stone planter (walls, coping caps, soil) with shrubs, and a palm."""
-    half = size / 2.0
-    t = 14.0
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - half, lx + half, ly - half, ly - half + t),
-            (lx - half, lx + half, ly + half - t, ly + half),
-            (lx - half, lx - half + t, ly - half + t, ly + half - t),
-            (lx + half - t, lx + half, ly - half + t, ly + half - t)):
-        f.boxr("planter_wall", "stone", lx0, lx1, ly0, ly1, 0.0, 52.0)
-    for (lx0, lx1, ly0, ly1) in (
-            (lx - half - 8.0, lx + half + 8.0, ly + half - t, ly + half + 8.0),
-            (lx - half - 8.0, lx + half + 8.0, ly - half - 8.0, ly - half + t),
-            (lx - half - 8.0, lx - half + t, ly - half + t, ly + half - t),
-            (lx + half - t, lx + half + 8.0, ly - half + t, ly + half - t)):
-        f.boxr("planter_cap", "stone", lx0, lx1, ly0, ly1, 52.0, 58.0)
-    f.boxr("planter_soil", "soil", lx - half + t, lx + half - t, ly - half + t, ly + half - t,
-           42.0, 50.0, shadow=False)
+    """A real kit stone planter (SM_Pskx_PlanterStone / Cope / Soil) at the old
+    footprint, with shrubs, and a palm."""
+    sxy = size / 95.0                  # the kit pot is 95 cm square at scale 1
+    f.mesh("planter_pot", MESHES["planter_stone"], "whitestone", lx, ly, 0.0,
+           sx=sxy, sy=sxy, sz=1.0)
+    f.mesh("planter_cope", MESHES["planter_cope"], "stone", lx, ly, 0.0,
+           sx=sxy, sy=sxy, sz=1.0)
+    f.mesh("planter_soil", MESHES["planter_soil"], "soil", lx, ly, 0.0,
+           sx=sxy, sy=sxy, sz=1.0)
     yaw = float(int(abs(lx) * 7 + abs(ly) * 13) % 360)
     if with_palm:
         wx, wy = f.pt(lx, ly)
-        f.b.add("palm", PALM, None, xform(wx, wy, f.oz + 50.0, yaw=f.yaw + yaw, sx=0.95, sy=0.95, sz=0.95))
+        f.b.add("palm", PALM, None, xform(wx, wy, f.oz + 52.0, yaw=f.yaw + yaw, sx=0.95, sy=0.95, sz=0.95))
     for off in (-0.22 * size, 0.22 * size):
         sx_, sy_ = f.pt(lx + off, ly)
-        f.b.add("shrub", SHRUB, None, xform(sx_, sy_, f.oz + 50.0, yaw=f.yaw + yaw + off, sx=0.8, sy=0.8, sz=0.8))
+        f.b.add("shrub", SHRUB, None, xform(sx_, sy_, f.oz + 52.0, yaw=f.yaw + yaw + off, sx=0.8, sy=0.8, sz=0.8))
     bump("planters")
 
 
@@ -828,16 +931,17 @@ def queue_rail(f, lx0, ly0, lx1, ly1):
     """One straight queue rail: posts, top and mid round rails."""
     n = max(1, int(round(math.hypot(lx1 - lx0, ly1 - ly0) / 200.0)))
     for i in range(n + 1):
-        f.cylv("queue_post", "darkmetal", lx0 + (lx1 - lx0) * i / n, ly0 + (ly1 - ly0) * i / n, 0.0, 95.0, 4.0)
+        f.mesh("queue_post", MESHES["post"], "darkmetal", lx0 + (lx1 - lx0) * i / n,
+               ly0 + (ly1 - ly0) * i / n, 0.0, sx=0.8, sy=0.8, sz=0.95)
     f.seg("queue_top", "steel", (lx0, ly0, 92.0), (lx1, ly1, 92.0), 3.2)
     f.seg("queue_mid", "steel", (lx0, ly0, 52.0), (lx1, ly1, 52.0), 2.6)
     bump("queue_rails")
 
 
 def bollard(f, lx, ly):
-    f.cylv("bollard_base", "darkmetal", lx, ly, 0.0, 10.0, 13.0)
-    f.cylv("bollard_post", "black", lx, ly, 10.0, 52.0, 8.0)
-    f.ell("bollard_globe", "bulb", lx, ly, 60.0, 9.0, 9.0, 10.0, shadow=False)
+    f.mesh("bollard_base", MESHES["lamp_base"], "lamp_pole", lx, ly, 0.0, s=0.55)
+    f.mesh("bollard_post", MESHES["lamp_pole"], "lamp_pole", lx, ly, 6.0, sz=0.06)
+    f.mesh("bollard_globe", MESHES["bulb"], "bulb", lx, ly, 57.0, s=1.5, shadow=False)
     bump("bollards")
 
 
@@ -846,6 +950,7 @@ def build_furniture(f):
         bench(f, 330.0, ly, 180.0)          # facing the water (-lx)
         f.cylv("bin", "darkmetal", 330.0, ly + 260.0, 0.0, 68.0, 24.0)
         f.cylv("bin_rim", "black", 330.0, ly + 260.0, 68.0, 74.0, 26.0)
+        f.mesh("bin_lid", MESHES["disc"], "darkmetal", 330.0, ly + 260.0, 74.0, s=0.55)
         bump("bins")
     for ly in (-3900.0, -2800.0, -1700.0, -600.0, 650.0, 1600.0, 2700.0, 3800.0):
         bollard(f, 760.0, ly)
@@ -853,19 +958,15 @@ def build_furniture(f):
     planter(f, 1600.0, 4450.0, 260.0, with_palm=False)
     planter(f, 3450.0, -4450.0, 260.0, with_palm=True)
     planter(f, 3450.0, 4450.0, 260.0, with_palm=False)
-    # Two cafe tables with pairs of chairs on the boardwalk by the candy kiosk.
+    # Two cafe tables with pairs of chairs on the boardwalk by the candy kiosk:
+    # the downtown kit's real table top / pedestal / chair meshes on the same centres.
     for (tx_, ty_) in ((620.0, 3400.0), (620.0, 4200.0)):
-        f.cylv("cafe_base", "darkmetal", tx_, ty_, 0.0, 8.0, 27.0)
-        f.cylv("cafe_post", "darkmetal", tx_, ty_, 8.0, 72.0, 5.0)
-        f.cylv("cafe_top", "white", tx_, ty_, 72.0, 80.0, 48.0)
-        f.cylv("cafe_cup", "white", tx_ + 18.0, ty_ + 12.0, 80.0, 90.0, 5.0)
+        f.mesh("cafe_pedestal", MESHES["table_ped"], "darkmetal", tx_, ty_, 0.0)
+        f.mesh("cafe_top", MESHES["table_top"], "white", tx_, ty_, 0.0)
+        f.cylv("cafe_cup", "white", tx_ + 18.0, ty_ + 12.0, 78.0, 89.0, 5.0)
         for (dx, dy, dyaw) in ((-95.0, 0.0, 0.0), (95.0, 0.0, 180.0)):
-            f.boxc("cafe_chair_seat", "darkmetal", tx_ + dx, ty_ + dy, 45.0, 42.0, 42.0, 6.0, dyaw=dyaw)
-            bx = tx_ + dx - 20.0 * math.cos(math.radians(dyaw))
-            by = ty_ + dy - 20.0 * math.sin(math.radians(dyaw))
-            f.boxc("cafe_chair_back", "darkmetal", bx, by, 72.0, 6.0, 42.0, 52.0, dyaw=dyaw)
-            for (lx_off, ly_off) in ((-16.0, -16.0), (-16.0, 16.0), (16.0, -16.0), (16.0, 16.0)):
-                f.cylv("cafe_chair_leg", "black", tx_ + dx + lx_off, ty_ + dy + ly_off, 0.0, 42.0, 2.5)
+            f.mesh("cafe_chair_steel", MESHES["chair_steel"], "darkmetal", tx_ + dx, ty_ + dy, 0.0, yaw=dyaw)
+            f.mesh("cafe_chair_fabric", MESHES["chair_fabric"], "cushion", tx_ + dx, ty_ + dy, 0.0, yaw=dyaw)
         bump("cafe_tables")
     log("furniture: 4 water-facing benches with bins, 8 bollard lights, 4 planters (2 palms), "
         "2 boardwalk cafe tables with chairs by the candy kiosk")
@@ -921,6 +1022,10 @@ def coaster_car(f, centre_theta, car_idx):
         sx_, sy_, _sz = at(off, 0.0, body_z + 28.0)
         f.boxc(f"car{car_idx}_seat", "black", sx_, sy_, body_z + 28.0, 52.0, 124.0, 14.0,
                dyaw=yaw_local, pitch=pitch)
+        f.mesh("car_cushion", MESHES["cushion_sq"], "cushion", sx_, sy_, body_z + 35.0,
+               yaw=yaw_local, pitch=pitch, sx=1.7, sy=4.1, sz=0.6)
+        f.seg("car_lapbar", "steel", at(off + 26.0, -46.0, body_z + 46.0),
+              at(off + 26.0, 46.0, body_z + 46.0), 3.0, shadow=False)
         bx2, by2, _bz2 = at(off - 34.0, 0.0, body_z + 62.0)
         f.boxc(f"car{car_idx}_back", "paint_graphite", bx2, by2, body_z + 62.0, 14.0, 124.0, 78.0,
                dyaw=yaw_local, pitch=pitch - 14.0)
@@ -942,14 +1047,21 @@ def build_coaster(f):
         p0 = pts[i]
         p1 = pts[(i + 1) % n]
         f.segbox("track_deck", "darkmetal", p0, p1, 110.0, 14.0)
-        # Paired running rails offset across the deck, tops 27 cm over its top.
+        # Paired round running rails (real steel tube) offset across the deck,
+        # cross ties on the spine, and a chain-lift line up the ascent.
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
         hl = math.hypot(dx, dy) or 1.0
         px, py = -dy / hl, dx / hl
         for sgn in (-1.0, 1.0):
-            a = (p0[0] + sgn * 35.0 * px, p0[1] + sgn * 35.0 * py, p0[2] + 20.0)
-            b = (p1[0] + sgn * 35.0 * px, p1[1] + sgn * 35.0 * py, p1[2] + 20.0)
-            f.segbox("track_rail", "steel", a, b, 14.0, 26.0, elong=4.0)
+            a = (p0[0] + sgn * 35.0 * px, p0[1] + sgn * 35.0 * py, p0[2] + 14.0)
+            b = (p1[0] + sgn * 35.0 * px, p1[1] + sgn * 35.0 * py, p1[2] + 14.0)
+            f.seg("track_rail", "steel", a, b, 7.0)
+        mx, my = (p0[0] + p1[0]) / 2.0, (p1[1] + p0[1]) / 2.0
+        f.boxc("track_tie", "darkmetal", mx, my, (p0[2] + p1[2]) / 2.0 + 9.0,
+               110.0, 9.0, 5.0, dyaw=math.degrees(math.atan2(dy, dx)) + 90.0)
+        if p1[2] - p0[2] > 3.0:
+            f.seg("track_chain", "darkmetal", (p0[0], p0[1], p0[2] + 10.0),
+                  (p1[0], p1[1], p1[2] + 10.0), 2.2, shadow=False)
         bump("track_segments")
     # Paired support columns with footings and a cross brace every 4th joint.
     for i in range(0, n, 4):
@@ -972,15 +1084,25 @@ def build_coaster(f):
     # both ends, a canopy on posts and the lit name sign facing the midway.
     f.boxr("station_platform", "stone", 2150.0, 2360.0, -3350.0, -1850.0, 0.0, 185.0)
     f.boxr("station_edge", "paint_white", 2330.0, 2360.0, -3350.0, -1850.0, 185.0, 188.0, shadow=False)
+    f.boxr("station_tactile", "paint_white", 2336.0, 2346.0, -3340.0, -1860.0, 188.0, 188.6, shadow=False)
+    # Boarding stanchions and a red belt along the platform's west side.
+    for g_ly in (-3300.0, -2900.0, -2500.0, -2100.0):
+        f.mesh("station_gate_post", MESHES["mullion"], "steel", 2165.0, g_ly, 185.0, sz=0.95)
+    f.seg("station_gate_belt", "redawn", (2165.0, -3300.0, 270.0), (2165.0, -2100.0, 270.0), 2.0,
+          shadow=False)
     # Steps down at both platform ends: south ly -3650..-3350, north mirror.
     for (ly0, ly1, top) in ((-3500.0, -3350.0, 124.0), (-3650.0, -3500.0, 62.0),
                             (-1850.0, -1700.0, 124.0), (-1700.0, -1550.0, 62.0)):
         f.boxr("station_step", "stone", 2150.0, 2360.0, ly0, ly1, 0.0, top)
     for ly in (-3250.0, -1950.0):
-        f.cylv("station_post", "steel", 2200.0, ly, 185.0, 430.0, 7.0)
-        f.cylv("station_post", "steel", 2345.0, ly, 185.0, 430.0, 7.0)
+        f.mesh("station_post", MESHES["post"], "steel", 2200.0, ly, 185.0,
+               sx=1.3, sy=1.3, sz=2.45)
+        f.mesh("station_post", MESHES["post"], "steel", 2345.0, ly, 185.0,
+               sx=1.3, sy=1.3, sz=2.45)
     f.boxr("station_roof", "white", 2120.0, 2440.0, -3350.0, -1850.0, 430.0, 442.0)
-    f.boxr("station_sign", "black", 2104.0, 2120.0, -3050.0, -2150.0, 338.0, 430.0)
+    f.boxr("station_fascia", "steel", 2120.0, 2128.0, -3350.0, -1850.0, 418.0, 430.0)
+    f.mesh("station_sign", MESHES["signpanel"], "black", 2112.0, -2600.0, 384.0,
+           sx=4.0, sy=1.8, sz=2.63)
     f.seg("station_sign_rod", "steel", (2112.0, -2900.0, 430.0), (2120.0, -2900.0, 442.0), 2.5, shadow=False)
     f.seg("station_sign_rod", "steel", (2112.0, -2300.0, 430.0), (2120.0, -2300.0, 442.0), 2.5, shadow=False)
     add_text(f, "coaster_sign", "TIDELINE COASTER", 2100.0, -2600.0, 384.0, 180.0, 46.0)
@@ -1019,16 +1141,20 @@ def build_swing(f):
         f.seg("swing_brace", "steel", m0, m1, 6.0)
         f.seg("swing_brace", "steel", m0, t1, 5.0)
     f.cylv("swing_mast", "white", cx, cy, 12.0, 1750.0, 55.0)
+    for zb in (500.0, 800.0, 1100.0, 1400.0):
+        f.cylv("swing_band", "steel", cx, cy, zb, zb + 10.0, 58.0)
     f.cylv("swing_crown", "coral", cx, cy, 1680.0, 1725.0, 480.0)
-    f.cone("swing_canopy", "teal", cx, cy, 1845.0, 560.0, 240.0)
-    f.ell("swing_finial", "bulb", cx, cy, 1965.0, 26.0, 26.0, 30.0, shadow=False)
+    # The kit's lathed 12-sided canopy seated on the crown (same 11 m diameter
+    # as the old cone; it is a real canopy profile, 102 tall instead of 240).
+    f.mesh("swing_canopy", MESHES["canopy"], "canvas_teal", cx, cy, 1725.0, s=2.55)
+    f.mesh("swing_finial", MESHES["bulb"], "bulb", cx, cy, 1832.0, s=3.0, shadow=False)
     for k in range(12):
         a = math.radians(30.0 * k)
-        f.ell("swing_rim_bulb", "bulb", cx + 480.0 * math.cos(a), cy + 480.0 * math.sin(a), 1702.0,
-              11.0, 11.0, 11.0, shadow=False)
+        f.mesh("swing_rim_bulb", MESHES["bulb"], "bulb", cx + 486.0 * math.cos(a),
+               cy + 486.0 * math.sin(a), 1702.0, s=1.0, shadow=False)
     # Twelve chained chairs at rest: chains from the crown rim down-out to the
     # chair tops, chairs facing their tangent.
-    chair_paints = ("paint_blue", "paint_red", "paint_white", "paint_champagne")
+    chair_paints = ("paint_blue", "paint_red", "paint_white", "coral")
     for k in range(12):
         ang = math.radians(15.0 + 30.0 * k)
         ca, sa = math.cos(ang), math.sin(ang)
@@ -1045,6 +1171,8 @@ def build_swing(f):
                   (bx + sgn * 50.0 * px_, by + sgn * 50.0 * py_, 325.0), 3.0, shadow=False)
         mk = chair_paints[k % 4]
         f.boxc(f"swing_seat_{mk}", mk, top[0], top[1], 210.0, 58.0, 112.0, 10.0, dyaw=tangent_yaw)
+        f.mesh("swing_cushion", MESHES["cushion_sq"], "cushion", top[0], top[1], 215.0,
+               yaw=tangent_yaw, sx=1.9, sy=3.7, sz=0.6)
         f.boxc(f"swing_back_{mk}", mk, bx, by, 262.0, 10.0, 112.0, 118.0, dyaw=tangent_yaw)
         # Lap bar across the front of the seat.
         fx = top[0] + 38.0 * tx_
@@ -1100,7 +1228,16 @@ def build_drop(f):
             f.seg("drop_brace", "steel", p0, p1, 6.0)
     f.boxr("drop_cap", "coral", cx - top_half - 40.0, cx + top_half + 40.0,
            cy - top_half - 40.0, cy + top_half + 40.0, top_z, top_z + 80.0)
-    f.ell("drop_finial", "bulb", cx, cy, top_z + 95.0, 18.0, 18.0, 20.0, shadow=False)
+    f.mesh("drop_finial", MESHES["bulb"], "bulb", cx, cy, top_z + 95.0, s=2.4, shadow=False)
+    # Haul cable from the cap pulley down to the carriage, and the brake fin
+    # stack on the boardwalk face of the tower.
+    f.mesh("drop_pulley", MESHES["mullion"], "steel", cx, cy, top_z - 40.0, sz=0.4)
+    f.seg("drop_cable", "darkmetal", (cx, cy, top_z - 20.0), (cx, cy, 560.0), 1.8, shadow=False)
+    for k in range(8):
+        zz = 380.0 + k * 250.0
+        h = base_half + (top_half - base_half) * (zz / top_z)
+        f.boxr("drop_brakefin", "steel", cx - h - 20.0, cx - h - 2.0,
+               cy - 26.0, cy + 26.0, zz, zz + 12.0)
     # Crown sign facing the boardwalk, hung from the cap's front face.
     f.boxr("drop_sign", "black", cx - 205.0, cx - 189.0, cy - 310.0, cy + 310.0, 2380.0, 2600.0)
     for ly in (cy - 220.0, cy + 220.0):
@@ -1115,12 +1252,15 @@ def build_drop(f):
         sx_, sy_ = cx + 300.0 * ca, cy + 300.0 * sa
         yaw_local = math.degrees(ang)      # facing outward
         f.boxc("drop_seat", "paint_graphite", sx_, sy_, 215.0, 56.0, 104.0, 10.0, dyaw=yaw_local)
+        f.mesh("drop_cushion", MESHES["cushion_sq"], "cushion", sx_, sy_, 220.0,
+               yaw=yaw_local, sx=1.9, sy=3.5, sz=0.5)
         bx = sx_ - 32.0 * ca
         by = sy_ - 32.0 * sa
         f.boxc("drop_back", "coral", bx, by, 280.0, 10.0, 104.0, 130.0, dyaw=yaw_local)
-        # Overhead harness bar from the carriage collar out over the seat.
+        # Overhead harness bar from the carriage collar down over the seat back
+        # (it used to stop 2.5 m above the seats).
         f.seg("drop_harness", "steel", (cx + 190.0 * ca, cy + 190.0 * sa, 540.0),
-              (sx_ + 30.0 * ca, sy_ + 30.0 * sa, 465.0), 3.5, shadow=False)
+              (sx_ + 30.0 * ca, sy_ + 30.0 * sa, 350.0), 3.5, shadow=False)
         # Foot board under the seat.
         fx = sx_ + 42.0 * ca
         fy = sy_ + 42.0 * sa
@@ -1130,10 +1270,21 @@ def build_drop(f):
     bx, by = 1300.0, cy
     f.boxr("booth_body", "white", bx - 110.0, bx + 110.0, by - 110.0, by + 110.0, 0.0, 250.0)
     f.boxr("booth_roof", "darkmetal", bx - 135.0, bx + 135.0, by - 135.0, by + 135.0, 250.0, 262.0)
-    f.boxr("booth_glass", "glass", bx + 110.0, bx + 118.0, by - 80.0, by + 80.0, 130.0, 220.0, shadow=False)
-    f.boxr("booth_glass", "glass", bx - 118.0, bx - 110.0, by - 80.0, by + 80.0, 130.0, 220.0, shadow=False)
-    f.boxr("booth_sign", "black", bx - 130.0, bx - 118.0, by - 95.0, by + 95.0, 196.0, 248.0)
-    add_text(f, "booth_sign", "OPERATOR", bx - 134.0, by, 222.0, 180.0, 34.0)
+    # Real 3 cm glass panes in mullion frames on both faces, with a warm
+    # interior strip behind the west (boardwalk) window.
+    for gx in (bx - 111.0, bx + 111.0):
+        f.mesh("booth_glass", MESHES["pane"], "poolglass", gx, by, 175.0,
+               yaw=90.0, sx=1.6, sz=0.9, shadow=False)
+        for gy in (by - 80.0, by, by + 80.0):
+            f.mesh("booth_mullion", MESHES["mullion"], "steel", gx, gy, 175.0, sz=0.9)
+    f.mesh("booth_glow", MESHES["led"], "ledwarm", bx - 40.0, by, 200.0,
+           yaw=90.0, sx=1.4, shadow=False)
+    f.mesh("booth_sign", MESHES["signpanel"], "black", bx - 124.0, by, 222.0,
+           sy=0.38, sz=1.49)
+    for sy_ in (-70.0, 70.0):
+        f.seg("booth_sign_rod", "steel", (bx - 122.0, by + sy_, 222.0),
+              (bx - 110.0, by + sy_, 222.0), 2.0, shadow=False)
+    add_text(f, "booth_sign", "OPERATOR", bx - 129.0, by, 222.0, 180.0, 34.0)
     bump("drop_towers")
     log("drop tower SKYDROP: lattice tower to 26.5 m with ring frames and braces, "
         "12-seat carriage parked low, fenced pad, operator booth")
@@ -1149,14 +1300,20 @@ def game_stall(f, ly_c, name, accent):
     for off in (-345.0, 345.0):
         f.boxr("stall_side", "white", 830.0, 1240.0, ly_c + off - 5.0, ly_c + off + 5.0, 4.0, 250.0)
     for off in (-330.0, 330.0):
-        f.cylv("stall_post", "darkmetal", 875.0, ly_c + off, 4.0, 282.0, 4.5)
-        f.cylv("stall_post", "darkmetal", 1205.0, ly_c + off, 4.0, 282.0, 4.5)
+        f.mesh("stall_post", MESHES["post"], "darkmetal", 875.0, ly_c + off, 4.0,
+               sx=0.9, sy=0.9, sz=2.78)
+        f.mesh("stall_post", MESHES["post"], "darkmetal", 1205.0, ly_c + off, 4.0,
+               sx=0.9, sy=0.9, sz=2.78)
     f.boxr("stall_plinth", "black", 900.0, 965.0, ly_c - 330.0, ly_c + 330.0, 4.0, 102.0)
     f.boxr("stall_counter", "stone", 855.0, 975.0, ly_c - 340.0, ly_c + 340.0, 102.0, 112.0)
-    f.boxr("stall_led", "glowwarm", 858.0, 864.0, ly_c - 330.0, ly_c + 330.0, 112.0, 117.0, shadow=False)
+    f.seg("stall_counter_nose", "stone", (855.0, ly_c - 340.0, 106.0), (855.0, ly_c + 340.0, 106.0), 5.0)
+    f.mesh("stall_led", MESHES["led"], "ledwarm", 861.0, ly_c, 114.5, yaw=90.0, sx=6.6, shadow=False)
+    f.seg("stall_footrail", "steel", (845.0, ly_c - 320.0, 18.0), (845.0, ly_c + 320.0, 18.0), 3.0)
     # Prize shelves on the back wall with wrapped prize boxes and balls.
     for z_top in (128.0, 184.0):
         f.boxr("stall_shelf", "white", 1180.0, 1230.0, ly_c - 310.0, ly_c + 310.0, z_top - 5.0, z_top)
+        f.mesh("stall_shelf_led", MESHES["led"], "ledwarm", 1225.0, ly_c, z_top - 6.5,
+               yaw=90.0, sx=6.2, shadow=False)
         for i, off in enumerate((-240.0, -120.0, 0.0, 120.0, 240.0)):
             if i % 2 == 0:
                 f.boxc(f"prize_box_{accent}", accent, 1204.0, ly_c + off, z_top + 19.0, 36.0, 44.0, 38.0)
@@ -1168,20 +1325,22 @@ def game_stall(f, ly_c, name, accent):
     for i in range(3):
         f.cylv("ring_stack", "darkmetal", 930.0, ly_c - 180.0, 112.0 + i * 7.0, 119.0 + i * 7.0, 21.0)
     for off in (-60.0, 0.0, 60.0):
-        f.cylv("bottle_glass", "glass", 930.0, ly_c + 120.0 + off, 112.0, 140.0, 6.0)
-        f.cylv("bottle_glass", "glass", 930.0, ly_c + 120.0 + off, 140.0, 149.0, 2.3)
+        f.mesh("bottle_glass", MESHES["bottle"], "bottleclear", 930.0, ly_c + 120.0 + off, 112.0)
     # Flat striped canopy with a front valance, on the corner posts.
     for i, off in enumerate((-300.0, -200.0, -100.0, 0.0, 100.0, 200.0, 300.0)):
         mk = accent if i % 2 == 0 else "white"
         f.boxr(f"stall_canopy_{mk}", mk, 840.0, 1270.0, ly_c + off - 47.0, ly_c + off + 47.0, 278.0, 286.0)
     f.boxr(f"stall_valance_{accent}", accent, 840.0, 852.0, ly_c - 350.0, ly_c + 350.0, 228.0, 278.0)
-    f.boxr("stall_sign", "black", 838.0, 854.0, ly_c - 260.0, ly_c + 260.0, 192.0, 246.0)
+    # The sign hangs under the valance and the lanterns under its edge: both
+    # were buried in the old valance box.
+    f.mesh("stall_sign", MESHES["signpanel"], "black", 846.0, ly_c, 201.0,
+           sx=4.0, sy=1.04, sz=1.54)
     for off in (-200.0, 200.0):
-        f.seg("stall_sign_rod", "steel", (846.0, ly_c + off, 246.0), (858.0, ly_c + off, 278.0), 2.5, shadow=False)
-    add_text(f, "stall", name, 832.0, ly_c, 219.0, 180.0, 34.0)
+        f.seg("stall_sign_rod", "steel", (854.0, ly_c + off, 228.0), (858.0, ly_c + off, 278.0), 2.5, shadow=False)
+    add_text(f, "stall", name, 832.0, ly_c, 201.0, 180.0, 34.0)
     for off in (-320.0, 320.0):
-        f.seg("stall_lantern_cord", "black", (855.0, ly_c + off, 278.0), (855.0, ly_c + off, 250.0), 1.6, shadow=False)
-        f.ell("stall_lantern", "bulb", 855.0, ly_c + off, 236.0, 11.0, 11.0, 13.0, shadow=False)
+        f.seg("stall_lantern_cord", "black", (855.0, ly_c + off, 278.0), (855.0, ly_c + off, 222.0), 1.6, shadow=False)
+        f.mesh("stall_lantern", MESHES["bulb"], "bulb", 855.0, ly_c + off, 216.0, s=1.1, shadow=False)
     bump("stalls")
     log(f"game stall {name}: centre ly {ly_c:.0f}, counter, prize shelves, striped canopy, sign")
 
@@ -1228,10 +1387,16 @@ def build_candy(f):
         f.boxr("candy_menu_line", "black", 1368.0, 1372.0, cy - 275.0, cy - 85.0 - i * 30.0, zc - 3.0, zc + 3.0, shadow=False)
     f.boxr("candy_counter", "black", 900.0, 990.0, cy - 330.0, cy + 330.0, 4.0, 102.0)
     f.boxr("candy_top", "stone", 885.0, 1005.0, cy - 340.0, cy + 340.0, 102.0, 112.0)
+    f.seg("candy_counter_nose", "stone", (885.0, cy - 340.0, 106.0), (885.0, cy + 340.0, 106.0), 5.0)
+    f.seg("candy_footrail", "steel", (876.0, cy - 320.0, 18.0), (876.0, cy + 320.0, 18.0), 3.0)
     # Glass display case on the counter: front and top panes, jars inside on
     # the counter top, a mid shelf with more jars.
-    f.boxr("case_front", "glass", 900.0, 908.0, cy - 300.0, cy + 300.0, 112.0, 172.0, shadow=False)
-    f.boxr("case_top", "glass", 900.0, 985.0, cy - 300.0, cy + 300.0, 164.0, 172.0, shadow=False)
+    f.mesh("case_front", MESHES["pane"], "poolglass", 904.0, cy, 142.0,
+           yaw=90.0, sx=6.0, sz=0.6, shadow=False)
+    for off in (-300.0, -150.0, 0.0, 150.0, 300.0):
+        f.mesh("case_mullion", MESHES["mullion"], "steel", 904.0, cy + off, 142.0, sz=0.6)
+    f.boxr("case_top", "litglass", 900.0, 985.0, cy - 300.0, cy + 300.0, 164.0, 172.0, shadow=False)
+    f.mesh("case_led", MESHES["led"], "ledwarm", 925.0, cy, 160.0, yaw=90.0, sx=5.8, shadow=False)
     f.boxr("case_shelf", "white", 920.0, 980.0, cy - 290.0, cy + 290.0, 138.0, 143.0, shadow=False)
     for i, off in enumerate(range(-240, 241, 60)):
         mk = ("coral", "pink", "teal", "white")[i % 4]
@@ -1240,16 +1405,19 @@ def build_candy(f):
         f.cylv(key, mk, 950.0, cy + off + 30.0, 143.0, 162.0, 12.0)
     for lx in (870.0, 1360.0):
         for off in (-320.0, 320.0):
-            f.cylv("candy_post", "steel", lx, cy + off, 4.0, 292.0, 6.0)
+            f.mesh("candy_post", MESHES["post"], "steel", lx, cy + off, 4.0,
+                   sx=1.2, sy=1.2, sz=2.88)
     for i, off in enumerate((-300.0, -200.0, -100.0, 0.0, 100.0, 200.0, 300.0)):
-        mk = "pink" if i % 2 == 0 else "white"
+        mk = "pink" if i % 2 == 0 else "canvas_white"
         key = "candy_roof_pink" if mk == "pink" else "candy_roof_white"
         f.boxr(key, mk, 830.0, 1470.0, cy + off - 47.0, cy + off + 47.0, 292.0, 300.0)
     f.boxr("candy_valance", "pink", 830.0, 842.0, cy - 350.0, cy + 350.0, 242.0, 292.0)
-    f.boxr("candy_sign", "black", 828.0, 844.0, cy - 240.0, cy + 240.0, 196.0, 250.0)
+    f.mesh("candy_roof_led", MESHES["led"], "ledwarm", 1000.0, cy, 290.5, yaw=90.0, sx=6.6, shadow=False)
+    f.mesh("candy_sign", MESHES["signpanel"], "black", 836.0, cy, 215.0,
+           sx=4.0, sy=0.96, sz=1.54)
     for off in (-180.0, 180.0):
-        f.seg("candy_sign_rod", "steel", (836.0, cy + off, 250.0), (850.0, cy + off, 292.0), 2.5, shadow=False)
-    add_text(f, "candy_sign", "SUGAR TWIST", 822.0, cy, 223.0, 180.0, 38.0)
+        f.seg("candy_sign_rod", "steel", (844.0, cy + off, 242.0), (850.0, cy + off, 292.0), 2.5, shadow=False)
+    add_text(f, "candy_sign", "SUGAR TWIST", 822.0, cy, 215.0, 180.0, 38.0)
     bump("candy_kiosks")
     log("candy kiosk SUGAR TWIST: glass display case with candy jars, back-bar shelves, striped canopy, sign")
 
@@ -1258,23 +1426,40 @@ def build_candy(f):
 def build_entry(f):
     # Arch across the boardwalk at the strip's south end, over the rail gap.
     for lx in (80.0, 570.0):
-        f.cylv("arch_base", "darkmetal", lx, 4745.0, 0.0, 14.0, 20.0)
-        f.cylv("arch_post", "white", lx, 4745.0, 0.0, 400.0, 10.0)
-    f.boxr("arch_beam", "coral", 60.0, 590.0, 4696.0, 4752.0, 400.0, 460.0)
-    f.boxr("arch_panel", "black", 90.0, 560.0, 4740.0, 4752.0, 330.0, 400.0)
-    f.boxr("arch_panel", "black", 90.0, 560.0, 4688.0, 4700.0, 330.0, 400.0)
+        f.mesh("arch_base", MESHES["lamp_base"], "lamp_pole", lx, 4745.0, 0.0, s=0.45)
+        f.mesh("arch_post", MESHES["post"], "white", lx, 4745.0, 6.0,
+               sx=2.0, sy=2.0, sz=3.94)
+    f.mesh("arch_beam", MESHES["signpanel"], "coral", 325.0, 4724.0, 430.0,
+           yaw=90.0, sx=14.0, sy=1.06, sz=1.71)
+    f.mesh("arch_led", MESHES["led"], "glowwhite", 325.0, 4710.0, 396.0,
+           yaw=90.0, sx=4.6, shadow=False)
+    f.mesh("arch_panel", MESHES["signpanel"], "black", 325.0, 4746.0, 365.0,
+           yaw=90.0, sx=3.0, sy=0.94, sz=2.0)
+    f.mesh("arch_panel", MESHES["signpanel"], "black", 325.0, 4694.0, 365.0,
+           yaw=90.0, sx=3.0, sy=0.94, sz=2.0)
     add_text(f, "arch_north", "EAST BEACH RIDES", 325.0, 4684.0, 365.0, -90.0, 44.0)
     add_text(f, "arch_south", "EAST BEACH RIDES", 325.0, 4756.0, 365.0, 90.0, 44.0)
     for lx in (180.0, 330.0, 480.0):
-        f.ell("arch_bulb", "bulb", lx, 4724.0, 466.0, 9.0, 9.0, 9.0, shadow=False)
+        # Hanging under the beam in the gap between the two face panels (the
+        # old bulbs floated 6 cm above the beam's top).
+        f.mesh("arch_bulb", MESHES["bulb"], "bulb", lx, 4724.0, 390.0, s=1.3, shadow=False)
     # Ticket booth on the boardwalk at the entry, windows to the walkway.
     bx, by = 650.0, 4550.0
     f.boxr("ticket_body", "white", bx - 130.0, bx + 130.0, by - 180.0, by + 180.0, 0.0, 240.0)
     f.boxr("ticket_roof", "coral", bx - 160.0, bx + 160.0, by - 210.0, by + 210.0, 240.0, 256.0)
-    f.boxr("ticket_glass", "glass", bx - 142.0, bx - 130.0, by - 120.0, by + 120.0, 120.0, 210.0, shadow=False)
-    f.boxr("ticket_glass", "glass", bx - 120.0, bx + 120.0, by - 192.0, by - 180.0, 120.0, 210.0, shadow=False)
-    f.boxr("ticket_sign", "black", bx - 154.0, bx - 142.0, by - 150.0, by + 150.0, 196.0, 248.0)
-    add_text(f, "ticket_sign", "TICKETS", bx - 158.0, by, 222.0, 180.0, 40.0)
+    # Real panes in mullion frames on the west and south windows, lit inside.
+    f.mesh("ticket_glass", MESHES["pane"], "poolglass", bx - 131.0, by, 165.0,
+           yaw=90.0, sx=2.4, sz=0.9, shadow=False)
+    for off in (-120.0, -40.0, 40.0, 120.0):
+        f.mesh("ticket_mullion", MESHES["mullion"], "steel", bx - 131.0, by + off, 165.0, sz=0.9)
+    f.mesh("ticket_glass", MESHES["pane"], "poolglass", bx, by - 181.0, 165.0,
+           sx=2.4, sz=0.9, shadow=False)
+    for off in (-120.0, -40.0, 40.0, 120.0):
+        f.mesh("ticket_mullion", MESHES["mullion"], "steel", bx + off, by - 181.0, 165.0, sz=0.9)
+    f.mesh("ticket_glow", MESHES["led"], "ledwarm", bx, by - 120.0, 205.0, sx=2.2, shadow=False)
+    f.mesh("ticket_sign", MESHES["signpanel"], "black", bx - 148.0, by, 214.0,
+           sx=3.0, sy=0.6, sz=1.49)
+    add_text(f, "ticket_sign", "TICKETS", bx - 160.0, by, 214.0, 180.0, 40.0)
     bump("entry_arches")
     bump("ticket_booths")
     log("entry: arch EAST BEACH RIDES over the boardwalk gap at the south end, ticket booth beside it")
@@ -1371,6 +1556,9 @@ def spawn_lights():
 def run():
     global CLEAR, HOUSE_PTS
     log("par_boardwalk_rides: start (prefix %s, folder %s)" % (P, FOLDER))
+    log("pass 695: real kit meshes for lamps, bulbs, planters, cafe furniture, glass panes, "
+        "mullions, LEDs, signs, canopy and posts; stall/candy/ticket signs and stall lanterns "
+        "moved under their valances; arch bulbs moved under the beam; new assets in " + GAME)
 
     # Verify every reused asset exists before touching the level, so a missing
     # mesh or material leaves a previous build of this job intact (RULES.md 8).
@@ -1383,6 +1571,9 @@ def run():
                        (CUBE, "cube"), (CYL, "cylinder"), (SPHERE, "sphere"), (CONE, "cone")):
         if not unreal.EditorAssetLibrary.does_asset_exist(path) or unreal.load_asset(path) is None:
             missing.append(f"{what}: {path}")
+    for key, path in MESHES.items():
+        if not unreal.EditorAssetLibrary.does_asset_exist(path) or unreal.load_asset(path) is None:
+            missing.append(f"kit mesh {key}: {path}")
     if missing:
         raise RuntimeError("missing assets on main (RULES.md checklist 8): " + ", ".join(missing))
 
