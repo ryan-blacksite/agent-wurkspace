@@ -10,3 +10,13 @@ test("only bridget/pc-* branches may change the level, its actors or materials",
   assert.deepEqual(levelViolations("bridget/pc-dressed", files), []);
   assert.deepEqual(levelViolations("katrina/x", ["unreal/Scripts/a.py", "blender/katrina/a.glb"]), []);
 });
+
+test("only bridget/pc-* branches may delete files under unreal/Content/", () => {
+  const files = ["unreal/Content/Bay/East/Towers/SM_Tower.uasset", "unreal/Content/Floor8/M_Wall.uasset", "unreal/Scripts/old.py"];
+  const deleted = [files[0], files[2]];
+  assert.deepEqual(levelViolations("swarm/floor8", files, deleted), [files[0]]);
+  assert.deepEqual(levelViolations("swarm/floor8", files, []), []);
+  assert.deepEqual(levelViolations("bridget/pc-restore", files, deleted), []);
+  const umap = "unreal/Content/Maps/Floor1.umap";
+  assert.deepEqual(levelViolations("swarm/x", [umap], [umap]), [umap]);
+});
