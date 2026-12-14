@@ -880,9 +880,9 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 942 | `par_canal_gelato_walks` | Canal gelato walks: canal-side promenades with gelato kiosks, cafe tables under awnings and little footbridges | `pcgwx_` | `City/Paradise/GelatoWalks` |  | open |
 | 943 | `par_glass_sky_decks` | Glass-floor sky decks: cantilevered glass decks off tall towers with lounge chairs, rails and a small bar | `pgsdx_` | `City/Paradise/GlassSkyDecks` |  | done |
 | 944 | `par_botanical_dome_cafes` | Botanical dome cafes: glass domes full of palms and ferns with cafe tables and a coffee bar inside | `pbdcx_` | `City/Paradise/BotanicalDomes` |  | open |
-| 945 | `par_rooftop_bowling_lounges` | Rooftop bowling lounges: open-air rooftop lanes with sofas, a bar and string lights | `prblx_` | `City/Paradise/RooftopBowling` |  | open |
+| 945 | `par_rooftop_bowling_lounges` | Rooftop bowling lounges: open-air rooftop lanes with sofas, a bar and string lights | `prblx_` | `City/Paradise/RooftopBowling` |  | done |
 | 946 | `par_roller_rinks_neon` | Neon roller rinks: open-air rinks with neon trim, a DJ booth and rinkside seating | `prrnx_` | `City/Paradise/RollerRinks` |  | done |
-| 947 | `par_lagoon_zipline` | Lagoon zipline (rideable): towers on two shores with a zipline across the lagoon and a landing deck bar; the user can ride it | `plzpx_` | `City/Paradise/LagoonZipline` |  | open |
+| 947 | `par_lagoon_zipline` | Lagoon zipline (rideable): towers on two shores with a zipline across the lagoon and a landing deck bar; the user can ride it | `plzpx_` | `City/Paradise/LagoonZipline` |  | done |
 | 948 | `par_cliff_wine_terraces` | Cliffside wine terraces: stepped terraces with long tables, pergolas and a tasting bar facing the sea | `pcwtx_` | `City/Paradise/CliffWine` |  | done |
 | 949 | `par_piano_lounges_waterfront` | Waterfront piano lounges: glass-walled lounges with a grand piano, low sofas and water views | `ppwlx_` | `City/Paradise/PianoLounges` |  | open |
 | 950 | `par_sculpture_garden_plazas` | Sculpture garden plazas: open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgpx_` | `City/Paradise/SculptureGardens` |  | open |
