@@ -19,15 +19,40 @@ Ryan's utopia rule (top of SWARM.md): "We need to remember this needs to be utop
 Tons of places to hang out like clubs, bars, pubs, lounges rooftop views (like
 Athens!)..."
 
-What it builds (label prefix psgx_, folder City/Paradise/StargazingDecks; engine shapes
-and existing materials only, no new assets): up to 3 stargazing decks on high hill
-slopes, each a wide timber-look deck on a stone plinth with a glass view rail, five
-reclining loungers angled at the sky, three brass telescopes on stands aimed upward, a
+What it builds (label prefix psgx_, folder City/Paradise/StargazingDecks; engine shapes,
+real project kit meshes and existing materials only, no new assets): up to 3 stargazing
+decks on high hill slopes, each a wide deck on a stone plinth with a glass view rail, five
+reclining loungers angled at the sky, three brass telescopes on tripods aimed upward, a
 small bar with a canopy, stools and a lit back bar, low bollard path lights round the
-deck and the entry gate, festoon lights over the back half, low shrub planters, gate
+deck and the entry gate, festoon lights over the back half, shrub planters, gate
 piers, a lit invented-name sign, and two warm night lights. Every deck faces the water
 below and the city beyond, so the sky above the view is fully open (no pergola over
 the loungers, no palms on the deck).
+Photoreal pass (job 609, pass_par_stargazing_decks): same prefix, folder and placements.
+What changed:
+- Real kit meshes where the project has one: the loungers are SM_Pskx_LoungeFrame /
+  SM_Pskx_LoungeFabric, the bar stools SM_Pskx_StoolMetal / StoolSeat / StoolBack, the
+  counter SM_Pskx_BarBody / BarFins / BarTop, the back bar SM_Pskx_BackFrame / BackShelf /
+  BackStrip, the corner planters SM_Pskx_PlanterStone / PlanterCope / PlanterSoil with real
+  SM_ext_shrub plants, the bottles SM_Pskx_Bottle and the festoon bulbs SM_Hbcx_Bulb. Each
+  kit mesh gets its kit material (no empty slots).
+- Bugs: the telescope tube was pitched 52 deg, which is a 38 deg elevation, while its bell,
+  eyepiece and finder were placed on a 52 deg slope, so they floated off the tube; the tube is
+  now pitched 38 deg (52 deg elevation) and every part sits on its axis. The two view-corner
+  planters overlapped the outer telescopes and the path bollards, and the festoon poles
+  overlapped the back planters: the planters, poles and bollards are re-spaced so nothing
+  overlaps. The bar stools stood 44 cm off the counter and floated over its edge; they now
+  tuck under the top's overhang. The back parapet caps ran into the side caps at both corners
+  (coplanar tops); the back runs stop short of them. The gate bollards and gate piers started
+  7 cm inside the deck; they now stand on it.
+- Look: the brown M_RBT_Deck boards are now dark grey composite deck boards with a pale
+  stone border (no browns); the glass view rail is real glass panels between steel posts,
+  with a stainless top rail and a warm LED cove under it, instead of one glass sheet running
+  through its posts; the bar has glassware, pendant lights, a menu card and a lit back-bar;
+  the telescopes are tripods with a dew shield, objective glass, focuser, finder and a lit
+  chart; the sign gets a brass frame and a lit glass panel behind its lettering; the
+  festoon carries real bulbs on catenary wires.
+
 Where (found at run time, nothing guessed in advance):
 - Ship-channel slopes: both sides of the north-east sea channel city_ocean.py cut
   (heading HC 40 deg), at angular offsets 62 and 68 deg off the centreline -- outside
@@ -67,6 +92,7 @@ Rules this script keeps:
 Run in the live editor (PC session only):
     py "Scripts/par_stargazing_decks.py"
 Log: par_stargazing_decks.txt next to this script.
+Model: SubQ Savant 1.4 Free (photoreal pass 609; base script by Muse Spark)
 """
 import math
 import os
@@ -107,35 +133,65 @@ NAMES = ["LYRA DECK", "VEGA VIEW", "ORION REST", "NOVA HILL", "ASTRA SKY"]
 # Existing materials only, first choice first. A key with no loadable path stops the run before anything
 # is destroyed (RULES checklist item 8). All paths below were checked under unreal/Content on this branch.
 MATS = {
-    "white": ["/Game/City/RealBuildings/M_RBT_Render"],
     "limestone": ["/Game/City/RealBuildings/M_RBT_Limestone"],
     "stone": ["/Game/City/Plazas/M_PLZ_Stone"],
     "stonelight": ["/Game/City/Storefronts/M_SF_StoneLight"],
     "darkstone": ["/Game/City/RealBuildings/M_RB_DarkStone"],
     "concrete": ["/Game/City/Plazas/M_PLZ_Concrete"],
-    "granite": ["/Game/City/RealBuildings/M_RB_PathGranite"],
     "glass": ["/Game/City/Storefronts/M_SF_Glass"],
-    "warm": ["/Game/City/Shops/M_SHOP_WarmGlass"],
-    "roofglass": ["/Game/City/Rooftops/M_Roof_Glass"],
     "blackmetal": ["/Game/City/Storefronts/M_SF_BlackMetal"],
     "darkmetal": ["/Game/City/Plazas/M_PLZ_DarkMetal"],
     "steel": ["/Game/City/StreetLife/M_Lifex_BrushedSteel"],
     "brass": ["/Game/City/Storefronts/M_SF_BrassGold"],
     "cream": ["/Game/City/StreetLife/M_Lifex_UmbCream"],
     "navy": ["/Game/City/StreetLife/M_Lifex_UmbNavy"],
-    "leaf": ["/Game/City/StreetLife/M_Lifex_Leaf"],
-    "leafb": ["/Game/City/StreetLife/M_Lifex_LeafA"],
-    "soil": ["/Game/City/StreetLife/M_Lifex_Soil"],
-    "planter": ["/Game/City/StreetLife/M_Lifex_PlanterStone"],
     "bulb": ["/Game/City/StreetLife/M_Lifex_BulbWarm"],
-    "glow": ["/Game/City/StreetLife/M_Lifex_LampGlow"],
     "sign": ["/Game/City/RealBuildings/M_RBT_PavilionGlow"],
-    "deckwood": ["/Game/City/RealBuildings/M_RBT_Deck"],
+    "deck": ["/Game/City/Paradise/SkyPools/M_Pskx_DeckDark", "/Game/City/Plazas/M_PLZ_DarkMetal"],
+    "deckstone": ["/Game/City/Paradise/SkyPools/M_Pskx_DeckStone", "/Game/City/Plazas/M_PLZ_Stone"],
+    "rainglass": ["/Game/City/Paradise/SkyPools/M_Pskx_Glass", "/Game/City/Storefronts/M_SF_Glass"],
+    "led": ["/Game/City/Paradise/SkyPools/M_Pskx_GlowWarm", "/Game/City/StreetLife/M_Lifex_BulbWarm"],
+    "bottleblue": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleBlue"],
+    "bottlegreen": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleGreen"],
+    "bottleclear": ["/Game/City/Paradise/SkyPools/M_Pskx_BottleClear"],
+    "steelkit": ["/Game/City/Paradise/SkyPools/M_Pskx_Steel"],
+    "fabrickit": ["/Game/City/Paradise/SkyPools/M_Pskx_Fabric"],
+    "darkkit": ["/Game/City/Paradise/SkyPools/M_Pskx_DarkMetal"],
+    "stonekit": ["/Game/City/Paradise/SkyPools/M_Pskx_WhiteStone"],
+    "planterkit": ["/Game/City/Paradise/SkyPools/M_Pskx_PlanterStone"],
+    "soilkit": ["/Game/City/Paradise/SkyPools/M_Pskx_Soil"],
+    "glowkit": ["/Game/City/Paradise/SkyPools/M_Pskx_GlowWarm"],
+}
+
+# Real project kit meshes (existing assets only). Each mesh has one material slot and every
+# builder passes the kit material for it (no empty slots). All paths checked under unreal/Content
+# on this branch.
+MESH = {
+    "lounge_frame": "/Game/City/Paradise/SkyPools/SM_Pskx_LoungeFrame",
+    "lounge_fabric": "/Game/City/Paradise/SkyPools/SM_Pskx_LoungeFabric",
+    "stool_metal": "/Game/City/Paradise/SkyPools/SM_Pskx_StoolMetal",
+    "stool_seat": "/Game/City/Paradise/SkyPools/SM_Pskx_StoolSeat",
+    "stool_back": "/Game/City/Paradise/SkyPools/SM_Pskx_StoolBack",
+    "bar_body": "/Game/City/Paradise/SkyPools/SM_Pskx_BarBody",
+    "bar_fins": "/Game/City/Paradise/SkyPools/SM_Pskx_BarFins",
+    "bar_top": "/Game/City/Paradise/SkyPools/SM_Pskx_BarTop",
+    "back_frame": "/Game/City/Paradise/SkyPools/SM_Pskx_BackFrame",
+    "back_shelf": "/Game/City/Paradise/SkyPools/SM_Pskx_BackShelf",
+    "back_strip": "/Game/City/Paradise/SkyPools/SM_Pskx_BackStrip",
+    "planter_stone": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterStone",
+    "planter_cope": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterCope",
+    "planter_soil": "/Game/City/Paradise/SkyPools/SM_Pskx_PlanterSoil",
+    "stable_stem": "/Game/City/Paradise/SkyPools/SM_Pskx_StableStem",
+    "stable_top": "/Game/City/Paradise/SkyPools/SM_Pskx_StableTop",
+    "bottle": "/Game/City/Paradise/SkyPools/SM_Pskx_Bottle",
+    "bulb": "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb",
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",
 }
 
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
 M = {}
+MS = {}
 LOG = []
 COUNT = {}
 ea = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -144,7 +200,6 @@ mel = unreal.MaterialEditingLibrary
 
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
-SPHERE = "/Engine/BasicShapes/Sphere"
 
 
 def log(msg):
@@ -176,6 +231,20 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created; text material present")
 
 
+def load_meshes():
+    """Real project kit meshes, existing only. A missing mesh stops the run before anything is destroyed
+    (RULES checklist item 8), the same as a missing material."""
+    missing = [f"{key} {path}" for key, path in MESH.items() if not eal.does_asset_exist(path)]
+    if missing:
+        raise RuntimeError(f"required kit mesh missing: {', '.join(missing)}")
+    for key, path in MESH.items():
+        sm = unreal.load_asset(path)
+        if sm is None:
+            raise RuntimeError(f"kit mesh did not load: {key} {path}")
+        MS[key] = sm
+    log(f"meshes: {len(MS)} existing kit meshes loaded, none created")
+
+
 # ------------------------------------------------------------------ transforms and instancing
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
     return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
@@ -187,8 +256,11 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mesh is a loaded StaticMesh (or a path); mat None keeps the mesh's own material slots."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
+    if sm is None:
+        raise RuntimeError(f"mesh for {label} did not load")
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -220,7 +292,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     return a
 
 
-NO_SHADOW = ("glow", "water", "bulb", "sign", "warm")
+NO_SHADOW = ("glow", "water", "bulb", "sign", "warm", "glass", "led")
 
 
 class Batch:
@@ -248,10 +320,14 @@ class Batch:
             return
         self._put(label, CYL, mk, xform(x, y, z, yaw, pitch, roll, r / 50.0, ry / 50.0, length / 100.0))
 
-    def ell(self, label, mk, x, y, z, rx, ry, rz, yaw=0.0):
-        if min(rx, ry, rz) < 0.3:
+    def mesh(self, label, key, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
+        """A real kit mesh (MS[key]) at (x, y, z), its pivot at the mesh's own origin. mk None keeps
+        the mesh's own materials."""
+        sy = s if sy is None else sy
+        sz = s if sz is None else sz
+        if min(s, sy, sz) < 0.01:
             return
-        self._put(label, SPHERE, mk, xform(x, y, z, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+        self._put(label, MS[key], mk, xform(x, y, z, yaw, pitch, roll, s, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -261,9 +337,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in (mk or "") for w in NO_SHADOW)
-            ism_actor(f"{label}_{(mk or 'own')}_{mesh.rsplit('/', 1)[-1]}", mesh,
+        for (label, mesh, mk), ts in sorted(self.q.items(), key=lambda kv: (kv[0][0], str(kv[0][1]), kv[0][2] or "")):
+            shadow = mk is None or not any(w in mk for w in NO_SHADOW)
+            mname = mesh.get_name() if not isinstance(mesh, str) else mesh.rsplit("/", 1)[-1]
+            ism_actor(f"{label}_{(mk or 'own')}_{mname}", mesh,
                       M[mk] if mk is not None else None, ts, shadow)
             n += len(ts)
         for t in self.texts:
@@ -352,9 +429,22 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.cyl(label, mk, x, y, zc, length, r, self.yaw + yaw, pitch, roll)
 
-    def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
+    def strut(self, label, mk, p0, p1, r):
+        """A cylinder between two local points (a tripod leg, a brace): its axis runs p0 -> p1.
+        A cylinder's axis is +Z: at pitch p it points (-sin p cos yaw, -sin p sin yaw, cos p),
+        so the pitch is negative for a strut that rises toward +x/+y."""
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        length = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if length < 1.0 or r < 0.3:
+            return
+        pitch = -math.degrees(math.acos(max(-1.0, min(1.0, dz / length))))
+        yaw = math.degrees(math.atan2(dy, dx))
+        self.rod(label, mk, (p0[0] + p1[0]) / 2.0, (p0[1] + p1[1]) / 2.0,
+                 (p0[2] + p1[2]) / 2.0, length, r, yaw=yaw, pitch=pitch)
+
+    def mesh(self, label, key, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, s=1.0, sy=None, sz=None):
         x, y = self.world(lx, ly)
-        self.b.ell(label, mk, x, y, zc, rx, ry, rz, self.yaw + yaw)
+        self.b.mesh(label, key, mk, x, y, z, self.yaw + yaw, pitch, roll, s, sy, sz)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -363,10 +453,6 @@ class Frame:
     def light(self, label, lx, ly, zc, intensity, radius, rgb=(255, 205, 150)):
         x, y = self.world(lx, ly)
         self.b.light(label, x, y, zc, intensity, radius, rgb)
-
-    def sub(self, lx, ly, yaw=0.0):
-        x, y = self.world(lx, ly)
-        return Frame(self.b, x, y, self.yaw + yaw)
 
 
 # ------------------------------------------------------------------ sites
@@ -420,229 +506,311 @@ def outlook_ok(clear, ox, oy, yaw, deck):
 
 # ------------------------------------------------------------------ builders
 def parapet(f, tag, lx0, lx1, ly, ztop, h=55.0):
-    """A low stone parapet wall with a limestone cap along local x at (ly)."""
-    f.box(f"{tag}_par", "stone", (lx0 + lx1) / 2.0, ly, ztop, ztop + h, abs(lx1 - lx0), 24.0)
-    f.box(f"{tag}_cap", "limestone", (lx0 + lx1) / 2.0, ly, ztop + h, ztop + h + 8.0, abs(lx1 - lx0), 32.0)
+    """A low stone parapet along local x at (ly): a dark plinth course, the stone wall and a
+    limestone cap. The plinth is proud of the wall, so the base reads a shadow line."""
+    ln = abs(lx1 - lx0)
+    mid = (lx0 + lx1) / 2.0
+    f.box(f"{tag}_plinth", "darkstone", mid, ly, ztop, ztop + 6.0, ln, 26.0)
+    f.box(f"{tag}_par", "stone", mid, ly, ztop + 6.0, ztop + h, ln, 22.0)
+    f.box(f"{tag}_cap", "limestone", mid, ly, ztop + h, ztop + h + 8.0, ln, 30.0)
 
 
 def parapet_y(f, tag, lx, ly0, ly1, ztop, h=55.0):
-    """A low stone parapet wall with a limestone cap along local y at (lx)."""
-    f.box(f"{tag}_par", "stone", lx, (ly0 + ly1) / 2.0, ztop, ztop + h, 24.0, abs(ly1 - ly0))
-    f.box(f"{tag}_cap", "limestone", lx, (ly0 + ly1) / 2.0, ztop + h, ztop + h + 8.0, 32.0, abs(ly1 - ly0))
+    """A low stone parapet along local y at (lx): plinth course, wall and cap."""
+    ln = abs(ly1 - ly0)
+    mid = (ly0 + ly1) / 2.0
+    f.box(f"{tag}_plinth", "darkstone", lx, mid, ztop, ztop + 6.0, 26.0, ln)
+    f.box(f"{tag}_par", "stone", lx, mid, ztop + 6.0, ztop + h, 22.0, ln)
+    f.box(f"{tag}_cap", "limestone", lx, mid, ztop + h, ztop + h + 8.0, 30.0, ln)
 
 
 def glass_rail_y(f, tag, lx, ly0, ly1, ztop, step=200.0):
-    """A frameless glass balustrade along local y at (lx): posts, a steel shoe and a glass panel."""
-    n = max(1, int(round((ly1 - ly0) / step)))
+    """A glass view balustrade along local y at (lx): a steel shoe, steel posts on it, one real
+    glass panel between each pair of posts, a stainless top rail and a warm LED cove under it."""
+    ln = abs(ly1 - ly0)
+    mid = (ly0 + ly1) / 2.0
+    n = max(1, int(round(ln / step)))
+    f.box(f"{tag}_shoe", "steel", lx, mid, ztop, ztop + 12.0, 12.0, ln)
     for i in range(n + 1):
         ly = ly0 + (ly1 - ly0) * i / n
-        f.box(f"{tag}_post", "steel", lx, ly, ztop, ztop + 100.0, 8.0, 8.0)
-    f.box(f"{tag}_shoe", "steel", lx, (ly0 + ly1) / 2.0, ztop, ztop + 12.0, 10.0, abs(ly1 - ly0))
-    f.box(f"{tag}_glass", "roofglass", lx, (ly0 + ly1) / 2.0, ztop + 12.0, ztop + 100.0, 4.0,
-          abs(ly1 - ly0))
+        f.box(f"{tag}_post", "steel", lx, ly, ztop + 18.0, ztop + 96.0, 7.0, 7.0)
+        f.box(f"{tag}_postfoot", "darkmetal", lx, ly, ztop + 12.0, ztop + 18.0, 10.0, 10.0)
+    for i in range(n):
+        a = ly0 + (ly1 - ly0) * i / n
+        c = ly0 + (ly1 - ly0) * (i + 1) / n
+        f.box(f"{tag}_pane", "rainglass", lx, (a + c) / 2.0, ztop + 18.0, ztop + 92.0,
+              3.0, abs(c - a) - 9.0)
+    f.box(f"{tag}_top", "steel", lx, mid, ztop + 96.0, ztop + 102.0, 10.0, ln)
+    f.box(f"{tag}_led", "led", lx - 2.0, mid, ztop + 92.0, ztop + 96.0, 3.0, ln - 10.0)
 
 
 def recliner(f, tag, lx, ly, ztop, yaw=0.0):
-    """A reclining stargazing lounger: dark frame, cream pad in two sections with a shallow
-    head raise, and a navy bolster. Faces local +x turned yaw (up at the sky over the view)."""
-    g = f.sub(lx, ly, yaw)
-    g.box(f"{tag}_frame", "blackmetal", 0.0, 0.0, ztop, ztop + 14.0, 190.0, 64.0)
-    for sx in (-80.0, 80.0):
-        for sy in (-26.0, 26.0):
-            g.box(f"{tag}_leg", "blackmetal", sx, sy, ztop, ztop + 22.0, 6.0, 6.0)
-    g.box(f"{tag}_pad", "cream", 10.0, 0.0, ztop + 22.0, ztop + 36.0, 130.0, 60.0)
-    g.box(f"{tag}_rest", "cream", -68.0, 0.0, ztop + 30.0, ztop + 58.0, 62.0, 60.0, pitch=-14.0)
-    g.rod(f"{tag}_bolster", "navy", -82.0, 0.0, ztop + 60.0, 60.0, 9.0, roll=90.0)
+    """A real chaise lounger (kit frame and mattress), head at the back (-lx), foot toward the
+    view (+lx), with a folded throw over the foot. Faces local +x turned yaw."""
+    f.mesh(f"{tag}_frame", "lounge_frame", "steelkit", lx, ly, ztop, yaw=yaw)
+    f.mesh(f"{tag}_pad", "lounge_fabric", "fabrickit", lx, ly, ztop, yaw=yaw)
+    f.box(f"{tag}_throw", "navy", lx + 57.0, ly, ztop + 39.0, ztop + 45.0, 40.0, 56.0)
+    f.box(f"{tag}_throw_fold", "cream", lx + 57.0, ly, ztop + 45.0, ztop + 48.0, 36.0, 52.0)
+
+
+def side_table(f, tag, lx, ly, ztop):
+    """A small round side table between two loungers: kit stone top on a kit steel stem, with a
+    bottle and a tumbler on it."""
+    f.mesh(f"{tag}_stem", "stable_stem", "darkkit", lx, ly, ztop)
+    f.mesh(f"{tag}_top", "stable_top", "stonekit", lx, ly, ztop)
+    f.mesh(f"{tag}_bottle", "bottle", "bottleblue", lx + 8.0, ly - 8.0, ztop + 57.0, s=0.8)
+    f.cyl(f"{tag}_glass", "glass", lx - 10.0, ly + 8.0, ztop + 57.0, ztop + 66.0, 3.6)
 
 
 def telescope(f, tag, lx, ly, ztop):
-    """A brass telescope on a black stand, aimed up at the sky (positive pitch raises local +x)."""
-    f.cyl(f"{tag}_foot", "blackmetal", lx, ly, ztop, ztop + 8.0, 26.0)
-    f.cyl(f"{tag}_post", "blackmetal", lx, ly, ztop + 8.0, ztop + 118.0, 4.5)
-    f.box(f"{tag}_fork_l", "blackmetal", lx - 14.0, ly, ztop + 118.0, ztop + 162.0, 5.0, 30.0)
-    f.box(f"{tag}_fork_r", "blackmetal", lx + 14.0, ly, ztop + 118.0, ztop + 162.0, 5.0, 30.0)
-    # main tube: brass, 76 cm long, tilted 52 deg up toward the view; the sky end sits higher.
-    # Positive pitch raises local +x, so the +x end is the sky end: the axis through (lx, ztop+152)
-    # has slope tan(52 deg) = 1.28, and the bell/eyepiece sit on that axis, not beside it.
-    f.rod(f"{tag}_tube", "brass", lx, ly, ztop + 152.0, 76.0, 9.5, pitch=52.0)
-    # wider sky-end bell and the eyepiece at the low end, both centred on the tube axis
-    f.rod(f"{tag}_bell", "brass", lx + 15.0, ly, ztop + 171.0, 16.0, 12.5, pitch=52.0)
-    f.rod(f"{tag}_eye", "blackmetal", lx - 20.0, ly, ztop + 126.0, 10.0, 4.0, pitch=52.0)
-    # a small finder scope riding above the tube, parallel to it
-    f.rod(f"{tag}_finder", "blackmetal", lx, ly + 12.0, ztop + 162.0, 24.0, 3.0, pitch=52.0)
-    # a lit star-chart plaque on the post, facing back toward the loungers (touching the post)
-    f.box(f"{tag}_chart", "sign", lx - 5.5, ly, ztop + 60.0, ztop + 96.0, 2.0, 44.0)
+    """A brass telescope on a black tripod, its tube 52 deg up toward the view.
+    A cylinder's axis at pitch p runs sin(p) horizontally and cos(p) vertically, so the
+    elevation is 90 - p: pitch 38 is the 52 deg aim. Every accessory is placed on that axis
+    (d = (cos 52, sin 52) = (0.616, 0.788) in local x, z), never beside it."""
+    hub = ztop + 120.0
+    for k in range(3):
+        a = math.radians(90.0 + 120.0 * k)
+        fx, fy = lx + 62.0 * math.cos(a), ly + 62.0 * math.sin(a)
+        f.cyl(f"{tag}_foot", "blackmetal", fx, fy, ztop, ztop + 5.0, 7.0)
+        f.strut(f"{tag}_leg", "blackmetal", (fx, fy, ztop + 5.0), (lx, ly, hub), 3.2)
+    f.cyl(f"{tag}_hub", "blackmetal", lx, ly, hub - 6.0, hub + 8.0, 10.0)
+    for s in (-1.0, 1.0):
+        f.box(f"{tag}_fork", "blackmetal", lx, ly + s * 16.0, hub + 8.0, hub + 75.0, 6.0, 9.0)
+    f.rod(f"{tag}_axle", "steel", lx, ly, hub + 55.0, 42.0, 2.6, roll=90.0)
+    tc = ztop + 175.0
+    f.rod(f"{tag}_tube", "brass", lx, ly, tc, 88.0, 9.5, pitch=38.0)
+    f.rod(f"{tag}_dew", "brass", lx + 32.6, ly, tc + 41.8, 18.0, 11.5, pitch=38.0)
+    f.rod(f"{tag}_lens", "glass", lx + 38.65, ly, tc + 49.45, 1.5, 10.0, pitch=38.0)
+    f.rod(f"{tag}_eye", "blackmetal", lx - 30.8, ly, tc - 39.4, 12.0, 4.5, pitch=38.0)
+    f.rod(f"{tag}_focus", "steel", lx - 26.0, ly + 5.0, tc - 33.2, 9.0, 2.4, roll=90.0)
+    # finder scope above the tube (12.5 cm is the tube radius plus the finder's), on two clamps
+    f.rod(f"{tag}_finder", "blackmetal", lx - 4.1, ly, tc + 15.9, 30.0, 3.0, pitch=38.0)
+    f.rod(f"{tag}_finder_lens", "glass", lx + 5.2, ly, tc + 27.7, 1.5, 3.2, pitch=38.0)
+    for fm in (-6.0, 8.0):
+        f.box(f"{tag}_finder_clamp", "blackmetal", lx + fm * 0.616 - 8.865, ly,
+              tc + fm * 0.788 + 6.93 - 2.0, tc + fm * 0.788 + 6.93 + 2.0, 4.0, 6.0)
+    # a lit star-chart plaque on the hub front, facing the loungers (+x)
+    f.box(f"{tag}_chart", "sign", lx + 10.5, ly, hub - 6.0, hub + 10.0, 2.0, 40.0)
+    f.box(f"{tag}_chart_led", "led", lx + 11.6, ly, hub - 4.0, hub, 1.0, 32.0)
 
 
-def planter_shrub(f, tag, lx, ly, ztop, big=False):
-    """A low stone planter with soil and a leafy shrub (kept low so the sky stays open)."""
-    r = 72.0 if big else 48.0
-    f.cyl(f"{tag}_pot", "planter", lx, ly, ztop, ztop + 48.0, r)
-    f.cyl(f"{tag}_soil", "soil", lx, ly, ztop + 43.0, ztop + 49.0, r - 8.0)
-    f.ell(f"{tag}_bush", "leaf", lx, ly, ztop + 88.0, r * 0.8, r * 0.8, 42.0)
-    f.ell(f"{tag}_bush2", "leafb", lx + r * 0.3, ly - r * 0.2, ztop + 74.0, r * 0.45, r * 0.45, 28.0)
+def planter_shrub(f, tag, lx, ly, ztop, s=1.0, yaw=0.0):
+    """A square stone planter (kit stone, coping and soil) with a real strap-leaf shrub on the
+    soil. s scales the whole plan (the 95 cm planter at s 1 is 95 cm square, 58 cm tall)."""
+    f.mesh(f"{tag}_pot", "planter_stone", "planterkit", lx, ly, ztop, yaw=yaw, s=s)
+    f.mesh(f"{tag}_cope", "planter_cope", "stonekit", lx, ly, ztop, yaw=yaw, s=s)
+    f.mesh(f"{tag}_soil", "planter_soil", "soilkit", lx, ly, ztop, yaw=yaw, s=s)
+    f.mesh(f"{tag}_shrub", "shrub", None, lx, ly, ztop + 54.0 * s, yaw=yaw + 20.0, s=1.1)
 
 
 def bollard(f, tag, lx, ly, ztop):
-    """A low path light: a dark bollard with a warm glowing cap."""
-    f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 58.0, 5.5)
-    f.cyl(f"{tag}_collar", "steel", lx, ly, ztop + 58.0, ztop + 64.0, 7.0)
-    f.box(f"{tag}_cap", "bulb", lx, ly, ztop + 64.0, ztop + 72.0, 13.0, 13.0)
+    """A low path light: a steel base, a dark slim post, a steel collar, a warm lens and a cap."""
+    f.cyl(f"{tag}_base", "steel", lx, ly, ztop, ztop + 3.0, 9.0)
+    f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop + 3.0, ztop + 58.0, 5.0)
+    f.cyl(f"{tag}_collar", "steel", lx, ly, ztop + 58.0, ztop + 63.0, 6.5)
+    f.cyl(f"{tag}_lens", "led", lx, ly, ztop + 63.0, ztop + 69.0, 5.2)
+    f.cyl(f"{tag}_cap", "blackmetal", lx, ly, ztop + 69.0, ztop + 72.0, 6.5)
 
 
 def festoon(f, tag, corners, ztop):
-    """Dark poles at corners with sagging lit wires between consecutive pairs (an open run)."""
+    """Slim dark poles at the corners with sagging catenary wires between consecutive pairs
+    (an open run) and a real kit bulb hanging from every other wire point."""
     for (lx, ly) in corners:
-        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop, ztop + 300.0, 4.5)
-        f.box(f"{tag}_cap", "bulb", lx, ly, ztop + 300.0, ztop + 308.0, 10.0, 10.0)
+        f.cyl(f"{tag}_pole_base", "steel", lx, ly, ztop, ztop + 6.0, 9.0)
+        f.cyl(f"{tag}_pole", "blackmetal", lx, ly, ztop + 6.0, ztop + 300.0, 4.5)
+        f.cyl(f"{tag}_pole_cap", "steel", lx, ly, ztop + 300.0, ztop + 306.0, 5.5)
     for k in range(len(corners) - 1):
         p0, p1 = corners[k], corners[k + 1]
         span = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        n = max(4, int(span / 90.0))
+        n = max(6, int(span / 45.0))
         prev = None
         for i in range(n + 1):
             t = i / float(n)
-            sag = 60.0 * 4.0 * t * (1.0 - t)
+            sag = 80.0 * 4.0 * t * (1.0 - t)
             p = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t, ztop + 300.0 - sag)
             if prev is not None:
                 mx, my, mz = (prev[0] + p[0]) / 2.0, (prev[1] + p[1]) / 2.0, (prev[2] + p[2]) / 2.0
                 ln = math.hypot(p[0] - prev[0], p[1] - prev[1])
                 ang = math.degrees(math.atan2(p[1] - prev[1], p[0] - prev[0]))
-                f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.5, mz + 1.5, ln + 4.0, 2.0, yaw=ang)
-            if 0 < i < n and i % 2 == 0:
-                f.box(f"{tag}_bulb", "bulb", p[0], p[1], p[2] - 12.0, p[2] - 4.0, 7.0, 7.0)
+                f.box(f"{tag}_wire", "blackmetal", mx, my, mz - 1.2, mz + 1.2, ln + 3.0, 1.6, yaw=ang)
+            if 0 < i < n:
+                f.cyl(f"{tag}_socket", "blackmetal", p[0], p[1], p[2] - 4.0, p[2] - 1.2, 1.8)
+                f.mesh(f"{tag}_bulb", "bulb", "bulb", p[0], p[1], p[2] - 10.6, s=1.1)
             prev = p
 
 
 def build_shell(b, f, tag, zlo, f0):
-    """The stone plinth: foundation ring walls down past the lowest ground, slab, timber-look
-    deck boards, dark border strips, parapets on the back and sides, a glass view rail on the
-    city side (+lx). Returns the deck top."""
+    """The stone plinth: foundation ring walls down past the lowest ground, slab with a dark
+    fascia, grey composite deck boards inside a pale stone border, parapets on the back and
+    sides, a glass view rail on the city side (+lx). Returns the deck top."""
     w, d = TLX * 2.0, TLY * 2.0
-    f.box(f"{tag}_found_f", "stone", TLX, 0.0, zlo, f0, 120.0, d + 240.0)
-    f.box(f"{tag}_found_b", "stone", -TLX, 0.0, zlo, f0, 120.0, d + 240.0)
-    f.box(f"{tag}_found_l", "stone", 0.0, TLY, zlo, f0, w + 240.0, 120.0)
-    f.box(f"{tag}_found_r", "stone", 0.0, -TLY, zlo, f0, w + 240.0, 120.0)
-    f.box(f"{tag}_found_x1", "stone", 0.0, 0.0, zlo, f0, 100.0, d)
+    # foundation ring from the buried bottom up to the slab underside; the side walls butt the
+    # front/back ones at the corners instead of filling the same space twice
+    f.box(f"{tag}_found_f", "stone", TLX, 0.0, zlo, f0 - 30.0, 120.0, d)
+    f.box(f"{tag}_found_b", "stone", -TLX, 0.0, zlo, f0 - 30.0, 120.0, d)
+    f.box(f"{tag}_found_l", "stone", 0.0, TLY, zlo, f0 - 30.0, w - 120.0, 120.0)
+    f.box(f"{tag}_found_r", "stone", 0.0, -TLY, zlo, f0 - 30.0, w - 120.0, 120.0)
     f.box(f"{tag}_slab", "concrete", 0.0, 0.0, f0 - 30.0, f0 + 2.0, w, d)
+    # dark fascia band just outside the slab edge, flush with its underside
+    for (bx, by, sx, sy) in ((TLX + 4.0, 0.0, 8.0, d), (-TLX - 4.0, 0.0, 8.0, d),
+                            (0.0, TLY + 4.0, w, 8.0), (0.0, -TLY - 4.0, w, 8.0)):
+        f.box(f"{tag}_fascia", "darkmetal", bx, by, f0 - 30.0, f0, sx, sy)
     deck = f0 + 7.0
-    # timber-look deck boards over the slab, inset inside the border strips: 90 cm module with
-    # 2 cm joints, sunk into the slab so no faces are coplanar
+    # grey composite deck planks over the slab, inset inside the stone border: 14 cm boards
+    # running along x with 1 cm open joints and staggered end joints; the border butts the field
+    # edge to edge, so both walking surfaces are the same height with no shared ground
     bw = 26.0
     bx0, bx1, by0, by1 = -TLX + bw, TLX - bw, -TLY + bw, TLY - bw
-    nx = max(1, int(round((bx1 - bx0) / 90.0)))
-    ny = max(1, int(round((by1 - by0) / 90.0)))
-    for i in range(nx):
-        for j in range(ny):
-            f.boxc(f"{tag}_board", "deckwood", bx0 + (i + 0.5) * (bx1 - bx0) / nx,
-                   by0 + (j + 0.5) * (by1 - by0) / ny,
-                   f0 + 4.5, (bx1 - bx0) / nx - 2.0, (by1 - by0) / ny - 2.0, 5.0)
-    # dark border strips butted edge to edge round the field
-    f.box(f"{tag}_bord_n", "darkstone", 0.0, TLY - bw / 2.0, f0 + 2.0, deck, w, bw)
-    f.box(f"{tag}_bord_s", "darkstone", 0.0, -TLY + bw / 2.0, f0 + 2.0, deck, w, bw)
-    f.box(f"{tag}_bord_e", "darkstone", TLX - bw / 2.0, 0.0, f0 + 2.0, deck, bw, d - 2 * bw)
-    f.box(f"{tag}_bord_w", "darkstone", -TLX + bw / 2.0, 0.0, f0 + 2.0, deck, bw, d - 2 * bw)
-    # a brass trim line along the front lip so the view edge reads finished at night
-    f.box(f"{tag}_trim", "brass", TLX - bw / 2.0, 0.0, deck, deck + 3.0, 6.0, d - 2 * bw)
-    # parapets on the two side edges; the back edge gets two runs leaving a gate gap at ly +-310;
-    # the back runs start past the side walls' inner faces so no two tops are coplanar over one spot
-    parapet(f, f"{tag}_side_n", -TLX + 12.0, TLX - 12.0, TLY - 12.0, deck)
-    parapet(f, f"{tag}_side_s", -TLX + 12.0, TLX - 12.0, -TLY + 12.0, deck)
-    parapet_y(f, f"{tag}_back_n", -TLX + 12.0, 310.0, TLY - 24.0, deck)
-    parapet_y(f, f"{tag}_back_s", -TLX + 12.0, -TLY + 24.0, -310.0, deck)
+    plank = 14.0
+    rows = max(1, int(round((by1 - by0) / (plank + 1.0))))
+    for j in range(rows):
+        py = by0 + (j + 0.5) * (by1 - by0) / rows
+        seg = 600.0
+        x = bx0 - (j % 3) * (seg / 3.0)
+        while x < bx1:
+            xa, xb = max(bx0, x), min(bx1, x + seg - 1.0)
+            if xb - xa > 5.0:
+                f.boxc(f"{tag}_board", "deck", (xa + xb) / 2.0, py,
+                       f0 + 4.5, xb - xa, (by1 - by0) / rows - 1.0, 5.0)
+            x += seg
+    # pale stone border strips butted edge to edge round the field
+    f.box(f"{tag}_bord_n", "deckstone", 0.0, TLY - bw / 2.0, f0 + 2.0, deck, w, bw)
+    f.box(f"{tag}_bord_s", "deckstone", 0.0, -TLY + bw / 2.0, f0 + 2.0, deck, w, bw)
+    f.box(f"{tag}_bord_e", "deckstone", TLX - bw / 2.0, 0.0, f0 + 2.0, deck, bw, d - 2 * bw)
+    f.box(f"{tag}_bord_w", "deckstone", -TLX + bw / 2.0, 0.0, f0 + 2.0, deck, bw, d - 2 * bw)
+    # parapets on the two side edges; the back edge gets two runs leaving a gate gap at ly
+    # +-310; the back runs stop short of the side caps so no two tops are coplanar at a corner
+    parapet(f, f"{tag}_side_n", -TLX + 13.0, TLX - 13.0, TLY - 13.0, deck)
+    parapet(f, f"{tag}_side_s", -TLX + 13.0, TLX - 13.0, -TLY + 13.0, deck)
+    parapet_y(f, f"{tag}_back_n", -TLX + 13.0, 310.0, TLY - 40.0, deck)
+    parapet_y(f, f"{tag}_back_s", -TLX + 13.0, -TLY + 40.0, -310.0, deck)
     # glass view rail on the city edge (+lx), stopping short of the side walls at both ends
     glass_rail_y(f, f"{tag}_view", TLX - 12.0, -TLY + 40.0, TLY - 40.0, deck)
     return deck
 
 
 def build_loungers(b, f, tag, deck):
-    """Five reclining loungers in a row across the view half, all facing the sky over the view."""
-    for k, ly in enumerate((-420.0, -210.0, 0.0, 210.0, 420.0)):
-        recliner(f, f"{tag}_lg{k}", 180.0, ly, deck)
+    """Five reclining loungers in a row across the view half, all facing the sky over the
+    view, with a side table and a drink between each pair."""
+    lys = (-420.0, -210.0, 0.0, 210.0, 420.0)
+    for k, ly in enumerate(lys):
+        recliner(f, f"{tag}_lounge", 180.0, ly, deck)
+        if k < len(lys) - 1:
+            side_table(f, f"{tag}_stable", 180.0, (ly + lys[k + 1]) / 2.0, deck)
 
 
 def build_scopes(b, f, tag, deck):
-    """Three brass telescopes on stands along the view rail, aimed up, with a bench behind."""
-    for k, ly in enumerate((-430.0, 0.0, 430.0)):
-        telescope(f, f"{tag}_scope{k}", TLX - 220.0, ly, deck)
-    # a low bench behind the scopes for waiting eyes
-    f.box(f"{tag}_bench_top", "stonelight", TLX - 480.0, 0.0, deck + 42.0, deck + 50.0, 120.0, 320.0)
+    """Three brass telescopes on tripods along the view rail, aimed up, with a slatted
+    stone bench behind them for waiting eyes."""
+    for ly in (-430.0, 0.0, 430.0):
+        telescope(f, f"{tag}_scope", TLX - 220.0, ly, deck)
+    bx = TLX - 480.0
+    for k in range(5):     # five stone slats with open joints, not one block
+        ly = -130.0 + k * 65.0
+        f.box(f"{tag}_bench_top", "stonelight", bx, ly, deck + 42.0, deck + 50.0, 120.0, 60.0)
     for sx in (-50.0, 50.0):
+        f.box(f"{tag}_bench_rail", "steel", bx + sx, 0.0, deck + 38.0, deck + 42.0, 8.0, 320.0)
         for sy in (-140.0, 140.0):
-            f.box(f"{tag}_bench_leg", "blackmetal", TLX - 480.0 + sx, sy, deck, deck + 42.0, 8.0, 8.0)
+            f.box(f"{tag}_bench_leg", "blackmetal", bx + sx, sy, deck, deck + 38.0, 8.0, 8.0)
 
 
 def build_bar(b, f, tag, deck):
-    """A small bar at the back of the deck: dark-stone counter (no browns), light top, three
-    stools, a lit back bar with bottles, and a flat canopy roof on dark posts."""
+    """A small bar at the back of the deck: a slim steel canopy on four posts with a warm cove
+    and pendant lights, a kit counter and back bar, three kit stools, glassware, an ice
+    bucket, bottles and a lit back-bar strip."""
     cx, cy = -480.0, -380.0
-    # four canopy posts and a flat roof panel with a warm strip under its front edge
+    # canopy: four posts with steel feet and caps, beams, a dark roof panel and an edge fascia
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
-            f.box(f"{tag}_post", "blackmetal", cx + sx * 210.0, cy + sy * 170.0,
-                  deck, deck + 260.0, 14.0, 14.0)
+            px, py = cx + sx * 210.0, cy + sy * 170.0
+            f.box(f"{tag}_post", "blackmetal", px, py, deck + 6.0, deck + 242.0, 14.0, 14.0)
+            f.box(f"{tag}_post_foot", "steel", px, py, deck, deck + 6.0, 22.0, 22.0)
+            f.box(f"{tag}_post_cap", "steel", px, py, deck + 242.0, deck + 252.0, 18.0, 18.0)
     f.box(f"{tag}_roof", "darkmetal", cx, cy, deck + 260.0, deck + 272.0, 460.0, 380.0)
-    f.box(f"{tag}_rooftrim", "steel", cx, cy + 190.0, deck + 260.0, deck + 272.0, 460.0, 8.0)
-    f.box(f"{tag}_strip", "bulb", cx, cy + 150.0, deck + 252.0, deck + 259.0, 380.0, 6.0)
-    # counter and light stone top with a glowing inlay line on the serving face
-    f.box(f"{tag}_counter", "darkstone", cx + 80.0, cy, deck, deck + 104.0, 70.0, 300.0)
-    f.box(f"{tag}_ctop", "stonelight", cx + 80.0, cy, deck + 104.0, deck + 112.0, 86.0, 316.0)
-    f.box(f"{tag}_cstrip", "bulb", cx + 119.0, cy, deck + 20.0, deck + 26.0, 4.0, 260.0)
-    # three stools in a row along the counter, on its serving side
+    for (fx, fy, fsx, fsy) in ((cx, cy + 193.0, 466.0, 6.0), (cx, cy - 193.0, 466.0, 6.0),
+                              (cx + 233.0, cy, 6.0, 380.0), (cx - 233.0, cy, 6.0, 380.0)):
+        f.box(f"{tag}_roof_fascia", "steel", fx, fy, deck + 260.0, deck + 276.0, fsx, fsy)
+    for by in (-170.0, 0.0, 170.0):
+        f.box(f"{tag}_roof_beam", "steel", cx, cy + by, deck + 252.0, deck + 260.0, 406.0, 8.0)
+    f.box(f"{tag}_cove", "led", cx + 224.0, cy, deck + 252.0, deck + 259.0, 4.0, 360.0)
+    # pendant lights over the counter: cord, dark shade, warm kit bulb
+    for py in (cy - 100.0, cy, cy + 100.0):
+        f.cyl(f"{tag}_pendant_cord", "blackmetal", cx + 80.0, py, deck + 200.0, deck + 252.0, 0.6)
+        f.cyl(f"{tag}_pendant_shade", "darkmetal", cx + 80.0, py, deck + 190.0, deck + 200.0, 10.0)
+        f.mesh(f"{tag}_pendant_bulb", "bulb", "bulb", cx + 80.0, py, deck + 182.0, s=1.2)
+    # counter: real kit body, fins and stone top, 3 m long (the kit is 5 m along y)
+    f.mesh(f"{tag}_counter", "bar_body", "darkkit", cx + 80.0, cy, deck, sy=0.6)
+    f.mesh(f"{tag}_counter_fins", "bar_fins", "steelkit", cx + 80.0, cy, deck, sy=0.6)
+    f.mesh(f"{tag}_counter_top", "bar_top", "stonekit", cx + 80.0, cy, deck, sy=0.6)
+    # three kit stools facing the counter
     for j in (-100.0, 0.0, 100.0):
-        f.cyl(f"{tag}_stool_seat", "cream", cx + 180.0, cy + j, deck + 72.0, deck + 80.0, 21.0)
-        f.cyl(f"{tag}_stool_post", "blackmetal", cx + 180.0, cy + j, deck + 8.0, deck + 72.0, 3.5)
-        f.cyl(f"{tag}_stool_foot", "blackmetal", cx + 180.0, cy + j, deck, deck + 8.0, 20.0)
-    # back bar: two posts, a dark back panel, two lit shelves with bottles, a glow strip on top
-    f.box(f"{tag}_bb_post_l", "blackmetal", cx - 160.0, cy + 140.0, deck, deck + 230.0, 12.0, 12.0)
-    f.box(f"{tag}_bb_post_r", "blackmetal", cx - 160.0, cy - 140.0, deck, deck + 230.0, 12.0, 12.0)
-    f.box(f"{tag}_bb_back", "darkstone", cx - 166.0, cy, deck, deck + 230.0, 8.0, 304.0)
-    for z in (deck + 70.0, deck + 120.0):
-        f.box(f"{tag}_bb_shelf", "stonelight", cx - 148.0, cy, z, z + 5.0, 40.0, 260.0)
+        for key, part, mk in (("stool_metal", "stool_metal", "steelkit"), ("stool_seat", "stool_seat", "fabrickit"),
+                              ("stool_back", "stool_back", "darkkit")):
+            f.mesh(f"{tag}_{part}", key, mk, cx + 140.0, cy + j, deck, yaw=180.0)
+    # back bar: kit frame, shelves and warm strip, 3 m long
+    f.mesh(f"{tag}_bb_frame", "back_frame", "darkkit", cx - 160.0, cy, deck, sy=0.608)
+    f.mesh(f"{tag}_bb_shelf", "back_shelf", "steelkit", cx - 160.0, cy, deck, sy=0.608)
+    f.mesh(f"{tag}_bb_strip", "back_strip", "glowkit", cx - 160.0, cy, deck, sy=0.608)
+    # bottles on the three back-bar shelves, kit bottle mesh, bottle-glass materials
+    for si, sz in enumerate((62.0, 112.0, 162.0)):
         for j in range(5):
-            ly = cy - 100.0 + j * 50.0
-            mk = ("bulb", "warm", "glass")[j % 3]
-            f.cyl(f"{tag}_bottle", mk, cx - 148.0, ly, z + 5.0, z + 32.0, 5.0)
-    f.box(f"{tag}_bb_glow", "glow", cx - 146.0, cy, deck + 218.0, deck + 224.0, 6.0, 260.0)
+            mk = ("bottleblue", "bottlegreen", "bottleclear")[(j + si) % 3]
+            f.mesh(f"{tag}_bottle", "bottle", mk, cx - 160.0, cy - 100.0 + j * 50.0, deck + sz, s=0.9)
+    # glassware, a shaker and an ice bucket with a bottle on the counter
+    for n, j in enumerate((-110.0, -60.0, 60.0, 110.0)):
+        f.cyl(f"{tag}_tumbler", "glass", cx + 70.0, cy + j, deck + 111.0, deck + 120.0, 3.6)
+        f.cyl(f"{tag}_tumbler_drink", ("bottleblue", "bottlegreen", "bottleclear")[n % 3],
+              cx + 70.0, cy + j, deck + 115.0, deck + 119.0, 3.0)
+    f.cyl(f"{tag}_shaker", "steel", cx + 70.0, cy + 125.0, deck + 111.0, deck + 132.0, 4.2)
+    f.cyl(f"{tag}_ice_bucket", "steel", cx + 70.0, cy - 125.0, deck + 111.0, deck + 127.0, 12.0)
+    f.mesh(f"{tag}_ice_bottle", "bottle", "bottleclear", cx + 70.0, cy - 125.0, deck + 115.0, s=0.9)
+    f.box(f"{tag}_menu", "sign", cx + 78.0, cy + 30.0, deck + 111.0, deck + 128.0, 2.0, 16.0, pitch=-12.0)
 
 
 def build_lights_paths(b, f, tag, deck):
     """Low bollard path lights along both side edges and flanking the entry gate."""
     lx = -TLX + 130.0
     while lx <= TLX - 130.0:
-        bollard(f, f"{tag}_path_n", lx, TLY - 90.0, deck)
-        bollard(f, f"{tag}_path_s", lx, -TLY + 90.0, deck)
+        bollard(f, f"{tag}_path", lx, TLY - 80.0, deck)
+        bollard(f, f"{tag}_path", lx, -TLY + 80.0, deck)
         lx += 290.0
     for s in (1.0, -1.0):
-        bollard(f, f"{tag}_gate", -TLX + 70.0, s * 250.0, deck - 7.0)
+        bollard(f, f"{tag}_gate", -TLX + 90.0, s * 250.0, deck)
 
 
 def build_dressing(b, f, tag, deck, name):
-    """Festoon lights over the back half (clear of the telescopes), planters, gate piers,
-    the lit name sign and warm night lights."""
-    festoon(f, tag, [(-820.0, -560.0), (-820.0, 560.0), (-120.0, 560.0), (-120.0, -560.0)], deck)
-    # low shrub planters at the four deck corners, clear of the loungers and the scopes
-    planter_shrub(f, tag + "_p_nw", -TLX + 130.0, TLY - 200.0, deck, big=True)
-    planter_shrub(f, tag + "_p_sw", -TLX + 130.0, -TLY + 200.0, deck, big=True)
-    planter_shrub(f, tag + "_p_ne", TLX - 230.0, TLY - 200.0, deck)
-    planter_shrub(f, tag + "_p_se", TLX - 230.0, -TLY + 200.0, deck)
-    # gate piers at the back edge where the hill path ties in (based below deck level so
-    # nothing floats past the deck edge)
+    """Festoon lights over the back half (clear of the telescopes), four corner planters,
+    gate piers with lanterns, the lit name sign and two warm night lights."""
+    festoon(f, tag, [(-720.0, -620.0), (-720.0, 620.0), (-80.0, 620.0), (-80.0, -620.0)], deck)
+    # one kit planter with a real shrub at each deck corner, clear of the loungers, the
+    # telescope tripods, the bollards and the festoon poles (see the hand-in note)
+    for k, (px, py) in enumerate(((-800.0, 560.0), (-800.0, -560.0), (800.0, 560.0), (800.0, -560.0))):
+        planter_shrub(f, f"{tag}_planter", px, py, deck, s=1.0, yaw=90.0 * k)
+    # gate piers where the hill path ties in, with a glazed lantern on each
     for s in (1.0, -1.0):
-        f.box(f"{tag}_pier", "stone", -TLX + 12.0, s * 250.0, deck - 7.0, deck + 210.0, 60.0, 60.0)
-        f.box(f"{tag}_piercap", "bulb", -TLX + 12.0, s * 250.0, deck + 210.0, deck + 220.0, 64.0, 64.0)
-    # sign: a stone blade wall near the back with the lit name facing the deck and the view.
-    # The wall top (deck+220) stays below the lowest festoon sag (deck+240), so wires pass over.
-    # The wall stands at x -620, clear of the corner planters and the bar canopy.
+        f.box(f"{tag}_pier", "stone", -866.0, s * 250.0, deck, deck + 210.0, 60.0, 60.0)
+        f.box(f"{tag}_pier_cap", "limestone", -866.0, s * 250.0, deck + 210.0, deck + 218.0, 66.0, 66.0)
+        f.box(f"{tag}_pier_glow", "rainglass", -866.0, s * 250.0, deck + 218.0, deck + 238.0, 40.0, 40.0)
+        f.mesh(f"{tag}_pier_bulb", "bulb", "bulb", -866.0, s * 250.0, deck + 228.0, s=1.5)
+        f.box(f"{tag}_pier_lant", "darkmetal", -866.0, s * 250.0, deck + 238.0, deck + 246.0, 46.0, 46.0)
+    # sign: a stone blade wall with a lit glass panel in a brass frame, the invented name in front.
+    # The wall top (deck+220) stays under the festoon wires where they pass over it (deck+258 there).
     f.box(f"{tag}_signwall", "stone", -620.0, 420.0, deck, deck + 220.0, 16.0, 420.0)
-    f.text(f"{tag}_sign", name, -608.0, 420.0, deck + 130.0, 40.0, (255, 214, 160))
-    f.light(f"{tag}_bar_light", -480.0, -380.0, deck + 300.0, 1800.0, 2600.0)
+    f.box(f"{tag}_signpanel", "rainglass", -611.0, 420.0, deck + 70.0, deck + 190.0, 2.0, 360.0)
+    for fy in (238.0, 602.0):
+        f.box(f"{tag}_signframe", "brass", -608.5, fy, deck + 68.0, deck + 192.0, 3.0, 4.0)
+    for fz0 in (68.0, 188.0):
+        f.box(f"{tag}_signframe", "brass", -608.5, 420.0, deck + fz0, deck + fz0 + 4.0, 3.0, 368.0)
+    f.box(f"{tag}_signled", "led", -611.0, 420.0, deck + 66.0, deck + 70.0, 2.0, 360.0)
+    f.text(f"{tag}_sign", name, -606.0, 420.0, deck + 130.0, 40.0, (255, 214, 160))
+    f.light(f"{tag}_bar_light", -400.0, -380.0, deck + 235.0, 1800.0, 2200.0)
     f.light(f"{tag}_deck_light", 180.0, 0.0, deck + 300.0, 1500.0, 2400.0)
 
 
 # ------------------------------------------------------------------ run
 def main():
     load_materials()
+    load_meshes()
     # The whole coast reach sits inside city_clear's bay water rectangle, so allow_water=True (the
     # par_hilltop_lookouts / par_hot_springs / par_sunset_swings precedent). Deck sites still need
     # dry traced ground at every sample; any water under a deck skips the site.
