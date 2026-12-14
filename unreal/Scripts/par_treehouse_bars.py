@@ -42,6 +42,34 @@ destroyed. At most 12 real point lights in the whole run (4 per cluster: a bar
 light in each house, a fire light, a stair light), none casting shadows;
 everything else glows from emissive materials.
 
+Photoreal pass (job 673 `pass_par_treehouse_bars`, same prefix pthx_, same folder, this
+script edited in place; a different AI family from its author). The pass rule (SWARM.md,
+"Detail and props (94-111)"): real meshes instead of engine cubes, real thickness and
+materials, lit glass, no browns, no people; keep what it places where it places it unless
+something is plainly wrong, and log any move.
+
+What the pass changed (every move is logged in the run log):
+- Real kit meshes where the kit has one, each loaded before anything is destroyed and
+  falling back to the built piece when missing: patio benches on the ParkX slat seat/back
+  and chamfered bar; bar and bistro stools on SM_f9_stool_back; bar bottles and glasses on
+  the CEO bottle/glass meshes; the daybed pot on SM_Lifex_RoundPlanter; and the tree crown
+  on SM_Lifex_LeafA/B leaf-card clusters sized from their own bounds.
+- Plainly wrong geometry fixed: the cabin's gable roof slabs crossed each other at the
+  ridge and its eave boards floated a metre and a half above the eaves (the slabs now run
+  ridge to eave and the gable infill is a stepped triangle); the cabin floor covered the
+  tree (it is a ring round the trunk now); the spiral stair was wound half a turn off, so
+  its top tread stood away from the deck instead of butting it; the stair handrail sloped
+  against its posts and used rope (it is a steel rail on the right slope); the patio bench
+  legs stood outside the seat in depth; the bridge bearers tilted the wrong way when the
+  decks differ; the entry-sign face sat inside its board and its text was brown; the
+  path-lamp glow was a 2 cm sliver under the brass head.
+- Look: the tree crown now clears the cabin roof (it started inside it), the deck collar
+  no longer runs through the deck planks, railings get intermediate posts, the cabin gets a
+  warm lit band behind its glass, the bar shelves stand on the back wall instead of
+  floating, and cluster spacing is wider than a cluster so two candidate spots cannot
+  overlap. Timber stays the structure (this is a timber treehouse); every soft furnishing,
+  trim and sign uses the non-brown palette.
+
 Safety: the only actors ever destroyed are pthx_* from a previous run of this
 script (destroyed after every material has loaded, so a missing asset leaves the
 old build intact). Nothing existing is moved, hidden, re-materialled or deleted;
@@ -49,9 +77,9 @@ nothing is hidden by this job.
 
 Run in the live editor (PC session only):
     py "Scripts/par_treehouse_bars.py"
-Log: par_treehouse_bars.txt next to this script. Safe to re-run (destroys only
-pthx_* first).
-Model: Muse Spark 1.3 Contributor
+Log: pass_par_treehouse_bars.txt next to this script (the pass edits the script under
+its pass job name). Safe to re-run (destroys only pthx_* first).
+Model: Muse Spark 1.3 Contributor (job 634); photoreal pass SubQ Savant 1.4 Free (job 673)
 """
 
 import math
@@ -112,6 +140,26 @@ MATS = {
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
 
+# Real kit meshes for the photoreal pass (optional: a missing one is logged once and the built
+# piece is used instead). Bounds are read when one loads, never guessed.
+REAL = {
+    "leaf_a": LX + "SM_Lifex_LeafA",            # crossed leaf-card cluster, ~100 cm, centred
+    "leaf_b": LX + "SM_Lifex_LeafB",
+    "trunk": LX + "SM_Lifex_Trunk",             # 100 tall, r 50 at the foot tapering to 40, centred
+    "bench_seat": PB + "SM_ParkX_SlatSeat",     # 180 long (own y), 9 deep, 4 thick, centred
+    "bench_back": PB + "SM_ParkX_SlatBack",     # 180 x 3 x 8, centred
+    "bench_bar": PB + "SM_ParkX_Bar",           # 100 cm chamfered bar, centred
+    "stool": "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back",   # faces +x, pivot at the floor
+    "round_planter": LX + "SM_Lifex_RoundPlanter",              # foot z 0, rim top z 50, r 61
+    "bottle_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_wine",
+    "bottle_gin": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_bottle_gin",
+    "glass_wine": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_wine",
+    "glass_rocks": "/Game/FurnitureHQ/kt_furn_ceo/kt_furn_ceo_glass_rocks",
+}
+MESH = {}          # mesh key -> loaded StaticMesh
+MESH_BOX = {}      # mesh key -> its bounding box at scale 1
+BOTTLE_KEYS = ("bottle_wine", "bottle_gin")
+
 NAMES = [("THE ACORN & OWL", "ACORN BAR"), ("THE CANOPY NEST", "NEST BAR"),
          ("TREETOP SOCIAL", "TREETOP BAR")]
 
@@ -134,16 +182,23 @@ DECK_H = 500.0           # deck top above the traced ground at the house centre
 HOUSE_W, HOUSE_D = 560.0, 460.0     # cabin footprint (cm)
 DECK_W, DECK_D = 920.0, 740.0       # deck footprint (cm)
 TRUNK_R = 55.0           # trunk radius at the base
-OPEN = 240.0             # square deck opening round the trunk (cm)
+OPEN = 172.0             # square deck opening round the trunk (cm): the collar's outer edge
+COLLAR_IN = 52.0         # collar's inner edge, clear of the bark at deck height
+FLOOR_GAP = 90.0         # cabin floor/ceiling ring round the trunk: 4 cm outside the collar
 SPAN = 1500.0            # house-centre spacing along a cluster (cm)
-SITE_W, SITE_D = 4600.0, 2600.0     # clearance footprint of one cluster
+# Clearance footprint of one cluster, in the cluster's own frame (lx forward).
+# Asymmetric on purpose: the patio and its entry sign reach ~2.8 km one way
+# (-x) while the deck and crown reach ~1.8 km the other, so a centred box
+# would leave the patio outside the claimed (and checked) site.
+SITE_X0, SITE_X1 = -3000.0, 1800.0
+SITE_Y0, SITE_Y1 = -1300.0, 1300.0
 SITE_H = 2100.0          # build height claimed over the ground (crown tops it)
 WATER_Z = -3750.0        # bay water surface: traces at/above this are water, not lawn
 MAX_RANGE = 120.0        # allowed ground variation under one cluster
 GRID = 250.0             # ground-scan pitch
 PARK_X = (-2600.0, 5000.0)
 PARK_Y = (-11800.0, -4500.0)
-SPACING = 3500.0         # minimum distance between cluster centres
+SPACING = max(SITE_X1 - SITE_X0, SITE_Y1 - SITE_Y0) + 300.0   # minimum between cluster centres
 MAX_CLUSTERS = 3
 MAX_LIGHTS = 12
 WATER_TOL = 5.0
@@ -178,6 +233,33 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created; sign text material present")
 
 
+def load_meshes():
+    """The optional real kit meshes, loaded before anything is destroyed (a missing one is
+    logged and the built piece stands in). Bounds are read here, never guessed."""
+    for key, path in REAL.items():
+        if not eal.does_asset_exist(path):
+            log(f"  pass mesh {key} missing ({path}): the built piece is used")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"  pass mesh {key} did not load ({path}): the built piece is used")
+            continue
+        MESH[key] = sm
+        try:
+            MESH_BOX[key] = sm.get_bounding_box()
+        except Exception as e:  # noqa: BLE001
+            log(f"  mesh {key}: bounds not read ({e}); the built piece is used")
+    log(f"pass meshes: {len(MESH)} of {len(REAL)} loaded, bounds read for {len(MESH_BOX)}")
+
+
+def mesh_size(key):
+    """(sx, sy, sz) of a loaded kit mesh at scale 1, or None."""
+    bb = MESH_BOX.get(key)
+    if bb is None:
+        return None
+    return (bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z)
+
+
 # ---------------------------------------------------------------- transforms and instancing
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -189,9 +271,17 @@ _sds = [None]
 _flagged = set()
 
 
+def mesh_tag(mesh):
+    """A short name for ISM labels: a real mesh object or a mesh path string."""
+    if isinstance(mesh, str):
+        return mesh.rsplit("/", 1)[-1]
+    return mesh.get_name()
+
+
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an ISM)."""
-    sm = unreal.load_asset(mesh)
+    """One actor carrying every instance of one mesh and material (an ISM). mat None keeps the
+    mesh's own material slots (the real kit meshes)."""
+    sm = unreal.load_asset(mesh) if isinstance(mesh, str) else mesh
     a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below still leaves a pthx_ actor to clean up
     a.set_folder_path(FOLDER)
@@ -205,11 +295,15 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
-    if base is not None and base.get_path_name() not in _flagged:
+    # Map Check: flag ISM use on every material the component carries (kit meshes keep their own)
+    for used in list(comp.get_materials()) + ([mat] if mat is not None else []):
+        base = used.get_base_material() if used is not None and hasattr(used, "get_base_material") else None
+        if base is None or base.get_path_name() in _flagged:
+            continue
         _flagged.add(base.get_path_name())
         try:
             mel.set_base_material_usage(base, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
@@ -234,7 +328,7 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is not None and mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -258,6 +352,16 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, 0.0, 0.0, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, key, mk, x, y, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (`key` in REAL). False when it is not loaded."""
+        sm = MESH.get(key)
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if sm is None or min(sx, sy, sz) <= 0.0:
+            return False
+        self._put(label, sm, mk, xform(x, y, zc, yaw, pitch, roll, sx, sy, sz))
+        return True
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -285,9 +389,10 @@ class Batch:
 
     def flush(self):
         n = 0
-        for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+        for (label, mesh, mk), ts in sorted(self.q.items(),
+                                           key=lambda kv: (kv[0][0], mesh_tag(kv[0][1]), kv[0][2] or "")):
+            shadow = not any(w in (mk or "") for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk or 'kit'}_{mesh_tag(mesh)}", mesh, None if mk is None else M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -400,6 +505,10 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw)
 
+    def mesh(self, label, key, mk, lx, ly, zc, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        x, y = self.world(lx, ly)
+        return self.b.mesh(label, key, mk, x, y, self.oz + zc, self.yaw + yaw, pitch, roll, sx, sy, sz)
+
     def bar(self, label, mk, lx0, ly0, z0, lx1, ly1, z1, thick):
         """A straight square beam between two local points (for braces and rails)."""
         x0, y0 = self.world(lx0, ly0)
@@ -437,6 +546,35 @@ def keepout(x, y):
 
 
 # ---------------------------------------------------------------- small parts
+def leaf_mass(f, label, mk, lx, ly, z, rx, ry, rz, yaw=0.0, key="leaf_a"):
+    """A mass of foliage: the real leaf-card cluster scaled to the ellipsoid it replaces (its
+    bounds read at load), over a smaller matte core; the plain ellipsoid when it is missing.
+    Same centre and size either way."""
+    size = mesh_size(key)
+    if size is not None and min(size) > 1.0:
+        bb = MESH_BOX[key]
+        cen = ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0, (bb.max.z + bb.min.z) / 2.0)
+        sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+        r = math.radians(yaw)
+        ox, oy = cen[0] * sx, cen[1] * sy
+        if f.mesh(label, key, None, lx - (math.cos(r) * ox - math.sin(r) * oy),
+                  ly - (math.sin(r) * ox + math.cos(r) * oy), z - cen[2] * sz,
+                  yaw, sx=sx, sy=sy, sz=sz):
+            f.ell(label + "_core", mk, lx, ly, z, rx * 0.52, ry * 0.52, rz * 0.52, yaw)
+            return
+    f.ell(label, mk, lx, ly, z, rx, ry, rz, yaw)
+
+
+def put_on_floor(f, label, key, lx, ly, z0, yaw=0.0, height=None):
+    """A real kit mesh standing on z0: scaled to `height` (its own height when None) and
+    dropped so its lowest point is exactly on z0. False when the mesh or its bounds is missing."""
+    size = mesh_size(key)
+    if size is None or size[2] < 1.0:
+        return False
+    s = (height / size[2]) if height else 1.0
+    return f.mesh(label, key, None, lx, ly, z0 - MESH_BOX[key].min.z * s, yaw, sx=s)
+
+
 def lantern_globe(b, x, y, z, r=7.0):
     b.cyl("lant_stem", "black", x, y, z + 5.0, 10.0, 1.6)
     b.ell("lant_globe", "bulb", x, y, z + 17.0, r, r, r + 2.0)
@@ -473,23 +611,40 @@ def build_tree(b, tag, f, deck_rel, rng):
     past the deck into limbs and leaf clumps."""
     # root flare and trunk: stacked rings from below the ground to the crown
     top = deck_rel + 760.0
-    segs = 9
-    lean = rng.uniform(-2.5, 2.5)
+    segs = 24
+    lean = rng.uniform(-1.2, 1.2)   # the trunk stays inside its openings (90 cm ring)
     lean_a = rng.uniform(0.0, 360.0)
     dx_step, dy_step = rel(0.0, 0.0, lean_a, math.sin(math.radians(lean)) * 90.0, 0.0)
     x, y = 0.0, 0.0
     f.cone(f"{tag}flare", "bark", 0.0, 0.0, -30.0, 90.0, TRUNK_R + 35.0)
-    f.cyl(f"{tag}mulch", "mulch", 0.0, 0.0, -4.0, 1.0, TRUNK_R + 130.0)
-    f.cyl(f"{tag}kerb", "stone", 0.0, 0.0, -6.0, -1.0, TRUNK_R + 150.0)
-    for k in range(segs):
-        z0 = -30.0 + (top + 30.0) * k / segs
-        z1 = -30.0 + (top + 30.0) * (k + 1) / segs
-        r = TRUNK_R + 8.0 - (TRUNK_R - 22.0) * k / segs
-        f.cyl(f"{tag}trunk", "bark", x + dx_step / 2.0, y + dy_step / 2.0, z0, z1, r)
-        x, y = x + dx_step, y + dy_step
+    f.cyl(f"{tag}mulch", "mulch", 0.0, 0.0, -4.0, 6.0, TRUNK_R + 130.0)
+    f.cyl(f"{tag}kerb", "stone", 0.0, 0.0, -6.0, 4.0, TRUNK_R + 150.0)
+    if "trunk" in MESH:
+        # the real trunk mesh tapers 50 -> 40 over its 100 cm, so stacked segments
+        # with each next radius 0.8 of the last make one continuous tapered trunk
+        nseg = 5
+        seg_h = (top + 30.0) / nseg
+        dsx, dsy = dx_step * segs / nseg, dy_step * segs / nseg
+        r = TRUNK_R + 8.0
+        for k in range(nseg):
+            z0 = -30.0 + seg_h * k
+            f.mesh(f"{tag}trunk", "trunk", None, x + dsx / 2.0, y + dsy / 2.0, z0 + seg_h / 2.0,
+                   yaw=lean_a, sx=r / 50.0, sy=r / 50.0, sz=seg_h / 100.0)
+            x, y = x + dsx, y + dsy
+            r *= 0.8
+        bump("trunk meshes", nseg)
+    else:
+        for k in range(segs):
+            z0 = -30.0 + (top + 30.0) * k / segs
+            z1 = -30.0 + (top + 30.0) * (k + 1) / segs
+            r = TRUNK_R + 8.0 - (TRUNK_R - 22.0) * k / segs
+            f.cyl(f"{tag}trunk", "bark", x + dx_step / 2.0, y + dy_step / 2.0, z0, z1, r)
+            x, y = x + dx_step, y + dy_step
+        bump("trunk rings", segs)
     bump("feature trees")
-    # limbs above the deck: five radiating limbs with a sub-limb each
-    crown_z = deck_rel + 420.0
+    # limbs above the roof (the cabin ridge is ~490 over the deck): five radiating
+    # limbs with a sub-limb each, then leaf clumps in two greens over them
+    crown_z = deck_rel + 600.0
     for k in range(5):
         a = k * 72.0 + rng.uniform(-10.0, 10.0)
         ln = rng.uniform(320.0, 430.0)
@@ -500,16 +655,17 @@ def build_tree(b, tag, f, deck_rel, rng):
         f.bar(f"{tag}sublimb", "bark", mx, my, crown_z + 60.0,
               mx + math.cos(math.radians(a + 30.0)) * 140.0, my + math.sin(math.radians(a + 30.0)) * 140.0,
               crown_z + rng.uniform(180.0, 260.0), 12.0)
-    # leaf clumps: overlapping ellipsoids in two greens, none coplanar with another
+    # leaf clumps: overlapping masses in two greens, none coplanar with another
     for k in range(9):
         a = k * 40.0 + rng.uniform(-12.0, 12.0)
         rr = rng.uniform(260.0, 520.0)
         lx = x + math.cos(math.radians(a)) * rr
         ly = y + math.sin(math.radians(a)) * rr
-        lz = crown_z + rng.uniform(80.0, 420.0)
+        lz = crown_z + rng.uniform(100.0, 400.0)
         mk = "leaf" if k % 2 == 0 else "leaf_b"
-        f.ell(f"{tag}crown", mk, lx, ly, lz, rng.uniform(150.0, 230.0),
-              rng.uniform(140.0, 200.0), rng.uniform(110.0, 170.0), yaw=rng.uniform(0.0, 180.0))
+        leaf_mass(f, f"{tag}crown", mk, lx, ly, lz, rng.uniform(150.0, 230.0),
+                  rng.uniform(140.0, 200.0), rng.uniform(110.0, 170.0), rng.uniform(0.0, 180.0),
+                  key="leaf_a" if k % 2 == 0 else "leaf_b")
     bump("leaf clumps", 9)
 
 
@@ -518,7 +674,7 @@ def build_deck(b, tag, f, drop):
     """Plank deck (f stands at deck top; drop is the deck height over the local
     ground) with a framed opening round the trunk, rim joists, posts with braces
     down to foot plates standing on the ground, and a railing."""
-    hw, hd, op = DECK_W / 2.0, DECK_D / 2.0, OPEN / 2.0 + 8.0
+    hw, hd, op = DECK_W / 2.0, DECK_D / 2.0, OPEN / 2.0
     # planks run along lx: each plank butts the opening trimmer, never crossing it
     y = -hd + 14.0
     while y <= hd - 14.0:
@@ -533,17 +689,21 @@ def build_deck(b, tag, f, drop):
     bump("deck planks")
     # rim joists and opening trimmers (bottoms butt the plank undersides)
     for lx, ly, sx, sy in ((0.0, hd - 8.0, DECK_W, 16.0), (0.0, -(hd - 8.0), DECK_W, 16.0),
-                           (hw - 8.0, 0.0, 16.0, DECK_D), (-(hw - 8.0), 0.0, 16.0),
+                           (hw - 8.0, 0.0, 16.0, DECK_D - 32.0), (-(hw - 8.0), 0.0, 16.0, DECK_D - 32.0),
                            (0.0, op, op * 2.0, 12.0), (0.0, -op, op * 2.0, 12.0),
-                           (op, 0.0, 12.0, op * 2.0), (-op, 0.0, 12.0, op * 2.0)):
+                           (op, 0.0, 12.0, op * 2.0 - 12.0), (-op, 0.0, 12.0, op * 2.0 - 12.0)):
         f.box(f"{tag}joist", "timber", lx, ly, -38.0, -15.0, sx, sy)
     # timber collar closing the deck opening round the trunk (top proud of the
-    # planks, so no two tops share a face; a small shadow gap to the bark)
-    for lx, ly, sx, sy in ((0.0, 120.0, 320.0, 80.0), (0.0, -120.0, 320.0, 80.0),
-                           (120.0, 0.0, 80.0, 160.0), (-120.0, 0.0, 80.0, 160.0)):
+    # planks, so no two tops share a face; a small shadow gap to the bark). Its
+    # outer edge is the opening the planks butt, so it never runs through them.
+    co, ci = op, COLLAR_IN
+    cm, cw = (co + ci) / 2.0, co - ci
+    for lx, ly, sx, sy in ((0.0, cm, 2.0 * co, cw), (0.0, -cm, 2.0 * co, cw),
+                           (cm, 0.0, cw, 2.0 * ci), (-cm, 0.0, cw, 2.0 * ci)):
         f.box(f"{tag}collar", "timber", lx, ly, -14.0, 6.0, sx, sy)
-    f.box(f"{tag}fascia", "timber", 0.0, hd + 2.0, -40.0, -8.0, DECK_W + 8.0, 6.0)
-    f.box(f"{tag}fascia", "timber", 0.0, -(hd + 2.0), -40.0, -8.0, DECK_W + 8.0, 6.0)
+    for lx, ly, sx, sy in ((0.0, hd + 2.0, DECK_W + 8.0, 6.0), (0.0, -(hd + 2.0), DECK_W + 8.0, 6.0),
+                           (hw + 2.0, 0.0, 6.0, DECK_D - 8.0), (-(hw + 2.0), 0.0, 6.0, DECK_D - 8.0)):
+        f.box(f"{tag}fascia", "timber", lx, ly, -40.0, -8.0, sx, sy)
     # six support posts with foot plates standing on the local ground
     # (f.oz - drop) and X-braces, so the tower reads engineered, not spindly
     posts = []
@@ -580,7 +740,9 @@ def build_rail(b, tag, f, gaps=()):
                 lx, ly = mid, cy
             else:
                 lx, ly = cx, mid
-            for e in (mid - slen / 2.0, mid + slen / 2.0):
+            npst = max(1, int(math.ceil(slen / 150.0)))   # a post every 1.5 m at most
+            for k in range(npst + 1):
+                e = mid - slen / 2.0 + slen * k / npst
                 px = e if along == 0.0 else cx
                 py = cy if along == 0.0 else e
                 f.box(f"{tag}rpost", "timber", px, py, 0.0, 105.0, 9.0, 9.0)
@@ -606,9 +768,15 @@ def build_house(b, tag, f, rng, bar_name, daybed):
     the row asks); the quieter house also gets a daybed corner. f stands at deck top."""
     hw, hd = HOUSE_W / 2.0, HOUSE_D / 2.0
     # cabin floor (interior pieces stand on this, never on the plank gaps) and
-    # a ceiling the pendants hang from (edges stop short of the walls: shadow gap)
-    f.box(f"{tag}floor", "deck", 0.0, 0.0, 0.0, 6.0, HOUSE_W - 30.0, HOUSE_D - 30.0)
-    f.box(f"{tag}ceiling", "timber", 0.0, 0.0, 300.0, 308.0, HOUSE_W - 60.0, HOUSE_D - 60.0)
+    # a ceiling the pendants hang from (edges stop short of the walls: shadow
+    # gap). Both are rings round the trunk: the tree grows through the cabin.
+    o = FLOOR_GAP
+    for z0, z1, mk, sw, sd in ((0.0, 6.0, "deck", HOUSE_W - 30.0, HOUSE_D - 30.0),
+                               (300.0, 308.0, "timber", HOUSE_W - 60.0, HOUSE_D - 60.0)):
+        hx, hy = sw / 2.0, sd / 2.0
+        for lx, ly, sx, sy in ((0.0, (o + hy) / 2.0, sw, hy - o), (0.0, -(o + hy) / 2.0, sw, hy - o),
+                               ((o + hx) / 2.0, 0.0, hx - o, 2.0 * o), (-(o + hx) / 2.0, 0.0, hx - o, 2.0 * o)):
+            f.box(f"{tag}floor" if z0 == 0.0 else f"{tag}ceiling", mk, lx, ly, z0, z1, sx, sy)
     # low plinth ring (N/S runs butt the E/W runs' inner faces: no shared
     # volume, so no coplanar faces) and corner boards
     for lx, ly, sx, sy in ((0.0, hd - 10.0, HOUSE_W - 40.0, 20.0), (0.0, -(hd - 10.0), HOUSE_W - 40.0, 20.0),
@@ -630,51 +798,90 @@ def build_house(b, tag, f, rng, bar_name, daybed):
     for lx, ly, sx, sy in ((0.0, hd - 6.0, HOUSE_W - 40.0, 4.0), (0.0, -(hd - 6.0), HOUSE_W - 40.0, 4.0),
                            (hw - 6.0, 0.0, 4.0, HOUSE_D - 40.0), (-(hw - 6.0), 0.0, 4.0, HOUSE_D - 40.0)):
         f.box(f"{tag}glass", "glass", lx, ly, 18.0 + sill, 18.0 + head, sx, sy)
+    # a warm band behind the glass on the three open faces (the lit rooms seen
+    # through the glazing). The -ly wall is the bar's shelf wall, lit by its
+    # shelf strips instead.
+    for lx, ly, sx, sy in ((0.0, hd - 16.0, HOUSE_W - 80.0, 2.0),
+                           (hw - 16.0, 0.0, 2.0, HOUSE_D - 80.0), (-(hw - 16.0), 0.0, 2.0, HOUSE_D - 80.0)):
+        f.box(f"{tag}glow_band", "warm", lx, ly, 18.0 + sill + 12.0, 18.0 + head - 8.0, sx, sy)
     # warm cove strips round the cabin floor (the night glow inside,NS/EW runs
     # stop short of each other, so no two lit faces share one plane)
     for lx, ly, sx, sy in ((0.0, -178.0, 360.0, 6.0), (0.0, 178.0, 360.0, 6.0),
                            (-214.0, 0.0, 6.0, 350.0), (214.0, 0.0, 6.0, 350.0)):
         f.box(f"{tag}cove", "warm", lx, ly, 8.0, 14.0, sx, sy)
+    # black sill trim under the glass band (hides the glass/wall seam), the E/W
+    # runs kept short of the N/S runs so no two boxes share a face
+    for lx, ly, sx, sy in ((0.0, hd - 6.0, HOUSE_W - 40.0, 14.0), (0.0, -(hd - 6.0), HOUSE_W - 40.0, 14.0),
+                           (hw - 6.0, 0.0, 14.0, HOUSE_D - 16.0), (-(hw - 6.0), 0.0, 14.0, HOUSE_D - 16.0)):
+        f.box(f"{tag}sill", "black", lx, ly, 18.0 + sill - 2.0, 18.0 + sill + 2.0, sx, sy)
     # mullions over the glass on all four faces
     for i in range(-2, 3):
-        f.box(f"{tag}mullion", "black", i * 100.0, hd - 6.0, 18.0 + sill, 18.0 + head, 6.0, 6.0)
-        f.box(f"{tag}mullion", "black", i * 100.0, -(hd - 6.0), 18.0 + sill, 18.0 + head, 6.0, 6.0)
+        f.box(f"{tag}mullion", "black", i * 100.0, hd - 6.0, 18.0 + sill, 18.0 + head - 2.0, 6.0, 6.0)
+        f.box(f"{tag}mullion", "black", i * 100.0, -(hd - 6.0), 18.0 + sill, 18.0 + head - 2.0, 6.0, 6.0)
     for i in range(-1, 2):
-        f.box(f"{tag}mullion", "black", hw - 6.0, i * 130.0, 18.0 + sill, 18.0 + head, 6.0, 6.0)
-        f.box(f"{tag}mullion", "black", -(hw - 6.0), i * 130.0, 18.0 + sill, 18.0 + head, 6.0, 6.0)
-    # door on the +lx face (bridge side): frame, leaf ajar, step
-    f.box(f"{tag}doorframe", "black", hw - 6.0, 0.0, 18.0, 18.0 + 230.0, 10.0, 120.0)
-    f.box(f"{tag}doorleaf", "timber", hw + 30.0, 45.0, 18.0, 18.0 + 225.0, 6.0, 105.0, yaw=35.0)
+        f.box(f"{tag}mullion", "black", hw - 6.0, i * 130.0, 18.0 + sill, 18.0 + head - 2.0, 6.0, 6.0)
+        f.box(f"{tag}mullion", "black", -(hw - 6.0), i * 130.0, 18.0 + sill, 18.0 + head - 2.0, 6.0, 6.0)
+    # door on the +lx face (bridge side): a real frame round an open doorway,
+    # leaf ajar, step
+    for py in (-55.0, 55.0):
+        f.box(f"{tag}doorjamb", "black", hw - 6.0, py, 18.0, 18.0 + 220.0, 10.0, 10.0)
+    f.box(f"{tag}doorhead", "black", hw - 6.0, 0.0, 18.0 + 220.0, 18.0 + 230.0, 10.0, 120.0)
+    f.box(f"{tag}doorleaf", "timber", hw + 35.0, -12.0, 18.0, 18.0 + 220.0, 6.0, 105.0, yaw=-35.0)
     f.box(f"{tag}doorstep", "stone", hw + 40.0, 0.0, -6.0, 2.0, 130.0, 150.0)
-    # pitched roof: two seamed slabs, ridge roll, gable infills, eave boards
+    # pitched roof: two seamed slabs running ridge (ly 0) to eave (ly +-(hd+30)),
+    # so they meet at the ridge instead of crossing each other, with a square
+    # opening round the trunk, plus the ridge roll, stepped gable infills and
+    # eave boards under the slab edges
     slope = math.degrees(math.atan2(ROOF_RISE, hd))
-    slab_len = math.hypot(hd, ROOF_RISE) + 60.0
+    tan_s, cos_s = math.tan(math.radians(slope)), math.cos(math.radians(slope))
+    ridge_z = 18.0 + HOUSE_H + ROOF_RISE
+    y_e = hd + 30.0
+    z_e = ridge_z - y_e * tan_s
+    half_x = HOUSE_W / 2.0 + 40.0
+    hole = FLOOR_GAP          # the trunk opening, the same ring as the floor and ceiling
+
+    def roof_piece(label, mk, x0, x1, y0, y1, thick, lift):
+        """One sloped roof piece from y0 to y1 on one side of the ridge, x0..x1 wide."""
+        if abs(y1 - y0) < 1.0 or abs(x1 - x0) < 1.0:
+            return
+        yc = (y0 + y1) / 2.0
+        f.boxc(label, mk, (x0 + x1) / 2.0, yc, ridge_z - abs(yc) * tan_s + lift * cos_s,
+               abs(x1 - x0), abs(y1 - y0) / cos_s, thick, roll=(slope if yc > 0.0 else -slope))
+
     for s in (-1.0, 1.0):
-        f.boxc(f"{tag}roof", "roof", 0.0, s * hd / 2.0, HOUSE_H + 18.0 + ROOF_RISE / 2.0 + 8.0,
-               HOUSE_W + 80.0, slab_len, 10.0, roll=s * slope)
-        for sx in (-HOUSE_W / 2.0, -HOUSE_W / 4.0, 0.0, HOUSE_W / 4.0, HOUSE_W / 2.0):
-            f.boxc(f"{tag}seam", "black", sx, s * hd / 2.0, HOUSE_H + 18.0 + ROOF_RISE / 2.0 + 14.0,
-                   6.0, slab_len - 20.0, 4.0, roll=s * slope)
-        f.boxc(f"{tag}eave", "timber", 0.0, s * (hd + 28.0), 474.0, HOUSE_W + 90.0, 12.0, 14.0)
-    f.rod(f"{tag}ridge", "timber", 0.0, 0.0, HOUSE_H + 18.0 + ROOF_RISE + 8.0, HOUSE_W + 90.0, 9.0, pitch=90.0)
+        roof_piece(f"{tag}roof", "roof", -half_x, -hole, 0.0, s * y_e, 10.0, 0.0)
+        roof_piece(f"{tag}roof", "roof", hole, half_x, 0.0, s * y_e, 10.0, 0.0)
+        roof_piece(f"{tag}roof", "roof", -hole, hole, s * hole, s * y_e, 10.0, 0.0)
+        for sx in (-half_x + 40.0, -half_x / 2.0, half_x / 2.0, half_x - 40.0):
+            roof_piece(f"{tag}seam", "black", sx - 3.0, sx + 3.0, 0.0, s * y_e, 4.0, 7.0)
+        f.box(f"{tag}eave", "timber", 0.0, s * (y_e + 2.0), z_e - 12.0, z_e + 2.0, HOUSE_W + 90.0, 10.0)
+    for sx0, sx1 in ((-half_x - 45.0, -hole), (hole, half_x + 45.0)):
+        f.rod(f"{tag}ridge", "timber", (sx0 + sx1) / 2.0, 0.0, ridge_z + 8.0, sx1 - sx0, 9.0, pitch=90.0)
+    # gable infill: a stepped triangle that stays inside the roof planes
+    steps = 10
     for sx in (-1.0, 1.0):
-        f.box(f"{tag}gable", "timber", sx * (hw - 6.0), 0.0, 18.0 + HOUSE_H, 18.0 + HOUSE_H + ROOF_RISE,
-              8.0, HOUSE_D - 20.0)
+        for k in range(steps):
+            z0 = 18.0 + HOUSE_H + ROOF_RISE * k / steps
+            z1 = 18.0 + HOUSE_H + ROOF_RISE * (k + 1) / steps
+            half = max(2.0, (ridge_z - z1) / tan_s - 6.0)
+            f.box(f"{tag}gable", "timber", sx * (hw - 6.0), 0.0, z0, z1 + 0.5, 8.0, 2.0 * half)
     # porch light + hanging sign by the door
-    f.rod(f"{tag}signarm", "black", hw + 60.0, -110.0, 250.0, 90.0, 3.0, pitch=90.0)
+    f.rod(f"{tag}signarm", "black", hw + 30.0, -110.0, 253.0, 60.0, 3.0, pitch=90.0)
     f.box(f"{tag}sign", "black", hw + 60.0, -110.0, 196.0, 250.0, 4.0, 120.0)
-    f.text(f"{tag}signtext", bar_name, hw + 62.5, -110.0, 223.0, 13.0, (255, 226, 180), yaw=0.0)
+    f.text(f"{tag}signtext", bar_name, hw + 64.0, -110.0, 223.0, 13.0, (255, 226, 180), yaw=0.0)
     lantern_globe_below(b, f, hw + 60.0, 110.0, 262.0)
     # a bar in every house (the row's word): the counter, stools, bottle
     # shelves and pendants; the second house also gets a daybed corner
     build_bar_counter(f, tag, rng)
     if daybed:
         build_daybed(f, tag, rng)
-    f.light(f"{tag}bar_light", 0.0, 0.0, 260.0, 520.0, 1300.0)
+    f.light(f"{tag}bar_light", 0.0, -140.0, 260.0, 520.0, 1300.0)
     bump("treehouses")
 
 
 def lantern_globe_below(b, f, lx, ly, z):
+    """A wall-bracket lantern: the arm reaches back to lx - 60, the wire hangs from it."""
+    f.box("lant_arm", "black", lx - 30.0, ly, z + 16.0, z + 20.0, 60.0, 2.0)
     x, y = f.world(lx, ly)
     b.cyl("lant_wire", "rope", x, y, f.oz + z + 8.0, 16.0, 0.8)
     b.ell("lant_globe", "bulb", x, y, f.oz + z - 4.0, 6.0, 6.0, 8.0)
@@ -682,63 +889,79 @@ def lantern_globe_below(b, f, lx, ly, z):
 
 
 def build_bar_counter(f, tag, rng):
-    """Bar counter along the -ly wall: stone-front counter, timber top, brass
-    rail, stools, bottle shelves with a glow strip, pendants, cocktails."""
-    cx, cy, top = 0.0, -(HOUSE_D / 2.0 - 70.0), 100.0
-    f.box(f"{tag}ctr_base", "stone", cx, cy, 6.0, top - 8.0, 380.0, 60.0)
-    f.box(f"{tag}ctr_top", "deck", cx, cy, top - 8.0, top, 400.0, 80.0)
-    f.box(f"{tag}ctr_led", "warm", cx, cy + 34.0, top - 12.0, top - 9.0, 360.0, 3.0)
-    f.rod(f"{tag}ctr_rail", "brass", cx, cy + 55.0, 30.0, 360.0, 3.0, pitch=90.0)
+    """Bar counter along the -ly wall: stone-front counter with a black kick, timber
+    top with an LED reveal, brass foot rail, real stools, bottle shelves on the wall
+    with a glow strip, pendants, cocktails."""
+    hd = HOUSE_D / 2.0
+    cx, top = 0.0, 100.0
+    cy = -(hd - 6.0 - 30.0)          # 60 deep, back against the wall's inner face
+    f.box(f"{tag}ctr_base", "stone", cx, cy, 6.0, top - 11.0, 380.0, 60.0)   # top under the sill trim
+    f.box(f"{tag}ctr_kick", "black", cx, cy - 3.0, 0.0, 5.5, 380.0, 54.0)
+    f.box(f"{tag}ctr_top", "deck", cx, cy + 5.0, top - 10.0, top, 400.0, 70.0)
+    f.box(f"{tag}ctr_led", "warm", cx, cy + 34.0, top - 14.0, top - 11.0, 360.0, 3.0)
+    f.rod(f"{tag}ctr_rail", "brass", cx, cy + 52.0, 26.0, 360.0, 3.0, pitch=90.0)
     for sx in (-120.0, 0.0, 120.0):
-        f.cyl(f"{tag}stool", "sage", cx + sx, cy + 120.0, 66.0, 74.0, 20.0)
-        f.cyl(f"{tag}sstem", "black", cx + sx, cy + 120.0, 6.0, 66.0, 3.0)
+        if not put_on_floor(f, f"{tag}stool", "stool", cx + sx, cy + 82.0, 0.0, yaw=-90.0, height=74.0):
+            f.cyl(f"{tag}stool", "sage", cx + sx, cy + 82.0, 37.0, 70.0, 20.0)
+            f.cyl(f"{tag}sstem", "black", cx + sx, cy + 82.0, 0.0, 37.0, 3.0)
+    wall = -(hd - 6.0)
     for sz in (150.0, 195.0):
-        f.box(f"{tag}shelf", "timber", cx, cy - 30.0, sz, sz + 4.0, 360.0, 24.0)
-        f.box(f"{tag}shelf_glow", "warm", cx, cy - 17.0, sz - 4.0, sz - 1.0, 340.0, 2.0)
+        f.box(f"{tag}shelf", "timber", cx, wall + 12.0, sz, sz + 4.0, 360.0, 24.0)
+        f.box(f"{tag}shelf_glow", "warm", cx, wall + 24.0, sz - 4.0, sz - 1.0, 340.0, 2.0)
         i, xx = 0, cx - 160.0
         while xx <= cx + 160.0:
             if i % 3 == 2:
-                f.cyl(f"{tag}glassware", "glass", xx, cy - 30.0, sz + 4.0, sz + 16.0, 3.5)
+                if not put_on_floor(f, f"{tag}glassware", "glass_wine", xx, wall + 12.0, sz + 4.0,
+                                    height=12.0):
+                    f.cyl(f"{tag}glassware", "glass", xx, wall + 12.0, sz + 4.0, sz + 16.0, 3.5)
             else:
-                f.cyl(f"{tag}bottle", "bottle", xx, cy - 30.0, sz + 4.0, sz + 26.0, 3.4)
-                f.cyl(f"{tag}neck", "bottle", xx, cy - 30.0, sz + 26.0, sz + 33.0, 1.3)
+                key = BOTTLE_KEYS[i % 2]
+                if not put_on_floor(f, f"{tag}bottle", key, xx, wall + 12.0, sz + 4.0, height=27.0):
+                    f.cyl(f"{tag}bottle", "bottle", xx, wall + 12.0, sz + 4.0, sz + 26.0, 3.4)
+                    f.cyl(f"{tag}neck", "bottle", xx, wall + 12.0, sz + 26.0, sz + 33.0, 1.3)
             xx += 40.0
             i += 1
     for sx in (-100.0, 100.0):
-        f.cyl(f"{tag}pend_wire", "rope", cx + sx, cy + 40.0, 250.0, 308.0, 0.8)
+        f.cyl(f"{tag}pend_wire", "rope", cx + sx, cy + 40.0, 250.0, 304.0, 0.8)
         f.ell(f"{tag}pend", "bulb", cx + sx, cy + 40.0, 242.0, 5.0, 5.0, 7.0)
-    for sx, sy in ((-140.0, 40.0), (140.0, 40.0)):
-        f.cyl(f"{tag}cocktail", "glass", cx + sx, cy + sy, top, top + 10.0, 4.0)
-        f.cyl(f"{tag}drink", "amber", cx + sx, cy + sy, top + 2.0, top + 5.0, 3.2)
+    for sx, sy in ((-140.0, 20.0), (140.0, 20.0)):
+        if not put_on_floor(f, f"{tag}cocktail", "glass_rocks", cx + sx, cy + sy, top, height=10.0):
+            f.cyl(f"{tag}cocktail", "glass", cx + sx, cy + sy, top, top + 10.0, 4.0)
+            f.cyl(f"{tag}drink", "amber", cx + sx, cy + sy, top + 2.0, top + 5.0, 3.2)
     bump("bars")
 
 
 def build_daybed(f, tag, rng):
     """A daybed corner in the bar house's quiet half: rug, daybed with pillows,
-    a low table with a book and a cup, a shelf with books, a potted plant."""
-    for sx in (60.0, 150.0):
-        f.box(f"{tag}daybase", "timber", sx, 110.0, 6.0, 46.0, 80.0, 90.0)
-    f.box(f"{tag}daymat", "cushion", 105.0, 110.0, 46.0, 58.0, 170.0, 80.0)
-    f.box(f"{tag}daypillow", "sage", 50.0, 110.0, 58.0, 80.0, 40.0, 70.0, yaw=12.0)
-    f.box(f"{tag}rug", "sage", 60.0, -20.0, 6.0, 9.0, 220.0, 140.0)
-    f.box(f"{tag}lowtable", "deck", 60.0, -20.0, 9.0, 49.0, 110.0, 60.0)
-    f.box(f"{tag}tablebook", "flower", 40.0, -20.0, 49.0, 55.0, 30.0, 22.0)
-    f.cyl(f"{tag}tablecup", "amber", 90.0, -30.0, 49.0, 57.0, 3.5)
+    a low table with a book and a cup, a shelf with books, a potted plant. It
+    stands along the E wall, clear of the trunk ring round the tree."""
+    f.box(f"{tag}rug", "sage", 170.0, 80.0, 6.5, 9.5, 140.0, 180.0)
+    for sy in (40.0, 120.0):
+        f.box(f"{tag}daybase", "timber", 175.0, sy, 6.5, 46.0, 80.0, 90.0)
+    f.box(f"{tag}daymat", "cushion", 175.0, 80.0, 46.0, 58.0, 80.0, 170.0)
+    f.box(f"{tag}daypillow", "sage", 175.0, 8.0, 58.0, 80.0, 70.0, 42.0, yaw=12.0)
+    f.box(f"{tag}lowtable", "deck", 60.0, 150.0, 9.5, 49.5, 110.0, 60.0)
+    f.box(f"{tag}tablebook", "flower", 40.0, 150.0, 49.5, 55.5, 30.0, 22.0)
+    f.cyl(f"{tag}tablecup", "amber", 80.0, 140.0, 49.5, 57.5, 3.5)
     for sx in (-90.0, 90.0):
-        f.box(f"{tag}shelf_up", "timber", sx, 175.0, 6.0, 126.0, 8.0, 26.0)
-    for sz in (46.0, 86.0):
-        f.box(f"{tag}shelf_bd", "timber", 0.0, 175.0, sz, sz + 4.0, 188.0, 26.0)
+        f.box(f"{tag}shelf_up", "timber", sx, 205.0, 6.0, 126.0, 8.0, 26.0)
+    for sz in (44.0, 84.0):
+        f.box(f"{tag}shelf_bd", "timber", 0.0, 205.0, sz, sz + 4.0, 172.0, 26.0)
     for i in range(6):
         f.box(f"{tag}book_lo", "flower" if i % 2 == 0 else "cushion", -75.0 + i * 30.0,
-              175.0, 50.0, 50.0 + 24.0 + (i % 3) * 3.0, 20.0, 22.0)
+              205.0, 48.5, 72.5 + (i % 3) * 3.0, 20.0, 22.0)
     for i in range(5):
         f.box(f"{tag}book_hi", "cushion" if i % 2 == 0 else "flower", -60.0 + i * 30.0,
-              175.0, 90.0, 90.0 + 22.0 + (i % 2) * 3.0, 20.0, 22.0)
-    f.cyl(f"{tag}pot", "stone", -160.0, 150.0, 6.0, 46.0, 24.0)
-    f.cyl(f"{tag}pot_soil", "mulch", -160.0, 150.0, 44.0, 48.0, 21.0)
-    f.ell(f"{tag}pot_plant", "shrub", -160.0, 150.0, 76.0, 30.0, 28.0, 34.0)
+              205.0, 88.5, 110.5 + (i % 2) * 3.0, 20.0, 22.0)
+    if f.mesh(f"{tag}pot", "round_planter", "stone", -180.0, 160.0, 6.5, sx=24.0 / 61.0):
+        rim = 6.5 + 50.0 * 24.0 / 61.0
+    else:
+        f.cyl(f"{tag}pot", "stone", -180.0, 160.0, 6.5, 46.0, 24.0)
+        rim = 46.0
+    f.cyl(f"{tag}pot_soil", "mulch", -180.0, 160.0, rim - 4.0, rim + 2.0, 21.0)
+    f.ell(f"{tag}pot_plant", "shrub", -180.0, 160.0, rim + 30.0, 30.0, 28.0, 34.0)
     for sx in (-100.0, 100.0):
-        f.cyl(f"{tag}pend_wire", "rope", sx, 60.0, 250.0, 308.0, 0.8)
+        f.cyl(f"{tag}pend_wire", "rope", sx, 60.0, 250.0, 304.0, 0.8)
         f.ell(f"{tag}pend", "bulb", sx, 60.0, 242.0, 5.0, 5.0, 7.0)
     bump("daybed corners")
 
@@ -757,13 +980,13 @@ def build_bridge(b, tag, ax, ay, az, bx, by, bz):
     for i in range(n):
         t = (i + 0.5) / n
         b.box(f"{tag}slat", "deck", ax + dx * t, ay + dy * t, az + (bz - az) * t - 2.5,
-              leng / n + 3.0, 150.0, 5.0, yaw=yaw)
+              leng / n - 2.0, 150.0, 5.0, yaw=yaw)
     bump("bridge slats", n)
     for s in (-1.0, 1.0):
         mx, my = (ax + bx) / 2.0 + uy * s * 67.0, (ay + by) / 2.0 - ux * s * 67.0
         mz = (az + bz) / 2.0 - 9.0
         b.box(f"{tag}bearer", "timber", mx, my, mz, math.hypot(leng, bz - az), 10.0, 12.0,
-              yaw=yaw, pitch=-math.degrees(math.atan2(bz - az, leng)))
+              yaw=yaw, pitch=math.degrees(math.atan2(bz - az, leng)))
     for s in (-1.0, 1.0):
         ox, oy = uy * s * 71.0, -ux * s * 71.0
         for lvl in (55.0, 105.0):
@@ -778,7 +1001,8 @@ def build_bridge(b, tag, ax, ay, az, bx, by, bz):
                     mx, my, mz = (prev[0] + px) / 2.0, (prev[1] + py) / 2.0, (prev[2] + pz) / 2.0
                     seg = math.hypot(px - prev[0], py - prev[1], pz - prev[2])
                     ang = math.degrees(math.atan2(py - prev[1], px - prev[0]))
-                    b.box(f"{tag}rope", "rope", mx, my, mz, seg + 3.0, 2.6, 2.6, yaw=ang)
+                    tilt = math.degrees(math.atan2(pz - prev[2], math.hypot(px - prev[0], py - prev[1])))
+                    b.box(f"{tag}rope", "rope", mx, my, mz, seg + 3.0, 2.6, 2.6, yaw=ang, pitch=tilt)
                 prev = (px, py, pz)
             if lvl > 100.0:
                 for i in range(1, segs):
@@ -792,7 +1016,7 @@ def build_bridge(b, tag, ax, ay, az, bx, by, bz):
             px, py = ex + uy * s * 89.0, ey - ux * s * 89.0
             b.box(f"{tag}portal", "timber", px, py, ez + 85.0, 10.0, 10.0, 290.0)
             lantern_globe(b, px, py, ez + 230.0)
-        b.box(f"{tag}lintel", "timber", ex, ey, ez + 218.0, 10.0, 188.0, 10.0, yaw=yaw + 90.0)
+        b.box(f"{tag}lintel", "timber", ex, ey, ez + 218.0, 168.0, 10.0, 10.0, yaw=yaw + 90.0)
     bump("bridges")
 
 
@@ -812,7 +1036,7 @@ def build_spiral_stair(b, tag, sx, sy, gz, deck, yaw_out):
         top = gz + (i + 1) * rise
         b.box(f"{tag}tread", "deck", px, py, top - 4.0, 110.0, 100.0, 8.0, yaw=a + 90.0)
         if i % 2 == 0 or i == n - 1:
-            ox, oy = sx + math.cos(r) * 165.0, sy + math.sin(r) * 165.0
+            ox, oy = sx + math.cos(r) * 122.0, sy + math.sin(r) * 122.0   # just outside the tread edge
             b.box(f"{tag}railpost", "timber", ox, oy, top + 52.0, 7.0, 7.0, 104.0)
             posts.append((ox, oy, top + 104.0))
     for a, c in zip(posts, posts[1:]):
@@ -820,14 +1044,38 @@ def build_spiral_stair(b, tag, sx, sy, gz, deck, yaw_out):
         seg = math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2])
         ang = math.degrees(math.atan2(c[1] - a[1], c[0] - a[0]))
         hl = math.hypot(c[0] - a[0], c[1] - a[1])
-        tilt = -math.degrees(math.atan2(c[2] - a[2], hl)) if hl > 0.5 else 0.0
-        b.box(f"{tag}rail", "rope", mx, my, mz, seg + 4.0, 2.6, 2.6, yaw=ang, pitch=tilt)
-        b.box(f"{tag}railmid", "rope", mx, my, mz - 50.0, seg + 4.0, 2.2, 2.2, yaw=ang, pitch=tilt)
+        tilt = math.degrees(math.atan2(c[2] - a[2], hl)) if hl > 0.5 else 0.0
+        b.box(f"{tag}rail", "steel", mx, my, mz, seg + 4.0, 3.0, 3.0, yaw=ang, pitch=tilt)
+        b.box(f"{tag}railmid", "steel", mx, my, mz - 50.0, seg + 4.0, 2.0, 2.0, yaw=ang, pitch=tilt)
     lantern_globe(b, sx, sy, deck)
     bump("spiral stairs")
 
 
 # ---------------------------------------------------------------- patio
+def park_bench(f, lx, ly, z0, yaw, back=False):
+    """A 1.8 m park bench facing local -x of its turn: ParkX slat seat (and back) on
+    chamfered black bar frames when the kit meshes load, else a timber seat on legs."""
+    bf = f.sub(lx, ly, yaw, z0)
+    if "bench_seat" in MESH:
+        for k in range(5):
+            bf.mesh("bench_slat", "bench_seat", None, -20.0 + k * 10.5, 0.0, 44.0)
+        if back:
+            for k in range(2):
+                bf.mesh("bench_slat_back", "bench_back", None, -26.0, 0.0, 64.0 + k * 11.0)
+        for side in (-80.0, 80.0):
+            bf.mesh("bench_frame", "bench_bar", "black", 22.0, side, 22.0, sx=0.04, sy=0.05, sz=0.44)
+            if back:
+                bf.mesh("bench_frame", "bench_bar", "black", -26.0, side, 39.0, sx=0.04, sy=0.05, sz=0.78)
+            bf.mesh("bench_frame", "bench_bar", "black", -2.0, side, 42.0, sx=0.52, sy=0.04, sz=0.04)
+        if back:
+            bf.mesh("bench_frame", "bench_bar", "black", -26.0, 0.0, 76.0, sx=0.035, sy=1.68, sz=0.04)
+    else:
+        bf.box("bench_seat", "timber", 0.0, 0.0, 40.0, 48.0, 45.0, 150.0)
+        for side in (-55.0, 55.0):
+            bf.box("bench_leg", "black", 0.0, side, 0.0, 40.0, 40.0, 10.0)
+    bump("benches")
+
+
 def build_patio(b, tag, f, bar_name):
     """Ground patio beside the stair: stone paving, a fire bowl with benches,
     two bistro tables with stools, festoon poles, planting beds, path lamps."""
@@ -851,10 +1099,7 @@ def build_patio(b, tag, f, bar_name):
     for k in range(3):
         a = 90.0 + k * 90.0
         bx, by = rel(-350.0, 0.0, a, 260.0, 0.0)
-        f.box(f"{tag}bench", "timber", bx, by, 40.0, 48.0, 150.0, 45.0, yaw=a + 90.0)
-        for s in (-1.0, 1.0):
-            lx, ly = rel(bx, by, a + 90.0, 0.0, s * 55.0)
-            f.box(f"{tag}bench_leg", "black", lx, ly, 0.0, 40.0, 10.0, 40.0)
+        park_bench(f, bx, by, 0.0, yaw=a, back=False)   # seat faces the fire
     # bistro tables with stools
     for tx, ty in ((350.0, -300.0), (350.0, 300.0)):
         f.cyl(f"{tag}table_base", "black", tx, ty, 0.0, 8.0, 24.0)
@@ -862,8 +1107,10 @@ def build_patio(b, tag, f, bar_name):
         f.cyl(f"{tag}table_top", "table", tx, ty, 100.0, 106.0, 45.0)
         f.ell(f"{tag}table_drink", "amber", tx + 12.0, ty, 108.0, 4.0, 4.0, 3.0)
         for sx, sy in ((tx - 85.0, ty), (tx + 85.0, ty)):
-            f.cyl(f"{tag}stool", "sage", sx, sy, 66.0, 74.0, 20.0)
-            f.cyl(f"{tag}sstem", "black", sx, sy, 0.0, 66.0, 3.0)
+            if not put_on_floor(f, f"{tag}stool", "stool", sx, sy, 0.0,
+                                yaw=0.0 if sx < tx else 180.0):
+                f.cyl(f"{tag}stool", "sage", sx, sy, 66.0, 74.0, 20.0)
+                f.cyl(f"{tag}sstem", "black", sx, sy, 0.0, 66.0, 3.0)
     # four festoon poles with string lights over the patio
     poles = [(-650.0, -450.0), (-650.0, 450.0), (650.0, -450.0), (650.0, 450.0)]
     for lx, ly in poles:
@@ -887,9 +1134,10 @@ def build_patio(b, tag, f, bar_name):
         f.ell(f"{tag}bed_flower", "flower", lx + 60.0, ly, 46.0, 12.0, 11.0, 8.0)
     for lx, ly in ((-700.0, 0.0), (700.0, 0.0)):
         f.cyl(f"{tag}lamp_base", "black", lx, ly, 0.0, 14.0, 16.0)
-        f.cyl(f"{tag}lamp_pole", "black", lx, ly, 12.0, 360.0, 5.0)
-        f.box(f"{tag}lamp_head", "brass", lx, ly, 356.0, 370.0, 26.0, 26.0)
-        f.box(f"{tag}lamp_glow", "warm", lx, ly, 354.0, 356.0, 22.0, 22.0)
+        f.cyl(f"{tag}lamp_pole", "black", lx, ly, 12.0, 356.0, 5.0)
+        f.box(f"{tag}lamp_glow", "warm", lx, ly, 356.0, 366.0, 22.0, 22.0)
+        f.box(f"{tag}lamp_head", "brass", lx, ly, 366.0, 376.0, 26.0, 26.0)
+        f.cone(f"{tag}lamp_cap", "black", lx, ly, 376.0, 388.0, 18.0)
     bump("patios")
 
 
@@ -898,9 +1146,9 @@ def build_entry_sign(b, tag, x, y, gz, yaw, name):
     for py in (-90.0, 90.0):
         f.box(f"{tag}post", "timber", 0.0, py, 0.0, 230.0, 14.0, 14.0)
     f.box(f"{tag}board", "timber", 0.0, 0.0, 150.0, 224.0, 10.0, 210.0)
-    f.box(f"{tag}face", "signface", 4.5, 0.0, 158.0, 216.0, 1.0, 198.0)
-    f.text(f"{tag}name", name, 6.5, 0.0, 187.0, 10.0, (58, 40, 20), yaw=0.0)
-    lantern_globe(b, *f.world(0.0, -110.0), gz + 108.0, r=6.0)
+    f.box(f"{tag}face", "signface", 5.5, 0.0, 158.0, 216.0, 1.0, 198.0)
+    f.text(f"{tag}name", name, 7.0, 0.0, 187.0, 10.0, (30, 28, 26), yaw=0.0)
+    lantern_globe(b, *f.world(0.0, -90.0), gz + 230.0, r=6.0)
     bump("entry signs")
 
 
@@ -960,11 +1208,11 @@ def is_lawn(label):
     return any(w in low for w in PARK_WORDS)
 
 
-def rect_bounds(cx, cy, w, d, yaw):
-    r = math.radians(yaw)
-    hx = abs(math.cos(r)) * w / 2.0 + abs(math.sin(r)) * d / 2.0
-    hy = abs(math.sin(r)) * w / 2.0 + abs(math.cos(r)) * d / 2.0
-    return cx - hx, cx + hx, cy - hy, cy + hy
+def site_bounds(cx, cy, yaw):
+    """World AABB of the cluster's clearance footprint (an off-centre box in its own frame)."""
+    pts = [rel(cx, cy, yaw, lx, ly) for lx in (SITE_X0, SITE_X1) for ly in (SITE_Y0, SITE_Y1)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), max(xs), min(ys), max(ys)
 
 
 def try_spot(clear, cx, cy, yaw, what=""):
@@ -987,12 +1235,12 @@ def try_spot(clear, cx, cy, yaw, what=""):
     if max(qz) - min(qz) > MAX_RANGE + 100.0:
         return None, "ground varies too much"
     zs, labels = [], {}
-    nx = max(3, int(round(SITE_W / GRID)))
-    ny = max(3, int(round(SITE_D / GRID)))
+    nx = max(3, int(round((SITE_X1 - SITE_X0) / GRID)))
+    ny = max(3, int(round((SITE_Y1 - SITE_Y0) / GRID)))
     for i in range(nx + 1):
         for j in range(ny + 1):
-            dx = -SITE_W / 2.0 + SITE_W * i / nx
-            dy = -SITE_D / 2.0 + SITE_D * j / ny
+            dx = SITE_X0 + (SITE_X1 - SITE_X0) * i / nx
+            dy = SITE_Y0 + (SITE_Y1 - SITE_Y0) * j / ny
             wx, wy = rel(cx, cy, yaw, dx, dy)
             if keepout(wx, wy):
                 return None, "inside the River Walk keep-out"
@@ -1008,7 +1256,7 @@ def try_spot(clear, cx, cy, yaw, what=""):
     mn, mx = min(zs), max(zs)
     if mx - mn > MAX_RANGE:
         return None, f"ground varies over {MAX_RANGE:.0f} cm"
-    x0, x1, y0, y1 = rect_bounds(cx, cy, SITE_W, SITE_D, yaw)
+    x0, x1, y0, y1 = site_bounds(cx, cy, yaw)
     if not clear.is_clear(x0, x1, y0, y1, mn - 80.0, mx + SITE_H, margin=50.0, what=what):
         return None, "blocked (see Clearance log)"
     for dx, dy in spots:
@@ -1057,9 +1305,13 @@ def build_cluster(b, tag, rng, clear, spot, names):
     ax, ay = rel(cx, cy, yaw, -SPAN / 2.0, 0.0)
     ex, ey = rel(cx, cy, yaw, SPAN / 2.0, 0.0)
     gaz = clear.ground(ax, ay)
-    gaz = gaz if gaz is not None else mx
+    if gaz is None:
+        log(f"  note: no ground traced at house A ({ax:.0f}, {ay:.0f}); using the site max {mx:.0f}")
+        gaz = mx
     gez = clear.ground(ex, ey)
-    gez = gez if gez is not None else mx
+    if gez is None:
+        log(f"  note: no ground traced at house B ({ex:.0f}, {ey:.0f}); using the site max {mx:.0f}")
+        gez = mx
     # house frames stand at deck top; ground frames at each house's own ground
     fa = Frame(b, ax, ay, deck, yaw)
     fe = Frame(b, ex, ey, deck, yaw)
@@ -1071,8 +1323,8 @@ def build_cluster(b, tag, rng, clear, spot, names):
     # decks + railings (bridge gap on facing sides, stair gap on the outer side)
     build_deck(b, f"{tag}a_", fa, deck - gaz)
     build_deck(b, f"{tag}e_", fe, deck - gez)
-    build_rail(b, f"{tag}a_", fa, gaps=(("E", -120.0, 120.0), ("W", -110.0, 110.0)))
-    build_rail(b, f"{tag}e_", fe, gaps=(("W", -120.0, 120.0),))
+    build_rail(b, f"{tag}a_", fa, gaps=(("E", -100.0, 100.0), ("W", -110.0, 110.0)))
+    build_rail(b, f"{tag}e_", fe, gaps=(("W", -100.0, 100.0),))
     # cabins: a bar in each house; the second also gets a daybed corner
     build_house(b, f"{tag}a_", fa, rng, bar_name, daybed=False)
     build_house(b, f"{tag}e_", fe, rng, bar_name, daybed=True)
@@ -1084,20 +1336,27 @@ def build_cluster(b, tag, rng, clear, spot, names):
     # patio under the stair side, standing on its own traced ground
     ppx, ppy = rel(ax, ay, yaw, -(DECK_W / 2.0 + 700.0), 0.0)
     gpz = clear.ground(ppx, ppy)
-    gpz = gpz if gpz is not None else gaz
+    if gpz is None:
+        log(f"  note: no ground traced at the patio ({ppx:.0f}, {ppy:.0f}); using house A's {gaz:.0f}")
+        gpz = gaz
     # spiral stair from the patio up to the first deck's outer side: the pole
-    # stands 140 cm out from the deck edge, so the top tread butts the fascia
-    stx, sty = rel(ax, ay, yaw, -(DECK_W / 2.0 + 140.0), 0.0)
-    build_spiral_stair(b, f"{tag}s_", stx, sty, gpz, deck, yaw + 180.0)
+    # stands 120 cm out from the deck edge, so the top tread butts the fascia
+    # (the pass moved it in 20 cm: at 140 it stopped short of the deck)
+    stx, sty = rel(ax, ay, yaw, -(DECK_W / 2.0 + 120.0), 0.0)
+    build_spiral_stair(b, f"{tag}s_", stx, sty, gpz, deck, yaw)
     # the stair foot lands on the paving; entry sign just past the patio's
     # outer edge, still inside the claimed footprint
     build_patio(b, f"{tag}p_", Frame(b, ppx, ppy, gpz, yaw), bar_name)
     esx, esy = rel(ppx, ppy, yaw, -850.0, 0.0)
     gsz = clear.ground(esx, esy)
-    build_entry_sign(b, f"{tag}g_", esx, esy, gsz if gsz is not None else gpz, yaw, cluster_name)
-    # festoon from the bar-house eave to the stair top, plus a stair light
-    sax, say = rel(ax, ay, yaw, 0.0, 0.0)
-    festoon(b, sax, say, deck + 430.0, stx, sty, deck + 120.0, sag=70.0)
+    if gsz is None:
+        log(f"  note: no ground traced at the entry sign ({esx:.0f}, {esy:.0f}); using the patio's {gpz:.0f}")
+        gsz = gpz
+    build_entry_sign(b, f"{tag}g_", esx, esy, gsz, yaw, cluster_name)
+    # festoon from the bar-house eave corner to the stair top (it used to start
+    # inside the roof), plus a stair light
+    sax, say = rel(ax, ay, yaw, -300.0, -240.0)
+    festoon(b, sax, say, deck + 300.0, stx, sty, deck + 120.0, sag=60.0)
     b.light(f"{tag}stair", stx, sty, deck + 150.0, 420.0, 1500.0)
     bump("clusters")
 
@@ -1105,6 +1364,12 @@ def build_cluster(b, tag, rng, clear, spot, names):
 # ---------------------------------------------------------------- run
 def run():
     load_materials()            # before anything is destroyed: a missing asset stops the run intact
+    load_meshes()               # optional kit meshes, also before anything is destroyed
+    log("pass moves (logged once): roof slabs re-laid ridge-to-eave with a ring round the trunk (they "
+        "crossed at the ridge); cabin floor and ceiling ringed round the trunk; stair pole 140 -> 120 cm "
+        "from the deck edge (top tread butts the fascia); stair wound the other way (top tread faces the "
+        "deck); crown raised to deck + 600 (above the cabin ridge); festoon start from inside the roof to "
+        "the cabin eave")
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
         eas.destroy_actor(a)
