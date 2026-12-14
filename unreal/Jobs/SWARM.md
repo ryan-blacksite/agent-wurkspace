@@ -16,6 +16,8 @@ do a last pass later." And: "Let's just build some stuff and then have those fre
    job's prefix, make your own materials rather than editing shared ones, and keep out of the tower and the office
    (`/Game/Tower`, `/Game/Lobby`, `/Game/Reception`, `/Game/Floors89`, `/Game/FurnitureHQ`, `/Game/Furniture/`,
    `/Game/Branding`, `/Game/Interact`, `/Game/Maps`, `/Game/Minimap`). No save, delete or shell calls in a script.
+3. **Leave the three empty downtown lots empty.** The grass lots beside the round plaza and the promenade, where three
+   towers used to stand, are kept for real towers Ryan will build later (Dec 14). Build nothing on them.
 
 That's the whole gate. Push your script to your `swarm/<job>` branch and it goes straight onto main: no PR, no review,
 no second pass. Run `python -m py_compile` on it before you push; that's all the checking needed.
@@ -510,10 +512,10 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 570 | `fix_rw_bridge_palms` | rw_banks.py road bridge: the PC run found it blocked by `bay_shore_palms` (one instanced actor with every shore palm). Clear just the palm instances on the bridge and ramp spot, then build (hand in `fix_rw_banks.py`) | `rwb_` | `none (script fix)` |  | open |
 | 571 | `fix_enterable_trees` | city_enterable.py: the PC run found B-N1's tower blocked by a plaza tree and B-S1's by a traffic-island tree. Clear trees only from each tower and forecourt box, then build (hand in `fix_city_enterable.py`) | `entx_` | `none (script fix)` |  | done (moved over city_enterable.py, #858; the PC re-runs it) |
 | 572 | `fix_cl_palms_own` | cl_palms.py still wraps 0 harbor palms after #769: the own-palm check fails, so every palm blocks its own wrap. Find out why from the log and fix it (hand in `fix_cl_palms.py`) | `cl235x_` | `none (script fix)` |  | done (moved over cl_palms.py, includes #769's rect fix; the PC re-runs it) |
-| 573 | `par_slide_towers` | Absurd water-slide towers on the apartment towers: tube slides spiralling from a roof deck down into the podium pools, a launch cabin, a splash pool, lifeguard chairs | `pstx_` | `City/Paradise/SlideTowers` |  | open |
-| 574 | `par_podium_beaches` | Private man-made beaches on the apartment podiums: white sand, a shallow lagoon pool with a gentle wave edge, cabanas, palms, a pool bar | `ppbx_` | `City/Paradise/PodiumBeaches` |  | open |
+| 573 | `par_slide_towers` | Absurd water-slide towers on the apartment towers: tube slides spiralling from a roof deck down into the podium pools, a launch cabin, a splash pool, lifeguard chairs | `pstx_` | `City/Paradise/SlideTowers` |  | failed (claim only), requeued as #1091 |
+| 574 | `par_podium_beaches` | Private man-made beaches on the apartment podiums: white sand, a shallow lagoon pool with a gentle wave edge, cabanas, palms, a pool bar | `ppbx_` | `City/Paradise/PodiumBeaches` |  | failed (claim only), requeued as #1084 |
 | 575 | `par_souks` | Dubai-style covered souks in the market districts: arcades under carved screens, brass lanterns, spice and fabric stalls with invented names, a tea corner | `psqx_` | `City/Paradise/Souks` |  | done |
-| 576 | `par_desert_camps` | Desert camp lounges on the dry outskirts slopes: low tents with open sides, rugs and floor cushions, fire bowls, lanterns, a dune viewing deck | `pdcx_` | `City/Paradise/DesertCamps` |  | open |
+| 576 | `par_desert_camps` | Desert camp lounges on the dry outskirts slopes: low tents with open sides, rugs and floor cushions, fire bowls, lanterns, a dune viewing deck | `pdcx_` | `City/Paradise/DesertCamps` |  | failed (claim only), requeued as #1074 |
 | 577 | `par_festival_grounds` | A music festival ground in ring 3: a big main stage with a light rig, a lawn, a second tent stage, food and drink rows, a lit entrance arch | `pfgx_` | `City/Paradise/FestivalGrounds` |  | done |
 | 578 | `par_roman_baths` | Open-air Roman-style baths in the wellness areas: colonnades round warm pools, mosaic floors, marble loungers, steam rising, a juice bar | `prbx_` | `City/Paradise/RomanBaths` |  | done |
 | 579 | `par_palm_courtyards` | Miami-style palm courtyards inside the Strip and Uptown blocks: a tiled fountain, palms in planters, bistro tables, a cocktail window, pastel walls | `ppcx_` | `City/Paradise/PalmCourtyards` |  | done |
@@ -808,7 +810,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 868 | `par_canyon_bridges` | Canyon footbridges on the island's inland hills: a suspended walkway across a ravine with lookouts and a tea hut (rideable: walkable) | `pcnbx_` | `City/Paradise/CanyonBridges` |  | done |
 | 869 | `par_luxury_cabana_pools` | Luxury cabana pools at the mansions' club: a long pool lined with private cabanas, fire tables and a grill bar | `plcpx_` | `City/Paradise/CabanaPools` |  | done |
 | 870 | `par_boulevard_cafes_palms` | Palm boulevard cafes: a wide palm-lined boulevard with cafe terraces down both sides and a central fountain walk | `pbcpx_` | `City/Paradise/PalmBoulevardCafes` |  | done |
-| 871 | `par_harbor_lounges_glass` | Glass harbor lounges on pontoons: floating glass rooms with sofas and a bar, linked by gangways | `phlgx_` | `City/Paradise/HarborGlassLounges` |  | open |
+| 871 | `par_harbor_lounges_glass` | Glass harbor lounges on pontoons: floating glass rooms with sofas and a bar, linked by gangways | `phlgx_` | `City/Paradise/HarborGlassLounges` |  | failed (claim only), requeued as #1078 |
 | 872 | `par_sculpture_beaches` | Sculpture beaches: large abstract metal sculptures along a beach walk with shade sails and benches | `psbcx_` | `City/Paradise/SculptureBeaches` |  | done |
 | 873 | `par_climbing_towers` | Rideable climbing towers by the beach: tall climbing walls with auto belays, a viewing deck, a juice bar (rideable: climbable) | `pctwx_` | `City/Paradise/ClimbingTowers` |  | done |
 | 874 | `par_rooftop_dance_floors` | Rooftop dance floors on the club district: lit dance floors, a DJ stage, lounges and a bar along the rail | `prdfx_` | `City/Paradise/RooftopDanceFloors` |  | done |
@@ -849,11 +851,11 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 909 | `par_light_tunnel_walks` | Light tunnel walks in the parks: arched tunnels of soft lights over a garden path with benches and a cafe | `pltwx_` | `City/Paradise/LightTunnels` |  | done |
 | 910 | `par_beach_pavilion_restaurants` | Beach pavilion restaurants: open pavilions on the sand with long tables, a grill bar and lanterns | `pbprx_` | `City/Paradise/BeachPavilions` |  | done |
 | 911 | `par_sky_garden_bridges` | Sky garden bridges linking the twin towers: a planted bridge with a lounge and bar, walkable from both towers | `psgbx_` | `City/Paradise/SkyGardenBridges` |  | done |
-| 912 | `par_quay_side_brasseries` | Quay-side brasseries: glass-fronted brasseries on the old harbor quay with awnings and terrace tables | `pqbrx_` | `City/Paradise/QuayBrasseries` |  | open |
+| 912 | `par_quay_side_brasseries` | Quay-side brasseries: glass-fronted brasseries on the old harbor quay with awnings and terrace tables | `pqbrx_` | `City/Paradise/QuayBrasseries` |  | failed (claim only), requeued as #1085 |
 | 913 | `par_waterpark_tower` | Rideable waterpark tower at the lagoon apartments: a tall slide tower with three tube slides into a splash pool (rideable) | `pwptx_` | `City/Paradise/WaterparkTower` |  | done |
 | 914 | `par_rooftop_karaoke_decks` | Rooftop karaoke decks: a small stage with screens, sofas, a bar and string lights on a club roof | `prkdx_` | `City/Paradise/RooftopKaraoke` |  | done |
 | 915 | `par_island_bridges_lounges` | Island footbridges with lounges: walkways from the beach to small islets, each with a seating lounge at the end | `pibix_` | `City/Paradise/IslandBridges` |  | done |
-| 916 | `par_courtyard_pools_old_town` | Courtyard pools in old town hotels: arched stone courtyards around a tiled pool with palms and a bar | `pcpox_` | `City/Paradise/OldTownPools` |  | open |
+| 916 | `par_courtyard_pools_old_town` | Courtyard pools in old town hotels: arched stone courtyards around a tiled pool with palms and a bar | `pcpox_` | `City/Paradise/OldTownPools` |  | failed (claim only), requeued as #1072 |
 | 917 | `par_harbor_view_decks` | Harbor view decks on the breakwater: raised decks with telescopes, benches and a kiosk bar | `phvdx_` | `City/Paradise/HarborViewDecks` |  | done |
 | 918 | `pass_par_poolside_bowling` | Photoreal pass on par_poolside_bowling.py (job 825) by a different AI family from the one that wrote it (see the claim line in its merge commit), edits that script and brings it up to the merge gate rules | `ppbwx_` | `City/Paradise/BowlingHalls` |  | dropped (no review passes, Ryan Dec 14) |
 | 919 | `pass_par_rain_gardens_spas` | Photoreal pass on par_rain_gardens_spas.py (job 877) by a different AI family from the one that wrote it (see the claim line in its merge commit), edits that script and brings it up to the merge gate rules | `prgsx_` | `City/Paradise/RainGardenSpas` |  | dropped (no review passes, Ryan Dec 14) |
@@ -879,15 +881,15 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 939 | `pass_par_island_bridges_lounges` | Photoreal pass on par_island_bridges_lounges.py (job 915) by a different AI family from the one that wrote it (see the claim line in its merge commit), edits that script and brings it up to the merge gate rules | `pibix_` | `City/Paradise/IslandBridges` |  | dropped (no review passes, Ryan Dec 14) |
 | 940 | `pass_par_harbor_view_decks` | Photoreal pass on par_harbor_view_decks.py (job 917) by a different AI family from its author (muse-spark-1.3-contributor), edits that script and brings it up to the merge gate rules | `phvdx_` | `City/Paradise/HarborViewDecks` |  | dropped (no review passes, Ryan Dec 14) |
 | 941 | `par_observatory_bars` | Rooftop observatory bars: domed roof bars with a big telescope, star-map ceilings, curved booths and a bar counter | `pobyx_` | `City/Paradise/ObservatoryBars` |  | done |
-| 942 | `par_canal_gelato_walks` | Canal gelato walks: canal-side promenades with gelato kiosks, cafe tables under awnings and little footbridges | `pcgwx_` | `City/Paradise/GelatoWalks` |  | open |
+| 942 | `par_canal_gelato_walks` | Canal gelato walks: canal-side promenades with gelato kiosks, cafe tables under awnings and little footbridges | `pcgwx_` | `City/Paradise/GelatoWalks` |  | failed (claim only), requeued as #1066 |
 | 943 | `par_glass_sky_decks` | Glass-floor sky decks: cantilevered glass decks off tall towers with lounge chairs, rails and a small bar | `pgsdx_` | `City/Paradise/GlassSkyDecks` |  | done |
-| 944 | `par_botanical_dome_cafes` | Botanical dome cafes: glass domes full of palms and ferns with cafe tables and a coffee bar inside | `pbdcx_` | `City/Paradise/BotanicalDomes` |  | open |
+| 944 | `par_botanical_dome_cafes` | Botanical dome cafes: glass domes full of palms and ferns with cafe tables and a coffee bar inside | `pbdcx_` | `City/Paradise/BotanicalDomes` |  | failed (claim only), requeued as #1065 |
 | 945 | `par_rooftop_bowling_lounges` | Rooftop bowling lounges: open-air rooftop lanes with sofas, a bar and string lights | `prblx_` | `City/Paradise/RooftopBowling` |  | done |
 | 946 | `par_roller_rinks_neon` | Neon roller rinks: open-air rinks with neon trim, a DJ booth and rinkside seating | `prrnx_` | `City/Paradise/RollerRinks` |  | done |
 | 947 | `par_lagoon_zipline` | Lagoon zipline (rideable): towers on two shores with a zipline across the lagoon and a landing deck bar; the user can ride it | `plzpx_` | `City/Paradise/LagoonZipline` |  | done |
 | 948 | `par_cliff_wine_terraces` | Cliffside wine terraces: stepped terraces with long tables, pergolas and a tasting bar facing the sea | `pcwtx_` | `City/Paradise/CliffWine` |  | done |
-| 949 | `par_piano_lounges_waterfront` | Waterfront piano lounges: glass-walled lounges with a grand piano, low sofas and water views | `ppwlx_` | `City/Paradise/PianoLounges` |  | open |
-| 950 | `par_sculpture_garden_plazas` | Sculpture garden plazas: open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgpx_` | `City/Paradise/SculptureGardens` |  | open |
+| 949 | `par_piano_lounges_waterfront` | Waterfront piano lounges: glass-walled lounges with a grand piano, low sofas and water views | `ppwlx_` | `City/Paradise/PianoLounges` |  | failed (claim only), requeued as #1083 |
+| 950 | `par_sculpture_garden_plazas` | Sculpture garden plazas: open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgpx_` | `City/Paradise/SculptureGardens` |  | failed (claim only), requeued as #1088 |
 | 951 | `par_floating_cinema_barges` | Floating cinema barges: barges with a big screen, deck loungers and a snack bar, moored in calm water off the boat lanes | `pfcbx_` | `City/Paradise/CinemaBarges` |  | done |
 | 952 | `par_sunset_yoga_decks` | Sunset yoga decks: timber-free stone and composite decks on the shore with mats, shade sails and a juice bar | `psydx_` | `City/Paradise/YogaDecks` |  | done |
 | 953 | `par_bonfire_beach_circles` | Beach fire circles: sunken seating rings with fire pits on the beaches, lanterns and a beach bar nearby | `pbfcx_` | `City/Paradise/FireCircles` |  | done |
@@ -899,28 +901,28 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 959 | `par_mezcal_cantinas` | Mezcal cantinas: open-front cantinas with tiled bars, string lights, low lounge chairs and street patios | `pmcx_` | `City/Paradise/MezcalCantinas` |  | done |
 | 960 | `par_pubs_old_town` | Old-world pubs: wood-and-brass pubs with snugs, a long bar, dart boards and sidewalk benches | `ppotx_` | `City/Paradise/PubsOldTown` |  | done |
 | 961 | `par_gastropubs_riverwalk` | Riverwalk gastropubs: glass-front pubs on the river with terrace tables over the water | `pgr1x_` | `City/Paradise/GastropubsRiverwalk` |  | done |
-| 962 | `par_irish_pubs_harbor` | Harbor Irish pubs: stone-front pubs with green awnings, booths and a beer garden at the back | `piphx_` | `City/Paradise/IrishPubsHarbor` |  | open |
+| 962 | `par_irish_pubs_harbor` | Harbor Irish pubs: stone-front pubs with green awnings, booths and a beer garden at the back | `piphx_` | `City/Paradise/IrishPubsHarbor` |  | failed (claim only), requeued as #1079 |
 | 963 | `par_vinyl_listening_bars` | Vinyl listening bars: low-lit hi-fi bars with record walls, big speakers and leather lounge seats | `pvlbx_` | `City/Paradise/VinylListeningBars` |  | done |
 | 964 | `par_board_game_cafes` | Board game cafes: big-window cafes with long tables, shelves of games and a coffee counter | `pbgcx_` | `City/Paradise/BoardGameCafes` |  | done |
 | 965 | `par_esports_lounges` | Esports lounges: neon gaming halls with screen walls, gamer chairs, a bar and a stage | `pelx_` | `City/Paradise/EsportsLounges` |  | done |
 | 966 | `par_vr_arcades` | VR arcades: glossy arcade pods, a viewing lounge with sofas and a juice bar | `pvax_` | `City/Paradise/VrArcades` |  | done |
-| 967 | `par_axe_throwing_bars` | Axe and darts bars: lanes behind netting, high-top tables and a long bar | `patbx_` | `City/Paradise/AxeThrowingBars` |  | open |
-| 968 | `par_shuffleboard_bars` | Shuffleboard bars: long shuffleboard tables, booths and a rooftop deck | `psbx_` | `City/Paradise/ShuffleboardBars` |  | open |
+| 967 | `par_axe_throwing_bars` | Axe and darts bars: lanes behind netting, high-top tables and a long bar | `patbx_` | `City/Paradise/AxeThrowingBars` |  | failed (claim only), requeued as #1064 |
+| 968 | `par_shuffleboard_bars` | Shuffleboard bars: long shuffleboard tables, booths and a rooftop deck | `psbx_` | `City/Paradise/ShuffleboardBars` |  | failed (claim only), requeued as #1090 |
 | 969 | `par_sports_bars_big_screens` | Sports bars: huge screen walls, stadium-style booths and an open patio | `psbbsx_` | `City/Paradise/SportsBarsBigScreens` |  | done |
-| 970 | `par_casino_lounges_strip` | Strip casino lounges: glittering casino halls with tables, a center bar and chandeliers (Vegas) | `pclsx_` | `City/Paradise/CasinoLoungesStrip` |  | open |
-| 971 | `par_dayclub_mega_pools` | Dayclub mega pools: Vegas-style dayclub pools with cabanas, a DJ booth and daybeds | `pdmpx_` | `City/Paradise/DayclubMegaPools` |  | open |
-| 972 | `par_champagne_bars_skyline` | Champagne bars: high-rise glass bars with gold accents, velvet seating and skyline views | `pcbsx_` | `City/Paradise/ChampagneBarsSkyline` |  | open |
-| 973 | `par_caviar_oyster_terraces` | Caviar terraces: marble bar terraces on the water with umbrellas and lounge seating | `pcotx_` | `City/Paradise/CaviarOysterTerraces` |  | open |
+| 970 | `par_casino_lounges_strip` | Strip casino lounges: glittering casino halls with tables, a center bar and chandeliers (Vegas) | `pclsx_` | `City/Paradise/CasinoLoungesStrip` |  | failed (claim only), requeued as #1067 |
+| 971 | `par_dayclub_mega_pools` | Dayclub mega pools: Vegas-style dayclub pools with cabanas, a DJ booth and daybeds | `pdmpx_` | `City/Paradise/DayclubMegaPools` |  | failed (claim only), requeued as #1073 |
+| 972 | `par_champagne_bars_skyline` | Champagne bars: high-rise glass bars with gold accents, velvet seating and skyline views | `pcbsx_` | `City/Paradise/ChampagneBarsSkyline` |  | failed (claim only), requeued as #1069 |
+| 973 | `par_caviar_oyster_terraces` | Caviar terraces: marble bar terraces on the water with umbrellas and lounge seating | `pcotx_` | `City/Paradise/CaviarOysterTerraces` |  | failed (claim only), requeued as #1070 |
 | 974 | `par_rodeo_boutique_cafes` | Rodeo Drive boutique cafes: luxury storefront cafes with palm-lined patios and valet bays | `prbcx_` | `City/Paradise/RodeoBoutiqueCafes` |  | done |
 | 975 | `par_supercar_showroom_lounges` | Supercar showroom lounges: glass showrooms with cars on plinths, a bar and a mezzanine lounge | `psslx_` | `City/Paradise/SupercarShowroomLounges` |  | done |
-| 976 | `par_santorini_terraces` | Santorini terraces: whitewashed cliffside terraces with blue domes, cushions and sea views | `pst1x_` | `City/Paradise/SantoriniTerraces` |  | open |
-| 977 | `par_dubai_dune_lounges` | Dune lounges: carpeted majlis tents on sand with lanterns, fire bowls and low sofas | `pddlx_` | `City/Paradise/DubaiDuneLounges` |  | open |
-| 978 | `par_gold_souk_arcades` | Gold arcades: covered gold-trim shopping arcades with tea stalls and benches | `pgsax_` | `City/Paradise/GoldSoukArcades` |  | open |
-| 979 | `par_shave_ice_stands_beach` | Beach shave ice stands: bright Hawaiian stands with picnic tables and shade sails | `psisbx_` | `City/Paradise/ShaveIceStandsBeach` |  | open |
+| 976 | `par_santorini_terraces` | Santorini terraces: whitewashed cliffside terraces with blue domes, cushions and sea views | `pst1x_` | `City/Paradise/SantoriniTerraces` |  | failed (claim only), requeued as #1089 |
+| 977 | `par_dubai_dune_lounges` | Dune lounges: carpeted majlis tents on sand with lanterns, fire bowls and low sofas | `pddlx_` | `City/Paradise/DubaiDuneLounges` |  | failed (claim only), requeued as #1076 |
+| 978 | `par_gold_souk_arcades` | Gold arcades: covered gold-trim shopping arcades with tea stalls and benches | `pgsax_` | `City/Paradise/GoldSoukArcades` |  | failed (claim only), requeued as #1077 |
+| 979 | `par_shave_ice_stands_beach` | Beach shave ice stands: bright Hawaiian stands with picnic tables and shade sails | `psisbx_` | `City/Paradise/ShaveIceStandsBeach` |  | failed (claim only), requeued as #1092 |
 | 980 | `par_poke_beach_bars` | Poke beach bars: thatched beach bars serving poke, with stools in the sand and tiki torches | `ppbbx_` | `City/Paradise/PokeBeachBars` |  | done |
 | 981 | `par_hula_stages_lagoon` | Lagoon hula stages: open-air stages by a lagoon with torches and tiered lawn seating | `phslx_` | `City/Paradise/HulaStagesLagoon` |  | done |
-| 982 | `par_tequila_rooftops` | Tequila rooftops: rooftop bars with agave planters, firepits and sunset seating | `ptr1x_` | `City/Paradise/TequilaRooftops` |  | open |
-| 983 | `par_dessert_bars_promenade` | Dessert bars: glass-front patisserie bars with counter stools and promenade tables | `pdbp1x_` | `City/Paradise/DessertBarsPromenade` |  | open |
+| 982 | `par_tequila_rooftops` | Tequila rooftops: rooftop bars with agave planters, firepits and sunset seating | `ptr1x_` | `City/Paradise/TequilaRooftops` |  | failed (claim only), requeued as #1093 |
+| 983 | `par_dessert_bars_promenade` | Dessert bars: glass-front patisserie bars with counter stools and promenade tables | `pdbp1x_` | `City/Paradise/DessertBarsPromenade` |  | failed (claim only), requeued as #1075 |
 | 984 | `par_bubble_tea_plazas` | Bubble tea plazas: kiosks round a plaza with shade trees, benches and swings | `pbtpx_` | `City/Paradise/BubbleTeaPlazas` |  | done |
 | 985 | `par_library_lounges` | Library lounges: double-height reading lounges with book walls, armchairs and a coffee bar | `pllx_` | `City/Paradise/LibraryLounges` |  | failed (claim only), requeued as #1013 |
 | 986 | `par_escape_room_halls` | Escape room halls: themed fronts in a row, a waiting lounge and a bar | `perhx_` | `City/Paradise/EscapeRoomHalls` |  | done |
@@ -931,16 +933,16 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1014 | `par_monorail_station_lounges_v2` | Monorail station lounges (requeued): elevated stations with lounge decks and a cafe looking over the city | `pmsl2x_` | `City/Paradise/MonorailLounges2` |  | done |
 | 1015 | `par_skydeck_infinity_bars` | Skydeck infinity bars: glass-edged rooftop pool bars on the tallest towers with daybeds and city views | `psibx_` | `City/Paradise/SkydeckInfinityBars` |  | done |
 | 1016 | `par_athens_terrace_tavernas` | Athens terrace tavernas: stepped white terraces with blue-trim tavernas, olive trees and rooftop views | `patt1x_` | `City/Paradise/AthensTavernas` |  | done |
-| 1017 | `par_wave_pool_beach_club` | Wave pool beach club (rideable): a big wave pool with sand beach, cabanas and a swim-up bar the user can swim in | `pwpbx_` | `City/Paradise/WavePoolBeachClub` |  | open |
-| 1018 | `par_waterslide_tower_park` | Waterslide tower park (rideable): a tall slide tower with tube and body slides into a splash pool, with loungers | `pwst2x_` | `City/Paradise/WaterslideTower` |  | open |
-| 1019 | `par_jazz_supper_clubs` | Jazz supper clubs: low-lit rooms with a stage, round booths, a brass bar and a street awning | `pjscx_` | `City/Paradise/JazzSupperClubs` |  | open |
-| 1020 | `par_cigar_lounges_uptown` | Uptown cigar lounges: leather-and-walnut lounges with humidor walls and a sidewalk terrace | `pcl2x_` | `City/Paradise/CigarLoungesUptown` |  | open |
-| 1021 | `par_neon_karaoke_alley` | Neon karaoke alley: a narrow alley of karaoke bars with vertical neon signs and outdoor stools | `pnkax_` | `City/Paradise/NeonKaraokeAlley` |  | open |
-| 1022 | `par_rooftop_cinema_lawns` | Rooftop cinema lawns: rooftop lawns with a big screen, beanbags, string lights and a bar cart | `prclx_` | `City/Paradise/RooftopCinemaLawns` |  | open |
-| 1023 | `par_champagne_garden_bars` | Champagne garden bars: hedge-walled garden bars with fountains, white umbrellas and lounge sofas | `pcgbx_` | `City/Paradise/ChampagneGardens` |  | open |
-| 1024 | `par_rodeo_drive_promenade` | Rodeo Drive promenade: a palm-lined luxury shopping street with glass storefronts, valet stands and cafe seating | `prdpx_` | `City/Paradise/RodeoPromenade` |  | open |
-| 1025 | `par_marina_yacht_lounges` | Marina yacht lounges: dockside lounges beside moored superyachts with teak decks and fire tables | `pmylx_` | `City/Paradise/YachtLounges` |  | open |
-| 1026 | `par_tiki_lagoon_village` | Tiki lagoon village: thatched huts on stilts over a lagoon with walkways, a tiki bar and torches | `ptlvx_` | `City/Paradise/TikiLagoonVillage` |  | open |
+| 1017 | `par_wave_pool_beach_club` | Wave pool beach club (rideable): a big wave pool with sand beach, cabanas and a swim-up bar the user can swim in | `pwpbx_` | `City/Paradise/WavePoolBeachClub` |  | failed (claim only), requeued as #1096 |
+| 1018 | `par_waterslide_tower_park` | Waterslide tower park (rideable): a tall slide tower with tube and body slides into a splash pool, with loungers | `pwst2x_` | `City/Paradise/WaterslideTower` |  | failed (claim only), requeued as #1095 |
+| 1019 | `par_jazz_supper_clubs` | Jazz supper clubs: low-lit rooms with a stage, round booths, a brass bar and a street awning | `pjscx_` | `City/Paradise/JazzSupperClubs` |  | failed (claim only), requeued as #1080 |
+| 1020 | `par_cigar_lounges_uptown` | Uptown cigar lounges: leather-and-walnut lounges with humidor walls and a sidewalk terrace | `pcl2x_` | `City/Paradise/CigarLoungesUptown` |  | failed (claim only), requeued as #1071 |
+| 1021 | `par_neon_karaoke_alley` | Neon karaoke alley: a narrow alley of karaoke bars with vertical neon signs and outdoor stools | `pnkax_` | `City/Paradise/NeonKaraokeAlley` |  | failed (claim only), requeued as #1082 |
+| 1022 | `par_rooftop_cinema_lawns` | Rooftop cinema lawns: rooftop lawns with a big screen, beanbags, string lights and a bar cart | `prclx_` | `City/Paradise/RooftopCinemaLawns` |  | failed (claim only), requeued as #1087 |
+| 1023 | `par_champagne_garden_bars` | Champagne garden bars: hedge-walled garden bars with fountains, white umbrellas and lounge sofas | `pcgbx_` | `City/Paradise/ChampagneGardens` |  | failed (claim only), requeued as #1068 |
+| 1024 | `par_rodeo_drive_promenade` | Rodeo Drive promenade: a palm-lined luxury shopping street with glass storefronts, valet stands and cafe seating | `prdpx_` | `City/Paradise/RodeoPromenade` |  | failed (claim only), requeued as #1086 |
+| 1025 | `par_marina_yacht_lounges` | Marina yacht lounges: dockside lounges beside moored superyachts with teak decks and fire tables | `pmylx_` | `City/Paradise/YachtLounges` |  | failed (claim only), requeued as #1081 |
+| 1026 | `par_tiki_lagoon_village` | Tiki lagoon village: thatched huts on stilts over a lagoon with walkways, a tiki bar and torches | `ptlvx_` | `City/Paradise/TikiLagoonVillage` |  | failed (claim only), requeued as #1094 |
 | 1027 | `par_sky_bridge_bars` | Sky bridge bars: glass bridges between towers with bars and lounge seating in the middle | `psbbx_` | `City/Paradise/SkyBridgeBars` |  | done |
 | 1028 | `par_speakeasy_row` | Speakeasy row: a street of hidden-door speakeasies with lantern-lit entries and brick facades | `pspk2x_` | `City/Paradise/SpeakeasyRow` |  | done |
 | 1029 | `par_cliffside_cocktail_decks` | Cliffside cocktail decks: wooden decks on the coastal cliffs with cocktail bars and sunset loungers | `pccdx_` | `City/Paradise/CliffDecks` |  | done |
@@ -978,6 +980,74 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1061 | `par_mansion_pool_parties` | Mansion pool decks: mansion estates with infinity pools, lawns and party pavilions | `pmppx_` | `City/Paradise/MansionPools` |  | done |
 | 1062 | `par_beach_cinema` | Beach cinema: a big screen on the sand with daybeds and a popcorn bar | `pbcix_` | `City/Paradise/BeachCinema` |  | done |
 | 1063 | `par_harbor_light_promenade` | Harbor light promenade: a lit harbor walk with light art, kiosks and benches | `phlpx_` | `City/Paradise/HarborLights` |  | done |
+| 1064 | `par_axe_throwing_bars_v2` | Axe and darts bars (requeued): lanes behind netting, high-top tables and a long bar | `patb2x_` | `City/Paradise/AxeThrowingBars2` |  | open |
+| 1065 | `par_botanical_dome_cafes_v2` | Botanical dome cafes (requeued): glass domes full of palms and ferns with cafe tables and a coffee bar inside | `pbdc2x_` | `City/Paradise/BotanicalDomes2` |  | open |
+| 1066 | `par_canal_gelato_walks_v2` | Canal gelato walks (requeued): canal-side promenades with gelato kiosks, cafe tables under awnings and little footbridges | `pcgw2x_` | `City/Paradise/GelatoWalks2` |  | open |
+| 1067 | `par_casino_lounges_strip_v2` | Strip casino lounges (requeued): glittering casino halls with tables, a center bar and chandeliers (Vegas) | `pcls2x_` | `City/Paradise/CasinoLoungesStrip2` |  | open |
+| 1068 | `par_champagne_garden_bars_v2` | Champagne garden bars (requeued): hedge-walled garden bars with fountains, white umbrellas and lounge sofas | `pcgb2x_` | `City/Paradise/ChampagneGardens2` |  | open |
+| 1069 | `par_champagne_bars_skyline_v2` | Champagne bars (requeued): high-rise glass bars with gold accents, velvet seating and skyline views | `pcbs2x_` | `City/Paradise/ChampagneBarsSkyline2` |  | open |
+| 1070 | `par_caviar_oyster_terraces_v2` | Caviar terraces (requeued): marble bar terraces on the water with umbrellas and lounge seating | `pcot2x_` | `City/Paradise/CaviarOysterTerraces2` |  | open |
+| 1071 | `par_cigar_lounges_uptown_v2` | Uptown cigar lounges (requeued): leather-and-walnut lounges with humidor walls and a sidewalk terrace | `pcl3x_` | `City/Paradise/CigarLoungesUptown2` |  | open |
+| 1072 | `par_courtyard_pools_old_town_v2` | Courtyard pools in old town hotels (requeued): arched stone courtyards around a tiled pool with palms and a bar | `pcpo2x_` | `City/Paradise/OldTownPools2` |  | open |
+| 1073 | `par_dayclub_mega_pools_v2` | Dayclub mega pools (requeued): Vegas-style dayclub pools with cabanas, a DJ booth and daybeds | `pdmp2x_` | `City/Paradise/DayclubMegaPools2` |  | open |
+| 1074 | `par_desert_camps_v2` | Desert camp lounges on the dry outskirts slopes (requeued): low tents with open sides, rugs and floor cushions, fire bowls, lanterns, a dune viewing deck | `pdc2x_` | `City/Paradise/DesertCamps2` |  | open |
+| 1075 | `par_dessert_bars_promenade_v2` | Dessert bars (requeued): glass-front patisserie bars with counter stools and promenade tables | `pdbp2x_` | `City/Paradise/DessertBarsPromenade2` |  | open |
+| 1076 | `par_dubai_dune_lounges_v2` | Dune lounges (requeued): carpeted majlis tents on sand with lanterns, fire bowls and low sofas | `pddl2x_` | `City/Paradise/DubaiDuneLounges2` |  | open |
+| 1077 | `par_gold_souk_arcades_v2` | Gold arcades (requeued): covered gold-trim shopping arcades with tea stalls and benches | `pgsa2x_` | `City/Paradise/GoldSoukArcades2` |  | open |
+| 1078 | `par_harbor_lounges_glass_v2` | Glass harbor lounges on pontoons (requeued): floating glass rooms with sofas and a bar, linked by gangways | `phlg2x_` | `City/Paradise/HarborGlassLounges2` |  | open |
+| 1079 | `par_irish_pubs_harbor_v2` | Harbor Irish pubs (requeued): stone-front pubs with green awnings, booths and a beer garden at the back | `piph2x_` | `City/Paradise/IrishPubsHarbor2` |  | open |
+| 1080 | `par_jazz_supper_clubs_v2` | Jazz supper clubs (requeued): low-lit rooms with a stage, round booths, a brass bar and a street awning | `pjsc2x_` | `City/Paradise/JazzSupperClubs2` |  | open |
+| 1081 | `par_marina_yacht_lounges_v2` | Marina yacht lounges (requeued): dockside lounges beside moored superyachts with teak decks and fire tables | `pmyl2x_` | `City/Paradise/YachtLounges2` |  | open |
+| 1082 | `par_neon_karaoke_alley_v2` | Neon karaoke alley (requeued): a narrow alley of karaoke bars with vertical neon signs and outdoor stools | `pnka2x_` | `City/Paradise/NeonKaraokeAlley2` |  | open |
+| 1083 | `par_piano_lounges_waterfront_v2` | Waterfront piano lounges (requeued): glass-walled lounges with a grand piano, low sofas and water views | `ppwl2x_` | `City/Paradise/PianoLounges2` |  | open |
+| 1084 | `par_podium_beaches_v2` | Private man-made beaches on the apartment podiums (requeued): white sand, a shallow lagoon pool with a gentle wave edge, cabanas, palms, a pool bar | `ppb2x_` | `City/Paradise/PodiumBeaches2` |  | open |
+| 1085 | `par_quay_side_brasseries_v2` | Quay-side brasseries (requeued): glass-fronted brasseries on the old harbor quay with awnings and terrace tables | `pqbr2x_` | `City/Paradise/QuayBrasseries2` |  | open |
+| 1086 | `par_rodeo_drive_promenade_v2` | Rodeo Drive promenade (requeued): a palm-lined luxury shopping street with glass storefronts, valet stands and cafe seating | `prdp2x_` | `City/Paradise/RodeoPromenade2` |  | open |
+| 1087 | `par_rooftop_cinema_lawns_v2` | Rooftop cinema lawns (requeued): rooftop lawns with a big screen, beanbags, string lights and a bar cart | `prcl2x_` | `City/Paradise/RooftopCinemaLawns2` |  | open |
+| 1088 | `par_sculpture_garden_plazas_v2` | Sculpture garden plazas (requeued): open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgp2x_` | `City/Paradise/SculptureGardens2` |  | open |
+| 1089 | `par_santorini_terraces_v2` | Santorini terraces (requeued): whitewashed cliffside terraces with blue domes, cushions and sea views | `pst2x_` | `City/Paradise/SantoriniTerraces2` |  | open |
+| 1090 | `par_shuffleboard_bars_v2` | Shuffleboard bars (requeued): long shuffleboard tables, booths and a rooftop deck | `psb2x_` | `City/Paradise/ShuffleboardBars2` |  | open |
+| 1091 | `par_slide_towers_v2` | Absurd water-slide towers on the apartment towers (requeued): tube slides spiralling from a roof deck down into the podium pools, a launch cabin, a splash pool, lifeguard chairs | `pst3x_` | `City/Paradise/SlideTowers2` |  | open |
+| 1092 | `par_shave_ice_stands_beach_v2` | Beach shave ice stands (requeued): bright Hawaiian stands with picnic tables and shade sails | `psisb2x_` | `City/Paradise/ShaveIceStandsBeach2` |  | open |
+| 1093 | `par_tequila_rooftops_v2` | Tequila rooftops (requeued): rooftop bars with agave planters, firepits and sunset seating | `ptr2x_` | `City/Paradise/TequilaRooftops2` |  | open |
+| 1094 | `par_tiki_lagoon_village_v2` | Tiki lagoon village (requeued): thatched huts on stilts over a lagoon with walkways, a tiki bar and torches | `ptlv2x_` | `City/Paradise/TikiLagoonVillage2` |  | open |
+| 1095 | `par_waterslide_tower_park_v2` | Waterslide tower park (rideable) (requeued): a tall slide tower with tube and body slides into a splash pool, with loungers | `pwst3x_` | `City/Paradise/WaterslideTower2` |  | open |
+| 1096 | `par_wave_pool_beach_club_v2` | Wave pool beach club (rideable) (requeued): a big wave pool with sand beach, cabanas and a swim-up bar the user can swim in | `pwpb2x_` | `City/Paradise/WavePoolBeachClub2` |  | open |
+| 1097 | `par_sphere_concert_dome` | Vegas-style sphere venue: a giant glowing LED sphere concert hall with a plaza bar ring around it | `pscdx_` | `City/Paradise/SphereVenue` |  | open |
+| 1098 | `par_vegas_wedding_chapels` | Wedding chapel row: little neon wedding chapels with garden arches and a champagne lounge | `pvwcx_` | `City/Paradise/WeddingChapels` |  | open |
+| 1099 | `par_magic_show_theaters` | Magic show theaters: small velvet theaters with marquee lights and a lobby cocktail bar | `pmstx_` | `City/Paradise/MagicTheaters` |  | open |
+| 1100 | `par_neon_sign_garden` | Neon sign garden: a walk-through yard of giant vintage neon signs with a night bar | `pnsgx_` | `City/Paradise/NeonSignGarden` |  | open |
+| 1101 | `par_cuban_cafe_windows` | Miami cafe windows: Cuban coffee walk-up windows with stools, domino tables and murals | `pccwx_` | `City/Paradise/CafeWindows` |  | open |
+| 1102 | `par_flamingo_gardens` | Pink flamingo gardens: lagoon gardens with flamingo statues, pink pavilions and a juice bar | `pfg2x_` | `City/Paradise/FlamingoGardens` |  | open |
+| 1103 | `par_blues_clubs_riverwalk` | Chicago blues clubs: brick blues bars with small stages and river patios | `pbcrx_` | `City/Paradise/BluesClubs` |  | open |
+| 1104 | `par_deep_dish_pizzerias` | Deep dish pizzerias: corner pizzerias with red booths, sidewalk tables and beer taps | `pddpx_` | `City/Paradise/DeepDish` |  | open |
+| 1105 | `par_lakefront_beach_houses` | Lakefront beach houses: Chicago-style beach houses with rooftop decks, volleyball and a grill bar | `plbhx_` | `City/Paradise/BeachHouses` |  | open |
+| 1106 | `par_walk_of_fame` | Walk of fame boulevard: a star-paved boulevard with red-carpet cafes and a photo plaza | `pwofx_` | `City/Paradise/WalkOfFame` |  | open |
+| 1107 | `par_black_sand_beach` | Black sand beach: a dark volcanic beach cove with fire bowls, a shack bar and hammocks | `pbsbx_` | `City/Paradise/BlackSandBeach` |  | open |
+| 1108 | `par_volcano_view_lounges` | Volcano view lounges: hillside lava-rock lounges with glowing fire features and long views | `pvvlx_` | `City/Paradise/VolcanoLounges` |  | open |
+| 1109 | `par_dhow_cruise_docks` | Dhow cruise docks: Dubai wooden dhow dinner boats moored at lantern-lit docks | `pdcdx_` | `City/Paradise/DhowDocks` |  | open |
+| 1110 | `par_shisha_lounges` | Shisha lounges: Arabic courtyard lounges with low sofas, rugs, lanterns and fountains | `pslx_` | `City/Paradise/ShishaLounges` |  | open |
+| 1111 | `par_riad_courtyards` | Riad courtyards: Moroccan tiled courtyards with plunge pools, orange trees and a tea bar | `prc2x_` | `City/Paradise/RiadCourtyards` |  | open |
+| 1112 | `par_italian_piazzas` | Italian piazzas: stone piazzas with a central fountain, gelato and wine bar terraces | `pipx_` | `City/Paradise/ItalianPiazzas` |  | open |
+| 1113 | `par_greek_windmill_bars` | Windmill bars: white Greek windmills turned into hilltop bars with sunset terraces | `pgwbx_` | `City/Paradise/WindmillBars` |  | open |
+| 1114 | `par_flamenco_tablaos` | Flamenco halls: tiled Spanish halls with a dance stage, tapas counters and patio seating | `pft2x_` | `City/Paradise/FlamencoHalls` |  | open |
+| 1115 | `par_samba_clubs` | Samba clubs: bright Rio-style dance clubs with a percussion stage and a street-side bar | `psc2x_` | `City/Paradise/SambaClubs` |  | open |
+| 1116 | `par_sake_bars` | Sake bars: lantern-lit Japanese bars with wooden counters and small garden patios | `psb3x_` | `City/Paradise/SakeBars` |  | open |
+| 1117 | `par_brewery_taprooms` | Brewery taprooms: big copper-tank taprooms with long tables and outdoor lawn games | `pbt2x_` | `City/Paradise/BreweryTaprooms` |  | open |
+| 1118 | `par_retro_diners` | Retro diners: chrome fifties diners with neon, booths, jukeboxes and a parking lot hangout | `prdx_` | `City/Paradise/RetroDiners` |  | open |
+| 1119 | `par_padel_clubs` | Padel clubs: glass padel courts with a clubhouse bar and shaded terraces | `ppc2x_` | `City/Paradise/PadelClubs` |  | open |
+| 1120 | `par_rooftop_basketball` | Rooftop courts: basketball courts on rooftops with bleachers, a juice bar and skyline views | `prb2x_` | `City/Paradise/RooftopCourts` |  | open |
+| 1121 | `par_sauna_docks` | Sauna docks: wooden floating saunas on the water with plunge ladders and a fire-pit lounge | `psdx_` | `City/Paradise/SaunaDocks` |  | open |
+| 1122 | `par_glass_bottom_boats` | Glass-bottom boat docks: reef boat docks with a waiting lounge and a seafood shack | `pgbb2x_` | `City/Paradise/GlassBottomBoats` |  | open |
+| 1123 | `par_pirate_ship_bar` | Pirate ship bar (walkable): a big moored pirate ship with decks, rigging and a bar the user can board | `ppsb2x_` | `City/Paradise/PirateShipBar` |  | open |
+| 1124 | `par_underwater_dining` | Underwater dining: a glass-dome restaurant under the lagoon reached by a glass tunnel | `pudx_` | `City/Paradise/UnderwaterDining` |  | open |
+| 1125 | `par_circus_tents` | Circus tents: striped big-top tents with aerial rigs, a midway and a cocktail lounge | `pctx_` | `City/Paradise/CircusTents` |  | open |
+| 1126 | `par_silent_disco_lawns` | Silent disco lawns: glowing lawns with DJ pods, light poles and lounge beanbags | `psdlx_` | `City/Paradise/SilentDisco` |  | open |
+| 1127 | `par_slide_apartments` | Slide apartments: apartment towers with a spiral tube slide from the roof down to a resort pool | `psax_` | `City/Paradise/SlideApartments` |  | open |
+| 1128 | `par_moat_river_apartments` | Moat apartments: apartment blocks ringed by a rideable lazy river with swim-up bars | `pmrax_` | `City/Paradise/MoatApartments` |  | open |
+| 1129 | `par_treetop_apartments` | Treetop apartments: apartment pods in giant trees linked by rope bridges, with a canopy bar | `ptax_` | `City/Paradise/TreetopApartments` |  | open |
+| 1130 | `par_cat_cafes` | Cat cafes: cozy cafes with window seats, climbing shelves and sidewalk tables | `pccx_` | `City/Paradise/CatCafes` |  | open |
+| 1131 | `par_waffle_crepe_street` | Waffle and crepe street: a pedestrian lane of dessert stands, fairy lights and bistro tables | `pwcsx_` | `City/Paradise/CrepeStreet` |  | open |
 
 ## Later passes, one per district (held)
 
