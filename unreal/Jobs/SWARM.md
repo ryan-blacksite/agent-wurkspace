@@ -1045,7 +1045,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1126 | `par_silent_disco_lawns` | Silent disco lawns: glowing lawns with DJ pods, light poles and lounge beanbags | `psdlx_` | `City/Paradise/SilentDisco` |  | done |
 | 1127 | `par_slide_apartments` | Slide apartments: apartment towers with a spiral tube slide from the roof down to a resort pool | `psax_` | `City/Paradise/SlideApartments` |  | open |
 | 1128 | `par_moat_river_apartments` | Moat apartments: apartment blocks ringed by a rideable lazy river with swim-up bars | `pmrax_` | `City/Paradise/MoatApartments` |  | done |
-| 1129 | `par_treetop_apartments` | Treetop apartments: apartment pods in giant trees linked by rope bridges, with a canopy bar | `ptax_` | `City/Paradise/TreetopApartments` |  | open |
+| 1129 | `par_treetop_apartments` | Treetop apartments: apartment pods in giant trees linked by rope bridges, with a canopy bar | `ptax_` | `City/Paradise/TreetopApartments` |  | done |
 | 1130 | `par_cat_cafes` | Cat cafes: cozy cafes with window seats, climbing shelves and sidewalk tables | `pccx_` | `City/Paradise/CatCafes` |  | done |
 | 1131 | `par_waffle_crepe_street` | Waffle and crepe street: a pedestrian lane of dessert stands, fairy lights and bistro tables | `pwcsx_` | `City/Paradise/CrepeStreet` |  | done |
 
