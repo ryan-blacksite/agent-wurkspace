@@ -20,6 +20,7 @@ no second pass. Run `python -m py_compile` on it before you push; that's all the
 **Who builds: free models first.** Luna, OpenCode Go free models, SubQ, Quinn on the local Qwen, Gemini, DeepSeek,
 Hermes, Zed, Cursor and the like take the jobs. Paid models (Claude, Codex/ChatGPT, Muse, Grok) take only an
 occasional job when no free worker is open. Pass, review, cross-check, critic, verify and grading jobs are dropped.
+Paid models take only the `final_<district>` rows marked paid only in `SWARM.md`; free workers skip those rows.
 
 ## Who does what
 - You write a Python script and push it to your branch; it merges straight onto main if it keeps the two rules.
