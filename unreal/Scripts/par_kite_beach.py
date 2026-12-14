@@ -16,9 +16,8 @@ furniture, never Ryan's tower, never inside another job's footprint, clear of ev
 hangout and paradise job's pieces. 588 goes on sand only. Every RULES.md pass holds. No final
 pass. The "City build-out" and "Outside cleanup" introductions govern too: additions only, every
 spot checked with `Scripts/city_clear.py`, scripts only, one shared checkout, the good-side look
-(whites, greys, glass, brushed and dark metal, no browns except the weathered-timber and
-cream-thatch Hawaii theme the kayak and outrigger jobs already use), real proportions, invented
-names only.
+(whites, greys, glass, brushed and dark metal, no browns; the cream thatch stays and the palms
+are natural), real proportions, invented names only.
 
 What it builds: one kite and windsurf beach on the far coast (the first accepted natural-sand
 spot on tower_city_bay's polar coast ring, outside the north-east sea-channel sector). A level
@@ -33,16 +32,17 @@ round the plinth, and on the sand:
   - a kiteboard rack at the seaward west end (A-frames holding five twintip boards upright with
     foot straps) and a windsurf sail rack at the seaward east end (A-frames with four furled
     sails, masts and booms) plus one fully rigged demo windsurfer beside it;
-  - a gear shack at the landward east end, front facing the lawn: timber posts and walls on a
-    deck, a gabled cream-thatch roof, an open counter with a stone top and brass rail, shelves
-    of folded kites and vests, boards racked along the side wall and a lit invented-name fascia;
+  - a gear shack at the landward east end, front facing the lawn: paver deck, dark-metal frame,
+    cream walls with a glazed display side, a gabled cream-thatch roof, an open counter with a
+    stone top, a glass case and brass rail, lit shelves of folded kites, boards racked along the
+    side wall and a lit invented-name fascia;
   - a beach bar at the landward west end, front facing the lawn: paver deck, slatted canopy on
-    steel posts, stone counter with a warm LED strip and brass foot rail, bottle rows, hanging
-    lanterns, stools and a lit sign;
+    steel posts, stone counter with a warm LED strip and brass foot rail, a lit back-bar tower,
+    taps, pendant lamps, hanging lanterns, stools and a lit sign;
   - eight tall flag poles with bright pennants (entrance pair, lawn corners, seaward corners),
     a windsock mast by the entrance showing the wind;
   - a water-facing lounge corner (two club chairs, a table with drinks, an umbrella), a beach
-    rinse shower, palm planters with real-looking palms, a shrub bed along the west rim, a
+    rinse shower, palm planters with real palms, a shrub bed along the west rim, a
     stone entrance sign with a lit invented name spanning the stepping-disc path down to the
     water, and warm shadowless lights.
 All repeated parts are instanced (one actor per part+material, the par_outrigger_beach.py /
@@ -69,10 +69,33 @@ Safety: the only actors ever destroyed are pkbx_* from a previous run of this sc
 (destroyed after every material has loaded, so a missing asset leaves the old build intact).
 Nothing existing is moved, hidden, re-materialled or deleted; nothing is hidden by this job.
 
+Photoreal pass (job 625, pass_par_kite_beach, SubQ Savant 1.4 Free; same prefix, folder and
+placements: every piece stays where the base script put it except the moves logged below):
+- Real project meshes where the kit has them: the palms are SM_ext_palm and the bed shrubs
+  SM_ext_shrub (their own materials; the built palm and shrub stay as the fallback and the rng
+  draw order is unchanged either way), the rack boards are SM_Hbcx_Board, the festoon and
+  lantern bulbs SM_Hbcx_Bulb, the bar stools and the lounge table SM_Hbcx_Disc / Post, the path
+  discs SM_Hbcx_Disc, and a SM_Hbcx_SignPanel sits behind each lit name.
+- Bugs: the beach-bar menu board stood inside the bar counter (its 70 cm panel filled the
+  counter's own volume); it now stands on the sand east of the bar deck. The entrance gate's
+  east pier cut 5 cm into the gear-shack deck; the gate now stands 12 cm further landward. The
+  gate name panel ran 55 cm into each pier; it now spans the opening. The thatch battens used
+  tan instead of sin for their height along the slope, so they floated off the roof up to 3 cm
+  toward the ridge; they now sit on it. The furled sails hung 3.6 cm over their rails; they rest
+  on them. The shack's brass foot rail ran through the counter to its back face; it is now 18 cm
+  in front of the counter face, and the boards hung on the east wall (they faced the wrong way
+  and cut 9 cm into it); they now face the room. The bar stools sat inside the counter base; the
+  deck grew 60 cm seaward and the stools moved 30 cm out onto it.
+- Look: no brown furniture - the shack and rack timber is cream render, dark metal and pale
+  stone now (the thatch stays cream, the palms stay natural). The shack gets a glazed west
+  display wall with mullions, a glass counter case, a lit back shelf and a roof ridge cap. The
+  bar gets a lit back-bar shelf with bottles and glasses, taps, pendant lamps and a glass sign
+  panel. The kites get struts and tails. The sand gets wind ridges, shells and dune grass.
+
 Run in the live editor (PC session only):
     py "Scripts/par_kite_beach.py"
 Log: par_kite_beach.txt next to this script. Safe to re-run (destroys only pkbx_* first).
-Model: Muse Spark 1.3
+Model: SubQ Savant 1.4 Free (photoreal pass, job 625; base script by Muse Spark 1.3)
 """
 
 import math
@@ -124,9 +147,6 @@ MATS = {
     "cream": [LX + "M_Lifex_UmbCream", SF + "MI_SF_AwningCream"],
     "thatch": [SF + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
     "thatch_dark": [LX + "M_Lifex_UmbCream", SF + "MI_SF_AwningCream"],
-    "timber": [RB + "M_RBT_Timber", SF + "MI_SF_IntWood"],
-    "timber_light": [RB + "M_RBT_TimberLight", SF + "MI_SF_SoffitWood"],
-    "deck": [SF + "MI_SF_Deck", RB + "M_RBT_Deck"],
     "teal": [LX + "M_Lifex_AwningTeal", LX + "M_Lifex_UmbCream"],
     "navy": [LX + "M_Lifex_UmbNavy", SF + "MI_SF_BlackMetal"],
     "coral": [LX + "M_Lifex_AwningRed", LX + "M_Lifex_FruitRed"],
@@ -158,6 +178,20 @@ MATS = {
     "vest_red": [LX + "M_Lifex_FruitRed", LX + "M_Lifex_FlowerRed"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Real project meshes, loaded only when they exist (every path checked under unreal/Content/
+# on this branch): the palm and shrub are the Exterior props, the rest the beach-club kit.
+MESH_PATHS = {
+    "palm": "/Game/Exterior/Props/SM_ext_palm",                  # pivot at the base, ~9.5 m at scale 1
+    "shrub": "/Game/Exterior/Props/SM_ext_shrub",                # ~1 m strap-leaf shrub, pivot at the soil
+    "board": "/Game/City/Hangout/BeachClub/SM_Hbcx_Board",       # 4 x 28 x 150 cm, centred
+    "bulb": "/Game/City/Hangout/BeachClub/SM_Hbcx_Bulb",         # ~6 cm round bulb, centred
+    "disc": "/Game/City/Hangout/BeachClub/SM_Hbcx_Disc",         # r 46 cm, 7 cm tall, pivot at its base
+    "post": "/Game/City/Hangout/BeachClub/SM_Hbcx_Post",         # 100 cm tall, pivot at its base
+    "sign": "/Game/City/Hangout/BeachClub/SM_Hbcx_SignPanel",    # 4 x 500 x 35 cm, centred
+}
+REAL = {}          # mesh key -> loaded StaticMesh (only the ones that exist)
+PALM_H = [950.0]   # SM_ext_palm height at scale 1 (read from its bounds when it loads)
 
 # Invented names only (never a real business).
 BEACH_NAME = "TRADEWINDS"
@@ -234,6 +268,28 @@ def load_materials():
     log(f"materials: {len(M)} existing assets loaded, none created; text material present")
 
 
+def load_meshes():
+    """Real kit meshes, only the ones that exist on this branch; a missing one is logged and its
+    builder falls back to the built piece. Never stops the run."""
+    for key, path in MESH_PATHS.items():
+        if not eal.does_asset_exist(path):
+            log(f"mesh {key}: {path} missing, using the built piece")
+            continue
+        sm = unreal.load_asset(path)
+        if sm is None:
+            log(f"mesh {key}: {path} did not load, using the built piece")
+            continue
+        REAL[key] = sm
+        if key == "palm":
+            try:
+                bb = sm.get_bounding_box()
+                PALM_H[0] = max(bb.max.z - bb.min.z, 1.0)
+            except Exception as e:  # noqa: BLE001
+                log(f"  note: palm bounds not read ({e}); assuming {PALM_H[0]:.0f} cm")
+    log(f"real meshes: {len(REAL)} of {len(MESH_PATHS)} loaded"
+        + (f"; palm {PALM_H[0]:.0f} cm tall at scale 1" if "palm" in REAL else ""))
+
+
 # ------------------------------------------------------------------ transforms and instancing
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
     return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw),
@@ -245,7 +301,8 @@ _flagged = set()
 
 
 def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent).
+    mat None keeps the mesh's own materials (a real kit prop)."""
     sm = unreal.load_asset(mesh)
     a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
     a.set_actor_label(P + label)   # first: a failure below still leaves a pkbx_ actor to clean up
@@ -260,10 +317,11 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
     handle = res[0] if isinstance(res, tuple) else res
     comp = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(so.k2_find_subobject_data_from_handle(handle))
     comp.set_static_mesh(sm)
-    comp.set_material(0, mat)
+    if mat is not None:
+        comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)   # root must match the static ISM, or PIE aborts
-    base = mat.get_base_material() if hasattr(mat, "get_base_material") else None
+    base = mat.get_base_material() if mat is not None and hasattr(mat, "get_base_material") else None
     if base is not None and base.get_path_name() not in _flagged:     # Map Check: ISM use flagged on the base material
         _flagged.add(base.get_path_name())
         try:
@@ -276,7 +334,7 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
 
 
 NO_SHADOW = ("glow", "led", "bulb", "wire", "sign", "sand", "paint", "line", "cord", "rope",
-             "flame", "flower", "syrup", "snow", "vest")
+             "flame", "flower", "syrup", "snow", "vest", "glass")
 
 
 class Batch:
@@ -290,7 +348,9 @@ class Batch:
         self.lights = []
 
     def _put(self, label, mesh, mk, t):
-        if mk not in MATS:
+        if mk is None:       # a real kit mesh keeps its own slot materials
+            mk = "-"
+        elif mk not in MATS:
             raise KeyError(f"material key {mk!r} is not in MATS")
         self.q.setdefault((label, mesh, mk), []).append(t)
 
@@ -298,6 +358,14 @@ class Batch:
         if min(sx, sy, sz) < 0.5:
             return
         self._put(label, CUBE, mk, xform(x, y, z, yaw, pitch, roll, sx / 100.0, sy / 100.0, sz / 100.0))
+
+    def mesh(self, label, mesh, mk, x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """One instance of a real kit mesh (its own size and pivot, scale factors about that pivot)."""
+        sy = sx if sy is None else sy
+        sz = sx if sz is None else sz
+        if min(sx, sy, sz) < 0.01:
+            return
+        self._put(label, mesh, mk, xform(x, y, z, yaw, pitch, roll, sx, sy, sz))
 
     def cyl(self, label, mk, x, y, z, length, r, yaw=0.0, pitch=0.0, roll=0.0, ry=None):
         """A cylinder centred on x, y, z, its axis along local z before the turn."""
@@ -334,8 +402,9 @@ class Batch:
     def flush(self):
         n = 0
         for (label, mesh, mk), ts in sorted(self.q.items()):
-            shadow = not any(w in mk for w in NO_SHADOW)
-            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh, M[mk], ts, shadow)
+            shadow = mk != "-" and not any(w in mk for w in NO_SHADOW)
+            ism_actor(f"{label}_{mk}_{mesh.rsplit('/', 1)[-1]}", mesh,
+                      None if mk == "-" else M[mk], ts, shadow)
             n += len(ts)
         for t in self.texts:
             text_now(*t)
@@ -428,6 +497,11 @@ class Frame:
     def boxc(self, label, mk, lx, ly, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
         x, y = self.world(lx, ly)
         self.b.box(label, mk, x, y, self.oz + zc, sx, sy, sz, self.yaw + yaw, pitch, roll)
+
+    def mesh(self, label, mesh, mk, lx, ly, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
+        """A real kit mesh at (lx, ly, z); z is the mesh pivot height, not a bottom."""
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, mesh, mk, x, y, self.oz + z, self.yaw + yaw, pitch, roll, sx, sy, sz)
 
     def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None):
         x, y = self.world(lx, ly)
@@ -556,9 +630,29 @@ def step_flight(clear, f, edge_lx, edge_ly, out_lx, out_ly, width, min_z, what):
 
 # ------------------------------------------------------------------ planting and small pieces
 def palm(f, rng, lx, ly, z0, h, uplight=True):
-    """A tall palm: a slim ringed trunk with a slight lean, a full crown of drooping fronds, an uplight at its foot."""
+    """A tall palm: the real SM_ext_palm mesh scaled to h above the soil when it loads, else a slim
+    ringed trunk with a slight lean and a full crown of drooping fronds, plus an uplight at its
+    foot. The rng draws are the same either way (lean, azimuth, then five per frond), so every
+    later jittered piece lands where it landed with the built palm."""
     lean = rng.uniform(-4.0, 4.0)
     la = rng.uniform(0.0, 360.0)
+    fronds = []
+    n = 14
+    for k in range(n):
+        a = k * 360.0 / n + rng.uniform(-8.0, 8.0)
+        ln = rng.uniform(320.0, 400.0)
+        p = rng.uniform(-5.0, 30.0) if k % 3 == 0 else -rng.uniform(5.0, 30.0)
+        p2 = p - rng.uniform(25.0, 40.0)
+        rl = rng.uniform(-12.0, 12.0)
+        fronds.append((a, ln, p, p2, rl))
+    if uplight:
+        f.cyl("palm_uplight", "bulb_warm", lx, ly, z0 + 8.0, z0 + 13.0, 18.0)
+        f.ell("palm_uplight_glow", "warm_glow", lx, ly, z0 + 18.0, 24.0, 24.0, 5.0)
+    if "palm" in REAL:                 # pivot at the base; bounds height set the scale at load
+        f.mesh("palm", MESH_PATHS["palm"], None, lx, ly, z0, yaw=la, sx=h / PALM_H[0])
+        bump("palms real")
+        bump("palms")
+        return
     segs = 7
     sh = (h - 60.0) / segs
     x, y = lx, ly
@@ -569,15 +663,9 @@ def palm(f, rng, lx, ly, z0, h, uplight=True):
         f.cyl("palm_ring", "palm_bark", x + dx, y + dy, z0 + (k + 1) * sh - 6.0, z0 + (k + 1) * sh, r + 2.5)
         x, y = x + dx, y + dy
     top = z0 + h - 60.0
-    f.ell("palm_head", "palm_bark", x, y, top + 20.0, 34.0, 34.0, 55.0)
-    n = 14
-    for k in range(n):                        # each frond arches: a wide inner half, a narrower drooping outer half
-        a = k * 360.0 / n + rng.uniform(-8.0, 8.0)
-        ln = rng.uniform(320.0, 400.0)
-        p = rng.uniform(-5.0, 30.0) if k % 3 == 0 else -rng.uniform(5.0, 30.0)
-        p2 = p - rng.uniform(25.0, 40.0)
+    f.ell("palm_head", "frond", x, y, top + 20.0, 34.0, 34.0, 55.0)
+    for (a, ln, p, p2, rl) in fronds:          # each frond arches: a wide inner half, a narrower drooping outer half
         l1, l2 = ln * 0.52, ln * 0.52
-        rl = rng.uniform(-12.0, 12.0)
         cx, cy = rel(x, y, a, math.cos(math.radians(p)) * l1 / 2.0, 0.0)
         f.boxc("palm_frond", "frond", cx, cy, top + 40.0 + math.sin(math.radians(p)) * l1 / 2.0, l1, 64.0, 4.0,
                yaw=a, pitch=p, roll=rl)
@@ -586,8 +674,6 @@ def palm(f, rng, lx, ly, z0, h, uplight=True):
         cx, cy = rel(x, y, a, ex + math.cos(math.radians(p2)) * l2 / 2.0, 0.0)
         f.boxc("palm_frond", "frond", cx, cy, ez + math.sin(math.radians(p2)) * l2 / 2.0, l2, 40.0, 4.0,
                yaw=a, pitch=p2, roll=rl)
-    if uplight:
-        f.cyl("palm_uplight", "bulb_warm", lx, ly, z0 - 2.0, z0 + 3.0, 18.0)
     bump("palms")
 
 
@@ -596,13 +682,23 @@ def planter_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     frame turned yaw)."""
     g = f.sub(lx, ly, yaw)
     g.box("bed_wall", "stone", 0.0, 0.0, z0 - 2.0, z0 + 45.0, length, width)
-    g.box("bed_soil", "soil", 0.0, 0.0, z0 + 40.0, z0 + 44.0, length - 16.0, width - 16.0)
+    for sy in (-1.0, 1.0):                    # a cope ring, not a slab: the soil stays open inside
+        g.box("bed_cope", "stone_white", 0.0, sy * width / 2.0, z0 + 45.0, z0 + 49.0, length + 8.0, 8.0)
+    for sx in (-1.0, 1.0):
+        g.box("bed_cope", "stone_white", sx * length / 2.0, 0.0, z0 + 45.0, z0 + 49.0, 8.0, width - 8.0)
+    g.box("bed_soil", "soil", 0.0, 0.0, z0 + 40.0, z0 + 46.0, length - 16.0, width - 16.0)
     n = max(2, int(length / 70.0))
     for i in range(n):
         x = -length / 2.0 + 35.0 + (length - 70.0) * i / max(1, n - 1)
-        g.ell("bed_shrub", "box_leaf", x, rng.uniform(-8.0, 8.0), z0 + 72.0, 38.0, width * 0.36, 34.0)
+        jy = rng.uniform(-8.0, 8.0)            # the same draw either way (mesh or ellipsoid)
+        if "shrub" in REAL:                   # the real SM_ext_shrub on the soil, pivot at its base
+            g.mesh("bed_shrub", MESH_PATHS["shrub"], None, x, jy, z0 + 46.0,
+                   yaw=float((int(x * 3) + int(jy * 7)) % 360), sx=0.55)
+        else:
+            g.ell("bed_shrub", "box_leaf", x, jy, z0 + 74.0, 38.0, width * 0.36, 34.0)
         if i % 2 == 0:
-            g.ell("bed_flower", "render", x + 18.0, -width * 0.32, z0 + 50.0, 14.0, 12.0, 8.0)
+            g.ell("bed_flower", "flower_red", x + 18.0, -width * 0.32, z0 + 52.0, 14.0, 12.0, 8.0)
+            g.ell("bed_flower_centre", "flower_gold", x + 18.0, -width * 0.32 - 9.0, z0 + 52.0, 6.0, 5.0, 5.0)
     bump("planter beds")
 
 
@@ -630,7 +726,11 @@ def festoon(f, p0, p1, sag=55.0):
         bump("festoon spans")
     for i, p in enumerate(pts[1:-1]):
         f.b.cyl("festoon_holder", "black", p[0], p[1], p[2] - 2.75, 4.5, 1.5)
-        f.b.ell("festoon_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 9.0, 4.0, 4.0, 5.5)
+        if "bulb" in REAL:                    # the real kit bulb, pivot at its centre
+            f.b.mesh("festoon_bulb", MESH_PATHS["bulb"], "bulb_warm" if i % 3 else "bulb_amber",
+                     p[0], p[1], p[2] - 9.0, sx=0.85)
+        else:
+            f.b.ell("festoon_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 9.0, 4.0, 4.0, 5.5)
         bump("festoon bulbs")
 
 
@@ -705,8 +805,8 @@ def windsock_mast(f, lx, ly):
     g.rod("sock_ring", "dark_metal", -80.0, 0.0, 0.0, 14.0, 20.0, pitch=90.0)
     for i, mk in enumerate(("vest_orange", "cloth", "vest_orange", "cloth")):
         r0 = 19.0 - i * 4.0
-        g.rod("sock_panel", mk, -80.0 - 55.0 - i * 105.0, 0.0, 0.0, 100.0, r0, pitch=90.0)
-    g.ell("sock_tail", "vest_orange", -80.0 - 55.0 * 2 - 3 * 105.0 + 40.0, 0.0, 0.0, 8.0, 8.0, 6.0)
+        g.rod("sock_panel", mk, -80.0 - 55.0 - i * 105.0, 0.0, 0.0, 105.0, r0, pitch=90.0)
+    g.ell("sock_tail", "vest_orange", -508.0, 0.0, 0.0, 8.0, 8.0, 6.0)
     f.light("sock_light", lx, ly, h - 60.0, 200.0, 700.0, (255, 205, 150))
     bump("windsock masts")
 
@@ -729,6 +829,7 @@ def kite_arc(f, cx, cy, yaw, span, cloth_mks, z0=0.0, flying_z=None):
         mk = cloth_mks[i % len(cloth_mks)]
         g.boxc("kite_canopy", mk, lx, ly, 14.0, span / n * 1.04, 120.0, 7.0, yaw=seg_yaw)
         g.boxc("kite_leading", mk, lx, ly, 22.0, span / n * 1.0, 16.0, 14.0, yaw=seg_yaw)
+        g.boxc("kite_rib", "white", lx, ly, 12.0, 3.0, 112.0, 4.0, yaw=seg_yaw)
         if i in (0, n - 1):
             tips.append((lx, ly))
     # bridle lines from the two wingtips and two mid points down/back to the control bar
@@ -748,18 +849,24 @@ def kite_arc(f, cx, cy, yaw, span, cloth_mks, z0=0.0, flying_z=None):
         for sgn in (-1.0, 1.0):
             g.bar("kite_tether", "wire", sgn * 24.0, bar_y, 24.0,
                   sgn * 24.0, bar_y, -drop + 60.0, 1.2)
+        # a long ribbon tail from the canopy's trailing edge, swaying down between the lines
+        for j in range(8):
+            g.boxc("kite_tail", cloth_mks[j % 2], math.sin(j * 1.3) * 26.0,
+                   -r * 0.35 - 40.0 - j * 10.0, 6.0 - 160.0 * (j + 1),
+                   26.0, 3.0, 172.0, yaw=9.0 * math.sin(j))
         bump("flying kites")
 
 
 def pump_and_bench(f, lx, ly, yaw=0.0):
     """A bench with folded kite bags and a pump beside the rigging lawn, standing on the turf."""
     g = f.sub(lx, ly, yaw, 10.0)
-    g.box("bench_top", "timber", 0.0, 0.0, 44.0, 50.0, 220.0, 60.0)
+    g.box("bench_top", "stone_light", 0.0, 0.0, 44.0, 50.0, 220.0, 60.0)
+    g.box("bench_edge", "stone_white", 0.0, 0.0, 50.0, 52.0, 224.0, 64.0)
     for sx in (-90.0, 90.0):
         g.box("bench_leg", "darkmetal", sx, 0.0, 0.0, 44.0, 10.0, 54.0)
     for i, mk in enumerate(("kite_teal", "kite_coral", "kite_gold")):
-        g.box("kite_bag", mk, -60.0 + i * 60.0, 0.0, 50.0, 78.0, 52.0, 44.0)
-        g.box("kite_bag_strap", "black", -60.0 + i * 60.0, 0.0, 78.0, 82.0, 40.0, 6.0)
+        g.box("kite_bag", mk, -60.0 + i * 60.0, 0.0, 52.0, 80.0, 52.0, 44.0)
+        g.box("kite_bag_strap", "black", -60.0 + i * 60.0, 0.0, 80.0, 84.0, 40.0, 6.0)
     bump("kite bags", 3)
     # the pump: foot plate, tall cylinder body, T handle, hose to a half-pumped kite edge
     p = g.sub(170.0, 0.0)
@@ -770,14 +877,25 @@ def pump_and_bench(f, lx, ly, yaw=0.0):
     bump("pumps")
 
 
-def kiteboard(g, lx, ly, z0, mk, straps_mk="black"):
-    """One twintip kiteboard standing on z0: a vertical board with an upturned top tip and two
-    foot straps on its +y face."""
-    g.box("board_deck", mk, lx, ly, z0, z0 + 132.0, 34.0, 5.0)
-    g.box("board_tip", mk, lx, ly, z0 + 132.0, z0 + 148.0, 30.0, 5.0, pitch=24.0)
+def kiteboard(g, lx, ly, z0, mk, straps_mk="black", face_x=False):
+    """One twintip kiteboard standing on z0: the real chamfered kit board when it loads (else a
+    vertical board with an upturned top tip) and two foot straps on its face (+y by default,
+    +x with face_x, for a board hung on an east wall)."""
+    if "board" in REAL:               # 4 x 28 x 150 cm centred: 132 tall and 34 wide here
+        g.mesh("board_deck", MESH_PATHS["board"], mk, lx, ly, z0 + 66.0,
+               yaw=0.0 if face_x else 90.0, sx=1.0, sy=34.0 / 28.0, sz=132.0 / 150.0)
+    elif face_x:
+        g.box("board_deck", mk, lx, ly, z0, z0 + 132.0, 5.0, 34.0)
+        g.box("board_tip", mk, lx, ly, z0 + 132.0, z0 + 148.0, 5.0, 30.0, pitch=24.0)
+    else:
+        g.box("board_deck", mk, lx, ly, z0, z0 + 132.0, 34.0, 5.0)
+        g.box("board_tip", mk, lx, ly, z0 + 132.0, z0 + 148.0, 30.0, 5.0, pitch=24.0)
     for pz in (45.0, 87.0):
-        g.box("board_pad", straps_mk, lx, ly + 4.0, z0 + pz, z0 + pz + 24.0, 24.0, 3.0)
-        g.box("board_strap", straps_mk, lx, ly + 8.0, z0 + pz + 2.0, z0 + pz + 26.0, 20.0, 3.0)
+        fx, fy = (-4.0, 0.0) if face_x else (0.0, 4.0)
+        g.box("board_pad", straps_mk, lx + fx, ly + fy, z0 + pz, z0 + pz + 24.0,
+              3.0 if face_x else 24.0, 24.0 if face_x else 3.0)
+        g.box("board_strap", straps_mk, lx + 2.0 * fx, ly + 2.0 * fy, z0 + pz + 2.0, z0 + pz + 26.0,
+              3.0 if face_x else 20.0, 20.0 if face_x else 3.0)
     bump("kiteboards")
 
 
@@ -786,10 +904,10 @@ def board_rack(f, cx, cy, yaw=0.0):
     r = f.sub(cx, cy, yaw)
     for px in (-170.0, 0.0, 170.0):
         for sgn in (-1.0, 1.0):
-            r.box("rack_post", "timber", px, sgn * 7.0, 0.0, 124.0, 10.0, 10.0)
+            r.box("rack_post", "dark_metal", px, sgn * 7.0, 0.0, 124.0, 10.0, 10.0)
     for rz in (56.0, 116.0):
         for sgn in (-1.0, 1.0):
-            r.box("rack_rail", "timber", 0.0, sgn * 7.0, rz, rz + 6.0, 400.0, 6.0)
+            r.box("rack_rail", "steel", 0.0, sgn * 4.0, rz, rz + 6.0, 400.0, 6.0)
     for i, mk in enumerate(("hull_navy", "hull_red", "hull_green", "hull_cream", "hull_sand")):
         kiteboard(r, -152.0 + i * 76.0, 0.0, 0.0, mk)
     r.box("rinse_bin", "teal", 260.0, 0.0, 0.0, 60.0, 70.0, 60.0)
@@ -812,18 +930,20 @@ def furled_sail(g, length, mk):
 
 def sail_rack(f, cx, cy, yaw=0.0):
     """A post-and-rail rack with four furled sails lying across two rail heights, plus spare
-    masts and a boom on the sand beside it."""
+    masts and a boom on the sand beside it. The rails run along the rack's long side on the
+    post rows and the sails span them (they used to lie across one rail each and float)."""
     r = f.sub(cx, cy, yaw)
     for px in (-150.0, 150.0):
         for py in (-200.0, 200.0):
-            r.box("sailrack_post", "timber", px, py, 0.0, 160.0, 10.0, 10.0)
-    for rz in (68.0, 148.0):
-        for px in (-150.0, 150.0):
-            r.box("sailrack_rail", "timber", px, 0.0, rz, rz + 6.0, 6.0, 460.0)
-    for rx, rz, mk in ((-80.0, 87.0, "kite_coral"), (80.0, 87.0, "kite_teal"),
-                       (-80.0, 167.0, "cloth"), (80.0, 167.0, "navy")):
-        s = r.sub(rx, 0.0, z=rz)
-        furled_sail(s, 220.0, mk)
+            r.box("sailrack_post", "dark_metal", px, py, 0.0, 160.0, 10.0, 10.0)
+    for py in (-200.0, 200.0):
+        for rz in (68.0, 148.0):
+            r.box("sailrack_rail", "steel", 0.0, py, rz, rz + 6.0, 460.0, 6.0)
+    for rx, rz, mk in ((-80.0, 83.0, "kite_coral"), (80.0, 83.0, "kite_teal"),
+                       (-80.0, 163.0, "cloth"), (80.0, 163.0, "navy")):
+        s = r.sub(rx, 0.0, yaw=90.0, z=rz)
+        furled_sail(s, 420.0, mk)
+    log("  sail rack: rails run on the post rows, furled sails 420 cm spanning them (they lay across one rail each)")
     for i in range(3):                    # spare masts and a boom lying on the sand
         r.rod("spare_mast", "dark_metal", -100.0 + i * 100.0, -120.0, 4.0, 460.0, 3.2, pitch=90.0)
     r.rod("spare_boom", "steel", 0.0, -90.0, 4.0, 200.0, 3.0, pitch=90.0)
@@ -859,14 +979,15 @@ def thatch_roof(g, half_lx, half_ly, ridge_z, eave_z):
     rise = ridge_z - eave_z
     ang = math.degrees(math.atan2(rise, half_ly))
     slp = math.hypot(half_ly, rise)
-    off = 8.0 / math.cos(math.radians(ang))      # batten centre offset: panel half + batten half
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    off = 8.0                                    # batten centre 8 cm along the panel normal
     mid_z = (ridge_z + eave_z) / 2.0
     for s in (-1.0, 1.0):
         pf = g.sub(0.0, s * half_ly / 2.0, yaw=-90.0 * s, z=mid_z)
         pf.boxc("thatch_slope", "thatch", 0.0, 0.0, 0.0, slp, 2 * half_lx + 40.0, 12.0, pitch=ang)
         for bi, u in enumerate((-slp * 0.38, -slp * 0.19, 0.0, slp * 0.19, slp * 0.38)):
             pf.boxc("thatch_batten", "thatch" if bi % 2 == 0 else "thatch_dark",
-                    u, 0.0, u * math.tan(math.radians(ang)) + off, 16.0, 2 * half_lx + 24.0, 4.0, pitch=ang)
+                    u * ca + off * sa, 0.0, u * sa + off * ca, 16.0, 2 * half_lx + 24.0, 4.0, pitch=ang)
         for rx in (-half_lx, -half_lx / 2.0, 0.0, half_lx / 2.0, half_lx):
             g.bar("roof_rafter", "dark_metal", rx, s * (half_ly - 8.0), eave_z - 10.0,
                   rx, s * 8.0, ridge_z - 10.0, 8.0)
@@ -881,54 +1002,87 @@ def thatch_roof(g, half_lx, half_ly, ridge_z, eave_z):
 
 
 def gear_shack(f, name):
-    """The gear shack at local (1250, 550), front facing the lawn (-ly): deck, timber posts,
-    back and side walls, gabled thatch roof, open counter, shelves of folded kites and vests,
-    boards racked on the side wall and a lit name fascia."""
+    """The gear shack at local (1250, 550), front facing the lawn (-ly): paver deck, dark-metal
+    frame, cream walls with a glazed display side, gabled cream-thatch roof, open counter with a
+    glass case, lit shelves of folded kites and vests, boards racked on the side wall and a lit
+    name fascia."""
     deck_top = 6.0
-    f.box("shack_deck", "deck", 1250.0, 550.0, -8.0, deck_top, 720.0, 520.0)
+    f.box("shack_deck", "pavers", 1250.0, 550.0, -8.0, deck_top, 720.0, 520.0)
     h = f.sub(1250.0, 550.0, z=deck_top)
     for sx in (-330.0, 330.0):
         for sy in (-230.0, 230.0):
-            h.box("shack_post", "timber", sx, sy, -6.0, 280.0, 16.0, 16.0)
-            h.box("shack_foot", "darkmetal", sx, sy, -6.0, 6.0, 26.0, 26.0)
-    h.box("shack_back", "timber_light", 0.0, 242.0, 0.0, 260.0, 700.0, 16.0)
-    for sx in (-342.0, 342.0):
-        h.box("shack_side", "timber_light", sx, 60.0, 0.0, 260.0, 16.0, 380.0)
-    # counter across the open front with a stone top and brass rail
-    h.box("shack_counter", "timber", 0.0, -190.0, 4.0, 100.0, 560.0, 60.0)
+            h.box("shack_post", "dark_metal", sx, sy, -6.0, 280.0, 16.0, 16.0)
+            h.box("shack_foot", "steel", sx, sy, -6.0, 6.0, 26.0, 26.0)
+    # back wall: cream render over a dark plinth
+    h.box("shack_back", "cream", 0.0, 242.0, 0.0, 260.0, 700.0, 16.0)
+    h.box("shack_back_plinth", "dark_metal", 0.0, 234.0, 0.0, 18.0, 700.0, 8.0)
+    # west side: cream base and header, a glazed display band between dark mullions
+    h.box("shack_side_base", "cream", -342.0, 60.0, 0.0, 90.0, 16.0, 380.0)
+    h.box("shack_side_head", "cream", -342.0, 60.0, 230.0, 260.0, 16.0, 380.0)
+    h.box("shack_side_sill", "stone_white", -338.0, 60.0, 88.0, 92.0, 24.0, 396.0)
+    h.box("shack_side_glass", "glass_teal", -338.0, 60.0, 92.0, 228.0, 3.0, 380.0)
+    for sy in (-130.0, -35.0, 60.0, 155.0, 250.0):
+        h.box("shack_mullion", "dark_metal", -338.0, sy, 90.0, 230.0, 8.0, 6.0)
+    # east side: solid cream, the boards hang on it
+    h.box("shack_side_e", "cream", 342.0, 60.0, 0.0, 260.0, 16.0, 380.0)
+    # wetsuits hanging inside the west display window
+    h.box("wetsuit_rail", "steel", -300.0, 0.0, 214.0, 217.0, 6.0, 320.0)
+    for yy, mk in ((-90.0, "black"), (0.0, "teal"), (90.0, "navy")):
+        h.box("wetsuit_hanger", "steel", -300.0, yy, 217.0, 226.0, 2.0, 24.0)
+        h.box("wetsuit_body", mk, -300.0, yy, 96.0, 217.0, 20.0, 44.0)
+        h.box("wetsuit_collar", mk, -300.0, yy, 205.0, 217.0, 26.0, 30.0)
+    # counter across the open front with a stone top, a dark face and a brass foot rail
+    h.box("shack_counter", "stone_light", 0.0, -190.0, 4.0, 100.0, 560.0, 60.0)
+    h.box("shack_counter_face", "dark_metal", 0.0, -221.0, 4.0, 100.0, 560.0, 3.0)
     h.box("shack_counter_top", "stone_white", 0.0, -190.0, 100.0, 107.0, 600.0, 90.0)
     h.box("shack_led", "warm_glow", 0.0, -232.0, 97.0, 100.0, 560.0, 3.0)
-    h.rod("shack_rail", "brass", 0.0, -125.0, 30.0, 560.0, 3.0, pitch=90.0)
+    h.rod("shack_rail", "brass", 0.0, -238.0, 30.0, 560.0, 3.0, pitch=90.0)
     for lx in (-200.0, 0.0, 200.0):
-        h.bar("shack_rail_bracket", "brass", lx, -215.0, 28.0, lx, -125.0, 30.0, 2.2)
+        h.bar("shack_rail_bracket", "brass", lx, -220.0, 28.0, lx, -238.0, 30.0, 2.2)
     h.light("shack_light", 0.0, -60.0, 240.0, 500.0, 1400.0)
-    # shelves behind the counter with folded kites and vests in bright stacks
+    # glass display case on the counter with folded kites inside
+    h.box("shack_case_base", "stone_light", 60.0, -190.0, 107.0, 112.0, 300.0, 56.0)
+    for sy, sx2 in ((-216.0, 300.0), (-164.0, 300.0)):
+        h.box("shack_case_glass", "glass_teal", 60.0, sy, 112.0, 168.0, sx2, 2.0)
+    for sx in (-88.0, 208.0):
+        h.box("shack_case_glass", "glass_teal", sx, -190.0, 112.0, 168.0, 2.0, 54.0)
+    h.box("shack_case_top", "glass_teal", 60.0, -190.0, 168.0, 170.0, 300.0, 54.0)
+    for i, mk in enumerate(("kite_teal", "kite_coral", "kite_gold")):
+        h.box("shack_case_kite", mk, -30.0 + i * 90.0, -190.0, 112.0, 124.0, 62.0, 34.0)
+    # shelves behind the counter with folded kites in bright stacks, each on a lit strip
     for sz0, vm in ((140.0, "kite_teal"), (182.0, "kite_coral"), (224.0, "kite_gold")):
-        h.box("shack_shelf", "timber", 0.0, 205.0, sz0 - 2.0, sz0 + 1.0, 560.0, 30.0)
+        h.box("shack_shelf", "steel", 0.0, 205.0, sz0 - 2.0, sz0 + 1.0, 560.0, 30.0)
+        h.box("shack_shelf_glow", "warm_glow", 0.0, 189.0, sz0 - 3.0, sz0 - 2.0, 540.0, 3.0)
         vx = -240.0
         while vx <= 240.0:
             h.box("folded_kite", vm, vx, 205.0, sz0 + 1.0, sz0 + 12.0, 52.0, 34.0)
             bump("folded kites")
             vx += 68.0
-    # boards on the east side wall: standing on the deck, held by a wall rail
-    h.box("shack_board_rail", "timber", 330.0, 0.0, 100.0, 108.0, 12.0, 380.0)
+    # boards on the east wall: standing on the deck, held by a face strap
+    h.box("shack_board_rail", "steel", 322.0, 0.0, 108.0, 114.0, 6.0, 380.0)
+    log("  gear shack: boards re-hung facing the room; brass foot rail moved to the counter front")
     for k in range(4):
         kiteboard(h, 326.0, -100.0 + 95.0 * k, 0.0,
-                  ("hull_navy", "hull_red", "hull_green", "hull_cream")[k])
+                  ("hull_navy", "hull_red", "hull_green", "hull_cream")[k], face_x=True)
     # roof beams and the thatch gable (beams at z 280..294 on the posts; eaves overhang)
     for ly in (-230.0, 230.0):
-        h.box("shack_beam", "timber", 0.0, ly, 280.0, 294.0, 756.0, 16.0)
+        h.box("shack_beam", "dark_metal", 0.0, ly, 280.0, 294.0, 756.0, 16.0)
     for lx in (-330.0, 330.0):
-        h.box("shack_beam", "timber", lx, 0.0, 280.0, 294.0, 16.0, 476.0)
+        h.box("shack_beam", "dark_metal", lx, 0.0, 280.0, 294.0, 16.0, 476.0)
     thatch_roof(h, 360.0, 292.0, 372.0, 278.0)
+    for sx in (-395.0, 395.0):
+        h.ell("roof_finial", "brass", sx, 0.0, 372.0, 9.0, 9.0, 14.0)
     # lit fascia sign hung on the front beam face, facing the lawn (-ly)
     plen = min(640.0, max(320.0, len(name) * 30.0 * 0.72 + 90.0))
     h.box("shack_sign_panel", "dark_metal", 0.0, -242.0, 196.0, 260.0, plen, 6.0)
     for sx in (-plen / 2.0 + 40.0, plen / 2.0 - 40.0):
         h.box("shack_sign_strap", "dark_metal", sx, -242.0, 260.0, 282.0, 6.0, 10.0)
     h.box("shack_sign_trim", "warm_glow", 0.0, -246.0, 192.0, 196.0, plen - 20.0, 4.0)
-    h.text("shack_sign", name, 0.0, -248.0, 238.0, 30.0, (255, 226, 180), yaw=180.0)
-    h.text("shack_sub", "KITE AND WINDSURF", 0.0, -248.0, 214.0, 13.0, (230, 225, 210), yaw=180.0)
+    if "sign" in REAL:
+        h.mesh("shack_sign_glass", MESH_PATHS["sign"], "glass_teal", 0.0, -247.0, 228.0, yaw=90.0,
+               sx=1.0, sy=plen / 500.0, sz=1.0)
+    h.text("shack_sign", name, 0.0, -251.0, 238.0, 30.0, (255, 226, 180), yaw=180.0)
+    h.text("shack_sub", "KITE AND WINDSURF", 0.0, -251.0, 214.0, 13.0, (230, 225, 210), yaw=180.0)
     # repair board on a post on the sand west of the shack front, facing the lawn (-ly)
     f.box("shack_menu_leg", "darkmetal", 790.0, 270.0, 0.0, 120.0, 8.0, 8.0)
     f.box("shack_menu", "white", 790.0, 270.0, 120.0, 190.0, 90.0, 6.0)
@@ -940,8 +1094,10 @@ def gear_shack(f, name):
 
 def beach_bar(f, name):
     """The beach bar at local (-1250, 550), front facing the lawn (-ly): paver deck, slatted
-    canopy on steel posts, stone counter, bottle rows, hanging lanterns, stools and a lit sign."""
-    f.box("bar_deck", "pavers", -1250.0, 550.0, -2.0, 4.0, 560.0, 400.0)
+    canopy on steel posts, stone counter, a lit back-bar tower, taps, pendant lamps, stools and a
+    lit sign."""
+    f.box("bar_deck", "pavers", -1250.0, 520.0, -2.0, 4.0, 560.0, 460.0)
+    log("  beach bar: deck extended 60 cm seaward (front edge y -260 in its frame) so the stools stand on it")
     k = f.sub(-1250.0, 550.0, z=4.0)
     for lx in (-260.0, 260.0):
         for ly in (-175.0, 175.0):
@@ -983,19 +1139,59 @@ def beach_bar(f, name):
     for i in range(3):
         k.cyl("cooler_drink", "glass_teal", 175.0 + i * 25.0, -110.0, 156.0, 172.0, 4.0)
         bump("cooler drinks")
+    for i, gx in enumerate((-160.0, -130.0, -100.0)):
+        k.cyl("counter_glass", "glass_teal", gx, -140.0, 105.0, 119.0, 3.6)
+        k.cyl("counter_drink", "fruit_orange" if i % 2 else "fruit_green", gx, -140.0, 112.0, 117.0, 3.2)
+        bump("counter drinks")
+    # back-bar tower: two posts, a mirrored back and three lit glass shelves of bottles and
+    # glasses, standing on the back bench
+    for lx in (-230.0, 230.0):
+        k.box("backbar_post", "dark_metal", lx, 172.0, 96.0, 220.0, 8.0, 8.0)
+    k.box("backbar_mirror", "glass_teal", 0.0, 180.0, 100.0, 218.0, 452.0, 2.0)
+    for sz, mk in ((130.0, "kite_teal"), (165.0, "kite_coral"), (200.0, "kite_gold")):
+        k.box("backbar_shelf", "glass_teal", 0.0, 172.0, sz, sz + 3.0, 452.0, 22.0)
+        k.box("backbar_glow", "warm_glow", 0.0, 162.0, sz - 2.0, sz, 440.0, 3.0)
+        for i in range(5):
+            bx = -176.0 + i * 88.0
+            k.cyl("backbar_bottle", mk if i % 2 else bottle_mks[i % 6], bx, 172.0, sz + 3.0, sz + 30.0, 5.5)
+            k.cyl("backbar_bottle_neck", "glass_teal", bx, 172.0, sz + 30.0, sz + 38.0, 2.4)
+            k.cyl("backbar_glass", "glass_teal", bx + 34.0, 172.0, sz + 3.0, sz + 13.0, 3.6)
+            bump("backbar bottles")
+    # beer taps on the counter and three pendant lamps over it
+    for i, lx in enumerate((-60.0, 0.0, 60.0)):
+        k.box("tap_base", "dark_metal", lx, -85.0, 105.0, 110.0, 22.0, 14.0)
+        k.cyl("tap_column", "brass", lx, -85.0, 110.0, 132.0, 3.0)
+        k.bar("tap_handle", "black", lx, -85.0, 132.0, lx, -70.0, 142.0, 3.0)
+        bump("beer taps")
+    for lx in (-160.0, 0.0, 160.0):
+        k.cyl("pendant_wire", "wire", lx, -120.0, 244.0, 282.0, 0.7)
+        k.cone("pendant_shade", "brass", lx, -120.0, 222.0, 244.0, 16.0)
+        if "bulb" in REAL:
+            k.mesh("pendant_bulb", MESH_PATHS["bulb"], "bulb_warm", lx, -120.0, 218.0, sx=1.0)
+        else:
+            k.ell("pendant_bulb", "bulb_warm", lx, -120.0, 218.0, 5.0, 5.0, 6.0)
+        bump("pendant lamps")
     # hanging lanterns under the front beam and the lit sign
     for lx in (-180.0, 0.0, 180.0):
         k.cyl("bar_lantern_wire", "wire", lx, -175.0, 232.0, 268.0, 0.8)
-        k.ell("bar_lantern", "bulb_warm", lx, -175.0, 224.0, 6.0, 6.0, 8.0)
+        if "bulb" in REAL:
+            k.mesh("bar_lantern", MESH_PATHS["bulb"], "bulb_warm", lx, -175.0, 224.0, sx=1.1)
+        else:
+            k.ell("bar_lantern", "bulb_warm", lx, -175.0, 224.0, 6.0, 6.0, 8.0)
         bump("bar lanterns")
     plen = min(640.0, max(340.0, len(name) * 30.0 * 0.72 + 110.0))
     k.box("bar_sign_panel", "dark_metal", 0.0, -186.0, 216.0, 264.0, plen, 6.0)
     for sx in (-plen / 2.0 + 40.0, plen / 2.0 - 40.0):
         k.box("bar_sign_strap", "dark_metal", sx, -185.0, 264.0, 282.0, 6.0, 10.0)
     k.box("bar_sign_trim", "warm_glow", 0.0, -190.0, 212.0, 216.0, plen - 20.0, 4.0)
-    k.text("bar_sign", name, 0.0, -193.0, 240.0, 26.0, (255, 226, 180), yaw=180.0)
-    # double-sided menu board standing on the deck east of the counter, facing the lawn (-ly)
-    mf = k.sub(250.0, -150.0)
+    if "sign" in REAL:
+        k.mesh("bar_sign_glass", MESH_PATHS["sign"], "glass_teal", 0.0, -191.0, 240.0, yaw=90.0,
+               sx=1.0, sy=plen / 500.0, sz=1.2)
+    k.text("bar_sign", name, 0.0, -195.0, 240.0, 26.0, (255, 226, 180), yaw=180.0)
+    # double-sided menu board on the sand east of the bar deck (it stood inside the counter),
+    # facing the lawn (-ly)
+    mf = f.sub(-930.0, 300.0)
+    log("  beach bar: menu board moved from inside the counter to the sand east of the deck")
     for sgn in (-1.0, 1.0):
         mf.box("menu_panel", "dark_metal", 0.0, sgn * 10.0, 0.0, 88.0, 70.0, 2.0)
         mf.box("menu_rail_low", "steel", 0.0, sgn * 11.0, 0.0, 4.0, 76.0, 3.0)
@@ -1004,11 +1200,17 @@ def beach_bar(f, name):
     mf.text("menu_text", "COLD DRINKS", 0.0, -12.4, 62.0, 12.0, (255, 226, 180), yaw=180.0)
     mf.text("menu_text2", "LIME - MANGO - PASSION", 0.0, -12.4, 44.0, 8.0, (230, 225, 210), yaw=180.0)
     bump("menu boards")
-    # stools at the counter front, standing on the deck
+    # stools at the counter front, standing on the deck (the real kit disc/post/disc when loaded)
+    log("  beach bar: stools moved 30 cm out (they sat inside the counter base)")
     for lx in (-150.0, 0.0, 150.0):
-        k.cyl("barstool_base", "black", lx, -175.0, 0.0, 4.0, 26.0)
-        k.cyl("barstool_post", "steel", lx, -175.0, 4.0, 68.0, 3.0)
-        k.cyl("barstool_seat", "teal", lx, -175.0, 68.0, 76.0, 33.0)
+        if "disc" in REAL and "post" in REAL:
+            k.mesh("barstool_base", MESH_PATHS["disc"], "black", lx, -205.0, 0.0, sx=0.8)
+            k.mesh("barstool_post", MESH_PATHS["post"], "steel", lx, -205.0, 4.0, sx=1.0, sz=0.64)
+            k.mesh("barstool_seat", MESH_PATHS["disc"], "teal", lx, -205.0, 68.0, sx=0.8)
+        else:
+            k.cyl("barstool_base", "black", lx, -205.0, 0.0, 4.0, 26.0)
+            k.cyl("barstool_post", "steel", lx, -205.0, 4.0, 68.0, 3.0)
+            k.cyl("barstool_seat", "teal", lx, -205.0, 68.0, 76.0, 33.0)
         bump("bar stools")
     bump("beach bars")
     bump("bar signs")
@@ -1037,12 +1239,17 @@ def lounge_corner(f, rng, lx, ly):
     f.box("lounge_pad_edge", "stone_light", lx, ly - 151.0, 0.0, 4.6, 340.0, 4.0)
     lounge_chair(f, lx - 70.0, ly, yaw=-90.0, z0=4.0)
     lounge_chair(f, lx + 70.0, ly, yaw=-90.0, z0=4.0)
-    f.cyl("lounge_table_top", "table_top", lx, ly - 95.0, 48.0, 52.0, 34.0)
-    f.cyl("lounge_table_stem", "black", lx, ly - 95.0, 4.0, 48.0, 3.0)
-    f.cyl("lounge_table_foot", "black", lx, ly - 95.0, 4.0, 7.0, 24.0)
+    if "disc" in REAL and "post" in REAL:
+        f.mesh("lounge_table_top", MESH_PATHS["disc"], "table_top", lx, ly - 95.0, 50.0, sx=1.0)
+        f.mesh("lounge_table_stem", MESH_PATHS["post"], "black", lx, ly - 95.0, 4.0, sx=1.1, sz=0.46)
+        f.mesh("lounge_table_foot", MESH_PATHS["disc"], "black", lx, ly - 95.0, 4.0, sx=0.7)
+    else:
+        f.cyl("lounge_table_top", "table_top", lx, ly - 95.0, 48.0, 52.0, 34.0)
+        f.cyl("lounge_table_stem", "black", lx, ly - 95.0, 4.0, 48.0, 3.0)
+        f.cyl("lounge_table_foot", "black", lx, ly - 95.0, 4.0, 7.0, 24.0)
     for dx, mk in ((-12.0, "fruit_orange"), (12.0, "fruit_green")):
-        f.cyl("drink_glass", "glass_teal", lx + dx, ly - 95.0, 52.0, 64.0, 4.0)
-        f.ell("drink", mk, lx + dx, ly - 95.0, 60.0, 3.4, 3.4, 4.0)
+        f.cyl("drink_glass", "glass_teal", lx + dx, ly - 95.0, 57.0, 69.0, 4.0)
+        f.ell("drink", mk, lx + dx, ly - 95.0, 65.0, 3.4, 3.4, 4.0)
     umbrella(f, lx, ly + 80.0, "cream", z0=4.0)
     f.cyl("towel_basket", "cloth", lx + 120.0, ly + 100.0, 4.0, 34.0, 22.0)
     for i, mk in enumerate(("teal", "cloth", "navy")):
@@ -1051,18 +1258,47 @@ def lounge_corner(f, rng, lx, ly):
 
 
 def entrance_sign(f, name, ex):
-    """The beach entrance at local x `ex`: two stone piers on the plinth rim and a lit panel over
-    the path, facing the landward arrival (+ly). Panel underside 215 cm over the sand top."""
+    """The beach entrance at local x `ex`: two stone piers on the sand and a lit glass panel over
+    the path, facing the landward arrival (+ly). Panel underside 215 cm over the sand top. The
+    gate stands 12 cm further landward than it first did so its east pier clears the shack deck."""
+    ly = 852.0
+    log("  entrance gate: moved 12 cm landward (ly 852) so its east pier clears the gear-shack deck")
     for sgn in (-1.0, 1.0):
-        f.box("gate_pier", "stone", ex + sgn * 260.0, 840.0, -2.0, 285.0, 70.0, 70.0)
-        f.box("gate_pier_cap", "bulb_warm", ex + sgn * 260.0, 840.0, 285.0, 293.0, 76.0, 76.0)
-    f.box("gate_panel", "stone_light", ex, 840.0, 215.0, 285.0, 560.0, 22.0)
-    f.box("gate_trim", "warm_glow", ex, 852.0, 211.0, 215.0, 520.0, 24.0)
-    f.text("gate_name", "KITE BEACH", ex, 854.0, 257.0, 32.0, (255, 226, 180))
-    f.text("gate_sub", name, ex, 854.0, 230.0, 16.0, (230, 225, 210))
-    festoon(f, (ex - 260.0, 840.0, 258.0), (ex + 260.0, 840.0, 258.0), sag=26.0)
+        f.box("gate_pier", "stone", ex + sgn * 260.0, ly, -2.0, 285.0, 70.0, 70.0)
+        f.box("gate_pier_cap", "stone_white", ex + sgn * 260.0, ly, 285.0, 293.0, 76.0, 76.0)
+        f.ell("gate_pier_finial", "brass", ex + sgn * 260.0, ly, 303.0, 10.0, 10.0, 12.0)
+    f.box("gate_panel", "stone_light", ex, ly, 215.0, 285.0, 440.0, 22.0)
+    f.box("gate_glass", "glass_teal", ex, ly + 12.5, 218.0, 282.0, 410.0, 2.0)
+    f.box("gate_trim", "warm_glow", ex, ly + 14.0, 211.0, 215.0, 420.0, 4.0)
+    f.text("gate_name", "KITE BEACH", ex, ly + 18.0, 257.0, 32.0, (255, 226, 180))
+    f.text("gate_sub", name, ex, ly + 18.0, 230.0, 16.0, (230, 225, 210))
+    festoon(f, (ex - 260.0, ly, 305.0), (ex + 260.0, ly, 305.0), sag=12.0)
     log(f"  entrance sign spans the path (piers x {ex - 260.0:.0f}/{ex + 260.0:.0f}, panel x {ex:.0f})")
     bump("entrance signs")
+
+
+def sand_detail(f, rng):
+    """Wind ridges, shells and dune grass on the open sand, so the court reads as a beach and
+    not a flat slab. Called last (its rng draws can't move any earlier piece)."""
+    for i in range(12):
+        x = -1000.0 + i * 182.0
+        if abs(x - 100.0) < 220.0 or abs(x - 850.0) < 220.0:   # the kite anchor and the path
+            continue
+        f.ell("sand_ridge", "sand", x, -860.0 + rng.uniform(-16.0, 16.0), 1.0,
+              rng.uniform(160.0, 260.0), rng.uniform(8.0, 13.0), 3.0, yaw=rng.uniform(-8.0, 8.0))
+    for (x, y) in ((-980.0, -742.0), (-902.0, -790.0), (498.0, -800.0), (702.0, -742.0),
+                   (-206.0, -760.0), (302.0, -822.0)):
+        f.ell("shell", "white", x, y, 1.5, rng.uniform(3.0, 5.0), rng.uniform(2.5, 4.0), 1.6,
+              yaw=rng.uniform(0.0, 180.0))
+    for (x, y) in ((-1545.0, -650.0), (-1550.0, -400.0), (-1540.0, 520.0), (-1545.0, 760.0),
+                   (1545.0, -700.0), (1545.0, -450.0), (-1200.0, -870.0), (700.0, -872.0)):
+        for k in range(7):
+            a = k * 51.4 + rng.uniform(-12.0, 12.0)
+            h = rng.uniform(26.0, 44.0)
+            dx, dy = rel(0.0, 0.0, a, 5.0, 0.0)
+            f.boxc("dune_grass", "frond", x + dx, y + dy, h / 2.0, 1.4, 1.4, h,
+                   yaw=a, pitch=rng.uniform(-16.0, 16.0))
+    bump("sand detail")
 
 
 # ------------------------------------------------------------------ one whole beach
@@ -1096,7 +1332,10 @@ def build_beach(clear, rng, spot, min_z):
     discs = 0
     ly = 780.0
     while ly >= -780.0:
-        f.cyl("path_disc", "stone_light", 850.0, ly, -2.0, 2.0, 68.0)
+        if "disc" in REAL:                # the real kit disc, pivot at its base: top at 2.5 cm
+            f.mesh("path_disc", MESH_PATHS["disc"], "stone_light", 850.0, ly, -8.0, sx=1.5)
+        else:
+            f.cyl("path_disc", "stone_light", 850.0, ly, -2.0, 2.0, 68.0)
         discs += 1
         ly -= 220.0
     bump("path discs", discs)
@@ -1127,6 +1366,7 @@ def build_beach(clear, rng, spot, min_z):
     # steps down from the plinth at the entrance (landward) and the path end (seaward)
     step_flight(clear, f, 850.0, FP_LY1 + RIM, 0.0, 1.0, 360.0, min_z, f"{BEACH_NAME} entrance steps")
     step_flight(clear, f, 850.0, FP_LY0 - RIM, 0.0, -1.0, 300.0, min_z, f"{BEACH_NAME} water steps")
+    sand_detail(f, rng)               # last: its rng draws can't move any earlier piece
     bump("beaches")
     return b
 
@@ -1141,7 +1381,7 @@ BLOCK_WORDS = ("water", "pool", "lagoon", "roof", "podium", "glass", "umb", "cab
                "fire", "fountain", "lamp", "stool", "dj_", "curtain", "cushion", "pillow", "towel",
                "palm", "frond", "tree", "leaf", "shrub", "hedge", "bush", "flower", "topiary",
                "bar_counter", "bar_top", "bar_back", "counter", "road", "street", "avenue", "asphalt",
-               "kerb", "curb", "lane", "junction", "crossing", "tram", "car_", "veh_", "rsrl", P)
+               "kerb", "curb", "lane", "junction", "crossing", "tram", "car_", "veh_", "rsrl", P.lower())
 
 
 def is_dry(label):
@@ -1313,6 +1553,7 @@ def find_far_spot(clear, tally):
 def run():
     unreal.SystemLibrary.execute_console_command(None, "DisableAllScreenMessages")
     load_materials()            # before anything is destroyed: a missing asset stops the run intact
+    load_meshes()               # optional kit meshes: a missing one only falls back
     for a in ea.get_all_level_actors():
         if a.get_actor_label().startswith(P):
             ea.destroy_actor(a)
