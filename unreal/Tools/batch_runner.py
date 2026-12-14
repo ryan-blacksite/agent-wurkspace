@@ -15,6 +15,7 @@ fails the script. Nothing from it is saved; the runner writes restart.flag so ru
 from disk (throwing the script's changes away), records the failure in apply_failures.tsv and goes on.
 At the end it takes the fixed screenshots (SHOTS) into shots/<batch>/ for run_batch.ps1 to compare.
 """
+import collections
 import os, time, traceback
 import unreal
 
@@ -114,6 +115,13 @@ def gate(before, after, src, dirty_new):
             probs.append("moved %s" % v[0])
         elif after[k][2] != v[2]:
             probs.append("changed meshes/materials on %s" % v[0])
+    # A script may rebuild its own actors, but not end up with much less than it had (Dec 14: a re-run of
+    # city_enterable cleared its 377 entx_ tower actors and rebuilt none, and three downtown towers were lost).
+    cb = collections.Counter(prefix(v[0]) for v in before.values())
+    ca = collections.Counter(prefix(v[0]) for v in after.values())
+    for p in own:
+        if cb[p] >= 10 and ca[p] < 0.9 * cb[p]:
+            probs.append("rebuilt %s smaller: %d -> %d actors" % (p, cb[p], ca[p]))
     for n in dirty_new:
         if n.startswith(PROTECTED) and n.rsplit("/", 1)[0] in src:
             probs.append("edited protected asset %s" % n)

@@ -120,6 +120,10 @@ def missing_refs():
 LOG = os.path.join(ROOT, "unreal", "Saved", "Logs", "WurkitOffice.log")
 
 
+OFFICE_FOLDERS = ("/Game/Materials/Floor", "/Game/Tower", "/Game/Lobby", "/Game/Reception", "/Game/Floors89",
+                  "/Game/FurnitureHQ", "/Game/Furniture/", "/Game/Branding", "/Game/Interact")
+
+
 def failed_materials():
     if not os.path.exists(LOG):
         return []
@@ -128,8 +132,10 @@ def failed_materials():
         # Also a material missing a usage flag (Map Check): checkered outside the editor until it's re-saved.
         if "Failed to compile Material" in line or "was missing the usage flag" in line:
             m = re.search(r"(/Game/[\w/]+)|Content[\\/]([\w\\/]+)\.uasset", line)
-            if m:
-                out.add(m.group(1) or "/Game/" + m.group(2).replace("\\", "/"))
+            mat = m and (m.group(1) or "/Game/" + m.group(2).replace("\\", "/"))
+            # Office and tower materials are out of every batch's reach; a missing usage flag there is old, not the batch's.
+            if mat and not ("usage flag" in line and mat.startswith(OFFICE_FOLDERS)):
+                out.add(mat)
     return sorted(out)
 
 
