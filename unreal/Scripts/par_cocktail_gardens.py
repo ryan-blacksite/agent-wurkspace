@@ -12,9 +12,9 @@ furniture, never Ryan's tower, never inside another job's footprint, clear of ev
 paradise job's pieces. Every RULES.md pass holds. No final pass. The "City build-out" and "Outside
 cleanup" rules also govern: whites, greys, glass, dark metal, real proportions, no browns.
 
-What it builds (label prefix pcgdx_, folder City/Paradise/CocktailGardens; existing materials and engine
-shapes only, instanced one actor per part, no new assets, nothing hidden, nothing removed except its own
-prefix):
+What it builds (label prefix pcgdx_, folder City/Paradise/CocktailGardens; existing materials, kit meshes
+and engine shapes only, instanced one actor per part, no new assets, nothing hidden, nothing removed
+except its own prefix):
 - Up to three garden cocktail bars, at most one per park-rich district, tried in order: gardens (ring 2),
   wellness, campus, lakeside, estates. Each site is a 42 x 30 m garden on one block, placed on its park
   edge: candidate centres are the block centre and the four edge-centred spots (the site always stays at
@@ -38,12 +38,28 @@ prefix):
   (invented names). Point lights cast no shadows and are capped at 12 for the whole job; the rest of the
   night glow is emissive. No people, no real brands, no browns.
 
+Photoreal pass (SWARM.md job 627, a different AI family from the author; edits this script in place, same
+prefix, folder and placements): real kit meshes where the project has one - ParkX leaf-card clusters
+(SM_ParkX_LeafA/B) stand in for every tree crown, hedge top, topiary ball, bed shrub and glasshouse
+shrub, benches are ParkX slat/bar meshes on steel frames, and the garden trees use the ParkX flare and
+tapered trunk meshes. The glasshouse gets a warm interior ceiling cove and downlights behind the glass
+(lit glass at night), the bar and tables get edge profiles and thicker tops, the parasols get ribs and a
+scalloped canopy, and bark is pale grey instead of brown. Bug fixes in the same pass: the skylight
+strips were sunk into the roof slab, the under-fascia glow strip was embedded in the fascia, and the
+tree uplight was a solid disc cutting through the trunk flare. Placement fixes, each logged at run
+time: the north flower bed overlapped the glasshouse slab (moved 36 cm north and narrowed 10 cm), the
+east room's north dining set ran through the hedge (moved 160 cm south), a corner topiary overlapped the
+court tiles (moved 30 cm out), and the two mid fairy-light trees moved 2 m outward so no long festoon
+span can clip the glasshouse roof. The perimeter kerb now rings the true site edge with a 360 cm
+entrance gap, so it no longer runs through the entrance paving or the lawn-room hedges.
+
 Run in the live editor (PC session only):
     py "Scripts/par_cocktail_gardens.py"
 Log: par_cocktail_gardens.txt next to this script. Safe to re-run: it destroys every pcgdx_ actor first
 (after every reused asset path has been loaded and engine meshes checked, so a missing asset stops the
 run before anything is destroyed) and then rebuilds the same gardens on the same blocks.
 Model: Muse Ember 1.1 Free
+Photoreal pass (job 627): SubQ Savant 1.4 Free
 """
 
 import math
@@ -104,19 +120,35 @@ MATS = {
     "leaf": [PD + "MI_ParkX_Leaf_plane", LX + "M_Lifex_LeafA"],
     "leaf2": [PD + "MI_ParkX_Leaf_lime", PD + "MI_ParkX_Leaf_plane"],
     "shrub": [PD + "MI_ParkX_Leaf_shrub_b", PD + "MI_ParkX_Leaf_shrub_a"],
+    "hedgecore": [PD + "M_ParkX_HedgeCore", PD + "MI_ParkX_Leaf_shrub_b"],
     "shrub_a": [PD + "MI_ParkX_Leaf_shrub_a"],
     "bloom": [PD + "M_ParkX_Bloom"],
     "flowerwhite": [LX + "M_Lifex_FlowerWhite"],
     "flowergold": [LX + "M_Lifex_FlowerGold"],
     "flowerred": [LX + "M_Lifex_FlowerRed"],
-    "bark": [PD + "M_ParkX_Bark", PLZ + "M_PLZ_Shrub"],
+    "bark": [PD + "MI_ParkX_BarkPale", PD + "M_ParkX_Bark", PLZ + "M_PLZ_Shrub"],
     "planter": [LX + "M_Lifex_PlanterStone"],
     "cushion_sage": [LX + "M_Lifex_UmbSage"],
     "cushion_cream": [LX + "M_Lifex_UmbCream"],
     "cushion_navy": [LX + "M_Lifex_UmbNavy"],
-    "bench_slat": [PLZ + "M_PLZ_Concrete"],
+    "bench_slat": [PD + "M_ParkX_BenchSlat", PLZ + "M_PLZ_Concrete"],
+    "bench_metal": [PD + "M_ParkX_BlackMetal", LX + "M_Lifex_Black"],
 }
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Existing kit meshes (all under unreal/Content on this branch). Their bounds are read at run time so
+# each one is scaled to the piece it replaces; when a mesh is missing the engine shape is used instead.
+MESHES = {
+    "leaf_a": PD + "SM_ParkX_LeafA",          # crossed leaf cards in a ~1 m ball, centred
+    "leaf_b": PD + "SM_ParkX_LeafB",
+    "slat_seat": PD + "SM_ParkX_SlatSeat",    # 180 long (y) x 9 deep (x) x 4 thick (z), centred
+    "slat_back": PD + "SM_ParkX_SlatBack",    # 180 long (y) x 3 deep (x) x 8 tall (z), centred
+    "bar": PD + "SM_ParkX_Bar",               # 100 cm chamfered bar, centred
+    "tree_flare": PD + "SM_ParkX_Flare",      # root flare, z axis, 100 cm tall at scale 1
+    "tree_trunk": PD + "SM_ParkX_Trunk",      # tapered trunk, z axis
+}
+MESH_BOUNDS = {}          # mesh key -> (bounds size, bounds centre) at scale 1
+LEAF_MESH = {"leaf": "leaf_a", "leaf2": "leaf_b", "shrub": "leaf_a", "shrub_a": "leaf_b"}
 
 GARDEN_NAMES = ["FERN FOUNTAIN GARDEN", "MOONLIT ORANGERY GARDEN", "THE TOPIARY LAWN"]
 BAR_NAMES = ["THE GLASSHOUSE BAR", "ORANGERY COCKTAIL BAR", "BOTANICA BAR"]
@@ -169,10 +201,21 @@ def load_materials():
             raise RuntimeError(f"no existing material for '{key}' (tried {', '.join(paths)})")
     if not eal.does_asset_exist(TEXT_MAT):
         raise RuntimeError(f"required text material missing: {TEXT_MAT}")
+    for key, path in MESHES.items():
+        sm = unreal.load_asset(path) if eal.does_asset_exist(path) else None
+        if sm is None:
+            raise RuntimeError(f"required kit mesh missing: {key} {path}")
+        try:
+            bb = sm.get_bounding_box()
+            MESH_BOUNDS[key] = ((bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z),
+                                ((bb.max.x + bb.min.x) / 2.0, (bb.max.y + bb.min.y) / 2.0,
+                                 (bb.max.z + bb.min.z) / 2.0))
+        except Exception as e:  # noqa: BLE001
+            log(f"mesh {key}: bounds not read ({e}); the engine-shape fallback is used")
     for path in (CUBE, CYL, SPHERE, CONE):
         if unreal.load_asset(path) is None:
             raise RuntimeError(f"missing engine mesh (should be on main): {path}")
-    log(f"materials: {len(M)} existing materials loaded, none created")
+    log(f"materials: {len(M)} existing materials and {len(MESHES)} kit meshes loaded, none created")
 
 
 def xform(x, y, z, yaw, pitch, roll, sx, sy, sz):
@@ -266,6 +309,11 @@ class Batch:
         if min(rx, ry, rz) < 0.3:
             return
         self._put(label, SPHERE, mk, xform(x, y, zc, yaw, pitch, roll, rx / 50.0, ry / 50.0, rz / 50.0))
+
+    def mesh(self, label, key, x, y, z, yaw, scale, sy=None, sz=None, mk=None):
+        sy = scale if sy is None else sy
+        sz = scale if sz is None else sz
+        self._put(label, MESHES[key], mk, xform(x, y, z, yaw, 0.0, 0.0, scale, sy, sz))
 
     def text(self, label, text, x, y, z, yaw, size, rgb):
         self.texts.append((label, text, x, y, z, yaw, size, rgb))
@@ -361,6 +409,38 @@ def rel(ox, oy, yaw, lx, ly):
     return ox + math.cos(r) * lx - math.sin(r) * ly, oy + math.sin(r) * lx + math.cos(r) * ly
 
 
+def leaf_mass(f, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0):
+    """A foliage mass: the real ParkX leaf-card cluster scaled to the ellipsoid it replaces (same
+    centre and size), or the ellipsoid itself when the mesh bounds could not be read."""
+    key = LEAF_MESH.get(mk)
+    if key is not None and key in MESH_BOUNDS:
+        size, centre = MESH_BOUNDS[key]
+        if min(size) > 1.0:
+            sx, sy, sz = 2.0 * rx / size[0], 2.0 * ry / size[1], 2.0 * rz / size[2]
+            x, y = f.world(lx, ly)
+            r = math.radians(f.yaw + yaw)
+            ox, oy = centre[0] * sx, centre[1] * sy
+            f.b.mesh(label, key, x - (math.cos(r) * ox - math.sin(r) * oy),
+                     y - (math.sin(r) * ox + math.cos(r) * oy), f.oz + zc - centre[2] * sz,
+                     f.yaw + yaw, sx, sy=sy, sz=sz, mk=mk)
+            return
+    f.ell(label, mk, lx, ly, zc, rx, ry, rz, yaw=yaw)
+
+
+def mesh_column(f, label, key, mk, lx, ly, z0, z1, r):
+    """A vertical kit mesh fitted to a cylinder (bottom z0, top z1, radius r), or that cylinder."""
+    if key in MESH_BOUNDS:
+        size, centre = MESH_BOUNDS[key]
+        if min(size) > 1.0:
+            sx = sy = 2.0 * r / size[0]
+            sz = (z1 - z0) / size[2]
+            x, y = f.world(lx, ly)
+            zc = f.oz + z0 - (centre[2] - size[2] / 2.0) * sz
+            f.b.mesh(label, key, x, y, zc, f.yaw, sx, sy=sy, sz=sz, mk=mk)
+            return
+    f.cyl(label, mk, lx, ly, z0, z1, r)
+
+
 class Frame:
     """A local frame: lx forward (+x at yaw 0), ly left (+y at yaw 0), z up from oz.
     box()/cyl() take bottom/top heights above the frame; boxc()/ell() take a centre height."""
@@ -395,6 +475,10 @@ class Frame:
     def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0, pitch=0.0, roll=0.0):
         x, y = self.world(lx, ly)
         self.b.ell(label, mk, x, y, self.oz + zc, rx, ry, rz, self.yaw + yaw, pitch, roll)
+
+    def mesh(self, label, key, lx, ly, z, yaw, scale, sy=None, sz=None, mk=None):
+        x, y = self.world(lx, ly)
+        self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale, sy=sy, sz=sz, mk=mk)
 
     def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
         x, y = self.world(lx, ly)
@@ -444,13 +528,14 @@ def hedge_run(f, lx, ly, z0, length, yaw=0.0, height=95.0, width=70.0):
     """A clipped hedge along local x of its turn: solid body, rounded top row and end caps.
     z0 is the surface height above f's origin; the body is buried 5 cm into that surface."""
     hf = f.sub(lx, ly, yaw, z0)
-    hf.box("hedge_body", "shrub", 0.0, 0.0, -5.0, height, length, width)
+    hf.box("hedge_body", "hedgecore", 0.0, 0.0, -5.0, height, length, width)
     n = max(2, int((length - 60.0) / 55.0) + 1)
     for i in range(n):
         u = -length / 2.0 + 30.0 + (length - 60.0) * i / max(1, n - 1)
-        hf.ell("hedge_top", "shrub", u, 0.0, height, 30.0, width * 0.58, width * 0.30)
+        leaf_mass(hf, "hedge_top", "shrub", u, 0.0, height, 30.0, width * 0.58, width * 0.30)
     for u in (-length / 2.0 + 6.0, length / 2.0 - 6.0):
-        hf.ell("hedge_end", "shrub_a", u, 0.0, height * 0.72, width * 0.42, width * 0.48, height * 0.34)
+        leaf_mass(hf, "hedge_end", "shrub_a", u, 0.0, height * 0.72,
+                  width * 0.42, width * 0.48, height * 0.34)
     bump("hedge runs")
 
 
@@ -462,7 +547,8 @@ def flower_bed(f, rng, lx, ly, z0, length, width, yaw=0.0):
     n = max(3, int(length / 60.0))
     for i in range(n):
         u = -length / 2.0 + 30.0 + (length - 60.0) * i / max(1, n - 1)
-        bf.ell("bed_shrub", "shrub_a", u, rng.uniform(-width * 0.18, width * 0.18), 52.0, 24.0, 22.0, 17.0)
+        leaf_mass(bf, "bed_shrub", "shrub_a", u, rng.uniform(-width * 0.18, width * 0.18),
+                  52.0, 24.0, 22.0, 17.0)
         for _ in range(3):
             bf.ell("bed_flower", rng.choice(("flowerwhite", "flowerred", "flowergold", "bloom")),
                    u + rng.uniform(-17.0, 17.0), rng.uniform(-width * 0.26, width * 0.26),
@@ -479,22 +565,24 @@ def topiary(f, lx, ly, z0, kind=0):
     top = z0 + 74.0
     if kind == 0:
         f.cyl("topiary_stem", "bark", lx, ly, top - 4.0, top + 22.0, 4.0)
-        f.ell("topiary", "shrub_a", lx, ly, top + 62.0, 50.0, 50.0, 48.0)
+        leaf_mass(f, "topiary", "shrub_a", lx, ly, top + 62.0, 50.0, 50.0, 48.0)
     elif kind == 1:
-        f.cone("topiary", "shrub_a", lx, ly, top - 4.0, top + 150.0, 44.0)
+        for k in range(4):
+            rr = 44.0 * (1.0 - 0.18 * k)
+            leaf_mass(f, "topiary", "shrub_a", lx, ly, top + 26.0 + k * 32.0, rr, rr, 26.0)
     else:
         f.cyl("topiary_stem", "bark", lx, ly, top - 4.0, top + 96.0, 3.5)
-        f.ell("topiary", "shrub_a", lx, ly, top + 38.0, 34.0, 34.0, 34.0)
-        f.ell("topiary", "shrub_a", lx, ly, top + 112.0, 26.0, 26.0, 26.0)
+        leaf_mass(f, "topiary", "shrub_a", lx, ly, top + 38.0, 34.0, 34.0, 34.0)
+        leaf_mass(f, "topiary", "shrub_a", lx, ly, top + 112.0, 26.0, 26.0, 26.0)
     bump("topiaries")
 
 
 def garden_tree(f, rng, lx, ly, z0, h):
     """A garden tree for the fairy lights: flared tapered trunk, limbs, and a crown of many
     overlapping leaf masses (never one ball), with warm bulbs nestled in the crown."""
-    f.cyl("tree_flare", "bark", lx, ly, z0 - 8.0, z0 + 26.0, 26.0)
-    f.cyl("tree_trunk", "bark", lx, ly, z0 + 18.0, z0 + h * 0.36, 17.0)
-    f.cyl("tree_trunk", "bark", lx, ly, z0 + h * 0.34, z0 + h * 0.56, 12.0)
+    mesh_column(f, "tree_flare", "tree_flare", "bark", lx, ly, z0 - 6.0, z0 + 30.0, 28.0)
+    mesh_column(f, "tree_trunk", "tree_trunk", "bark", lx, ly, z0 + 24.0, z0 + h * 0.40, 17.0)
+    mesh_column(f, "tree_trunk", "tree_trunk", "bark", lx, ly, z0 + h * 0.38, z0 + h * 0.60, 11.0)
     for k in range(4):
         a = k * 90.0 + rng.uniform(-18.0, 18.0)
         ln = h * rng.uniform(0.26, 0.36)
@@ -510,8 +598,9 @@ def garden_tree(f, rng, lx, ly, z0, h):
         centres.append((dx, dy, h * rng.uniform(0.66, 0.92)))
     for dx, dy, hz in centres:
         sc = crown_r * rng.uniform(0.42, 0.58)
-        f.ell("tree_crown", rng.choice(("leaf", "leaf", "leaf2")), lx + dx, ly + dy, z0 + hz,
-              sc, sc * rng.uniform(0.82, 1.08), sc * 0.72, yaw=rng.uniform(0.0, 360.0))
+        leaf_mass(f, "tree_crown", rng.choice(("leaf", "leaf", "leaf2")), lx + dx, ly + dy,
+                  z0 + hz, sc, sc * rng.uniform(0.82, 1.08), sc * 0.72,
+                  yaw=rng.uniform(0.0, 360.0))
     for _ in range(8):      # fairy bulbs glowing inside the crown
         dx, dy, hz = centres[rng.randrange(len(centres))]
         a = rng.uniform(0.0, 360.0)
@@ -519,7 +608,10 @@ def garden_tree(f, rng, lx, ly, z0, h):
         bx, by = rel(0.0, 0.0, a, rr, 0.0)
         f.ell("crown_bulb", "bulb", lx + dx + bx, ly + dy + by, z0 + hz + rng.uniform(-30.0, 30.0),
               3.4, 3.4, 4.2)
-    f.cyl("tree_uplight", "bulb", lx, ly, z0 + 1.0, z0 + 4.0, 37.0)   # glowing ring round the flare
+    for k in range(12):      # a lit ring round the flare (segments, so no disc cuts the trunk)
+        a = k * 30.0
+        px, py = rel(lx, ly, a, 30.0, 0.0)
+        f.boxc("tree_uplight", "bulb", px, py, z0 + 4.0, 2.5, 14.0, 2.5, yaw=a)
     bump("fairy trees")
     return z0 + h * 0.80
 
@@ -554,6 +646,7 @@ def festoon_pole(f, lx, ly, z0, h=330.0):
     f.cyl("fest_base", "black", lx, ly, z0 - 2.0, z0 + 20.0, 12.0)
     f.cyl("fest_pole", "black", lx, ly, z0 + 18.0, z0 + h, 4.0)
     f.box("fest_cap", "brass", lx, ly, z0 + h, z0 + h + 10.0, 8.0, 8.0)
+    f.ell("fest_globe", "bulb", lx, ly, z0 + h + 18.0, 5.5, 5.5, 7.0)
     bump("festoon poles")
 
 
@@ -567,23 +660,32 @@ def bollard(f, lx, ly, z0):
 
 def lamp_post(f, lx, ly, z0, h=420.0):
     f.cyl("lamp_base", "black", lx, ly, z0 - 2.0, z0 + 38.0, 16.0)
-    f.cyl("lamp_pole", "black", lx, ly, z0 + 36.0, z0 + h - 48.0, 6.0)
+    f.cyl("lamp_pole", "black", lx, ly, z0 + 36.0, z0 + h - 44.0, 6.0)
     f.cyl("lamp_collar", "brass", lx, ly, z0 + h - 50.0, z0 + h - 42.0, 8.0)
-    f.box("lamp_lantern", "lantern", lx, ly, z0 + h - 42.0, z0 + h + 16.0, 30.0, 30.0)
+    f.cyl("lamp_lantern", "lantern", lx, ly, z0 + h - 40.0, z0 + h + 12.0, 13.0)
+    for k in range(4):
+        a = k * 90.0
+        px, py = rel(lx, ly, a, 13.0, 0.0)
+        f.box("lamp_mullion", "black", px, py, z0 + h - 42.0, z0 + h + 16.0, 3.0, 3.0, yaw=a)
+    f.cyl("lamp_ring_bot", "black", lx, ly, z0 + h - 44.0, z0 + h - 38.0, 15.0)
+    f.cyl("lamp_ring_top", "black", lx, ly, z0 + h + 12.0, z0 + h + 16.0, 15.0)
     f.cone("lamp_cap", "black", lx, ly, z0 + h + 14.0, z0 + h + 42.0, 26.0)
     bump("lamp posts")
 
 
 def bench(f, lx, ly, z0, yaw):
-    """A garden bench facing local -x of its turn: seat slats, separate back slats, steel ends."""
+    """A garden bench facing local -x of its turn: real ParkX composite seat and back slats on
+    chamfered steel bar frames (engine boxes when a kit mesh is missing)."""
     bf = f.sub(lx, ly, yaw, z0)
-    for k in range(3):
-        bf.box("bench_seat", "bench_slat", -18.0 + k * 14.0, 0.0, 42.0, 46.0, 11.0, 180.0)
-    bf.box("bench_back_low", "bench_slat", 22.0, 0.0, 58.0, 68.0, 3.0, 180.0)
-    bf.box("bench_back_high", "bench_slat", 24.0, 0.0, 74.0, 84.0, 3.0, 180.0)
+    for k in range(4):
+        bf.mesh("bench_seat", "slat_seat", -16.5 + k * 10.0, 0.0, 44.0, 0.0, 1.0, mk="bench_slat")
+    for k in range(2):
+        bf.mesh("bench_back", "slat_back", 22.0, 0.0, 62.0 + k * 16.0, 0.0, 1.0, mk="bench_slat")
     for sy in (-80.0, 80.0):
-        bf.box("bench_frame", "black", 0.0, sy, 0.0, 46.0, 46.0, 6.0)
-        bf.box("bench_frame", "black", 24.0, sy, 44.0, 86.0, 5.0, 6.0)
+        for sx in (-19.0, 14.0):
+            bf.mesh("bench_leg", "bar", sx, sy, 21.0, 0.0, 0.05, sy=0.05, sz=0.42, mk="bench_metal")
+        bf.mesh("bench_backpost", "bar", 22.0, sy, 64.0, 0.0, 0.05, sy=0.05, sz=0.50, mk="bench_metal")
+        bf.mesh("bench_arm", "bar", 0.0, sy, 60.0, 0.0, 0.40, sy=0.05, sz=0.04, mk="bench_metal")
     bump("benches")
 
 
@@ -595,8 +697,8 @@ def sofa(f, lx, ly, z0, yaw, width=210.0, cushion="cushion_sage"):
     for ey in (-1.0, 1.0):
         sf.box("sofa_arm", "darkmetal", 0.0, ey * (width / 2.0 - 7.0), 38.0, 62.0, 84.0, 14.0)
         sf.box("sofa_cushion", cushion, 2.0, ey * width * 0.25, 38.0, 52.0, 76.0, width * 0.46)
-    sf.box("sofa_pillow", "cushion_cream", -36.0, -width * 0.25, 52.0, 70.0, 12.0, 40.0)
-    sf.box("sofa_pillow", "cushion_navy", -36.0, width * 0.25, 52.0, 70.0, 12.0, 40.0)
+    sf.ell("sofa_pillow", "cushion_cream", -36.0, -width * 0.25, 60.0, 7.0, 20.0, 12.0)
+    sf.ell("sofa_pillow", "cushion_navy", -36.0, width * 0.25, 60.0, 7.0, 20.0, 12.0)
     for sx in (-34.0, 34.0):
         for sy in (-width / 2.0 + 12.0, width / 2.0 - 12.0):
             sf.box("sofa_leg", "black", sx, sy, 0.0, 14.0, 6.0, 6.0)
@@ -614,7 +716,9 @@ def chair(f, lx, ly, z0, yaw):
     """A garden chair facing local +x of its turn, standing on surface z0 above f's origin."""
     cf = f.sub(lx, ly, yaw, z0)
     cf.box("chair_seat", "darkmetal", 0.0, 0.0, 44.0, 48.0, 42.0, 42.0)
+    cf.box("chair_cushion", "cushion_cream", 2.0, 0.0, 48.0, 51.0, 36.0, 36.0)
     cf.box("chair_back", "darkmetal", -20.0, 0.0, 48.0, 88.0, 3.0, 40.0)
+    cf.box("chair_backrail", "brass", -21.5, 0.0, 84.0, 88.0, 2.0, 40.0)
     for dx in (-18.0, 18.0):
         for dy in (-18.0, 18.0):
             cf.box("chair_leg", "black", dx, dy, 0.0, 44.0, 2.5, 2.5)
@@ -623,10 +727,17 @@ def chair(f, lx, ly, z0, yaw):
 
 def bar_stool(f, lx, ly, z0, back=True):
     f.cyl("stool_base", "black", lx, ly, z0, z0 + 7.0, 24.0)
-    f.cyl("stool_pole", "black", lx, ly, z0 + 6.0, z0 + 76.0, 4.5)
-    f.cyl("stool_seat", "cushion_cream", lx, ly, z0 + 76.0, z0 + 84.0, 21.0)
+    f.cyl("stool_pole", "black", lx, ly, z0 + 6.0, z0 + 74.0, 4.5)
+    f.cyl("stool_ring", "brass", lx, ly, z0 + 72.0, z0 + 75.0, 7.0)
+    f.cyl("stool_seat", "cushion_cream", lx, ly, z0 + 75.0, z0 + 84.0, 21.0)
+    for k in range(10):      # brass footrest ring
+        a = k * 36.0
+        px, py = rel(lx, ly, a, 15.0, 0.0)
+        f.boxc("stool_footrest", "brass", px, py, z0 + 30.0, 2.0, 11.0, 2.0, yaw=a)
     if back:
-        f.box("stool_back", "darkmetal", lx, ly - 20.0, z0 + 84.0, z0 + 108.0, 40.0, 6.0)
+        for sx in (-14.0, 14.0):
+            f.box("stool_backpost", "darkmetal", lx + sx, ly - 18.0, z0 + 84.0, z0 + 106.0, 4.0, 4.0)
+        f.box("stool_backtop", "darkmetal", lx, ly - 18.0, z0 + 102.0, z0 + 108.0, 36.0, 6.0)
     bump("bar stools")
 
 
@@ -645,17 +756,18 @@ GH_FLOOR = 10.0
 
 def build_pad(f, foot, base):
     """Stone plinth from below the lowest ground to the plinth cap (frame oz == cap top),
-    with a kerb ring on the edge and a gap at the entrance path."""
+    with a kerb ring on the site edge and a gap at the entrance path."""
     f.box("plinth", "stone", 0.0, 0.0, foot - base, -6.0, SITE_W + 40.0, SITE_D + 40.0)
     f.box("plinth_cap", "stone", 0.0, 0.0, -6.0, 0.0, SITE_W + 48.0, SITE_D + 48.0)
-    hw, hd = SITE_W / 2.0 - 40.0, SITE_D / 2.0 - 40.0
-    f.box("perim_kerb", "kerb", 0.0, hd, 0.0, 14.0, 2 * hw, 30.0)
+    hw, hd = SITE_W / 2.0, SITE_D / 2.0
+    f.box("perim_kerb", "kerb", 0.0, hd, 0.0, 14.0, 2 * (hw - 15.0), 30.0)
     f.box("perim_kerb", "kerb", -hw + 15.0, 0.0, 0.0, 14.0, 30.0, 2 * hd)
     f.box("perim_kerb", "kerb", hw - 15.0, 0.0, 0.0, 14.0, 30.0, 2 * hd)
-    # south kerb in two runs, leaving the 300 cm entrance path open
-    run = hw - 200.0
-    f.box("perim_kerb", "kerb", -(200.0 + run) / 2.0, -hd, 0.0, 14.0, run, 30.0)
-    f.box("perim_kerb", "kerb", (200.0 + run) / 2.0, -hd, 0.0, 14.0, run, 30.0)
+    # south kerb in two runs, leaving the 360 cm entrance (tiles + sett borders) open
+    gap = 180.0
+    run = (hw - 15.0) - gap
+    f.box("perim_kerb", "kerb", -(gap + run / 2.0), -hd, 0.0, 14.0, run, 30.0)
+    f.box("perim_kerb", "kerb", (gap + run / 2.0), -hd, 0.0, 14.0, run, 30.0)
     bump("plinth pads")
 
 
@@ -664,7 +776,7 @@ def build_paths(f):
     tile_rect(f, PATH[0], PATH[1], PATH[2], PATH[3])
     # granite sett borders flanking the entrance path (tops below the tiles, on the cap)
     for sx in (-1.0, 1.0):
-        f.box("path_border", "border", sx * 188.0, (PATH[2] + PATH[3]) / 2.0, 0.0, 5.0,
+        f.box("path_border", "border", sx * 163.0, (PATH[2] + PATH[3]) / 2.0, 0.0, 5.0,
               26.0, PATH[3] - PATH[2])
         # court border runs just south of the tiles, butting their edge, in two runs clear of the path
         f.box("court_border", "border", sx * (150.0 + (1100.0 - 150.0) / 2.0), COURT[2] - 14.0, 0.0, 5.0,
@@ -686,9 +798,9 @@ def build_fountain(f, rng):
         yaw = math.degrees(math.atan2(y1 - y0, x1 - x0))
         pf.boxc("fount_rim", "stone", mx, my, 20.0, chord + 4.0, 64.0, 40.0, yaw=yaw)
         pf.boxc("fount_cap", "palestone", mx, my, 46.0, chord + 4.0, 84.0, 12.0, yaw=yaw)
-    pf.cyl("fount_basin", "stonedark", 0.0, 0.0, 0.0, 10.0, 345.0)
-    pf.cyl("fount_glow", "glow", 0.0, 0.0, 16.0, 20.0, 342.0)
-    pf.cyl("fount_water", "water", 0.0, 0.0, 20.0, 24.0, 338.0)
+    pf.cyl("fount_basin", "stonedark", 0.0, 0.0, 0.0, 10.0, 350.0)
+    pf.cyl("fount_glow", "glow", 0.0, 0.0, 16.0, 20.0, 346.0)
+    pf.cyl("fount_water", "water", 0.0, 0.0, 20.0, 24.0, 342.0)
     pf.cyl("fount_pedestal", "stone", 0.0, 0.0, 8.0, 118.0, 46.0)
     pf.cyl("fount_pedestal", "palestone", 0.0, 0.0, 100.0, 122.0, 60.0)
     pf.cyl("fount_bowl", "palestone", 0.0, 0.0, 122.0, 140.0, 155.0)
@@ -767,8 +879,17 @@ def build_glasshouse(f, rng, bar_name):
     gh.box("gh_fascia", "black", hw + 62.0, 0.0, top, top + 16.0, 14.0, GH_D + 110.0)
     gh.box("gh_roof", "concrete", 0.0, 0.0, top + 16.0, top + 34.0, GH_W + 160.0, GH_D + 160.0)
     for sy in (-240.0, 0.0, 240.0):
-        gh.box("gh_skylight", "glass", 0.0, sy, top + 33.0, top + 39.0, GH_W - 320.0, 110.0)
-    gh.box("gh_glowstrip", "glow", 0.0, -(hd + 70.0), top + 4.0, top + 8.0, GH_W - 80.0, 3.0)
+        gh.box("gh_skylight", "glass", 0.0, sy, top + 34.0, top + 40.0, GH_W - 320.0, 110.0)
+    # lit glass at night: a warm ceiling cove round the inside, downlights, and a soffit light line
+    # under the south overhang (all emissive; the point lights stay in the budget)
+    for sy in (-1.0, 1.0):
+        gh.box("gh_cove", "glow", 0.0, sy * (hd - 50.0), top + 8.0, top + 14.0, GH_W - 200.0, 16.0)
+    for sx in (-1.0, 1.0):
+        gh.box("gh_cove", "glow", sx * (hw - 50.0), 0.0, top + 8.0, top + 14.0, 16.0, GH_D - 180.0)
+    for gx in (-520.0, 520.0):
+        for gy in (-230.0, 230.0):
+            gh.cyl("gh_downlight", "glow", gx, gy, top + 10.0, top + 13.0, 9.0)
+    gh.box("gh_soffit_light", "glow", 0.0, -(hd + 50.0), top + 12.0, top + 15.0, GH_W - 120.0, 8.0)
     # lit name panel flush-mounted on the south fascia band, lettering just off its south face
     gh.box("gh_sign_panel", "black", 0.0, -(hd + 73.0), top - 40.0, top + 16.0, 820.0, 8.0)
     size = min(40.0, 740.0 / max(1.0, 0.62 * len(bar_name)))
@@ -777,7 +898,9 @@ def build_glasshouse(f, rng, bar_name):
     by = hd - 130.0
     gh.box("bar_body", "stonedark", 0.0, by, ft, ft + 96.0, 1200.0, 64.0)
     gh.box("bar_top", "palestone", 0.0, by, ft + 96.0, ft + 104.0, 1240.0, 80.0)
+    gh.box("bar_edge", "brass", 0.0, by - 41.0, ft + 95.0, ft + 103.0, 1240.0, 2.0)
     gh.box("bar_footrail", "brass", 0.0, by - 46.0, ft + 22.0, ft + 28.0, 1160.0, 5.0)
+    gh.box("bar_underlight", "glow", 0.0, by - 36.0, ft + 92.0, ft + 95.0, 1160.0, 2.0)
     for i in range(3):
         gh.box("bar_bracket", "darkmetal", -420.0 + i * 420.0, by - 38.0, ft + 22.0, ft + 28.0, 6.0, 16.0)
     for i in range(13):     # pale stone battens on the bar's dark south face
@@ -799,6 +922,7 @@ def build_glasshouse(f, rng, bar_name):
     # cocktail tables with stools, pendant lanterns, planted corners
     for (tx, ty) in ((-550.0, -110.0), (550.0, -110.0), (0.0, -30.0)):
         gh.cyl("cocktail_top", "palestone", tx, ty, ft + 102.0, ft + 108.0, 44.0)
+        gh.cyl("cocktail_rim", "brass", tx, ty, ft + 100.5, ft + 102.0, 45.0)
         gh.cyl("cocktail_stem", "black", tx, ty, ft + 6.0, ft + 102.0, 4.0)
         gh.cyl("cocktail_foot", "black", tx, ty, ft, ft + 6.0, 27.0)
         gh.cyl("cocktail_glass", "glow", tx + 14.0, ty + 8.0, ft + 108.0, ft + 120.0, 4.0)
@@ -812,11 +936,11 @@ def build_glasshouse(f, rng, bar_name):
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             px, py = sx * (hw - 160.0), sy * (hd - 120.0)
-            gh.box("gh_planter", "planter", px, py, ft - 2.0, ft + 62.0, 190.0, 190.0)
+            gh.box("gh_planter", "planter", px, py, ft, ft + 62.0, 190.0, 190.0)
             gh.box("gh_planter_soil", "soil", px, py, ft + 56.0, ft + 60.0, 170.0, 170.0)
             gh.cyl("gh_shrub_stem", "bark", px, py, ft + 58.0, ft + 110.0, 5.0)
-            gh.ell("gh_shrub", "leaf", px, py, ft + 150.0, 78.0, 74.0, 62.0)
-            gh.ell("gh_shrub", "leaf2", px + 30.0, py - 18.0, ft + 196.0, 52.0, 48.0, 44.0)
+            leaf_mass(gh, "gh_shrub", "leaf", px, py, ft + 150.0, 78.0, 74.0, 62.0)
+            leaf_mass(gh, "gh_shrub", "leaf2", px + 30.0, py - 18.0, ft + 196.0, 52.0, 48.0, 44.0)
     gh.light("glasshouse_light", 0.0, 0.0, ft + 250.0, 430.0, 1050.0, (255, 205, 150))
     bump("glasshouse bars")
 
@@ -835,7 +959,7 @@ def build_rooms(f, rng):
         hedge_run(f, cx - sgn * 5.0, ROOM_Y0 + 40.0, LAWN_TOP, 855.0, yaw=0.0)
         # rug set 0.5 cm into the lawn, wide enough that every leg in the room stands on it
         f.box("room_rug", "concrete", cx, (ROOM_Y0 + ROOM_Y1) / 2.0, LAWN_TOP - 0.5, LAWN_TOP + 1.5,
-              760.0, 1080.0)
+              740.0, 1240.0)
     # ---- west room: fire-pit lounge facing the fountain court (east)
     wx, wy = ROOM_W_CX, (ROOM_Y0 + ROOM_Y1) / 2.0
     sofa(f, wx - 300.0, wy, LAWN_TOP + 1.5, 0.0, width=300.0, cushion="cushion_sage")
@@ -847,9 +971,9 @@ def build_rooms(f, rng):
     for k in range(10):
         a = k * 36.0
         ff.boxc("fire_stone", "stone", *rel(0.0, 0.0, a, 62.0, 0.0), 20.0, 34.0, 34.0, 40.0, yaw=a)
-    ff.cyl("fire_coal", "glow", 0.0, 0.0, 2.0, 14.0, 52.0)
+    ff.cyl("fire_coal", "glow", 0.0, 0.0, 2.0, 14.0, 44.0)
     for a in (15.0, 75.0, 135.0):
-        ff.rod("fire_log", "bark", 0.0, 0.0, 18.0, 68.0, 5.0, yaw=a, pitch=90.0)
+        ff.rod("fire_log", "stonedark", 0.0, 0.0, 18.0, 68.0, 5.0, yaw=a, pitch=90.0)
     ff.cone("fire_flame", "glow", 0.0, 0.0, 12.0, 92.0, 22.0)
     for k in range(12):
         a = k * 30.0
@@ -860,22 +984,27 @@ def build_rooms(f, rng):
     bump("fire pits")
     # ---- east room: umbrella dining sets facing the court (west)
     ex, ey = ROOM_E_CX, (ROOM_Y0 + ROOM_Y1) / 2.0
-    for (tx, ty) in ((ex - 60.0, ey - 330.0), (ex - 60.0, ey + 330.0)):
-        f.cyl("dining_top", "palestone", tx, ty, LAWN_TOP + 72.0, LAWN_TOP + 78.0, 58.0)
-        f.cyl("dining_ped", "black", tx, ty, LAWN_TOP, LAWN_TOP + 72.0, 9.0)
-        f.cyl("dining_foot", "black", tx, ty, LAWN_TOP - 1.0, LAWN_TOP + 5.0, 30.0)
-        f.cyl("dining_candle", "lantern", tx + 12.0, ty - 6.0, LAWN_TOP + 78.0, LAWN_TOP + 90.0, 4.0)
+    # the north dining set moved in 160 cm (y +330 -> +170): its table and chairs ran through the north hedge
+    log("moved the east room's north dining set 160 cm south (y +330 -> +170): it ran through the hedge")
+    for (tx, ty) in ((ex - 60.0, ey - 330.0), (ex - 60.0, ey + 170.0)):
+        f.cyl("dining_top", "palestone", tx, ty, LAWN_TOP + 73.5, LAWN_TOP + 79.5, 58.0)
+        f.cyl("dining_rim", "brass", tx, ty, LAWN_TOP + 72.5, LAWN_TOP + 73.5, 59.0)
+        f.cyl("dining_ped", "black", tx, ty, LAWN_TOP + 1.5, LAWN_TOP + 73.5, 9.0)
+        f.cyl("dining_foot", "black", tx, ty, LAWN_TOP + 1.5, LAWN_TOP + 7.5, 30.0)
+        f.cyl("dining_candle", "lantern", tx + 12.0, ty - 6.0, LAWN_TOP + 79.5, LAWN_TOP + 91.5, 4.0)
         for a in (20.0, 140.0, 260.0):
             cx2, cy2 = rel(tx, ty, a, 95.0, 0.0)
             chair(f, cx2, cy2, LAWN_TOP + 1.5, a + 180.0)
-        # market umbrella over the table
-        f.cyl("umb_pole", "black", tx, ty, LAWN_TOP + 78.0, LAWN_TOP + 256.0, 2.5)
-        for k in range(4):
-            a = k * 90.0 + 45.0
-            px2, py2 = rel(tx, ty, a, 72.0, 0.0)
-            f.boxc("umb_panel", "cushion_cream", px2, py2, LAWN_TOP + 240.0, 150.0, 210.0, 2.0,
-                   yaw=a, pitch=-14.0)
-        f.cyl("umb_finial", "black", tx, ty, LAWN_TOP + 252.0, LAWN_TOP + 268.0, 4.0)
+        # market umbrella over the table: pole, conical canopy, rib tips, valance and finial
+        f.cyl("umb_pole", "black", tx, ty, LAWN_TOP + 79.5, LAWN_TOP + 262.0, 2.5)
+        f.cone("umb_canopy", "cushion_cream", tx, ty, LAWN_TOP + 230.0, LAWN_TOP + 266.0, 116.0)
+        for k in range(8):
+            a = k * 45.0 + 22.5
+            px2, py2 = rel(tx, ty, a, 108.0, 0.0)
+            f.ell("umb_rib_tip", "black", px2, py2, LAWN_TOP + 226.0, 3.0, 3.0, 4.5)
+            f.boxc("umb_valance", "cushion_cream", *rel(tx, ty, a, 112.0, 0.0), LAWN_TOP + 224.0,
+                   70.0, 1.5, 12.0, yaw=a)
+        f.cyl("umb_finial", "black", tx, ty, LAWN_TOP + 264.0, LAWN_TOP + 282.0, 4.0)
     bench(f, ex + 330.0, ey + 60.0, LAWN_TOP + 1.5, yaw=0.0)   # faces west, over the court
     bump("lawn rooms")
 
@@ -889,8 +1018,12 @@ def build_planting_lighting(f, rng, garden_name):
         flower_bed(f, rng, sx * 620.0, -1260.0, 0.0, 760.0, 120.0)
         flower_bed(f, rng, sx * 1500.0, 1380.0, 0.0, 900.0, 120.0)
         topiary(f, sx * 380.0, -1420.0, 0.0, kind=0)
-        topiary(f, sx * 1150.0, 520.0, 0.0, kind=rng.choice((0, 1, 2)))
-    flower_bed(f, rng, 0.0, 1395.0, 0.0, 1400.0, 110.0)
+        # x 1150 -> 1180: its 104 cm planter overlapped the court tile corner by 2 cm
+        topiary(f, sx * 1180.0, 520.0, 0.0, kind=rng.choice((0, 1, 2)))
+    # north flower bed moved off the glasshouse slab and the kerb: y 1395 -> 1431, width 110 -> 100
+    log("moved the north flower bed 36 cm north and narrowed it 10 cm (y 1395 -> 1431): it overlapped "
+        "the glasshouse slab")
+    flower_bed(f, rng, 0.0, 1431.0, 0.0, 1400.0, 100.0)
     # benches facing the fountain from the court, and along the north planting
     bench(f, -720.0, -760.0, TILE_TOP, yaw=-90.0)
     bench(f, 720.0, -760.0, TILE_TOP, yaw=-90.0)
@@ -919,8 +1052,11 @@ def build_planting_lighting(f, rng, garden_name):
     string_between(f, (poles[0][0], poles[0][1], pz), (poles[2][0], poles[2][1], pz), sag=60.0, bulbs=8)
     string_between(f, (poles[1][0], poles[1][1], pz), (poles[3][0], poles[3][1], pz), sag=60.0, bulbs=8)
     # the fairy-light trees and the strings that tie them to the court and glasshouse
+    # the two mid trees moved out 2 m (x 1300 -> 1500): a long festoon span could clip the glasshouse roof
+    log("moved the two mid fairy-light trees 2 m outward (x 1300 -> 1500): a long festoon span "
+        "could clip the glasshouse roof corner")
     trees = [(-1800.0, 1180.0), (1800.0, 1180.0), (-1800.0, -1260.0), (1800.0, -1260.0),
-             (-1300.0, 620.0), (1300.0, 620.0)]
+             (-1500.0, 620.0), (1500.0, 620.0)]
     attach = []
     for (tx, ty) in trees:
         h = rng.uniform(520.0, 640.0)
@@ -965,9 +1101,8 @@ def try_block(b, clear, block, district, garden_name, bar_name, rng):
     reasons = {}
     for (ox, oy) in offsets:
         sx, sy = cx + ox, cy + oy
-        if any(keepout(qx, qy) for qx, qy in
-               ((sx - hw - guard, sy - hd - guard), (sx + hw + guard, sy - hd - guard),
-                (sx - hw - guard, sy + hd + guard), (sx + hw + guard, sy + hd + guard), (sx, sy))):
+        if any(keepout(sx + dx, sy + dy) for dx in (-hw - guard, 0.0, hw + guard)
+               for dy in (-hd - guard, 0.0, hd + guard)):
             reasons["river walk keep-out"] = reasons.get("river walk keep-out", 0) + 1
             continue
         zs = []
@@ -1017,6 +1152,13 @@ def try_block(b, clear, block, district, garden_name, bar_name, rng):
 
 # ------------------------------------------------------------------ run
 def run():
+    # a re-run in the same editor session must count from zero (the log file is per run, and the
+    # light cap must not carry over from the run before)
+    LOG.clear()
+    COUNT.clear()
+    SKIPPED.clear()
+    SEQ.update(text=0, light=0)
+    _capped[0] = False
     load_materials()            # before anything is destroyed: a missing asset stops the run
     gone = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(P)]
     for a in gone:
