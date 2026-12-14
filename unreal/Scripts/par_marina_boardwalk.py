@@ -1,5 +1,30 @@
 """636. par_marina_boardwalk (label prefix pmbwx_, folder City/Paradise/MarinaBoardwalk).
 
+PHOTOREAL PASS, job 675 (`pass_par_marina_boardwalk`, SWARM.md row 675, word for word):
+    "Photoreal pass on par_marina_boardwalk.py (job 636) by a different AI family from its
+    author (Muse Ember; ...) edits that script | pmbwx_ | City/Paradise/MarinaBoardwalk"
+Pass rules (SWARM.md, "Detail and props", layer 3): real meshes instead of engine cubes,
+real thickness and materials, lit glass, no browns, no people; keep what it places where
+it places it unless something is plainly wrong, and log any move. What this pass changed
+(everything stays where the original build put it, nothing moves):
+- Lamp posts: the engine-cylinder base/post/collar are replaced by the bay's real lamp
+  parts (SM_LampX_Base chamfered plate and studs, SM_LampX_Foot flare, SM_LampX_Pole
+  tapered pole, SM_LampX_Collar, all under M_Bay_LampPole, the bay_lamps_detail meshes)
+  at the same spots and the same 3.7 m height; the emissive globe, cap disc and finial
+  stay, and the festoons still tie at DECK + 306.
+- Railings: the box top and mid rails become round steel tubes (7 cm handrail, 5 cm mid
+  rail) so no rail reads as a box up close; posts unchanged.
+- Lit glass: both kiosks and all three carts get a display guard on the counter top -
+  a 2 cm MI_Bay_GlassTeal panel on two steel end posts over the stock (gelato tubs,
+  bottles, the orange crate), lit by the existing warm under-beam / valance strips.
+- Kiosk pergola posts now stop at the beam soffit (DECK + 282) instead of running through
+  the steel beams (plainly-wrong overlap, fixed).
+- Transverse deck beams butt against the longitudinal edge beams (S_Y0 + 75 .. S_Y1 - 75)
+  instead of crossing through them (same overlap fix, hidden under the deck).
+- Oranges in the crates get their own fruit-orange material (M_Pmbwx_Orange) instead of
+  the coral canvas tone; the coral stays for the gelato tub flavour colour.
+No piece changes position; no placement is otherwise touched.
+
 SWARM.md table row 636, word for word:
     "A timber boardwalk round the Marina: shop kiosks, ice cream and juice carts, benches,
     lamp posts with festoons, railings over the water | pmbwx_ | City/Paradise/MarinaBoardwalk | | open"
@@ -33,12 +58,13 @@ run this job builds, segment by segment:
   exactly as it crosses city_marina's own gangway and the two bay piers: the PC opens
   a gate there (logged, nothing existing is touched). The east end is an overlook
   platform facing the open bay, south of job 557's piles.
-- Railings over the water: steel posts every ~1.8 m with top and mid rails along both
+- Railings over the water: steel posts every ~1.8 m with round-tube top and mid rails along both
   long edges (segmented around the cart bays on the south edge and the kiosk bays on the
   north edge, whose backs close those edges), round the west end either side of the
   gangway gap, and across the east end.
-- Lamp posts with festoons: 11 globe lamp posts (base, tapered post, collar, emissive
-  globe, cap and finial, the par_boardwalk recipe) alternating along both edges, and
+- Lamp posts with festoons: 11 globe lamp posts (the bay's real SM_LampX base plate, foot
+  flare, tapered pole and collar under the emissive globe, cap and finial) alternating
+  along both edges, and
   festoon strands between consecutive posts on the same edge: a sagging wire with a
   socket and a warm bulb hanging under every ~85 cm. North-edge strands that would
   cross a kiosk canopy are left out and logged.
@@ -72,11 +98,13 @@ and claimed. If a segment is lost, the rails, lamps and festoons simply break th
 Materials and meshes reused from main (every path verified under unreal/Content/ on
 this branch and re-checked at run time before any pmbwx_ actor is destroyed, so a
 missing asset leaves the old build intact): the plazas/street-life/furniture/park
-materials and meshes listed in REUSED below, the ParkX bench meshes and the promenade
-palm/shrub meshes. New flat materials only in /Game/City/Paradise/MarinaBoardwalk:
-grey deck planks (two tones, hashed per plank so no dark line runs the length of the
-walk), the dark substrate and a coral canvas accent. No browns, no people, no real
-brands. Instanced: one ISM actor per part and material.
+materials and meshes listed in REUSED below, the bay lamp pole material
+(Bay/M_Bay_LampPole) and the bay lamp parts (Bay/LampsDetail/SM_LampX_*, the
+job 140/151 meshes), the ParkX bench meshes and the promenade palm/shrub meshes.
+New flat materials only in /Game/City/Paradise/MarinaBoardwalk: grey deck planks
+(two tones, hashed per plank so no dark line runs the length of the walk), the dark
+substrate, a coral canvas accent and a fruit-orange for the crate oranges. No browns,
+no people, no real brands. Instanced: one ISM actor per part and material.
 
 Builders reused under the pmbwx_ prefix (copied, as the other paradise scripts do,
 because those scripts run main() on import): Batch/Frame-style world boxes, cylinders,
@@ -181,7 +209,18 @@ REUSED = {
     "gelwhite": "/Game/Bay/BoatsDetail/M_Boatd_GelWhite",
     "benchslat": "/Game/Bay/ParkDetail/M_ParkX_BenchSlat",
     "benchmetal": "/Game/Bay/ParkDetail/M_ParkX_BlackMetal",
+    "lamppole": "/Game/Bay/M_Bay_LampPole",
 }
+# Real lamp parts (the bay_lamps_detail meshes, job 140/151) under M_Bay_LampPole:
+# bottom-origin meshes in local cm. base 90x90x16 plate + 4 studs; foot flare 34 tall;
+# pole 800 tall, r 11 -> 7; collar 22 tall, r 8.8.
+LAMPMESH = {
+    "lampx_base": "/Game/Bay/LampsDetail/SM_LampX_Base",
+    "lampx_foot": "/Game/Bay/LampsDetail/SM_LampX_Foot",
+    "lampx_pole": "/Game/Bay/LampsDetail/SM_LampX_Pole",
+    "lampx_collar": "/Game/Bay/LampsDetail/SM_LampX_Collar",
+}
+
 PALM = "/Game/Exterior/Props/SM_ext_palm"
 SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
 BENCH_SEAT = "/Game/Bay/ParkDetail/SM_ParkX_SlatSeat"    # 180 long y, 9 deep x, 4 thick z, centred
@@ -405,8 +444,9 @@ def build_materials():
     MAT["deck_b"] = make_mat("M_Pmbwx_DeckB", (0.26, 0.27, 0.29), rough=0.85)
     MAT["deck_dark"] = make_mat("M_Pmbwx_DeckDark", (0.09, 0.09, 0.10), rough=0.9, metal=0.2)
     MAT["coral"] = make_mat("M_Pmbwx_Coral", (0.50, 0.13, 0.09), rough=0.75)
-    bump("materials_made", 4)
-    log("materials: %d reused from main, 4 made in %s" % (CNT.get("materials_reused", 0), GAME))
+    MAT["orange"] = make_mat("M_Pmbwx_Orange", (0.72, 0.31, 0.05), rough=0.55)
+    bump("materials_made", 5)
+    log("materials: %d reused from main, 5 made in %s" % (CNT.get("materials_reused", 0), GAME))
 
 
 # ------------------------------------------------------------------ seabed (piles)
@@ -535,7 +575,8 @@ def build_deck(b):
         jx_c = min(max(jx, S_X0 + 25.0), S_X1 - 25.0)
         if not (seg_built_at(jx_c - 30.0) or seg_built_at(jx_c + 30.0)):
             continue
-        b.boxr("beam", MAT["darkmetal"], jx_c - 25.0, jx_c + 25.0, S_Y0 + 10.0, S_Y1 - 10.0,
+        # Transverse beam butts between the longitudinal edge beams (no crossing volumes).
+        b.boxr("beam", MAT["darkmetal"], jx_c - 25.0, jx_c + 25.0, S_Y0 + 75.0, S_Y1 - 75.0,
                DECK - 115.0, DECK - 34.0)
     pile_xs = []
     for i, jx in enumerate(joints):
@@ -591,8 +632,9 @@ def rail_run_x(b, x0, x1, y):
     n = max(1, int(round((x1 - x0) / 180.0)))
     for i in range(n + 1):
         b.cylv("rail_post", MAT["steel"], x0 + (x1 - x0) * i / n, y, DECK, DECK + 105.0, 4.0)
-    b.boxr("rail_top", MAT["steel"], x0, x1, y - 3.5, y + 3.5, DECK + 105.0, DECK + 112.0)
-    b.boxr("rail_mid", MAT["steel"], x0, x1, y - 3.0, y + 3.0, DECK + 55.0, DECK + 61.0)
+    # Round steel tubes, not boxes: a 7 cm handrail on the posts and a 5 cm mid rail.
+    b.seg("rail_top", MAT["steel"], (x0, y, DECK + 108.5), (x1, y, DECK + 108.5), 3.5)
+    b.seg("rail_mid", MAT["steel"], (x0, y, DECK + 58.0), (x1, y, DECK + 58.0), 2.5)
     bump("rail_posts", n + 1)
 
 
@@ -600,8 +642,8 @@ def rail_run_y(b, y0, y1, x):
     n = max(1, int(round((y1 - y0) / 180.0)))
     for i in range(n + 1):
         b.cylv("rail_post", MAT["steel"], x, y0 + (y1 - y0) * i / n, DECK, DECK + 105.0, 4.0)
-    b.boxr("rail_top", MAT["steel"], x - 3.5, x + 3.5, y0, y1, DECK + 105.0, DECK + 112.0)
-    b.boxr("rail_mid", MAT["steel"], x - 3.0, x + 3.0, y0, y1, DECK + 55.0, DECK + 61.0)
+    b.seg("rail_top", MAT["steel"], (x, y0, DECK + 108.5), (x, y1, DECK + 108.5), 3.5)
+    b.seg("rail_mid", MAT["steel"], (x, y0, DECK + 58.0), (x, y1, DECK + 58.0), 2.5)
     bump("rail_posts", n + 1)
 
 
@@ -666,9 +708,17 @@ def build_railings(b):
 
 # ------------------------------------------------------------------ lamps and festoons
 def pier_lamp(b, x, y):
-    b.cylv("lamp_base", MAT["darkmetal"], x, y, DECK, DECK + 14.0, 17.0)
-    b.cylv("lamp_post", MAT["lifeblack"], x, y, DECK + 14.0, DECK + 306.0, 6.0)
-    b.cylv("lamp_collar", MAT["darkmetal"], x, y, DECK + 298.0, DECK + 310.0, 9.0)
+    """The bay's real lamp parts (SM_LampX_*, bottom-origin meshes, under M_Bay_LampPole)
+    at the same spot and the same height: chamfered base plate with its four studs, the
+    turned foot flare, the tapered pole, the turned collar under the emissive globe, then
+    the dark cap disc and finial. The globe bottom embeds into the pole head and the
+    festoons still tie at DECK + 306 (the pass keeps every placement)."""
+    b.add("lampx_base", LAMPMESH["lampx_base"], MAT["lamppole"], xform(x, y, DECK, sx=0.5))
+    b.add("lampx_foot", LAMPMESH["lampx_foot"], MAT["lamppole"], xform(x, y, DECK + 8.0, sx=0.5))
+    # Pole: footed on the flare top (DECK + 25), head at the festoon tie height (DECK + 306).
+    b.add("lampx_pole", LAMPMESH["lampx_pole"], MAT["lamppole"],
+          xform(x, y, DECK + 25.0, sx=0.55, sz=(306.0 - 25.0) / 800.0))
+    b.add("lampx_collar", LAMPMESH["lampx_collar"], MAT["lamppole"], xform(x, y, DECK + 294.0, sx=0.7))
     b.ell("lamp_globe", MAT["bulb"], x, y, DECK + 322.0, 17.0, 17.0, 19.0, shadow=False)
     b.cylv("lamp_cap", MAT["darkmetal"], x, y, DECK + 338.0, DECK + 344.0, 23.0)
     b.cone("lamp_finial", MAT["darkmetal"], x, y, DECK + 356.0, 13.0, 24.0)
@@ -741,7 +791,7 @@ def build_entry_sign(b):
     if not seg_built_at(7380.0):
         log("entry sign: first deck segment not built, skipped")
         return
-    if not on_deck_ok(7360.0, 7420.0, S_Y0 + 40.0, S_Y1 - 40.0, DECK + 410.0, "entry sign", margin=15.0):
+    if not on_deck_ok(7354.0, 7406.0, S_Y0, S_Y1, DECK + 410.0, "entry sign", margin=15.0):
         return
     for py in (S_Y0 + 50.0, S_Y1 - 50.0):
         b.cylv("sign_base", MAT["darkmetal"], 7380.0, py, DECK, DECK + 12.0, 20.0)
@@ -752,7 +802,7 @@ def build_entry_sign(b):
     b.boxr("sign_led", MAT["glowwarm"], 7400.0, 7406.0, S_Y0 + 20.0, S_Y1 - 20.0, DECK + 300.0, DECK + 307.0, shadow=False)
     add_text("entry_w", "MARINA BOARDWALK", 7352.0, (S_Y0 + S_Y1) / 2.0, DECK + 342.0, 180.0, 40.0)
     add_text("entry_e", "MARINA BOARDWALK", 7408.0, (S_Y0 + S_Y1) / 2.0, DECK + 342.0, 0.0, 40.0)
-    CLEAR.claim(7360.0, 7420.0, S_Y0 + 40.0, S_Y1 - 40.0, DECK, DECK + 410.0)
+    CLEAR.claim(7354.0, 7406.0, S_Y0, S_Y1, DECK, DECK + 410.0)   # covers panel, trim and LED strips
     bump("entry_signs")
     add_light("entry", 7380.0, (S_Y0 + S_Y1) / 2.0, DECK + 280.0, 60.0, 1100.0)
     log("entry sign at the west end: posts, panel, lit strips, MARINA BOARDWALK on both faces")
@@ -773,7 +823,7 @@ def citrus_crate(b, x, y, z_top):
         b.boxr("crate_wall", MAT["darkmetal"], cx0, cx1, cy0, cy1, z_top, z_top + 22.0)
     for dx in (-20.0, 0.0, 20.0):
         for dy in (-10.0, 10.0):
-            b.ell("orange", MAT["coral"], x + dx, y + dy, z_top + 4.0 + 8.0, 8.5, 8.5, 8.0, shadow=False)
+            b.ell("orange", MAT["orange"], x + dx, y + dy, z_top + 4.0 + 8.0, 8.5, 8.5, 8.0, shadow=False)
     bump("crates")
 
 
@@ -813,6 +863,12 @@ def kiosk(b, x0, x1, name, kind):
     b.boxr("kiosk_counter", MAT["black"], x0 + 20.0, x1 - 20.0, y_front + 60.0, y_front + 120.0, zf, DECK + 98.0)
     b.boxr("kiosk_top", MAT["stone"], x0 + 10.0, x1 - 10.0, y_front + 40.0, y_front + 140.0, DECK + 98.0, DECK + 108.0)
     b.boxr("kiosk_led", MAT["glowwarm"], x0 + 30.0, x1 - 30.0, y_front + 42.0, y_front + 58.0, DECK + 92.0, DECK + 98.0, shadow=False)
+    # Display guard on the counter top: a 2 cm glass panel over the stock on two steel
+    # end posts, its south face lit by the warm under-beam strip above it (job 675).
+    b.boxr("kiosk_guard", MAT["glass"], x0 + 15.0, x1 - 15.0, y_front + 52.0, y_front + 54.0,
+           DECK + 108.0, DECK + 152.0, shadow=False)
+    for px in (x0 + 15.0, x1 - 15.0):
+        b.cylv("kiosk_guard_post", MAT["steel"], px, y_front + 53.0, DECK + 108.0, DECK + 154.0, 2.0)
     # Low back cabinet under the shelves, its stone top at DECK + 90.
     b.boxr("kiosk_backcab", MAT["white"], x0 + 20.0, x1 - 20.0, S_Y1 - 40.0, S_Y1 - 12.0, zf, DECK + 85.0)
     b.boxr("kiosk_backcab_top", MAT["stone"], x0 + 12.0, x1 - 12.0, S_Y1 - 48.0, S_Y1 - 12.0, DECK + 85.0, DECK + 90.0)
@@ -834,8 +890,8 @@ def kiosk(b, x0, x1, name, kind):
     # Pergola: front posts on the deck at the porch edge, back posts bolted through
     # the back cabinet top (flanges on it), clear of the shelf ends.
     for px in (x0 + 30.0, x1 - 30.0):
-        b.cylv("kiosk_post", MAT["steel"], px, y_front - 220.0, DECK, DECK + 292.0, 6.0)
-        b.cylv("kiosk_post", MAT["steel"], px, S_Y1 - 25.0, DECK + 90.0, DECK + 292.0, 6.0)
+        b.cylv("kiosk_post", MAT["steel"], px, y_front - 220.0, DECK, DECK + 282.0, 6.0)
+        b.cylv("kiosk_post", MAT["steel"], px, S_Y1 - 25.0, DECK + 90.0, DECK + 282.0, 6.0)  # tops at the beam soffit
         b.cylv("kiosk_post_flange", MAT["darkmetal"], px, S_Y1 - 25.0, DECK + 90.0, DECK + 96.0, 11.0)
     b.boxr("kiosk_beam", MAT["steel"], x0 + 10.0, x1 - 10.0, y_front - 240.0, y_front - 200.0, DECK + 282.0, DECK + 292.0)
     b.boxr("kiosk_beam", MAT["steel"], x0 + 10.0, x1 - 10.0, S_Y1 - 60.0, S_Y1 - 20.0, DECK + 282.0, DECK + 292.0)
@@ -858,11 +914,17 @@ def cart(b, x0, x1, name, kind):
     striped slope canopy on four posts, lit name panel, menu board, and its stock.
     The vendor stands in the strip between the cart back and the south rail."""
     yb, yf = S_Y0 + 90.0, S_Y0 + 180.0       # body 6690..6780, vendor strip 6600..6690
-    if not on_deck_ok(x0 - 15.0, x1 + 15.0, S_Y0, yf + 30.0, DECK + 260.0, "cart %s" % name, margin=15.0):
+    if not on_deck_ok(x0 - 15.0, x1 + 15.0, S_Y0, yf + 50.0, DECK + 260.0, "cart %s" % name, margin=15.0):
         return
     b.boxr("cart_body", MAT["gelwhite"], x0, x1, yb, yf, DECK + 35.0, DECK + 95.0)
     b.boxr("cart_kick", MAT["lifeblack"], x0 + 8.0, x1 - 8.0, yf - 6.0, yf, DECK + 35.0, DECK + 52.0)
     b.boxr("cart_top", MAT["stone"], x0 - 10.0, x1 + 10.0, yb - 10.0, yf + 10.0, DECK + 95.0, DECK + 103.0)
+    # Display guard on the counter top: a 2 cm glass panel over the stock on two steel
+    # end posts at the north (customer) edge, under the valance light (job 675).
+    b.boxr("cart_guard", MAT["glass"], x0 + 10.0, x1 - 10.0, yf + 2.0, yf + 4.0,
+           DECK + 103.0, DECK + 143.0, shadow=False)
+    for px in (x0 + 10.0, x1 - 10.0):
+        b.cylv("cart_guard_post", MAT["steel"], px, yf + 3.0, DECK + 103.0, DECK + 145.0, 2.0)
     for wx in (x0 + 40.0, x1 - 40.0):
         b.seg("cart_wheel", MAT["lifeblack"], (wx, yb - 18.0, DECK + 28.0), (wx, yb + 2.0, DECK + 28.0), 28.0)
         b.seg("cart_hub", MAT["steel"], (wx, yb - 20.0, DECK + 28.0), (wx, yb - 14.0, DECK + 28.0), 8.0, shadow=False)
@@ -896,7 +958,7 @@ def cart(b, x0, x1, name, kind):
         gelato_tubs(b, x0 + 30.0, x0 + 130.0, yb + 45.0, DECK + 103.0, kind)
         citrus_crate(b, x1 - 55.0, yb + 45.0, DECK + 103.0)
     b.boxr("cart_napkins", MAT["white"], x0 + 12.0, x0 + 38.0, yf - 32.0, yf - 10.0, DECK + 103.0, DECK + 127.0, shadow=False)
-    CLEAR.claim(x0 - 15.0, x1 + 15.0, S_Y0, yf + 40.0, DECK, DECK + 260.0)
+    CLEAR.claim(x0 - 15.0, x1 + 15.0, S_Y0, yf + 50.0, DECK, DECK + 260.0)  # y1 covers the rolled canopy
     bump("carts")
     add_light("cart_" + name.split()[0].lower(), (x0 + x1) / 2.0, yf + 60.0, DECK + 200.0, 45.0, 800.0)
     log("cart %s: x %.0f..%.0f on the south edge, wheels, canopy, sign" % (name, x0, x1))
@@ -1113,9 +1175,11 @@ def run():
     for key, path in REUSED.items():
         if not unreal.EditorAssetLibrary.does_asset_exist(path) or unreal.load_asset(path) is None:
             missing.append("%s: %s" % (key, path))
-    for path, what in ((PALM, "palm mesh"), (SHRUB, "shrub mesh"), (BENCH_SEAT, "bench seat mesh"),
-                       (BENCH_BACK, "bench back mesh"), (BENCH_BAR, "bench bar mesh"),
-                       (CUBE, "cube"), (CYL, "cylinder"), (SPHERE, "sphere"), (CONE, "cone")):
+    checks = [(PALM, "palm mesh"), (SHRUB, "shrub mesh"), (BENCH_SEAT, "bench seat mesh"),
+              (BENCH_BACK, "bench back mesh"), (BENCH_BAR, "bench bar mesh"),
+              (CUBE, "cube"), (CYL, "cylinder"), (SPHERE, "sphere"), (CONE, "cone")]
+    checks += [(path, key) for key, path in LAMPMESH.items()]
+    for path, what in checks:
         if not unreal.EditorAssetLibrary.does_asset_exist(path) or unreal.load_asset(path) is None:
             missing.append("%s: %s" % (what, path))
     if missing:
