@@ -47,7 +47,7 @@ while ($true) {
 
 # 3. Level guard. The prefixes the batch's own scripts rebuilt may change count; nothing else may.
 $own = (Get-Content "$Runner/owned_prefixes.txt" -ErrorAction SilentlyContinue | Where-Object { $_ } | Sort-Object -Unique) -join ","
-python unreal/Tools/level_guard.py --allow "$own"
+python unreal/Tools/level_guard.py "--allow=$own"
 if ($LASTEXITCODE) { Say "STOP: level guard failed after the batch. Not committed; the level on disk needs a look."; exit 1 }
 
 # 4. Screenshots against the last good set.
@@ -59,7 +59,7 @@ if ($env:WURKIT_SHOTS -eq "1") {
 }
 
 # 5. Commit what the batch made (never files that were untracked before it), push, open the PR.
-python unreal/Tools/level_guard.py --allow "$own" --update | Out-Null
+python unreal/Tools/level_guard.py "--allow=$own" --update | Out-Null
 $branch = "bridget/pc-batch-$Stamp"
 git checkout -b $branch
 git add -u -- unreal/Content unreal/Tools/level_baseline.tsv
