@@ -1,6 +1,8 @@
 // One owner for the Floor 1 level (Ryan, Dec 7): only the PC Claude session edits the level file, its
 // World Partition actors and its materials. It pushes from branches named bridget/pc-*. Every other
 // agent sends level changes as editor Python scripts in unreal/Scripts/, which the PC session runs.
+// Dec 13: other branches may not delete anything under unreal/Content/ either. A branch cut from an old
+// main that drops assets the level uses leaves actors pointing at missing meshes and materials.
 import { execFileSync } from "node:child_process";
 
 export const LEVEL_PATHS = [
@@ -11,9 +13,11 @@ export const LEVEL_PATHS = [
 ];
 export const OWNER_BRANCH = /^bridget\/pc-/;
 
-export function levelViolations(branch, files) {
+export function levelViolations(branch, files, deleted = []) {
   if (OWNER_BRANCH.test(branch)) return [];
-  return files.filter((f) => LEVEL_PATHS.some((p) => f.startsWith(p)));
+  const bad = files.filter((f) => LEVEL_PATHS.some((p) => f.startsWith(p)));
+  const dropped = deleted.filter((f) => f.startsWith("unreal/Content/") && !bad.includes(f));
+  return [...bad, ...dropped];
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop())) {
