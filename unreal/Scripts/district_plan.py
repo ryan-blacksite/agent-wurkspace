@@ -241,3 +241,17 @@ def theme_blocks(district):
            "music": "music", "cinema": "cinema", "resort": "resort"}[district]
     keep = set(STRIP_ARENA_BLOCKS + [STRIP_THEATER_BLOCK])
     return [b for b in OP.district_blocks(key) if b not in keep]
+
+
+# Ryan, Dec 14: ring 3's estates, market, music, cinema and resort moved to the nearest open land
+# (outskirts_plan.RELOCATE); point their centres at the new blocks when running in the editor.
+try:
+    import unreal  # noqa: F401
+    import outskirts_plan as _OP
+    for _t in _OP.RELOCATE:
+        if _t in DISTRICTS:
+            _c = _OP.relocated_centre(_t)
+            if _c:
+                DISTRICTS[_t]["centre"] = _c
+except ImportError:
+    pass
