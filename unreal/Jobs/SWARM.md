@@ -888,8 +888,8 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 948 | `par_cliff_wine_terraces` | Cliffside wine terraces: stepped terraces with long tables, pergolas and a tasting bar facing the sea | `pcwtx_` | `City/Paradise/CliffWine` |  | done |
 | 949 | `par_piano_lounges_waterfront` | Waterfront piano lounges: glass-walled lounges with a grand piano, low sofas and water views | `ppwlx_` | `City/Paradise/PianoLounges` |  | open |
 | 950 | `par_sculpture_garden_plazas` | Sculpture garden plazas: open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgpx_` | `City/Paradise/SculptureGardens` |  | open |
-| 951 | `par_floating_cinema_barges` | Floating cinema barges: barges with a big screen, deck loungers and a snack bar, moored in calm water off the boat lanes | `pfcbx_` | `City/Paradise/CinemaBarges` |  | open |
-| 952 | `par_sunset_yoga_decks` | Sunset yoga decks: timber-free stone and composite decks on the shore with mats, shade sails and a juice bar | `psydx_` | `City/Paradise/YogaDecks` |  | open |
+| 951 | `par_floating_cinema_barges` | Floating cinema barges: barges with a big screen, deck loungers and a snack bar, moored in calm water off the boat lanes | `pfcbx_` | `City/Paradise/CinemaBarges` |  | done |
+| 952 | `par_sunset_yoga_decks` | Sunset yoga decks: timber-free stone and composite decks on the shore with mats, shade sails and a juice bar | `psydx_` | `City/Paradise/YogaDecks` |  | done |
 | 953 | `par_bonfire_beach_circles` | Beach fire circles: sunken seating rings with fire pits on the beaches, lanterns and a beach bar nearby | `pbfcx_` | `City/Paradise/FireCircles` |  | open |
 | 954 | `par_waterfall_grotto_bars` | Waterfall grotto bars: bars set in rock grottos behind small waterfalls with pool seating | `pwgbx_` | `City/Paradise/GrottoBars` |  | open |
 | 955 | `par_lazy_river_loop` | Lazy river loop (rideable): a winding lazy river through a resort garden with tubes, bridges and a swim-up bar; the user can float it | `plrlx_` | `City/Paradise/LazyRiver` |  | open |
