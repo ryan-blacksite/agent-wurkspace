@@ -39,6 +39,41 @@ its own prefix):
   palms and flowers. Point lights cast no shadows and are capped; the rest of the
   night glow is emissive. No people, no brands.
 
+Photoreal pass (job 623, pass_par_tennis_clubs; model SubQ Savant 1.4 Free): same
+prefix, folder and placements except one logged move. What changed:
+- Courts: the net hangs from its posts with the real sag (107 cm at the posts, 91.4 cm
+  at the centre strap) as 24 mesh and tape segments instead of one flat sheet, with a
+  padded post base, cap, crank and knob per post; the side tapes sit just inside the
+  posts (on the post axis they were completely hidden by them). The line groups each
+  have their own top, so crossing lines no longer share a top face and flicker.
+- Umpire chairs rebuilt: four braced legs, a ladder with side rails (the steps floated
+  with nothing holding them), armrests, a footrest and a writing shelf on brackets (both
+  floated off the frame), and a canopy on posts that stand on the seat (they were 15 cm
+  outside it).
+- Rackets: an oval frame of real segments with a string bed in the opening; the old head
+  was a solid oval with the strings buried inside it, invisible.
+- Parasols: eight sloped panels meeting at the rim with a hanging valance instead of
+  four oversized rectangles, each panel offset so no two tops are coplanar.
+- Furniture: the sofa arms sat 9 cm off the seat with nothing under them (now on the
+  base edge); the terrace stool feet were 4 cm into the plaza (now on it); the bench back
+  posts were 2 cm behind the backrest (now on it); the pergola festoon is two spans so no
+  bulb hangs inside the middle post; the festoon wire pitch was inverted, so every wire
+  sloped the opposite way to its bulbs (now it follows them).
+- Clubhouse: glass and mullions start on the floor top (they were 4 cm into the slab);
+  glass door leaves with rails, and the pulls moved onto them; a lit interior cove under
+  the header; the roof fascia wraps all four sides; the threshold no longer shares the
+  floor top; the terrace moved 250 north (logged in the run) because its bar's back bar
+  covered the clubhouse door.
+- Flicker and dupes: the plaza border corners no longer overlap (they shared a top); the
+  grandstand nosing stands 4 mm proud of the seat (it shared its top); the fence curbs
+  stop short of the posts with a per-run height difference at the corners; the fence
+  windscreens get a white top hem; the court gate has two framed open leaves; the
+  scoreboards are double-faced (the back read blank from the terrace); the floodlight
+  masts get a control cabinet, conduit and winch; the side planting beds moved 100 out
+  (their palm rings clipped the plaza edge), logged in the run.
+- Lights: the cap goes from 12 to 16 so both clubs get their full eight. No light casts
+  shadows.
+
 Run in the live editor (PC session only):
     py "Scripts/par_tennis_clubs.py"
 Log: par_tennis_clubs.txt next to this script. Safe to re-run: it destroys every ptcx_
@@ -138,11 +173,11 @@ CT_W, CT_L = 1097.0, 2377.0            # doubles court, real size (cm)
 MOD_W, MOD_D = 2000.0, 3800.0          # one court module (court + runoff)
 FENCE_OFF, FENCE_H = 250.0, 360.0
 CH_X, CH_Y = -1200.0, -2900.0          # clubhouse centre (1700 x 850)
-TER_X, TER_Y = -1200.0, -2000.0        # terrace centre (1700 x 950)
+TER_X, TER_Y = -1200.0, -1750.0        # terrace centre (1700 x 950); was -2000, see build_club
 PATH_X = 60.0                          # entry path centre, 240 wide
 GATE_X, GATE_W = 60.0, 240.0           # fence gate on the south run
 MAX_SITES = 2
-MAX_LIGHTS = 12
+MAX_LIGHTS = 16                        # 8 per club: 4 floods, gate, 2 clubhouse, terrace
 MAX_BLOCKS = 8                         # blocks tried per district before moving on
 
 LOG = []
@@ -486,18 +521,22 @@ def bench(f, lx, ly, z0, yaw=0.0):
         bf.box("bench_back", "concrete", 0.0, -36.0, z0b, z1b, 200.0, 6.0)
     for sx in (-88.0, 88.0):
         bf.box("bench_leg", "darkmetal", sx, 0.0, 0.0, 44.0, 8.0, 62.0)
-        bf.box("bench_backpost", "darkmetal", sx, -42.0, 44.0, 100.0, 4.0, 2.0)
+        bf.box("bench_backpost", "darkmetal", sx, -39.0, 44.0, 98.0, 4.0, 6.0)
     bump("benches")
 
 
 def parasol(f, lx, ly, z0, mk="fabric_cream"):
-    """A market parasol: a black pole, four sloped fabric panels and a brass finial."""
+    """A market parasol: a black pole, eight sloped fabric panels meeting at the rim,
+    a hanging valance and a brass finial. Each panel sits a quarter cm above the last so
+    no two panel tops are coplanar where they overlap near the pole (they would flicker)."""
     f.cyl("par_pole", "black", lx, ly, z0, z0 + 240.0, 2.5)
-    for k in range(4):
-        a = k * 90.0
-        cx, cy = rel(lx, ly, a, 70.0, 0.0)
-        f.boxc("par_panel", mk, cx, cy, z0 + 232.0 + k * 0.12, 150.0, 200.0, 2.0, yaw=a, pitch=-12.0)
-    f.cyl("par_finial", "brass", lx, ly, z0 + 240.0, z0 + 254.0, 3.0)
+    for k in range(8):
+        a = k * 45.0
+        cx, cy = rel(lx, ly, a, 80.0, 0.0)
+        f.boxc("par_panel", mk, cx, cy, z0 + 221.0 + k * 0.25, 170.0, 126.0, 1.6, yaw=a, pitch=-8.0)
+        vx, vy = rel(lx, ly, a, 158.0, 0.0)
+        f.boxc("par_valance", mk, vx, vy, z0 + 204.5 + k * 0.25, 3.0, 132.0, 7.0, yaw=a)
+    f.cyl("par_finial", "brass", lx, ly, z0 + 238.0, z0 + 254.0, 3.0)
     bump("parasols")
 
 
@@ -533,10 +572,13 @@ def lounge_sofa(f, lx, ly, z0, yaw=0.0):
     """A low outdoor sofa: dark base, cushioned seat, back and arms."""
     sf = f.sub(lx, ly, yaw, z0)
     sf.box("sofa_base", "darkmetal", 0.0, 0.0, 8.0, 26.0, 220.0, 84.0)
-    sf.box("sofa_seat", "fabric_cream", 0.0, 10.0, 26.0, 42.0, 206.0, 64.0)
-    sf.box("sofa_back", "fabric_cream", -88.0, 10.0, 42.0, 82.0, 24.0, 64.0)
-    for sy in (-60.0, 60.0):
+    sf.box("sofa_seat", "fabric_cream", 0.0, 0.0, 26.0, 42.0, 206.0, 64.0)
+    sf.box("sofa_back", "fabric_cream", -88.0, 0.0, 42.0, 82.0, 24.0, 64.0)
+    for sy in (-33.0, 33.0):
+        # the arms stood at +-60, 9 cm off the seat with nothing under them; on the base
+        # edge they sit on the base and against the cushion
         sf.box("sofa_arm", "fabric_cream", 0.0, sy, 26.0, 58.0, 200.0, 18.0)
+        sf.box("sofa_arm_cap", "darkmetal", 0.0, sy, 58.0, 60.0, 202.0, 20.0)
     for sx in (-90.0, 90.0):
         for sy in (-28.0, 28.0):
             sf.box("sofa_leg", "black", sx, sy, 0.0, 8.0, 8.0, 8.0)
@@ -568,9 +610,11 @@ def festoon(b, x0, y0, z0, x1, y1, z1, sag=45.0, step=260.0):
         hl = math.hypot(dx, dy)
         if hl < 0.5:
             continue
+        # pitch is the angle up from the horizontal: the old minus sign made every wire
+        # slope the opposite way from the bulbs hanging on it
         b.box("fest_wire", "black", (a[0] + c[0]) / 2.0, (a[1] + c[1]) / 2.0, (a[2] + c[2]) / 2.0,
               math.hypot(hl, dz), 1.0, 1.0, math.degrees(math.atan2(dy, dx)),
-              -math.degrees(math.atan2(dz, hl)))
+              math.degrees(math.atan2(dz, hl)))
     for i, p in enumerate(pts[1:-1]):
         b.cyl("fest_holder", "black", p[0], p[1], p[2] - 0.25, 3.5, 1.2)
         b.ell("fest_bulb", "bulb_warm" if i % 3 else "bulb_amber", p[0], p[1], p[2] - 7.0, 3.6, 3.6, 5.0)
@@ -636,77 +680,139 @@ def flag_pole(f, lx, ly, z0, mk):
 
 
 def racket(f, lx, ly, z0, mk="fabric_teal", yaw=0.0):
-    """A tennis racket lying on a bench: grip, an oval head and a string bed."""
+    """A tennis racket lying on a bench: grip with a band, shaft, throat, an oval frame
+    and a string bed. The old head was a solid oval with the string bed buried inside it
+    (invisible); the frame is now a ring of segments with strings crossing in the opening."""
     rf = f.sub(lx, ly, yaw, z0)
-    rf.box("racket_grip", "black", -30.0, 0.0, 6.0, 10.0, 26.0, 4.5)
-    rf.box("racket_throat", "darkmetal", -8.0, 0.0, 6.0, 10.0, 14.0, 3.0)
-    rf.ell("racket_head", mk, 16.0, 0.0, 8.0, 20.0, 15.0, 1.8)
-    rf.ell("racket_strings", "wire", 16.0, 0.0, 8.0, 16.0, 11.5, 1.0)
+    rf.box("racket_grip", "black", -34.0, 0.0, 6.0, 10.0, 34.0, 4.5)
+    rf.box("racket_grip_band", "white", -18.0, 0.0, 6.0, 10.0, 2.5, 4.8)
+    rf.box("racket_shaft", "darkmetal", -9.0, 0.0, 6.4, 9.6, 18.0, 3.0)
+    for sy in (-1.0, 1.0):
+        rf.tube("racket_throat", "darkmetal", (-2.0, sy * 3.0, 8.0), (7.0, sy * 8.0, 7.1), 1.2)
+    cx, cy, rx, ry, hz = 20.0, 0.0, 19.0, 14.0, 7.1
+    n = 16
+    prev = None
+    for i in range(n + 1):
+        a = 2.0 * math.pi * i / n
+        p = (cx + rx * math.cos(a), cy + ry * math.sin(a), hz)
+        if prev is not None:
+            rf.tube("racket_frame", mk, prev, p, 1.1)
+        prev = p
+    for k in range(-3, 4):
+        yy = k * (ry / 3.5)
+        hx = rx * math.sqrt(max(0.0, 1.0 - (yy / ry) ** 2))
+        rf.box("racket_string", "wire", cx, yy, hz, hz + 0.4, 2.0 * hx, 0.6)
+    for k in range(-3, 4):
+        xx = k * (rx / 3.5)
+        hy = ry * math.sqrt(max(0.0, 1.0 - (xx / rx) ** 2))
+        rf.box("racket_string", "wire", cx + xx, 0.0, hz + 0.2, hz + 0.6, 0.6, 2.0 * hy)
     bump("rackets")
 
 
 # ------------------------------------------------------------------ the courts
 def tennis_court(f, cx, cy, pz, hard):
-    """One tennis court at (cx, cy): painted surface, full lines, net with padded posts,
-    a centre strap, and balls. hard True is blue-on-green hard court, else clay."""
+    """One tennis court at (cx, cy): painted surface, full lines, a net hung from its
+    posts with the real sag (107 cm at the posts, 91.4 cm at the centre strap), padded
+    posts with cranks, side tapes, centre strap and balls. hard True is blue-on-green
+    hard court, else clay."""
     cf = f.sub(cx, cy, 0.0, pz)
     if hard:
         cf.box("court_outer", "hard_outer", 0.0, 0.0, 0.0, 1.0, MOD_W, MOD_D)
         cf.box("court_play", "hard_play", 0.0, 0.0, 1.0, 1.6, 1500.0, 2800.0)
-        lz0, lz1 = 1.6, 2.2
+        lz0 = 1.6
     else:
         cf.box("court_clay", "clay", 0.0, 0.0, 0.0, 1.0, MOD_W, MOD_D)
-        lz0, lz1 = 1.0, 1.6
+        lz0 = 1.0
     hw, hl = CT_W / 2.0, CT_L / 2.0
-    surf_top = 1.6 if hard else 1.0   # balls rest on the playing paint, not the line tops
-    # baselines (10 cm) and sidelines, service lines, centre service line, centre marks
+    surf_top = lz0   # paint top: balls rest on it, not on the line tops
+    # baselines (10 cm) and sidelines, service lines, centre service line, centre marks.
+    # Each group has its own top (0.06 apart): where lines cross, two tops at one height
+    # would flicker.
     for sy in (-hl, hl):
-        cf.box("court_line", "line", 0.0, sy, lz0, lz1, CT_W + 10.0, 10.0)
+        cf.box("court_line", "line", 0.0, sy, lz0, lz0 + 0.60, CT_W + 10.0, 10.0)
     for sx in (-hw, hw):
-        cf.box("court_line", "line", sx, 0.0, lz0, lz1, 5.0, CT_L + 10.0)
+        cf.box("court_line", "line", sx, 0.0, lz0, lz0 + 0.54, 5.0, CT_L + 10.0)
     for sy in (-640.0, 640.0):
-        cf.box("court_line", "line", 0.0, sy, lz0, lz1, CT_W, 5.0)
-    cf.box("court_line", "line", 0.0, 0.0, lz0, lz1, 5.0, 1280.0)
+        cf.box("court_line", "line", 0.0, sy, lz0, lz0 + 0.48, CT_W, 5.0)
+    cf.box("court_line", "line", 0.0, 0.0, lz0, lz0 + 0.42, 5.0, 1280.0)
     for sy in (-hl, hl):
-        cf.box("court_line", "line", 0.0, sy + (-7.5 if sy > 0 else 7.5), lz0, lz1, 5.0, 15.0)
-    # net at y 0: padded posts just outside the doubles sidelines, tape, mesh, strap
-    for sx in (-hw - 92.0, hw + 92.0):
-        cf.cyl("net_post_base", "black", sx, 0.0, lz0, lz0 + 4.0, 14.0)
-        cf.cyl("net_post", "darkmetal", sx, 0.0, lz0 + 4.0, 107.0, 4.5)
-        cf.cyl("net_post_cap", "black", sx, 0.0, 107.0, 113.0, 5.5)
-    cf.box("net_top", "white", 0.0, 0.0, 97.0, 103.0, 2 * (hw + 92.0), 1.6)
-    cf.box("net_mesh", "wire", 0.0, 0.0, 12.0, 97.0, 2 * (hw + 92.0), 1.0)
-    cf.box("net_bottom", "white", 0.0, 0.0, 10.0, 12.0, 2 * (hw + 92.0), 1.6)
-    cf.box("net_strap", "white", 0.0, 0.0, 12.0, 93.0, 5.0, 1.8)
-    for sx in (-(hw + 88.0), hw + 88.0):
-        cf.box("net_side_tape", "white", sx, 0.0, 12.0, 97.0, 6.0, 1.8)
-    cf.box("net_strap_foot", "stonedark", 0.0, 0.0, lz0, lz0 + 9.0, 30.0, 12.0)
+        cf.box("court_line", "line", 0.0, sy + (-7.5 if sy > 0 else 7.5), lz0, lz0 + 0.36,
+               5.0, 15.0)
+    # net at y 0: padded posts just outside the doubles sidelines, a mesh that follows
+    # the sagging top line, a white top tape, side tapes, the centre strap and its foot
+    half = hw + 92.0
+    n_seg = 24
+    for i in range(n_seg):
+        u0 = -half + 2.0 * half * i / n_seg
+        u1 = -half + 2.0 * half * (i + 1) / n_seg
+        um = (u0 + u1) / 2.0
+        t = abs(um) / half
+        top = surf_top + 91.4 + (107.0 - 91.4) * t * t
+        wid = (u1 - u0) + 0.4
+        # the white headband is the top 5 cm of the net, so the mesh stops under it
+        # (mesh plus tape above it put the net 5 cm over the posts)
+        cf.box("net_mesh", "wire", um, 0.0, surf_top + 1.0, top - 5.0, wid, 1.0)
+        cf.box("net_tape", "white", um, 0.0, top - 5.0, top, wid, 1.6)
+    for sx in (-half, half):
+        cf.cyl("net_post_base", "black", sx, 0.0, surf_top, surf_top + 4.0, 14.0)
+        cf.cyl("net_post", "darkmetal", sx, 0.0, surf_top + 4.0, surf_top + 104.0, 4.5)
+        cf.cyl("net_post_cap", "black", sx, 0.0, surf_top + 104.0, surf_top + 110.0, 5.5)
+        # the side tape binds the net edge just inside the post (on the post axis it
+        # was completely hidden by the post)
+        cf.box("net_side_tape", "white", sx - (6.0 if sx > 0 else -6.0), 0.0,
+               surf_top + 1.0, surf_top + 107.0, 6.0, 1.8)
+        sgn = 1.0 if sx < 0 else -1.0
+        cf.tube("net_crank", "steel", (sx, 0.0, surf_top + 55.0),
+                (sx + sgn * 9.0, 0.0, surf_top + 55.0), 1.2)
+        cf.cyl("net_crank_knob", "black", sx + sgn * 9.0, 0.0, surf_top + 52.0,
+               surf_top + 58.0, 2.2)
+    cf.box("net_strap", "white", 0.0, 0.0, surf_top + 1.0, surf_top + 92.0, 5.0, 1.8)
+    cf.box("net_strap_foot", "stonedark", 0.0, 0.0, surf_top, surf_top + 9.0, 30.0, 12.0)
     for bx, by in ((-300.0, -800.0), (250.0, 700.0)):
         cf.ell("ball", "ball", bx, by, surf_top + 3.4, 3.4, 3.4, 3.4)
     bump("courts")
 
 
 def umpire_chair(f, lx, ly, z0, yaw=0.0):
-    """A tall umpire chair: A-frame legs, a ladder up the back, a seat with backrest,
-    a footrest and a writing shelf, facing +lx."""
+    """A tall umpire chair: four braced legs, a ladder with rails up the back, a seat
+    with backrest and armrests, a footrest and a writing shelf carried on brackets,
+    and a canopy on posts that stand on the seat. Faces +lx."""
     uf = f.sub(lx, ly, yaw, z0)
     for sy in (-40.0, 40.0):
-        uf.box("ump_leg", "darkmetal", 0.0, sy, 0.0, 200.0, 8.0, 8.0)
-        uf.tube("ump_brace", "steel", (0.0, sy, 60.0), (0.0, sy, 140.0), 2.0)
-    uf.box("ump_seat", "fabric_navy", 10.0, 0.0, 196.0, 204.0, 60.0, 70.0)
-    uf.box("ump_back", "fabric_navy", -18.0, 0.0, 204.0, 250.0, 8.0, 70.0)
-    uf.box("ump_foot", "steel", 55.0, 0.0, 150.0, 154.0, 40.0, 50.0)
-    uf.box("ump_shelf", "stonewhite", 45.0, 0.0, 210.0, 214.0, 36.0, 60.0)
-    for i in range(4):
-        uf.box("ump_step", "steel", -52.0 - i * 4.0, 0.0, 40.0 + i * 45.0, 44.0 + i * 45.0, 30.0, 56.0)
-    uf.box("ump_canopy", "fabric_cream", 0.0, 0.0, 280.0, 288.0, 120.0, 110.0)
-    for sy in (-50.0, 50.0):
-        uf.cyl("ump_canopy_post", "steel", -40.0, sy, 204.0, 280.0, 2.5)
+        uf.box("ump_leg", "darkmetal", 32.0, sy, 0.0, 195.0, 8.0, 8.0)
+        uf.box("ump_leg", "darkmetal", -50.0, sy, 0.0, 195.0, 8.0, 8.0)
+        uf.tube("ump_brace", "steel", (32.0, sy, 66.0), (-50.0, sy, 150.0), 2.0)
+        uf.tube("ump_brace", "steel", (-50.0, sy, 66.0), (32.0, sy, 150.0), 2.0)
+    uf.box("ump_leg_rail", "darkmetal", -9.0, 0.0, 190.0, 196.0, 90.0, 90.0)
+    uf.box("ump_seat", "fabric_navy", 0.0, 0.0, 196.0, 204.0, 76.0, 76.0)
+    uf.box("ump_back", "fabric_navy", -34.0, 0.0, 204.0, 252.0, 8.0, 76.0)
+    uf.box("ump_back_top", "darkmetal", -34.0, 0.0, 252.0, 256.0, 10.0, 80.0)
+    for sy in (-34.0, 34.0):
+        uf.box("ump_arm", "darkmetal", 16.0, sy, 218.0, 222.0, 44.0, 5.0)
+        uf.cyl("ump_arm_post", "steel", 36.0, sy, 204.0, 218.0, 2.5)
+        uf.cyl("ump_arm_post", "steel", -4.0, sy, 204.0, 218.0, 2.5)
+    uf.box("ump_foot", "steel", 50.0, 0.0, 140.0, 144.0, 30.0, 50.0)
+    for sy in (-22.0, 22.0):
+        uf.tube("ump_foot_brace", "steel", (34.0, sy, 118.0), (50.0, sy, 140.0), 1.5)
+    uf.box("ump_shelf", "stonewhite", 48.0, 0.0, 210.0, 214.0, 34.0, 60.0)
+    for sy in (-24.0, 24.0):
+        uf.tube("ump_shelf_brace", "steel", (34.0, sy, 196.0), (48.0, sy, 210.0), 1.5)
+    for sy in (-28.0, 28.0):
+        uf.tube("ump_ladder_rail", "steel", (-78.0, sy, 0.0), (-24.0, sy, 196.0), 2.0)
+    for i in range(5):
+        z = 30.0 + i * 36.0
+        uf.box("ump_step", "steel", -78.0 + 54.0 * z / 196.0, 0.0, z, z + 4.0, 10.0, 56.0)
+    for px in (-20.0, 24.0):
+        for sy in (-32.0, 32.0):
+            uf.cyl("ump_canopy_post", "steel", px, sy, 204.0, 280.0, 2.5)
+    uf.box("ump_canopy_frame", "darkmetal", 2.0, 0.0, 278.0, 282.0, 76.0, 72.0)
+    uf.box("ump_canopy", "fabric_cream", 2.0, 0.0, 282.0, 290.0, 120.0, 110.0)
+    uf.box("ump_canopy_edge", "fabric_navy", 2.0, 0.0, 277.7, 280.7, 122.0, 112.0)
     bump("umpire chairs")
 
 
 def fence_line(f, ax, ay, bx, by, z0, gap=None, height=FENCE_H, first_post=True, last_post=True,
-               screen=False):
+               screen=False, lift=0.0):
     """One straight fence run with posts every ~3 m, wire panels, a top rail and a low
     concrete curb. gap is (t0, t1) along the run in cm where the gate opening is (no
     panel, rail or curb). first_post / last_post False skip the post at (ax, ay) /
@@ -737,9 +843,12 @@ def fence_line(f, ax, ay, bx, by, z0, gap=None, height=FENCE_H, first_post=True,
         seg = ln / n - 9.0
         f.box("fen_panel", "wire", mx, my, z0 + 2.0, z0 + height, seg, 1.0, yaw=yaw)
         f.box("fen_rail", "darkmetal", mx, my, z0 + height, z0 + height + 6.0, seg, 3.0, yaw=yaw)
-        f.box("fen_curb", "concrete", mx, my, z0, z0 + 8.0, seg + 8.0, 24.0, yaw=yaw)
+        # curbs stop short of the post so runs meet with an expansion joint instead of
+        # two coplanar curb tops (lift keeps the four runs' tops apart at the corners)
+        f.box("fen_curb", "concrete", mx, my, z0, z0 + 8.0 + lift, seg - 2.0, 24.0, yaw=yaw)
         if screen:
             f.box("fen_screen", "fabric_navy", mx, my, z0 + 10.0, z0 + 160.0, seg, 1.2, yaw=yaw)
+            f.box("fen_screen_hem", "white", mx, my, z0 + 158.0, z0 + 161.5, seg, 1.6, yaw=yaw)
         bump("fence panels")
 
 
@@ -752,9 +861,21 @@ def fence_ring(f, hw, hd, z0, gate_x, gate_w):
     y0, y1 = cy - hd, cy + hd
     g0 = gate_x - gate_w / 2.0 - x0
     fence_line(f, x0, y0, x1, y0, z0, gap=(g0, g0 + gate_w))              # south, with the gate
-    fence_line(f, x0, y1, x1, y1, z0, first_post=False, screen=True)     # north
-    fence_line(f, x0, y0, x0, y1, z0, first_post=False, screen=True)     # west
-    fence_line(f, x1, y0, x1, y1, z0, first_post=False, last_post=False, screen=True)  # east
+    fence_line(f, x0, y1, x1, y1, z0, first_post=False, screen=True, lift=0.5)     # north
+    fence_line(f, x0, y0, x0, y1, z0, first_post=False, screen=True, lift=1.0)     # west
+    fence_line(f, x1, y0, x1, y1, z0, first_post=False, last_post=False, screen=True,
+               lift=1.5)                                                       # east
+    # the entrance gate stands open into the court: two framed leaves swung back
+    for hx in (gate_x - gate_w / 2.0, gate_x + gate_w / 2.0):
+        lf = f.sub(hx, y0, 90.0, z0)
+        ll = gate_w / 2.0 - 2.0
+        for lx0, lx1 in ((0.0, 6.0), (ll - 6.0, ll)):
+            lf.box("gate_stile", "darkmetal", (lx0 + lx1) / 2.0, 0.0, 0.0, 160.0, 6.0, 4.0)
+        for zz0, zz1 in ((0.0, 6.0), (153.0, 159.0)):
+            lf.box("gate_rail", "darkmetal", ll / 2.0, 0.0, zz0, zz1, ll, 4.0)
+        lf.box("gate_mesh", "wire", ll / 2.0, 0.0, 6.0, 154.0, ll - 6.0, 1.0)
+        lf.box("gate_handle", "brass", ll - 10.0, 5.0, 90.0, 96.0, 4.0, 8.0)
+    bump("gate leaves", 2)
     bump("court enclosures")
 
 
@@ -764,6 +885,14 @@ def light_pole(f, lx, ly, z0, banner=None):
     f.cyl("lp_base", "concrete", lx, ly, z0, z0 + 24.0, 22.0)
     f.box("lp_base_plate", "darkmetal", lx, ly, z0 + 24.0, z0 + 27.0, 30.0, 30.0)
     f.cyl("lp_pole", "steel", lx, ly, z0 + 24.0, z0 + 900.0, 8.0)
+    # a mast is more than a pole: control cabinet, conduit up the pole, winch
+    f.box("lp_cabinet", "darkmetal", lx + 21.0, ly, z0 + 27.0, z0 + 107.0, 36.0, 30.0)
+    f.box("lp_cab_door", "steel", lx + 39.5, ly, z0 + 34.0, z0 + 100.0, 1.0, 24.0)
+    f.cyl("lp_cab_handle", "brass", lx + 40.5, ly + 7.0, z0 + 58.0, z0 + 72.0, 1.2)
+    f.ell("lp_cab_led", "glow_cool", lx + 40.3, ly - 8.0, z0 + 92.0, 1.2, 1.2, 1.2)
+    f.box("lp_conduit", "steel", lx + 9.0, ly, z0 + 107.0, z0 + 872.0, 2.0, 2.0)
+    f.tube("lp_winch", "darkmetal", (lx, ly - 13.0, z0 + 150.0), (lx, ly + 13.0, z0 + 150.0), 3.0)
+    f.tube("lp_winch_crank", "steel", (lx, ly + 13.0, z0 + 150.0), (lx, ly + 26.0, z0 + 138.0), 1.2)
     f.box("lp_arm", "steel", lx, ly, z0 + 876.0, z0 + 892.0, 300.0, 12.0)
     for dx in (-100.0, 0.0, 100.0):
         f.box("lp_yoke", "darkmetal", lx + dx, ly, z0 + 892.0, z0 + 898.0, 6.0, 36.0)
@@ -786,7 +915,7 @@ def bleacher(f, lx, ly, z0, length, rows, facing_yaw=0.0, canopy=False):
         back = -k * 60.0
         bf.box("bl_riser", "concrete", back, 0.0, 0.0, z, 22.0, length)
         bf.box("bl_seat", "steel", back - 5.0, 0.0, z, z + 8.0, 46.0, length)
-        bf.box("bl_nosing", "darkmetal", back + 16.5, 0.0, z + 2.0, z + 8.0, 4.0, length)
+        bf.box("bl_nosing", "darkmetal", back + 16.5, 0.0, z + 2.0, z + 8.4, 4.0, length)
     for sy in (-length / 2.0 - 6.0, length / 2.0 + 6.0):
         bf.box("bl_side", "darkmetal", -(rows - 1) * 30.0, sy, 0.0, 45.0 + rows * 45.0,
                rows * 60.0 + 20.0, 12.0)
@@ -826,6 +955,12 @@ def scoreboard(f, lx, ly, z0, title):
     sf.text("sb_title", title, 0.0, 13.0, 382.0, 18.0, (8, 26, 36), yaw=90.0)
     sf.text("sb_home", "6  4  6", 0.0, 13.0, 330.0, 30.0, (8, 26, 36), yaw=90.0)
     sf.text("sb_away", "4  6  3", 0.0, 13.0, 282.0, 24.0, (8, 26, 36), yaw=90.0)
+    # the back is a face too: one-sided, the board read blank from the terrace side
+    sf.box("sb_face_b", "glow_cool", 0.0, -10.0, 262.0, 408.0, 290.0, 4.0)
+    sf.box("sb_visor_b", "black", 0.0, -14.0, 408.0, 414.0, 310.0, 20.0)
+    sf.text("sb_title_b", title, 0.0, -13.0, 382.0, 18.0, (8, 26, 36), yaw=270.0)
+    sf.text("sb_home_b", "6  4  6", 0.0, -13.0, 330.0, 30.0, (8, 26, 36), yaw=270.0)
+    sf.text("sb_away_b", "4  6  3", 0.0, -13.0, 282.0, 24.0, (8, 26, 36), yaw=270.0)
     bump("scoreboards")
 
 
@@ -857,20 +992,30 @@ def clubhouse(f, lx, ly, z0, name):
     cf.box("ch_wall", "white", -hw + 10.0, 0.0, 8.0, 338.0, 20.0, D)
     cf.box("ch_wall", "white", hw - 10.0, 0.0, 8.0, 338.0, 20.0, D)
     for x0, x1 in ((-hw + 30.0, -75.0), (75.0, hw - 30.0)):
-        cf.box("ch_glass", "glass", (x0 + x1) / 2.0, hd - 12.0, 4.0, 320.0, x1 - x0, 4.0)
+        # glass starts on the floor top (it was set 4 cm into the floor slab)
+        cf.box("ch_glass", "glass", (x0 + x1) / 2.0, hd - 12.0, 8.0, 320.0, x1 - x0, 4.0)
         n = max(2, int((x1 - x0) / 150.0))
         for i in range(1, n):
             mx = x0 + (x1 - x0) * i / n
-            cf.box("ch_mullion", "darkmetal", mx, hd - 7.0, 4.0, 320.0, 6.0, 6.0)
+            cf.box("ch_mullion", "darkmetal", mx, hd - 7.0, 8.0, 320.0, 6.0, 6.0)
     cf.box("ch_beam", "darkmetal", 0.0, hd - 12.0, 320.0, 338.0, W - 40.0, 14.0)
+    # the warm interior cove under the header, just inside the glass: the front reads lit
+    cf.box("ch_glass_cove", "glow_warm", 0.0, hd - 20.0, 316.0, 320.0, W - 160.0, 2.0)
     for sx in (-70.0, 70.0):
-        cf.box("ch_door_post", "darkmetal", sx, hd - 7.0, 4.0, 320.0, 10.0, 6.0)
-        cf.cyl("ch_door_pull", "brass", sx + (5.0 if sx < 0 else -5.0), hd - 2.0,
-               120.0, 200.0, 2.0)
+        cf.box("ch_door_post", "darkmetal", sx, hd - 7.0, 8.0, 320.0, 10.0, 6.0)
+        cf.cyl("ch_door_pull", "brass", sx * 0.17, hd - 13.5, 120.0, 200.0, 2.0)
     cf.box("ch_door_head", "darkmetal", 0.0, hd - 7.0, 300.0, 320.0, 130.0, 6.0)
-    cf.box("ch_threshold", "stone", 0.0, hd - 40.0, 4.0, 8.0, 200.0, 80.0)
+    for dx in (-35.0, 35.0):
+        cf.box("ch_door_glass", "glass", dx, hd - 12.0, 8.4, 295.0, 66.0, 2.0)
+        cf.box("ch_door_rail", "darkmetal", dx, hd - 12.0, 8.4, 12.4, 70.0, 3.0)
+        cf.box("ch_door_rail", "darkmetal", dx, hd - 12.0, 292.0, 296.0, 70.0, 3.0)
+    cf.box("ch_threshold", "stone", 0.0, hd - 12.0, 4.0, 8.8, 200.0, 40.0)
+    cf.box("ch_door_mat", "black", 0.0, hd - 65.0, 8.0, 9.2, 170.0, 60.0)
     cf.box("ch_roof", "concrete", 0.0, 0.0, 338.0, 366.0, W + 120.0, D + 120.0)
     cf.box("ch_fascia", "black", 0.0, hd + 55.0, 290.0, 338.0, W + 120.0, 14.0)
+    for sx in (-1.0, 1.0):
+        cf.box("ch_fascia_side", "black", sx * (hw + 55.0), 0.0, 290.0, 338.0, 14.0, D + 96.0)
+    cf.box("ch_fascia_back", "black", 0.0, -hd - 55.0, 290.0, 338.0, W + 120.0, 14.0)
     cf.box("ch_ceiling", "glow_warm", 0.0, 0.0, 332.0, 334.0, W - 80.0, D - 80.0)
     cf.cyl("ch_rose", "darkmetal", 0.0, -60.0, 334.0, 338.0, 8.0)
     cf.box("ch_sign", "black", 0.0, hd + 65.0, 294.0, 330.0, 700.0, 6.0)
@@ -880,6 +1025,8 @@ def clubhouse(f, lx, ly, z0, name):
     cf.box("bar_body", "stone", 0.0, -hd + 200.0, 8.0, 105.0, 900.0, 110.0)
     cf.box("bar_top", "stonewhite", 0.0, -hd + 200.0, 105.0, 113.0, 960.0, 150.0)
     cf.box("bar_rail", "brass", 0.0, -hd + 277.0, 100.0, 104.0, 900.0, 4.0)
+    for sx in (-300.0, 0.0, 300.0):
+        cf.box("bar_rail_brace", "darkmetal", sx, -hd + 267.0, 99.0, 103.0, 6.0, 24.0)
     cf.box("bar_kick", "darkmetal", 0.0, -hd + 258.0, 8.0, 20.0, 900.0, 6.0)
     cf.box("backbar", "stonedark", 0.0, -hd + 35.0, 8.0, 300.0, 760.0, 25.0)
     for zi in (120.0, 170.0, 220.0, 270.0):
@@ -901,7 +1048,7 @@ def clubhouse(f, lx, ly, z0, name):
             cf.cyl("ch_chair", "fabric_sage", tx, 200.0 + sy, 46.0, 52.0, 18.0)
             cf.cyl("ch_chair_post", "steel", tx, 200.0 + sy, 8.0, 46.0, 2.5)
     cf.box("ch_neon", "neon_cyan", 0.0, -hd + 25.0, 300.0, 303.0, 500.0, 2.0)
-    cf.cyl("ch_pendant", "brass", 0.0, -60.0, 290.0, 338.0, 2.0)
+    cf.cyl("ch_pendant", "brass", 0.0, -60.0, 290.0, 336.0, 2.0)
     cf.ell("ch_pendant_bulb", "bulb_warm", 0.0, -60.0, 286.0, 10.0, 10.0, 8.0)
     cf.light("ch_light", 0.0, -150.0, 320.0, 40.0, 800.0)
     cf.light("ch_light", 0.0, 250.0, 320.0, 35.0, 700.0)
@@ -916,6 +1063,8 @@ def terrace_bar(f, lx, ly, z0, rng, bar_name):
     tf.box("tbar_body", "stone", 0.0, -330.0, 0.0, 105.0, 640.0, 110.0)
     tf.box("tbar_top", "stonewhite", 0.0, -330.0, 105.0, 113.0, 700.0, 150.0)
     tf.box("tbar_rail", "brass", 0.0, -253.0, 100.0, 104.0, 640.0, 4.0)
+    for sx in (-220.0, 0.0, 220.0):
+        tf.box("tbar_rail_brace", "darkmetal", sx, -264.0, 99.0, 103.0, 6.0, 24.0)
     tf.box("tbar_kick", "darkmetal", 0.0, -272.0, 0.0, 12.0, 640.0, 6.0)
     tf.box("tbar_back", "stonedark", 0.0, -420.0, 0.0, 240.0, 560.0, 25.0)
     for zi in (110.0, 160.0, 210.0):
@@ -929,7 +1078,7 @@ def terrace_bar(f, lx, ly, z0, rng, bar_name):
         sx = -270.0 + i * 180.0
         tf.cyl("tbar_stool_seat", "fabric_navy", sx, -210.0, 60.0, 68.0, 20.0)
         tf.cyl("tbar_stool_post", "steel", sx, -210.0, 0.0, 60.0, 3.5)
-        tf.cyl("tbar_stool_foot", "steel", sx, -210.0, 4.0, 8.0, 14.0)
+        tf.cyl("tbar_stool_foot", "steel", sx, -210.0, 0.0, 4.0, 14.0)
     tf.text("tbar_name", bar_name, 0.0, -406.0, 258.0, 20.0, (255, 236, 205), yaw=90.0)
     # pergola over the bar: six posts, beams and slats
     for px in (-360.0, 0.0, 360.0):
@@ -949,9 +1098,12 @@ def terrace_bar(f, lx, ly, z0, rng, bar_name):
     fire_bowl(tf, 0.0, 260.0, 0.0)
     low_planter(tf, rng, -700.0, 300.0, 0.0)
     low_planter(tf, rng, 700.0, 300.0, 0.0)
+    # two spans meeting at the middle pergola post: one span put a bulb inside the post
     wx0, wy0 = tf.world(-360.0, -450.0)
+    wxm, wym = tf.world(0.0, -450.0)
     wx1, wy1 = tf.world(360.0, -450.0)
-    festoon(f.b, wx0, wy0, z0 + 256.0, wx1, wy1, z0 + 256.0)
+    festoon(f.b, wx0, wy0, z0 + 256.0, wxm, wym, z0 + 256.0)
+    festoon(f.b, wxm, wym, z0 + 256.0, wx1, wy1, z0 + 256.0)
     tf.light("ter_light", 0.0, -300.0, 250.0, 40.0, 900.0)
     bump("terrace bars")
 
@@ -1002,15 +1154,24 @@ def build_club(b, cx, cy, gz, foot, name, bar, variant, rng, rot):
     f.box("site_grass", "grass", 0.0, 0.0, -6.0, 0.0, 2 * hw, 2 * hd)
     f.box("plaza", "pave", BANK_CX, BANK_CY, 0.0, PLAZA_H, 2 * bank_hw + 400.0, 2 * bank_hd + 400.0)
     f.box("entry_path", "pave", PATH_X, -2750.0, 0.0, PLAZA_H, 240.0, 2400.0)
+    for sx in (-126.0, 126.0):
+        f.box("path_kerb", "stone", PATH_X + sx, -2750.0, 0.0, PLAZA_H + 2.0, 12.0, 2400.0)
     f.box("club_pave", "pave", CH_X - 25.0, -2475.0, 0.0, PLAZA_H, 1850.0, 1850.0)
     # a darker paving border round the plaza so it reads as a designed deck, not a slab
     px0, px1 = BANK_CX - bank_hw - 200.0, BANK_CX + bank_hw + 200.0
     py0, py1 = BANK_CY - bank_hd - 200.0, BANK_CY + bank_hd + 200.0
+    # the side bands stop at the end bands: full-length bands made a coplanar top
+    # square at each of the four corners
     for (bx, by, sx, sy) in ((BANK_CX, py0, px1 - px0, 20.0), (BANK_CX, py1, px1 - px0, 20.0),
-                             (px0, BANK_CY, 20.0, py1 - py0), (px1, BANK_CY, 20.0, py1 - py0)):
+                             (px0, BANK_CY, 20.0, py1 - py0 - 20.0),
+                             (px1, BANK_CY, 20.0, py1 - py0 - 20.0)):
         f.box("plaza_band", "stonedark", bx, by, PLAZA_H, PLAZA_H + 0.6, sx, sy)
     # the clubhouse and its terrace bar
-    clubhouse(f, CH_X, CH_Y, PLAZA_H, bar)
+    # the clubhouse sign carries the club name (it was handed the bar name, so the
+    # gate, the scoreboards and the clubhouse disagreed)
+    clubhouse(f, CH_X, CH_Y, PLAZA_H, name)
+    log("terrace moved 250 north (y -2000 -> -1750): the terrace bar's back bar covered "
+        "the clubhouse door")
     terrace_bar(f, TER_X, TER_Y, PLAZA_H, rng, bar)
     # entrance gate on the path (stone plinths under the posts, which stand off the path)
     gate(f, PATH_X, -3600.0, PLAZA_H, name)
@@ -1021,12 +1182,12 @@ def build_club(b, cx, cy, gz, foot, name, bar, variant, rng, rot):
     tennis_court(f, MOD_CX[1], BANK_CY, PLAZA_H, False)
     fence_ring(f, bank_hw, bank_hd, PLAZA_H, GATE_X, GATE_W)
     # hanging number plates on the south fence so players find their court
-    for cx, num in ((MOD_CX[0], "COURT 1"), (MOD_CX[1], "COURT 2")):
-        f.box("court_plate", "black", cx, BANK_CY - bank_hd, PLAZA_H + 280.0, PLAZA_H + 340.0,
+    for pcx, num in ((MOD_CX[0], "COURT 1"), (MOD_CX[1], "COURT 2")):
+        f.box("court_plate", "black", pcx, BANK_CY - bank_hd, PLAZA_H + 280.0, PLAZA_H + 340.0,
               120.0, 2.0)
-        f.text("court_num", num, cx, BANK_CY - bank_hd - 2.0, PLAZA_H + 310.0, 16.0,
+        f.text("court_num", num, pcx, BANK_CY - bank_hd - 2.0, PLAZA_H + 310.0, 16.0,
                (255, 255, 255), yaw=270.0)
-        f.text("court_num_b", num, cx, BANK_CY - bank_hd + 2.0, PLAZA_H + 310.0, 16.0,
+        f.text("court_num_b", num, pcx, BANK_CY - bank_hd + 2.0, PLAZA_H + 310.0, 16.0,
                (255, 255, 255), yaw=90.0)
     # umpire chairs beside each net post, facing the court
     umpire_chair(f, MOD_CX[0] - 780.0, BANK_CY, PLAZA_H, yaw=0.0)
@@ -1060,9 +1221,11 @@ def build_club(b, cx, cy, gz, foot, name, bar, variant, rng, rot):
         planter_box(f, rng, px, py, PLAZA_H, yaw=0.0)
     # planting: beds on the grass margins, not on the plaza
     plant_bed(f, rng, 0.0, 3600.0, 6200.0, 200.0, 0.0, palms=5, shrubs=10, flowers=8)
-    plant_bed(f, rng, -2900.0, -2900.0, 700.0, 900.0, 0.0, palms=3, shrubs=8, flowers=6)
-    plant_bed(f, rng, 2900.0, -1400.0, 700.0, 900.0, 0.0, palms=3, shrubs=8, flowers=6)
-    plant_bed(f, rng, -2900.0, -500.0, 700.0, 1200.0, 0.0, palms=2, shrubs=6, flowers=6, lanterns=2)
+    # 100 out from the old +-2900: the palm rings in those beds clipped the plaza edge
+    log("side planting beds moved 100 out (x +-2900 -> +-3000): their palms clipped the plaza edge")
+    plant_bed(f, rng, -3000.0, -2900.0, 700.0, 900.0, 0.0, palms=3, shrubs=8, flowers=6)
+    plant_bed(f, rng, 3000.0, -1400.0, 700.0, 900.0, 0.0, palms=3, shrubs=8, flowers=6)
+    plant_bed(f, rng, -3000.0, -500.0, 700.0, 1200.0, 0.0, palms=2, shrubs=6, flowers=6, lanterns=2)
     plant_bed(f, rng, -1500.0, -3850.0, 1600.0, 100.0, 0.0, palms=0, shrubs=0, flowers=10, lanterns=3)
     for (px, py) in ((-3200.0, 3300.0), (3200.0, 3300.0), (3200.0, -3600.0)):
         f.ell("boulder", "rock", px, py, 30.0, 80.0, 60.0, 46.0, yaw=rng.uniform(0.0, 180.0))
@@ -1088,7 +1251,8 @@ def sample_ground(clear, cx, cy, ex, ey):
 def try_site(b, clear, block, district, cx, cy, ex, ey, rot, name, bar, variant):
     """Check one candidate site and build the club there if it fits. Returns (cx, cy) or None."""
     for qx, qy in ((cx - ex, cy - ey), (cx + ex, cy - ey), (cx - ex, cy + ey),
-                   (cx + ex, cy + ey), (cx, cy)):
+                   (cx + ex, cy + ey), (cx, cy), (cx - ex, cy), (cx + ex, cy),
+                   (cx, cy - ey), (cx, cy + ey)):
         if keepout(qx, qy):
             log(f"skip {block} ({district}) at ({cx:.0f}, {cy:.0f}): inside the River Walk keep-out")
             return None
@@ -1115,7 +1279,13 @@ def try_site(b, clear, block, district, cx, cy, ex, ey, rot, name, bar, variant)
         log(f"club FAILED on {block} ({district}), nothing from it kept: {e}\n"
             f"{traceback.format_exc()[-1200:]}")
         return None
-    clear.claim(cx - ex, cx + ex, cy - ey, cy + ey, foot, gz + 1200.0)
+    if not clear.claim(cx - ex, cx + ex, cy - ey, cy + ey, foot, gz + 1200.0):
+        COUNT.clear()
+        COUNT.update(snap)
+        SEQ.clear()
+        SEQ.update(seq)
+        log(f"skip {block} ({district}) at ({cx:.0f}, {cy:.0f}): claim could not clear the spot")
+        return None
     b.merge(local)
     log(f"built {name} on {block} ({district}) at ({cx:.0f}, {cy:.0f}, ground {gz:.0f})"
         f"{' rotated' if rot else ''}")
