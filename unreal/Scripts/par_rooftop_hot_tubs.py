@@ -1,5 +1,23 @@
 """par_rooftop_hot_tubs: hot tubs on the apartment roofs (job 644 of the office swarm).
 
+Photoreal pass (pass_par_rooftop_hot_tubs, job 683, Qwen family — the author was Muse Ember; this script
+edited in place, same prefix prhtx_, same folder). Nothing moved: every venue stays where the original
+placed it, and every piece stays on its spot.
+- Bugs: the lounger backrest was tilted the wrong way (raised at the foot end — the same bug
+  pass_par_rooftop_cinemas fixed); the festoon wires were tied 6 cm below the pole tops (CHECK_H's comment
+  says "deck + 324", the code said 318); the deck border course and the sub-slab filled the same space and
+  shared a coplanar bottom face; the counter footrail floated 1 cm off its fins; the dressed-roof keep-out
+  list was missing eleven newer paradise rooftop prefixes (hammock, karaoke, bbq, cinema-pool, tiki, wine,
+  lounge-gardens-west, yoga, pool-club, tennis, greenhouse).
+- RULES 5/7 (no coplanar contact faces): every base that stands on a surface now sinks 0.5 cm into it —
+  furniture on the boards, rails on the border, the burner tray on the fire table, the counter top, stool
+  seat and post, side-table top and stem, bench top, lounger deck, mattress, pillow, planter copings, gate
+  caps, pole shafts, shrubs in the soil, the bottles on the counter — so nothing flickers at a contact.
+- Photoreal: the deck boards' 3 cm gaps are now 1 cm (a tight high-end composite look); a warm LED strip
+  hangs under the counter top's front overhang; a folded white towel on each lounger; a glass on each side
+  table; the invisible kick-recess boxes buried inside the counter and fire-table bodies (dead geometry)
+  are removed; the unused brass material entry is gone. No browns, no people, no moves.
+
 SWARM.md job 644, word for word:
 "Hot tubs on the apartment roofs: round sunken tubs, timber decks, glass balustrades, fire tables,
 loungers, planters" | `prhtx_` | `City/Paradise/RooftopHotTubs`
@@ -89,7 +107,7 @@ FLAT_NEED = 6            # of the 8 neighbours
 MARGIN = 400.0           # keep 4 m clear of rooftop plant, parapets, cores and hatches
 CHECK_H = 450.0          # clearance height over the deck (festoon pole top is deck + 324)
 MAX_VENUES = 8
-MAX_LIGHTS = 32          # two per venue, plus the fire-table light
+MAX_LIGHTS = 32          # three per venue (tubs, fire table, counter), plus headroom
 MIN_SEP = 12000.0        # venues at least 120 m apart centre to centre
 SEED = 64417
 
@@ -123,6 +141,7 @@ DRESSED_PREFIXES = (
     "pdrx_", "pkbx_", "prkx_", "pcgdx_", "phpx_", "pcpx_", "pinfx_", "paqbx_", "phspx_", "pthx_",
     "pdjx_", "pmbwx_", "pwvx_", "pcix_", "pspix_", "pgmzx_", "poatx_", "pgsbx_", "picbx_", "pfnsx_",
     "psrfx_", "pwkx_", "pgrtx_", "pboax_", "wsbx_", "wwhx_", "wccx_", "wspx_", "wlax_", "obsx_", "pobx_",
+    "prhdx_", "prkdx_", "prbqx_", "prcpx_", "prtkx_", "prwbx_", "prlwx_", "pyogx_", "pprcx_", "prtnx_", "prghx_",
     "nl332x_", "nl333x_", "nl334x_", "nl335x_", "nl336x_", "nl337x_", "nl338x_", "nr3lx_",
 )
 DressedBox = []          # filled in run(): [(box, label)] for those prefixes, from the Clearance scan
@@ -171,7 +190,6 @@ MATS = {
     "dark_stone": [PLZ + "M_PLZ_StoneDark", SF + "MI_SF_Stone"],
     "black_metal": [SF + "MI_SF_BlackMetal", LX + "M_Lifex_Black"],
     "steel": [LX + "M_Lifex_BrushedSteel", SF + "MI_SF_Steel"],
-    "brass": [SF + "MI_SF_BrassGold", LX + "M_Lifex_Bronze"],
     "glass": [GLASS_EXISTING],
     "fabric_white": [LX + "M_Lifex_UmbCream", SF + "MI_SF_AwningCream"],
     "fabric": [SF + "MI_SF_AwningCream", LX + "M_Lifex_UmbCream"],
@@ -409,17 +427,21 @@ class MD:
             self.t.append((c, rim[j], rim[(j + 1) % n], ("dir", (0.0, 0.0, up))))
         return self
 
-    def tube(self, cx, cy, z0, z1, ro, ri, n=24):
-        """A hollow round wall (a tub rim, a fire-pit rim): outside, inside, top and bottom rims."""
-        self.lathe(cx, cy, [(z0, ro), (z1, ro)], n, top=False)
-        self.lathe(cx, cy, [(z0, ri), (z1, ri)], n, top=False, inner=True)
+    def annulus(self, cx, cy, z, ro, ri, n=24, up=1.0):
+        """A flat ring (a rim): ro outside, ri inside, facing up or down."""
         for j in range(n):
             a0, a1 = 2 * math.pi * j / n, 2 * math.pi * (j + 1) / n
             c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
-            self.quad([(cx + ri * c0, cy + ri * s0, z1), (cx + ro * c0, cy + ro * s0, z1),
-                       (cx + ro * c1, cy + ro * s1, z1), (cx + ri * c1, cy + ri * s1, z1)], ("dir", (0.0, 0.0, 1.0)))
-            self.quad([(cx + ri * c0, cy + ri * s0, z0), (cx + ro * c0, cy + ro * s0, z0),
-                       (cx + ro * c1, cy + ro * s1, z0), (cx + ri * c1, cy + ri * s1, z0)], ("dir", (0.0, 0.0, -1.0)))
+            self.quad([(cx + ri * c0, cy + ri * s0, z), (cx + ro * c0, cy + ro * s0, z),
+                       (cx + ro * c1, cy + ro * s1, z), (cx + ri * c1, cy + ri * s1, z)], ("dir", (0.0, 0.0, up)))
+        return self
+
+    def tube(self, cx, cy, z0, z1, ro, ri, n=24):
+        """A hollow round wall (a tub rim, a fire-pit rim, a glass): outside, inside, top and bottom rims."""
+        self.lathe(cx, cy, [(z0, ro), (z1, ro)], n, top=False)
+        self.lathe(cx, cy, [(z0, ri), (z1, ri)], n, top=False, inner=True)
+        self.annulus(cx, cy, z1, ro, ri, n, 1.0)
+        self.annulus(cx, cy, z0, ro, ri, n, -1.0)
         return self
 
 
@@ -624,29 +646,30 @@ def light_now(label, x, y, z, intensity, radius, temp=2700.0):
 
 # ------------------------------------------------------------------ piece meshes
 def m_deck(w, d):
-    """Plank deck for a w x d venue: pale composite boards (16 cm wide, 1.5 cm gaps, staggered end joints,
+    """Plank deck for a w x d venue: pale composite boards (14.5 cm wide, 1 cm gaps, staggered end joints,
     tops z 6) over a dark sub-slab (z 0..2, seen through the gaps), and a stone border course round the
-    edge (tops z 7, 1 cm proud of the boards). Placed with its base on the roof slab + 1 cm."""
+    edge (z 1.5..7, sunk 0.5 cm into the sub-slab so the two share no space or face; tops z 7, 1 cm proud
+    of the boards). Placed with its base on the roof slab + 1 cm."""
     sub = MD().box(-w / 2, w / 2, -d / 2, d / 2, 0, 2, 0.5)
     boards = MD()
     bw = 22.0
     x0, x1 = -w / 2 + bw + 2, w / 2 - bw - 2
     y = -d / 2 + bw + 2
     row = 0
-    while y + 16.0 <= d / 2 - bw - 1:
+    while y + 15.0 <= d / 2 - bw - 1:
         x = x0 - (row % 3) * 70.0
         while x < x1:
             seg_end = min(x + 250.0 + (row % 2) * 50.0, x1)
             if seg_end - max(x, x0) > 30.0:
-                boards.box(max(x, x0) + 0.75, seg_end - 0.75, y + 0.75, y + 15.25, 1, 6, 0.3)
+                boards.box(max(x, x0) + 0.75, seg_end - 0.75, y + 0.5, y + 15.0, 1, 6, 0.3)
             x = seg_end
-        y += 17.5
+        y += 15.5
         row += 1
     bord = MD()
-    bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 0, 7, 0.5)
-    bord.box(-w / 2, w / 2, d / 2 - bw, d / 2, 0, 7, 0.5)
-    bord.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 0, 7, 0.5)
-    bord.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 0, 7, 0.5)
+    bord.box(-w / 2, w / 2, -d / 2, -d / 2 + bw, 1.5, 7, 0.5)
+    bord.box(-w / 2, w / 2, d / 2 - bw, d / 2, 1.5, 7, 0.5)
+    bord.box(-w / 2, -w / 2 + bw, -d / 2 + bw, d / 2 - bw, 1.5, 7, 0.5)
+    bord.box(w / 2 - bw, w / 2, -d / 2 + bw, d / 2 - bw, 1.5, 7, 0.5)
     tag = f"{int(w)}x{int(d)}"
     return [(f"deck_sub{tag}", sub, "dark_stone"), (f"deck_board{tag}", boards, "plank"),
             (f"deck_bord{tag}", bord, "stone_light")]
@@ -688,16 +711,16 @@ def m_rail(w, d):
                     continue
                 shoe.box(x0, x1, a[1] - 4, a[1] + 4, 0, 13, 0.5)
                 top_rail.box(x0, x1, a[1] - 4.5, a[1] + 4.5, 106, 113, 0.8)
-                glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 13, 106, 0.3)
+                glass.box(x0, x1, a[1] - 0.7, a[1] + 0.7, 12.5, 106.5, 0.3)   # 0.5 into the shoe and the rail
             else:
                 y0, y1 = min(a[1], b[1]) + 4, max(a[1], b[1]) - 4
                 if y1 - y0 < 4:
                     continue
                 shoe.box(a[0] - 4, a[0] + 4, y0, y1, 0, 13, 0.5)
                 top_rail.box(a[0] - 4.5, a[0] + 4.5, y0, y1, 106, 113, 0.8)
-                glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 13, 106, 0.3)
+                glass.box(a[0] - 0.7, a[0] + 0.7, y0, y1, 12.5, 106.5, 0.3)
     for gy in (-gw, gw):                                            # gate posts with warm cap lights
-        caps.box(-hw - 5, -hw + 5, gy - 5, gy + 5, 112, 120, 0.8)
+        caps.box(-hw - 5, -hw + 5, gy - 5, gy + 5, 111.5, 120, 0.8)  # 0.5 onto the post top
     tag = f"{int(w)}x{int(d)}"
     return [(f"rail_post{tag}", posts, "black_metal"), (f"rail_glass{tag}", glass, "glass"),
             (f"rail_shoe{tag}", shoe, "black_metal"), (f"rail_top{tag}", top_rail, "steel"),
@@ -738,10 +761,9 @@ def m_fire_table():
     """Stone fire table 216 (x) by 106 (y), top at z 72: dark stone body, pale stone top slab, a black
     burner tray inset in the top with glowing coals and a flame above them."""
     body = MD().box(-100, 100, -45, 45, 0, 62, 2.0)
-    body.box(-88, 88, -33, 33, 0, 8, 0.8)                            # recessed kick, reads as a shadow gap
-    top = MD().box(-108, 108, -53, 53, 62, 72, 1.5)
-    tray = MD().box(-70, 70, -17, 17, 72, 76, 0.8)
-    coals = MD().box(-62, 62, -11, 11, 76, 81, 0.5)
+    top = MD().box(-108, 108, -53, 53, 61.5, 72, 1.5)                # 0.5 onto the body
+    tray = MD().box(-70, 70, -17, 17, 71.5, 76, 0.8)                  # 0.5 onto the top slab
+    coals = MD().box(-62, 62, -11, 11, 75.5, 81, 0.5)                 # 0.5 onto the tray
     flame = MD()
     for fx in (-40.0, 0.0, 40.0):                                   # a row of burner flames along the tray
         flame.lathe(fx, 0.0, [(81.0, 10.0), (96.0, 6.5), (114.0, 3.0), (128.0, 1.0)], 12, top=False)
@@ -751,30 +773,36 @@ def m_fire_table():
 
 def m_lounger():
     """Sun lounger along local x, raised head at the -x end (the bather faces +x): white frame deck and
-    legs, slate mattress with a raised head section, white pillow flat at the head end."""
+    legs, slate mattress with a raised head section, white pillow flat at the head end and a folded white
+    towel at the foot end."""
     frame = MD()
-    frame.box(-92, 92, -32, 32, 22, 30, 1.2)
+    frame.box(-92, 92, -32, 32, 21.5, 30, 1.2)                        # 0.5 onto the legs
     for sx in (-78.0, 78.0):
         for sy in (-26.0, 26.0):
             frame.box(sx - 4, sx + 4, sy - 4, sy + 4, 0, 22, 0.6)
     fabric = MD()
-    fabric.box(-90, 90, -29, 29, 30, 39, 2.5)                         # mattress
-    fabric.add(tilted_box(58, 54, 9), (-66, 0, 54), pitch=-32.0)  # raised head section
+    fabric.box(-90, 90, -29, 29, 29.5, 39, 2.5)                       # mattress, 0.5 onto the frame deck
+    fabric.add(tilted_box(58, 54, 9), (-66, 0, 54), pitch=32.0)   # backrest, raised at the head (-x)
     pillow = MD()
-    pillow.box(-88, -62, -17, 17, 39, 47, 2.5)
+    pillow.box(-88, -62, -17, 17, 38.5, 47, 2.5)                      # 0.5 onto the mattress
+    towel = MD()
+    towel.box(44, 78, -22, 22, 38.5, 43.5, 2.0)                       # folded towel at the foot end
     return [("lounge_frame", frame, "fabric_white"), ("lounge_fabric", fabric, "slate"),
-            ("lounge_pillow", pillow, "fabric")]
+            ("lounge_pillow", pillow, "fabric"), ("lounge_towel", towel, "fabric_white")]
 
 
 def m_side_table():
-    top = MD().cyl(0.0, 0.0, 52, 57, 30, 24)
-    stem = MD().cyl(0.0, 0.0, 6, 52, 4, 16).cyl(0.0, 0.0, 0, 6, 19, 24)
-    return [("stable_top", top, "stone_light"), ("stable_stem", stem, "black_metal")]
+    top = MD().cyl(0.0, 0.0, 51.5, 57, 30, 24)                        # 0.5 onto the stem
+    stem = MD().cyl(0.0, 0.0, 5.5, 52, 4, 16).cyl(0.0, 0.0, 0, 6, 19, 24)
+    glass = MD().tube(6.0, -4.0, 56.5, 66.5, 7.0, 5.8, 14)            # a glass on the table
+    glass.disc(6.0, -4.0, 58.5, 5.8, 14)                              # its thick base inside
+    return [("stable_top", top, "stone_light"), ("stable_stem", stem, "black_metal"),
+            ("stable_glass", glass, "glass")]
 
 
 def m_bench(ln=200):
     """Stone bench, length along y (sitters face +x): pale top on black metal legs."""
-    top = MD().box(-20, 20, -ln / 2, ln / 2, 42, 49, 1.5)
+    top = MD().box(-20, 20, -ln / 2, ln / 2, 41.5, 49, 1.5)           # 0.5 onto the legs
     legs = MD()
     for sy in (-1.0, 1.0):
         legs.box(-16, 16, sy * (ln / 2 - 22) - 7, sy * (ln / 2 - 22) + 7, 0, 42, 1.0)
@@ -782,34 +810,36 @@ def m_bench(ln=200):
 
 
 def m_counter(ln=400):
-    """Drinks counter, length along local x, front (footrail side) facing +y: dark finned body, stone top."""
+    """Drinks counter, length along local x, front (footrail side) facing +y: dark finned body, stone top
+    with a warm LED strip under its front overhang."""
     body = MD()
     body.box(-ln / 2, ln / 2, -32, 32, 0, 104, 2.0)
-    body.box(-ln / 2 + 14, ln / 2 - 14, -24, 24, 0, 8, 0.8)          # kick recess
     fins = MD()
     x = -ln / 2 + 20
     while x <= ln / 2 - 20:                                           # vertical fins proud of the front (+y)
-        fins.box(x - 3, x + 3, 32, 37, 10, 100, 0.6)
+        fins.box(x - 3, x + 3, 31.5, 37, 10, 100, 0.6)               # 0.5 into the body face
         x += 24.0
-    fins.box(-ln / 2 + 12, ln / 2 - 12, 38, 44, 25, 31, 0.8)         # footrail
-    top = MD().box(-ln / 2 - 12, ln / 2 + 12, -44, 44, 104, 112, 1.5)
-    return [("counter_body", body, "black_metal"), ("counter_fins", fins, "steel"), ("counter_top", top, "stone_light")]
+    fins.box(-ln / 2 + 12, ln / 2 - 12, 36.5, 44, 25, 31, 0.8)       # footrail, into the fins
+    top = MD().box(-ln / 2 - 12, ln / 2 + 12, -44, 44, 103.5, 112, 1.5)   # 0.5 onto the body
+    led = MD().box(-ln / 2 + 12, ln / 2 - 12, 38, 42, 100, 104, 0.5)  # warm strip under the top's front edge
+    return [("counter_body", body, "black_metal"), ("counter_fins", fins, "steel"), ("counter_top", top, "stone_light"),
+            ("counter_led", led, "glow")]
 
 
 def m_stool():
     """Bar stool; the seat faces local +x (backrest on the -x side). Placed turned to face the counter."""
     metal = MD()
-    metal.cyl(0.0, 0.0, 7, 76, 4.5, 16)
+    metal.cyl(0.0, 0.0, 6.5, 76, 4.5, 16)                            # 0.5 onto the base
     metal.cyl(0.0, 0.0, 0, 7, 24, 24)
     metal.tube(0.0, 0.0, 27, 31, 18, 15.5, 24)
     for a in (0.0, 90.0, 180.0, 270.0):
         r = math.radians(a)
         metal.bar((0.0, 0.0, 29.0), (16 * math.cos(r), 16 * math.sin(r), 29.0), 3.0)
-    seat = MD().cyl(0.0, 0.0, 76, 84, 21, 24)
+    seat = MD().cyl(0.0, 0.0, 75.5, 84, 21, 24)                      # 0.5 onto the post
     back = MD()
     back.box(-22, -18, -14, 14, 90, 106, 1.2)
-    back.bar((-19.0, -12.0, 84.0), (-20.0, -12.0, 92.0), 3.0)
-    back.bar((-19.0, 12.0, 84.0), (-20.0, 12.0, 92.0), 3.0)
+    back.bar((-19.0, -12.0, 83.5), (-20.0, -12.0, 92.0), 3.0)
+    back.bar((-19.0, 12.0, 83.5), (-20.0, 12.0, 92.0), 3.0)
     return [("stool_metal", metal, "steel"), ("stool_seat", seat, "slate"), ("stool_back", back, "black_metal")]
 
 
@@ -819,13 +849,14 @@ def m_bottle():
 
 
 def m_planter_long(ln=240):
-    """Long planter, length along x: stone box, coping strips round the rim (butted at the corners), soil."""
+    """Long planter, length along x: stone box, coping strips round the rim (butted at the corners,
+    0.5 cm onto the box), soil."""
     stone = MD().box(-ln / 2, ln / 2, -27, 27, 0, 52, 2.0)
     cope = MD()
-    cope.box(-ln / 2 - 3, ln / 2 + 3, -33, -27, 52, 58, 0.8)
-    cope.box(-ln / 2 - 3, ln / 2 + 3, 27, 33, 52, 58, 0.8)
-    cope.box(-ln / 2 - 3, -ln / 2 + 3, -27, 27, 52, 58, 0.8)
-    cope.box(ln / 2 - 3, ln / 2 + 3, -27, 27, 52, 58, 0.8)
+    cope.box(-ln / 2 - 3, ln / 2 + 3, -33, -27, 51.5, 58, 0.8)
+    cope.box(-ln / 2 - 3, ln / 2 + 3, 27, 33, 51.5, 58, 0.8)
+    cope.box(-ln / 2 - 3, -ln / 2 + 3, -27, 27, 51.5, 58, 0.8)
+    cope.box(ln / 2 - 3, ln / 2 + 3, -27, 27, 51.5, 58, 0.8)
     soil = MD().box(-ln / 2 + 4, ln / 2 - 4, -23, 23, 48, 54, 0.5)
     return [("planter_stone", stone, "stone_mid"), ("planter_cope", cope, "stone_light"), ("planter_soil", soil, "soil")]
 
@@ -833,17 +864,17 @@ def m_planter_long(ln=240):
 def m_planter_box(s=95):
     stone = MD().box(-s / 2, s / 2, -s / 2, s / 2, 0, 52, 2.0)
     cope = MD()
-    cope.box(-s / 2 - 3, s / 2 + 3, -s / 2 - 3, -s / 2 + 3, 52, 58, 0.8)
-    cope.box(-s / 2 - 3, s / 2 + 3, s / 2 - 3, s / 2 + 3, 52, 58, 0.8)
-    cope.box(-s / 2 - 3, -s / 2 + 3, -s / 2 - 3, s / 2 - 3, 52, 58, 0.8)
-    cope.box(s / 2 - 3, s / 2 + 3, -s / 2 - 3, s / 2 - 3, 52, 58, 0.8)
+    cope.box(-s / 2 - 3, s / 2 + 3, -s / 2 - 3, -s / 2 + 3, 51.5, 58, 0.8)
+    cope.box(-s / 2 - 3, s / 2 + 3, s / 2 - 3, s / 2 + 3, 51.5, 58, 0.8)
+    cope.box(-s / 2 - 3, -s / 2 + 3, -s / 2 - 3, s / 2 - 3, 51.5, 58, 0.8)
+    cope.box(s / 2 - 3, s / 2 + 3, -s / 2 - 3, s / 2 - 3, 51.5, 58, 0.8)
     soil = MD().box(-s / 2 + 5, s / 2 - 5, -s / 2 + 5, s / 2 - 5, 48, 54, 0.5)
     return [("pbox_stone", stone, "stone_mid"), ("pbox_cope", cope, "stone_light"), ("pbox_soil", soil, "soil")]
 
 
 def m_festoon_pole():
-    return [("fpole", MD().cyl(0.0, 0.0, 0, 6, 16, 16).cyl(0.0, 0.0, 6, 312, 3.6, 12).cyl(0.0, 0.0, 306, 318, 6, 12),
-             "black_metal")]
+    return [("fpole", MD().cyl(0.0, 0.0, 0, 6, 16, 16).cyl(0.0, 0.0, 5.5, 312, 3.6, 12).cyl(0.0, 0.0, 306, 318, 6, 12),
+             "black_metal")]   # shaft 0.5 onto the base
 
 
 def m_bulb():
@@ -1045,17 +1076,18 @@ def build_venue(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
         b.mesh(key, sm, M[mk], cx, cy, zb, vyaw, 1.0, no_shadow=(mk in NO_SHADOW_MATS))
     count("deck")
     for key, sm, mk in sp["rail"]:
-        b.mesh(key, sm, M[mk], cx, cy, zb + 7.0, vyaw, 1.0, no_shadow=(mk in NO_SHADOW_MATS))
+        b.mesh(key, sm, M[mk], cx, cy, zb + 6.5, vyaw, 1.0, no_shadow=(mk in NO_SHADOW_MATS))  # 0.5 onto the border
     count("rail")
 
     def put(piece, lx, ly, lyaw=0.0, s=1.0, z=None):
         wx, wy = local(cx, cy, vyaw, lx, ly)
-        place(b, piece, wx, wy, zdeck if z is None else z, vyaw + lyaw, s)
+        # every standing base sinks 0.5 cm into the boards: no coplanar contact faces (RULES 5/7)
+        place(b, piece, wx, wy, zdeck - 0.5 if z is None else z, vyaw + lyaw, s)
 
     # the two sunken tubs, steps on their east sides (local +x of the tub mesh)
     for (lx, ly), r in ((lay["tub_a"], TUB_A_R), (lay["tub_b"], TUB_B_R)):
         wx, wy = local(cx, cy, vyaw, lx, ly)
-        place_parts(b, tub_parts(r), wx, wy, zdeck, vyaw)
+        place_parts(b, tub_parts(r), wx, wy, zdeck - 0.5, vyaw)
         count("hot_tub")
     # fire table between the tubs and the loungers, long side along y
     put("fire_table", lay["fire_cx"], 10.0, 90.0)
@@ -1066,7 +1098,7 @@ def build_venue(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
     sm_bottle = PARTS["bottle"][0][1]
     for i, boff in enumerate((-140.0, -70.0, 0.0, 70.0, 140.0)):
         wx, wy = local(cx, cy, vyaw, lay["counter_cx"] + boff, lay["counter_cy"] - 10.0)
-        b.mesh("bottle", sm_bottle, M["bottle"], wx, wy, zdeck + 112.0, vyaw, 1.0, no_shadow=True)
+        b.mesh("bottle", sm_bottle, M["bottle"], wx, wy, zdeck + 111.5, vyaw, 1.0, no_shadow=True)  # 0.5 onto the top
         count("bottle")
     # loungers facing the view (+x local), a side table between them
     for ly_ in lay["lounger_ys"]:
@@ -1079,7 +1111,7 @@ def build_venue(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
         put("planter_long", px_, py_)
         for off in (-70.0, 0.0, 70.0):
             wx, wy = local(cx, cy, vyaw, px_ + off, py_)
-            place_shrub(b, wx, wy, zdeck + 54, rng.uniform(0.48, 0.60), rng)
+            place_shrub(b, wx, wy, zdeck + 53.0, rng.uniform(0.48, 0.60), rng)   # 0.5 into the soil (top zdeck+53.5)
     for (px_, py_) in lay["palm_boxes"]:
         put("planter_box", px_, py_)
         wx, wy = local(cx, cy, vyaw, px_, py_)
@@ -1087,7 +1119,8 @@ def build_venue(b, cx, cy, zroof, w, d, vyaw, idx, name, rng):
     # festoon corner poles, wires round the deck and diagonally over the tubs, warm bulbs on the wires
     for (px_, py_) in lay["poles"]:
         put("festoon_pole", px_, py_)
-    pole_tops = [(px_, py_, 6.0 + 312.0) for (px_, py_) in lay["poles"]]   # over the venue base zb
+    pole_tops = [(px_, py_, 5.5 + 318.0) for (px_, py_) in lay["poles"]]   # pole tops over the venue base zb
+    # (poles stand 0.5 cm into the boards, mesh top at 318: the wires tie at the tops, as CHECK_H's comment says)
     spans = [(pole_tops[0], pole_tops[1]), (pole_tops[1], pole_tops[2]),
              (pole_tops[2], pole_tops[3]), (pole_tops[3], pole_tops[0]),
              (pole_tops[0], pole_tops[2])]
