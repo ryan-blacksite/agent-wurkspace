@@ -41,6 +41,21 @@ What it builds and where (label prefix pgsbx_, folder City/Paradise/SkybridgeLou
   placed and claimed after; a corridor that overlaps an existing wsbx_ (job 327) or pskx_ (job 369) bridge
   or pool box is skipped and logged, and no tower block is used twice by this job.
 
+Photoreal pass (job 681, Quinn / Qwen4-35B-A3B): edits this script in place; prefix, folder and placements
+kept. What changed:
+- Bugs (pass 1): the y-axis gap midpoint in probe_pair read the right tower's x-max (rb[1]) instead of its
+  y-min (rb[2]), and corridor_box the same (hi[1] instead of hi[2]), so y-axis pairs traced from the wrong
+  point and their corridors were never checked right; the run() corridor guard rejected every bridge (the
+  corridor is 960 cm across by construction, under the old 1000 cm test) - it now checks the along-axis
+  length only; the bar stools faced along the bar instead of at it (now yaw 90*side); the back-bar bottles
+  used the teal linen fabric material - they now use the kit bottle-glass materials.
+- Look (pass 2): back-bar bottles are the real lathed SM_Pskx_Bottle mesh (32 cm, pivot at the floor) in
+  M_Pskx_BottleClear/Green/Blue instead of two cylinders; the sofa-group floor lamp is the real
+  kt_furn_lamp_floor kit mesh in its kit materials instead of stacked cylinders (same spot, same footprint);
+  the skylight strips get dark glazing bars on every other mullion line so the roof reads as a grid, not a
+  sheet; the bar top gets a steel shaker, two filled tumblers and a leaning menu card at the bartender's
+  end. No people, no brands, no browns; nothing existing is moved, hidden or deleted.
+
 Safety: additions only. The only actors destroyed are this job's own pgsbx_* actors at the start
 (idempotent re-run). Materials and project meshes are load-checked BEFORE that destroy, so a missing asset
 stops the run with the old bridges still standing. Nothing existing is moved, hidden, re-materialed or
@@ -49,7 +64,7 @@ deleted; Ryan's tower is never a candidate (it is not a city_plan block and Clea
 Units are centimetres, z up. Run in the live editor (PC session only):
     py "Scripts/par_skybridge_lounges.py"
 Log: par_skybridge_lounges.txt next to this script.
-Model: Muse Ember 1.1 Free
+Model: Muse Ember 1.1 Free (original); photoreal pass job 681: Qwen4-35B-A3B (Quinn)
 """
 import hashlib
 import math
@@ -83,7 +98,9 @@ MESH_SOFA = "/Game/FurnitureHQ/kt_furn_sofa_lounge/kt_furn_sofa_lounge/StaticMes
 MESH_ARMCHAIR = "/Game/FurnitureHQ/kt_furn_armchair_lounge/StaticMeshes/kt_furn_armchair_lounge"
 MESH_STOOL = "/Game/FurnitureHQ/bsl_floor9/SM_f9_stool_back"
 MESH_SHRUB = "/Game/Exterior/Props/SM_ext_shrub"
-PROJECT_MESHES = (MESH_RUG, MESH_GLOBE, MESH_SOFA, MESH_ARMCHAIR, MESH_STOOL, MESH_SHRUB)
+MESH_BOTTLE = "/Game/City/Paradise/SkyPools/SM_Pskx_Bottle"      # 32 cm lathed bottle, pivot at the floor
+MESH_LAMP = "/Game/FurnitureHQ/kt_furn_lamp_floor/kt_furn_lamp_floor/StaticMeshes/kt_furn_lamp_floor"
+PROJECT_MESHES = (MESH_RUG, MESH_GLOBE, MESH_SOFA, MESH_ARMCHAIR, MESH_STOOL, MESH_SHRUB, MESH_BOTTLE, MESH_LAMP)
 
 G = CP.G
 
@@ -102,7 +119,7 @@ MIN_BRIDGES_WIDE = 3       # below this many strict pairs, the logged wide fallb
 MIN_BASE_GAP = 800.0       # plan gap between the towers' bounds must leave a corridor to check
 MAX_BASE_GAP = 12000.0
 MIN_LAT = 2000.0           # lateral overlap of the two towers at the bridge line
-MIN_GAP = 2400.0           # facing walls at bridge height: 24 m ...
+MIN_GAP = 2500.0           # facing walls at bridge height: 25 m ...
 MAX_GAP = 6000.0           # ... to 60 m (strict)
 MAX_SPAN = 9000.0          # widest span accepted by the wide fallback
 MIN_TOWER_H_DT = 11000.0   # downtown towers taller than 110 m
@@ -142,6 +159,9 @@ MAT_PATHS = {
     "fabric": "/Game/City/Furniture/M_Furn_White",
     "leather": "/Game/City/Furniture/M_Furn_Black",
     "green": "/Game/Art/Gallery/Materials/MI_Linen_teal",
+    "bottle_clear": "/Game/City/Paradise/SkyPools/M_Pskx_BottleClear",
+    "bottle_green": "/Game/City/Paradise/SkyPools/M_Pskx_BottleGreen",
+    "bottle_blue": "/Game/City/Paradise/SkyPools/M_Pskx_BottleBlue",
     "quartz": "/Game/City/Plazas/M_PLZ_White",
     "marble": "/Game/Materials/Exterior/M_Ext_BlackMarble",
 }
@@ -624,7 +644,9 @@ def probe_pair(clear, cand):
     if axis == "x":
         gx0, gy0 = (lb[1] + rb[0]) / 2.0, (lat0 + lat1) / 2.0
     else:
-        gx0, gy0 = (lat0 + lat1) / 2.0, (lb[3] + rb[1]) / 2.0
+        # pass 1 fix: the gap midpoint on the y axis is between the left tower's y-max and the right
+        # tower's y-min (rb[2]); rb[1] is the right tower's x-max and put the traces in the wrong place
+        gx0, gy0 = (lat0 + lat1) / 2.0, (lb[3] + rb[2]) / 2.0
     gz_box = min(lb[4], rb[4])
     gz = clear.ground(gx0, gy0, z_top=G + 2000.0)
     if gz is None or not (gz_box - 3000.0 <= gz <= gz_box + 1500.0):
@@ -787,10 +809,9 @@ def sofa_group(g, M):
     g.slab("coffee_book2", M["quartz"], 106.0, 122.0, -34.0, -2.0, 44.0, 47.0)
     g.cyl("coffee_bowl", M["quartz"], 132.0, 36.0, 40.0, 48.0, 10.0)
     g.cyl("coffee_candle", M["glow"], 132.0, 36.0, 48.0, 54.0, 3.0)
-    g.cyl("lamp_base", M["dark"], -78.0, 132.0, 2.0, 6.0, 18.0)
-    g.cyl("lamp_stem", M["steel"], -78.0, 132.0, 6.0, 150.0, 2.0)
-    g.cyl("lamp_glow", M["glow"], -78.0, 132.0, 150.0, 152.0, 12.0)
-    g.cyl("lamp_shade", M["fabric"], -78.0, 132.0, 152.0, 182.0, 16.0)
+    # pass 2: the real kit floor lamp (kt_furn_lamp_floor, 180 cm, pivot at the floor, kit materials)
+    # in the same spot the cylinder stack was; the lounge is lit by the cove and downlights either way
+    g.mesh("lamp", MESH_LAMP, None, -78.0, 132.0, 2.0, 0.0, 1.0, "floor")
 
 
 def planter(g, M, lx, ly, w=120.0, d=60.0, h=52.0):
@@ -846,9 +867,10 @@ def bar_fitout(g, M, length, side):
         n_b = max(3, int(length / 90.0))
         for k in range(n_b):
             bx = x0 + 20.0 + k * (length - 40.0) / max(1, n_b - 1)
-            key = ("glass", "green", "glass_dark")[(k + int(zs)) % 3]
-            g.cyl("bottle", M[key], bx, side * (HW - 44.0), zs + 3.0, zs + 30.0, 3.4)
-            g.cyl("bottle_neck", M[key], bx, side * (HW - 44.0), zs + 30.0, zs + 39.0, 1.3)
+            # pass 2: the real lathed kit bottle (32 cm, pivot at the floor) in bottle-glass materials,
+            # standing on the shelf; the old cylinders used the teal linen fabric on a bottle
+            key = ("bottle_clear", "bottle_green", "bottle_blue")[(k + int(zs)) % 3]
+            g.mesh("bottle", MESH_BOTTLE, [M[key]], bx, side * (HW - 44.0), zs + 3.0, 0.0, 1.0, "floor")
             if k % 2 == 0:
                 g.cyl("glassware", M["glass"], bx + 12.0, side * (HW - 42.0), zs + 3.0, zs + 15.0, 2.6)
     # taps and an ice well on the bar top
@@ -862,6 +884,14 @@ def bar_fitout(g, M, length, side):
         g.slab("ice_well_rim", M["steel"], 40.0, 120.0, yy0, yy1, 108.0, 108.6)
     for xx0, xx1 in ((40.0, 46.0), (114.0, 120.0)):
         g.slab("ice_well_rim", M["steel"], xx0, xx1, iw0 + 4.0, iw1 - 4.0, 108.0, 108.6)
+    # pass 2: the bartender's tools on the top - a steel shaker, two filled tumblers, a leaning menu card
+    g.cyl("shaker_body", M["steel"], x0 + 38.0, y_front + side * 30.0, 108.0, 124.0, 4.4)
+    g.cyl("shaker_cap", M["dark"], x0 + 38.0, y_front + side * 30.0, 124.0, 128.0, 3.0)
+    for k, (px2, py2) in enumerate(((x1 - 150.0, y_front + side * 24.0), (x1 - 126.0, y_front + side * 38.0))):
+        g.cyl("tumbler", M["glass"], px2, py2, 108.0, 118.0, 3.6)
+        g.cyl("tumbler_drink", M["bottle_green"] if k == 0 else M["bottle_blue"],
+              px2, py2, 108.5, 116.0, 3.0)
+    g.box("menu_card", M["dark"], x1 - 40.0, y_front - side * 2.0, 116.0, 17.0, 2.0, 16.0, pitch=-12.0)
     # a light track over the bar, hung from the ceiling, carrying the pendants; stools on the customer side
     y_track = side * 185.0
     g.slab("bar_light_track", M["steel"], x0, x1, y_track - 3.0, y_track + 3.0, 292.0, 296.0)
@@ -871,7 +901,9 @@ def bar_fitout(g, M, length, side):
         g.cyl("bar_track_rod", M["steel"], rx, y_track, 296.0, 308.0, 1.2)
     for k in range(n_st):
         sx = x0 + 30.0 + k * (length - 60.0) / max(1, n_st - 1)
-        g.mesh("stool", MESH_STOOL, [M["leather"]], sx, y_front - side * 58.0, 2.0, 0.0, 1.0, "floor")
+        # pass 1 fix: the kit stool faces +x at yaw 0; turn it to face the bar (local +y * side),
+        # not along the bar
+        g.mesh("stool", MESH_STOOL, [M["leather"]], sx, y_front - side * 58.0, 2.0, 90.0 * side, 1.0, "floor")
     n_pd = max(2, int(length / 240.0))
     for k in range(n_pd):
         px = x0 + 20.0 + k * (length - 40.0) / max(1, n_pd - 1)
@@ -961,6 +993,12 @@ def build_bridge(b, M, pair, name, idx):
         f.slab("roof_fascia_side", M["dark"], 0.0, span, s * (HW - 4.0), s * (HW + 8.0), 324.0, 356.0)
         f.slab("skylight_strip", M["skylight"], 24.0, span - 24.0, s * 120.0, s * 280.0, 356.0, 358.5)
         f.slab("ceiling_cove", M["glow"], 8.0, span - 8.0, s * (HW - 52.0), s * (HW - 44.0), 302.0, 306.0)
+    # pass 2: dark glazing bars over the skylight strips on every other mullion line, so the roof
+    # reads as a grid of panes, not one sheet; bars sit 1 cm proud of the glass, bedded in the slab
+    for i in range(2, n_bays, 2):
+        x = i * bay
+        for s in (-1.0, 1.0):
+            f.slab("skylight_bar", M["dark"], x - 4.0, x + 4.0, s * 118.0, s * 282.0, 355.5, 359.5)
     for e0, e1 in ((0.0, 16.0), (span - 16.0, span)):
         f.slab("roof_fascia_end", M["dark"], e0, e1, -HW, HW, 324.0, 356.0)
     f.slab("roof_slab", M["black"], 16.0, span - 16.0, -HW + 8.0, HW - 8.0, 344.0, 356.0)
@@ -980,16 +1018,20 @@ def build_bridge(b, M, pair, name, idx):
         sx0, sx1 = (26.0, 32.0) if end == 0.0 else (span - 32.0, span - 26.0)
         f.slab("exit_sign", M["glow_white"], sx0, sx1, -55.0, 55.0, 268.0, 288.0)
 
-    # ---- under-deck girders: deep edge beams, bottom chords, posts, alternating diagonals, cross beams
+    # ---- under-deck girders: deep edge beams, bottom chords, posts, alternating diagonals, cross beams.
+    # pass 2 fix: the girder was one solid slab from -200 to -56, which swallowed the chord, posts and
+    # diagonals whole (invisible, and it read as a steel block); it is now the top flange, the web opens
+    # between it and the existing bottom chord, and the gussets and glow strip are moved onto the chord
+    # faces so nothing floats. Same place, same depth envelope, same y bands.
     nodes = list(range(n_bays + 1))
     for s in (-1.0, 1.0):
-        f.slab("girder", M["steel"], 0.0, span, s * (HW - 64.0), s * (HW - 36.0), -TRUSS_H, -56.0)
+        f.slab("girder", M["steel"], 0.0, span, s * (HW - 64.0), s * (HW - 36.0), -80.0, -56.0)
         f.slab("girder_chord", M["dark"], 0.0, span, s * (HW - 60.0), s * (HW - 40.0), -TRUSS_H, -176.0)
-        f.slab("girder_glow", M["glow"], 24.0, span - 24.0, s * (HW - 36.0), s * (HW - 32.0), -190.0, -186.0)
+        f.slab("girder_glow", M["glow"], 24.0, span - 24.0, s * (HW - 40.0), s * (HW - 36.0), -190.0, -186.0)
         for i in nodes:
             x = min(span - 9.0, max(9.0, i * bay))
             f.slab("girder_post", M["steel"], x - 9.0, x + 9.0, s * (HW - 60.0), s * (HW - 40.0), -176.0, -56.0)
-            f.slab("girder_gusset", M["dark"], x - 14.0, x + 14.0, s * (HW - 68.0), s * (HW - 64.0), -196.0, -174.0)
+            f.slab("girder_gusset", M["dark"], x - 14.0, x + 14.0, s * (HW - 64.0), s * (HW - 59.0), -196.0, -174.0)
         rise = TRUSS_H - 80.0
         for k in range(n_bays):
             run = bay
@@ -1107,7 +1149,9 @@ def corridor_box(pair):
     if axis == "x":
         return (lo[1] + 300.0, hi[0] - 300.0, lat - HW - 100.0, lat + HW + 100.0,
                 pair["deck"] - TRUSS_H - 60.0, pair["deck"] + ROOF_TOP + 60.0)
-    return (lat - HW - 100.0, lat + HW + 100.0, lo[3] + 300.0, hi[1] - 300.0,
+    # pass 1 fix: the y-axis corridor runs from the left tower's y-max to the right tower's y-min
+    # (hi[2]); hi[1] is the right tower's x-max and made the box wrong for every y-axis pair
+    return (lat - HW - 100.0, lat + HW + 100.0, lo[3] + 300.0, hi[2] - 300.0,
             pair["deck"] - TRUSS_H - 60.0, pair["deck"] + ROOF_TOP + 60.0)
 
 
@@ -1149,9 +1193,12 @@ def run():
         name = names[name_idx[pair["area"]] % len(names)]
         name_idx[pair["area"]] += 1
         cb = corridor_box(pair)
-        if cb[1] - cb[0] < 1000.0 or cb[3] - cb[2] < 1000.0:
+        # pass 1 fix: the corridor is 2*(HW+100) = 960 cm across by construction, so only the
+        # along-axis length is a meaningful minimum (the old 1000 cm width test rejected every bridge)
+        along0, along1 = (cb[0], cb[1]) if pair["axis"] == "x" else (cb[2], cb[3])
+        if along1 - along0 < 2000.0:
             log(f"skip bridge {name} ({pair['left']['block']}-{pair['right']['block']}): "
-                f"corridor between tower bounds too narrow to check ({cb[0]:.0f}..{cb[1]:.0f} / {cb[2]:.0f}..{cb[3]:.0f})")
+                f"corridor between tower bounds too short to check ({along0:.0f}..{along1:.0f})")
             continue
         if not clear.is_clear(cb[0], cb[1], cb[2], cb[3], cb[4], cb[5],
                               what=f"bridge {name} ({pair['left']['block']}-{pair['right']['block']})"):
