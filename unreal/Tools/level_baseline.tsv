@@ -33,7 +33,9 @@ ceo	13
 ceod	49
 ceof	3
 ceoo	74
-cl	8
+cl	77
+cmpx	37
+coastx	32
 cushion	6
 elevator	4
 eli	7
@@ -41,6 +43,7 @@ elib	13
 ext	468
 f	847
 floor	2
+fshx	167
 furn	185
 furnx	28
 gdnx	138
@@ -61,6 +64,7 @@ htpx	102
 hupx	61
 hwlx	210
 kitchen	12
+lakx	65
 lampx	10
 lifex	127
 lift	51
@@ -69,6 +73,7 @@ lobby	379
 lobx	38
 marx	75
 ncanx	68
+ncwx	176
 nglx	227
 nwix	131
 obsx	193
@@ -141,7 +146,7 @@ pwtx	177
 pycx	218
 pyogx	49
 quayx	23
-r	45
+r	84
 recp	17
 resx	166
 roof	240
@@ -169,6 +174,7 @@ tower	1478
 towx	40
 trafx	87
 treex	11
+upbx	79
 upl	56
 vehx	35
 wait	3
