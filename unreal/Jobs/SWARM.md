@@ -1006,7 +1006,7 @@ running it), `fixing` (worker has notes), `cleanup` (Bridget/Fable), `final` (Ko
 | 1087 | `par_rooftop_cinema_lawns_v2` | Rooftop cinema lawns (requeued): rooftop lawns with a big screen, beanbags, string lights and a bar cart | `prcl2x_` | `City/Paradise/RooftopCinemaLawns2` |  | open |
 | 1088 | `par_sculpture_garden_plazas_v2` | Sculpture garden plazas (requeued): open plazas with large abstract sculptures, benches, shade trees and a kiosk cafe | `psgp2x_` | `City/Paradise/SculptureGardens2` |  | done |
 | 1089 | `par_santorini_terraces_v2` | Santorini terraces (requeued): whitewashed cliffside terraces with blue domes, cushions and sea views | `pst2x_` | `City/Paradise/SantoriniTerraces2` |  | done |
-| 1090 | `par_shuffleboard_bars_v2` | Shuffleboard bars (requeued): long shuffleboard tables, booths and a rooftop deck | `psb2x_` | `City/Paradise/ShuffleboardBars2` |  | open |
+| 1090 | `par_shuffleboard_bars_v2` | Shuffleboard bars (requeued): long shuffleboard tables, booths and a rooftop deck | `psb2x_` | `City/Paradise/ShuffleboardBars2` |  | done |
 | 1091 | `par_slide_towers_v2` | Absurd water-slide towers on the apartment towers (requeued): tube slides spiralling from a roof deck down into the podium pools, a launch cabin, a splash pool, lifeguard chairs | `pst3x_` | `City/Paradise/SlideTowers2` |  | open |
 | 1092 | `par_shave_ice_stands_beach_v2` | Beach shave ice stands (requeued): bright Hawaiian stands with picnic tables and shade sails | `psisb2x_` | `City/Paradise/ShaveIceStandsBeach2` |  | open |
 | 1093 | `par_tequila_rooftops_v2` | Tequila rooftops (requeued): rooftop bars with agave planters, firepits and sunset seating | `ptr2x_` | `City/Paradise/TequilaRooftops2` |  | open |
