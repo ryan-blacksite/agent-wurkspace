@@ -36,15 +36,18 @@ ceof	3
 ceoo	74
 cinx	32
 cl	484
+cmpl	26
 cmpx	37
 coastx	32
 cushion	6
 elevator	4
 eli	7
 elib	13
+estl	45
 ext	468
 f	847
 floor	2
+fshl	14
 fshx	189
 furn	185
 furnx	28
@@ -69,6 +72,7 @@ htpx	102
 hupx	61
 hwlx	210
 kitchen	12
+lakl	23
 lakx	65
 lampx	10
 lifex	127
@@ -77,10 +81,13 @@ light	13
 lobby	379
 lobx	38
 marx	75
+mktl	174
 mktx	117
+musx	56
 ncanx	68
 ncwx	176
 nglx	227
+nl	338
 nwix	131
 obsx	193
 office	14
@@ -117,6 +124,7 @@ phvpx	193
 pinfx	332
 pjngx	48
 pkbx	266
+pkdx	2
 plbx	13
 plgpx	83
 pltwx	40
@@ -187,4 +195,5 @@ wait	3
 wall	483
 wallx	16
 wlnx	230
+wspx	60
 xwkx	82
