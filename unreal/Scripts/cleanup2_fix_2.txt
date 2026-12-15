@@ -1,0 +1,57 @@
+cleanup2_fix_2: start 2026-12-15 01:47:45, 29964 labels in the level
+  F148: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F149: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F150: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F151: lowered 869 cm onto LandscapeStreamingProxy_2_3_0 (17 pieces)
+  F152: lowered 895 cm onto LandscapeStreamingProxy_2_3_0 (17 pieces)
+  F153: lowered 577 cm onto LandscapeStreamingProxy_1_4_0 (17 pieces)
+  F154: would land on trafx_body_suv_grey (other): left alone, needs a decision
+  F155: would land on trafx_body_sedan_black (other): left alone, needs a decision
+  F156: would land on trafx_body_suv_grey (other): left alone, needs a decision
+  F157: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F158: lowered 882 cm onto LandscapeStreamingProxy_2_2_0 (17 pieces)
+  F159: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F160: would land on trafx_body_sedan_grey (other): left alone, needs a decision
+  F161: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F162: lowered 894 cm onto LandscapeStreamingProxy_2_4_0 (17 pieces)
+  F163: lowered 846 cm onto LandscapeStreamingProxy_2_4_0 (17 pieces)
+  F164: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F165: lowered 895 cm onto gridx_asph_avenue (17 pieces)
+  F166: would land on trafx_body_suv_navy (other): left alone, needs a decision
+  F167: lowered 866 cm onto LandscapeStreamingProxy_1_4_0 (17 pieces)
+  F168: lowered 1342 cm onto gridx_asph_avenue (17 pieces)
+  F250: lowered 147 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F251: lowered 62 cm onto bay_coast_terrain (15 pieces)
+  F261: lowered 677 cm onto LandscapeStreamingProxy_1_4_0 (15 pieces)
+  F262: lowered 1099 cm onto gridx_asph_avenue (15 pieces)
+  F263: lowered 242 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F264: lowered 971 cm onto LandscapeStreamingProxy_1_4_0 (15 pieces)
+  F265: would land on trafx_body_suv_red (other): left alone, needs a decision
+  F266: lowered 137 cm onto bay_coast_terrain (15 pieces)
+  F267: lowered 192 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F268: lowered 1043 cm onto LandscapeStreamingProxy_1_4_0 (15 pieces)
+  F269: lowered 1141 cm onto gridx_asph_avenue (15 pieces)
+  F270: lowered 610 cm onto LandscapeStreamingProxy_1_4_0 (16 pieces)
+  F271: lowered 453 cm onto LandscapeStreamingProxy_2_4_0 (16 pieces)
+  F272: lowered 157 cm onto LandscapeStreamingProxy_2_4_0 (16 pieces)
+  F273: would land on trafx_body_suv_grey (other): left alone, needs a decision
+  F274: lowered 214 cm onto cl213x_asph_c (15 pieces)
+  F275: lowered 841 cm onto LandscapeStreamingProxy_1_4_0 (15 pieces)
+  F276: lowered 139 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F277: would land on trafx_body_sedan_red (other): left alone, needs a decision
+  F278: would land on trafx_body_sedan_grey (other): left alone, needs a decision
+  F279: lowered 164 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F280: lowered 172 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F281: lowered 1902 cm onto gridx_asph_avenue (15 pieces)
+  F283: would land on trafx_body_hatch_blue (other): left alone, needs a decision
+  F284: lowered 772 cm onto LandscapeStreamingProxy_1_4_0 (15 pieces)
+  F285: would land on trafx_body_hatch_navy (other): left alone, needs a decision
+  F286: would land on trafx_body_suv_black (other): left alone, needs a decision
+  F287: lowered 620 cm onto gridx_asph_cross (15 pieces)
+  F288: lowered 353 cm onto LandscapeStreamingProxy_2_4_0 (15 pieces)
+  F289: lowered 380 cm onto cl213x_asph_c (15 pieces)
+  F572: lowered 170 cm onto LandscapeStreamingProxy_2_4_0 (14 pieces)
+  F573: lowered 179 cm onto LandscapeStreamingProxy_2_4_0 (14 pieces)
+  F574: would land on trafx_body_sedan_red (other): left alone, needs a decision
+  F575: lowered 164 cm onto cl213x_asph_c (14 pieces)
+cleanup2_fix_2: moved 42, already resting 0, skipped 13, own pieces removed 0 and made 0

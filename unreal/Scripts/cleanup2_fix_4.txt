@@ -1,0 +1,16 @@
+cleanup2_fix_4: start 2026-12-15 01:47:46, 29970 labels in the level
+  F555: lowered 142 cm onto bay_coast_terrain (4 pieces)
+  F557: lowered 1055 cm onto LandscapeStreamingProxy_2_5_0 (4 pieces)
+  F593: lowered 294 cm onto LandscapeStreamingProxy_2_1_0 (4 pieces)
+  F594: lowered 258 cm onto LandscapeStreamingProxy_3_1_0 (4 pieces)
+  F595: lowered 131 cm onto LandscapeStreamingProxy_2_1_0 (4 pieces)
+  F690: lowered 105 cm onto bay_coast_terrain (2 pieces)
+  F752: lowered 198 cm onto bay_coast_terrain (2 pieces)
+  F753: lowered 227 cm onto bay_coast_terrain (2 pieces)
+  F754: lowered 167 cm onto bay_coast_terrain (2 pieces)
+  F761: lowered 132 cm onto bay_coast_terrain (2 pieces)
+  F762: lowered 236 cm onto bay_coast_terrain (2 pieces)
+  F763: lowered 224 cm onto bay_coast_terrain (2 pieces)
+  F764: lowered 107 cm onto bay_coast_terrain (2 pieces)
+  F1239: lowered 167 cm onto bay_coast_terrain (3 pieces)
+cleanup2_fix_4: moved 14, already resting 0, skipped 0, own pieces removed 0 and made 0
