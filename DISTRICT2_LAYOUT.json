@@ -1,0 +1,552 @@
+{
+ "units": "cm",
+ "G": -3800.0,
+ "storey": 380.0,
+ "pad": {
+  "x0": -160000.0,
+  "x1": -112000.0,
+  "y0": 124000.0,
+  "y1": 160000.0,
+  "top": 13600.0,
+  "bottom": 8200.0
+ },
+ "lots": [
+  {
+   "name": "DIST2_Lot_01",
+   "n": 1,
+   "row": 0,
+   "col": 0,
+   "x0": -158500.0,
+   "x1": -149500.0,
+   "y0": 125500.0,
+   "y1": 134500.0,
+   "floors": 24,
+   "height": 9120.0,
+   "top_z": 22720.0
+  },
+  {
+   "name": "DIST2_Lot_02",
+   "n": 2,
+   "row": 0,
+   "col": 1,
+   "x0": -146500.0,
+   "x1": -137500.0,
+   "y0": 125500.0,
+   "y1": 134500.0,
+   "floors": 28,
+   "height": 10640.0,
+   "top_z": 24240.0
+  },
+  {
+   "name": "DIST2_Lot_03",
+   "n": 3,
+   "row": 0,
+   "col": 2,
+   "x0": -134500.0,
+   "x1": -125500.0,
+   "y0": 125500.0,
+   "y1": 134500.0,
+   "floors": 22,
+   "height": 8360.0,
+   "top_z": 21960.0
+  },
+  {
+   "name": "DIST2_Lot_04",
+   "n": 4,
+   "row": 0,
+   "col": 3,
+   "x0": -122500.0,
+   "x1": -113500.0,
+   "y0": 125500.0,
+   "y1": 134500.0,
+   "floors": 30,
+   "height": 11400.0,
+   "top_z": 25000.0
+  },
+  {
+   "name": "DIST2_Lot_05",
+   "n": 5,
+   "row": 1,
+   "col": 0,
+   "x0": -158500.0,
+   "x1": -149500.0,
+   "y0": 137500.0,
+   "y1": 146500.0,
+   "floors": 26,
+   "height": 9880.0,
+   "top_z": 23480.0
+  },
+  {
+   "name": "DIST2_Lot_06",
+   "n": 6,
+   "row": 1,
+   "col": 1,
+   "x0": -146500.0,
+   "x1": -137500.0,
+   "y0": 137500.0,
+   "y1": 146500.0,
+   "floors": 20,
+   "height": 7600.0,
+   "top_z": 21200.0
+  },
+  {
+   "name": "DIST2_Lot_07",
+   "n": 7,
+   "row": 1,
+   "col": 2,
+   "x0": -134500.0,
+   "x1": -125500.0,
+   "y0": 137500.0,
+   "y1": 146500.0,
+   "floors": 29,
+   "height": 11020.0,
+   "top_z": 24620.0
+  },
+  {
+   "name": "DIST2_Lot_08",
+   "n": 8,
+   "row": 1,
+   "col": 3,
+   "x0": -122500.0,
+   "x1": -113500.0,
+   "y0": 137500.0,
+   "y1": 146500.0,
+   "floors": 25,
+   "height": 9500.0,
+   "top_z": 23100.0
+  },
+  {
+   "name": "DIST2_Lot_09",
+   "n": 9,
+   "row": 2,
+   "col": 0,
+   "x0": -158500.0,
+   "x1": -149500.0,
+   "y0": 149500.0,
+   "y1": 158500.0,
+   "floors": 27,
+   "height": 10260.0,
+   "top_z": 23860.0
+  },
+  {
+   "name": "DIST2_Lot_10",
+   "n": 10,
+   "row": 2,
+   "col": 1,
+   "x0": -146500.0,
+   "x1": -137500.0,
+   "y0": 149500.0,
+   "y1": 158500.0,
+   "floors": 21,
+   "height": 7980.0,
+   "top_z": 21580.0
+  },
+  {
+   "name": "DIST2_Lot_11",
+   "n": 11,
+   "row": 2,
+   "col": 2,
+   "x0": -134500.0,
+   "x1": -125500.0,
+   "y0": 149500.0,
+   "y1": 158500.0,
+   "floors": 23,
+   "height": 8740.0,
+   "top_z": 22340.0
+  },
+  {
+   "name": "DIST2_Lot_12",
+   "n": 12,
+   "row": 2,
+   "col": 3,
+   "x0": -122500.0,
+   "x1": -113500.0,
+   "y0": 149500.0,
+   "y1": 158500.0,
+   "floors": 30,
+   "height": 11400.0,
+   "top_z": 25000.0
+  }
+ ],
+ "streets": [
+  {
+   "name": "DIST2_Street_Ave_1",
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 124000.0,
+   "y1": 160000.0,
+   "z": 13600.0
+  },
+  {
+   "name": "DIST2_Street_Ave_2",
+   "x0": -137500.0,
+   "x1": -134500.0,
+   "y0": 124000.0,
+   "y1": 160000.0,
+   "z": 13600.0
+  },
+  {
+   "name": "DIST2_Street_Ave_3",
+   "x0": -125500.0,
+   "x1": -122500.0,
+   "y0": 124000.0,
+   "y1": 160000.0,
+   "z": 13600.0
+  },
+  {
+   "name": "DIST2_Street_Main",
+   "x0": -160000.0,
+   "x1": -112000.0,
+   "y0": 134500.0,
+   "y1": 137500.0,
+   "z": 13600.0
+  },
+  {
+   "name": "DIST2_Street_Cross",
+   "x0": -160000.0,
+   "x1": -112000.0,
+   "y0": 146500.0,
+   "y1": 149500.0,
+   "z": 13600.0
+  },
+  {
+   "name": "DIST2_Street_Main_Ext",
+   "x0": -190000.0,
+   "x1": -160000.0,
+   "y0": 134500.0,
+   "y1": 137500.0,
+   "z": 13600.0,
+   "note": "street continues west into the distance on fill, 300 m, then fades to the horizon with lamps"
+  }
+ ],
+ "tram": [
+  [
+   -159000.0,
+   136000.0,
+   14600.0
+  ],
+  [
+   -140000.0,
+   136000.0,
+   14600.0
+  ],
+  [
+   -139219.6387119355,
+   136076.85887838708,
+   14600.0
+  ],
+  [
+   -138469.26627053964,
+   136304.48186995485,
+   14600.0
+  ],
+  [
+   -137777.7190679216,
+   136674.12155078983,
+   14600.0
+  ],
+  [
+   -137171.5728752538,
+   137171.5728752538,
+   14600.0
+  ],
+  [
+   -136674.12155078983,
+   137777.7190679216,
+   14600.0
+  ],
+  [
+   -136304.48186995485,
+   138469.26627053964,
+   14600.0
+  ],
+  [
+   -136076.85887838708,
+   139219.6387119355,
+   14600.0
+  ],
+  [
+   -136000.0,
+   140000.0,
+   14600.0
+  ],
+  [
+   -136000.0,
+   159000.0,
+   14600.0
+  ]
+ ],
+ "skybridges": [
+  {
+   "name": "DIST2_Skybridge_L1_01",
+   "a": "DIST2_Lot_01",
+   "b": "DIST2_Lot_02",
+   "floor": 8,
+   "z": 16640.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 131500.0,
+   "y1": 132100.0,
+   "door_a": "DIST2_Lot_01_SkyDoor_F8_E",
+   "door_b": "DIST2_Lot_02_SkyDoor_F8_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_02",
+   "a": "DIST2_Lot_01",
+   "b": "DIST2_Lot_02",
+   "floor": 16,
+   "z": 19680.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 127900.0,
+   "y1": 128500.0,
+   "door_a": "DIST2_Lot_01_SkyDoor_F16_E",
+   "door_b": "DIST2_Lot_02_SkyDoor_F16_W"
+  },
+  {
+   "name": "DIST2_Skybridge_Mid_03",
+   "a": "DIST2_Lot_02",
+   "b": "DIST2_Lot_03",
+   "floor": 12,
+   "z": 18160.0,
+   "x0": -137500.0,
+   "x1": -134500.0,
+   "y0": 129700.0,
+   "y1": 130300.0,
+   "door_a": "DIST2_Lot_02_SkyDoor_F12_E",
+   "door_b": "DIST2_Lot_03_SkyDoor_F12_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L1_04",
+   "a": "DIST2_Lot_03",
+   "b": "DIST2_Lot_04",
+   "floor": 8,
+   "z": 16640.0,
+   "x0": -125500.0,
+   "x1": -122500.0,
+   "y0": 131500.0,
+   "y1": 132100.0,
+   "door_a": "DIST2_Lot_03_SkyDoor_F8_E",
+   "door_b": "DIST2_Lot_04_SkyDoor_F8_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_05",
+   "a": "DIST2_Lot_03",
+   "b": "DIST2_Lot_04",
+   "floor": 16,
+   "z": 19680.0,
+   "x0": -125500.0,
+   "x1": -122500.0,
+   "y0": 127900.0,
+   "y1": 128500.0,
+   "door_a": "DIST2_Lot_03_SkyDoor_F16_E",
+   "door_b": "DIST2_Lot_04_SkyDoor_F16_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L1_06",
+   "a": "DIST2_Lot_05",
+   "b": "DIST2_Lot_06",
+   "floor": 8,
+   "z": 16640.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 143500.0,
+   "y1": 144100.0,
+   "door_a": "DIST2_Lot_05_SkyDoor_F8_E",
+   "door_b": "DIST2_Lot_06_SkyDoor_F8_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_07",
+   "a": "DIST2_Lot_05",
+   "b": "DIST2_Lot_06",
+   "floor": 16,
+   "z": 19680.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 139900.0,
+   "y1": 140500.0,
+   "door_a": "DIST2_Lot_05_SkyDoor_F16_E",
+   "door_b": "DIST2_Lot_06_SkyDoor_F16_W"
+  },
+  {
+   "name": "DIST2_Skybridge_Mid_08",
+   "a": "DIST2_Lot_07",
+   "b": "DIST2_Lot_08",
+   "floor": 12,
+   "z": 18160.0,
+   "x0": -125500.0,
+   "x1": -122500.0,
+   "y0": 141700.0,
+   "y1": 142300.0,
+   "door_a": "DIST2_Lot_07_SkyDoor_F12_E",
+   "door_b": "DIST2_Lot_08_SkyDoor_F12_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L1_09",
+   "a": "DIST2_Lot_09",
+   "b": "DIST2_Lot_10",
+   "floor": 8,
+   "z": 16640.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 155500.0,
+   "y1": 156100.0,
+   "door_a": "DIST2_Lot_09_SkyDoor_F8_E",
+   "door_b": "DIST2_Lot_10_SkyDoor_F8_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_10",
+   "a": "DIST2_Lot_09",
+   "b": "DIST2_Lot_10",
+   "floor": 16,
+   "z": 19680.0,
+   "x0": -149500.0,
+   "x1": -146500.0,
+   "y0": 151900.0,
+   "y1": 152500.0,
+   "door_a": "DIST2_Lot_09_SkyDoor_F16_E",
+   "door_b": "DIST2_Lot_10_SkyDoor_F16_W"
+  },
+  {
+   "name": "DIST2_Skybridge_Mid_11",
+   "a": "DIST2_Lot_10",
+   "b": "DIST2_Lot_11",
+   "floor": 12,
+   "z": 18160.0,
+   "x0": -137500.0,
+   "x1": -134500.0,
+   "y0": 153700.0,
+   "y1": 154300.0,
+   "door_a": "DIST2_Lot_10_SkyDoor_F12_E",
+   "door_b": "DIST2_Lot_11_SkyDoor_F12_W"
+  },
+  {
+   "name": "DIST2_Skybridge_L1_12",
+   "a": "DIST2_Lot_02",
+   "b": "DIST2_Lot_06",
+   "floor": 10,
+   "z": 17400.0,
+   "x0": -140500.0,
+   "x1": -139900.0,
+   "y0": 134500.0,
+   "y1": 137500.0,
+   "door_a": "DIST2_Lot_02_SkyDoor_F10_N",
+   "door_b": "DIST2_Lot_06_SkyDoor_F10_S"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_13",
+   "a": "DIST2_Lot_03",
+   "b": "DIST2_Lot_07",
+   "floor": 14,
+   "z": 18920.0,
+   "x0": -128500.0,
+   "x1": -127900.0,
+   "y0": 134500.0,
+   "y1": 137500.0,
+   "door_a": "DIST2_Lot_03_SkyDoor_F14_N",
+   "door_b": "DIST2_Lot_07_SkyDoor_F14_S"
+  },
+  {
+   "name": "DIST2_Skybridge_L1_14",
+   "a": "DIST2_Lot_06",
+   "b": "DIST2_Lot_10",
+   "floor": 10,
+   "z": 17400.0,
+   "x0": -140500.0,
+   "x1": -139900.0,
+   "y0": 146500.0,
+   "y1": 149500.0,
+   "door_a": "DIST2_Lot_06_SkyDoor_F10_N",
+   "door_b": "DIST2_Lot_10_SkyDoor_F10_S"
+  },
+  {
+   "name": "DIST2_Skybridge_L2_15",
+   "a": "DIST2_Lot_07",
+   "b": "DIST2_Lot_11",
+   "floor": 14,
+   "z": 18920.0,
+   "x0": -128500.0,
+   "x1": -127900.0,
+   "y0": 146500.0,
+   "y1": 149500.0,
+   "door_a": "DIST2_Lot_07_SkyDoor_F14_N",
+   "door_b": "DIST2_Lot_11_SkyDoor_F14_S"
+  }
+ ],
+ "club_stairs": [
+  {
+   "name": "DIST2_ClubStair_01",
+   "lot": "DIST2_Lot_06",
+   "x0": -142400.0,
+   "x1": -141600.0,
+   "y_top": 137500.0,
+   "y_bottom": 138700.0,
+   "z_top": 13600.0,
+   "z_bottom": 13000.0,
+   "entrance": "street door at the stair top on the Main Street sidewalk; club door at the foot"
+  },
+  {
+   "name": "DIST2_ClubStair_02",
+   "lot": "DIST2_Lot_07",
+   "x0": -130400.0,
+   "x1": -129600.0,
+   "y_top": 137500.0,
+   "y_bottom": 138700.0,
+   "z_top": 13600.0,
+   "z_bottom": 13000.0,
+   "entrance": "street door at the stair top on the Main Street sidewalk; club door at the foot"
+  }
+ ],
+ "parking_ramps": [
+  {
+   "name": "DIST2_ParkingRamp_01",
+   "x": -147300.0,
+   "y_top": 124500.0,
+   "dir": "north",
+   "length": 4000.0,
+   "depth": -1200.0
+  },
+  {
+   "name": "DIST2_ParkingRamp_02",
+   "x": -123300.0,
+   "y_top": 124500.0,
+   "dir": "north",
+   "length": 4000.0,
+   "depth": -1200.0
+  },
+  {
+   "name": "DIST2_ParkingRamp_03",
+   "x": -135300.0,
+   "y_top": 159500.0,
+   "dir": "south",
+   "length": 4000.0,
+   "depth": -1200.0
+  }
+ ],
+ "connector": [
+  {
+   "x": -93000.0,
+   "y": 111000.0,
+   "s_m": 0.0,
+   "z": 9300.0
+  },
+  {
+   "x": -105000.0,
+   "y": 111000.0,
+   "s_m": 120.0,
+   "z": 10221.428571428572
+  },
+  {
+   "x": -105000.0,
+   "y": 148000.0,
+   "s_m": 490.0,
+   "z": 13062.5
+  },
+  {
+   "x": -112000.0,
+   "y": 148000.0,
+   "s_m": 560.0,
+   "z": 13600.0
+  }
+ ]
+}
