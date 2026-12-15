@@ -1,6 +1,6 @@
 # actor count per label prefix in the Floor 1 level; written by level_guard.py --update
 Actor	4
-DIST	991
+DIST	1255
 DirectionalLight	1
 ExponentialHeightFog	1
 HLOD	64
