@@ -1,0 +1,4 @@
+materials: 58 own materials ready in /Game/Jobs/twin (rebuild=True); no shared material touched
+removed 0 old TWIN_POD_* actors (nothing else touched)
+instanced 7106 pieces in 236 actors; 0 signs; 0 lights
+twin_a_podium: two podiums, 14 storeys each, roof deck at z 1540 (53 m); counts {'pieces': 7106, 'actors': 236}

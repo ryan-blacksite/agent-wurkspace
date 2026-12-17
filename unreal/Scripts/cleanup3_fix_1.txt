@@ -1,0 +1,191 @@
+cleanup3_fix_1: start 2026-12-15 04:15:46, 30567 labels in the level
+  F47b: lowered 335 cm onto the ground (ground under it -3741..-3705)
+  F57: 1 pieces to remove, 0 not there (already removed or moved)
+  F121: 1 pieces to remove, 0 not there (already removed or moved)
+  F154: 17 pieces to remove, 0 not there (already removed or moved)
+  F155: 17 pieces to remove, 0 not there (already removed or moved)
+  F166: 17 pieces to remove, 0 not there (already removed or moved)
+  F265: 15 pieces to remove, 0 not there (already removed or moved)
+  F273: 15 pieces to remove, 0 not there (already removed or moved)
+  F277: 15 pieces to remove, 0 not there (already removed or moved)
+  F278: 15 pieces to remove, 0 not there (already removed or moved)
+  F283: 15 pieces to remove, 0 not there (already removed or moved)
+  F285: 15 pieces to remove, 0 not there (already removed or moved)
+  F286: 15 pieces to remove, 0 not there (already removed or moved)
+  F574: 14 pieces to remove, 0 not there (already removed or moved)
+  removed bay_coast_coast_house_a (Actor) piece at (-52651, 16601, -2778): F57: coast house hanging over a street, cannot be put down
+  removed bay_coast_coast_house_b (Actor) piece at (-46694, 11642, -3361): F121: coast house hanging over a street, cannot be put down
+  removed vehx_tyre (Actor) piece at (-45347, 12929, -3335): F278: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-45607, 12929, -3335): F278: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-45347, 12771, -3335): F278: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-45607, 12771, -3335): F278: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-49615, 11071, -2971): F286: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-49355, 11071, -2971): F286: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-49615, 11229, -2971): F286: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-49355, 11229, -2971): F286: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 21350, -2174): F277: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 21610, -2174): F277: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 21350, -2174): F277: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 21610, -2174): F277: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 18121, -2783): F273: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 18381, -2783): F273: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 18121, -2783): F273: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 18381, -2783): F273: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 7748, -2895): F285: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-52901, 8008, -2895): F285: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 7748, -2895): F285: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-53059, 8008, -2895): F285: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54759, 7172, -2660): F265: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54759, 6912, -2660): F265: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54601, 7172, -2660): F265: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54601, 6912, -2660): F265: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-42759, 7883, -3585): F283: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-42759, 7623, -3585): F283: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-42601, 7883, -3585): F283: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-42601, 7623, -3585): F283: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54392, 18811, -2176): F574: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54392, 18961, -2176): F574: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54782, -6380, -2903): F166: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54558, -6380, -2903): F166: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54782, -5600, -2903): F166: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-54558, -5600, -2903): F166: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-16878, -17620, -2903): F155: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-17102, -17620, -2903): F155: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-16878, -18400, -2903): F155: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-17102, -18400, -2903): F155: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-18782, -30380, -2903): F154: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-18558, -30380, -2903): F154: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-18782, -29600, -2903): F154: vehicle hanging in the air over another car
+  removed vehx_tyre (Actor) piece at (-18558, -29600, -2903): F154: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-45347, 12929, -3324): F278: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-45607, 12929, -3324): F278: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-45347, 12771, -3324): F278: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-45607, 12771, -3324): F278: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-49615, 11071, -2960): F286: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-49355, 11071, -2960): F286: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-49615, 11229, -2960): F286: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-49355, 11229, -2960): F286: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 21350, -2164): F277: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 21610, -2164): F277: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 21350, -2164): F277: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 21610, -2164): F277: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 18121, -2773): F273: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 18381, -2773): F273: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 18121, -2773): F273: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 18381, -2773): F273: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 7748, -2885): F285: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-52901, 8008, -2885): F285: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 7748, -2885): F285: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-53059, 8008, -2885): F285: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54759, 7172, -2649): F265: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54759, 6912, -2649): F265: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54601, 7172, -2649): F265: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54601, 6912, -2649): F265: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-42759, 7883, -3574): F283: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-42759, 7623, -3574): F283: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-42601, 7883, -3574): F283: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-42601, 7623, -3574): F283: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54392, 18811, -2167): F574: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54392, 18961, -2167): F574: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54782, -6380, -2887): F166: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54558, -6380, -2887): F166: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54782, -5600, -2887): F166: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-54558, -5600, -2887): F166: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-16878, -17620, -2887): F155: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-17102, -17620, -2887): F155: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-16878, -18400, -2887): F155: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-17102, -18400, -2887): F155: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-18782, -30380, -2887): F154: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-18558, -30380, -2887): F154: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-18782, -29600, -2887): F154: vehicle hanging in the air over another car
+  removed vehx_rim (Actor) piece at (-18558, -29600, -2887): F154: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-54670, -6598, -2673): F166: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-54670, -5402, -2693): F166: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-54670, -6040, -2673): F166: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-16990, -17402, -2673): F155: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-16990, -18598, -2693): F155: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-16990, -17960, -2673): F155: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-18670, -30598, -2673): F154: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-18670, -29402, -2693): F154: vehicle hanging in the air over another car
+  removed vehx_bus_glass (Actor) piece at (-18670, -30040, -2673): F154: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-45264, 12892, -3277): F278: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-45264, 12808, -3277): F278: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-49698, 11108, -2913): F286: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-49698, 11192, -2913): F286: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-52938, 21267, -2116): F277: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-53022, 21267, -2116): F277: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-52938, 18038, -2725): F273: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-53022, 18038, -2725): F273: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-52938, 7665, -2837): F285: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-53022, 7665, -2837): F285: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-54722, 7256, -2593): F265: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-54638, 7256, -2593): F265: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-42722, 7966, -3527): F283: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-42638, 7966, -3527): F283: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-54392, 18966, -2084): F574: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-54740, -5399, -2796): F166: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-54600, -5399, -2796): F166: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-16920, -18601, -2796): F155: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-17060, -18601, -2796): F155: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-18740, -29399, -2796): F154: vehicle hanging in the air over another car
+  removed vehx_head (Actor) piece at (-18600, -29399, -2796): F154: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-45691, 12892, -3275): F278: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-45691, 12808, -3275): F278: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-49271, 11108, -2911): F286: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-49271, 11192, -2911): F286: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-52938, 21695, -2114): F277: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-53022, 21695, -2114): F277: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-52938, 18466, -2723): F273: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-53022, 18466, -2723): F273: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-52938, 8092, -2835): F285: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-53022, 8092, -2835): F285: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-54722, 6828, -2590): F265: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-54638, 6828, -2590): F265: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-42722, 7539, -3525): F283: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-42638, 7539, -3525): F283: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-54392, 18804, -2087): F574: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-54740, -6601, -2776): F166: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-54600, -6601, -2776): F166: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-16920, -17399, -2776): F155: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-17060, -17399, -2776): F155: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-18740, -30601, -2776): F154: vehicle hanging in the air over another car
+  removed vehx_tail (Actor) piece at (-18600, -30601, -2776): F154: vehicle hanging in the air over another car
+  removed vehx_bus_body_w (Actor) piece at (-54670, -6000, -2843): F166: vehicle hanging in the air over another car
+  removed vehx_bus_body_w (Actor) piece at (-18670, -30000, -2843): F154: vehicle hanging in the air over another car
+  removed vehx_bus_pod (Actor) piece at (-54670, -6100, -2562): F166: vehicle hanging in the air over another car
+  removed vehx_bus_pod (Actor) piece at (-16990, -17900, -2562): F155: vehicle hanging in the air over another car
+  removed vehx_bus_pod (Actor) piece at (-18670, -30100, -2562): F154: vehicle hanging in the air over another car
+  removed vehx_bus_body_s (Actor) piece at (-16990, -18000, -2843): F155: vehicle hanging in the air over another car
+  removed vehx_trim_suv (Actor) piece at (-54680, 7042, -2640): F265: vehicle hanging in the air over another car
+  removed vehx_body_suv_s (Actor) piece at (-54680, 7042, -2634): F265: vehicle hanging in the air over another car
+  removed vehx_glass_suv (Actor) piece at (-54680, 6991, -2556): F265: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-45477, 12850, -3319): F278: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-49485, 11150, -2955): F286: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-52980, 21480, -2158): F277: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-52980, 18251, -2767): F273: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-52980, 7878, -2879): F285: vehicle hanging in the air over another car
+  removed vehx_trim_sedan (Actor) piece at (-42680, 7753, -3569): F283: vehicle hanging in the air over another car
+  removed vehx_body_sedan_w (Actor) piece at (-52980, 18251, -2761): F273: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-45497, 12850, -3245): F278: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-49465, 11150, -2881): F286: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-52980, 21500, -2084): F277: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-52980, 18271, -2693): F273: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-52980, 7898, -2805): F285: vehicle hanging in the air over another car
+  removed vehx_glass_sedan (Actor) piece at (-42680, 7733, -3495): F283: vehicle hanging in the air over another car
+  removed vehx_body_sedan_s (Actor) piece at (-45477, 12850, -3313): F278: vehicle hanging in the air over another car
+  removed vehx_body_sedan_s (Actor) piece at (-52980, 21480, -2152): F277: vehicle hanging in the air over another car
+  removed vehx_body_sedan_k (Actor) piece at (-49485, 11150, -2949): F286: vehicle hanging in the air over another car
+  removed vehx_body_sedan_k (Actor) piece at (-52980, 7878, -2873): F285: vehicle hanging in the air over another car
+  removed vehx_body_sedan_k (Actor) piece at (-42680, 7753, -3563): F283: vehicle hanging in the air over another car
+  removed vehx_bike_frame (Actor) piece at (-54392, 18952, -2068): F574: vehicle hanging in the air over another car
+  removed vehx_bike_frame (Actor) piece at (-54392, 18954, -2141): F574: vehicle hanging in the air over another car
+  removed vehx_bike_frame (Actor) piece at (-54392, 18886, -2118): F574: vehicle hanging in the air over another car
+  removed vehx_bike_pipe (Actor) piece at (-54378, 18896, -2142): F574: vehicle hanging in the air over another car
+  removed vehx_bike_tank_s (Actor) piece at (-54392, 18914, -2094): F574: vehicle hanging in the air over another car
+  removed vehx_bike_seat (Actor) piece at (-54392, 18854, -2090): F574: vehicle hanging in the air over another car
+  removed vehx_bike_rider (Actor) piece at (-54392, 18861, -2077): F574: vehicle hanging in the air over another car
+  removed vehx_bike_helmet_k (Actor) piece at (-54393, 18864, -2017): F574: vehicle hanging in the air over another car
+cleanup3_fix_1: removed 172 pieces and 0 whole actors, refused 0
+undo list: 172 entries added to C:\Projects\wurkit\bridget\agent-wurkspace\unreal\Scripts\cleanup3_fix_1_removed.json
+undo list: 172 entries added to C:/Projects/wurkit/_runner/cleanup2_removed.json
+cleanup3_fix_1: moved 1, already resting 0, skipped 0, own pieces removed 0 and made 0

@@ -1,0 +1,106 @@
+cleanup3_fix_7: start 2026-12-15 04:15:59, 30441 labels in the level
+  r2rdx_asph_avenue: 950 exact copies to remove
+  r2rdx_asph_cross: 1301 exact copies to remove
+  r2rdx_asph_junction: 25 exact copies to remove
+  r2rdx_asph_ramp_avenue: 7 exact copies to remove
+  r2rdx_asph_ramp_cross: 10 exact copies to remove
+  r2rdx_base_course: 4445 exact copies to remove
+  r2rdx_corner_pad: 72 exact copies to remove
+  r2rdx_drain: 354 exact copies to remove
+  r2rdx_drop_kerb: 170 exact copies to remove
+  r2rdx_drop_ramp_x: 96 exact copies to remove
+  r2rdx_drop_ramp_y: 74 exact copies to remove
+  r2rdx_drop_tactile: 170 exact copies to remove
+  r2rdx_fillet_pad: 2 exact copies to remove
+  r2rdx_kerb: 4105 exact copies to remove
+  r2rdx_kerb_arc: 72 exact copies to remove
+  r2rdx_kerb_back: 4445 exact copies to remove
+  r2rdx_kerb_fillet: 2 exact copies to remove
+  r2rdx_kerb_free: 29 exact copies to remove
+  r2rdx_manhole: 88 exact copies to remove
+  r2rdx_paint_white: 9249 exact copies to remove
+  r2rdx_paint_yellow: 3822 exact copies to remove
+  r2rdx_retaining: 2407 exact copies to remove
+  r2rdx_walk_x: 2395 exact copies to remove
+  r2rdx_walk_y: 1710 exact copies to remove
+  bay_shore_posts: 1 exact copies to remove
+  bldk_bs3_railpost: 4 exact copies to remove
+  bldk_cs2_pilaster: 10 exact copies to remove
+  bldk_cs2_railpost: 4 exact copies to remove
+  bldk_cs2_shopwall: 10 exact copies to remove
+  bldk_cs3_railpost: 4 exact copies to remove
+  hnbx_rail_post_steel_SM_HNBX_Drum: 4 exact copies to remove
+  mktx_hall_purlin_dark_metal_Cube: 1 exact copies to remove
+  wlnx_cw_mullion_light_metal_Cube: 20 exact copies to remove
+  wlnx_cw_pane_hotel_glass_Cube: 48 exact copies to remove
+  wlnx_cw_pane_window_lit_Cube: 9 exact copies to remove
+  wlnx_cw_transom_light_metal_Cube: 30 exact copies to remove
+  wallx_coping (twin of ncanx_wall_coping): 431 exact copies to remove
+  wallx_stones0 (twin of ncanx_wall_stones0): 621 exact copies to remove
+  wallx_stones1 (twin of ncanx_wall_stones1): 635 exact copies to remove
+  wallx_stones2 (twin of ncanx_wall_stones2): 674 exact copies to remove
+  wallx_stones3 (twin of ncanx_wall_stones3): 637 exact copies to remove
+  wallx_stones4 (twin of ncanx_wall_stones4): 637 exact copies to remove
+  wallx_stones5 (twin of ncanx_wall_stones5): 619 exact copies to remove
+  wallx_stones6 (twin of ncanx_wall_stones6): 208 exact copies to remove
+  wallx_stones7 (twin of ncanx_wall_stones7): 205 exact copies to remove
+  duplicates: 40812 exact copies to remove
+  removed 950 pieces of r2rdx_asph_avenue (Actor), x -101830..-17830, y -94386..82389: exact copy of a r2rdx_asph_avenue piece at the same spot
+  removed 1301 pieces of r2rdx_asph_cross (Actor), x -106690..-7467, y -96000..84000: exact copy of a r2rdx_asph_cross piece at the same spot
+  removed 25 pieces of r2rdx_asph_junction (Actor), x -101830..-17830, y -95762..83762: exact copy of a r2rdx_asph_junction piece at the same spot
+  removed 7 pieces of r2rdx_asph_ramp_avenue (Actor), x -77830..-17830, y -73590..61590: exact copy of a r2rdx_asph_ramp_avenue piece at the same spot
+  removed 10 pieces of r2rdx_asph_ramp_cross (Actor), x -91419..-91417, y -72000..60000: exact copy of a r2rdx_asph_ramp_cross piece at the same spot
+  removed 4445 pieces of r2rdx_base_course (Actor), x -106690..-7469, y -97485..85485: exact copy of a r2rdx_base_course piece at the same spot
+  removed 72 pieces of r2rdx_corner_pad (Actor), x -103092..-16568, y -94738..82738: exact copy of a r2rdx_corner_pad piece at the same spot
+  removed 354 pieces of r2rdx_drain (Actor), x -105300..-8830, y -96980..84980: exact copy of a r2rdx_drain piece at the same spot
+  removed 170 pieces of r2rdx_drop_kerb (Actor), x -103779..-15880, y -96992..84992: exact copy of a r2rdx_drop_kerb piece at the same spot
+  removed 96 pieces of r2rdx_drop_ramp_x (Actor), x -103779..-15880, y -97248..85248: exact copy of a r2rdx_drop_ramp_x piece at the same spot
+  removed 74 pieces of r2rdx_drop_ramp_y (Actor), x -103078..-16582, y -94051..82051: exact copy of a r2rdx_drop_ramp_y piece at the same spot
+  removed 170 pieces of r2rdx_drop_tactile (Actor), x -103779..-15879, y -97065..85065: exact copy of a r2rdx_drop_tactile piece at the same spot
+  removed 2 pieces of r2rdx_fillet_pad (Actor), x -78542..-54542, y 84712..84712: exact copy of a r2rdx_fillet_pad piece at the same spot
+  removed 4105 pieces of r2rdx_kerb (Actor), x -106690..-7470, y -96992..84992: exact copy of a r2rdx_kerb piece at the same spot
+  removed 72 pieces of r2rdx_kerb_arc (Actor), x -103060..-16600, y -94770..82770: exact copy of a r2rdx_kerb_arc piece at the same spot
+  removed 4445 pieces of r2rdx_kerb_back (Actor), x -106690..-7466, y -97012..85012: exact copy of a r2rdx_kerb_back piece at the same spot
+  removed 2 pieces of r2rdx_kerb_fillet (Actor), x -78542..-54542, y 84712..84712: exact copy of a r2rdx_kerb_fillet piece at the same spot
+  removed 29 pieces of r2rdx_kerb_free (Actor), x -106768..-7392, y -96000..84000: exact copy of a r2rdx_kerb_free piece at the same spot
+  removed 88 pieces of r2rdx_manhole (Actor), x -105230..-11680, y -96562..83812: exact copy of a r2rdx_manhole piece at the same spot
+  removed 9249 pieces of r2rdx_paint_white (Actor), x -106155..-8005, y -96859..84859: exact copy of a r2rdx_paint_white piece at the same spot
+  removed 3822 pieces of r2rdx_paint_yellow (Actor), x -106155..-8005, y -96020..84020: exact copy of a r2rdx_paint_yellow piece at the same spot
+  removed 2407 pieces of r2rdx_retaining (Actor), x -106690..-7467, y -97485..85485: exact copy of a r2rdx_retaining piece at the same spot
+  removed 2395 pieces of r2rdx_walk_x (Actor), x -106690..-7466, y -97248..85248: exact copy of a r2rdx_walk_x piece at the same spot
+  removed 1710 pieces of r2rdx_walk_y (Actor), x -103078..-16582, y -94463..84000: exact copy of a r2rdx_walk_y piece at the same spot
+  removed 1 pieces of bay_shore_posts (Actor), x 6485..6485, y 6485..6485: exact copy of a bay_shore_posts piece at the same spot
+  removed 4 pieces of bldk_bs3_railpost (Actor), x -26270..-21390, y -31940..-28660: exact copy of a bldk_bs3_railpost piece at the same spot
+  removed 10 pieces of bldk_cs2_pilaster (Actor), x -38837..-33823, y -21507..-14493: exact copy of a bldk_cs2_pilaster piece at the same spot
+  removed 4 pieces of bldk_cs2_railpost (Actor), x -38770..-33990, y -21440..-14560: exact copy of a bldk_cs2_railpost piece at the same spot
+  removed 10 pieces of bldk_cs2_shopwall (Actor), x -38370..-34290, y -21040..-14960: exact copy of a bldk_cs2_shopwall piece at the same spot
+  removed 4 pieces of bldk_cs3_railpost (Actor), x -37070..-34490, y -32140..-27860: exact copy of a bldk_cs3_railpost piece at the same spot
+  removed 4 pieces of hnbx_rail_post_steel_SM_HNBX_Drum (Actor), x -72700..-69460, y -55670..-53230: exact copy of a hnbx_rail_post_steel_SM_HNBX_Drum piece at the same spot
+  removed 1 pieces of mktx_hall_purlin_dark_metal_Cube (Actor), x 36170..36170, y -65100..-65100: exact copy of a mktx_hall_purlin_dark_metal_Cube piece at the same spot
+  removed 20 pieces of wlnx_cw_mullion_light_metal_Cube (Actor), x -26364..-11930, y 64500..78934: exact copy of a wlnx_cw_mullion_light_metal_Cube piece at the same spot
+  removed 48 pieces of wlnx_cw_pane_hotel_glass_Cube (Actor), x -26359..-12105, y 64675..78929: exact copy of a wlnx_cw_pane_hotel_glass_Cube piece at the same spot
+  removed 9 pieces of wlnx_cw_pane_window_lit_Cube (Actor), x -26359..-12105, y 65025..75471: exact copy of a wlnx_cw_pane_window_lit_Cube piece at the same spot
+  removed 30 pieces of wlnx_cw_transom_light_metal_Cube (Actor), x -26363..-12630, y 65200..78933: exact copy of a wlnx_cw_transom_light_metal_Cube piece at the same spot
+  removed 431 pieces of wallx_coping (Actor), x -3909..39982, y -9866..39982: exact copy of a ncanx_wall_coping piece at the same spot
+  removed 621 pieces of wallx_stones0 (Actor), x 6515..40045, y -8996..12395: exact copy of a ncanx_wall_stones0 piece at the same spot
+  removed 635 pieces of wallx_stones1 (Actor), x 6514..40155, y -9011..12402: exact copy of a ncanx_wall_stones1 piece at the same spot
+  removed 674 pieces of wallx_stones2 (Actor), x 6516..39933, y -9007..12403: exact copy of a ncanx_wall_stones2 piece at the same spot
+  removed 637 pieces of wallx_stones3 (Actor), x 6516..39801, y -9013..12392: exact copy of a ncanx_wall_stones3 piece at the same spot
+  removed 637 pieces of wallx_stones4 (Actor), x 6519..40097, y -9001..12389: exact copy of a ncanx_wall_stones4 piece at the same spot
+  removed 619 pieces of wallx_stones5 (Actor), x 6519..40211, y -9028..12396: exact copy of a ncanx_wall_stones5 piece at the same spot
+  removed 208 pieces of wallx_stones6 (Actor), x 6517..39997, y -8923..12391: exact copy of a ncanx_wall_stones6 piece at the same spot
+  removed 205 pieces of wallx_stones7 (Actor), x 6517..40171, y -9010..12397: exact copy of a ncanx_wall_stones7 piece at the same spot
+  r2rdx_asph_junction: nothing left in it, empty actor removed
+  r2rdx_asph_ramp_avenue: nothing left in it, empty actor removed
+  r2rdx_corner_pad: nothing left in it, empty actor removed
+  r2rdx_drop_kerb: nothing left in it, empty actor removed
+  r2rdx_drop_ramp_x: nothing left in it, empty actor removed
+  r2rdx_drop_ramp_y: nothing left in it, empty actor removed
+  r2rdx_drop_tactile: nothing left in it, empty actor removed
+  r2rdx_fillet_pad: nothing left in it, empty actor removed
+  r2rdx_kerb_arc: nothing left in it, empty actor removed
+  r2rdx_kerb_fillet: nothing left in it, empty actor removed
+cleanup3_fix_7: removed 40812 pieces and 10 whole actors, refused 0
+undo list: 40812 entries added to C:\Projects\wurkit\bridget\agent-wurkspace\unreal\Scripts\cleanup3_fix_7_removed.json
+undo list: 40812 entries added to C:/Projects/wurkit/_runner/cleanup2_removed.json
+cleanup3_fix_7: moved 0, already resting 0, skipped 0, own pieces removed 0 and made 0
