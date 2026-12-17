@@ -1,0 +1,19 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Launch",
+  "Description": "Starts the visitor at a named spot in the office when the game is opened from a link, for example wurkitoffice://enter?spawn=ceo-desk from the chat dashboard. Spots are actors tagged WurkitSpawn plus their name.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "WurkitLaunch",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
