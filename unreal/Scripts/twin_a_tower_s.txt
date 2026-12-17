@@ -1,0 +1,5 @@
+materials: 58 own materials ready in /Game/Jobs/twin (rebuild=False); no shared material touched
+removed 0 old TWIN_TWS_* actors (nothing else touched)
+tower S: storeys 18-68 on a 3-storey shoulder; flat roof at z 22060 (258 m above the street)
+instanced 4934 pieces in 126 actors; 0 signs; 0 lights
+twin_a_tower_s: done; counts {'pieces': 4934, 'actors': 126}

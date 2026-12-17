@@ -1,0 +1,24 @@
+"""twin_b_mid: one small piece of Ryan's twin towers.
+
+Ryan (Dec 15, after the one-script podium crashed the GPU twice): "Rebuild towers in pieces."
+
+Builds: the mid skybridge at storey 25.
+
+Label prefix TWIN_BMID_ (on start it destroys only the actors with that prefix), folder City/Twin/Bridges/Mid.
+Same geometry and look as the earlier big scripts: twin_parts.py replays their builders and keeps this slice.
+It only loads the twin materials (run twin_m_materials first). Logs its piece count. Nothing is saved.
+Run it after: twin_b_mall.
+
+Run:  py "Scripts/twin_b_mid.py"     Log: twin_b_mid.txt
+"""
+import importlib
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import twin_parts as TP  # noqa: E402
+importlib.reload(TP)
+
+TP.run_part(__file__)

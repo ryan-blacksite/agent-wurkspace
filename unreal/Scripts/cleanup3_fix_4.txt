@@ -1,0 +1,944 @@
+cleanup3_fix_4: start 2026-12-15 04:15:49, 30537 labels in the level
+  promenade: 368 pieces and 0 whole actors to remove
+  taxi stop 4: 557 pieces and 11 whole actors to remove
+  removed promx_bin (Actor) piece at (32876, 39938, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (32819, 39885, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (35393, 38042, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (35368, 37968, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (31627, 37964, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (31584, 37900, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (28618, 41693, -3808): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (28571, 41630, -3823): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (34067, 35911, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_bin (Actor) piece at (34017, 35851, -4547): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (32223, 39577, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (31946, 39871, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (34946, 37468, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (34402, 37650, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (31970, 36860, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (31440, 37219, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (28060, 41271, -3797): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (27725, 41524, -3748): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (33446, 35489, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_planter (Actor) piece at (33090, 35788, -4544): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (31901, 39551, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (34594, 37321, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (31564, 36831, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (27723, 41173, -3794): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (27741, 41197, -3777): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_steps (Actor) piece at (33106, 35446, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27796, 41119, -3963): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27651, 41230, -3963): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27724, 41175, -3963): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27742, 41198, -3961): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (31979, 39515, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (31869, 39631, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (34680, 37325, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (34528, 37376, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (31648, 36813, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (31515, 36902, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27824, 41174, -3802): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27696, 41271, -3801): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28124, 40945, -3937): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28057, 40996, -3909): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27990, 41047, -3880): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27923, 41097, -3853): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27856, 41148, -3827): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27590, 41350, -3801): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27519, 41403, -3781): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27449, 41456, -3759): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27379, 41510, -3724): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (27308, 41563, -3693): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28881, 41849, -3938): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28834, 41788, -3950): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28784, 41722, -3963): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28744, 41669, -3969): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28725, 41644, -3972): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28695, 41604, -3983): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28656, 41553, -3990): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28633, 41523, -3994): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28602, 41482, -4002): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28556, 41420, -4006): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28509, 41359, -4011): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28463, 41298, -4015): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28422, 41244, -4019): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28399, 41214, -4020): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28371, 41176, -4024): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28324, 41115, -4029): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28279, 41055, -4034): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28233, 40994, -4038): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (28184, 40930, -4043): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (33188, 35418, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stonefoot (Actor) piece at (33065, 35521, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33083, 40144, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33017, 40214, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32951, 40284, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32885, 40355, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32818, 40425, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32752, 40495, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32686, 40566, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32619, 40636, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32553, 40706, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32487, 40777, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33121, 40074, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33051, 40008, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32982, 39943, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32912, 39877, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32842, 39811, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32772, 39745, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32702, 39679, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32632, 39613, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32562, 39547, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32493, 39482, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32423, 39416, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32353, 39350, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32283, 39284, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32420, 40818, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32350, 40753, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32280, 40687, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32210, 40621, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32140, 40555, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32070, 40489, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32001, 40423, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31931, 40358, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31861, 40292, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31791, 40226, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31721, 40160, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31651, 40094, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31581, 40028, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35479, 38321, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35388, 38351, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35297, 38382, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35206, 38413, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35115, 38443, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35024, 38474, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34932, 38504, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34841, 38535, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34750, 38565, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34659, 38596, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34568, 38626, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34477, 38657, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34386, 38687, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35545, 38279, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35516, 38191, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35486, 38102, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35457, 38014, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35427, 37926, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35398, 37837, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35368, 37749, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35338, 37661, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35309, 37572, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35279, 37484, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35250, 37396, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35220, 37307, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (35190, 37219, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34307, 38694, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34278, 38606, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34248, 38517, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34219, 38429, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34189, 38341, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34159, 38252, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34130, 38164, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34100, 38075, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34071, 37987, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34041, 37899, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34012, 37810, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33982, 37722, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33952, 37634, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32842, 37493, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32762, 37547, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32681, 37602, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32601, 37656, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32521, 37711, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32440, 37765, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32360, 37820, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32279, 37875, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32199, 37929, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32119, 37984, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32038, 38038, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31958, 38093, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31878, 38147, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31797, 38202, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32894, 37433, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32840, 37354, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32787, 37275, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32733, 37195, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32679, 37116, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32625, 37037, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32571, 36957, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32517, 36878, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32464, 36799, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32410, 36719, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32356, 36640, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32302, 36561, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32248, 36481, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31723, 38228, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31669, 38149, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31615, 38070, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31561, 37990, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31507, 37911, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31453, 37832, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31400, 37752, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31346, 37673, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31292, 37594, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31238, 37514, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31184, 37435, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31130, 37356, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (31077, 37276, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28788, 41930, -3806): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28709, 41990, -3796): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28630, 42050, -3796): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28837, 41866, -3831): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28776, 41786, -3846): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28716, 41707, -3862): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28656, 41627, -3875): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28595, 41547, -3889): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28535, 41468, -3895): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28475, 41388, -3900): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28415, 41309, -3907): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28354, 41229, -3913): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28294, 41150, -3919): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28234, 41070, -3925): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (28173, 40990, -3931): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34250, 36139, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34176, 36201, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34101, 36264, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34027, 36326, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33953, 36389, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33878, 36451, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33804, 36513, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33730, 36576, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33655, 36638, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33581, 36701, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33507, 36763, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34296, 36074, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34234, 36001, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34172, 35927, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34111, 35854, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (34049, 35780, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33987, 35707, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33925, 35633, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33864, 35560, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33802, 35486, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33740, 35413, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33678, 35339, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33617, 35266, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33555, 35192, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33435, 36797, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33374, 36723, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33312, 36650, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33250, 36576, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33188, 36503, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33127, 36429, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33065, 36356, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (33003, 36282, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32941, 36209, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32880, 36135, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32818, 36062, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32756, 35988, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_hedge_base (Actor) piece at (32694, 35915, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31902, 39552, -4630): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34594, 37322, -4630): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31565, 36833, -4630): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27796, 41119, -3880): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27651, 41230, -3880): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27724, 41175, -3909): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27742, 41198, -3892): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33107, 35447, -4630): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31979, 39515, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31869, 39631, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32229, 39248, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32173, 39307, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32118, 39366, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32062, 39425, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32006, 39484, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31839, 39662, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31780, 39724, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31721, 39787, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31662, 39850, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31603, 39912, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31544, 39975, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34680, 37325, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34528, 37376, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (35156, 37165, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (35069, 37194, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34982, 37223, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34896, 37252, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34809, 37281, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34723, 37310, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34483, 37390, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34394, 37420, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34305, 37450, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34216, 37479, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34127, 37509, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (34038, 37539, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33949, 37569, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31648, 36813, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31515, 36902, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32200, 36436, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32127, 36487, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32053, 36537, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31979, 36587, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31905, 36637, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31832, 36687, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31758, 36737, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31684, 36787, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31479, 36926, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31408, 36974, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31337, 37023, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31265, 37071, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31194, 37119, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31123, 37168, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (31052, 37216, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27824, 41174, -3797): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27696, 41271, -3796): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28124, 40945, -3927): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28057, 40996, -3898): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27990, 41047, -3871): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27923, 41097, -3845): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27856, 41148, -3820): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27660, 41297, -3801): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (27590, 41350, -3799): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28881, 41849, -3909): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28834, 41788, -3920): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28784, 41722, -3932): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28744, 41669, -3945): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28725, 41644, -3951): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28695, 41604, -3954): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28656, 41553, -3965): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28633, 41523, -3972): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28602, 41482, -3976): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28556, 41420, -3984): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28509, 41359, -3988): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28463, 41298, -3993): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28422, 41244, -3997): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28399, 41214, -4001): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28371, 41176, -4002): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28324, 41115, -4006): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28279, 41055, -4011): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28233, 40994, -4016): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (28184, 40930, -4020): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33188, 35418, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33065, 35521, -4567): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33502, 35153, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33432, 35212, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33362, 35271, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33292, 35330, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33222, 35388, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (33028, 35551, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32956, 35612, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32884, 35672, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32811, 35733, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32739, 35794, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_garden_stone (Actor) piece at (32667, 35855, -4572): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_house_a4_hip (Actor) piece at (34812, 37971, -4800): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_house_a0_hip (Actor) piece at (33551, 35976, -4800): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_house_a0 (Actor) piece at (28146, 41732, -4023): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_glass (Actor) piece at (35703, 37428, -4458): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_glass (Actor) piece at (28723, 41006, -4021): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_glass (Actor) piece at (34122, 35215, -4458): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (35676, 37596, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (35594, 37349, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (35826, 37545, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (35743, 37299, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (28748, 41180, -4087): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (28591, 40973, -4101): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (28874, 41085, -4100): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (28717, 40878, -4114): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (34158, 35380, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (33991, 35181, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (34279, 35279, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_tyre (Actor) piece at (34112, 35080, -4548): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_body_k (Actor) piece at (28734, 41024, -4095): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_house_a3_hip_plain (Actor) piece at (31959, 37413, -4800): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_trim (Actor) piece at (35710, 37447, -4532): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_trim (Actor) piece at (28734, 41026, -4101): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_trim (Actor) piece at (34135, 35230, -4532): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_body_s (Actor) piece at (35710, 37447, -4526): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (35676, 37596, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (35594, 37349, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (35826, 37545, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (35743, 37299, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (28748, 41180, -4076): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (28591, 40973, -4090): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (28874, 41085, -4089): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (28717, 40878, -4103): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (34158, 35380, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (33991, 35181, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (34279, 35279, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_rim (Actor) piece at (34112, 35080, -4537): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_car_body_w (Actor) piece at (34135, 35230, -4526): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed promx_house_a0_hip_plain (Actor) piece at (32405, 40026, -4800): promenade: old promenade piece left at sea-floor height, in the water or under the regraded shore
+  removed pwtx_life_cabinet_lid (Actor) piece at (43406, 21946, -3616): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet_lid (Actor) piece at (41613, 20442, -3616): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (43356, 21392, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (43441, 21463, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (43542, 21548, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (42437, 20621, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (42521, 20692, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender_line (Actor) piece at (42623, 20776, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (43150, 22189, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (43600, 21653, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (42284, 21463, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (42734, 20926, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (41419, 20736, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_wet (Actor) piece at (41869, 20200, -3765): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bin_body (Actor) piece at (43392, 21511, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_table_stem (Actor) piece at (42356, 21066, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_shrub (Actor) piece at (42837, 21878, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_shrub (Actor) piece at (42607, 21685, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (43149, 22237, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42919, 22044, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42521, 21710, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42061, 21324, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (41663, 20990, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (41433, 20797, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (43662, 21656, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (43479, 21502, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (43172, 21245, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42835, 20962, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42498, 20679, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (42161, 20396, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender_rope (Actor) piece at (41931, 20203, -3704): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bin_lid (Actor) piece at (43392, 21511, -3643): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_seat (Actor) piece at (42260, 21181, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_seat (Actor) piece at (42453, 20951, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_starboard (Actor) piece at (43218, 21249, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_starboard (Actor) piece at (42299, 20477, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_band (Actor) piece at (43197, 22210, -3635): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_band (Actor) piece at (43629, 21695, -3635): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_band (Actor) piece at (41389, 20693, -3635): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_band (Actor) piece at (41821, 20179, -3635): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_deck (Actor) piece at (43347, 21129, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_deck (Actor) piece at (42428, 20358, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_panel (Actor) piece at (43314, 21869, -3485): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_bottom (Actor) piece at (43376, 21153, -3771): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_bottom (Actor) piece at (42457, 20382, -3771): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (43150, 22189, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (43600, 21653, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (42284, 21463, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (42734, 20926, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (41419, 20736, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap (Actor) piece at (41869, 20200, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen (Actor) piece at (43381, 21158, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen (Actor) piece at (42462, 20386, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_bench (Actor) piece at (41795, 20739, -3663): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign (Actor) piece at (43625, 21363, -3459): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign (Actor) piece at (42706, 20591, -3459): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_roof (Actor) piece at (43596, 21338, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_roof (Actor) piece at (42677, 20567, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_roof (Actor) piece at (42356, 21066, -3457): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42962, 20759, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42962, 20759, -3579): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43043, 20747, -3614): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43043, 20747, -3584): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43142, 20775, -3621): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43142, 20775, -3591): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43240, 20830, -3627): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43240, 20830, -3597): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43327, 20897, -3631): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43327, 20897, -3601): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43411, 20968, -3634): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43411, 20968, -3604): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42915, 20814, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42915, 20814, -3579): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42918, 20896, -3614): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42918, 20896, -3584): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42963, 20989, -3621): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42963, 20989, -3591): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43033, 21075, -3627): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43033, 21075, -3597): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43115, 21150, -3631): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43115, 21150, -3601): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43199, 21220, -3634): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (43199, 21220, -3604): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42042, 19988, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42042, 19988, -3579): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42124, 19976, -3614): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42124, 19976, -3584): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42223, 20004, -3621): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42223, 20004, -3591): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42320, 20058, -3627): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42320, 20058, -3597): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42408, 20126, -3631): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42408, 20126, -3601): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42492, 20196, -3634): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42492, 20196, -3604): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (41996, 20043, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (41996, 20043, -3579): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (41999, 20125, -3614): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (41999, 20125, -3584): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42043, 20217, -3621): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42043, 20217, -3591): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42114, 20304, -3627): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42114, 20304, -3597): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42195, 20378, -3631): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42195, 20378, -3601): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42280, 20449, -3634): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail (Actor) piece at (42280, 20449, -3604): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet (Actor) piece at (43406, 21946, -3671): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet (Actor) piece at (41613, 20442, -3671): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_screen (Actor) piece at (41887, 20552, -3593): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rub_strake (Actor) piece at (43430, 21967, -3741): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rub_strake (Actor) piece at (41589, 20422, -3741): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rub_strake (Actor) piece at (42264, 21487, -3741): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rub_strake (Actor) piece at (42755, 20902, -3741): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42872, 21904, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42820, 21860, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42824, 21908, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42868, 21856, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42643, 21711, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42590, 21667, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42595, 21715, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_coping (Actor) piece at (42638, 21663, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (42379, 21444, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (42732, 21022, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (42179, 21277, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (42533, 20855, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (41980, 21109, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Bay_BoatWhite (Actor) piece at (42334, 20688, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_frame (Actor) piece at (43244, 21944, -3489): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_frame (Actor) piece at (43376, 21788, -3489): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_frame (Actor) piece at (43310, 21866, -3489): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_frame (Actor) piece at (43310, 21866, -3389): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Bay_Trim (Actor) piece at (42584, 21257, -3463): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Bay_Trim (Actor) piece at (42128, 20874, -3463): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Bay_Trim (Actor) piece at (42165, 21294, -3463): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Bay_Trim (Actor) piece at (42548, 20838, -3463): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (42379, 21444, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (42732, 21022, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (42179, 21277, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (42533, 20855, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (41980, 21109, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_foot (Actor) piece at (42334, 20688, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (43133, 22193, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42904, 22000, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42505, 21666, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42046, 21280, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (41647, 20946, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (41417, 20753, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (43617, 21648, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (43433, 21494, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (43126, 21237, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42789, 20954, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42452, 20671, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (42115, 20388, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_base (Actor) piece at (41885, 20196, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_screen_frame (Actor) piece at (41888, 20550, -3596): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_fire_cabinet (Actor) piece at (41914, 20504, -3665): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_soil (Actor) piece at (42846, 21882, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_soil (Actor) piece at (42617, 21689, -3657): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_stern (Actor) piece at (43756, 21472, -3650): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_stern (Actor) piece at (42837, 20701, -3650): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_port (Actor) piece at (43442, 20982, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_nav_port (Actor) piece at (42523, 20210, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (43686, 21414, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (43535, 21287, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (43628, 21365, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (42767, 20642, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (42616, 20516, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_back (Actor) piece at (42708, 20593, -3622): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_plinth (Actor) piece at (41874, 20661, -3706): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_console (Actor) piece at (43415, 21186, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_console (Actor) piece at (42495, 20415, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_bench_leg (Actor) piece at (41864, 20797, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_bench_leg (Actor) piece at (41726, 20681, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard (Actor) piece at (43197, 22210, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard (Actor) piece at (43629, 21695, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard (Actor) piece at (41389, 20693, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard (Actor) piece at (41821, 20179, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43691, 21418, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43720, 21442, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43501, 21259, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43530, 21283, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43594, 21336, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (43623, 21361, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42771, 20646, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42801, 20671, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42582, 20487, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42611, 20512, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42675, 20565, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_leg (Actor) piece at (42704, 20589, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_pole (Actor) piece at (41875, 21080, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_pole (Actor) piece at (42286, 20589, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_post (Actor) piece at (43047, 22079, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_post (Actor) piece at (42968, 21146, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_post (Actor) piece at (42493, 20747, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_ceiling (Actor) piece at (41874, 20661, -3481): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (42273, 21476, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (42286, 21461, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (43205, 21299, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (43193, 21313, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (42286, 20528, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step (Actor) piece at (42273, 20542, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bin_mouth (Actor) piece at (43392, 21511, -3642): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_led (Actor) piece at (43310, 21866, -3491): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_led (Actor) piece at (42266, 21484, -3721): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_led (Actor) piece at (42752, 20905, -3721): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_flag_pole (Actor) piece at (43743, 21462, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_flag_pole (Actor) piece at (42824, 20690, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_grab (Actor) piece at (43255, 21239, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_grab (Actor) piece at (42336, 20468, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (43737, 21255, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (43538, 21492, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (43543, 21294, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (43733, 21453, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (42818, 20483, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (42619, 20720, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (42624, 20523, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole_edge (Actor) piece at (42813, 20681, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (42755, 21866, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (42896, 21983, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43036, 22101, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41806, 21069, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41665, 20951, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41525, 20833, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43177, 22219, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43268, 22110, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43360, 22001, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43451, 21892, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43543, 21783, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (43634, 21674, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41384, 20715, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41476, 20606, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41567, 20497, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41659, 20388, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41750, 20279, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_post (Actor) piece at (41842, 20170, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_shelf (Actor) piece at (42009, 20608, -3537): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_handle (Actor) piece at (42065, 20783, -3615): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (43705, 21430, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (43516, 21271, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (43608, 21349, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (42786, 20659, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (42596, 20499, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_cushion (Actor) piece at (42689, 20577, -3629): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43129, 22199, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43138, 22188, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42899, 22006, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42908, 21995, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42501, 21671, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42510, 21661, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42041, 21286, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42050, 21275, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41643, 20952, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41652, 20941, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41413, 20759, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41422, 20748, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43621, 21643, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43612, 21654, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43437, 21489, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43428, 21499, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43131, 21232, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (43122, 21242, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42794, 20949, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42785, 20959, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42457, 20666, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42448, 20677, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42120, 20383, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (42111, 20394, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41890, 20190, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_horn (Actor) piece at (41881, 20201, -3703): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (42966, 22042, -3652): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (42966, 22042, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (41595, 20892, -3652): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (41595, 20892, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (43406, 21946, -3652): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (43406, 21946, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (41613, 20442, -3652): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail (Actor) piece at (41613, 20442, -3606): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_door (Actor) piece at (42045, 20804, -3695): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_cove (Actor) piece at (42066, 20822, -3480): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_cove (Actor) piece at (41681, 20500, -3480): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_cove (Actor) piece at (41764, 20792, -3480): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_cove (Actor) piece at (41983, 20530, -3480): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_base (Actor) piece at (43269, 21923, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_base (Actor) piece at (43359, 21816, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_palm_soil (Actor) piece at (41700, 20868, -3664): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_palm_soil (Actor) piece at (42047, 20454, -3664): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (43254, 21819, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (42956, 21569, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (42658, 21319, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (42361, 21069, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (42063, 20820, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_field (Actor) piece at (41764, 20569, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (43150, 22189, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (43600, 21653, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (42284, 21463, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (42734, 20926, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (41419, 20736, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_cap_top (Actor) piece at (41869, 20200, -3594): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_moor_line (Actor) piece at (43399, 21420, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_moor_line (Actor) piece at (43601, 21589, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_moor_line (Actor) piece at (42450, 20623, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_moor_line (Actor) piece at (42559, 20715, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (43150, 22189, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (43600, 21653, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (42284, 21463, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (42734, 20926, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (41419, 20736, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile_collar (Actor) piece at (41869, 20200, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_globe (Actor) piece at (41875, 21080, -3394): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_globe (Actor) piece at (42286, 20589, -3394): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_face (Actor) piece at (43624, 21364, -3449): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_face (Actor) piece at (42705, 20593, -3449): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_socket (Actor) piece at (43045, 22077, -3686): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_socket (Actor) piece at (42966, 21144, -3686): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_socket (Actor) piece at (42491, 20746, -3686): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_round_planter (Actor) piece at (41700, 20868, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_round_planter (Actor) piece at (42047, 20454, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_table_foot (Actor) piece at (42356, 21066, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_fire_cabinet_face (Actor) piece at (41919, 20498, -3661): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_table_top (Actor) piece at (42356, 21066, -3665): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen_post (Actor) piece at (43417, 21123, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen_post (Actor) piece at (43353, 21199, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen_post (Actor) piece at (42498, 20352, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_screen_post (Actor) piece at (42434, 20428, -3609): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_post (Actor) piece at (43269, 21923, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pylon_post (Actor) piece at (43359, 21816, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42997, 20742, -3640): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43089, 20752, -3646): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43194, 20798, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43285, 20862, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43369, 20932, -3663): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43453, 21003, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42905, 20852, -3640): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42931, 20941, -3646): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42994, 21036, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43073, 21114, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43157, 21185, -3663): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (43241, 21256, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42078, 19971, -3640): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42170, 19981, -3646): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42275, 20027, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42365, 20090, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42450, 20161, -3663): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42534, 20232, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (41986, 20081, -3640): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42012, 20169, -3646): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42075, 20265, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42153, 20343, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42238, 20414, -3663): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_rail_post (Actor) piece at (42322, 20484, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_joint (Actor) piece at (43105, 21694, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_joint (Actor) piece at (42807, 21444, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_joint (Actor) piece at (42509, 21194, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_joint (Actor) piece at (42212, 20945, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_joint (Actor) piece at (41914, 20695, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_cap (Actor) piece at (43197, 22210, -3617): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_cap (Actor) piece at (43629, 21695, -3617): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_cap (Actor) piece at (41389, 20693, -3617): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bollard_cap (Actor) piece at (41821, 20179, -3617): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step_nose (Actor) piece at (42266, 21484, -3675): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step_nose (Actor) piece at (43212, 21291, -3675): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_step_nose (Actor) piece at (42293, 20519, -3675): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bin_band (Actor) piece at (43392, 21511, -3649): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (43705, 21430, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (43516, 21271, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (43608, 21349, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (42786, 20659, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (42596, 20499, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_bench_base (Actor) piece at (42689, 20577, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_post (Actor) piece at (43605, 21346, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_post (Actor) piece at (43645, 21379, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_post (Actor) piece at (42686, 20575, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_sign_post (Actor) piece at (42726, 20608, -3472): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_counter_kick (Actor) piece at (41942, 20580, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_palm (Actor) piece at (41688, 20865, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_palm (Actor) piece at (42054, 20464, -3659): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41997, 20856, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (42087, 20749, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41660, 20573, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41750, 20466, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41896, 20862, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41784, 20768, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41671, 20674, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (42076, 20648, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41964, 20554, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_glass (Actor) piece at (41851, 20459, -3700): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_post (Actor) piece at (42326, 21513, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_post (Actor) piece at (43251, 21344, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_board_post (Actor) piece at (42331, 20573, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Boatd_GelNavy (Actor) piece at (43737, 21169, -3475): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Boatd_GelNavy (Actor) piece at (43454, 21506, -3475): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Boatd_GelNavy (Actor) piece at (42818, 20398, -3475): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_fascia_M_Boatd_GelNavy (Actor) piece at (42535, 20735, -3475): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_table_edge (Actor) piece at (42356, 21066, -3666): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_cap (Actor) piece at (41875, 21080, -3356): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_cap (Actor) piece at (42286, 20589, -3356): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (43150, 22189, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (43600, 21653, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (42284, 21463, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (42734, 20926, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (41419, 20736, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_pile (Actor) piece at (41869, 20200, -3855): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_fascia (Actor) piece at (42075, 20830, -3484): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_fascia (Actor) piece at (41672, 20492, -3484): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_fascia (Actor) piece at (41756, 20801, -3484): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_fascia (Actor) piece at (41991, 20521, -3484): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (43608, 21109, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (43373, 21390, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (43819, 21286, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (43583, 21567, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (42689, 20338, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (42453, 20619, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (42900, 20515, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_post_M_Boatd_Stainless (Actor) piece at (42664, 20795, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_led (Actor) piece at (43596, 21338, -3474): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_led (Actor) piece at (42677, 20567, -3474): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_canopy_led (Actor) piece at (42356, 21066, -3461): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_wall (Actor) piece at (42846, 21882, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_planter_wall (Actor) piece at (42617, 21689, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole (Actor) piece at (43638, 21373, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_sole (Actor) piece at (42719, 20602, -3670): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float_beam (Actor) piece at (43208, 21781, -3775): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float_beam (Actor) piece at (42859, 21488, -3775): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float_beam (Actor) piece at (42509, 21194, -3775): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float_beam (Actor) piece at (42160, 20901, -3775): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float_beam (Actor) piece at (41811, 20608, -3775): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_counter_top (Actor) piece at (41942, 20580, -3600): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_flag (Actor) piece at (43754, 21471, -3580): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_flag (Actor) piece at (42835, 20699, -3580): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_back (Actor) piece at (42276, 21161, -3671): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_back (Actor) piece at (42436, 20971, -3671): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_door_frame (Actor) piece at (42016, 20839, -3697): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_door_frame (Actor) piece at (42074, 20770, -3697): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_cap (Actor) piece at (43047, 22079, -3613): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_cap (Actor) piece at (42968, 21146, -3613): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_cap (Actor) piece at (42493, 20747, -3613): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_base (Actor) piece at (42260, 21181, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_base (Actor) piece at (42453, 20951, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_edge (Actor) piece at (43416, 21955, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_edge (Actor) piece at (41603, 20434, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_edge (Actor) piece at (42276, 21472, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_deck_edge (Actor) piece at (42743, 20916, -3717): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_throttle (Actor) piece at (43430, 21170, -3611): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_throttle (Actor) piece at (42511, 20399, -3611): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_counter (Actor) piece at (41942, 20580, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_stripe (Actor) piece at (43370, 21148, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_stripe (Actor) piece at (42451, 20377, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_sign (Actor) piece at (42057, 20815, -3467): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (43564, 21110, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (43366, 21346, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (43783, 21294, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (43585, 21530, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (42645, 20339, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (42447, 20575, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (42864, 20523, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat_base (Actor) piece at (42666, 20759, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_leg (Actor) piece at (42329, 21239, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_leg (Actor) piece at (42191, 21123, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_leg (Actor) piece at (42522, 21009, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_wait_bench_leg (Actor) piece at (42384, 20893, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (43133, 22193, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42904, 22000, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42505, 21666, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42046, 21280, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (41647, 20946, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (41417, 20753, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (43617, 21648, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (43433, 21494, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (43126, 21237, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42789, 20954, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42452, 20671, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (42115, 20388, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_cleat_bar (Actor) piece at (41885, 20196, -3698): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (43356, 21392, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (43441, 21463, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (43542, 21548, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (42437, 20621, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (42521, 20692, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_fender (Actor) piece at (42623, 20776, -3710): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_bench_back (Actor) piece at (41781, 20756, -3668): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_top (Actor) piece at (43347, 21129, -3743): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_taxi_hull_top (Actor) piece at (42428, 20358, -3743): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (43564, 21110, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (43366, 21346, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (43783, 21294, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (43585, 21530, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (42645, 20339, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (42447, 20575, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (42864, 20523, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_cleat (Actor) piece at (42666, 20759, -3667): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet_strap (Actor) piece at (43406, 21946, -3613): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet_strap (Actor) piece at (41613, 20442, -3613): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_collar (Actor) piece at (41875, 21080, -3405): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_lamp_collar (Actor) piece at (42286, 20589, -3405): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet_mark (Actor) piece at (43411, 21951, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_life_cabinet_mark (Actor) piece at (41607, 20438, -3653): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (42755, 21866, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (42896, 21983, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43036, 22101, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41806, 21069, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41665, 20951, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41525, 20833, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43177, 22219, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43268, 22110, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43360, 22001, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43451, 21892, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43543, 21783, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (43634, 21674, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41384, 20715, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41476, 20606, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41567, 20497, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41659, 20388, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41750, 20279, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_rail_base (Actor) piece at (41842, 20170, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_face (Actor) piece at (43052, 22083, -3647): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_face (Actor) piece at (42973, 21150, -3647): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_ped_face (Actor) piece at (42498, 20751, -3647): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_route_board (Actor) piece at (43314, 21869, -3557): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_route_board_face (Actor) piece at (43311, 21867, -3553): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float (Actor) piece at (43208, 21781, -3780): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float (Actor) piece at (42859, 21488, -3780): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float (Actor) piece at (42509, 21194, -3780): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float (Actor) piece at (42160, 20901, -3780): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_float (Actor) piece at (41811, 20608, -3780): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_threshold (Actor) piece at (42047, 20806, -3705): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (43144, 22243, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42914, 22050, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42516, 21716, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42056, 21330, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (41658, 20996, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (41428, 20803, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (43667, 21650, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (43483, 21496, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (43177, 21239, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42840, 20956, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42503, 20673, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (42166, 20390, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_dock_fender (Actor) piece at (41936, 20198, -3740): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_sign_led (Actor) piece at (42060, 20817, -3466): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_header (Actor) piece at (42042, 20802, -3483): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_header (Actor) piece at (41705, 20519, -3483): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_header (Actor) piece at (41784, 20768, -3483): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_header (Actor) piece at (41964, 20554, -3483): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_roof (Actor) piece at (41874, 20661, -3478): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_dash (Actor) piece at (43413, 21185, -3620): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_boat_dash (Actor) piece at (42494, 20413, -3620): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (42042, 20802, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41705, 20519, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41952, 20910, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (42132, 20695, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41840, 20815, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (42020, 20601, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41727, 20721, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41907, 20506, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41615, 20627, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed pwtx_kiosk_mullion (Actor) piece at (41795, 20412, -3701): taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  promx_house_a0_hip_plain: nothing left in it, empty actor removed
+  removed actor pwtx_reach_b11_taxi (TextRenderActor) at (43624, 21365, -3448), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_name (TextRenderActor) at (43308, 21865, -3431), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_b10_bow (TextRenderActor) at (42151, 20312, -3617), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_canopy (PointLight) at (42356, 21066, -3465), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_line (TextRenderActor) at (43310, 21866, -3516), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_pylon (PointLight) at (43298, 21856, -3465), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_kiosk (PointLight) at (41874, 20661, -3485), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_kiosk (TextRenderActor) at (42060, 20818, -3447), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_route (TextRenderActor) at (43310, 21866, -3536), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_b10_taxi (TextRenderActor) at (42704, 20593, -3448), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+  removed actor pwtx_reach_b11_bow (TextRenderActor) at (43070, 21083, -3617), 0 pieces: taxi stop 4: water-taxi stop buried in the regraded east shore (ground above its deck at 25 of 25 points)
+cleanup3_fix_4: removed 925 pieces and 12 whole actors, refused 0
+undo list: 936 entries added to C:\Projects\wurkit\bridget\agent-wurkspace\unreal\Scripts\cleanup3_fix_4_removed.json
+undo list: 936 entries added to C:/Projects/wurkit/_runner/cleanup2_removed.json
+cleanup3_fix_4: moved 0, already resting 0, skipped 0, own pieces removed 0 and made 0
