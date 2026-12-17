@@ -1,0 +1,8 @@
+cleanup2_fix_3: start 2026-12-15 01:47:45, 29964 labels in the level
+  F192: lowered 177 cm onto the ground (ground under it -3526..-3486)
+  F193: lowered 183 cm onto the ground (ground under it -3532..-3492)
+  F194: lowered 191 cm onto the ground (ground under it -3531..-3500)
+  F198: lowered 158 cm onto the ground (ground under it -3489..-3466)
+  F216: lowered 123 cm onto the ground (ground under it -3513..-3446)
+  F416: lowered 125 cm onto the ground (ground under it -3453..-3434)
+cleanup2_fix_3: moved 6, already resting 0, skipped 0, own pieces removed 0 and made 6
