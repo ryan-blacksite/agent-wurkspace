@@ -12,6 +12,7 @@ SkyLight	1
 VolumetricCloud	1
 WorldDataLayers-	1
 WorldPartitionMiniMap	1
+amhlx	61
 art	16
 artix	99
 artl	50
@@ -33,7 +34,8 @@ ceo	13
 ceod	49
 ceof	3
 ceoo	74
-cl	480
+cinx	32
+cl	484
 cmpx	37
 coastx	32
 cushion	6
@@ -43,7 +45,7 @@ elib	13
 ext	468
 f	847
 floor	2
-fshx	167
+fshx	189
 furn	185
 furnx	28
 gdnx	138
@@ -54,11 +56,14 @@ hbzx	179
 hdix	276
 hhlx	169
 hilx	152
+hlkx	117
 hmrx	139
+hmux	191
 hnbx	360
 hnex	33
 hotx	60
 hqk	780
+hrsx	53
 hrwx	74
 htpx	102
 hupx	61
@@ -72,6 +77,7 @@ light	13
 lobby	379
 lobx	38
 marx	75
+mktx	117
 ncanx	68
 ncwx	176
 nglx	227
