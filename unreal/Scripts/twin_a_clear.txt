@@ -1,0 +1,654 @@
+removed plzx_planter piece at (-26485, 9200, -3744) on B-N1
+removed plzx_planter piece at (-26485, 9800, -3744) on B-N1
+removed plzx_planter piece at (-26730, 8655, -3744) on B-N1
+removed plzx_planter piece at (-27330, 8655, -3744) on B-N1
+removed plzx_planter piece at (-27930, 8655, -3744) on B-N1
+removed plzx_crown3 piece at (-26477, 9166, -3435) on B-N1
+removed plzx_crown3 piece at (-26446, 9745, -3340) on B-N1
+removed plzx_crown3 piece at (-26525, 9858, -3310) on B-N1
+removed plzx_crown3 piece at (-26659, 8675, -3339) on B-N1
+removed plzx_crown3 piece at (-27329, 8709, -3360) on B-N1
+removed plzx_crown3 piece at (-27873, 8637, -3429) on B-N1
+removed plzx_crown3 piece at (-27974, 8684, -3482) on B-N1
+removed plzx_border_n piece at (-27330, 8518, -3767) on B-N1
+removed carx_tail piece at (-19845, 2100, -3723) on B-N1
+removed carx_tail piece at (-19844, 2142, -3723) on B-N1
+removed carx_tail piece at (-19844, 2058, -3723) on B-N1
+removed carx_tail piece at (-20142, 6900, -3723) on B-N1
+removed carx_tail piece at (-20141, 6942, -3723) on B-N1
+removed carx_tail piece at (-20141, 6858, -3723) on B-N1
+removed carx_tail piece at (-20692, 2700, -3735) on B-N1
+removed carx_tail piece at (-20693, 2658, -3735) on B-N1
+removed carx_tail piece at (-20693, 2742, -3735) on B-N1
+removed carx_tail piece at (-21248, 7500, -3735) on B-N1
+removed carx_tail piece at (-21249, 7458, -3735) on B-N1
+removed carx_tail piece at (-21249, 7542, -3735) on B-N1
+removed carx_tail piece at (-22128, -2700, -3735) on B-S1
+removed carx_tail piece at (-22127, -2658, -3735) on B-S1
+removed carx_tail piece at (-22127, -2742, -3735) on B-S1
+removed carx_tail piece at (-22241, -2100, -3735) on B-S1
+removed carx_tail piece at (-22242, -2142, -3735) on B-S1
+removed carx_tail piece at (-22242, -2058, -3735) on B-S1
+removed carx_tail piece at (-22635, 2700, -3723) on B-N1
+removed carx_tail piece at (-22636, 2658, -3723) on B-N1
+removed carx_tail piece at (-22636, 2742, -3723) on B-N1
+removed carx_tail piece at (-23376, 2100, -3735) on B-N1
+removed carx_tail piece at (-23375, 2142, -3735) on B-N1
+removed carx_tail piece at (-23375, 2058, -3735) on B-N1
+removed carx_tail piece at (-24499, 6900, -3735) on B-N1
+removed carx_tail piece at (-24498, 6942, -3735) on B-N1
+removed carx_tail piece at (-24498, 6858, -3735) on B-N1
+removed carx_tail piece at (-24116, -2100, -3723) on B-S1
+removed carx_tail piece at (-24117, -2142, -3723) on B-S1
+removed carx_tail piece at (-24117, -2058, -3723) on B-S1
+removed carx_tail piece at (-24268, 2700, -3735) on B-N1
+removed carx_tail piece at (-24269, 2658, -3735) on B-N1
+removed carx_tail piece at (-24269, 2742, -3735) on B-N1
+removed carx_tail piece at (-24751, -2700, -3723) on B-S1
+removed carx_tail piece at (-24750, -2658, -3723) on B-S1
+removed carx_tail piece at (-24750, -2742, -3723) on B-S1
+removed carx_tail piece at (-25134, 7500, -3735) on B-N1
+removed carx_tail piece at (-25135, 7458, -3735) on B-N1
+removed carx_tail piece at (-25135, 7542, -3735) on B-N1
+removed carx_tail piece at (-26432, 2100, -3735) on B-N1
+removed carx_tail piece at (-26431, 2142, -3735) on B-N1
+removed carx_tail piece at (-26431, 2058, -3735) on B-N1
+removed carx_tail piece at (-26645, 2700, -3735) on B-N1
+removed carx_tail piece at (-26646, 2658, -3735) on B-N1
+removed carx_tail piece at (-26646, 2742, -3735) on B-N1
+removed carx_tail piece at (-27003, 7500, -3723) on B-N1
+removed carx_tail piece at (-27004, 7458, -3723) on B-N1
+removed carx_tail piece at (-27004, 7542, -3723) on B-N1
+removed carx_tail piece at (-27723, -2700, -3735) on B-S1
+removed carx_tail piece at (-27722, -2658, -3735) on B-S1
+removed carx_tail piece at (-27722, -2742, -3735) on B-S1
+removed carx_tail piece at (-27326, -2100, -3735) on B-S1
+removed carx_tail piece at (-27327, -2142, -3735) on B-S1
+removed carx_tail piece at (-27327, -2058, -3735) on B-S1
+removed carx_tail piece at (-28568, 2100, -3719) on B-N1
+removed carx_tail piece at (-28567, 2142, -3719) on B-N1
+removed carx_tail piece at (-28567, 2058, -3719) on B-N1
+removed plzx_seatwall piece at (-26730, 9240, -3745) on B-N1
+removed plzx_seatwall piece at (-26730, 9760, -3745) on B-N1
+removed plzx_seatwall piece at (-27070, 8900, -3745) on B-N1
+removed plzx_seatwall piece at (-27590, 8900, -3745) on B-N1
+removed plzx_bollard piece at (-26530, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-26850, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-27170, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-27490, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-27810, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-28130, 10430, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 8700, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 9020, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 9340, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 9660, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 9980, -3726) on B-N1
+removed plzx_bollard piece at (-28260, 10300, -3726) on B-N1
+removed carx_tyre piece at (-19053, -2179, -3756) on B-S1
+removed carx_tyre piece at (-19053, -2021, -3756) on B-S1
+removed carx_tyre piece at (-19500, 2179, -3763) on B-N1
+removed carx_tyre piece at (-19760, 2179, -3763) on B-N1
+removed carx_tyre piece at (-19500, 2021, -3763) on B-N1
+removed carx_tyre piece at (-19760, 2021, -3763) on B-N1
+removed carx_tyre piece at (-19797, 6979, -3763) on B-N1
+removed carx_tyre piece at (-20057, 6979, -3763) on B-N1
+removed carx_tyre piece at (-19797, 6821, -3763) on B-N1
+removed carx_tyre piece at (-20057, 6821, -3763) on B-N1
+removed carx_tyre piece at (-21038, 2621, -3766) on B-N1
+removed carx_tyre piece at (-20778, 2621, -3766) on B-N1
+removed carx_tyre piece at (-21038, 2779, -3766) on B-N1
+removed carx_tyre piece at (-20778, 2779, -3766) on B-N1
+removed carx_tyre piece at (-21593, 7421, -3766) on B-N1
+removed carx_tyre piece at (-21333, 7421, -3766) on B-N1
+removed carx_tyre piece at (-21593, 7579, -3766) on B-N1
+removed carx_tyre piece at (-21333, 7579, -3766) on B-N1
+removed carx_tyre piece at (-21782, -2621, -3766) on B-S1
+removed carx_tyre piece at (-22042, -2621, -3766) on B-S1
+removed carx_tyre piece at (-21782, -2779, -3766) on B-S1
+removed carx_tyre piece at (-22042, -2779, -3766) on B-S1
+removed carx_tyre piece at (-22586, -2179, -3766) on B-S1
+removed carx_tyre piece at (-22326, -2179, -3766) on B-S1
+removed carx_tyre piece at (-22586, -2021, -3766) on B-S1
+removed carx_tyre piece at (-22326, -2021, -3766) on B-S1
+removed carx_tyre piece at (-22980, 2621, -3763) on B-N1
+removed carx_tyre piece at (-22720, 2621, -3763) on B-N1
+removed carx_tyre piece at (-22980, 2779, -3763) on B-N1
+removed carx_tyre piece at (-22720, 2779, -3763) on B-N1
+removed carx_tyre piece at (-23031, 2179, -3766) on B-N1
+removed carx_tyre piece at (-23291, 2179, -3766) on B-N1
+removed carx_tyre piece at (-23031, 2021, -3766) on B-N1
+removed carx_tyre piece at (-23291, 2021, -3766) on B-N1
+removed carx_tyre piece at (-24154, 6979, -3766) on B-N1
+removed carx_tyre piece at (-24414, 6979, -3766) on B-N1
+removed carx_tyre piece at (-24154, 6821, -3766) on B-N1
+removed carx_tyre piece at (-24414, 6821, -3766) on B-N1
+removed carx_tyre piece at (-24462, -2179, -3763) on B-S1
+removed carx_tyre piece at (-24202, -2179, -3763) on B-S1
+removed carx_tyre piece at (-24462, -2021, -3763) on B-S1
+removed carx_tyre piece at (-24202, -2021, -3763) on B-S1
+removed carx_tyre piece at (-24614, 2621, -3766) on B-N1
+removed carx_tyre piece at (-24354, 2621, -3766) on B-N1
+removed carx_tyre piece at (-24614, 2779, -3766) on B-N1
+removed carx_tyre piece at (-24354, 2779, -3766) on B-N1
+removed carx_tyre piece at (-24406, -2621, -3763) on B-S1
+removed carx_tyre piece at (-24666, -2621, -3763) on B-S1
+removed carx_tyre piece at (-24406, -2779, -3763) on B-S1
+removed carx_tyre piece at (-24666, -2779, -3763) on B-S1
+removed carx_tyre piece at (-25480, 7421, -3766) on B-N1
+removed carx_tyre piece at (-25220, 7421, -3766) on B-N1
+removed carx_tyre piece at (-25480, 7579, -3766) on B-N1
+removed carx_tyre piece at (-25220, 7579, -3766) on B-N1
+removed carx_tyre piece at (-26086, 2179, -3766) on B-N1
+removed carx_tyre piece at (-26346, 2179, -3766) on B-N1
+removed carx_tyre piece at (-26086, 2021, -3766) on B-N1
+removed carx_tyre piece at (-26346, 2021, -3766) on B-N1
+removed carx_tyre piece at (-26991, 2621, -3766) on B-N1
+removed carx_tyre piece at (-26731, 2621, -3766) on B-N1
+removed carx_tyre piece at (-26991, 2779, -3766) on B-N1
+removed carx_tyre piece at (-26731, 2779, -3766) on B-N1
+removed carx_tyre piece at (-27349, 7421, -3763) on B-N1
+removed carx_tyre piece at (-27089, 7421, -3763) on B-N1
+removed carx_tyre piece at (-27349, 7579, -3763) on B-N1
+removed carx_tyre piece at (-27089, 7579, -3763) on B-N1
+removed carx_tyre piece at (-27378, -2621, -3766) on B-S1
+removed carx_tyre piece at (-27638, -2621, -3766) on B-S1
+removed carx_tyre piece at (-27378, -2779, -3766) on B-S1
+removed carx_tyre piece at (-27638, -2779, -3766) on B-S1
+removed carx_tyre piece at (-27672, -2179, -3766) on B-S1
+removed carx_tyre piece at (-27412, -2179, -3766) on B-S1
+removed carx_tyre piece at (-27672, -2021, -3766) on B-S1
+removed carx_tyre piece at (-27412, -2021, -3766) on B-S1
+removed carx_tyre piece at (-28222, 2179, -3750) on B-N1
+removed carx_tyre piece at (-28482, 2179, -3750) on B-N1
+removed carx_tyre piece at (-28222, 2021, -3750) on B-N1
+removed carx_tyre piece at (-28482, 2021, -3750) on B-N1
+removed plzx_pave piece at (-27330, 9500, -3786) on B-N1
+removed plzx_crown2 piece at (-26537, 9178, -3343) on B-N1
+removed plzx_crown2 piece at (-26475, 9178, -3304) on B-N1
+removed plzx_crown2 piece at (-26440, 9783, -3303) on B-N1
+removed plzx_crown2 piece at (-26446, 9811, -3357) on B-N1
+removed plzx_crown2 piece at (-26679, 8690, -3380) on B-N1
+removed plzx_crown2 piece at (-26664, 8667, -3376) on B-N1
+removed plzx_crown2 piece at (-27301, 8653, -3352) on B-N1
+removed plzx_crown2 piece at (-27904, 8624, -3409) on B-N1
+removed plzx_crown2 piece at (-27920, 8638, -3466) on B-N1
+removed plzx_shrub piece at (-26515, 9145, -3703) on B-N1
+removed plzx_shrub piece at (-26515, 9255, -3703) on B-N1
+removed plzx_shrub piece at (-26515, 9745, -3703) on B-N1
+removed plzx_shrub piece at (-26515, 9855, -3703) on B-N1
+removed plzx_shrub piece at (-26620, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-26730, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-26840, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-27220, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-27330, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-27440, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-27820, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-27930, 8685, -3701) on B-N1
+removed plzx_shrub piece at (-28040, 8685, -3701) on B-N1
+removed plzx_bollard_glow piece at (-26530, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-26850, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-27170, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-27490, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-27810, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28130, 10430, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 8700, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 9020, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 9340, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 9660, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 9980, -3681) on B-N1
+removed plzx_bollard_glow piece at (-28260, 10300, -3681) on B-N1
+removed plzx_border_s piece at (-27330, 10482, -3767) on B-N1
+removed plzx_soil piece at (-26485, 9200, -3719) on B-N1
+removed plzx_soil piece at (-26485, 9800, -3719) on B-N1
+removed plzx_soil piece at (-26730, 8655, -3719) on B-N1
+removed plzx_soil piece at (-27330, 8655, -3719) on B-N1
+removed plzx_soil piece at (-27930, 8655, -3719) on B-N1
+removed plzx_border_e piece at (-26348, 9500, -3767) on B-N1
+removed carx_plate piece at (-19139, -2100, -3758) on B-S1
+removed carx_plate piece at (-19846, 2100, -3745) on B-N1
+removed carx_plate piece at (-19414, 2100, -3765) on B-N1
+removed carx_plate piece at (-20143, 6900, -3745) on B-N1
+removed carx_plate piece at (-19711, 6900, -3765) on B-N1
+removed carx_plate piece at (-20692, 2700, -3751) on B-N1
+removed carx_plate piece at (-21124, 2700, -3769) on B-N1
+removed carx_plate piece at (-21247, 7500, -3751) on B-N1
+removed carx_plate piece at (-21679, 7500, -3769) on B-N1
+removed carx_plate piece at (-22128, -2700, -3751) on B-S1
+removed carx_plate piece at (-21697, -2700, -3769) on B-S1
+removed carx_plate piece at (-22240, -2100, -3751) on B-S1
+removed carx_plate piece at (-22672, -2100, -3769) on B-S1
+removed carx_plate piece at (-22634, 2700, -3745) on B-N1
+removed carx_plate piece at (-23066, 2700, -3765) on B-N1
+removed carx_plate piece at (-23377, 2100, -3751) on B-N1
+removed carx_plate piece at (-22945, 2100, -3769) on B-N1
+removed carx_plate piece at (-24500, 6900, -3751) on B-N1
+removed carx_plate piece at (-24068, 6900, -3769) on B-N1
+removed carx_plate piece at (-24116, -2100, -3745) on B-S1
+removed carx_plate piece at (-24547, -2100, -3765) on B-S1
+removed carx_plate piece at (-24268, 2700, -3751) on B-N1
+removed carx_plate piece at (-24699, 2700, -3769) on B-N1
+removed carx_plate piece at (-24752, -2700, -3745) on B-S1
+removed carx_plate piece at (-24320, -2700, -3765) on B-S1
+removed carx_plate piece at (-25134, 7500, -3751) on B-N1
+removed carx_plate piece at (-25566, 7500, -3769) on B-N1
+removed carx_plate piece at (-26432, 2100, -3751) on B-N1
+removed carx_plate piece at (-26000, 2100, -3769) on B-N1
+removed carx_plate piece at (-26645, 2700, -3751) on B-N1
+removed carx_plate piece at (-27077, 2700, -3769) on B-N1
+removed carx_plate piece at (-27003, 7500, -3745) on B-N1
+removed carx_plate piece at (-27434, 7500, -3765) on B-N1
+removed carx_plate piece at (-27724, -2700, -3751) on B-S1
+removed carx_plate piece at (-27292, -2700, -3769) on B-S1
+removed carx_plate piece at (-27326, -2100, -3751) on B-S1
+removed carx_plate piece at (-27758, -2100, -3769) on B-S1
+removed carx_plate piece at (-28568, 2100, -3735) on B-N1
+removed carx_plate piece at (-28137, 2100, -3753) on B-N1
+removed plzx_crown1 piece at (-26503, 9150, -3397) on B-N1
+removed plzx_crown1 piece at (-26465, 9179, -3359) on B-N1
+removed plzx_crown1 piece at (-26533, 9801, -3367) on B-N1
+removed plzx_crown1 piece at (-26422, 9821, -3436) on B-N1
+removed plzx_crown1 piece at (-26701, 8681, -3332) on B-N1
+removed plzx_crown1 piece at (-26702, 8739, -3419) on B-N1
+removed plzx_crown1 piece at (-27372, 8665, -3337) on B-N1
+removed plzx_crown1 piece at (-27356, 8614, -3436) on B-N1
+removed plzx_crown1 piece at (-27878, 8646, -3428) on B-N1
+removed plzx_crown1 piece at (-27884, 8653, -3448) on B-N1
+removed plzx_border_w piece at (-28312, 9500, -3767) on B-N1
+removed carx_body_sedan_w piece at (-20908, 2700, -3717) on B-N1
+removed carx_body_sedan_w piece at (-26216, 2100, -3717) on B-N1
+removed carx_head piece at (-19140, -2142, -3716) on B-S1
+removed carx_head piece at (-19137, -2142, -3720) on B-S1
+removed carx_head piece at (-19140, -2058, -3716) on B-S1
+removed carx_head piece at (-19137, -2058, -3720) on B-S1
+removed carx_head piece at (-19413, 2142, -3724) on B-N1
+removed carx_head piece at (-19416, 2142, -3727) on B-N1
+removed carx_head piece at (-19413, 2058, -3724) on B-N1
+removed carx_head piece at (-19416, 2058, -3727) on B-N1
+removed carx_head piece at (-19710, 6942, -3724) on B-N1
+removed carx_head piece at (-19713, 6942, -3727) on B-N1
+removed carx_head piece at (-19710, 6858, -3724) on B-N1
+removed carx_head piece at (-19713, 6858, -3727) on B-N1
+removed carx_head piece at (-21124, 2658, -3734) on B-N1
+removed carx_head piece at (-21121, 2658, -3737) on B-N1
+removed carx_head piece at (-21124, 2742, -3734) on B-N1
+removed carx_head piece at (-21121, 2742, -3737) on B-N1
+removed carx_head piece at (-21679, 7458, -3734) on B-N1
+removed carx_head piece at (-21676, 7458, -3737) on B-N1
+removed carx_head piece at (-21679, 7542, -3734) on B-N1
+removed carx_head piece at (-21676, 7542, -3737) on B-N1
+removed carx_head piece at (-21696, -2658, -3734) on B-S1
+removed carx_head piece at (-21699, -2658, -3737) on B-S1
+removed carx_head piece at (-21696, -2742, -3734) on B-S1
+removed carx_head piece at (-21699, -2742, -3737) on B-S1
+removed carx_head piece at (-22672, -2142, -3734) on B-S1
+removed carx_head piece at (-22669, -2142, -3737) on B-S1
+removed carx_head piece at (-22672, -2058, -3734) on B-S1
+removed carx_head piece at (-22669, -2058, -3737) on B-S1
+removed carx_head piece at (-23067, 2658, -3724) on B-N1
+removed carx_head piece at (-23064, 2658, -3727) on B-N1
+removed carx_head piece at (-23067, 2742, -3724) on B-N1
+removed carx_head piece at (-23064, 2742, -3727) on B-N1
+removed carx_head piece at (-22945, 2142, -3734) on B-N1
+removed carx_head piece at (-22948, 2142, -3737) on B-N1
+removed carx_head piece at (-22945, 2058, -3734) on B-N1
+removed carx_head piece at (-22948, 2058, -3737) on B-N1
+removed carx_head piece at (-24068, 6942, -3734) on B-N1
+removed carx_head piece at (-24071, 6942, -3737) on B-N1
+removed carx_head piece at (-24068, 6858, -3734) on B-N1
+removed carx_head piece at (-24071, 6858, -3737) on B-N1
+removed carx_head piece at (-24548, -2142, -3724) on B-S1
+removed carx_head piece at (-24545, -2142, -3727) on B-S1
+removed carx_head piece at (-24548, -2058, -3724) on B-S1
+removed carx_head piece at (-24545, -2058, -3727) on B-S1
+removed carx_head piece at (-24700, 2658, -3734) on B-N1
+removed carx_head piece at (-24697, 2658, -3737) on B-N1
+removed carx_head piece at (-24700, 2742, -3734) on B-N1
+removed carx_head piece at (-24697, 2742, -3737) on B-N1
+removed carx_head piece at (-24319, -2658, -3724) on B-S1
+removed carx_head piece at (-24322, -2658, -3727) on B-S1
+removed carx_head piece at (-24319, -2742, -3724) on B-S1
+removed carx_head piece at (-24322, -2742, -3727) on B-S1
+removed carx_head piece at (-25566, 7458, -3734) on B-N1
+removed carx_head piece at (-25563, 7458, -3737) on B-N1
+removed carx_head piece at (-25566, 7542, -3734) on B-N1
+removed carx_head piece at (-25563, 7542, -3737) on B-N1
+removed carx_head piece at (-26000, 2142, -3734) on B-N1
+removed carx_head piece at (-26003, 2142, -3737) on B-N1
+removed carx_head piece at (-26000, 2058, -3734) on B-N1
+removed carx_head piece at (-26003, 2058, -3737) on B-N1
+removed carx_head piece at (-27077, 2658, -3734) on B-N1
+removed carx_head piece at (-27074, 2658, -3737) on B-N1
+removed carx_head piece at (-27077, 2742, -3734) on B-N1
+removed carx_head piece at (-27074, 2742, -3737) on B-N1
+removed carx_head piece at (-27435, 7458, -3724) on B-N1
+removed carx_head piece at (-27432, 7458, -3727) on B-N1
+removed carx_head piece at (-27435, 7542, -3724) on B-N1
+removed carx_head piece at (-27432, 7542, -3727) on B-N1
+removed carx_head piece at (-27292, -2658, -3734) on B-S1
+removed carx_head piece at (-27295, -2658, -3737) on B-S1
+removed carx_head piece at (-27292, -2742, -3734) on B-S1
+removed carx_head piece at (-27295, -2742, -3737) on B-S1
+removed carx_head piece at (-27758, -2142, -3734) on B-S1
+removed carx_head piece at (-27755, -2142, -3737) on B-S1
+removed carx_head piece at (-27758, -2058, -3734) on B-S1
+removed carx_head piece at (-27755, -2058, -3737) on B-S1
+removed carx_head piece at (-28136, 2142, -3718) on B-N1
+removed carx_head piece at (-28139, 2142, -3721) on B-N1
+removed carx_head piece at (-28136, 2058, -3718) on B-N1
+removed carx_head piece at (-28139, 2058, -3721) on B-N1
+removed carx_trim_sedan piece at (-20908, 2700, -3739) on B-N1
+removed carx_trim_sedan piece at (-21463, 7500, -3739) on B-N1
+removed carx_trim_sedan piece at (-21912, -2700, -3739) on B-S1
+removed carx_trim_sedan piece at (-22456, -2100, -3739) on B-S1
+removed carx_trim_sedan piece at (-23161, 2100, -3739) on B-N1
+removed carx_trim_sedan piece at (-24284, 6900, -3739) on B-N1
+removed carx_trim_sedan piece at (-24484, 2700, -3739) on B-N1
+removed carx_trim_sedan piece at (-25350, 7500, -3739) on B-N1
+removed carx_trim_sedan piece at (-26216, 2100, -3739) on B-N1
+removed carx_trim_sedan piece at (-26861, 2700, -3739) on B-N1
+removed carx_trim_sedan piece at (-27508, -2700, -3739) on B-S1
+removed carx_trim_sedan piece at (-27542, -2100, -3739) on B-S1
+removed carx_trim_sedan piece at (-28352, 2100, -3723) on B-N1
+removed plzx_trunk piece at (-26497, 9200, -3548) on B-N1
+removed plzx_trunk piece at (-26497, 9800, -3556) on B-N1
+removed plzx_trunk piece at (-26730, 8667, -3538) on B-N1
+removed plzx_trunk piece at (-27330, 8667, -3565) on B-N1
+removed plzx_trunk piece at (-27930, 8667, -3585) on B-N1
+removed carx_rim piece at (-19053, -2179, -3756) on B-S1
+removed carx_rim piece at (-19053, -2021, -3756) on B-S1
+removed carx_rim piece at (-19500, 2179, -3763) on B-N1
+removed carx_rim piece at (-19760, 2179, -3763) on B-N1
+removed carx_rim piece at (-19500, 2021, -3763) on B-N1
+removed carx_rim piece at (-19760, 2021, -3763) on B-N1
+removed carx_rim piece at (-19797, 6979, -3763) on B-N1
+removed carx_rim piece at (-20057, 6979, -3763) on B-N1
+removed carx_rim piece at (-19797, 6821, -3763) on B-N1
+removed carx_rim piece at (-20057, 6821, -3763) on B-N1
+removed carx_rim piece at (-21038, 2621, -3766) on B-N1
+removed carx_rim piece at (-20778, 2621, -3766) on B-N1
+removed carx_rim piece at (-21038, 2779, -3766) on B-N1
+removed carx_rim piece at (-20778, 2779, -3766) on B-N1
+removed carx_rim piece at (-21593, 7421, -3766) on B-N1
+removed carx_rim piece at (-21333, 7421, -3766) on B-N1
+removed carx_rim piece at (-21593, 7579, -3766) on B-N1
+removed carx_rim piece at (-21333, 7579, -3766) on B-N1
+removed carx_rim piece at (-21782, -2621, -3766) on B-S1
+removed carx_rim piece at (-22042, -2621, -3766) on B-S1
+removed carx_rim piece at (-21782, -2779, -3766) on B-S1
+removed carx_rim piece at (-22042, -2779, -3766) on B-S1
+removed carx_rim piece at (-22586, -2179, -3766) on B-S1
+removed carx_rim piece at (-22326, -2179, -3766) on B-S1
+removed carx_rim piece at (-22586, -2021, -3766) on B-S1
+removed carx_rim piece at (-22326, -2021, -3766) on B-S1
+removed carx_rim piece at (-22980, 2621, -3763) on B-N1
+removed carx_rim piece at (-22720, 2621, -3763) on B-N1
+removed carx_rim piece at (-22980, 2779, -3763) on B-N1
+removed carx_rim piece at (-22720, 2779, -3763) on B-N1
+removed carx_rim piece at (-23031, 2179, -3766) on B-N1
+removed carx_rim piece at (-23291, 2179, -3766) on B-N1
+removed carx_rim piece at (-23031, 2021, -3766) on B-N1
+removed carx_rim piece at (-23291, 2021, -3766) on B-N1
+removed carx_rim piece at (-24154, 6979, -3766) on B-N1
+removed carx_rim piece at (-24414, 6979, -3766) on B-N1
+removed carx_rim piece at (-24154, 6821, -3766) on B-N1
+removed carx_rim piece at (-24414, 6821, -3766) on B-N1
+removed carx_rim piece at (-24462, -2179, -3763) on B-S1
+removed carx_rim piece at (-24202, -2179, -3763) on B-S1
+removed carx_rim piece at (-24462, -2021, -3763) on B-S1
+removed carx_rim piece at (-24202, -2021, -3763) on B-S1
+removed carx_rim piece at (-24614, 2621, -3766) on B-N1
+removed carx_rim piece at (-24354, 2621, -3766) on B-N1
+removed carx_rim piece at (-24614, 2779, -3766) on B-N1
+removed carx_rim piece at (-24354, 2779, -3766) on B-N1
+removed carx_rim piece at (-24406, -2621, -3763) on B-S1
+removed carx_rim piece at (-24666, -2621, -3763) on B-S1
+removed carx_rim piece at (-24406, -2779, -3763) on B-S1
+removed carx_rim piece at (-24666, -2779, -3763) on B-S1
+removed carx_rim piece at (-25480, 7421, -3766) on B-N1
+removed carx_rim piece at (-25220, 7421, -3766) on B-N1
+removed carx_rim piece at (-25480, 7579, -3766) on B-N1
+removed carx_rim piece at (-25220, 7579, -3766) on B-N1
+removed carx_rim piece at (-26086, 2179, -3766) on B-N1
+removed carx_rim piece at (-26346, 2179, -3766) on B-N1
+removed carx_rim piece at (-26086, 2021, -3766) on B-N1
+removed carx_rim piece at (-26346, 2021, -3766) on B-N1
+removed carx_rim piece at (-26991, 2621, -3766) on B-N1
+removed carx_rim piece at (-26731, 2621, -3766) on B-N1
+removed carx_rim piece at (-26991, 2779, -3766) on B-N1
+removed carx_rim piece at (-26731, 2779, -3766) on B-N1
+removed carx_rim piece at (-27349, 7421, -3763) on B-N1
+removed carx_rim piece at (-27089, 7421, -3763) on B-N1
+removed carx_rim piece at (-27349, 7579, -3763) on B-N1
+removed carx_rim piece at (-27089, 7579, -3763) on B-N1
+removed carx_rim piece at (-27378, -2621, -3766) on B-S1
+removed carx_rim piece at (-27638, -2621, -3766) on B-S1
+removed carx_rim piece at (-27378, -2779, -3766) on B-S1
+removed carx_rim piece at (-27638, -2779, -3766) on B-S1
+removed carx_rim piece at (-27672, -2179, -3766) on B-S1
+removed carx_rim piece at (-27412, -2179, -3766) on B-S1
+removed carx_rim piece at (-27672, -2021, -3766) on B-S1
+removed carx_rim piece at (-27412, -2021, -3766) on B-S1
+removed carx_rim piece at (-28222, 2179, -3750) on B-N1
+removed carx_rim piece at (-28482, 2179, -3750) on B-N1
+removed carx_rim piece at (-28222, 2021, -3750) on B-N1
+removed carx_rim piece at (-28482, 2021, -3750) on B-N1
+removed carx_glass_sedan piece at (-20888, 2700, -3685) on B-N1
+removed carx_glass_sedan piece at (-21443, 7500, -3685) on B-N1
+removed carx_glass_sedan piece at (-21932, -2700, -3685) on B-S1
+removed carx_glass_sedan piece at (-22436, -2100, -3685) on B-S1
+removed carx_glass_sedan piece at (-23181, 2100, -3685) on B-N1
+removed carx_glass_sedan piece at (-24304, 6900, -3685) on B-N1
+removed carx_glass_sedan piece at (-24464, 2700, -3685) on B-N1
+removed carx_glass_sedan piece at (-25330, 7500, -3685) on B-N1
+removed carx_glass_sedan piece at (-26236, 2100, -3685) on B-N1
+removed carx_glass_sedan piece at (-26841, 2700, -3685) on B-N1
+removed carx_glass_sedan piece at (-27528, -2700, -3685) on B-S1
+removed carx_glass_sedan piece at (-27522, -2100, -3685) on B-S1
+removed carx_glass_sedan piece at (-28372, 2100, -3670) on B-N1
+removed carx_glass_suv piece at (-19681, 2100, -3665) on B-N1
+removed carx_glass_suv piece at (-19978, 6900, -3665) on B-N1
+removed carx_glass_suv piece at (-22799, 2700, -3665) on B-N1
+removed carx_glass_suv piece at (-24281, -2100, -3665) on B-S1
+removed carx_glass_suv piece at (-24587, -2700, -3665) on B-S1
+removed carx_glass_suv piece at (-27168, 7500, -3665) on B-N1
+removed carx_trim_suv piece at (-19630, 2100, -3730) on B-N1
+removed carx_trim_suv piece at (-19927, 6900, -3730) on B-N1
+removed carx_trim_suv piece at (-22850, 2700, -3730) on B-N1
+removed carx_trim_suv piece at (-24332, -2100, -3730) on B-S1
+removed carx_trim_suv piece at (-24536, -2700, -3730) on B-S1
+removed carx_trim_suv piece at (-27219, 7500, -3730) on B-N1
+removed treex_crown_hi_blob piece at (-21086, 4976, -3261) on B-N1
+removed treex_crown_light_blob piece at (-20865, 8598, -3126) on B-N1
+removed treex_crown_light_blob piece at (-20872, 8290, -3058) on B-N1
+removed treex_crown_light_blob piece at (-20886, 8438, -3020) on B-N1
+removed treex_crown_light_blob piece at (-20736, 4969, -3253) on B-N1
+removed treex_crown_light_blob piece at (-20846, 4774, -3094) on B-N1
+removed treex_crown_light_blob piece at (-20915, 4781, -3108) on B-N1
+removed carx_body_sedan_r piece at (-28352, 2100, -3701) on B-N1
+removed treex_crown_deep_blob piece at (-19984, -7619, -3320) on B-S1
+removed treex_crown_deep_blob piece at (-20879, 4963, -3316) on B-N1
+removed treex_crown_deep_blob piece at (-20856, 4639, -3320) on B-N1
+removed treex_crown_deep_blob piece at (-21132, 4780, -3323) on B-N1
+removed treex_crown_hi_blobb piece at (-20370, -7610, -3114) on B-S1
+removed treex_crown_hi_blobb piece at (-20018, -7727, -3258) on B-S1
+removed treex_crown_hi_blobb piece at (-20399, -7743, -3244) on B-S1
+removed treex_crown_hi_blobb piece at (-20796, 8624, -3252) on B-N1
+removed treex_crown_mid_blobb piece at (-20334, -7572, -3152) on B-S1
+removed treex_crown_mid_blobb piece at (-20242, -7555, -3293) on B-S1
+removed treex_crown_mid_blobb piece at (-20995, 8607, -3275) on B-N1
+removed treex_crown_mid_blobb piece at (-21089, 8515, -3214) on B-N1
+removed treex_crown_mid_blob piece at (-20075, -7745, -3239) on B-S1
+removed treex_crown_mid_blob piece at (-20184, -7722, -3077) on B-S1
+removed treex_crown_mid_blob piece at (-20219, -7911, -3191) on B-S1
+removed treex_crown_mid_blob piece at (-21136, 8496, -3239) on B-N1
+removed treex_crown_mid_blob piece at (-20696, 8471, -3329) on B-N1
+removed treex_crown_mid_blob piece at (-21011, 8148, -3261) on B-N1
+removed treex_crown_mid_blob piece at (-20761, 8246, -3186) on B-N1
+removed treex_crown_mid_blob piece at (-21091, 8190, -3210) on B-N1
+removed treex_crown_mid_blob piece at (-20964, 4675, -3381) on B-N1
+removed treex_crown_mid_blob piece at (-20981, 4725, -3187) on B-N1
+removed treex_crown_mid_blob piece at (-20808, 4888, -3283) on B-N1
+removed treex_crown_mid_blob piece at (-20714, 4654, -3346) on B-N1
+removed treex_crown_mid_blob piece at (-21009, 4603, -3232) on B-N1
+removed carx_body_sedan_y piece at (-24484, 2700, -3717) on B-N1
+removed carx_body_sedan_y piece at (-25350, 7500, -3717) on B-N1
+removed carx_body_sedan_y piece at (-27542, -2100, -3717) on B-S1
+removed carx_body_suv_w piece at (-19630, 2100, -3700) on B-N1
+removed carx_body_suv_w piece at (-19927, 6900, -3700) on B-N1
+removed carx_body_suv_w piece at (-24332, -2100, -3700) on B-S1
+removed carx_body_suv_w piece at (-27219, 7500, -3700) on B-N1
+removed carx_body_suv_y piece at (-24536, -2700, -3700) on B-S1
+removed treex_branch piece at (-20112, -7731, -3392) on B-S1
+removed treex_branch piece at (-20221, -7810, -3356) on B-S1
+removed treex_branch piece at (-20302, -7719, -3397) on B-S1
+removed treex_branch piece at (-20209, -7628, -3429) on B-S1
+removed treex_branch piece at (-20992, 8466, -3355) on B-N1
+removed treex_branch piece at (-20866, 8514, -3399) on B-N1
+removed treex_branch piece at (-20855, 8302, -3386) on B-N1
+removed treex_branch piece at (-20991, 8292, -3391) on B-N1
+removed treex_branch piece at (-20996, 4893, -3421) on B-N1
+removed treex_branch piece at (-20844, 4853, -3386) on B-N1
+removed treex_branch piece at (-20813, 4734, -3448) on B-N1
+removed treex_branch piece at (-20948, 4711, -3373) on B-N1
+removed treex_grate piece at (-20200, -7720, -3796) on B-S1
+removed treex_grate piece at (-20920, 8400, -3797) on B-N1
+removed treex_grate piece at (-20920, 4800, -3796) on B-N1
+removed treex_crown_deep_blobb piece at (-20307, -7833, -3335) on B-S1
+removed treex_crown_deep_blobb piece at (-20407, -7688, -3405) on B-S1
+removed treex_crown_deep_blobb piece at (-20092, -7601, -3244) on B-S1
+removed treex_crown_deep_blobb piece at (-21001, 8379, -3418) on B-N1
+removed treex_crown_deep_blobb piece at (-20798, 8206, -3237) on B-N1
+removed treex_crown_deep_blobb piece at (-21152, 4941, -3362) on B-N1
+removed carx_body_sedan_k piece at (-21912, -2700, -3717) on B-S1
+removed carx_body_sedan_k piece at (-22456, -2100, -3717) on B-S1
+removed carx_body_sedan_k piece at (-23161, 2100, -3717) on B-N1
+removed carx_body_sedan_k piece at (-24284, 6900, -3717) on B-N1
+removed carx_body_sedan_k piece at (-27508, -2700, -3717) on B-S1
+removed treex_trunk piece at (-20201, -7721, -3545) on B-S1
+removed treex_trunk piece at (-20920, 8400, -3528) on B-N1
+removed treex_trunk piece at (-20916, 4800, -3551) on B-N1
+removed carx_body_sedan_s piece at (-21463, 7500, -3717) on B-N1
+removed carx_body_sedan_s piece at (-26861, 2700, -3717) on B-N1
+removed nl332x_bollight_15 (PointLight) at (-26430, -8600, -3704) on B-S1
+removed pkdx_B-S1_entry_light (PointLight) at (-25482, -9150, -3549) on B-S1
+removed nl332x_bollight_16 (PointLight) at (-26430, -3400, -3704) on B-S1
+removed pkdx_B-S1_tower_light (PointLight) at (-26880, -9050, -3004) on B-S1
+removed carx_body_suv_s piece at (-22850, 2700, -3700) on B-N1
+removed nl332x_bollight_17 (PointLight) at (-21230, -8600, -3704) on B-S1
+removed nl332x_bollight_18 (PointLight) at (-21230, -3400, -3704) on B-S1
+removed nl332x_bollight_12 (PointLight) at (-26430, 8600, -3673) on B-N1
+removed nl332x_bollight_11 (PointLight) at (-26430, 3400, -3704) on B-N1
+removed nl332x_bollight_13 (PointLight) at (-21230, 3400, -3704) on B-N1
+removed nl332x_bollight_14 (PointLight) at (-21230, 8600, -3704) on B-N1
+removed rtopx_tank_ladder piece at (-23737, 5963, 12368) on B-N1
+removed rtopx_tank_cap piece at (-23830, 6000, 12502) on B-N1
+removed rtopx_tank_leg piece at (-23752, 6034, 12213) on B-N1
+removed rtopx_tank_leg piece at (-23796, 5922, 12213) on B-N1
+removed rtopx_tank_leg piece at (-23864, 6078, 12213) on B-N1
+removed rtopx_tank_leg piece at (-23908, 5966, 12213) on B-N1
+removed rtopx_tank piece at (-23830, 6000, 12373) on B-N1
+removed rtopx_hvac_pipe piece at (-23692, -6021, 8788) on B-S1
+  rtopx_hvac_pipe: every piece was on the lots, actor destroyed
+removed rtopx_hvac_lid piece at (-23830, -6000, 8860) on B-S1
+  rtopx_hvac_lid: every piece was on the lots, actor destroyed
+removed rtopx_hvac piece at (-23830, -6000, 8803) on B-S1
+  rtopx_hvac: every piece was on the lots, actor destroyed
+removed rtopx_fan piece at (-23820, -6044, 8872) on B-S1
+removed rtopx_fan piece at (-23840, -5956, 8872) on B-S1
+  rtopx_fan: every piece was on the lots, actor destroyed
+removed nl332x_boll_frosted piece at (-21230, -3400, -3707) on B-S1
+removed nl332x_boll_frosted piece at (-21230, -8600, -3707) on B-S1
+removed nl332x_boll_frosted piece at (-26430, -3400, -3707) on B-S1
+removed nl332x_boll_frosted piece at (-26430, -8600, -3707) on B-S1
+removed nl332x_boll_frosted piece at (-21230, 8600, -3707) on B-N1
+removed nl332x_boll_frosted piece at (-21230, 3400, -3707) on B-N1
+removed nl332x_boll_frosted piece at (-26430, 8600, -3677) on B-N1
+removed nl332x_boll_frosted piece at (-26430, 3400, -3707) on B-N1
+removed nl332x_fpole piece at (-20930, -1800, -3634) on B-S1
+removed nl332x_fpole piece at (-19630, -3100, -3634) on B-S1
+removed nl332x_fpole piece at (-20930, -10200, -3634) on B-S1
+removed nl332x_fpole piece at (-19630, -8900, -3634) on B-S1
+removed nl332x_fpole piece at (-26730, -1800, -3634) on B-S1
+removed nl332x_fpole piece at (-28030, -3100, -3634) on B-S1
+removed nl332x_fpole piece at (-26730, -10200, -3634) on B-S1
+removed nl332x_fpole piece at (-28030, -8900, -3634) on B-S1
+removed nl332x_fpole piece at (-20930, 10200, -3634) on B-N1
+removed nl332x_fpole piece at (-19630, 8900, -3634) on B-N1
+removed nl332x_fpole piece at (-20930, 1800, -3634) on B-N1
+removed nl332x_fpole piece at (-19630, 3100, -3634) on B-N1
+removed nl332x_fpole piece at (-26730, 10200, -3603) on B-N1
+removed nl332x_fpole piece at (-28030, 8900, -3603) on B-N1
+removed nl332x_fpole piece at (-26730, 1800, -3634) on B-N1
+removed nl332x_fpole piece at (-28030, 3100, -3634) on B-N1
+removed nl332x_boll_body piece at (-21230, -3400, -3740) on B-S1
+removed nl332x_boll_body piece at (-21230, -8600, -3740) on B-S1
+removed nl332x_boll_body piece at (-26430, -3400, -3740) on B-S1
+removed nl332x_boll_body piece at (-26430, -8600, -3740) on B-S1
+removed nl332x_boll_body piece at (-21230, 8600, -3740) on B-N1
+removed nl332x_boll_body piece at (-21230, 3400, -3740) on B-N1
+removed nl332x_boll_body piece at (-26430, 8600, -3710) on B-N1
+removed nl332x_boll_body piece at (-26430, 3400, -3740) on B-N1
+twin_a_clear: 576 pieces removed from 63 labels, 14 whole actors destroyed
+  carx_body_sedan_k: 5
+  carx_body_sedan_r: 1
+  carx_body_sedan_s: 2
+  carx_body_sedan_w: 2
+  carx_body_sedan_y: 3
+  carx_body_suv_s: 1
+  carx_body_suv_w: 4
+  carx_body_suv_y: 1
+  carx_glass_sedan: 13
+  carx_glass_suv: 6
+  carx_head: 80
+  carx_plate: 39
+  carx_rim: 78
+  carx_tail: 57
+  carx_trim_sedan: 13
+  carx_trim_suv: 6
+  carx_tyre: 78
+  nl332x_boll_body: 8
+  nl332x_boll_frosted: 8
+  nl332x_bollight_11: 1
+  nl332x_bollight_12: 1
+  nl332x_bollight_13: 1
+  nl332x_bollight_14: 1
+  nl332x_bollight_15: 1
+  nl332x_bollight_16: 1
+  nl332x_bollight_17: 1
+  nl332x_bollight_18: 1
+  nl332x_fpole: 16
+  pkdx_B-S1_entry_light: 1
+  pkdx_B-S1_tower_light: 1
+  plzx_bollard: 12
+  plzx_bollard_glow: 12
+  plzx_border_e: 1
+  plzx_border_n: 1
+  plzx_border_s: 1
+  plzx_border_w: 1
+  plzx_crown1: 10
+  plzx_crown2: 9
+  plzx_crown3: 7
+  plzx_pave: 1
+  plzx_planter: 5
+  plzx_seatwall: 4
+  plzx_shrub: 13
+  plzx_soil: 5
+  plzx_trunk: 5
+  rtopx_fan: 2
+  rtopx_hvac: 1
+  rtopx_hvac_lid: 1
+  rtopx_hvac_pipe: 1
+  rtopx_tank: 1
+  rtopx_tank_cap: 1
+  rtopx_tank_ladder: 1
+  rtopx_tank_leg: 4
+  treex_branch: 12
+  treex_crown_deep_blob: 4
+  treex_crown_deep_blobb: 6
+  treex_crown_hi_blob: 1
+  treex_crown_hi_blobb: 4
+  treex_crown_light_blob: 6
+  treex_crown_mid_blob: 13
+  treex_crown_mid_blobb: 4
+  treex_grate: 3
+  treex_trunk: 3
