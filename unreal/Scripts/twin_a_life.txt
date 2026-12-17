@@ -1,0 +1,4 @@
+materials: 58 own materials ready in /Game/Jobs/twin (rebuild=False); no shared material touched
+removed 0 old TWIN_LIFE_* actors (nothing else touched)
+instanced 10850 pieces in 159 actors; 44 signs; 10 lights
+twin_a_life: 38 venues, 646 figures, two plazas with terraces; counts {'pieces': 10850, 'actors': 213}

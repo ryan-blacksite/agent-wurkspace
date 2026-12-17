@@ -1,0 +1,40 @@
+cleanup3_fix_3: start 2026-12-15 04:15:46, 30567 labels in the level
+  F53: cannot be lowered (below it: nglx_paving_field, nglx_planter_gravel; heights -3719..-3669): removed
+  ppnox_hall_floor_stone_Cube #0: stone base 323 cm tall under it (ground under it -2894..-2763, slab bottom -2630)
+  ppnox_ter_stone_stone_Cube #0: stone base 221 cm tall under it (ground under it -2788..-2704, slab bottom -2626)
+  removed actor hnex_black_Cube (Actor) at (34331, 9201, -1662), 22 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_black_Cylinder (Actor) at (34356, 9164, -1662), 5 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_brushedsteel_Cube (Actor) at (34316, 9200, -1662), 10 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_brushedsteel_Cylinder (Actor) at (33780, 9191, -1662), 47 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_brushedsteel_Sphere (Actor) at (33630, 9195, -1420), 4 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_brushedsteel_Sphere_ns (Actor) at (34920, 9172, -1540), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_bulbwarm_Sphere_ns (Actor) at (34300, 9200, -1434), 45 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_deck_Cube (Actor) at (34300, 9231, -1668), 8 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_deckb_Cube (Actor) at (34300, 9169, -1668), 8 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_deckedge_Cube (Actor) at (34300, 9200, -1672), 1 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_deckedge_Cube_ns (Actor) at (34200, 9200, -1662), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_deckedge_Sphere_ns (Actor) at (34920, 9176, -1597), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_fabricpink_Cone (Actor) at (33720, 9190, -1434), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_fabricpink_Cube (Actor) at (34040, 9197, -1662), 24 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_fabricpink_Cylinder (Actor) at (33720, 9190, -1602), 8 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_fire_Cone_ns (Actor) at (34200, 9200, -1614), 1 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_fire_Cylinder_ns (Actor) at (34200, 9200, -1617), 1 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_lamp_Cylinder_ns (Actor) at (34300, 9200, -1659), 4 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_lamp_Sphere_ns (Actor) at (34010, 9110, -1498), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_neonpink_Cube_ns (Actor) at (34244, 9102, -1662), 5 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_planterstone_Cube (Actor) at (34283, 9200, -1662), 24 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_soil_Cube (Actor) at (34300, 9200, -1618), 4 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_tabletop_Cylinder (Actor) at (33720, 9190, -1590), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_white_Cube (Actor) at (34200, 9200, -1630), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_white_Cylinder (Actor) at (34780, 9200, -1562), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_white_Sphere (Actor) at (34200, 9200, -1619), 8 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_wire_Cylinder_ns (Actor) at (34300, 9200, -1425), 40 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_own_ext_palm (Actor) at (34299, 9611, -1616), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hnex_own_ext_shrub (Actor) at (34299, 8792, -1616), 2 pieces: F53: rooftop bar in the air with no building under it
+  removed actor hwlx_fruit_fruit_amber_SM_Hwlx_Fruit (Actor) at (-26130, 76620, 6), 8 pieces: fruit bowls built at height 0, in the air over the pergolas
+  removed actor hwlx_fruit_fruit_green_SM_Hwlx_Fruit (Actor) at (-26108, 76620, 6), 8 pieces: fruit bowls built at height 0, in the air over the pergolas
+  removed actor hwlx_fruit_fruit_pale_SM_Hwlx_Fruit (Actor) at (-26086, 76610, 6), 4 pieces: fruit bowls built at height 0, in the air over the pergolas
+cleanup3_fix_3: removed 0 pieces and 32 whole actors, refused 0
+undo list: 32 entries added to C:\Projects\wurkit\bridget\agent-wurkspace\unreal\Scripts\cleanup3_fix_3_removed.json
+undo list: 32 entries added to C:/Projects/wurkit/_runner/cleanup2_removed.json
+cleanup3_fix_3: moved 0, already resting 0, skipped 0, own pieces removed 0 and made 2

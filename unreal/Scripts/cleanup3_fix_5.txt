@@ -1,0 +1,343 @@
+cleanup3_fix_5: start 2026-12-15 04:15:51, 30526 labels in the level
+  buried traffic: 292 car parts and 45 lamp parts to remove (5 of 5 lamps still buried)
+  removed trafx_body_hatch_graphite (Actor) piece at (-50310, 23130, -3780): car at -50310, 23130 buried 601 cm in the hill
+  removed trafx_body_hatch_graphite (Actor) piece at (-51116, 24570, -3780): car at -50993, 24647 buried 1055 cm in the hill
+  removed trafx_body_hatch_navy (Actor) piece at (-38289, 24872, -3780): car at -38268, 24854 buried 238 cm in the hill
+  removed trafx_lamp_housing (Actor) piece at (-45330, 24870, -2917): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_housing (Actor) piece at (-47830, 24870, -2917): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_housing (Actor) piece at (-45330, 23130, -2917): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_housing (Actor) piece at (-47830, 23130, -2917): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_housing (Actor) piece at (-50330, 23130, -2917): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 24894, -2925): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 24941, -2939): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 24989, -2962): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 25036, -2994): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 24894, -2925): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 24941, -2939): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 24989, -2962): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 25036, -2994): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 23106, -2925): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 23059, -2939): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 23011, -2962): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-45330, 22964, -2994): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 23106, -2925): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 23059, -2939): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 23011, -2962): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-47830, 22964, -2994): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-50330, 23106, -2925): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-50330, 23059, -2939): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-50330, 23011, -2962): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_arm (Actor) piece at (-50330, 22964, -2994): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_lens (Actor) piece at (-45330, 24870, -2919): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_lens (Actor) piece at (-47830, 24870, -2919): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_lens (Actor) piece at (-45330, 23130, -2919): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_lens (Actor) piece at (-47830, 23130, -2919): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_lens (Actor) piece at (-50330, 23130, -2919): street lamp at -50330, 22940 buried in the hill
+  removed trafx_lamp_pole (Actor) piece at (-45330, 25060, -3800): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_pole (Actor) piece at (-47830, 25060, -3800): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_pole (Actor) piece at (-45330, 22940, -3800): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_pole (Actor) piece at (-47830, 22940, -3800): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_pole (Actor) piece at (-50330, 22940, -3800): street lamp at -50330, 22940 buried in the hill
+  removed trafx_badge_cyl (Actor) piece at (-39138, 24875, -3742): car at -38895, 24889 buried 191 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-38707, 24871, -3749): car at -38895, 24889 buried 193 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-39437, 24560, -3714): car at -39199, 24598 buried 111 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-39006, 24565, -3742): car at -39199, 24598 buried 131 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-39014, 24212, -3742): car at -38798, 24212 buried 71 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-38583, 24211, -3749): car at -38798, 24212 buried 95 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-45133, 23130, -3742): car at -45271, 23129 buried 449 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-48846, 23132, -3714): car at -49069, 23136 buried 584 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-49277, 23125, -3742): car at -49069, 23136 buried 601 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-46554, 23780, -3714): car at -46752, 23777 buried 511 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-46985, 23774, -3742): car at -46752, 23777 buried 527 cm in the hill
+  removed trafx_badge_cyl (Actor) piece at (-42397, 21676, -3742): car at -42399, 21460 buried 79 cm in the hill
+  removed trafx_head (Actor) piece at (-37503, 24919, -3742): car at -37702, 24879 buried 188 cm in the hill
+  removed trafx_head (Actor) piece at (-37503, 24839, -3742): car at -37702, 24879 buried 183 cm in the hill
+  removed trafx_head (Actor) piece at (-38094, 24909, -3742): car at -38268, 24854 buried 199 cm in the hill
+  removed trafx_head (Actor) piece at (-38095, 24829, -3742): car at -38268, 24854 buried 194 cm in the hill
+  removed trafx_head (Actor) piece at (-38709, 24913, -3742): car at -38895, 24889 buried 194 cm in the hill
+  removed trafx_head (Actor) piece at (-38710, 24829, -3742): car at -38895, 24889 buried 178 cm in the hill
+  removed trafx_head (Actor) piece at (-39009, 24606, -3732): car at -39199, 24598 buried 130 cm in the hill
+  removed trafx_head (Actor) piece at (-39008, 24522, -3732): car at -39199, 24598 buried 113 cm in the hill
+  removed trafx_head (Actor) piece at (-38585, 24253, -3742): car at -38798, 24212 buried 96 cm in the hill
+  removed trafx_head (Actor) piece at (-38586, 24169, -3742): car at -38798, 24212 buried 80 cm in the hill
+  removed trafx_head (Actor) piece at (-46779, 23079, -3742): car at -46567, 23123 buried 489 cm in the hill
+  removed trafx_head (Actor) piece at (-46781, 23159, -3742): car at -46567, 23123 buried 491 cm in the hill
+  removed trafx_head (Actor) piece at (-48059, 23079, -3742): car at -47839, 23124 buried 553 cm in the hill
+  removed trafx_head (Actor) piece at (-48060, 23163, -3742): car at -47839, 23124 buried 548 cm in the hill
+  removed trafx_head (Actor) piece at (-49274, 23083, -3732): car at -49069, 23136 buried 595 cm in the hill
+  removed trafx_head (Actor) piece at (-49275, 23167, -3732): car at -49069, 23136 buried 588 cm in the hill
+  removed trafx_head (Actor) piece at (-50505, 23094, -3742): car at -50310, 23130 buried 566 cm in the hill
+  removed trafx_head (Actor) piece at (-50503, 23174, -3742): car at -50310, 23130 buried 569 cm in the hill
+  removed trafx_head (Actor) piece at (-51153, 23074, -3742): car at -51069, 23039 buried 481 cm in the hill
+  removed trafx_head (Actor) piece at (-51155, 23158, -3742): car at -51069, 23039 buried 520 cm in the hill
+  removed trafx_head (Actor) piece at (-46982, 23732, -3732): car at -46752, 23777 buried 513 cm in the hill
+  removed trafx_head (Actor) piece at (-46983, 23816, -3732): car at -46752, 23777 buried 522 cm in the hill
+  removed trafx_head (Actor) piece at (-50921, 24608, -3742): car at -50993, 24647 buried 1021 cm in the hill
+  removed trafx_head (Actor) piece at (-50922, 24528, -3742): car at -50993, 24647 buried 997 cm in the hill
+  removed trafx_head (Actor) piece at (-42439, 21674, -3732): car at -42399, 21460 buried 71 cm in the hill
+  removed trafx_head (Actor) piece at (-42355, 21673, -3732): car at -42399, 21460 buried 68 cm in the hill
+  removed trafx_glass_suv (Actor) piece at (-39273, 24561, -3696): car at -39199, 24598 buried 89 cm in the hill
+  removed trafx_glass_suv (Actor) piece at (-49010, 23130, -3696): car at -49069, 23136 buried 562 cm in the hill
+  removed trafx_glass_suv (Actor) piece at (-46718, 23778, -3696): car at -46752, 23777 buried 488 cm in the hill
+  removed trafx_glass_suv (Actor) piece at (-46645, 24877, -3696): car at -46659, 24916 buried 729 cm in the hill
+  removed trafx_glass_suv (Actor) piece at (-42400, 21409, -3696): car at -42399, 21460 buried 61 cm in the hill
+  removed trafx_glass_hatch (Actor) piece at (-37753, 24879, -3705): car at -37702, 24879 buried 154 cm in the hill
+  removed trafx_glass_hatch (Actor) piece at (-38345, 24873, -3705): car at -38268, 24854 buried 162 cm in the hill
+  removed trafx_glass_hatch (Actor) piece at (-46530, 23124, -3705): car at -46567, 23123 buried 455 cm in the hill
+  removed trafx_glass_hatch (Actor) piece at (-50254, 23129, -3705): car at -50310, 23130 buried 524 cm in the hill
+  removed trafx_glass_hatch (Actor) piece at (-51172, 24571, -3705): car at -50993, 24647 buried 983 cm in the hill
+  removed trafx_trim_suv (Actor) piece at (-39222, 24562, -3780): car at -39199, 24598 buried 172 cm in the hill
+  removed trafx_trim_suv (Actor) piece at (-49061, 23129, -3780): car at -49069, 23136 buried 645 cm in the hill
+  removed trafx_trim_suv (Actor) piece at (-46769, 23777, -3780): car at -46752, 23777 buried 571 cm in the hill
+  removed trafx_trim_suv (Actor) piece at (-46594, 24877, -3780): car at -46659, 24916 buried 815 cm in the hill
+  removed trafx_trim_suv (Actor) piece at (-42399, 21460, -3780): car at -42399, 21460 buried 138 cm in the hill
+  removed trafx_body_sedan_white (Actor) piece at (-50906, 24877, -3778): car at -50993, 24647 buried 1184 cm in the hill
+  removed trafx_body_suv_graphite (Actor) piece at (-39222, 24562, -3774): car at -39199, 24598 buried 166 cm in the hill
+  removed trafx_body_hatch_green (Actor) piece at (-37697, 24879, -3780): car at -37702, 24879 buried 228 cm in the hill
+  removed trafx_body_suv_white (Actor) piece at (-49061, 23129, -3774): car at -49069, 23136 buried 639 cm in the hill
+  removed trafx_body_sedan_graphite (Actor) piece at (-45349, 23129, -3778): car at -45271, 23129 buried 500 cm in the hill
+  removed trafx_body_sedan_graphite (Actor) piece at (-47846, 23124, -3778): car at -47839, 23124 buried 565 cm in the hill
+  removed trafx_body_sedan_graphite (Actor) piece at (-50941, 23120, -3778): car at -51069, 23039 buried 574 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-37575, 24957, -3800): car at -37702, 24879 buried 249 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-37819, 24958, -3800): car at -37702, 24879 buried 255 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-37575, 24801, -3800): car at -37702, 24879 buried 240 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-37819, 24802, -3800): car at -37702, 24879 buried 245 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38166, 24948, -3800): car at -38268, 24854 buried 261 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38410, 24952, -3800): car at -38268, 24854 buried 266 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38168, 24792, -3800): car at -38268, 24854 buried 250 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38412, 24796, -3800): car at -38268, 24854 buried 241 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38792, 24950, -3800): car at -38895, 24889 buried 260 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39052, 24953, -3800): car at -38895, 24889 buried 262 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38793, 24792, -3800): car at -38895, 24889 buried 229 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39053, 24795, -3800): car at -39199, 24598 buried 234 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39092, 24643, -3800): car at -39199, 24598 buried 206 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39352, 24640, -3800): car at -39199, 24598 buried 210 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39091, 24485, -3800): car at -39199, 24598 buried 174 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-39351, 24482, -3800): car at -39199, 24598 buried 181 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38668, 24291, -3800): car at -38798, 24212 buried 156 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38928, 24291, -3800): car at -38798, 24212 buried 140 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38669, 24133, -3800): car at -38798, 24212 buried 127 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-38929, 24133, -3800): car at -38798, 24212 buried 121 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-44603, 23045, -3800): car at -44603, 23045 buried 467 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-44602, 23203, -3800): car at -44603, 23045 buried 473 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-45479, 23050, -3800): car at -45271, 23129 buried 523 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-45219, 23051, -3800): car at -45271, 23129 buried 510 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-45479, 23208, -3800): car at -45271, 23129 buried 534 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-45219, 23209, -3800): car at -45271, 23129 buried 516 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46707, 23043, -3800): car at -46567, 23123 buried 547 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46463, 23047, -3800): car at -46567, 23123 buried 549 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46710, 23199, -3800): car at -46567, 23123 buried 551 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46466, 23203, -3800): car at -46567, 23123 buried 554 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-47975, 23043, -3800): car at -47839, 23124 buried 604 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-47715, 23046, -3800): car at -47839, 23124 buried 578 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-47977, 23201, -3800): car at -47839, 23124 buried 602 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-47717, 23204, -3800): car at -47839, 23124 buried 580 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-49190, 23048, -3800): car at -49069, 23136 buried 667 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-48930, 23052, -3800): car at -49069, 23136 buried 674 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-49193, 23206, -3800): car at -49069, 23136 buried 655 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-48933, 23210, -3800): car at -49069, 23136 buried 662 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50434, 23054, -3800): car at -50310, 23130 buried 620 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50190, 23049, -3800): car at -50310, 23130 buried 614 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50431, 23210, -3800): car at -50310, 23130 buried 627 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50187, 23205, -3800): car at -50310, 23130 buried 621 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-51069, 23039, -3800): car at -51069, 23039 buried 536 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50809, 23044, -3800): car at -51069, 23039 buried 582 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-51072, 23197, -3800): car at -51069, 23039 buried 609 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-47741, 23346, -3800): car at -47839, 23124 buried 598 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50783, 23701, -3800): car at -50783, 23701 buried 706 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50781, 23859, -3800): car at -50783, 23701 buried 729 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46898, 23696, -3800): car at -46752, 23777 buried 579 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46638, 23700, -3800): car at -46752, 23777 buried 586 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46901, 23854, -3800): car at -46752, 23777 buried 595 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46641, 23858, -3800): car at -46752, 23777 buried 604 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46465, 24958, -3800): car at -46659, 24916 buried 855 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46725, 24955, -3800): car at -46659, 24916 buried 843 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46463, 24800, -3800): car at -46659, 24916 buried 821 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-46723, 24797, -3800): car at -46659, 24916 buried 810 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-51037, 24799, -3800): car at -50993, 24647 buried 1151 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50993, 24647, -3800): car at -50993, 24647 buried 1093 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-51237, 24650, -3800): car at -50993, 24647 buried 1103 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-50995, 24491, -3800): car at -50993, 24647 buried 1047 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-42477, 21591, -3800): car at -42399, 21460 buried 148 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-42479, 21331, -3800): car at -42399, 21460 buried 148 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-42319, 21589, -3800): car at -42399, 21460 buried 135 cm in the hill
+  removed trafx_tyre_std (Actor) piece at (-42321, 21329, -3800): car at -42399, 21460 buried 139 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-38923, 24873, -3784): car at -38895, 24889 buried 229 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-38798, 24212, -3784): car at -38798, 24212 buried 118 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-44733, 23125, -3784): car at -44603, 23045 buried 463 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-45349, 23129, -3784): car at -45271, 23129 buried 506 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-47846, 23124, -3784): car at -47839, 23124 buried 571 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-50941, 23120, -3784): car at -51069, 23039 buried 580 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-50912, 23782, -3784): car at -50783, 23701 buried 706 cm in the hill
+  removed trafx_trim_sedan (Actor) piece at (-50906, 24877, -3784): car at -50993, 24647 buried 1190 cm in the hill
+  removed trafx_lamp_base (Actor) piece at (-45330, 25060, -3802): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_base (Actor) piece at (-47830, 25060, -3802): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_base (Actor) piece at (-45330, 22940, -3802): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_base (Actor) piece at (-47830, 22940, -3802): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_base (Actor) piece at (-50330, 22940, -3802): street lamp at -50330, 22940 buried in the hill
+  removed trafx_glass_sedan (Actor) piece at (-38943, 24873, -3710): car at -38895, 24889 buried 156 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-44713, 23125, -3710): car at -44603, 23045 buried 388 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-45329, 23129, -3710): car at -45271, 23129 buried 431 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-47826, 23124, -3710): car at -47839, 23124 buried 495 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-50921, 23121, -3710): car at -51069, 23039 buried 509 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-50892, 23782, -3710): car at -50783, 23701 buried 630 cm in the hill
+  removed trafx_glass_sedan (Actor) piece at (-50926, 24877, -3710): car at -50993, 24647 buried 1121 cm in the hill
+  removed trafx_body_sedan_black (Actor) piece at (-38923, 24873, -3778): car at -38895, 24889 buried 223 cm in the hill
+  removed trafx_body_sedan_black (Actor) piece at (-44733, 23125, -3778): car at -44603, 23045 buried 457 cm in the hill
+  removed trafx_body_sedan_black (Actor) piece at (-50912, 23782, -3778): car at -50783, 23701 buried 700 cm in the hill
+  removed trafx_lamp_collar (Actor) piece at (-45330, 25060, -3040): street lamp at -45330, 25060 buried in the hill
+  removed trafx_lamp_collar (Actor) piece at (-47830, 25060, -3040): street lamp at -47830, 25060 buried in the hill
+  removed trafx_lamp_collar (Actor) piece at (-45330, 22940, -3040): street lamp at -45330, 22940 buried in the hill
+  removed trafx_lamp_collar (Actor) piece at (-47830, 22940, -3040): street lamp at -47830, 22940 buried in the hill
+  removed trafx_lamp_collar (Actor) piece at (-50330, 22940, -3040): street lamp at -50330, 22940 buried in the hill
+  removed trafx_body_suv_silver (Actor) piece at (-46769, 23777, -3774): car at -46752, 23777 buried 565 cm in the hill
+  removed trafx_body_suv_silver (Actor) piece at (-46594, 24877, -3774): car at -46659, 24916 buried 809 cm in the hill
+  removed trafx_body_suv_silver (Actor) piece at (-42399, 21460, -3774): car at -42399, 21460 buried 132 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-37894, 24880, -3742): car at -37702, 24879 buried 194 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-37500, 24879, -3750): car at -37702, 24879 buried 193 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-38486, 24875, -3742): car at -38268, 24854 buried 193 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-38092, 24869, -3750): car at -38268, 24854 buried 204 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-44517, 23124, -3742): car at -44603, 23045 buried 406 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-46389, 23127, -3740): car at -46567, 23123 buried 491 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-46783, 23119, -3748): car at -46567, 23123 buried 496 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-47630, 23126, -3740): car at -47839, 23124 buried 505 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-48062, 23121, -3746): car at -47839, 23124 buried 555 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-50113, 23126, -3740): car at -50310, 23130 buried 556 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-50507, 23134, -3748): car at -50310, 23130 buried 573 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-51157, 23116, -3749): car at -51069, 23039 buried 507 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-50696, 23779, -3742): car at -50783, 23701 buried 649 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-46810, 24875, -3714): car at -46659, 24916 buried 738 cm in the hill
+  removed trafx_badge_cube (Actor) piece at (-50919, 24568, -3748): car at -50993, 24647 buried 1014 cm in the hill
+  removed trafx_body_hatch_silver (Actor) piece at (-46586, 23123, -3780): car at -46567, 23123 buried 530 cm in the hill
+  removed trafx_body_sedan_silver (Actor) piece at (-38798, 24212, -3778): car at -38798, 24212 buried 112 cm in the hill
+  removed trafx_trim_hatch (Actor) piece at (-37697, 24879, -3786): car at -37702, 24879 buried 234 cm in the hill
+  removed trafx_trim_hatch (Actor) piece at (-38289, 24872, -3786): car at -38268, 24854 buried 244 cm in the hill
+  removed trafx_trim_hatch (Actor) piece at (-46586, 23123, -3786): car at -46567, 23123 buried 536 cm in the hill
+  removed trafx_trim_hatch (Actor) piece at (-50310, 23130, -3786): car at -50310, 23130 buried 607 cm in the hill
+  removed trafx_trim_hatch (Actor) piece at (-51116, 24570, -3786): car at -50993, 24647 buried 1061 cm in the hill
+  removed trafx_plate (Actor) piece at (-37894, 24880, -3760): car at -37702, 24879 buried 211 cm in the hill
+  removed trafx_plate (Actor) piece at (-37500, 24879, -3762): car at -37702, 24879 buried 205 cm in the hill
+  removed trafx_plate (Actor) piece at (-38485, 24875, -3760): car at -38268, 24854 buried 211 cm in the hill
+  removed trafx_plate (Actor) piece at (-38092, 24869, -3762): car at -38268, 24854 buried 216 cm in the hill
+  removed trafx_plate (Actor) piece at (-39138, 24875, -3758): car at -38895, 24889 buried 206 cm in the hill
+  removed trafx_plate (Actor) piece at (-38707, 24871, -3760): car at -38895, 24889 buried 204 cm in the hill
+  removed trafx_plate (Actor) piece at (-39437, 24560, -3752): car at -39199, 24598 buried 149 cm in the hill
+  removed trafx_plate (Actor) piece at (-39006, 24565, -3756): car at -39199, 24598 buried 144 cm in the hill
+  removed trafx_plate (Actor) piece at (-39014, 24212, -3758): car at -38798, 24212 buried 86 cm in the hill
+  removed trafx_plate (Actor) piece at (-38583, 24211, -3760): car at -38798, 24212 buried 107 cm in the hill
+  removed trafx_plate (Actor) piece at (-44517, 23124, -3758): car at -44603, 23045 buried 421 cm in the hill
+  removed trafx_plate (Actor) piece at (-45133, 23130, -3758): car at -45271, 23129 buried 465 cm in the hill
+  removed trafx_plate (Actor) piece at (-46390, 23127, -3760): car at -46567, 23123 buried 511 cm in the hill
+  removed trafx_plate (Actor) piece at (-46783, 23119, -3762): car at -46567, 23123 buried 510 cm in the hill
+  removed trafx_plate (Actor) piece at (-47631, 23126, -3758): car at -47839, 23124 buried 523 cm in the hill
+  removed trafx_plate (Actor) piece at (-48062, 23121, -3760): car at -47839, 23124 buried 569 cm in the hill
+  removed trafx_plate (Actor) piece at (-48846, 23132, -3752): car at -49069, 23136 buried 622 cm in the hill
+  removed trafx_plate (Actor) piece at (-49277, 23125, -3756): car at -49069, 23136 buried 614 cm in the hill
+  removed trafx_plate (Actor) piece at (-50114, 23126, -3760): car at -50310, 23130 buried 576 cm in the hill
+  removed trafx_plate (Actor) piece at (-50507, 23134, -3762): car at -50310, 23130 buried 587 cm in the hill
+  removed trafx_plate (Actor) piece at (-51157, 23116, -3760): car at -51069, 23039 buried 518 cm in the hill
+  removed trafx_plate (Actor) piece at (-50696, 23779, -3758): car at -50783, 23701 buried 665 cm in the hill
+  removed trafx_plate (Actor) piece at (-46554, 23780, -3752): car at -46752, 23777 buried 549 cm in the hill
+  removed trafx_plate (Actor) piece at (-46985, 23774, -3756): car at -46752, 23777 buried 540 cm in the hill
+  removed trafx_plate (Actor) piece at (-46810, 24875, -3752): car at -46659, 24916 buried 775 cm in the hill
+  removed trafx_plate (Actor) piece at (-50919, 24568, -3762): car at -50993, 24647 buried 1028 cm in the hill
+  removed trafx_plate (Actor) piece at (-42401, 21245, -3752): car at -42399, 21460 buried 70 cm in the hill
+  removed trafx_plate (Actor) piece at (-42397, 21676, -3756): car at -42399, 21460 buried 93 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-37575, 24957, -3790): car at -37702, 24879 buried 240 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-37819, 24958, -3790): car at -37702, 24879 buried 245 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-37575, 24801, -3790): car at -37702, 24879 buried 230 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-37819, 24802, -3790): car at -37702, 24879 buried 235 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38166, 24948, -3790): car at -38268, 24854 buried 251 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38410, 24952, -3790): car at -38268, 24854 buried 256 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38168, 24792, -3790): car at -38268, 24854 buried 240 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38412, 24796, -3790): car at -38268, 24854 buried 232 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38792, 24950, -3789): car at -38895, 24889 buried 249 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39052, 24953, -3789): car at -38895, 24889 buried 251 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38793, 24792, -3789): car at -38895, 24889 buried 219 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39053, 24795, -3789): car at -39199, 24598 buried 223 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39092, 24643, -3788): car at -39199, 24598 buried 194 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39352, 24640, -3788): car at -39199, 24598 buried 198 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39091, 24485, -3788): car at -39199, 24598 buried 163 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-39351, 24482, -3788): car at -39199, 24598 buried 169 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38668, 24291, -3789): car at -38798, 24212 buried 145 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38928, 24291, -3789): car at -38798, 24212 buried 130 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38669, 24133, -3789): car at -38798, 24212 buried 116 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-38929, 24133, -3789): car at -38798, 24212 buried 110 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-44603, 23045, -3789): car at -44603, 23045 buried 456 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-44602, 23203, -3789): car at -44603, 23045 buried 463 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-45479, 23050, -3789): car at -45271, 23129 buried 513 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-45219, 23051, -3789): car at -45271, 23129 buried 499 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-45479, 23208, -3789): car at -45271, 23129 buried 524 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-45219, 23209, -3789): car at -45271, 23129 buried 506 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46707, 23043, -3790): car at -46567, 23123 buried 537 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46463, 23047, -3790): car at -46567, 23123 buried 539 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46710, 23199, -3790): car at -46567, 23123 buried 541 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46466, 23203, -3790): car at -46567, 23123 buried 544 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-47975, 23043, -3789): car at -47839, 23124 buried 594 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-47715, 23046, -3789): car at -47839, 23124 buried 567 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-47977, 23201, -3789): car at -47839, 23124 buried 591 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-47717, 23204, -3789): car at -47839, 23124 buried 570 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-49190, 23048, -3788): car at -49069, 23136 buried 656 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-48930, 23052, -3788): car at -49069, 23136 buried 662 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-49193, 23206, -3788): car at -49069, 23136 buried 644 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-48933, 23210, -3788): car at -49069, 23136 buried 650 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50434, 23054, -3790): car at -50310, 23130 buried 611 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50190, 23049, -3790): car at -50310, 23130 buried 604 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50431, 23210, -3790): car at -50310, 23130 buried 617 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50187, 23205, -3790): car at -50310, 23130 buried 611 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-51069, 23039, -3789): car at -51069, 23039 buried 526 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50809, 23044, -3789): car at -51069, 23039 buried 572 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-51072, 23197, -3789): car at -51069, 23039 buried 599 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-47741, 23346, -3790): car at -47839, 23124 buried 588 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50783, 23701, -3789): car at -50783, 23701 buried 695 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50781, 23859, -3789): car at -50783, 23701 buried 719 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46898, 23696, -3788): car at -46752, 23777 buried 567 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46638, 23700, -3788): car at -46752, 23777 buried 574 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46901, 23854, -3788): car at -46752, 23777 buried 584 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46641, 23858, -3788): car at -46752, 23777 buried 592 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46465, 24958, -3788): car at -46659, 24916 buried 844 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46725, 24955, -3788): car at -46659, 24916 buried 832 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46463, 24800, -3788): car at -46659, 24916 buried 809 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-46723, 24797, -3788): car at -46659, 24916 buried 799 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-51037, 24799, -3789): car at -50993, 24647 buried 1140 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50993, 24647, -3790): car at -50993, 24647 buried 1083 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-51237, 24650, -3790): car at -50993, 24647 buried 1093 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-50995, 24491, -3790): car at -50993, 24647 buried 1037 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-42477, 21591, -3788): car at -42399, 21460 buried 136 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-42479, 21331, -3788): car at -42399, 21460 buried 137 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-42319, 21589, -3788): car at -42399, 21460 buried 124 cm in the hill
+  removed trafx_rim_std (Actor) piece at (-42321, 21329, -3788): car at -42399, 21460 buried 128 cm in the hill
+  removed trafx_tail (Actor) piece at (-37892, 24920, -3741): car at -37702, 24879 buried 195 cm in the hill
+  removed trafx_tail (Actor) piece at (-37892, 24840, -3741): car at -37702, 24879 buried 190 cm in the hill
+  removed trafx_tail (Actor) piece at (-38483, 24915, -3741): car at -38268, 24854 buried 199 cm in the hill
+  removed trafx_tail (Actor) piece at (-38484, 24835, -3741): car at -38268, 24854 buried 186 cm in the hill
+  removed trafx_tail (Actor) piece at (-39137, 24917, -3740): car at -38895, 24889 buried 196 cm in the hill
+  removed trafx_tail (Actor) piece at (-39138, 24833, -3740): car at -39199, 24598 buried 182 cm in the hill
+  removed trafx_tail (Actor) piece at (-39437, 24602, -3730): car at -39199, 24598 buried 135 cm in the hill
+  removed trafx_tail (Actor) piece at (-39436, 24518, -3730): car at -39199, 24598 buried 120 cm in the hill
+  removed trafx_tail (Actor) piece at (-39013, 24254, -3740): car at -38798, 24212 buried 74 cm in the hill
+  removed trafx_tail (Actor) piece at (-39013, 24170, -3740): car at -38798, 24212 buried 64 cm in the hill
+  removed trafx_tail (Actor) piece at (-44518, 23082, -3740): car at -44603, 23045 buried 402 cm in the hill
+  removed trafx_tail (Actor) piece at (-44518, 23166, -3740): car at -44603, 23045 buried 406 cm in the hill
+  removed trafx_tail (Actor) piece at (-45134, 23088, -3740): car at -45271, 23129 buried 446 cm in the hill
+  removed trafx_tail (Actor) piece at (-45135, 23172, -3740): car at -45271, 23129 buried 449 cm in the hill
+  removed trafx_tail (Actor) piece at (-46390, 23087, -3741): car at -46567, 23123 buried 492 cm in the hill
+  removed trafx_tail (Actor) piece at (-46392, 23167, -3741): car at -46567, 23123 buried 494 cm in the hill
+  removed trafx_tail (Actor) piece at (-47631, 23084, -3740): car at -47839, 23124 buried 507 cm in the hill
+  removed trafx_tail (Actor) piece at (-47632, 23168, -3740): car at -47839, 23124 buried 508 cm in the hill
+  removed trafx_tail (Actor) piece at (-48846, 23090, -3730): car at -49069, 23136 buried 603 cm in the hill
+  removed trafx_tail (Actor) piece at (-48848, 23174, -3730): car at -49069, 23136 buried 597 cm in the hill
+  removed trafx_tail (Actor) piece at (-50116, 23086, -3741): car at -50310, 23130 buried 558 cm in the hill
+  removed trafx_tail (Actor) piece at (-50114, 23166, -3741): car at -50310, 23130 buried 558 cm in the hill
+  removed trafx_tail (Actor) piece at (-50698, 23737, -3740): car at -50783, 23701 buried 643 cm in the hill
+  removed trafx_tail (Actor) piece at (-50697, 23821, -3740): car at -50783, 23701 buried 651 cm in the hill
+  removed trafx_tail (Actor) piece at (-46554, 23738, -3730): car at -46752, 23777 buried 522 cm in the hill
+  removed trafx_tail (Actor) piece at (-46556, 23822, -3730): car at -46752, 23777 buried 532 cm in the hill
+  removed trafx_tail (Actor) piece at (-46809, 24917, -3730): car at -46659, 24916 buried 763 cm in the hill
+  removed trafx_tail (Actor) piece at (-46808, 24833, -3730): car at -46659, 24916 buried 742 cm in the hill
+  removed trafx_tail (Actor) piece at (-51121, 24837, -3740): car at -50993, 24647 buried 1127 cm in the hill
+  removed trafx_tail (Actor) piece at (-42443, 21246, -3730): car at -42399, 21460 buried 51 cm in the hill
+cleanup3_fix_5: removed 337 pieces and 0 whole actors, refused 0
+undo list: 337 entries added to C:\Projects\wurkit\bridget\agent-wurkspace\unreal\Scripts\cleanup3_fix_5_removed.json
+undo list: 337 entries added to C:/Projects/wurkit/_runner/cleanup2_removed.json
+cleanup3_fix_5: moved 0, already resting 0, skipped 0, own pieces removed 0 and made 0
