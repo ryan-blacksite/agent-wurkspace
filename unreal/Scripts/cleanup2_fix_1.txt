@@ -1,0 +1,28 @@
+cleanup2_fix_1: start 2026-12-15 01:47:43, 29946 labels in the level
+  F42a: lowered 852 cm onto the ground (ground under it -3590..-3509)
+  F42b: lowered 862 cm onto the ground (ground under it -3587..-3504)
+  F47a: lowered 318 cm onto the ground (ground under it -3753..-3675)
+  F47b: cl2f1_F47a_plinth (other) is under it, not bare ground: left alone, needs a decision
+  F54a: lowered 974 cm onto the ground (ground under it -3812..-3631)
+  F54b: lowered 1079 cm onto the ground (ground under it -3755..-3575)
+  F57: gridx_walk_v (other) is under it, not bare ground: left alone, needs a decision
+  F58: lowered 557 cm onto the ground (ground under it -3680..-3513)
+  F60: lowered 653 cm onto the ground (ground under it -3486..-3362)
+  F82: lowered 1228 cm onto the ground (ground under it -3044..-2776)
+  F83: lowered 852 cm onto the ground (ground under it -3707..-3673)
+  F84: lowered 265 cm onto the ground (ground under it -3765..-3726)
+  F86: lowered 1360 cm onto the ground (ground under it -3144..-2953)
+  F87: lowered 632 cm onto the ground (ground under it -3498..-3403)
+  F96: lowered 636 cm onto the ground (ground under it -3500..-3395)
+  F97: lowered 794 cm onto the ground (ground under it -3342..-3246)
+  F98: lowered 128 cm onto the ground (ground under it -3756..-3624)
+  F103: lowered 174 cm onto the ground (ground under it -3763..-3708)
+  F110: lowered 737 cm onto the ground (ground under it -3732..-3717)
+  F112: lowered 611 cm onto the ground (ground under it -3735..-3720)
+  F113: lowered 256 cm onto the ground (ground under it -3757..-3742)
+  F121: gridx_asph_cross (other) is under it, not bare ground: left alone, needs a decision
+  F122: lowered 803 cm onto the ground (ground under it -3365..-3256)
+  F126: lowered 467 cm onto the ground (ground under it -3690..-3454)
+  F128: lowered 216 cm onto the ground (ground under it -3761..-3751)
+  F130: lowered 233 cm onto the ground (ground under it -3764..-3581)
+cleanup2_fix_1: moved 23, already resting 0, skipped 3, own pieces removed 0 and made 18
