@@ -1,0 +1,4 @@
+materials: 58 own materials ready in /Game/Jobs/twin (rebuild=False); no shared material touched
+removed 0 old TWIN_BRG_* actors (nothing else touched)
+instanced 733 pieces in 81 actors; 20 signs; 0 lights
+twin_a_skybridges: mall bridge decks at z -2640 and -2260 (underside -2736, street lamps top -2903); mid bridge deck z 5340; top bridge deck z 20920; walkway links meet the Belt deck at z -2298; counts {'pieces': 733, 'actors': 101}
