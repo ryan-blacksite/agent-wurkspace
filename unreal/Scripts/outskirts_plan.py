@@ -12,6 +12,7 @@ footprint. Measure the ground with city_clear.Clearance.ground() and skip any sp
 
 Units cm, z up. Rectangles are (x0, x1, y0, y1).
 """
+import math
 import city_plan as CP
 
 # ------------------------------------------------------------------ the extended grid
@@ -185,3 +186,131 @@ def district_blocks(district):
 
 def seed(name):
     return CP.seed(name)
+
+
+# ------------------------------------------------------------------ ring 3 relocation (Ryan, Dec 14)
+# Fable's notes pass found ring 3's west and south blocks (cols J, K; rows S9, S10; and estates' J/K) have no land:
+# the traces hit open ocean or a cliff top, so estates, market, music, cinema and resort built nothing. Ryan: move
+# them to the nearest open land in the city. In the editor, each of these districts takes the nearest free blocks
+# on the same 120 m pitch (90 m block + 30 m street) that have dry, fairly flat ground and nothing built on them.
+# Never the downtown core (the three empty tower lots stay empty). The choice is cached so the district's later
+# life, amenity, parking and night jobs land on the same blocks.
+RELOCATE = ("estates", "market", "music", "cinema", "resort")
+RELOCATE_CACHE = "C:/Projects/wurkit/_runner/r3_relocated.json"
+_DOWNTOWN_CORE = (-55330.0, -7330.0, -37500.0, 25500.0)
+RELOC_COLS = {"Q%s" % str(_i).replace("-", "m"): (-16330.0 + 12000.0 * _i, -7330.0 + 12000.0 * _i) for _i in range(-25, 26)}
+RELOC_ROWS = {"R%s" % str(_i).replace("-", "m"): (1500.0 + 12000.0 * _i, 10500.0 + 12000.0 * _i) for _i in range(-25, 26)}
+_orig_district_blocks = district_blocks
+_orig_block = block
+
+
+def block(name):
+    c, r = name.split("-", 1)
+    if c in RELOC_COLS:
+        return RELOC_COLS[c] + RELOC_ROWS[r]
+    return _orig_block(name)
+_reloc = {}
+
+
+def _load_reloc():
+    import json, os
+    if not _reloc and os.path.exists(RELOCATE_CACHE):
+        _reloc.update(json.load(open(RELOCATE_CACHE)))
+    return _reloc
+
+
+def _free_blocks(n, near, taken):
+    import unreal
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    actors = eas.get_all_level_actors()
+    land = [a for a in actors if isinstance(a, unreal.LandscapeProxy)]
+    lx0 = ly0 = 1e12
+    lx1 = ly1 = -1e12
+    for a in land:
+        o, e = a.get_actor_bounds(False)
+        lx0, lx1, ly0, ly1 = min(lx0, o.x - e.x), max(lx1, o.x + e.x), min(ly0, o.y - e.y), max(ly1, o.y + e.y)
+    pts = []
+    for a in actors:
+        if isinstance(a, (unreal.LandscapeProxy, unreal.WorldDataLayers)) or a in land:
+            continue
+        o, e = a.get_actor_bounds(False)
+        if e.x > 20000 or e.y > 20000:   # sky, water planes, volumes: not "something built here"
+            continue
+        p = a.get_actor_location()
+        pts.append((p.x, p.y))
+    cells = {}
+    for px, py in pts:
+        cells.setdefault((int(px // 3000), int(py // 3000)), []).append((px, py))
+
+    def ground_ok(x0, x1, y0, y1):
+        zs = []
+        for fx in (0.15, 0.5, 0.85):
+            for fy in (0.15, 0.5, 0.85):
+                x, y = x0 + fx * (x1 - x0), y0 + fy * (y1 - y0)
+                r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 60000.0), unreal.Vector(x, y, -20000.0),
+                                                           unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [],
+                                                           unreal.DrawDebugTrace.NONE, True)
+                t = r.to_tuple() if r else None
+                if not t or not t[0]:
+                    return False
+                hit = t[9] if len(t) > 9 else None
+                name = (hit.get_actor_label() + hit.get_class().get_name()).lower() if hit else ""
+                if "water" in name or "ocean" in name or "sea" in name:
+                    return False
+                zs.append(t[5].z)
+        return max(zs) - min(zs) < 1500.0
+
+    cands = []
+    for c, (x0, x1) in RELOC_COLS.items():
+        for r, (y0, y1) in RELOC_ROWS.items():
+            name = "%s-%s" % (c, r)
+            if name in taken or x0 < lx0 or x1 > lx1 or y0 < ly0 or y1 > ly1:
+                continue
+            k = _DOWNTOWN_CORE
+            if x1 > k[0] and x0 < k[1] and y1 > k[2] and y0 < k[3]:
+                continue
+            d = math.hypot((x0 + x1) / 2 - near[0], (y0 + y1) / 2 - near[1])
+            cands.append((d, name, x0, x1, y0, y1))
+    cands.sort()
+    out = []
+    for d, name, x0, x1, y0, y1 in cands:
+        near_pts = [q for i in range(int((x0 - 1500) // 3000), int((x1 + 1500) // 3000) + 1)
+                    for j in range(int((y0 - 1500) // 3000), int((y1 + 1500) // 3000) + 1) for q in cells.get((i, j), ())]
+        if any(x0 - 1500 < px < x1 + 1500 and y0 - 1500 < py < y1 + 1500 for px, py in near_pts):
+            continue
+        if not ground_ok(x0, x1, y0, y1):
+            continue
+        out.append(name)
+        if len(out) == n:
+            break
+    return out
+
+
+def district_blocks(district):
+    if district not in RELOCATE:
+        return _orig_district_blocks(district)
+    r = _load_reloc()
+    if district in r:
+        return list(r[district])
+    try:
+        import unreal  # noqa: F401
+    except ImportError:
+        return _orig_district_blocks(district)
+    import json
+    orig = _orig_district_blocks(district)
+    xs = [(block(b)[0] + block(b)[1]) / 2 for b in orig]
+    ys = [(block(b)[2] + block(b)[3]) / 2 for b in orig]
+    taken = {b for v in r.values() for b in v}
+    got = _free_blocks(len(orig), (sum(xs) / len(xs), sum(ys) / len(ys)), taken)
+    r[district] = got
+    json.dump(r, open(RELOCATE_CACHE, "w"), indent=1)
+    return list(got)
+
+
+def relocated_centre(district):
+    bl = district_blocks(district)
+    if not bl:
+        return None
+    return (sum((block(b)[0] + block(b)[1]) / 2 for b in bl) / len(bl),
+            sum((block(b)[2] + block(b)[3]) / 2 for b in bl) / len(bl))
