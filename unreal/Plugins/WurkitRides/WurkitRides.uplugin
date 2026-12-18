@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Rides",
+  "Description": "Makes every ride built to the Dec 17 'Everything works' contract rideable: walk up to its station, E to ride, seated first-person in the car, cabin or basket. Runs track coasters and slides on gravity with lift, launch and brake segments, turning wheels with upright cabins, drop and swing towers, cable loops and shuttles, and balloon routes. Also picks up the older WurkRide, WurkFerrisCabin and WurkCableCabin actors.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "EnabledByDefault": true,
+  "Modules": [
+    {
+      "Name": "WurkitRides",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
