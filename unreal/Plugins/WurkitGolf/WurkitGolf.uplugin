@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Golf",
+  "Description": "Playable golf for the city's courses: E at a tee starts a round, pick a club, aim, a power and accuracy swing meter, ball flight with spin and wind, roll that differs per surface tag, drops after water, putting with a read line on the green, holing out in WurkGolfCup, strokes against par and a scorecard. Mini golf courses play with the putter.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "EnabledByDefault": true,
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "WurkitGolf",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
