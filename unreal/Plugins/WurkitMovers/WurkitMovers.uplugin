@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Movers",
+  "Description": "Escalators, elevators and doors for the city: WurkEscalator carries the visitor between its two end points, WurkElevator runs a car between its stop:<n> floors with E for the call and floor buttons, and WurkDoor slides or swings open as the visitor comes near.",
+  "Category": "Wurkit",
+  "CreatedBy": "Katrina Pryor",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "EnabledByDefault": true,
+  "Modules": [
+    {
+      "Name": "WurkitMovers",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
