@@ -1,38 +1,45 @@
-"""par_balloon_field: a hot-air balloon field at the city's edge (job 412).
+"""fix_par_balloon_field: ridable hot-air balloons (job 1191, a fix of par_balloon_field, job 412).
 
-SWARM.md job table, row 412, word for word:
-"| 412 | `par_balloon_field` | A hot-air balloon field on open ground at the city's edge: four or five
-tethered balloons, launch baskets, a field bar with lawn seating (balloons stand still; PC animates later)
-| `pbfx_` | `City/Paradise/BalloonField` |  | open |"
+SWARM.md job table, row 1191, word for word:
+"| 1191 | `use_balloon_field` | Ridable hot-air balloons (Ryan, Dec 17, first of the existing
+look-only things). Script-fix row: hand in `fix_par_balloon_field.py`, a copy of job 412's
+script (`pbfx_`) where each balloon (envelope, burner and basket) is its own actor tagged
+WurkRideCar and `ride:<id>`, with a boarding step and gate at each basket, a WurkRideStation
+on the field, and a flight route of WurkRidePoint points that rises to about 300 m, drifts
+over the bay and the skyline and lands back on the field. A `balloon` ride. Do the same for
+any other balloon in the city (search the scripts for balloon). | `pbfx_` |
+`City/Attractions/Use/Balloons` |  | open |"
 
-Governing text (SWARM.md, "### Island evenings (406-415, Dec 13): add-only", the part that
-governs this job): "Still Ryan's utopia rule, in new places only. Additions only, your own
-prefix and folder, `city_clear.Clearance` before every piece, stand on `clear.ground(x, y)`,
-and where that finds nothing usable, skip the spot and log it. Invented names, no people, no
-real brands, no browns on furniture. Never build on Ryan's tower or inside another job's
-footprint; skip and log instead. ... 412 stays on open ground, 30 m or more from any
-building. ... Every RULES.md pass holds (bug pass, cleanup pass, photoreal bar, cross-check
-by another AI family)."
+Other balloons in the city: `grep -il balloon unreal/Scripts/*.py` finds only this field
+plus "BALLOON POP"/"BALLOON DARTS" prize-stall signs (par_boardwalk, par_pier_arcades,
+par_circus_tents, par_boardwalk_rides) - no other hot-air balloon exists, so this field is
+the whole job.
 
-What it builds (label prefix pbfx_, folder City/Paradise/BalloonField; existing materials and
-engine shapes only, no new assets, nothing hidden, nothing removed except its own prefix):
-- ONE balloon field, 76 x 56 m, on open ground at the city's edge: a levelled mown-grass pad
-  (soil base from the lowest traced ground, grass surface 11 cm over the highest sample) ringed with a
-  kerb that has a gap at the south entrance; five tethered balloons in a row along the north
-  side, each its own labelled actors (pbfx_b<n>_...) so the PC can animate them later: a
-  teardrop envelope (ribbed sphere with accent bands, 12 gore seams following the profile,
-  tapered skirt, crown cap), a burner frame with suspension cables, a woven-look basket on a
-  launch mat with fuel tanks, ballast bags, a rope coil and an inflation fan beside it, and
-  three tether lines from the basket to winch anchors on the grass; a field bar on a stone
-  deck at the south-east (posts, slatted roof, counter with stools and a brass foot rail,
-  back bar with lit bottles, a lit invented-name sign facing the lawn, pendant lights, sofas
-  and a dining table on the deck); lawn seating facing the balloons (sofas, lounge chairs,
-  picnic blankets with low tables, a fire pit with bench seating, festoon strings between
-  poles); a lit entrance sign ("SKYMEADOW BALLOON FIELD"), a stone-disc path, bollard path
-  lights, planters, corner trees and entrance palms. Point lights cast no shadows and are
-  capped; the rest of the night glow is emissive. No people, no real brands, no browns
-  (baskets are charcoal weave, not wicker-brown).
-- Where (found at run time, nothing guessed in advance): block interiors from
+What it does (label prefix pbfx_, folder City/Attractions/Use/Balloons; existing materials
+and engine shapes only, no new assets, nothing hidden, nothing removed except its own
+prefix): a copy of par_balloon_field.py that keeps the same field (same site search, same
+pad, bar, lawn, planting, lights) and makes its balloons rideable to the ride contract in
+SWARM.md ("Everything works", Dec 17):
+- Each of the five balloons is now ONE ride-car actor (pbfx_b<n>_car) instead of pieces
+  shared with the other balloons: the envelope, the burner and the basket are separate
+  InstancedStaticMeshComponents inside that one actor, whose origin is the basket base on
+  the pad, so the ride runtime moves the whole balloon as one car. Tagged `WurkRideCar`,
+  `ride:pbfx_balloon` and `car:<n>`, with `seat:36` (the bench seat inside the basket).
+  The boarding step and gate are their own actor, tagged `ride:pbfx_balloon`; the launch
+  mat, winches, fan, rope coil, ballast bags and spare tanks stay on the ground as ordinary
+  field pieces. The old tether lines to the winches are gone: a rideable balloon flies free.
+- A boarding step and gate at each basket (two stone steps, gate posts with warm lamps, a
+  top handrail and an open brass gate leaf), and a WurkRideStation kiosk on the lawn
+  (pbfx_ride_station, tagged `WurkRideStation`, `type:balloon`, `ride:pbfx_balloon`) with a
+  lit podium and a "BALLOON RIDE" sign.
+- A flight route of WurkRidePoint actors (pbfx_trk_pbfx_balloon_<0000...>, tagged
+  `WurkRidePoint`, `i:<n>`, `ride:pbfx_balloon`): it climbs from the balloon row to about
+  300 m, loops out toward the bay water and the downtown skyline (each leg capped at 3 km,
+  following the nearest real water surface and the downtown grid centre), and comes back
+  down to land on the field. The cruise altitude is 300 m over the pad, raised where a tower
+  stands under the route (traced, +25 m of clearance), so the balloon never flies through
+  the skyline it drifts over.
+- Where (unchanged from job 412, found at run time): block interiors from
   `outskirts_plan.py` (all rings), outermost rings first, then by `outskirts_plan.seed`.
   A candidate passes only with: dry traced ground (no water, no gaps) at all nine footprint
   samples, ground spread at most 300 cm, outside the River Walk keep-out at its corners and
@@ -44,10 +51,11 @@ engine shapes only, no new assets, nothing hidden, nothing removed except its ow
   every rejection is logged. If no site passes, nothing is built and the log says so.
 
 Run in the live editor (PC session only):
-    py "Scripts/par_balloon_field.py"
-Log: par_balloon_field.txt next to this script. Safe to re-run: it destroys every pbfx_
+    py "Scripts/fix_par_balloon_field.py"
+Log: fix_par_balloon_field.txt next to this script. Safe to re-run: it destroys every pbfx_
 actor first (after every reused asset path has been loaded, so a missing asset stops the
 run before anything is destroyed) and then rebuilds the same field on the same site.
+Model: SubQ Savant 1.4
 """
 
 import math
@@ -70,7 +78,14 @@ except Exception:  # noqa: BLE001
     RWK = None
 
 P = "pbfx_"
-FOLDER = "City/Paradise/BalloonField"
+FOLDER = "City/Attractions/Use/Balloons"
+RIDE = "pbfx_balloon"                 # the ride id: starts with this row's prefix
+RIDE_TAG = "ride:" + RIDE
+CRUISE = 30000.0                     # flight route cruise height over the pad (300 m, SWARM.md 1191)
+CLEAR_MARGIN = 2500.0                 # route clearance over anything traced under it
+LEG_CAP = 3000.0                     # furthest the route reaches toward the bay / the skyline (3 km)
+STEP_CRUISE = 5.0                    # route point spacing on the cruise (contract: 2-5 m)
+STEP_CLIMB = 3.0                     # closer on the climb and the descent
 
 WATER_Z = CP.WATER_Z
 FIELD_W, FIELD_D = 7600.0, 5600.0      # the grass pad, 76 x 56 m
@@ -191,15 +206,13 @@ _sds = [None]
 _flagged = set()
 
 
-def ism_actor(label, mesh, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
+def add_ism(a, mesh, mat, transforms, shadow=True, world_space=True):
+    """Add one InstancedStaticMeshComponent (one mesh, one material) to actor a and fill it.
+    world_space=False for parts of a placed actor (a balloon car): instances in the actor's own space."""
     sm = unreal.load_asset(mesh)
     if sm is None:
-        log(f"mesh {mesh} did not load: {label} skipped")
+        log(f"mesh {mesh} did not load: {a.get_actor_label()} skipped")
         return None
-    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
-    a.set_actor_label(P + label)   # first: a failure below still leaves a pbfx_ actor to clean up
-    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -227,7 +240,50 @@ def ism_actor(label, mesh, mat, transforms, shadow=True):
                 except Exception as e:  # noqa: BLE001
                     log(f"  note: ISM usage not flagged on {base.get_name()}: {e}")
     comp.set_mobility(unreal.ComponentMobility.STATIC)
-    comp.add_instances(list(transforms), False, True)
+    comp.add_instances(list(transforms), False, world_space)
+    return comp
+
+
+def ism_actor(label, mesh, mat, transforms, shadow=True):
+    """One actor carrying every instance of one mesh and material (an InstancedStaticMeshComponent)."""
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.set_actor_label(P + label)   # first: a failure below still leaves a pbfx_ actor to clean up
+    a.set_folder_path(FOLDER)
+    add_ism(a, mesh, mat, transforms, shadow)
+    return a
+
+
+def set_tags(a, tags):
+    """Actor tags (the ride contract: WurkRideCar, WurkRidePoint, ride:<id>, ...)."""
+    try:
+        a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: tags {tags} not set on {a.get_actor_label()}: {e}")
+
+
+def special_actor(label, parts, tags, x, y, z):
+    """One tagged actor at (x, y, z) carrying one ISM per queued part, instances in its own space
+    (a balloon ride car: envelope, burner and basket components in one movable actor)."""
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER + "/Ride")
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
+    for (part, mesh, mk), ts in sorted(parts.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2] or "")):
+        if not ts:
+            continue
+        shadow = not (mk and any(w in mk for w in NO_SHADOW))
+        add_ism(a, mesh, M[mk] if mk else None, ts, shadow, world_space=False)
+    set_tags(a, tags)
+    return a
+
+
+def point_actor(label, x, y, z, yaw, tags):
+    """A bare tagged actor: one ride route point (WurkRidePoint, i:<n>, ride:<id>)."""
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z),
+                                  unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER + "/Route")
+    set_tags(a, tags)
     return a
 
 
@@ -247,6 +303,8 @@ class Batch:
         self.q = {}
         self.texts = []
         self.lights = []
+        self.specials = []   # (label, parts queue, tags, (x, y, z)): one actor, one ISM per part, tagged
+        self.points = []     # (label, (x, y, yaw, z), tags): a bare tagged actor (the ride route)
 
     def _put(self, label, mesh, mk, t):
         if mk is not None and mk not in MATS:
@@ -283,8 +341,8 @@ class Batch:
         pitch = math.degrees(math.acos(max(-1.0, min(1.0, dz / ln))))
         self.cyl(label, mk, (ax + bx) / 2.0, (ay + by) / 2.0, (az + bz) / 2.0, ln, r, yaw, pitch, 0.0)
 
-    def text(self, label, text, x, y, z, yaw, size, rgb):
-        self.texts.append((label, text, x, y, z, yaw, size, rgb))
+    def text(self, label, text, x, y, z, yaw, size, rgb, tags=None):
+        self.texts.append((label, text, x, y, z, yaw, size, rgb, tags))
 
     def light(self, label, x, y, z, intensity, radius, rgb=(255, 205, 150)):
         self.lights.append((label, x, y, z, intensity, radius, rgb))
@@ -294,6 +352,8 @@ class Batch:
             self.q.setdefault(k, []).extend(ts)
         self.texts += other.texts
         self.lights += other.lights
+        self.specials += other.specials
+        self.points += other.points
 
     def flush(self):
         n = 0
@@ -302,18 +362,27 @@ class Batch:
             ism_actor(f"{label}_{mk or 'mesh'}_{mesh.rsplit('/', 1)[-1]}", mesh,
                       M[mk] if mk else None, ts, shadow)
             n += len(ts)
+        ns = 0
+        for label, parts, tags, (x, y, z) in self.specials:
+            special_actor(label, parts, tags, x, y, z)
+            ns += 1
+        np_ = 0
+        for label, (x, y, yaw, z), tags in self.points:
+            point_actor(label, x, y, z, yaw, tags)
+            np_ += 1
         for t in self.texts:
             text_now(*t)
         for li in self.lights:
             light_now(*li)
-        log(f"instanced {n} pieces in {len(self.q)} actors; {len(self.texts)} signs; {len(self.lights)} lights")
-        self.q, self.texts, self.lights = {}, [], []
+        log(f"instanced {n} pieces in {len(self.q)} actors; {ns} tagged ride actors; "
+            f"{np_} route points; {len(self.texts)} signs; {len(self.lights)} lights")
+        self.q, self.texts, self.lights, self.specials, self.points = {}, [], [], [], []
 
 
 _text_mat = [None, False]   # (asset, tried): loaded once, then reused for every sign
 
 
-def text_now(label, text, x, y, z, yaw, size, rgb):
+def text_now(label, text, x, y, z, yaw, size, rgb, tags=None):
     """A lit TextRender sign (its own actor). yaw is the way the sign faces (0 faces +x, 90 faces +y)."""
     a = eas.spawn_actor_from_class(unreal.TextRenderActor, unreal.Vector(x, y, z),
                                    unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw))
@@ -345,6 +414,8 @@ def text_now(label, text, x, y, z, yaw, size, rgb):
     a.set_actor_label(P + f"{label}_{SEQ['text']}")
     SEQ["text"] += 1
     a.set_folder_path(FOLDER + "/Signs")
+    if tags:
+        set_tags(a, tags)
     bump("signs")
 
 
@@ -409,9 +480,9 @@ class Frame:
         x, y = self.world(lx, ly)
         self.b.mesh(label, key, x, y, self.oz + z, self.yaw + yaw, scale)
 
-    def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0):
+    def text(self, label, text, lx, ly, zc, size, rgb, yaw=0.0, tags=None):
         x, y = self.world(lx, ly)
-        self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb)
+        self.b.text(label, text, x, y, self.oz + zc, self.yaw + yaw, size, rgb, tags)
 
     def light(self, label, lx, ly, zc, intensity, radius, rgb=(255, 205, 150)):
         x, y = self.world(lx, ly)
@@ -426,6 +497,93 @@ class Frame:
         ax, ay = self.world(alx, aly)
         bx, by = self.world(blx, bly)
         self.b.rodw(label, mk, ax, ay, self.oz + az, bx, by, self.oz + bz, r)
+
+
+class RideFrame:
+    """The balloon's local frame (its base on the pad): routes every piece by its label into the
+    flying car parts (envelope, burner, basket), the boarding gate, or the ground kit (mat,
+    winches, fan). The car and gate parts are built in the actor's own space, origin at the
+    basket base; the ground kit is built in world space like the rest of the field. Same
+    calls as Frame, so balloon() reads the same as in par_balloon_field.py."""
+
+    ENV = ("env", "skirt", "mouth", "crown", "gore")
+    BURNER = ("susp", "burner")
+    BASKET = ("basket", "tank", "seat")
+    BOARD = ("board", "gate")
+    GROUND = ("spare", "tank_cradle", "winch", "mat", "fan", "coil", "sandbag")
+
+    def __init__(self, f, car):
+        self.f = f              # Frame at the balloon base (world)
+        self.car = car          # part name -> Batch (instances in the balloon's own space)
+
+    def _part(self, label):
+        if label.startswith(self.BOARD):
+            return "gate"
+        if label.startswith(self.GROUND):
+            return None
+        if label.startswith(self.ENV):
+            return "envelope"
+        if label.startswith(self.BURNER):
+            return "burner"
+        if label.startswith(self.BASKET):
+            return "basket"
+        return None
+
+    def _flying(self, label):
+        part = self._part(label)
+        return (part, self.car[part]) if part else (None, None)
+
+    def box(self, label, mk, lx, ly, z0, z1, sx, sy, yaw=0.0, pitch=0.0, roll=0.0):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.box(label, mk, lx, ly, z0, z1, sx, sy, yaw, pitch, roll)
+        else:
+            b.box(label, mk, lx, ly, (z0 + z1) / 2.0, sx, sy, z1 - z0, yaw, pitch, roll)
+
+    def boxc(self, label, mk, lx, ly, zc, sx, sy, sz, yaw=0.0, pitch=0.0, roll=0.0):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.boxc(label, mk, lx, ly, zc, sx, sy, sz, yaw, pitch, roll)
+        else:
+            b.box(label, mk, lx, ly, zc, sx, sy, sz, yaw, pitch, roll)
+
+    def cyl(self, label, mk, lx, ly, z0, z1, r, ry=None):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.cyl(label, mk, lx, ly, z0, z1, r, ry)
+        else:
+            b.cyl(label, mk, lx, ly, (z0 + z1) / 2.0, z1 - z0, r, self.f.yaw, 0.0, 0.0, ry)
+
+    def rod(self, label, mk, lx, ly, zc, length, r, yaw=0.0, pitch=0.0, roll=0.0):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.rod(label, mk, lx, ly, zc, length, r, yaw, pitch, roll)
+        else:
+            b.cyl(label, mk, lx, ly, zc, length, r, self.f.yaw + yaw, pitch, roll)
+
+    def ell(self, label, mk, lx, ly, zc, rx, ry, rz, yaw=0.0, pitch=0.0, roll=0.0):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.ell(label, mk, lx, ly, zc, rx, ry, rz, yaw, pitch, roll)
+        else:
+            b.ell(label, mk, lx, ly, zc, rx, ry, rz, yaw, pitch, roll)
+
+    def rodw(self, label, mk, alx, aly, az, blx, bly, bz, r):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.rodw(label, mk, alx, aly, az, blx, bly, bz, r)
+        else:
+            b.rodw(label, mk, alx, aly, az, blx, bly, bz, r)
+
+    def mesh(self, label, key, lx, ly, z, yaw, scale):
+        part, b = self._flying(label)
+        if b is None:
+            self.f.mesh(label, key, lx, ly, z, yaw, scale)
+        else:
+            b.mesh(label, key, lx, ly, z, yaw, scale)
+
+    def sub(self, lx, ly, yaw=0.0, z=0.0):
+        return RideFrame(self.f.sub(lx, ly, yaw, z), self.car)
 
 
 def land(clear, x, y):
@@ -683,12 +841,15 @@ def profile_radius(z):
 
 
 def balloon(f, tag, lx, ly, idx):
-    """One tethered balloon standing on the pad at (lx, ly): envelope, burner, basket,
-    launch mat, ground kit and three tether lines to winch anchors. Every piece of one
-    balloon carries the balloon's tag in its label (pbfx_b<n>_...), so the PC can animate
-    each balloon later; the balloons stand still in this script."""
+    """One rideable balloon standing on the pad at (lx, ly): envelope, burner, basket and the
+    ground kit. The envelope, burner and basket are built in the balloon's own space (origin
+    at the basket base) and flushed as ONE tagged ride-car actor (WurkRideCar, ride:<id>,
+    car:<n>, seat:<cm>), so the ride runtime lifts and flies the whole balloon as one car;
+    the boarding step and gate are a second tagged actor, the launch mat, winches and fan
+    stay on the ground."""
     col_a, col_b = BALLOON_COLOURS[idx % len(BALLOON_COLOURS)]
-    bf = f.sub(lx, ly, 0.0)
+    car = {"envelope": Batch(), "burner": Batch(), "basket": Batch(), "gate": Batch()}
+    bf = RideFrame(f.sub(lx, ly, 0.0), car)
     t = f"{tag}_"
     # launch mat and its white corner markers
     bf.cyl(t + "mat", "darkmetal", 0.0, 0.0, 0.0, 6.0, 340.0)
@@ -712,6 +873,9 @@ def balloon(f, tag, lx, ly, idx):
         for sy in (-62.0, 62.0):
             bf.cyl(t + "basket_post", "steel", sx, sy, 6.0, 132.0, 4.0)
     bf.box(t + "basket_floor", "stonedark", 0.0, 0.0, 18.0, 24.0, 104.0, 104.0)
+    # bench seat along the basket's north wall, for the passenger (seat:<cm> tags its top)
+    bf.box(t + "seat", "fabric_cream", 0.0, 30.0, 24.0, 36.0, 96.0, 34.0)
+    bf.box(t + "seat_back", "fabric_cream", 0.0, 47.0, 36.0, 72.0, 96.0, 6.0)
     # two fuel tanks standing in the basket, tops below the rim
     for tx in (-32.0, 32.0):
         bf.cyl(t + "tank", "steel", tx, -30.0, 24.0, 96.0, 17.0)
@@ -748,14 +912,12 @@ def balloon(f, tag, lx, ly, idx):
             seq.append((r * ca, r * sa, z))
         for p0, p1 in zip(seq, seq[1:]):
             bf.rodw(t + "gore", "black", p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 3.2)
-    # tethers: three lines from the basket base corners down to winch anchors on the grass
+    # winch anchors on the grass (no tether lines: a rideable balloon flies free)
     anchors = [(-520.0, -420.0), (520.0, -420.0), (0.0, -640.0)]
-    corners = [(-58.0, -58.0), (58.0, -58.0), (0.0, -62.0)]
-    for (ax, ay), (cx0, cy0) in zip(anchors, corners):
+    for (ax, ay) in anchors:
         bf.box(t + "winch", "darkmetal", ax, ay, 0.0, 36.0, 64.0, 44.0)
         bf.rod(t + "winch_drum", "steel", ax, ay, 44.0, 52.0, 13.0, roll=90.0)
         bf.box(t + "winch_foot", "black", ax, ay, 0.0, 6.0, 84.0, 64.0)
-        bf.rodw(t + "tether", "black", cx0, cy0, 30.0, ax, ay, 44.0, 2.2)
     # ground kit: inflation fan pointing at the basket, rope coil, ballast bags, spare tanks
     fan = bf.sub(300.0, -200.0, 146.0)   # local +x now points back at the basket
     fan.box(t + "fan_stand", "darkmetal", 0.0, 0.0, 0.0, 42.0, 44.0, 44.0)
@@ -769,6 +931,31 @@ def balloon(f, tag, lx, ly, idx):
         bf.cyl(t + "spare_tank", "steel", tx2, 190.0, 0.0, 82.0, 17.0)
         bf.cyl(t + "spare_cap", "darkmetal", tx2, 190.0, 82.0, 90.0, 9.0)
     bf.box(t + "tank_cradle", "darkmetal", 271.0, 190.0, 0.0, 10.0, 96.0, 44.0)
+    # boarding step and gate on the basket's south side (the lawn side): two stone steps up to
+    # the rim, gate posts with warm lamps, a handrail and the gate leaf standing open
+    bf.box(t + "board_step", "stone", 0.0, -175.0, 8.0, 30.0, 160.0, 70.0)
+    bf.box(t + "board_step_hi", "stone", 0.0, -135.0, 30.0, 58.0, 140.0, 60.0)
+    for sx in (-92.0, 92.0):
+        bf.box(t + "gate_post", "black", sx, -170.0, 8.0, 150.0, 10.0, 10.0)
+        bf.ell(t + "gate_lamp", "bulb_warm", sx, -170.0, 157.0, 6.0, 6.0, 7.0)
+    bf.box(t + "gate_rail", "black", 0.0, -170.0, 140.0, 148.0, 174.0, 8.0)
+    bf.box(t + "gate_leaf", "brass", -85.0, -122.0, 10.0, 138.0, 6.0, 76.0)
+    bump("boarding gates")
+    # the ride car: envelope, burner and basket in one actor at the basket base, tagged so the
+    # runtime moves it as car <idx> of the balloon ride
+    parts = {}
+    for part in ("envelope", "burner", "basket"):
+        parts.update(car[part].q)
+    x, y = f.world(lx, ly)
+    f.b.specials.append((f"{tag}_car", parts,
+                        ["WurkRideCar", RIDE_TAG, f"car:{idx}", "seat:36"], (x, y, f.oz)))
+    # the boarding gate is its own actor, origin at the gate (instances shifted back), so no two
+    # actors stand at the same spot
+    gate = {k: [unreal.Transform(unreal.Vector(t.translation.x, t.translation.y + 170.0, t.translation.z),
+                                 t.rotation, t.scale3d)
+                for t in ts] for k, ts in car["gate"].q.items()}
+    f.b.specials.append((f"{tag}_gate", gate, [RIDE_TAG], (x, y - 170.0, f.oz)))
+    bump("ride cars")
     bump("balloons")
     bump("baskets")
 
@@ -832,6 +1019,174 @@ def field_bar(f, lx, ly):
     return df
 
 
+# ------------------------------------------------------------------ ride: station and flight route
+def ride_station(f, lx, ly):
+    """The WurkRideStation kiosk on the lawn: a lit boarding podium with posts and a sign, built
+    as ONE tagged actor (WurkRideStation, type:balloon, ride:<id>) - the box you press E at to
+    board or leave the balloon ride."""
+    tb = Batch()
+    t = Frame(tb, 0.0, 0.0, 0.0, 0.0)
+    t.box("station_base", "stone", 0.0, 0.0, 0.0, 14.0, 260.0, 140.0)
+    t.box("station_step", "stone", 0.0, -100.0, 0.0, 8.0, 180.0, 60.0)
+    t.box("station_podium", "darkmetal", 0.0, 0.0, 14.0, 108.0, 236.0, 120.0)
+    t.box("station_top", "white", 0.0, 0.0, 108.0, 116.0, 250.0, 132.0)
+    t.box("station_led", "bulb_warm", 0.0, -60.0, 96.0, 104.0, 200.0, 6.0, shadow=False)
+    for sx in (-104.0, 104.0):
+        t.box("station_post", "black", sx, 44.0, 116.0, 286.0, 8.0, 8.0)
+    t.box("station_sign", "black", 0.0, 44.0, 214.0, 280.0, 232.0, 8.0)
+    t.box("station_sign_led", "bulb_warm", 0.0, 39.0, 220.0, 226.0, 210.0, 4.0, shadow=False)
+    x, y = f.world(lx, ly)
+    f.b.specials.append(("ride_station", tb.q,
+                         ["WurkRideStation", "type:balloon", RIDE_TAG], (x, y, f.oz)))
+    f.text("station_name", "BALLOON RIDE", lx, ly - 12.0, 247.0, 30.0, (255, 236, 205),
+           yaw=270.0, tags=[RIDE_TAG])
+    bump("ride stations")
+
+
+def downtown_point():
+    """Centre of the downtown grid (the skyline), from the shared plan."""
+    xs = [v for pair in CP.COLS.values() for v in pair]
+    ys = [v for pair in CP.ROWS.values() for v in pair]
+    return ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
+
+
+def water_point(clear, cx, cy):
+    """A real bay water surface point on the way from (cx, cy) into the nearest bay water
+    rectangle (city_clear.WATER), or that rectangle's nearest point when no water is traced."""
+    best = None
+    for (x0, x1, y0, y1) in CC.WATER:
+        qx, qy = min(max(cx, x0), x1), min(max(cy, y0), y1)
+        d = math.hypot(qx - cx, qy - cy)
+        if best is None or d < best[0]:
+            best = (d, qx, qy, x0, x1, y0, y1)
+    _d, qx, qy, x0, x1, y0, y1 = best
+    mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    dd = math.hypot(mx - qx, my - qy) or 1.0
+    ux, uy = (mx - qx) / dd, (my - qy) / dd
+    for i in range(1, 41):                   # walk 400 m at a time into the bay until water is traced
+        px, py = qx + ux * 400.0 * i, qy + uy * 400.0 * i
+        if not (x0 <= px <= x1 and y0 <= py <= y1):
+            break
+        z = clear.ground(px, py)
+        if z is not None and abs(z - WATER_Z) <= 5.0:
+            return (px, py)
+    log(f"bay leg: no water traced inside the bay rect, aiming at its nearest point ({qx:.0f}, {qy:.0f})")
+    return (qx, qy)
+
+
+def catmull_chain(ctrl, steps=48):
+    """Dense points along a closed Catmull-Rom spline through ctrl (2D points)."""
+    out = []
+    n = len(ctrl)
+    for i in range(n):
+        p0, p1, p2, p3 = ctrl[(i - 1) % n], ctrl[i], ctrl[(i + 1) % n], ctrl[(i + 2) % n]
+        for k in range(steps):
+            s = k / steps
+            s2, s3 = s * s, s * s * s
+            out.append((0.5 * (2.0 * p1[0] + (-p0[0] + p2[0]) * s
+                               + (2.0 * p0[0] - 5.0 * p1[0] + 4.0 * p2[0] - p3[0]) * s2
+                               + (-p0[0] + 3.0 * p1[0] - 3.0 * p2[0] + p3[0]) * s3),
+                        0.5 * (2.0 * p1[1] + (-p0[1] + p2[1]) * s
+                               + (2.0 * p0[1] - 5.0 * p1[1] + 4.0 * p2[1] - p3[1]) * s2
+                               + (-p0[1] + 3.0 * p1[1] - 3.0 * p2[1] + p3[1]) * s3)))
+    out.append(out[0])
+    return out
+
+
+def resample(poly, step):
+    """Points every `step` (or less) along a polyline, from its start to its end."""
+    out = [poly[0]]
+    acc = 0.0                                # distance walked since the last kept point
+    for a, b in zip(poly, poly[1:]):
+        seg = math.hypot(b[0] - a[0], b[1] - a[1])
+        if seg <= 1e-9:
+            continue
+        t = step - acc                       # distance into this segment for the next point
+        while t <= seg:
+            out.append((a[0] + (b[0] - a[0]) * t / seg, a[1] + (b[1] - a[1]) * t / seg))
+            t += step
+        acc = seg - (t - step)
+    if math.hypot(out[-1][0] - poly[-1][0], out[-1][1] - poly[-1][1]) > 1.0:
+        out.append(poly[-1])
+    return out
+
+
+def ramp(a, b, step):
+    """3D points from a to b every `step`, rising smoothly (smoothstep in z) like a balloon climb."""
+    dx, dy, dz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    n = max(2, int(math.ceil(math.sqrt(dx * dx + dy * dy + dz * dz) / step)))
+    out = []
+    for i in range(n + 1):
+        s = i / n
+        e = s * s * (3.0 - 2.0 * s)
+        out.append((a[0] + dx * s, a[1] + dy * s, a[2] + dz * e))
+    return out
+
+
+def build_route(f, clear):
+    """The balloon flight route: WurkRidePoint actors (pbfx_trk_pbfx_balloon_<0000>, tagged
+    WurkRidePoint, i:<n>, ride:<id>) along a climb from the balloon row to 300 m, a cruise loop
+    reaching toward the bay water and the downtown skyline (3 km legs), and a descent that
+    lands on the field. 5 m spacing (3 m on the climb and descent), 300 m cruise raised over
+    anything tall traced under it."""
+    C = (f.ox, f.oy)
+    Z0 = f.oz
+
+    def toward(target, cap):
+        dx, dy = target[0] - C[0], target[1] - C[1]
+        d = math.hypot(dx, dy) or 1.0
+        k = min(d, cap)
+        return (C[0] + dx / d * k, C[1] + dy / d * k)
+
+    bay = water_point(clear, C[0], C[1])
+    sky = downtown_point()
+    Tb = toward(bay, LEG_CAP)
+    Ts = toward(sky, LEG_CAP)
+    E0 = toward(Tb, 300.0)
+
+    def widened(a, b):
+        m = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        d = math.hypot(dx, dy) or 1.0
+        return (m[0] - dy / d * 650.0, m[1] + dx / d * 650.0)   # left of a->b: a rounded triangle
+
+    ctrl = [E0, widened(E0, Tb), Tb, widened(Tb, Ts), Ts, widened(Ts, E0)]
+    cruise = resample(catmull_chain(ctrl), STEP_CRUISE)[:-1]   # the closing point repeats E0
+
+    def need(x, y):
+        z = CRUISE
+        g = clear.ground(x, y)
+        if g is not None:
+            z = max(z, g - Z0 + CLEAR_MARGIN)
+        return z
+
+    req = [(i, need(x, y)) for i, (x, y) in enumerate(cruise) if i % 20 == 0 or i == len(cruise) - 1]
+    zper = [CRUISE] * len(cruise)
+    for (i0, za), (i1, zb) in zip(req, req[1:]):
+        for i in range(i0, i1):
+            zper[i] = max(za, zb)
+    for i in range(req[-1][0], len(cruise)):
+        zper[i] = req[-1][1]
+
+    tx, ty = f.world(0.0, BALLOON_LY)          # take off at the middle balloon
+    lxw, lyw = f.world(-700.0, 500.0)          # land on the open lawn
+    climb = ramp((tx, ty, Z0), (cruise[0][0], cruise[0][1], Z0 + zper[0]), STEP_CLIMB)
+    descent = ramp((cruise[-1][0], cruise[-1][1], Z0 + zper[-1]), (lxw, lyw, Z0), STEP_CLIMB)
+    full = climb[:-1] + [(x, y, Z0 + z) for (x, y), z in zip(cruise, zper)] + descent[1:]
+
+    for i, (x, y, z) in enumerate(full):
+        p = full[max(i - 1, 0)]
+        q = full[min(i + 1, len(full) - 1)]
+        yaw = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+        f.b.points.append((f"trk_{RIDE}_{i:04d}", (x, y, yaw, z),
+                           ["WurkRidePoint", f"i:{i}", RIDE_TAG]))
+    bump("route points", len(full))
+    top = max(z for (_x, _y, z) in full) - Z0
+    log(f"flight route: {len(full)} WurkRidePoint actors ({RIDE_TAG}), climb to {CRUISE:.0f} cm "
+        f"(highest point {top:.0f} cm over the pad), cruise toward the bay at ({bay[0]:.0f}, {bay[1]:.0f}) "
+        f"and the skyline at ({sky[0]:.0f}, {sky[1]:.0f}), landing back on the field")
+
+
 # ------------------------------------------------------------------ the field
 def build_pad(b, cx, cy, foot, pad_top):
     """The field ground: soil base and apron, grass pad, kerb ring with a south entrance gap
@@ -851,8 +1206,9 @@ def build_pad(b, cx, cy, foot, pad_top):
     return pad_top
 
 
-def build_field(b, cx, cy, foot, pad_top):
-    """The whole field on its pad: balloons, bar, lawn seating, entrance, planting, lights."""
+def build_field(b, clear, cx, cy, foot, pad_top):
+    """The whole field on its pad: balloons, bar, lawn seating, entrance, planting, lights, the
+    ride station and the flight route."""
     build_pad(b, cx, cy, foot, pad_top)
     f = Frame(b, cx, cy, pad_top, 0.0)
 
@@ -930,6 +1286,10 @@ def build_field(b, cx, cy, foot, pad_top):
     for (px, py) in ((-2700.0, -2150.0), (-2100.0, -2150.0), (-3400.0, 900.0), (3400.0, 900.0)):
         bollard(f, px, py, 0.0)
     f.light("lawn_light", -2250.0, -550.0, 340.0, 45.0, 1400.0)
+
+    # the ride: the boarding station on the lawn, and the flight route over the bay and the skyline
+    ride_station(f, 0.0, 700.0)
+    build_route(f, clear)
     return f
 
 
@@ -1017,7 +1377,7 @@ def run():
         local = Batch()
         snap = dict(COUNT)
         try:
-            build_field(local, cx, cy, foot, pad_top)
+            build_field(local, clear, cx, cy, foot, pad_top)
         except Exception as e:  # noqa: BLE001
             COUNT.clear()
             COUNT.update(snap)
@@ -1030,7 +1390,7 @@ def run():
         built = (what, cx, cy, pad_top)
         bump("fields built")
         log(f"built {FIELD_NAME} BALLOON FIELD at {what} ({cx:.0f}, {cy:.0f}, pad top {pad_top:.0f}): "
-            f"5 tethered balloons, field bar, lawn seating")
+            f"5 rideable balloons, field bar, lawn seating, ride station, flight route")
 
     batch.flush()
     if built is None:
