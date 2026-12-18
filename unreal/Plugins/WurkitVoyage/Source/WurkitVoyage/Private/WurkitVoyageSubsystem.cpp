@@ -1,5 +1,6 @@
 #include "WurkitVoyageSubsystem.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/EngineTypes.h"
 #include "Engine/World.h"
@@ -157,7 +158,7 @@ void UWurkitVoyageSubsystem::FindActors(UWorld& World)
 	TArray<AActor*> BoardActors;
 	Berths.Reset();
 
-	for (TActorRange<AActor> It(&World); It; ++It)
+	for (TActorIterator<AActor> It(&World); It; ++It)
 	{
 		AActor* A = *It;
 		if (!IsValid(A))
@@ -574,7 +575,7 @@ void UWurkitVoyageSubsystem::CarryPassengers(const FShip& Ship, const FVector& P
 	{
 		return;
 	}
-	for (TActorRange<ACharacter> It(World); It; ++It)
+	for (TActorIterator<ACharacter> It(World); It; ++It)
 	{
 		ACharacter* C = *It;
 		if (!IsValid(C) || !IsOnShip(C, Ship))

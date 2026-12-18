@@ -128,7 +128,7 @@ void UWurkitRideSubsystem::Deinitialize()
 	{
 		for (int32 i = Sessions.Num() - 1; i >= 0; --i)
 		{
-			EndSession(World, i, true);
+			EndSession(*World, i, true);
 		}
 	}
 	Sessions.Reset();
@@ -198,7 +198,7 @@ void UWurkitRideSubsystem::FindRides(UWorld& World)
 	Ids.Sort();
 	for (const FString& Id : Ids)
 	{
-		AddContractRide(&World, Id, ByRide[Id]);
+		AddContractRide(World, Id, ByRide[Id]);
 	}
 
 	TArray<FString> Groups;
@@ -206,13 +206,13 @@ void UWurkitRideSubsystem::FindRides(UWorld& World)
 	Groups.Sort();
 	for (const FString& Group : Groups)
 	{
-		AddLegacyWheel(&World, Group, LegacyWheels[Group]);
+		AddLegacyWheel(World, Group, LegacyWheels[Group]);
 	}
 	LegacyCables.GetKeys(Groups);
 	Groups.Sort();
 	for (const FString& Group : Groups)
 	{
-		AddLegacyCable(&World, Group, LegacyCables[Group]);
+		AddLegacyCable(World, Group, LegacyCables[Group]);
 	}
 }
 
@@ -1134,12 +1134,12 @@ void UWurkitRideSubsystem::Tick(float DeltaTime)
 		{
 			if (EdgeEaten(V.PC))
 			{
-				TryAlight(World, V.PC, Si);
+				TryAlight(*World, V.PC, Si);
 			}
 		}
 		else if (EdgeEaten(V.PC))
 		{
-			TryBoard(World, V.PC, V.Pawn);
+			TryBoard(*World, V.PC, V.Pawn);
 		}
 	}
 
@@ -1155,8 +1155,8 @@ void UWurkitRideSubsystem::Tick(float DeltaTime)
 	}
 	for (int32 i = 0; i < Rides.Num(); ++i)
 	{
-		TickRide(World, Rides[i], static_cast<float>(DeltaTime), HasRider[i] != 0, Waiter[i] != 0);
-		PlaceCars(World, Rides[i]);
+		TickRide(*World, Rides[i], static_cast<float>(DeltaTime), HasRider[i] != 0, Waiter[i] != 0);
+		PlaceCars(*World, Rides[i]);
 	}
 
 	// Seat the riders and update prompts.
@@ -1168,7 +1168,7 @@ void UWurkitRideSubsystem::Tick(float DeltaTime)
 		if (Si >= 0 && Rides.IsValidIndex(Sessions[Si].RideIdx))
 		{
 			const FRide& Ride = Rides[Sessions[Si].RideIdx];
-			PlaceRider(World, Ride, Sessions[Si]);
+			PlaceRider(*World, Ride, Sessions[Si]);
 			if (Ride.Dwell > 0.0 && Ride.bDwellStop)
 			{
 				Say(V.PC, Key, FString::Printf(TEXT("Press E to get off %s"), *Ride.Id));
@@ -1822,7 +1822,7 @@ void UWurkitRideSubsystem::EndSession(UWorld& World, int32 SessionIdx, bool bPla
 	FSession S = Sessions[SessionIdx];
 	Sessions.RemoveAt(SessionIdx);
 	APawn* Pawn = S.Pawn.Get();
-	if (Pawn == nullptr || World == nullptr)
+	if (Pawn == nullptr)
 	{
 		return;
 	}
