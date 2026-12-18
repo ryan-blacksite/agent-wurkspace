@@ -1,0 +1,20 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Wurkit Swim",
+	"Description": "Swimming and water play: WurkSwim volumes become water the visitor can swim, float and dive in, climbing out at ladders, steps and beach edges; WurkCurrent point chains carry swimmers along lazy rivers; WurkWaves raises and lowers a wave pool's water and the swimmers on it; WurkSurf is a standing wave ridden on a board.",
+	"Category": "Wurkit",
+	"CreatedBy": "Katrina Pryor",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "WurkitSwim",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
