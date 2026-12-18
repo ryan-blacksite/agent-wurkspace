@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Wurkit Voyage",
+  "Description": "Sails actors tagged WurkShip (and everything attached to them) along WurkShipRoute points at about 20 knots, docks at a WurkShipBerth at each end, waits, and sails back on a timetable shown on WurkShipBoard boards. Visitors walk freely on board and are carried with the decks, board and leave over WurkGangway gangways, and the ship stays loaded the whole way. The arrival shows a minute before docking.",
+  "Category": "Wurkit",
+  "CreatedBy": "Bridget Thomas",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "EnabledByDefault": true,
+  "Modules": [
+    {
+      "Name": "WurkitVoyage",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
