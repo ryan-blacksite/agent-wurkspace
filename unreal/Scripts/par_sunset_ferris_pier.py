@@ -55,9 +55,16 @@ of this job's own old actors are destroyed, so a missing asset leaves the old bu
 Safety: the ONLY actors ever destroyed are psfpx_* from a previous run of this script;
 nothing existing is moved, hidden, re-materialled or deleted, and nothing is hidden.
 
+Fix (SWARM.md job 1192 `use_existing_wheels`, the "Everything works" contract of rows 1162-1196): the
+wheel is a `wheel` ride. Each of the 24 cabins is now its own actor, origin at its rim hang point
+(previously every cabin's parts were baked into shared ISM actors), tagged WurkFerrisCabin with
+`ride:<id>`, `car:<n>` and `seat:<cm>`. A WurkRideHub marker actor stands at the axle centre, a
+WurkRideStation pad on the boarding step, and every actor of the wheel carries `ride:psfpx_wheel`.
+Geometry, materials, sizes and placements are unchanged.
+
 Run in the live editor (PC session only):
-    py "Scripts/par_sunset_ferris_pier.py"
-Log: par_sunset_ferris_pier.txt next to this script. Never saves. Safe to re-run.
+    py "Scripts/fix_par_sunset_ferris_pier.py"
+Log: fix_par_sunset_ferris_pier.txt next to this script. Never saves. Safe to re-run.
 Units are cm, z is up. Bay water z -3750, west deck top about z -3699 (traced at run time).
 Model: Muse Ember 1.1 Free
 """
@@ -149,6 +156,69 @@ WATER_IGNORE = []
 CLEAR = None
 SEABED_CACHE = {}
 
+# ------------------------------------------------------------------ ride tags (SWARM.md 1192)
+RIDE_ID = "ride:" + P + "wheel"        # the ride id starts with this script's prefix
+SEAT_CM = -206.0                      # the cabin bench top, below its rim hang point
+RIDE_PARTS = {
+    "sup_pad", "sup_baseplate", "sup_bolt", "sup_leg", "sup_leg_tie", "sup_xbrace",
+    "sup_bearing", "sup_tiebeam",
+    "hub_axle", "hub_disc", "hub_light",
+    "rim_out", "rim_in", "rim_brace", "rim_light_warm", "rim_light_cool", "spoke",
+    "board_deck", "board_step", "queue_post", "queue_base", "queue_cap", "queue_rope",
+    "wheel_sign", "wheel_sign_mount",
+}
+
+
+def set_ride_tags(a, extra):
+    """Tag one actor as part of this ride: ride:<id> first, then its wheel, cabin or station tags."""
+    try:
+        a.set_editor_property("tags", [unreal.Name(t) for t in (RIDE_ID,) + tuple(extra)])
+    except Exception as ex:  # noqa: BLE001
+        log("tags not set on %s: %s" % (a.get_actor_label(), ex))
+
+
+def rel(t, origin):
+    """A world transform expressed in the space of an actor standing at `origin` (no rotation)."""
+    tr = t.translation
+    return unreal.Transform(unreal.Vector(tr.x - origin[0], tr.y - origin[1], tr.z - origin[2]),
+                            t.rotation.rotator(), t.scale3d)
+
+
+def tag_ride_parts():
+    """Give every wheel structure actor of this ride the ride:<id> tag the contract asks for."""
+    n = 0
+    for a in eas.get_all_level_actors():
+        label = a.get_actor_label()
+        if label.startswith(P) and label[len(P):] in RIDE_PARTS:
+            set_ride_tags(a, ())
+            n += 1
+    log("ride tags: %d wheel actors tagged %s" % (n, RIDE_ID))
+
+
+def ride_markers(f):
+    """The hub and station tag actors: a WurkRideHub at the axle centre and a WurkRideStation pad on the
+    second boarding step (0.5 cm over its top, so no faces are coplanar), under the bottom cabin."""
+    hx, hy, hz = f.pt3(WHEEL_LX, 0.0, WHEEL_HUB_Z)
+    try:
+        h = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(hx, hy, hz))
+        h.set_actor_label(P + "ride_hub")
+        h.set_folder_path("City/Attractions/Use/Wheels")
+        set_ride_tags(h, ("WurkRideHub",))
+    except Exception as ex:  # noqa: BLE001
+        log("ride hub not made: %s" % ex)
+    sx, sy, sz = f.pt3(WHEEL_LX - 155.0, 0.0, 181.5)
+    try:
+        s = eas.spawn_actor_from_object(unreal.load_asset(CUBE), unreal.Vector(sx, sy, sz),
+                                        unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
+        s.set_actor_label(P + "ride_station")
+        s.set_actor_scale3d(unreal.Vector(0.8, 2.8, 0.02))
+        s.set_folder_path("City/Attractions/Use/Wheels")
+        s.static_mesh_component.set_material(0, MAT["glowwarm"])
+        set_ride_tags(s, ("WurkRideStation", "type:wheel"))
+    except Exception as ex:  # noqa: BLE001
+        log("ride station not made: %s" % ex)
+    log("ride markers: WurkRideHub at the axle, WurkRideStation on the boarding step")
+
 
 def log(msg):
     L.append(str(msg))
@@ -171,15 +241,11 @@ def xform(x, y, z, yaw=0.0, pitch=0.0, roll=0.0, sx=1.0, sy=None, sz=None):
 _sds = [None]
 
 
-def ism_actor(label, sm, mat, transforms, shadow=True):
-    """One actor carrying every instance of one mesh (an InstancedStaticMeshComponent)."""
+def add_ism_component(a, sm, mat, transforms, shadow=True, world_space=True):
+    """Add one InstancedStaticMeshComponent to an actor and fill it. world_space=False for the parts of
+    a placed actor (a cabin), whose instances are in the actor's own space."""
     if isinstance(sm, str):
         sm = unreal.load_asset(sm)
-    if sm is None:
-        raise RuntimeError("mesh for %s did not load" % label)
-    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
-    a.set_actor_label(label if label.startswith(P) else P + label)
-    a.set_folder_path(FOLDER)
     if _sds[0] is None:
         _sds[0] = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     so = _sds[0]
@@ -193,13 +259,26 @@ def ism_actor(label, sm, mat, transforms, shadow=True):
     if mat is not None:
         comp.set_material(0, mat)
     comp.set_editor_property("cast_shadow", bool(shadow))
-    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM
     for m_ in comp.get_materials():  # flag ISM use on the base material, or Map Check warns it is missing
         if m_ is not None:
             mel.set_base_material_usage(m_.get_base_material(),
                                         unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     comp.set_mobility(unreal.ComponentMobility.STATIC)
-    comp.add_instances(list(transforms), False, True)
+    comp.add_instances(list(transforms), False, world_space)
+    return comp
+
+
+def ism_actor(label, sm, mat, transforms, shadow=True):
+    """One actor carrying every instance of one mesh (an InstancedStaticMeshComponent)."""
+    if isinstance(sm, str):
+        sm = unreal.load_asset(sm)
+    if sm is None:
+        raise RuntimeError("mesh for %s did not load" % label)
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(0.0, 0.0, 0.0))
+    a.root_component.set_mobility(unreal.ComponentMobility.STATIC)  # root must match the static ISM
+    add_ism_component(a, sm, mat, transforms, shadow)
+    a.set_actor_label(label if label.startswith(P) else P + label)
+    a.set_folder_path(FOLDER)
     return a
 
 
@@ -801,6 +880,24 @@ def wheel_cabin(f, lx, ang_deg):
     bump("wheel_cabins")
 
 
+def cabin_actor(n, hang, parts):
+    """One cabin as its own actor, origin at its rim hang point, its parts in the actor's own space, tagged
+    WurkFerrisCabin (+ ride id, car and seat) so the ride system can turn the wheel and keep it upright."""
+    try:
+        a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(hang[0], hang[1], hang[2]),
+                                       unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
+        a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
+        for key, (sm, mats, ts, shadow) in parts.q.items():
+            add_ism_component(a, sm, mats, [rel(t, hang) for t in ts], shadow=shadow, world_space=False)
+        a.set_actor_label(f"{P}cabin_{n:02d}")
+        a.set_folder_path(FOLDER + "/Cabins")
+        set_ride_tags(a, ("WurkFerrisCabin", "WurkRideCar", f"car:{n}", f"seat:{SEAT_CM:.0f}"))
+        return True
+    except Exception as ex:  # noqa: BLE001
+        log(f"cabin {n} not made: {ex}")
+        return False
+
+
 def build_wheel(f):
     lx = WHEEL_LX
     hub = WHEEL_HUB_Z
@@ -852,7 +949,14 @@ def build_wheel(f):
                      60.0 * math.cos(a), hub + 60.0 * math.sin(a),
                      (WHEEL_R - 95.0) * math.cos(a), hub + (WHEEL_R - 95.0) * math.sin(a), 7.5)
     for k in range(N_CAB):
-        wheel_cabin(f, lx, -90.0 + k * 360.0 / N_CAB)
+        ang = -90.0 + k * 360.0 / N_CAB
+        sub = Batch()
+        keep = f.b
+        f.b = sub
+        wheel_cabin(f, lx, ang)
+        f.b = keep
+        a = math.radians(ang)
+        cabin_actor(k, f.pt3(lx, WHEEL_R * math.cos(a), hub + WHEEL_R * math.sin(a)), sub)
     f.boxr("board_deck", "stone", lx - 200.0, lx + 200.0, -300.0, 300.0, 0.0, 60.0)
     f.boxr("board_step", "stone", lx - 300.0, lx - 200.0, -200.0, 200.0, 0.0, 30.0)
     # Second step rises to just under the bottom cabin's floor (floor underside at
@@ -872,6 +976,7 @@ def build_wheel(f):
     for side in (-1.0, 1.0):
         f.boxr("wheel_sign_mount", "steel", sx - 6.0, sx + 6.0, side * 620.0, side * 870.0, 320.0, 342.0)
     add_text(f, "wheel", "SUNSET WHEEL", sx - 10.0, 0.0, 342.0, 180.0, 48.0)
+    ride_markers(f)
     bump("wheels")
     log("wheel: plane lx %.0f, rim r %.0f, hub %.0f over the deck, %d cabins, A-frame supports, boarding deck"
         % (lx, WHEEL_R, hub, N_CAB))
@@ -1295,6 +1400,7 @@ def run():
     build_lights_queue(f)
 
     actors, instances = bt.flush()
+    tag_ride_parts()
     bump("ism_actors", actors)
     bump("instances", instances)
     spawn_texts()

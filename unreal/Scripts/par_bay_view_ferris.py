@@ -38,9 +38,15 @@ group is checked with city_clear.Clearance(own_prefix="pbvfx_", allow_water=True
 claimed after (allow_water because the pier head stands over the bay, like city_marina job 29 and
 par_island_clubs job 371; the footprint and disc checks are what keep it clear of the boats). No save step.
 
+Fix (SWARM.md job 1192 `use_existing_wheels`, the "Everything works" contract of rows 1162-1196): the
+wheel is a `wheel` ride. The cabins were already separate actors at their hang points; each now also
+carries `ride:<id>`, `car:<n>` and `seat:<cm>`. A WurkRideHub marker actor stands at the axle centre,
+a WurkRideStation pad on the boarding deck, and every actor of the wheel carries `ride:pbvfx_wheel`.
+Geometry, materials, sizes and placements are unchanged.
+
 Run in the live editor (PC session only):
-    py "Scripts/par_bay_view_ferris.py"
-Log: par_bay_view_ferris.txt next to this script. Units are cm, z is up. Bay water z -3750, pier1 deck top
+    py "Scripts/fix_par_bay_view_ferris.py"
+Log: fix_par_bay_view_ferris.txt next to this script. Units are cm, z is up. Bay water z -3750, pier1 deck top
 z -3700 (tower_city_bay.WZ / DECK).
 """
 
@@ -114,6 +120,59 @@ LOG = []
 CLEAR = None
 M = {}
 RNG = random.Random(865)
+
+# ------------------------------------------------------------------ ride tags (SWARM.md 1192)
+RIDE_ID = "ride:" + PREFIX + "wheel"   # the ride id starts with this script's prefix
+SEAT_CM = -272.0                      # a rider's feet in a cabin, below its rim hang point
+RIDE_PARTS = {
+    "rim_out", "rim_in", "rim_brace", "rim_light", "rim_cross", "spoke",
+    "hub", "hub_disc", "hub_light",
+    "leg", "leg_foot", "leg_bolt", "leg_collar", "leg_brace", "leg_beam", "leg_tie",
+    "board_deck", "board_top", "board_step", "board_rail_post", "board_glass",
+    "board_rail", "board_rail_led", "board_gate",
+}
+
+
+def set_ride_tags(a, extra):
+    """Tag one actor as part of this ride: ride:<id> first, then its wheel, cabin or station tags."""
+    try:
+        a.set_editor_property("tags", [unreal.Name(t) for t in (RIDE_ID,) + tuple(extra)])
+    except Exception as ex:  # noqa: BLE001
+        log("tags not set on %s: %s" % (a.get_actor_label(), ex))
+
+
+def tag_ride_parts():
+    """Give every wheel structure actor of this ride the ride:<id> tag the contract asks for."""
+    n = 0
+    for a in eas.get_all_level_actors():
+        label = a.get_actor_label()
+        if label.startswith(PREFIX) and label[len(PREFIX):] in RIDE_PARTS:
+            set_ride_tags(a, ())
+            n += 1
+    log("ride tags: %d wheel actors tagged %s" % (n, RIDE_ID))
+
+
+def ride_markers():
+    """The hub and station tag actors: a WurkRideHub at the axle centre and a WurkRideStation pad on the
+    boarding deck (a low warm pad, 0.5 cm over the deck top so no faces are coplanar)."""
+    try:
+        h = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(WX, WY, HZ))
+        h.set_actor_label(PREFIX + "ride_hub")
+        h.set_folder_path("City/Attractions/Use/Wheels")
+        set_ride_tags(h, ("WurkRideHub",))
+    except Exception as ex:  # noqa: BLE001
+        log("ride hub not made: %s" % ex)
+    try:
+        s = eas.spawn_actor_from_object(unreal.load_asset(CUBE), unreal.Vector(WX, WY, ZP + 147.5),
+                                        unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
+        s.set_actor_label(PREFIX + "ride_station")
+        s.set_actor_scale3d(unreal.Vector(4.0, 3.0, 0.02))
+        s.set_folder_path("City/Attractions/Use/Wheels")
+        s.static_mesh_component.set_material(0, M["warm"])
+        set_ride_tags(s, ("WurkRideStation", "type:wheel"))
+    except Exception as ex:  # noqa: BLE001
+        log("ride station not made: %s" % ex)
+    log("ride markers: WurkRideHub at the axle, WurkRideStation on the boarding deck")
 
 
 def log(msg):
@@ -480,10 +539,7 @@ def build_cabin(n, py, pz):
             add_ism_component(a, sm, mats, ts, shadow=shadow, world_space=False)
         a.set_actor_label(f"{PREFIX}cabin_{n:02d}")
         a.set_folder_path(FOLDER + "/Cabins")
-        try:
-            a.set_editor_property("tags", [unreal.Name("WurkFerrisCabin")])
-        except Exception as ex:  # noqa: BLE001
-            log(f"  note: WurkFerrisCabin tag not set on {PREFIX}cabin_{n:02d}: {ex}")
+        set_ride_tags(a, ("WurkFerrisCabin", "WurkRideCar", f"car:{n}", f"seat:{SEAT_CM:.0f}"))
         return True
     except Exception as ex:  # noqa: BLE001
         log(f"cabin {n} not made: {ex}")
@@ -497,8 +553,8 @@ def cabins():
         a = math.radians(360.0 * k / N_CAB)
         if build_cabin(k, WY + RIM_R * math.cos(a), HZ + RIM_R * math.sin(a)):
             made += 1
-    log(f"cabins: {made} of {N_CAB} made as separate actors {PREFIX}cabin_<n> tagged WurkFerrisCabin "
-        f"(hang point at the rim, floor 300 cm below it, warm interior glow, soft-white roof light)")
+    log(f"cabins: {made} of {N_CAB} made as separate actors {PREFIX}cabin_<n> tagged WurkFerrisCabin, "
+        f"{RIDE_ID} (hang point at the rim, floor 300 cm below it, warm interior glow, soft-white roof light)")
     return made
 
 
@@ -924,6 +980,8 @@ def main():
                    (PX1 - 160.0, WY - 350.0), (PX1 - 160.0, WY + 350.0)):
         bollard(P, x, y)
     counts = P.flush()
+    tag_ride_parts()
+    ride_markers()
     spawn_lights()
     spawn_texts()
     for key in sorted(counts):
