@@ -1,4 +1,21 @@
-"""par_ziplines: ziplines from the coast hills down toward the beaches (job 378).
+"""fix_par_ziplines: par_ziplines.py (SWARM job 378) as `cable` rides (SWARM row 1193).
+
+SWARM.md job table, row 1193, word for word:
+"Script-fix rows so every cable car, gondola and zipline is a `cable` ride: `wonder_cablecar` (329),
+`par_gondola_sky_line` (1060), `par_ziplines` (378 and 651), and any other zip or cable line the scripts
+build: route points along the cable, cabins or harness seats as ride cars, a station at each end."
+
+This is a copy of par_ziplines.py (job 378; the row's 651 `par_ziplines` has no script on main yet, so
+there is nothing of it to fix) with ONLY the ride contract changed (SWARM.md, "Everything works: the
+Dec 17 attractions and making the city usable"): the same prefix, folder, runs, towers, decks, cable and
+dressing, nothing moved and no new footprints. For each run:
+- a `WurkRideStation` box on the launch deck and one on the landing deck, tagged `type:cable`;
+- a chain of route point actors along the sagged cable, labelled `pzlx_trk_<ride>_<0000>` and tagged
+  `WurkRidePoint`, `i:<n>` and `ride:<id>`, one every 4 m or closer (the contract's 2-5 m), yaw along the
+  cable and pitch its slope;
+- the harness seat as the ride car: an actor at the launch trolley tagged `WurkRideCar`, `car:1`,
+  `seat:62` (the seat hangs 62 cm under the trolley wheels) and the ride id, which starts with the prefix.
+The original script follows.
 
 SWARM.md job table, row 378, word for word:
 "| 378 | `par_ziplines` | Two or three ziplines from the coast hills down toward the beaches or the bay front: launch towers with a lounge bar at the top, landing decks with a beach bar | `pzlx_` | `City/Paradise/Ziplines` |  | open |"
@@ -56,8 +73,8 @@ and the cable at least 5 m over the traced ground. Blocked candidates fall back 
 what cannot be placed is skipped and logged.
 
 Run in the live editor (PC session only):
-    py "Scripts/par_ziplines.py"
-Log: par_ziplines.txt next to this script. Safe to re-run (destroys only pzlx_ actors first).
+    py "Scripts/fix_par_ziplines.py"
+Log: fix_par_ziplines.txt next to this script. Safe to re-run (destroys only pzlx_ actors first).
 """
 
 import math
@@ -845,6 +862,48 @@ def build_cable(spec):
     bump("cables")
 
 
+# ------------------------------------------------------------------ ride contract (SWARM row 1193)
+def ride_actor(label, x, y, z, yaw, tags, pitch=0.0):
+    """One ride-contract actor (a station box, a route point or the harness seat) with its tags."""
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z),
+                                   unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+    a.set_actor_label(label)
+    a.set_folder_path(FOLDER + "/Rides")
+    a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+    bump("ride marks")
+
+
+def ride_contract(spec):
+    """One `cable` ride per run: a station box at each end, route points along the cable, a harness seat."""
+    key = spec["key"]
+    ride = P + "zip_" + key
+    s, e, sag = spec["s"], spec["e"], spec["sag"]
+    yaw = math.degrees(math.atan2(e[1] - s[1], e[0] - s[0]))
+    fl = Frame(spec["ax"], spec["ay"], spec["yaw_l"], z0=spec["deck_l"])
+    fe = Frame(spec["ex"], spec["ey"], spec["yaw_e"], z0=spec["deck_e"])
+    for (f, tag) in ((fl, "launch"), (fe, "landing")):
+        p = f.world(0.0, 0.0)
+        ride_actor(f"{P}station_{key}_{tag}", p[0], p[1], f.z0, f.yaw,
+                   ("WurkRideStation", "type:cable", "ride:" + ride))
+    ride_actor(f"{P}car_{key}_1", s[0], s[1], s[2], yaw,
+               ("WurkRideCar", "ride:" + ride, "car:1", "seat:62"))
+    span = math.hypot(e[0] - s[0], e[1] - s[1])
+    n = max(2, int(math.ceil(span / 400.0)))
+    for i in range(n + 1):
+        t = i / float(n)
+        x = s[0] + (e[0] - s[0]) * t
+        y = s[1] + (e[1] - s[1]) * t
+        z = s[2] + (e[2] - s[2]) * t - sag * 4.0 * t * (1.0 - t)
+        t2 = min(1.0, t + 0.01)
+        z2 = s[2] + (e[2] - s[2]) * t2 - sag * 4.0 * t2 * (1.0 - t2)
+        hx = (e[0] - s[0]) * (t2 - t)
+        hy = (e[1] - s[1]) * (t2 - t)
+        pitch = math.degrees(math.atan2(z2 - z, math.hypot(hx, hy))) if t < 1.0 else 0.0
+        ride_actor(f"{P}trk_{ride}_{i:04d}", x, y, z, yaw,
+                   ("WurkRidePoint", "i:%d" % i, "ride:" + ride), pitch=pitch)
+    log("%s: ride %s, 2 stations, %d route points, 1 harness seat" % (key, ride, n + 1))
+
+
 def build_trolley(tag, pos, yaw):
     """A zipline trolley: two real pulley wheels (Traffic-kit tyre + rim meshes,
     20 cm discs rolling along the cable) in a blackmetal side-plate frame, with the
@@ -918,6 +977,7 @@ def run():
         build_launch(spec, names)
         build_landing(spec, names)
         build_cable(spec)
+        ride_contract(spec)
         placed.append(spec["launch_box"][:4])
         placed.append(spec["land_box"][:4])
         built += 1

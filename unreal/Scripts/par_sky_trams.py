@@ -1,4 +1,22 @@
-"""par_sky_trams: rideable sky tram over the ship channel (job 821).
+"""fix_par_sky_trams: par_sky_trams.py (SWARM job 821) as `cable` rides (SWARM row 1193).
+
+SWARM.md job table, row 1193, word for word:
+"Script-fix rows so every cable car, gondola and zipline is a `cable` ride: `wonder_cablecar` (329),
+`par_gondola_sky_line` (1060), `par_ziplines` (378 and 651), and any other zip or cable line the scripts
+build: route points along the cable, cabins or harness seats as ride cars, a station at each end."
+
+This is a copy of par_sky_trams.py (job 821, the other cable cars the row names) with ONLY the ride
+contract changed (SWARM.md, "Everything works: the Dec 17 attractions and making the city usable"): the
+same prefix, folder, stations, towers, cables and cabins, nothing moved and no new footprints. Changes:
+- the cabins keep their tags and also get `WurkRideCar`, `ride:pstmx_cable`, `car:<n>` and `seat:<cm>`
+  (the seat drop below each cabin's grip origin);
+- one `WurkRideStation` box on each station platform, tagged `type:cable` and `ride:pstmx_cable`;
+- a chain of route point actors along the cable centreline, labelled `pstmx_trk_pstmx_cable_<0000>` and
+  tagged `WurkRidePoint`, `i:<n>` and `ride:pstmx_cable`, one every 4 m (within the contract's 2-5 m)
+  following the sagged cable, yaw along it and pitch its slope.
+The original script follows.
+
+par_sky_trams: rideable sky tram over the ship channel (job 821).
 
 SWARM.md job table, row 821, word for word:
 "| 821 | `par_sky_trams` | Rideable sky tram over the channel: cable cars between two hilltop stations, each with a lounge (rideable: cabins move on a loop) | `pstmx_` | `City/Paradise/SkyTrams` |  | open |"
@@ -88,8 +106,8 @@ Rules this script keeps:
   only, no browns. Point lights cast no shadows.
 
 Run in the live editor (PC session only):
-    py "Scripts/par_sky_trams.py"
-Log: par_sky_trams.txt next to this script.
+    py "Scripts/fix_par_sky_trams.py"
+Log: fix_par_sky_trams.txt next to this script.
 Model: Muse Ember 1.1 Free
 """
 import math
@@ -107,6 +125,11 @@ import rw_keepout as RWK  # noqa: E402 -- import-safe: defines rw_keepout(), aud
 
 P = "pstmx_"
 FOLDER = "City/Paradise/SkyTrams"
+
+# Ride contract (SWARM row 1193): the id starts with the job prefix. seat:<cm> is the seat drop from the
+# actor origin (the cable grip) down to the bench top, which sits 288 cm under the grip in this cabin.
+RIDE = P + "cable"
+SEAT = 288.0
 
 WATER_Z = -3750.0                # bay / channel water surface (city_ocean.py)
 HC = 40.0                        # ship-channel heading, degrees (city_ocean.py)
@@ -1239,6 +1262,47 @@ def build_tower(b, t, sheave_z):
 
 
 # ------------------------------------------------------------------ cabin builder
+# ------------------------------------------------------------------ ride contract (SWARM row 1193)
+def ride_actor(label, x, y, z, yaw, tags, pitch=0.0):
+    """One ride-contract actor (a station box or a route point) with its tags. Returns True if made."""
+    try:
+        a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z),
+                                      unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+        a.set_actor_label(label)
+        a.set_folder_path(FOLDER + "/Rides")
+        a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+        bump("ride marks")
+        return True
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: ride actor {label} not made: {e}")
+        return False
+
+
+def ride_contract(fa, fb, pts):
+    """The two WurkRideStation boxes and the WurkRidePoint chain along the cable (every 4 m)."""
+    made = 0
+    for (f, tag) in ((fa, "solana"), (fb, "vista")):
+        p = f.world(0.0, 355.0)
+        if ride_actor(f"{P}station_{tag}", p[0], p[1], f.oz + PLAT, f.yaw,
+                      ("WurkRideStation", "type:cable", "ride:" + RIDE)):
+            made += 1
+    log(f"ride stations: {made} of 2 tagged WurkRideStation type:cable")
+    samples = cable_samples(pts)
+    cum = cable_arclength(samples)
+    total = cum[-1]
+    n = 0
+    s = 0.0
+    while s <= total + 1.0:
+        x, y, z, yw = point_at(samples, cum, s)
+        x2, y2, z2, _ = point_at(samples, cum, min(s + 60.0, total))
+        pitch = math.degrees(math.atan2(z2 - z, math.hypot(x2 - x, y2 - y))) if s + 1.0 < total else 0.0
+        ride_actor(f"{P}trk_{RIDE}_{n:04d}", x, y, z, yw,
+                   ("WurkRidePoint", "i:%d" % n, "ride:" + RIDE), pitch=pitch)
+        n += 1
+        s += 400.0
+    log(f"ride points: {n} WurkRidePoint actors along {total:.0f} cm of cable, every 4 m")
+
+
 def build_cabin(n, x, y, z, yaw):
     """One glass cabin: its own actor, origin at the cable grip, tagged for the PC's loop animation."""
     parts = {}
@@ -1316,7 +1380,9 @@ def build_cabin(n, x, y, z, yaw):
             shadow = key not in ("glassdrum", "door", "doorled", "stripe", "ceillight", "beacon")
             add_ism_component(a, mesh, M[mk], ts, shadow)
         try:
-            a.set_editor_property("tags", [unreal.Name("WurkCableCabin"), unreal.Name("WurkSkyTramCabin")])
+            a.set_editor_property("tags", [unreal.Name(t) for t in
+                                           ("WurkCableCabin", "WurkSkyTramCabin", "WurkRideCar",
+                                            "ride:" + RIDE, "car:%d" % n, "seat:%d" % SEAT)])
         except Exception as e:  # noqa: BLE001
             log(f"  note: cabin tags not set on {P}cabin_{n}: {e}")
         bump("cabins")
@@ -1502,8 +1568,12 @@ def run():
         except Exception as e:  # noqa: BLE001
             log(f"station {plan['name']} FAILED: {e} {traceback.format_exc()[-900:]}")
 
+    # Ride contract: a station box at each end and the route points along the cable.
+    ride_contract(fa, fb, pts)
+
     log(f"loop: centreline {centre_total:.0f} cm one way; cabins on the loop are spaced along each "
-        f"cable plus one at each platform (see cabin list); tags WurkCableCabin, WurkSkyTramCabin")
+        f"cable plus one at each platform (see cabin list); tags WurkCableCabin, WurkSkyTramCabin, "
+        f"WurkRideCar, ride:{RIDE}, car:<n>, seat:<cm>")
     for line in CABIN_LOG:
         log("cabin: " + line)
     log("hides: none (the section lists no hide-not-delete)")

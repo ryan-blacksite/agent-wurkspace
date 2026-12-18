@@ -1,4 +1,24 @@
-"""par_lagoon_zipline (SWARM.md job 947, label prefix plzpx_, folder City/Paradise/LagoonZipline).
+"""fix_par_lagoon_zipline: par_lagoon_zipline.py (SWARM job 947) as a `cable` ride (SWARM row 1193).
+
+SWARM.md job table, row 1193, word for word:
+"Script-fix rows so every cable car, gondola and zipline is a `cable` ride: `wonder_cablecar` (329),
+`par_gondola_sky_line` (1060), `par_ziplines` (378 and 651), and any other zip or cable line the scripts
+build: route points along the cable, cabins or harness seats as ride cars, a station at each end."
+
+This is a copy of par_lagoon_zipline.py (job 947, the other zipline the row's "any other zip or cable
+line" covers) with ONLY the ride contract changed (SWARM.md, "Everything works: the Dec 17 attractions
+and making the city usable"): the same prefix, folder, siting, facility and cable, nothing moved and no
+new footprints. Changes:
+- the WurkRide actor at the launch keeps its tag and also gets `WurkRideCar`, `ride:plzpx_ride_1`,
+  `car:1` and `seat:110` (the rider seat hangs 110 cm under the cable, the same seat height the ride
+  json already uses);
+- a `WurkRideStation` box at each end of the cable (launch and landing), tagged `type:cable` and the
+  same ride id;
+- route point actors along the cable, labelled `plzpx_trk_plzpx_ride_1_<0000>` and tagged
+  `WurkRidePoint`, `i:<n>` and `ride:plzpx_ride_1`, every 3.5 m or closer (the contract's 2-5 m).
+The original script follows.
+
+par_lagoon_zipline (SWARM.md job 947, label prefix plzpx_, folder City/Paradise/LagoonZipline).
 
 Ryan's request, word for word (SWARM.md job table row 947): "Lagoon zipline (rideable):
 towers on two shores with a zipline across the lagoon and a landing deck bar; the user can
@@ -58,8 +78,8 @@ InstancedStaticMeshComponent actor per part and material), signs are lit TextRen
 lights cast no shadows, and there are no people.
 
 Run in the live editor (PC session only, after job 198 r3_resort):
-    py "Scripts/par_lagoon_zipline.py"
-Log: par_lagoon_zipline.txt next to this script. Never saves. Safe to re-run (destroys
+    py "Scripts/fix_par_lagoon_zipline.py"
+Log: fix_par_lagoon_zipline.txt next to this script. Never saves. Safe to re-run (destroys
 only plzpx_* first). Units are centimetres, z is up.
 Model: Muse Ember 1.1 Free
 """
@@ -89,6 +109,11 @@ FOLDER = "City/Paradise/LagoonZipline"
 RIDES_DIR = os.path.normpath(os.path.join(HERE, "..", "Content", "Rides"))
 LOG = os.path.splitext(__file__)[0] + ".txt"
 TEXT_MAT = "/Game/City/Storefronts/M_SF_Text"
+
+# Ride contract (SWARM row 1193): the ride id is the same one the ride json uses, and starts with the
+# prefix. SEAT is the rider seat height under the cable, as the ride json's centreline already uses.
+RIDE = P + "ride_1"
+SEAT = 110.0
 
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
@@ -371,12 +396,64 @@ def ride_mark(label, x, y, z):
     a.set_actor_label(P + label)
     a.set_folder_path(FOLDER + "/Rides")
     try:
-        a.set_editor_property("tags", list(a.tags) + [unreal.Name("WurkRide")])
-        log("ride mark %s tagged WurkRide at (%.0f, %.0f, %.0f)" % (P + label, x, y, z))
+        a.set_editor_property("tags", list(a.tags) + [unreal.Name(t) for t in
+                                                      ("WurkRide", "WurkRideCar", "ride:" + RIDE,
+                                                       "car:1", "seat:%d" % SEAT)])
+        log("ride mark %s tagged WurkRide, WurkRideCar, ride:%s, car:1, seat:%d at (%.0f, %.0f, %.0f)"
+            % (P + label, RIDE, SEAT, x, y, z))
     except Exception as ex:  # noqa: BLE001
         log("ride mark %s at (%.0f, %.0f, %.0f) (tag not set: %s; find it by label)"
             % (P + label, x, y, z, ex))
     bump("ride marks")
+
+
+def ride_actor(label, x, y, z, yaw, tags, pitch=0.0):
+    """One ride-contract actor (a station box or a route point) with its tags."""
+    a = eas.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z),
+                                   unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+    a.set_actor_label(P + label)
+    a.set_folder_path(FOLDER + "/Rides")
+    a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+    bump("ride marks")
+    return a
+
+
+def poly_point(points, cum, s):
+    """Point at arc length s along a polyline."""
+    lo, hi = 0, len(cum) - 1
+    while lo < hi - 1:
+        mid = (lo + hi) // 2
+        if cum[mid] <= s:
+            lo = mid
+        else:
+            hi = mid
+    seg = max(1e-6, cum[lo + 1] - cum[lo])
+    t = min(1.0, max(0.0, (s - cum[lo]) / seg))
+    p, q = points[lo], points[min(lo + 1, len(points) - 1)]
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+
+
+def ride_contract(points):
+    """A `cable` ride: a station at each end and route points along the cable (the seat line + SEAT)."""
+    cable = [(p[0], p[1], p[2] + SEAT) for p in points]
+    yaw = math.degrees(math.atan2(cable[-1][1] - cable[0][1], cable[-1][0] - cable[0][0]))
+    for (tag, p) in (("launch", cable[0]), ("landing", cable[-1])):
+        ride_actor("station_" + tag, p[0], p[1], p[2], yaw,
+                   ("WurkRideStation", "type:cable", "ride:" + RIDE))
+    cum = [0.0]
+    for i in range(1, len(cable)):
+        cum.append(cum[-1] + math.dist(cable[i - 1], cable[i]))
+    total = cum[-1]
+    n = max(2, int(math.ceil(total / 400.0)))
+    for i in range(n + 1):
+        s = total * i / n
+        x, y, z = poly_point(cable, cum, s)
+        x2, y2, z2 = poly_point(cable, cum, min(s + 50.0, total))
+        pitch = math.degrees(math.atan2(z2 - z, math.hypot(x2 - x, y2 - y))) if i < n else 0.0
+        ride_actor("trk_%s_%04d" % (RIDE, i), x, y, z, yaw,
+                   ("WurkRidePoint", "i:%d" % i, "ride:" + RIDE), pitch=pitch)
+    log("ride contract: 2 WurkRideStation type:cable, %d WurkRidePoint along %.0f cm of cable, "
+        "1 harness seat WurkRideCar" % (n + 1, total))
 
 
 class Frame:
@@ -1083,6 +1160,7 @@ def run():
         p0 = RIDES[-1]["points"][0] if RIDES else None
         if p0 is not None:
             ride_mark("ride_1", p0[0], p0[1], p0[2] + 30.0)
+            ride_contract(RIDES[-1]["points"])
         built += 1
         log("built lagoon zipline on %s (candidates tried with clear ground: %d)" % (block, tried))
     if not built:

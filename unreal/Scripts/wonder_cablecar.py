@@ -1,4 +1,20 @@
-"""wonder_cablecar: the bay front to the hilltop gardens cable car (SWARM.md job 329 of the office swarm).
+"""fix_wonder_cablecar: wonder_cablecar.py (SWARM.md job 329) as a `cable` ride (SWARM row 1193).
+
+SWARM.md job table, row 1193, word for word:
+"Script-fix rows so every cable car, gondola and zipline is a `cable` ride: `wonder_cablecar` (329),
+`par_gondola_sky_line` (1060), `par_ziplines` (378 and 651), and any other zip or cable line the scripts
+build: route points along the cable, cabins or harness seats as ride cars, a station at each end."
+
+This is a copy of wonder_cablecar.py with ONLY the ride contract changed (SWARM.md, "Everything works:
+the Dec 17 attractions and making the city usable"): the same prefix, folder, stations, towers, cables
+and cabins, nothing moved and no new footprints. Changes:
+- the cabins keep their tags and also get `WurkRideCar`, `ride:wccx_cable`, `car:<n>` and `seat:<cm>`
+  (the seat drop below each cabin's grip origin);
+- one `WurkRideStation` box on each station platform, tagged `type:cable` and `ride:wccx_cable`;
+- a chain of route point actors along the cable centreline, labelled `wccx_trk_wccx_cable_<0000>` and
+  tagged `WurkRidePoint`, `i:<n>` and `ride:wccx_cable`, one every 4 m (within the contract's 2-5 m)
+  following the sagged cable, yaw along it and pitch its slope.
+The original script follows.
 
 SWARM.md job table, row 329, word for word:
 "A cable car from the bay front up to the hilltop gardens: towers, cables, glass cabins, a station with a bar at each
@@ -46,8 +62,8 @@ Rules this script keeps:
   base (4 station lights + 6 tower uplights = 10 total, all shadowless).
 
 Run in the live editor (PC session only, after its districts):
-    py "Scripts/wonder_cablecar.py"
-Log: wonder_cablecar.txt next to this script.
+    py "Scripts/fix_wonder_cablecar.py"
+Log: fix_wonder_cablecar.txt next to this script.
 """
 import math
 import os
@@ -69,6 +85,11 @@ FOLDER = "City/Wonders/CableCar"
 LOG = os.path.splitext(__file__)[0] + ".txt"
 L = []
 COUNT = {}
+
+# Ride contract (SWARM row 1193): the id starts with the job prefix. seat:<cm> is the seat drop from the
+# actor origin (the cable grip) down to the bench top, which sits 330 cm under the grip in this cabin.
+RIDE = P + "cable"
+SEAT = 330.0
 
 CUBE = "/Engine/BasicShapes/Cube"
 CYL = "/Engine/BasicShapes/Cylinder"
@@ -676,14 +697,57 @@ def build_cabin(n, x, y, z, yaw):
         a.set_actor_label(f"{P}cabin_{n}")
         a.set_folder_path(FOLDER + "/Cabins")
         try:
-            a.set_editor_property("tags", [unreal.Name("WurkCableCabin")])
+            a.set_editor_property("tags", [unreal.Name(t) for t in
+                                           ("WurkCableCabin", "WurkRideCar", "ride:" + RIDE,
+                                            "car:%d" % n, "seat:%d" % SEAT)])
         except Exception as e:  # noqa: BLE001
-            log(f"  note: WurkCableCabin tag not set on {P}cabin_{n}: {e}")
+            log(f"  note: cabin tags not set on {P}cabin_{n}: {e}")
         count("cabins")
         return True
     except Exception as e:  # noqa: BLE001
         log(f"cabin {n} not made: {e}")
         return False
+
+
+# ------------------------------------------------------------------ ride contract (SWARM row 1193)
+def ride_actor(label, x, y, z, yaw, tags, pitch=0.0):
+    """One ride-contract actor (a station box or a route point) with its tags. Returns True if made."""
+    try:
+        a = ea.spawn_actor_from_class(unreal.Actor, unreal.Vector(x, y, z),
+                                      unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+        a.set_actor_label(label)
+        a.set_folder_path(FOLDER + "/Rides")
+        a.set_editor_property("tags", [unreal.Name(t) for t in tags])
+        count("ride_marks")
+        return True
+    except Exception as e:  # noqa: BLE001
+        log(f"  note: ride actor {label} not made: {e}")
+        return False
+
+
+def ride_contract(fa, fb, pts):
+    """The two WurkRideStation boxes and the WurkRidePoint chain along the cable (every 4 m)."""
+    made = 0
+    for (f, tag) in ((fa, "bayfront"), (fb, "gardens")):
+        p = f.w(0.0, 395.0)
+        if ride_actor(f"{P}station_{tag}", p[0], p[1], f.z0 + PLAT, f.yaw,
+                      ("WurkRideStation", "type:cable", "ride:" + RIDE)):
+            made += 1
+    log(f"ride stations: {made} of 2 tagged WurkRideStation type:cable")
+    samples = cable_samples(pts)
+    cum = cable_arclength(samples)
+    total = cum[-1]
+    n = 0
+    s = 0.0
+    while s <= total + 1.0:
+        x, y, z, yw = point_at(samples, cum, s)
+        x2, y2, z2, _ = point_at(samples, cum, min(s + 60.0, total))
+        pitch = math.degrees(math.atan2(z2 - z, math.hypot(x2 - x, y2 - y))) if s + 1.0 < total else 0.0
+        ride_actor(f"{P}trk_{RIDE}_{n:04d}", x, y, z, yw,
+                   ("WurkRidePoint", "i:%d" % n, "ride:" + RIDE), pitch=pitch)
+        n += 1
+        s += 400.0
+    log(f"ride points: {n} WurkRidePoint actors along {total:.0f} cm of cable, every 4 m")
 
 
 # ------------------------------------------------------------------ planting
@@ -1270,6 +1334,9 @@ def run():
         log(f"station gardens: {bn} parts in {bk} actors")
     except Exception as e:  # noqa: BLE001
         log(f"station gardens FAILED: {e} {traceback.format_exc()[-900:]}")
+
+    # ---- ride contract: a station box at each end and the route points along the cable
+    ride_contract(fa, fb, pts)
 
     spawn_texts()
     spawn_lights()
