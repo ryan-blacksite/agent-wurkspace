@@ -27,3 +27,22 @@ unreal/Content/Nimikko_Furniture_Chairs_01/
 unreal/Content/Megaplant_Library/
 unreal/Content/FreePBRLampsPack/
 unreal/Content/cafe_table_and_stool/
+# Epic's City Sample (free on Fab, UE 5.8): never committed. See unreal/CITYSAMPLE.md.
+unreal/Plugins/CitySample*/
+unreal/Content/CitySample*/
+# The test level is a full copy of Floor1 (33,000 actor files) that points at Epic's assets: rebuilt by script, not committed.
+unreal/Content/Maps/L_Downtown_CitySample_Test*
+unreal/Content/__ExternalActors__/Maps/L_Downtown_CitySample_Test/
+unreal/Content/__ExternalObjects__/Maps/L_Downtown_CitySample_Test/
+# City Sample content the plugin points at, copied from C:/EpicSamples/CitySample/Content at the same paths.
+unreal/Content/Building/
+unreal/Content/Prop/
+unreal/Content/Road/
+unreal/Content/Environment/
+unreal/Content/Material/
+unreal/Content/Megascans/
+unreal/Content/Textures/
+unreal/Content/Lighting/
+unreal/Content/MSPresets/
+unreal/Content/Vehicle/
+unreal/Content/Crowd/
